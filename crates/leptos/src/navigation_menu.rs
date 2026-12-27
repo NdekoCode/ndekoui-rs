@@ -151,10 +151,13 @@ struct Sizing {
 
 pub type ValueChange = Callback<(Option<String>, OpenChangeReason)>;
 
+pub type ValueCheck = Callback<(Option<String>, OpenChangeReason), bool>;
+
 #[derive(Clone, Copy)]
 pub struct NavigationMenuContext {
     value: Signal<Option<String>>,
     internal_value: RwSignal<Option<String>>,
+    accepts_change: StoredValue<Option<ValueCheck>>,
     on_value_change: StoredValue<Option<ValueChange>>,
     transition: TransitionPresence,
     root: ElementSignal,
@@ -193,11 +196,18 @@ impl NavigationMenuContext {
 
     pub fn set_value(&self, next: Option<String>, reason: OpenChangeReason) {
         let current = self.value.get_untracked();
+        let has_changed = next != current;
+        let accepts_change = self.accepts_change.get_value();
+        if has_changed && let Some(accepts_change) = accepts_change {
+            let is_accepted = accepts_change.run((next.clone(), reason));
+            if !is_accepted {
+                return;
+            }
+        }
         let is_closing = next.is_none();
         if is_closing {
             self.close_reason.set_value(Some(reason));
         }
-        let has_changed = next != current;
         let on_value_change = self.on_value_change.get_value();
         if has_changed && let Some(on_value_change) = on_value_change {
             on_value_change.run((next.clone(), reason));
@@ -228,6 +238,13 @@ impl NavigationMenuContext {
         }
         let by_hover = reason == OpenChangeReason::TriggerHover;
         hover.closed(by_hover);
+    }
+
+    fn forget_press(&self) {
+        let hover = self.hover.try_get_value().flatten();
+        if let Some(hover) = hover {
+            hover.forget_press();
+        }
     }
 
     fn is_mounted(&self) -> bool {
@@ -473,6 +490,7 @@ fn use_item() -> ItemContext {
 pub fn NavigationMenuRoot(
     #[prop(optional, into)] value: Option<Signal<Option<String>>>,
     #[prop(optional, into)] default_value: Option<String>,
+    #[prop(optional, into)] accepts_change: Option<ValueCheck>,
     #[prop(optional, into)] on_value_change: Option<ValueChange>,
     #[prop(default = DEFAULT_DELAY)] delay: u32,
     #[prop(default = DEFAULT_CLOSE_DELAY)] close_delay: u32,
@@ -492,6 +510,7 @@ pub fn NavigationMenuRoot(
     let context = NavigationMenuContext {
         value,
         internal_value,
+        accepts_change: StoredValue::new(accepts_change),
         on_value_change: StoredValue::new(on_value_change),
         transition,
         root: RwSignal::new_local(None),
@@ -1048,6 +1067,10 @@ impl TriggerActions {
         if !is_click && is_open {
             context.opened_with.set_value(None);
         }
+        let is_mouse = kind == OpenEvent::MouseEnter;
+        if is_mouse && is_open {
+            context.forget_press();
+        }
         let is_touch = context.pointer_type.get_value() == TOUCH;
         if is_touch && !is_click {
             return;
@@ -1061,6 +1084,10 @@ impl TriggerActions {
             _ => OpenChangeReason::TriggerPress,
         };
         let item = self.item();
+        let is_active = self.is_active();
+        if is_click && is_active {
+            return;
+        }
         context.set_value(Some(item), reason);
     }
 
@@ -1456,6 +1483,7 @@ pub fn NavigationMenuPositioner(
     #[prop(into, optional)] align_offset: Signal<f64>,
     #[prop(default = Sides::all(DEFAULT_COLLISION_PADDING))] collision_padding: Sides,
     #[prop(optional)] collision_avoidance: Option<CollisionAvoidance>,
+    #[prop(optional)] anchor: Option<Signal<Option<Element>, LocalStorage>>,
     #[prop(into, optional)] style: MaybeProp<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
@@ -1478,8 +1506,10 @@ pub fn NavigationMenuPositioner(
     let is_resizing = StoredValue::new(false);
     let resize_run = StoredValue::new(0_u64);
     Effect::new(move |_| {
-        let anchor = context.anchor.get();
-        anchored.set_anchor(anchor);
+        let chosen = anchor.and_then(|anchor| anchor.get());
+        let trigger = context.anchor.get();
+        let element = chosen.or(trigger);
+        anchored.set_anchor(element);
     });
     Effect::new(move |_| {
         let element = anchored.positioner();

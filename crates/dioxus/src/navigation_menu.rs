@@ -81,6 +81,8 @@ struct TriggerRecord {
 
 pub type ValueChange = Callback<(Option<String>, OpenChangeReason)>;
 
+pub type ValueCheck = Callback<(Option<String>, OpenChangeReason), bool>;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum OpenEvent {
     MouseEnter,
@@ -111,6 +113,7 @@ pub struct NavigationMenuStore {
     value: Signal<Option<String>>,
     internal_value: CopyValue<Option<String>>,
     value_prop: CopyValue<Option<Signal<Option<String>>>>,
+    accepts_change: CopyValue<Option<ValueCheck>>,
     on_value_change: CopyValue<Option<ValueChange>>,
     open: Signal<bool>,
     anchor_trigger: Signal<Option<TriggerId>>,
@@ -171,11 +174,18 @@ impl NavigationMenuStore {
 
     pub fn set_value(&self, next: Option<String>, reason: OpenChangeReason) {
         let current = self.value_now();
+        let has_changed = next != current;
+        let accepts_change = self.accepts_change.try_peek().ok().and_then(|held| *held);
+        if has_changed && let Some(accepts_change) = accepts_change {
+            let is_accepted = accepts_change.call((next.clone(), reason));
+            if !is_accepted {
+                return;
+            }
+        }
         let is_closing = next.is_none();
         if is_closing {
             set_copy(self.close_reason, Some(reason));
         }
-        let has_changed = next != current;
         let on_value_change = self.on_value_change.try_peek().ok().and_then(|held| *held);
         if has_changed && let Some(on_value_change) = on_value_change {
             on_value_change.call((next.clone(), reason));
@@ -213,6 +223,13 @@ impl NavigationMenuStore {
         }
         let by_hover = reason == OpenChangeReason::TriggerHover;
         hover.closed(by_hover);
+    }
+
+    fn forget_press(&self) {
+        let hover = self.hover.try_peek().ok().and_then(|held| *held);
+        if let Some(hover) = hover {
+            hover.forget_press();
+        }
     }
 
     fn is_active(&self, item: &str) -> bool {
@@ -417,6 +434,7 @@ fn use_item() -> ItemContext {
 pub fn NavigationMenuRoot(
     value: Option<Signal<Option<String>>>,
     #[props(into)] default_value: Option<String>,
+    accepts_change: Option<ValueCheck>,
     on_value_change: Option<ValueChange>,
     #[props(default = DEFAULT_DELAY)] delay: u32,
     #[props(default = DEFAULT_CLOSE_DELAY)] close_delay: u32,
@@ -434,6 +452,7 @@ pub fn NavigationMenuRoot(
             value: Signal::new(default_value.clone()),
             internal_value: CopyValue::new(default_value.clone()),
             value_prop: CopyValue::new(None),
+            accepts_change: CopyValue::new(None),
             on_value_change: CopyValue::new(None),
             open: Signal::new(starts_open),
             anchor_trigger: Signal::new(None),
@@ -458,6 +477,7 @@ pub fn NavigationMenuRoot(
         }
     });
     set_copy(store.value_prop, value);
+    set_copy(store.accepts_change, accepts_change);
     set_copy(store.on_value_change, on_value_change);
     store.sync_value();
     let is_open = store.is_open();
@@ -899,6 +919,10 @@ impl TriggerActions {
         if !is_click && is_open {
             set_copy(store.opened_with, None);
         }
+        let is_mouse = kind == OpenEvent::MouseEnter;
+        if is_mouse && is_open {
+            store.forget_press();
+        }
         let is_touch = *store.pointer_type.read() == TOUCH;
         if is_touch && !is_click {
             return;
@@ -912,6 +936,10 @@ impl TriggerActions {
             _ => OpenChangeReason::TriggerPress,
         };
         let item = self.item();
+        let is_active = store.is_active_now(&item);
+        if is_click && is_active {
+            return;
+        }
         store.set_value(Some(item), reason);
     }
 
@@ -1089,6 +1117,7 @@ pub fn NavigationMenuPositioner(
     #[props(default)] align_offset: f64,
     #[props(default = Sides::all(DEFAULT_COLLISION_PADDING))] collision_padding: Sides,
     collision_avoidance: Option<CollisionAvoidance>,
+    anchor: Option<Anchor>,
     #[props(into)] style: Option<String>,
     #[props(into)] class: Option<String>,
     children: Element,
@@ -1107,7 +1136,8 @@ pub fn NavigationMenuPositioner(
         adaptive_origin: true,
         ..PositionerOptions::default()
     };
-    let anchor = store.anchor();
+    let trigger_anchor = store.anchor();
+    let anchor = anchor.or(trigger_anchor);
     let anchored = use_anchor_position(options, anchor);
     use_context_provider(|| PositionerContext { anchored });
     let dom_id = positioner_dom_id(store.mark);

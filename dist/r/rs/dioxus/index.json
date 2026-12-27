@@ -36407,6 +36407,88 @@
       ]
     },
     {
+      "name": "navbar-21",
+      "type": "registry:component",
+      "title": "Navbar with picture panels",
+      "description": "Three menus open wide panels of picture cards; the bar draws in and turns to glass as the page scrolls, and folds into a drawer on a phone.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://rs.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/brand-logos.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/sample-scenes.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/navbar/navbar_21.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/navbar_21.rs",
+          "sha256": "7cd1d46590dc14a05be17b93bcf1db53cc9c54e72053c99f68796c0708cbe6f1"
+        },
+        {
+          "path": "registry/dioxus/components/navbar/parts/logo.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/logo.rs",
+          "sha256": "bd9ba960c6264d10e2062c2bf6e82349fd5e132ef0476764b2920ead07900907"
+        },
+        {
+          "path": "registry/dioxus/components/navbar/parts/mega_drawer.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/mega_drawer.rs",
+          "sha256": "e5e06ffa3f30cea2700842a78ae9e4cddafc3db11b1a85a4769cb445f0ae161f"
+        },
+        {
+          "path": "registry/dioxus/components/navbar/parts/mega_header.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/mega_header.rs",
+          "sha256": "2f83f6fcc8e1b654763ba503910ccbc307564a9d5c1839aedf07a09fee905c00"
+        },
+        {
+          "path": "registry/dioxus/components/navbar/parts/mega_inks.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/mega_inks.rs",
+          "sha256": "0c7236956d45e1a70745b7cf739d4e494e6b6263b7552b0318ff962cc02e04e3"
+        },
+        {
+          "path": "registry/dioxus/components/navbar/parts/mega_menu.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/mega_menu.rs",
+          "sha256": "de1724f0ccc7444025b839fa61e5d003520e2c821707e1b27890a723f031057c"
+        },
+        {
+          "path": "registry/dioxus/components/navbar/parts/mega_model.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/mega_model.rs",
+          "sha256": "b02545853681aecccb4ab15d9a8c68642080ac1209122d9c2bac18df04e8d03f"
+        },
+        {
+          "path": "registry/dioxus/components/navbar/parts/mega_panel.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/mega_panel.rs",
+          "sha256": "abe95ad7b056b219965df60d77e70c57d64e640a5906c7e81c40a5ff33d39e9e"
+        },
+        {
+          "path": "registry/dioxus/components/navbar/parts/mega_pictures.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/mega_pictures.rs",
+          "sha256": "cbfdf24cfeccf7f73eb14083c43aa85a42bec99db27d4047ce0d333d5140777a"
+        }
+      ],
+      "categories": [
+        "components",
+        "navbar"
+      ]
+    },
+    {
       "name": "subtask-07",
       "type": "registry:component",
       "title": "Convert a note line",

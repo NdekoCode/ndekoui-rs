@@ -196,6 +196,12 @@ impl Hover {
         let _ = self.page.try_update_value(|page| page.intent.opened(with));
     }
 
+    pub fn forget_press(&self) {
+        let _ = self
+            .page
+            .try_update_value(|page| page.intent.forget_press());
+    }
+
     pub fn closed(&self, by_hover: bool) {
         let actions = self
             .page

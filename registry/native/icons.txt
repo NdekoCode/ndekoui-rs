@@ -96,3 +96,7 @@ Unlink Unlink01
 UserBlock UserBlock01
 UserSettings UserSettings01
 UserShield UserShield01
+OfficeBuilding Building02
+Message Message01
+UserCheck UserCheck01
+UserMultiple UserMultiple

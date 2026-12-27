@@ -15042,6 +15042,23 @@
         "worst case": { "result": "not run", "date": "2026-12-13" }
       }
     },
+    "navbar-21": {
+      "commit": "6c44e94b4b314ff04dd8442bc20e059d176d8d85",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "not run", "date": "2026-12-27" },
+        "same as ndekoui": { "result": "not run", "date": "2026-12-27" },
+        "unit tests": { "result": "n/a", "date": "2026-12-27" },
+        "builds": { "result": "not run", "date": "2026-12-27" },
+        "side by side": { "result": "not run", "date": "2026-12-27" },
+        "motion": { "result": "not run", "date": "2026-12-27" },
+        "engines": { "result": "not run", "date": "2026-12-27" },
+        "keyboard": { "result": "not run", "date": "2026-12-27" },
+        "at rest": { "result": "not run", "date": "2026-12-27" },
+        "worst case": { "result": "not run", "date": "2026-12-27" }
+      }
+    },
     "teams-01": {
       "commit": "02233b0837bbd6100a310493509a83baa682134b",
       "leptos": "done",

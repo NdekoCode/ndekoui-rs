@@ -1280,6 +1280,7 @@
   {"path":"/view/components/navbar/navbar-18","title":"Editor navbar - ndekoui"},
   {"path":"/view/components/navbar/navbar-19","title":"Document navbar - ndekoui"},
   {"path":"/view/components/navbar/navbar-20","title":"Server navbar - ndekoui"},
+  {"path":"/view/components/navbar/navbar-21","title":"Navbar with picture panels - ndekoui"},
   {"path":"/view/components/notes/notes-01","title":"List with search and preview - ndekoui"},
   {"path":"/view/components/notes/notes-02","title":"Sticky notes board - ndekoui"},
   {"path":"/view/components/notes/notes-03","title":"Note editor - ndekoui"},
