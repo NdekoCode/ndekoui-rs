@@ -110,10 +110,17 @@ pub fn App10() -> Element {
     };
     let handle_keys = move |event: KeyboardEvent| {
         let is_escape = event.key() == Key::Escape;
-        if is_escape {
-            studio.write().escape();
-            keep();
+        if !is_escape {
+            return;
         }
+        // NOTE: the sheet may have closed itself on this key already, which must not also stop the answer behind it.
+        let was_side_open = last.peek().is_side_open;
+        if was_side_open {
+            studio.write().is_side_open = false;
+        } else {
+            studio.write().escape();
+        }
+        keep();
     };
 
     rsx! {

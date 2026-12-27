@@ -105,10 +105,17 @@ pub fn App10() -> impl IntoView {
     };
     let handle_keys = move |event: ev::KeyboardEvent| {
         let is_escape = event.key() == "Escape";
-        if is_escape {
-            studio.update(Studio::escape);
-            keep();
+        if !is_escape {
+            return;
         }
+        // NOTE: the sheet may have closed itself on this key already, which must not also stop the answer behind it.
+        let was_side_open = last.with_value(|place| place.is_side_open);
+        if was_side_open {
+            studio.update(|studio| studio.is_side_open = false);
+        } else {
+            studio.update(Studio::escape);
+        }
+        keep();
     };
     let close_side = Callback::new(move |()| studio.update(|studio| studio.is_side_open = false));
 
