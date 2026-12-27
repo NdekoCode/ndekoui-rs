@@ -9,7 +9,7 @@ const CARD: &str = "bg-card hairline-ring ring-border flex w-full min-w-0 max-w-
 
 const TRACK: &str = "bg-foreground/[0.04] relative h-14 overflow-hidden rounded-lg";
 
-const BLOCK: &str = "absolute inset-y-1 flex items-center overflow-hidden rounded-md px-1 text-xs sm:px-2 font-medium transition-[left,width,background-color] duration-200 ease-(--ease-out-strong) motion-reduce:transition-none";
+const BLOCK: &str = "absolute inset-y-1 flex items-center overflow-hidden rounded-md text-xs font-medium max-sm:justify-center sm:px-2 transition-[left,width,background-color] duration-200 ease-(--ease-out-strong) motion-reduce:transition-none";
 
 const HOUR: u16 = 60;
 
@@ -30,17 +30,17 @@ const BOOKINGS: [Booking; 3] = [
     Booking {
         name: "Choir",
         from: 9 * HOUR,
-        to: 10 * HOUR + 30,
+        to: 11 * HOUR,
     },
     Booking {
-        name: "Pottery class",
+        name: "Pottery",
         from: 13 * HOUR,
         to: 15 * HOUR,
     },
     Booking {
         name: "Board",
         from: 18 * HOUR,
-        to: 19 * HOUR,
+        to: 20 * HOUR,
     },
 ];
 
