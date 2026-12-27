@@ -1,6 +1,6 @@
+use super::parts::recorder::{MicState, use_recorder};
 use super::parts::tracks::CARD;
 use crate::components::lib::media_clock::format_clock;
-use crate::components::lib::speech_envelope::speech_level_at;
 use crate::components::ui::audio_player::{
     AudioPlayer, MediaClock, MediaControls, MediaOptions, PlayButton, TICK_MS, use_media_player,
 };
@@ -13,8 +13,6 @@ use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::effect::start_interval;
 use ndekoui_leptos::icons::{CircleCheckIcon, MicIcon, PauseIcon, StopIcon, Trash2Icon};
-
-const SEED: f64 = 5.0;
 
 const LIMIT: f64 = 60_000.0;
 
@@ -47,6 +45,14 @@ fn announcement_of(step: Step) -> &'static str {
     }
 }
 
+fn hint_of(state: MicState) -> &'static str {
+    match state {
+        MicState::Asking => "Allow the microphone to start",
+        MicState::Blocked => "The microphone is blocked. Allow it in your browser, then try again.",
+        MicState::Off | MicState::On => "Up to one minute",
+    }
+}
+
 fn is_capturing(step: Step) -> bool {
     matches!(step, Step::Recording | Step::Paused)
 }
@@ -70,17 +76,34 @@ pub fn AudioPlayer10() -> impl IntoView {
     let step = RwSignal::new(Step::Idle);
     let elapsed = RwSignal::new(0.0_f64);
     let samples = RwSignal::new(Vec::<f64>::new());
-    let finish = move || {
-        player.load(MediaOptions::simulated(elapsed.get_untracked()));
-        step.set(Step::Review);
+    let recorder = use_recorder();
+    let finish = move || recorder.finish();
+    let start = move || recorder.start();
+    Effect::new(move |_| {
+        if recorder.state.get() == MicState::On {
+            elapsed.set(0.0);
+            samples.set(Vec::new());
+            step.set(Step::Recording);
+        }
+    });
+    Effect::new(move |_| {
+        if let Some(sound) = recorder.recording.get() {
+            let length = elapsed.get_untracked();
+            player.load(MediaOptions::source(sound).or_silent(length));
+            step.set(Step::Review);
+        }
+    });
+    let pause = move || {
+        recorder.pause();
+        step.set(Step::Paused);
     };
-    let start = move || {
-        elapsed.set(0.0);
-        samples.set(Vec::new());
+    let resume = move || {
+        recorder.resume();
         step.set(Step::Recording);
     };
     let discard = move || {
         player.pause();
+        recorder.discard();
         step.set(Step::Idle);
     };
     let save = move || {
@@ -90,7 +113,7 @@ pub fn AudioPlayer10() -> impl IntoView {
     let capture = move || {
         let next = elapsed.get_untracked() + TICK_MS as f64;
         elapsed.set(next);
-        samples.update(|samples| samples.push(speech_level_at(next, SEED)));
+        samples.update(|samples| samples.push(recorder.level()));
         if next >= LIMIT {
             finish();
         }
@@ -116,7 +139,7 @@ pub fn AudioPlayer10() -> impl IntoView {
                 <Button
                     r#type="button"
                     variant=ButtonVariant::Outline
-                    on_click=move |_: ev::MouseEvent| step.set(Step::Paused)
+                    on_click=move |_: ev::MouseEvent| pause()
                 >
                     <PauseIcon />
                     "Pause"
@@ -128,7 +151,7 @@ pub fn AudioPlayer10() -> impl IntoView {
             <Button
                 r#type="button"
                 variant=ButtonVariant::Outline
-                on_click=move |_: ev::MouseEvent| step.set(Step::Recording)
+                on_click=move |_: ev::MouseEvent| resume()
             >
                 <MicIcon />
                 "Resume"
@@ -151,7 +174,9 @@ pub fn AudioPlayer10() -> impl IntoView {
                     >
                         <MicIcon />
                     </Button>
-                    <p class="text-muted-foreground text-xs">"Up to one minute"</p>
+                    <p role="status" class="text-muted-foreground max-w-56 text-center text-xs">
+                        {move || hint_of(recorder.state.get())}
+                    </p>
                 </div>
             </Show>
             <Show when=move || is_capture_shown.get()>
@@ -216,7 +241,7 @@ pub fn AudioPlayer10() -> impl IntoView {
                     <Button
                         r#type="button"
                         variant=ButtonVariant::Outline
-                        on_click=move |_: ev::MouseEvent| step.set(Step::Idle)
+                        on_click=move |_: ev::MouseEvent| discard()
                     >
                         "Record another"
                     </Button>

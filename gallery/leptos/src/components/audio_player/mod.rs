@@ -30,8 +30,12 @@ pub mod parts {
     pub mod cover_art;
     #[path = "playlist.rs"]
     pub mod playlist;
+    #[path = "recorder.rs"]
+    pub mod recorder;
     #[path = "track_row.rs"]
     pub mod track_row;
     #[path = "tracks.rs"]
     pub mod tracks;
+    #[path = "web_audio.rs"]
+    pub mod web_audio;
 }
