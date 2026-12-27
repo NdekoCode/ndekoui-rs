@@ -1,0 +1,14 @@
+{
+  // The site is files, which Cloudflare serves for free without a limit. Only
+  // the recordings and the clips go through worker.js.
+  "name": "ndekoui-rs",
+  "compatibility_date": "2026-12-01",
+  "main": "worker.js",
+  "workers_dev": false,
+  "routes": [{ "pattern": "rs.ndekocode.dev", "custom_domain": true }],
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/videos/*", "/audio/*"]
+  }
+}
