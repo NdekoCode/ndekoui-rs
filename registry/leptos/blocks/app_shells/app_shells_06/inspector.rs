@@ -4,7 +4,8 @@ use ndekoui_leptos::use_id;
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::empty_state::EmptyState;
-use crate::components::ui::field::{Field, FieldLabel};
+use crate::components::ui::field::Field;
+use crate::components::ui::label::Label;
 use crate::components::ui::segments::{Segment, Segments};
 use crate::components::ui::sidebar::{Sidebar, SidebarContent, SidebarHeader, SidebarSide};
 use crate::components::ui::switch::Switch;
@@ -41,6 +42,8 @@ fn align_of(layer: Option<Layer>) -> String {
 #[component]
 fn LayerForm(layer: Memo<Option<Layer>>, editor: RwSignal<Editor>) -> impl IntoView {
     let switch_id = use_id();
+    let words_id = use_id();
+    let words_label_for = words_id.clone();
     let text = Signal::derive(move || text_of(layer.get()));
     let scale = Signal::derive(move || scale_of(layer.get()));
     let align = Signal::derive(move || align_of(layer.get()));
@@ -65,10 +68,10 @@ fn LayerForm(layer: Memo<Option<Layer>>, editor: RwSignal<Editor>) -> impl IntoV
     view! {
         <div class="flex flex-col gap-5 px-4 pb-4">
             <Field class="gap-0">
-                <FieldLabel class="mb-1.5">"Words on screen"</FieldLabel>
+                <Label class="mb-1.5" attr:r#for=words_label_for>"Words on screen"</Label>
                 <Textarea
                     value=text
-                    attr:aria-label="Words on screen"
+                    attr:id=words_id
                     attr:rows="3"
                     on_value_change=move |text: String| {
                         editor.update(|editor| editor.change_text(text));
