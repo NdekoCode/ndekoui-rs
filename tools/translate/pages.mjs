@@ -18,7 +18,8 @@
 //   - a `pub mod <category>;` line per category in
 //     `gallery/<flavour>/src/components/mod.rs`, next to the lines already
 //     there;
-//   - `gallery/<flavour>/src/component_pages/table.rs`, the table of pages.
+//   - `gallery/<flavour>/src/component_pages/table.rs`, the table of pages,
+//     which `parts.py` cuts into the parts the browser loads.
 // A block or template has a page once its folder exists in both flavours:
 // `registry/<flavour>/<kind>/<group>/<name>/mod.rs`, in the order of
 // `app/<kind>/_generated/index.ts`, which gives its title. For each flavour
@@ -53,6 +54,10 @@ const BUNDLE_INDEXES = {
   templates: 'app/templates/_generated/index.ts',
 };
 const PREVIEW_WIDTHS = 'app/components/_catalog/preview-widths.ts';
+
+const PARTS = path.join(import.meta.dirname, 'parts.py');
+
+const PARTS_BUFFER = 64 * 1024 * 1024;
 
 const TOOL_PATHS = [
   path.join(process.env.HOME, '.cache/ndekoui-rs-tools/bin'),
@@ -450,13 +455,13 @@ function demoFunction(flavour, page) {
   const type = FLAVOUR_TEXTS[flavour].demoType;
   if (flavour === 'leptos') {
     return [
-      `fn ${page.module}() -> ${type} {`,
+      `fn ${page.module}_view() -> ${type} {`,
       `    view! { <${page.component} /> }.into_any()`,
       '}',
     ].join('\n');
   }
   return [
-    `fn ${page.module}() -> ${type} {`,
+    `fn ${page.module}_view() -> ${type} {`,
     '    rsx! {',
     `        ${page.component} {}`,
     '    }',
@@ -481,6 +486,7 @@ function tableText(flavour, pages) {
   const header = [
     '',
     FLAVOUR_TEXTS[flavour].framework,
+    'use wasm_split_helpers::{SplitLoaderError, wasm_split};',
     '',
     'use super::ComponentPage;',
   ];
@@ -491,6 +497,7 @@ function tableText(flavour, pages) {
     ...header,
     ...uses,
     'use crate::kit::PreviewWidth;',
+    'use crate::lazy_demo::{Demo, lazy_demo};',
     '',
     '#[rustfmt::skip]',
     'pub const COMPONENT_PAGES: &[ComponentPage] = &[',
@@ -499,6 +506,14 @@ function tableText(flavour, pages) {
   ];
   const parts = [lines.join('\n'), ...demos];
   return `${parts.join('\n\n')}\n`;
+}
+
+function withParts(flavour, struct, table) {
+  return execFileSync('python3', ['-I', PARTS, flavour, struct], {
+    input: table,
+    encoding: 'utf8',
+    maxBuffer: PARTS_BUFFER,
+  });
 }
 
 function bundleModuleText(flavour, kind, pages) {
@@ -536,9 +551,13 @@ function bundleTableText(flavour, pages) {
   const hasPages = pages.length > 0;
   if (hasPages) {
     header.push(FLAVOUR_TEXTS[flavour].framework);
+    header.push('use wasm_split_helpers::{SplitLoaderError, wasm_split};');
     header.push('');
   }
   header.push('use super::BundlePage;');
+  if (hasPages) {
+    header.push('use crate::lazy_demo::{Demo, lazy_demo};');
+  }
   const uses = pages.map((page) => `use crate::components::${page.kind}::${page.module}::${page.component};`);
   const rows = pages.map(bundleRow);
   const demos = pages.map((page) => demoFunction(flavour, page));
@@ -695,10 +714,10 @@ function writeFlavour(repo, flavour, pages, bundlePages, bundleDetails) {
   const newComponentsText = componentsModuleText(componentsText, modules);
   write(componentsFile, newComponentsText, flavour);
   const tableFile = path.join(source, 'component_pages', 'table.rs');
-  const table = tableText(flavour, pages);
+  const table = withParts(flavour, 'ComponentPage', tableText(flavour, pages));
   write(tableFile, table, flavour);
   const bundleTableFile = path.join(source, 'bundle_pages', 'table.rs');
-  const bundleTable = bundleTableText(flavour, bundlePages);
+  const bundleTable = withParts(flavour, 'BundlePage', bundleTableText(flavour, bundlePages));
   write(bundleTableFile, bundleTable, flavour);
   const bundleDetailsFile = path.join(source, 'bundle_pages', 'details.rs');
   write(bundleDetailsFile, bundleDetails, flavour);
