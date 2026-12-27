@@ -13,6 +13,7 @@ const ITEM_SELECTOR: &str = "[cmdk-item=\"\"]";
 const GROUP_SELECTOR: &str = "[cmdk-group=\"\"]";
 const GROUP_ITEMS_SELECTOR: &str = "[cmdk-group-items=\"\"]";
 const GROUP_ITEMS_CHILD_SELECTOR: &str = "[cmdk-group-items=\"\"] > *";
+const IN_USE_SELECTOR: &str = "[cmdk-root]:focus-within, [role=\"dialog\"]";
 const GROUP_HEADING_SELECTOR: &str = "[cmdk-group-heading=\"\"]";
 const INPUT_ATTRIBUTE: &str = "cmdk-input";
 const ROOT_ATTRIBUTE: &str = "cmdk-root";
@@ -237,6 +238,10 @@ impl CommandState {
         let Some(element) = element_by_id(&selected) else {
             return;
         };
+        let used_root = element.closest(IN_USE_SELECTOR).ok().flatten();
+        if used_root.is_none() {
+            return;
+        }
         let parent = element.parent_element();
         let first = parent.and_then(|parent| parent.first_element_child());
         let is_first = first.is_some_and(|first| first == element);

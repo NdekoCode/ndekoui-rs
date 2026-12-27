@@ -5,6 +5,7 @@ const groupItemsChildSelector = '[cmdk-group-items=""] > *';
 const groupHeadingSelector = '[cmdk-group-heading=""]';
 const listSelector = '[cmdk-list=""]';
 const sizerSelector = '[cmdk-list-sizer=""]';
+const inUseSelector = '[cmdk-root]:focus-within, [role="dialog"]';
 
 function rootElement() {
   const label = document.getElementById(labelId);
@@ -17,7 +18,8 @@ function scrollNearest(element) {
 
 function scrollIntoView(id) {
   const item = document.getElementById(id);
-  if (!item) {
+  const isInUse = item?.closest(inUseSelector);
+  if (!isInUse) {
     return;
   }
   const parent = item.parentElement;
