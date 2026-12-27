@@ -83,11 +83,6 @@ fn chats_in(chats: &[Chat], group: Group) -> Vec<Chat> {
     found.cloned().collect()
 }
 
-fn next_id_of(chats: &[Chat]) -> u32 {
-    let highest = chats.iter().map(|chat| chat.id).max();
-    highest.unwrap_or_default() + 1
-}
-
 fn title_of(chats: &[Chat], id: Option<u32>) -> Option<String> {
     let id = id?;
     let found = chats.iter().find(|chat| chat.id == id)?;
@@ -305,7 +300,9 @@ fn ChatGroup(
 
 #[component]
 pub fn Sidebar09() -> impl IntoView {
-    let chats = RwSignal::new(first_chats());
+    let first = first_chats();
+    let last_id = StoredValue::new(first.len() as u32);
+    let chats = RwSignal::new(first);
     let active = RwSignal::new(Some(2_u32));
     let editing = RwSignal::new(None::<u32>);
     let is_empty = move || chats.with(Vec::is_empty);
@@ -318,7 +315,8 @@ pub fn Sidebar09() -> impl IntoView {
         title.unwrap_or_else(|| "New chat".to_string())
     });
     let start_chat = move |_: ev::MouseEvent| {
-        let id = chats.with_untracked(|chats| next_id_of(chats));
+        let id = last_id.get_value() + 1;
+        last_id.set_value(id);
         chats.update(|chats| chats.insert(0, chat(id, "Untitled chat", Group::Today)));
         active.set(Some(id));
     };
