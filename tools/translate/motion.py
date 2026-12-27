@@ -14,7 +14,11 @@ import argparse
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from parts import with_parts  # noqa: E402
 
 FLAVOURS = ["leptos", "dioxus"]
 ITEM_PREFIX = "motion-"
@@ -149,15 +153,17 @@ def write_docs_table(repo, flavour, examples):
             f"        demo: {module}_demo,",
             "    },",
         ]
-        demos += demo_lines(flavour, f"{module}_demo", component)
+        demos += demo_lines(flavour, f"{module}_demo_view", component)
     lines = [
         "",
         *modules,
         "",
         f"use {flavour}::prelude::*;",
+        "use wasm_split_helpers::{SplitLoaderError, wasm_split};",
         "",
         *sorted(uses),
         "use super::DocsExample;",
+        "use crate::lazy_demo::{Demo, lazy_demo};",
         "",
         "pub const DOCS_EXAMPLES: &[DocsExample] = &[",
         *rows,
@@ -166,7 +172,8 @@ def write_docs_table(repo, flavour, examples):
         *demos,
     ]
     path = repo / "gallery" / flavour / "src/docs/table.rs"
-    path.write_text("\n".join(lines).rstrip("\n") + "\n")
+    table = "\n".join(lines)
+    path.write_text(with_parts(table, flavour, "DocsExample"))
     format_command = ["rustfmt", "--edition", "2024", str(path)]
     subprocess.run(format_command, check=True)
     return len(ported)
