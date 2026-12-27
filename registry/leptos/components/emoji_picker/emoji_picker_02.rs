@@ -136,23 +136,23 @@ pub fn EmojiPicker02() -> impl IntoView {
                 </div>
             </div>
             <div class=BAR>
-                <AnimatedSize>
-                    <div
-                        role="group"
-                        aria-label="React"
-                        class="flex w-fit items-center gap-0.5 p-1"
+                <div
+                    role="group"
+                    aria-label="React"
+                    class="flex w-fit items-center gap-0.5 p-1"
+                >
+                    {choices.collect_view()}
+                    <button
+                        type="button"
+                        aria-label="Every emoji"
+                        aria-expanded=move || is_open.get().to_string()
+                        class=MORE
+                        on:click=move |_| is_open.update(|is_open| *is_open = !*is_open)
                     >
-                        {choices.collect_view()}
-                        <button
-                            type="button"
-                            aria-label="Every emoji"
-                            aria-expanded=move || is_open.get().to_string()
-                            class=MORE
-                            on:click=move |_| is_open.update(|is_open| *is_open = !*is_open)
-                        >
-                            <PlusIcon />
-                        </button>
-                    </div>
+                        <PlusIcon />
+                    </button>
+                </div>
+                <AnimatedSize>
                     <Show when=move || is_open.get()>
                         <div class="hairline-t border-border transition-opacity duration-200 starting:opacity-0">
                             <EmojiPicker
