@@ -152,12 +152,13 @@ fn is_typing_target(event: &ev::KeyboardEvent) -> bool {
     element.matches(TYPING_FIELDS).unwrap_or_default()
 }
 
-fn waiting_words_of(count: usize) -> Vec<WordRollWord> {
+fn waiting_words_of(waiting_count: Memo<usize>) -> Vec<WordRollWord> {
+    let count = waiting_count.get();
     if count == 0 {
         return vec!["Nothing".into(), "waiting".into()];
     }
-    let value = count as f64;
     let count_word = WordRollWord::node("count", count.to_string(), move || {
+        let value = Signal::derive(move || waiting_count.get() as f64);
         view! { <MotionNumber value=value /> }
     });
     vec![count_word, "waiting".into()]
@@ -670,7 +671,7 @@ pub fn ApprovalPrompt(
     let front = Memo::new(move |_| waiting.with(|all| all.first().cloned()));
     let peeks = Memo::new(move |_| peeks_of(waiting_count.get()));
     let peek_room = Memo::new(move |_| peeks.with(Vec::len) * PEEK_PX);
-    let words = Signal::derive(move || waiting_words_of(waiting_count.get()));
+    let words = Signal::derive(move || waiting_words_of(waiting_count));
     let room_style = move || format!("padding-bottom:{}", px_of(peek_room.get()));
     let trace_rows = use_presence_list(
         traces,
