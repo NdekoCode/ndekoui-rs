@@ -49,6 +49,8 @@ pub struct Player {
     pub queue: Vec<QueueEntry>,
     pub current: u32,
     pub elapsed: f64,
+    /// Changes each time the song jumps to another place.
+    pub jumps: u32,
     pub is_playing: bool,
     pub volume: f64,
     pub is_muted: bool,
@@ -123,6 +125,7 @@ pub fn first_player() -> Player {
         queue: queue.collect(),
         current: 2,
         elapsed: 57.0,
+        jumps: 0,
         is_playing: false,
         volume: 70.0,
         is_muted: false,
@@ -218,9 +221,14 @@ impl Player {
         self.message = format!("Playing {} by {artist}", track.title);
     }
 
+    fn jump_to(&mut self, seconds: f64) {
+        self.elapsed = seconds;
+        self.jumps = self.jumps.wrapping_add(1);
+    }
+
     fn start(&mut self, key: u32) {
         self.current = key;
-        self.elapsed = 0.0;
+        self.jump_to(0.0);
         self.announce();
     }
 
@@ -299,7 +307,7 @@ impl Player {
         let is_under_way = self.elapsed > RESTART_AFTER;
         let restarts = is_under_way || index == 0;
         if restarts {
-            self.elapsed = 0.0;
+            self.jump_to(0.0);
             return;
         }
         let entry = self.queue[index - 1];
@@ -310,7 +318,7 @@ impl Player {
         let Some(track) = self.playing() else {
             return;
         };
-        self.elapsed = seconds.clamp(0.0, f64::from(track.seconds));
+        self.jump_to(seconds.clamp(0.0, f64::from(track.seconds)));
     }
 
     pub fn tick(&mut self, seconds: f64) {
@@ -323,7 +331,7 @@ impl Player {
             return;
         }
         if self.repeat == Repeat::One {
-            self.elapsed = 0.0;
+            self.jump_to(0.0);
             return;
         }
         self.next();

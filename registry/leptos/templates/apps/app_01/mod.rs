@@ -6,6 +6,7 @@ pub mod now_playing;
 pub mod pages;
 pub mod parts;
 pub mod side_panel;
+pub mod sound;
 pub mod store;
 pub mod track_list;
 
@@ -28,6 +29,7 @@ use self::nav_rail::NavRail;
 use self::now_playing::NowPlaying;
 use self::pages::PageView;
 use self::side_panel::SidePanel;
+use self::sound::Sound;
 use self::store::{Store, act};
 
 const SHEETS_BELOW_REM: f64 = 56.0;
@@ -214,6 +216,7 @@ pub fn App01() -> impl IntoView {
                         <SidePanel store=store panel=shown_panel />
                     </Show>
                 </InlineSheet>
+                <Sound store=store />
                 <LiveRegion message=message />
             </div>
         </div>
