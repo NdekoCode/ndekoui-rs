@@ -134,7 +134,7 @@ pub fn Thread(studio: Signal<Studio>) -> Element {
                     if is_streaming {
                         p { class: "text-sm leading-relaxed",
                             "{streamed} "
-                            StreamCaret {}
+                            span { class: "relative", StreamCaret {} }
                         }
                     }
                 }

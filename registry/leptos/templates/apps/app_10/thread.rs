@@ -133,7 +133,7 @@ pub fn Thread(studio: RwSignal<Studio>) -> impl IntoView {
                 <ChatContainerContent class="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-4">
                     {rows}
                     <Show when=move || is_streaming.get()>
-                        <p class="text-sm leading-relaxed">{streamed} " " <StreamCaret /></p>
+                        <p class="text-sm leading-relaxed">{streamed} " " <span class="relative"><StreamCaret /></span></p>
                     </Show>
                 </ChatContainerContent>
             </ChatContainerRoot>
