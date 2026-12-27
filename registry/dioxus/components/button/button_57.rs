@@ -39,7 +39,7 @@ pub fn Button57() -> Element {
     let pieces = rolling_pieces_of(LABEL);
     rsx! {
         Button { variant: ButtonVariant::Outline, aria_label: LABEL,
-            span { aria_hidden: "true", class: "relative flex overflow-hidden",
+            span { aria_hidden: "true", dir: "auto", class: "relative flex overflow-hidden",
                 for (index, letter) in (0..).zip(pieces) {
                     span { key: "{index}", class: "relative flex flex-col",
                         span {

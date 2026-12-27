@@ -57,7 +57,7 @@ pub fn Button57() -> impl IntoView {
     let letters = letters.collect_view();
     view! {
         <Button variant=ButtonVariant::Outline attr:aria-label=LABEL>
-            <span aria-hidden="true" class="relative flex overflow-hidden">{letters}</span>
+            <span aria-hidden="true" dir="auto" class="relative flex overflow-hidden">{letters}</span>
         </Button>
     }
 }
