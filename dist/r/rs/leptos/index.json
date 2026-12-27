@@ -59353,7 +59353,7 @@
           "path": "registry/leptos/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "e93bcb14a3fceb74f76692be0f5ff865e4bed0506c7aec58c792b5f4f2b21037"
+          "sha256": "d2a841d03c21dede5649e49c3c105feb61b4e3c958837ecf6d9b179b4563e819"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
@@ -59396,7 +59396,7 @@
           "path": "registry/leptos/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "e93bcb14a3fceb74f76692be0f5ff865e4bed0506c7aec58c792b5f4f2b21037"
+          "sha256": "d2a841d03c21dede5649e49c3c105feb61b4e3c958837ecf6d9b179b4563e819"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
@@ -59440,7 +59440,7 @@
           "path": "registry/leptos/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "e93bcb14a3fceb74f76692be0f5ff865e4bed0506c7aec58c792b5f4f2b21037"
+          "sha256": "d2a841d03c21dede5649e49c3c105feb61b4e3c958837ecf6d9b179b4563e819"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/playlist.rs",
@@ -59497,7 +59497,7 @@
           "path": "registry/leptos/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "e93bcb14a3fceb74f76692be0f5ff865e4bed0506c7aec58c792b5f4f2b21037"
+          "sha256": "d2a841d03c21dede5649e49c3c105feb61b4e3c958837ecf6d9b179b4563e819"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/playlist.rs",
@@ -59546,13 +59546,13 @@
           "path": "registry/leptos/components/audio_player/audio_player_05.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/audio_player_05.rs",
-          "sha256": "cb2803a2caf074163f63a4a94b67b075243ccbd49301e711e97af0ec2b43a754"
+          "sha256": "33a46381e7d42a87eb74ce23fc6f0353a2aad2ea0e18be6fb6793c632149a195"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "e93bcb14a3fceb74f76692be0f5ff865e4bed0506c7aec58c792b5f4f2b21037"
+          "sha256": "d2a841d03c21dede5649e49c3c105feb61b4e3c958837ecf6d9b179b4563e819"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
@@ -59595,7 +59595,7 @@
           "path": "registry/leptos/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "e93bcb14a3fceb74f76692be0f5ff865e4bed0506c7aec58c792b5f4f2b21037"
+          "sha256": "d2a841d03c21dede5649e49c3c105feb61b4e3c958837ecf6d9b179b4563e819"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/playlist.rs",
@@ -59642,7 +59642,7 @@
           "path": "registry/leptos/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "e93bcb14a3fceb74f76692be0f5ff865e4bed0506c7aec58c792b5f4f2b21037"
+          "sha256": "d2a841d03c21dede5649e49c3c105feb61b4e3c958837ecf6d9b179b4563e819"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
@@ -59681,7 +59681,7 @@
           "path": "registry/leptos/components/audio_player/audio_player_08.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/audio_player_08.rs",
-          "sha256": "f7e69fb8d9074cc65e64b5cb637fffcde5ab50f14e7e0ae0d8ad34a1107fc248"
+          "sha256": "6c9617fa4458975874b05720392f37ee2611c5ad5b77ef1ec58ee4d031151df3"
         }
       ],
       "categories": [
@@ -59719,7 +59719,7 @@
           "path": "registry/leptos/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "e93bcb14a3fceb74f76692be0f5ff865e4bed0506c7aec58c792b5f4f2b21037"
+          "sha256": "d2a841d03c21dede5649e49c3c105feb61b4e3c958837ecf6d9b179b4563e819"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
@@ -59737,7 +59737,7 @@
       "name": "audio-player-10",
       "type": "registry:component",
       "title": "Voice recorder",
-      "description": "A recorder with a level meter, pause and a one minute limit, then playback before saving or deleting.",
+      "description": "A microphone recorder with a level meter, pause and a one minute limit, then playback before saving or deleting.",
       "dependencies": [
         {
           "name": "ndekoui-leptos",
@@ -59748,7 +59748,6 @@
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/media-clock.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/speech-envelope.json",
         "https://ui.ndekocode.dev/r/rs/leptos/audio-player.json",
         "https://ui.ndekocode.dev/r/rs/leptos/button.json",
         "https://ui.ndekocode.dev/r/rs/leptos/level-bars.json",
@@ -59760,19 +59759,31 @@
           "path": "registry/leptos/components/audio_player/audio_player_10.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/audio_player_10.rs",
-          "sha256": "1e2030b229ae3e774fe67f20cf30a94cc2b2fb666ee438acc97a85e7d78db422"
+          "sha256": "93a00651d238b2bdf2a35d7fcf802af6d98b10a7d6e0c4a532e1d759828bbb03"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "e93bcb14a3fceb74f76692be0f5ff865e4bed0506c7aec58c792b5f4f2b21037"
+          "sha256": "d2a841d03c21dede5649e49c3c105feb61b4e3c958837ecf6d9b179b4563e819"
+        },
+        {
+          "path": "registry/leptos/components/audio_player/parts/recorder.rs",
+          "type": "registry:component",
+          "target": "src/components/audio_player/parts/recorder.rs",
+          "sha256": "6c8d94fcda3647a6bffe7331c3bac6e5141a228c9b6fe131a45ecf6e4de64485"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
           "sha256": "60dafa921d457b31d8956e29d0b34f42faba70437a47775df7ed5f3152a9e3ca"
+        },
+        {
+          "path": "registry/leptos/components/audio_player/parts/web_audio.rs",
+          "type": "registry:component",
+          "target": "src/components/audio_player/parts/web_audio.rs",
+          "sha256": "c2e8776e4011c0352ab276e8564b09e62b59df2a08ca2233a74e7b2ef5169074"
         }
       ],
       "categories": [
@@ -59811,7 +59822,7 @@
           "path": "registry/leptos/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "e93bcb14a3fceb74f76692be0f5ff865e4bed0506c7aec58c792b5f4f2b21037"
+          "sha256": "d2a841d03c21dede5649e49c3c105feb61b4e3c958837ecf6d9b179b4563e819"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
@@ -59850,19 +59861,31 @@
           "path": "registry/leptos/components/audio_player/audio_player_12.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/audio_player_12.rs",
-          "sha256": "2d59dfd1a7f2054ce56f53ec02aecd10c1ee6057924b03e77a481d9b92acc227"
+          "sha256": "c68471bffc764ebebb579d2e477628ba46dd60b31e82efb9f4cfa9368f7fc399"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "e93bcb14a3fceb74f76692be0f5ff865e4bed0506c7aec58c792b5f4f2b21037"
+          "sha256": "d2a841d03c21dede5649e49c3c105feb61b4e3c958837ecf6d9b179b4563e819"
+        },
+        {
+          "path": "registry/leptos/components/audio_player/parts/equaliser.rs",
+          "type": "registry:component",
+          "target": "src/components/audio_player/parts/equaliser.rs",
+          "sha256": "7db105376648e0cfcd6a89e64d7eb2fe15cd038f2da7ade2e0fff906f2c9c631"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
           "sha256": "60dafa921d457b31d8956e29d0b34f42faba70437a47775df7ed5f3152a9e3ca"
+        },
+        {
+          "path": "registry/leptos/components/audio_player/parts/web_audio.rs",
+          "type": "registry:component",
+          "target": "src/components/audio_player/parts/web_audio.rs",
+          "sha256": "c2e8776e4011c0352ab276e8564b09e62b59df2a08ca2233a74e7b2ef5169074"
         }
       ],
       "categories": [
@@ -73603,7 +73626,7 @@
           "path": "registry/leptos/ui/audio_player.rs",
           "type": "registry:ui",
           "target": "src/components/ui/audio_player.rs",
-          "sha256": "a60ca063da014a917cdc6f5c547a946cf5381e256a23823bbb8bd358890f49b3"
+          "sha256": "136af053de131ab4ecbbf33c66e8e871a5ae14e9b6bd5d91e03f833d86fd418f"
         }
       ],
       "categories": [

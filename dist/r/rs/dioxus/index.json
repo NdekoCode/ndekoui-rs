@@ -59385,7 +59385,7 @@
           "path": "registry/dioxus/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "973c14aace97382f247d8ed1b3935ad635bfa9572add48c3eb9c4c88e445ef24"
+          "sha256": "5e56bc7ed132dbfbc1b9b9b96dbeab891089de97d298ae729ea23afde4687e35"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
@@ -59428,7 +59428,7 @@
           "path": "registry/dioxus/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "973c14aace97382f247d8ed1b3935ad635bfa9572add48c3eb9c4c88e445ef24"
+          "sha256": "5e56bc7ed132dbfbc1b9b9b96dbeab891089de97d298ae729ea23afde4687e35"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
@@ -59472,7 +59472,7 @@
           "path": "registry/dioxus/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "973c14aace97382f247d8ed1b3935ad635bfa9572add48c3eb9c4c88e445ef24"
+          "sha256": "5e56bc7ed132dbfbc1b9b9b96dbeab891089de97d298ae729ea23afde4687e35"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/playlist.rs",
@@ -59529,7 +59529,7 @@
           "path": "registry/dioxus/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "973c14aace97382f247d8ed1b3935ad635bfa9572add48c3eb9c4c88e445ef24"
+          "sha256": "5e56bc7ed132dbfbc1b9b9b96dbeab891089de97d298ae729ea23afde4687e35"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/playlist.rs",
@@ -59578,13 +59578,13 @@
           "path": "registry/dioxus/components/audio_player/audio_player_05.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/audio_player_05.rs",
-          "sha256": "82ba6d59b14fc52051b5c4d9c12b3303c2921d3cc06453d23f541ed7bbebd870"
+          "sha256": "133b0d3a89b7cc54186da787d441e52f0d659dddc36f39f1f27581fec94da30c"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "973c14aace97382f247d8ed1b3935ad635bfa9572add48c3eb9c4c88e445ef24"
+          "sha256": "5e56bc7ed132dbfbc1b9b9b96dbeab891089de97d298ae729ea23afde4687e35"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
@@ -59627,7 +59627,7 @@
           "path": "registry/dioxus/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "973c14aace97382f247d8ed1b3935ad635bfa9572add48c3eb9c4c88e445ef24"
+          "sha256": "5e56bc7ed132dbfbc1b9b9b96dbeab891089de97d298ae729ea23afde4687e35"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/playlist.rs",
@@ -59674,7 +59674,7 @@
           "path": "registry/dioxus/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "973c14aace97382f247d8ed1b3935ad635bfa9572add48c3eb9c4c88e445ef24"
+          "sha256": "5e56bc7ed132dbfbc1b9b9b96dbeab891089de97d298ae729ea23afde4687e35"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
@@ -59713,7 +59713,7 @@
           "path": "registry/dioxus/components/audio_player/audio_player_08.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/audio_player_08.rs",
-          "sha256": "16b51ecfaadf4dfe82a28c1b517c1129bbc92b63db28823f052cb79e1d4a8f26"
+          "sha256": "69bf241b1e3da443d306255711631ce1e80e0afccd0803fec8304fde1f679bd9"
         }
       ],
       "categories": [
@@ -59751,7 +59751,7 @@
           "path": "registry/dioxus/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "973c14aace97382f247d8ed1b3935ad635bfa9572add48c3eb9c4c88e445ef24"
+          "sha256": "5e56bc7ed132dbfbc1b9b9b96dbeab891089de97d298ae729ea23afde4687e35"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
@@ -59769,7 +59769,7 @@
       "name": "audio-player-10",
       "type": "registry:component",
       "title": "Voice recorder",
-      "description": "A recorder with a level meter, pause and a one minute limit, then playback before saving or deleting.",
+      "description": "A microphone recorder with a level meter, pause and a one minute limit, then playback before saving or deleting.",
       "dependencies": [
         {
           "name": "ndekoui-dioxus",
@@ -59780,7 +59780,6 @@
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/media-clock.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/speech-envelope.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/audio-player.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/level-bars.json",
@@ -59792,13 +59791,19 @@
           "path": "registry/dioxus/components/audio_player/audio_player_10.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/audio_player_10.rs",
-          "sha256": "5967fd71dc50b9dd7a32c275796b7747d82bdfc7cf3f4cd96f156fbd29ecf02b"
+          "sha256": "e90989b340bc5630d7acaad402e5a5128c41d09a8b96553370da7a95b3f56e2b"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "973c14aace97382f247d8ed1b3935ad635bfa9572add48c3eb9c4c88e445ef24"
+          "sha256": "5e56bc7ed132dbfbc1b9b9b96dbeab891089de97d298ae729ea23afde4687e35"
+        },
+        {
+          "path": "registry/dioxus/components/audio_player/parts/recorder.rs",
+          "type": "registry:component",
+          "target": "src/components/audio_player/parts/recorder.rs",
+          "sha256": "e308496b1ae81140763103bb28e849671f3010bb3c416b1de5969273a723f308"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
@@ -59843,7 +59848,7 @@
           "path": "registry/dioxus/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "973c14aace97382f247d8ed1b3935ad635bfa9572add48c3eb9c4c88e445ef24"
+          "sha256": "5e56bc7ed132dbfbc1b9b9b96dbeab891089de97d298ae729ea23afde4687e35"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
@@ -59882,13 +59887,19 @@
           "path": "registry/dioxus/components/audio_player/audio_player_12.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/audio_player_12.rs",
-          "sha256": "c2d67438336a8dc316785709daa032c00de7a55524c5afddc5bf883e6a087559"
+          "sha256": "56f94e7896e5ccdeab2cef2437f5af30ab28ad61cf38fe41218b896573f375f6"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "973c14aace97382f247d8ed1b3935ad635bfa9572add48c3eb9c4c88e445ef24"
+          "sha256": "5e56bc7ed132dbfbc1b9b9b96dbeab891089de97d298ae729ea23afde4687e35"
+        },
+        {
+          "path": "registry/dioxus/components/audio_player/parts/equaliser.rs",
+          "type": "registry:component",
+          "target": "src/components/audio_player/parts/equaliser.rs",
+          "sha256": "ea07ab7b9d810e9db2c4ec52bfcfc32f38e2c37a639296557025cf0d106d785e"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
@@ -73635,7 +73646,7 @@
           "path": "registry/dioxus/ui/audio_player.rs",
           "type": "registry:ui",
           "target": "src/components/ui/audio_player.rs",
-          "sha256": "8d5291f2072d234952d5b8c3efa06aeaa98eef853c4e83b3a76d2666eb1cc6a7"
+          "sha256": "b534ed854afeeb7917ae28e8da3c7edb2e4d60ed449c46c213e83594c37870e1"
         }
       ],
       "categories": [

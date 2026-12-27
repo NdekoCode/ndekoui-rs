@@ -1,6 +1,6 @@
 {
   "name": "audio_player_10",
-  "description": "A recorder with a level meter, pause and a one minute limit, then playback before saving or deleting.",
+  "description": "A microphone recorder with a level meter, pause and a one minute limit, then playback before saving or deleting.",
   "componentDependencies": [
     {
       "name": "theme",
@@ -9,11 +9,6 @@
     },
     {
       "name": "media_clock",
-      "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.1.0"
-    },
-    {
-      "name": "speech_envelope",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
       "rev": "v0.1.0"
     },

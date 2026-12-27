@@ -135,6 +135,17 @@ const ORCHARD: [Layer; 4] = [
 ];
 
 impl Cover {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Horizon => "horizon",
+            Self::Dunes => "dunes",
+            Self::Rings => "rings",
+            Self::Harbour => "harbour",
+            Self::Columns => "columns",
+            Self::Orchard => "orchard",
+        }
+    }
+
     fn layers(self) -> &'static [Layer] {
         match self {
             Self::Horizon => &HORIZON,
@@ -151,7 +162,11 @@ impl Cover {
 pub fn CoverArt(cover: Cover, #[props(into)] class: Option<String>) -> Element {
     let extra = class.unwrap_or_default();
     rsx! {
-        span { class: cn(&[FRAME, &extra]), "aria-hidden": "true",
+        span {
+            class: cn(&[FRAME, &extra]),
+            "aria-hidden": "true",
+            "data-slot": "cover-art",
+            "data-seed": cover.name(),
             svg { class: "size-full", view_box: "0 0 100 100",
                 for (index , layer) in cover.layers().iter().enumerate() {
                     path { key: "{index}", d: layer.d, style: layer.fill }

@@ -2351,7 +2351,7 @@
       "name": "audio-player-10",
       "type": "registry:component",
       "title": "Voice recorder",
-      "description": "A recorder with a level meter, pause and a one minute limit, then playback before saving or deleting.",
+      "description": "A microphone recorder with a level meter, pause and a one minute limit, then playback before saving or deleting.",
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/theme.json"
       ],
