@@ -264,7 +264,8 @@ Today `ndekoui mcp` serves the seven tools and the two prompts of the hosted ser
 - The Worker writes again only what depends on the arguments: the search, the pages of a list, an item and the install command. `tools/mcp/compare.mjs` asks both servers some 1,600 questions and fails when an answer differs. The Site workflow runs it before each deployment.
 - The Worker has no project to read, so a call names its `framework`, or the address does with `?framework=`. The instructions and the argument say so in place of the local wording.
 - A body over 64 KB is refused, any origin may call, and a person who opens the address lands on `/mcp/connect`.
-- Each call counts in the free plan's 100,000 Worker calls a day, shared with the recordings and the clips.
+- Each call counts in the free plan's 100,000 Worker calls a day, shared with the recordings and the clips. Past them, `/mcp`, `/videos` and `/audio` stop until midnight UTC, while the pages and the registry, which are files, go on.
+- One address gets 120 calls a minute (`host/mcp/limit.js`), then the answer 429. Cloudflare counts them apart in each of its locations. A refused call still reaches the Worker, so only a rate limiting rule of the zone keeps a flood out of the daily count.
 
 ## One site
 

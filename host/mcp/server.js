@@ -2,20 +2,12 @@ import { ProtocolError, ProtocolErrorCode, Server, createMcpHandler, fromJsonSch
 import { CfWorkerJsonSchemaValidator } from '@modelcontextprotocol/server/validators/cf-worker';
 
 import answers from './answers.json' with { type: 'json' };
+import { MCP_HEADERS } from './headers.js';
 import { Refusal, TOOLS } from './tools.js';
 
 const CONNECT_PAGE = '/mcp/connect';
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_PROMPT_LENGTH = 500;
-
-// The server is public and keeps no credentials: any page may call it.
-const CORS_HEADERS = {
-  'access-control-allow-origin': '*',
-  'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
-  'access-control-allow-headers': '*',
-  'access-control-expose-headers': '*',
-  'access-control-max-age': '86400',
-};
 
 const validator = new CfWorkerJsonSchemaValidator();
 const schemas = new Map();
@@ -89,7 +81,7 @@ function isBrowserVisit(request) {
 export async function answerMcp(request, readFile) {
   const { searchParams } = new URL(request.url);
   if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: CORS_HEADERS });
+    return new Response(null, { status: 204, headers: MCP_HEADERS });
   }
   if (isBrowserVisit(request)) {
     return Response.redirect(new URL(CONNECT_PAGE, request.url), 307);
@@ -102,7 +94,7 @@ export async function answerMcp(request, readFile) {
   });
   const answer = await handler.fetch(request);
   const headers = new Headers(answer.headers);
-  for (const [name, value] of Object.entries(CORS_HEADERS)) {
+  for (const [name, value] of Object.entries(MCP_HEADERS)) {
     headers.set(name, value);
   }
   return new Response(answer.body, { status: answer.status, headers });

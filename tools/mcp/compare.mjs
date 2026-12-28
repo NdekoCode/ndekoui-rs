@@ -97,12 +97,21 @@ const REFUSED = [
 
 const program = await startProgram(resolve(programPath), REGISTRY);
 
+// The server limits the calls of one address, so each question has its own.
+function addressOf(id) {
+  return `10.0.${Math.floor(id / 256)}.${id % 256}`;
+}
+
 let lastId = 0;
 async function askOnline(method, params) {
   lastId += 1;
   const response = await fetch(address, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json, text/event-stream',
+      'cf-connecting-ip': addressOf(lastId),
+    },
     body: JSON.stringify({ jsonrpc: '2.0', id: lastId, method, params }),
   });
   const body = await response.text();
