@@ -19,7 +19,7 @@ const [, , programPath, address] = process.argv;
 const { items } = JSON.parse(readFileSync(`${REGISTRY}/leptos/index.json`, 'utf8'));
 
 function searches() {
-  const queries = ['date range picker', 'Kanban', 'café', 'a', 'x', '  ', '!!', 'no such thing', 'button button', 'card a card', 'ai', 'ÉLÈVE', 'İstanbul', '1'];
+  const queries = ['date range picker', 'login form', 'signin SIGNUP', 'sidebar with user menu', 'no crypto chart', 'Kanban', 'café', 'a', 'x', '  ', '!!', 'no such thing', 'button button', 'card a card', 'ai', 'ÉLÈVE', 'İstanbul', '1'];
   const categories = new Set(items.flatMap((item) => item.categories));
   queries.push(...categories);
   for (const [place, { title, name, description }] of items.entries()) {
@@ -33,6 +33,7 @@ function searches() {
   }
   for (const kind of KINDS) {
     asked.push(['search_items', { query: 'button', kind }], ['search_items', { query: 'card', kind, limit: 3 }]);
+    asked.push(['search_items', { query: 'login form', kind }]);
   }
   return asked;
 }

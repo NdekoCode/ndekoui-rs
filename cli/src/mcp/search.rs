@@ -13,6 +13,7 @@ const DEFAULT_LIMIT: usize = 10;
 const MAX_LIMIT: usize = 50;
 const MAX_QUERY_LENGTH: usize = 200;
 const NO_MATCH_HINT: &str = "No match. Try fewer or broader words, or call list_items to browse.";
+const PARTIAL_HINT: &str = "No item has every word. These have the most of them.";
 
 const TITLE: FieldScores = FieldScores {
     prefix: 100,
@@ -42,6 +43,8 @@ const DESCRIPTION: FieldScores = FieldScores {
 const EXACT_TITLE_BONUS: u32 = 60;
 const TITLE_PHRASE_BONUS: u32 = 30;
 const SHORTEST_INNER_TOKEN: usize = 2;
+const LOGIN_WORDS: [&str; 5] = ["login", "logon", "signin", "signup", "register"];
+const LOGIN_CATEGORY: &str = "auth";
 
 #[derive(Deserialize, JsonSchema)]
 pub struct SearchArguments {
@@ -93,7 +96,13 @@ struct Query {
 
 struct Ranked<'a> {
     entry: &'a Entry,
+    matched: usize,
     score: u32,
+}
+
+struct Found<'a> {
+    entries: Vec<&'a Entry>,
+    is_partial: bool,
 }
 
 fn default_limit() -> usize {
@@ -104,18 +113,18 @@ pub fn answer(sources: &Sources, arguments: &SearchArguments) -> Result<CallTool
     check_length("query", &arguments.query, 1, MAX_QUERY_LENGTH)?;
     check_range("limit", arguments.limit, 1, MAX_LIMIT)?;
     let catalogue = sources.catalogue(arguments.framework)?;
-    let ranked = ranked(&catalogue.entries, &arguments.query);
-    let mut matches = Vec::new();
-    for entry in ranked {
+    let mut wanted = Vec::new();
+    for entry in &catalogue.entries {
         let is_wanted = is_of_kind(entry, arguments.kind);
         if is_wanted {
-            matches.push(entry);
+            wanted.push(entry);
         }
     }
+    let found = found(&wanted, &arguments.query);
 
-    let total = matches.len();
+    let total = found.entries.len();
     let shown_count = total.min(arguments.limit);
-    let shown = &matches[..shown_count];
+    let shown = &found.entries[..shown_count];
     let mut items = Vec::new();
     for entry in shown {
         let summary = entry.summary();
@@ -130,6 +139,8 @@ pub fn answer(sources: &Sources, arguments: &SearchArguments) -> Result<CallTool
     };
     if total == 0 {
         answer.hint = Some(NO_MATCH_HINT);
+    } else if found.is_partial {
+        answer.hint = Some(PARTIAL_HINT);
     }
     json_answer(&answer)
 }
@@ -141,27 +152,32 @@ fn is_of_kind(entry: &Entry, kind: Option<ItemKind>) -> bool {
     entry.kind == kind
 }
 
-fn ranked<'a>(entries: &'a [Entry], query: &str) -> Vec<&'a Entry> {
+// NOTE: keeps the items with the most words of the query, which are the items
+// with all of them when there are some.
+fn found<'a>(entries: &[&'a Entry], query: &str) -> Found<'a> {
     let query = Query::of(query);
-    let has_words = !query.tokens.is_empty();
-    if !has_words {
-        return Vec::new();
-    }
-    let mut scored = Vec::new();
+    let mut most_matched = 1;
+    let mut ranked = Vec::new();
     for entry in entries {
         let record = Record::of(entry);
-        let score = record.score(&query);
-        if score > 0 {
-            let ranked = Ranked { entry, score };
-            scored.push(ranked);
-        }
+        let (matched, score) = record.score(&query);
+        most_matched = most_matched.max(matched);
+        ranked.push(Ranked {
+            entry,
+            matched,
+            score,
+        });
     }
-    scored.sort_by(compare_ranked);
-    let mut found = Vec::new();
-    for ranked in scored {
-        found.push(ranked.entry);
+    ranked.retain(|one| one.matched == most_matched);
+    ranked.sort_by(compare_ranked);
+    let mut entries = Vec::new();
+    for one in ranked {
+        entries.push(one.entry);
     }
-    found
+    Found {
+        entries,
+        is_partial: most_matched < query.tokens.len(),
+    }
 }
 
 fn compare_ranked(first: &Ranked, second: &Ranked) -> Ordering {
@@ -187,7 +203,8 @@ impl Query {
         for word in text.split(' ') {
             let is_filled = !word.is_empty();
             if is_filled {
-                tokens.push(word.to_string());
+                let token = catalogue_word(word);
+                tokens.push(token.to_string());
             }
         }
         Self { text, tokens }
@@ -206,17 +223,18 @@ impl Record {
         }
     }
 
-    fn score(&self, query: &Query) -> u32 {
+    fn score(&self, query: &Query) -> (usize, u32) {
+        let mut matched = 0;
         let mut total = 0;
         for token in &query.tokens {
             let token_score = self.token_score(token);
-            if token_score == 0 {
-                return 0;
+            if token_score > 0 {
+                matched += 1;
             }
             total += token_score;
         }
         let bonus = self.phrase_bonus(query);
-        total + bonus
+        (matched, total + bonus)
     }
 
     fn token_score(&self, token: &str) -> u32 {
@@ -276,6 +294,14 @@ impl Prepared {
         }
         0
     }
+}
+
+fn catalogue_word(word: &str) -> &str {
+    let is_about_login = LOGIN_WORDS.contains(&word);
+    if is_about_login {
+        return LOGIN_CATEGORY;
+    }
+    word
 }
 
 fn kind_terms(kind: ItemKind) -> &'static str {
