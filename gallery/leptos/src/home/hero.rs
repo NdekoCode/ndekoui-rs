@@ -114,7 +114,7 @@ fn BuiltWith() -> impl IntoView {
                 <FrameworkMark framework=Framework::Dioxus /> "Dioxus"
             </span>
             <span class="flex items-center gap-2">
-                "Installed with" <TerminalIcon class="size-4" /> "cargo"
+                "Installed with" <TerminalIcon class="size-4" /> "cargo or npx"
             </span>
         </p>
     }

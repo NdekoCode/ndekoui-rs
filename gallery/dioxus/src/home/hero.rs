@@ -116,7 +116,7 @@ fn BuiltWith() -> Element {
             span { class: "flex items-center gap-2",
                 "Installed with"
                 TerminalIcon { class: "size-4" }
-                "cargo"
+                "cargo or npx"
             }
         }
     }
