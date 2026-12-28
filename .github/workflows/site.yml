@@ -19,7 +19,6 @@ env:
   WASM_BINDGEN_VERSION: 0.2.130
   WASM_BINDGEN_SHA256: 9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f
   WASM_SPLIT_VERSION: 0.2.5
-  WRANGLER_VERSION: 4.177.0
   PLAYWRIGHT_VERSION: 1.57.0
 
 jobs:
@@ -31,7 +30,7 @@ jobs:
       matrix:
         framework: [leptos, dioxus]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Compiling the Leptos gallery takes about 20 GB, more than the machine has.
       - name: Add swap
@@ -43,7 +42,7 @@ jobs:
           free -h
           df -h /
 
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: tools
         with:
           path: ~/build-tools
@@ -69,7 +68,7 @@ jobs:
           export PATH=~/build-tools/bin:$PATH
           tools/deploy/build-gallery.sh ${{ matrix.framework }} "$RUNNER_TEMP/gallery"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.framework }}
           path: ${{ runner.temp }}/gallery
@@ -81,9 +80,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: ${{ runner.temp }}/built
 
@@ -104,7 +103,7 @@ jobs:
         env:
           WRANGLER_SEND_METRICS: "false"
         run: |
-          npx --yes "wrangler@$WRANGLER_VERSION" dev --config host/wrangler.jsonc --assets "$RUNNER_TEMP/site" --ip 127.0.0.1 --port 8790 >"$RUNNER_TEMP/worker.log" 2>&1 &
+          host/node_modules/.bin/wrangler dev --config host/wrangler.jsonc --assets "$RUNNER_TEMP/site" --ip 127.0.0.1 --port 8790 >"$RUNNER_TEMP/worker.log" 2>&1 &
           curl --silent --show-error --output /dev/null --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:8790/mcp
           node tools/mcp/compare.mjs target/debug/ndekoui http://127.0.0.1:8790/mcp || { cat "$RUNNER_TEMP/worker.log"; exit 1; }
 
@@ -113,4 +112,4 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes "wrangler@$WRANGLER_VERSION" deploy --config host/wrangler.jsonc --assets "$RUNNER_TEMP/site"
+        run: host/node_modules/.bin/wrangler deploy --config host/wrangler.jsonc --assets "$RUNNER_TEMP/site"
