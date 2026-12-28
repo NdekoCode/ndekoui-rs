@@ -1,6 +1,8 @@
+import { isOverLimit, tooManyCalls } from './mcp/limit.js';
 import { answerMcp } from './mcp/server.js';
 
 const MCP_ADDRESS = '/mcp';
+const READING_METHODS = ['GET', 'HEAD'];
 const ASKED_PART = /^bytes=(\d+)-(\d*)$/;
 
 // Safari plays a recording only when the host can send a part of it, which
@@ -38,7 +40,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === MCP_ADDRESS) {
+      if (await isOverLimit(request, env.MCP_LIMITER)) {
+        return tooManyCalls();
+      }
       return answerMcp(request, (path) => siteJson(env, new URL(path, url)));
+    }
+    if (!READING_METHODS.includes(request.method)) {
+      return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } });
     }
     const file = await env.ASSETS.fetch(url);
     if (!file.ok) {

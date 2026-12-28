@@ -10,6 +10,7 @@ const TITLES = { leptos: 'Leptos', dioxus: 'Dioxus' };
 
 const HELD_HINT = 'Call get_item again with file set to one of filesNotSent to read it.';
 const NO_MATCH_HINT = 'No match. Try fewer or broader words, or call list_items to browse.';
+const PARTIAL_HINT = 'No item has every word. These have the most of them.';
 const CATEGORY_HINT = 'Nothing in that category. Call list_categories for the slugs.';
 
 // Prepared once, when Cloudflare starts the Worker, and not at each call.
@@ -64,13 +65,16 @@ function addCommand(framework, names) {
 
 function searchItems({ framework, query, kind, limit = 10 }) {
   const catalogue = catalogueOf(framework);
-  let found = itemsFound(catalogue.records, query);
+  let { records } = catalogue;
   if (kind) {
-    found = found.filter((item) => item.kind === kind);
+    records = records.filter(({ item }) => item.kind === kind);
   }
+  const { found, isPartial } = itemsFound(records, query);
   const answer = { framework, query, total: found.length, items: found.slice(0, limit) };
   if (found.length === 0) {
     answer.hint = NO_MATCH_HINT;
+  } else if (isPartial) {
+    answer.hint = PARTIAL_HINT;
   }
   return json(answer);
 }

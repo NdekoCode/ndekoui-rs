@@ -13,6 +13,8 @@ const FIELDS = Object.keys(SCORES);
 const EXACT_TITLE_BONUS = 60;
 const TITLE_PHRASE_BONUS = 30;
 const SHORTEST_INNER_TOKEN = 2;
+const LOGIN_WORDS = ['login', 'logon', 'signin', 'signup', 'register'];
+const LOGIN_CATEGORY = 'auth';
 
 const KIND_TERMS = {
   primitive: 'primitive primitives',
@@ -69,15 +71,16 @@ function phraseBonus(title, query) {
 }
 
 function scoreOf(record, query, tokens) {
+  let matched = 0;
   let total = 0;
   for (const [token, count] of tokens) {
     const score = tokenScore(record, token);
-    if (score === 0) {
-      return 0;
+    if (score > 0) {
+      matched += count;
     }
     total += score * count;
   }
-  return total + phraseBonus(record.title, query);
+  return { matched, score: total + phraseBonus(record.title, query) };
 }
 
 function compareFound(first, second) {
@@ -88,29 +91,38 @@ function compareFound(first, second) {
   return first.item.title.length - second.item.title.length;
 }
 
+function catalogueWord(word) {
+  if (LOGIN_WORDS.includes(word)) {
+    return LOGIN_CATEGORY;
+  }
+  return word;
+}
+
 // A word asked twice counts twice, and is looked for once.
-function tokensOf(query) {
+function tokensOf(words) {
   const tokens = new Map();
-  for (const token of query.split(' ')) {
+  for (const word of words) {
+    const token = catalogueWord(word);
     const count = tokens.get(token) ?? 0;
     tokens.set(token, count + 1);
   }
   return tokens;
 }
 
+// Keeps the items with the most words of the query, which are the items with
+// all of them when there are some.
 export function itemsFound(records, asked) {
   const query = normalized(asked);
-  if (!query) {
-    return [];
-  }
-  const tokens = tokensOf(query);
-  const found = [];
+  const words = query.split(' ').filter(Boolean);
+  const tokens = tokensOf(words);
+  let mostMatched = 1;
+  const ranked = [];
   for (const record of records) {
-    const score = scoreOf(record, query, tokens);
-    if (score > 0) {
-      found.push({ item: record.item, score });
-    }
+    const { matched, score } = scoreOf(record, query, tokens);
+    mostMatched = Math.max(mostMatched, matched);
+    ranked.push({ item: record.item, matched, score });
   }
-  found.sort(compareFound);
-  return found.map(({ item }) => item);
+  const best = ranked.filter(({ matched }) => matched === mostMatched);
+  best.sort(compareFound);
+  return { found: best.map(({ item }) => item), isPartial: mostMatched < words.length };
 }
