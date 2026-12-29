@@ -17,6 +17,7 @@ use dioxus::prelude::*;
 use self::model::presets::PRESETS;
 use self::workbench::ThemesWorkbench;
 use crate::kit::page::count_label_of;
+use crate::site::page_heading::PageHeading;
 use crate::site::scroll::use_scroll_to_named_target;
 
 const PAGE_TITLE: &str = "Themes for Leptos, Dioxus and Tailwind CSS - ndekoui";
@@ -26,16 +27,15 @@ const SHORT_CODE: &str = "[&_.overflow-auto]:max-h-80";
 #[component]
 pub fn ThemesPage() -> Element {
     let count = count_label_of(PRESETS.len(), "theme", "themes");
+    let lead = format!("{count} that recolour every piece at once.");
     use_scroll_to_named_target();
     rsx! {
         document::Title { "{PAGE_TITLE}" }
         div { class: "flex flex-col gap-14",
-            header { class: "flex flex-col gap-1",
-                p { class: "text-primary-ink text-xs font-medium", "{count}" }
-                h1 { class: "text-2xl font-semibold text-balance sm:text-3xl", "Themes" }
-                p { class: "text-muted-foreground max-w-xl text-[13px] text-balance",
-                    "Recolour every ndekoui piece at once. A theme sets the primary colour, brand text, the focus ring and the chart colours for light and dark, and this page measures each pair against WCAG AA."
-                }
+            PageHeading {
+                title: "Themes",
+                lead,
+                description: "Each sets the primary colour, brand text, the focus ring and the chart colours, measured against WCAG AA in light and dark.",
             }
             ThemesWorkbench {}
         }

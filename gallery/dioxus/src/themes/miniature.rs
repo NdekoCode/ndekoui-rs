@@ -6,7 +6,7 @@ pub fn ThemeMiniature(scope: &'static str, #[props(default)] class: &'static str
     let classes = cn(&["bg-background flex h-14 items-end rounded-lg p-1.5", class]);
     rsx! {
         span { "aria-hidden": "true", "data-theme": scope, class: "{classes}",
-            span { class: "bg-card flex w-full items-center gap-2 rounded-md px-2 py-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.06)]",
+            span { class: "bg-card flex w-full items-center gap-2 rounded-lg px-2 py-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.06)]",
                 span { class: "bg-primary text-primary-foreground rounded-full px-2 text-[11px] leading-4 font-semibold",
                     "Aa"
                 }

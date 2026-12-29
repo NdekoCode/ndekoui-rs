@@ -9,12 +9,9 @@ use super::model::presets::{Preset, default_preset};
 use super::model::share::{GENERATOR_ANCHOR, choice_from_search, share_url_of};
 use super::preset_gallery::PresetGallery;
 use super::preview::ThemePreview;
+use crate::site::page_heading::GroupHeading;
 use crate::site::palette::use_page_palette;
 use crate::site::query_of;
-
-const SECTION_TITLE: &str = "text-base font-semibold";
-
-const SECTION_LEAD: &str = "text-muted-foreground text-[13px]";
 
 const CUSTOM_NAME: &str = "custom theme";
 
@@ -71,15 +68,14 @@ pub fn ThemesWorkbench() -> Element {
     };
 
     rsx! {
-        div { class: "grid grid-cols-1 gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start",
+        div { class: "grid grid-cols-1 gap-x-6 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start",
             section {
                 "aria-labelledby": "themes-gallery-title",
                 class: "flex flex-col gap-5 lg:col-start-1 lg:row-start-1",
-                div { class: "flex flex-col gap-1",
-                    h2 { id: "themes-gallery-title", class: SECTION_TITLE, "Pick a theme" }
-                    p { class: SECTION_LEAD,
-                        "The whole site takes its colours. Each one installs with a single command and changes colour only."
-                    }
+                GroupHeading {
+                    id: "themes-gallery-title",
+                    title: "Pick a theme",
+                    description: "The whole site takes its colours. Each one installs with a single command and changes colour only.",
                 }
                 PresetGallery { picked_name, on_pick: pick_preset }
             }
@@ -95,11 +91,10 @@ pub fn ThemesWorkbench() -> Element {
                 id: GENERATOR_ANCHOR,
                 "aria-labelledby": "themes-generator-title",
                 class: "flex scroll-mt-20 flex-col gap-5 lg:col-start-1 lg:row-start-3",
-                div { class: "flex flex-col gap-1",
-                    h2 { id: "themes-generator-title", class: SECTION_TITLE, "Make your own" }
-                    p { class: SECTION_LEAD,
-                        "Choose a hue, a neutral family and a radius. A lightness moves only as far as a pair needs to stay readable, and the result is a stylesheet to paste or a link to share."
-                    }
+                GroupHeading {
+                    id: "themes-generator-title",
+                    title: "Make your own",
+                    description: "Choose a hue, a neutral family and a radius. A lightness moves only as far as a pair needs to stay readable, and the result is a stylesheet to paste or a link to share.",
                 }
                 ThemeGeneratorPanel {
                     choice: choice(),
