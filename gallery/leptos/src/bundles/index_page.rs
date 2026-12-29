@@ -5,6 +5,7 @@ use crate::bundle_pages::{BundleGroup, entries_of, groups_of, view_path_of};
 use crate::kit::page::count_label_of;
 use crate::site::bundle_tiles::{BundleTile, BundleTileGrid};
 use crate::site::framework_switch::FrameworkSupport;
+use crate::site::page_heading::PageHeading;
 
 fn tile_of(kind: BundleKind, group: &'static BundleGroup) -> Option<BundleTile> {
     let copy = kind.copy();
@@ -46,20 +47,15 @@ pub fn BundleIndexPage(kind: BundleKind) -> impl IntoView {
     let groups = groups_of(kind.slug());
     let count = count_label_of(total_of(&groups), copy.singular, copy.plural);
     let groups_view = groups_view_of(kind, &groups);
+    let support = || view! { <FrameworkSupport /> };
     view! {
         <div class="flex flex-col gap-12">
-            <header class="grid gap-6 md:grid-cols-2 md:items-end">
-                <div class="flex flex-col gap-2">
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-                        <p class="text-primary-ink text-xs font-medium">{count}</p>
-                        <FrameworkSupport />
-                    </div>
-                    <h1 class="text-3xl font-semibold text-balance sm:text-4xl">{copy.title}</h1>
-                </div>
-                <p class="text-muted-foreground max-w-md text-[13px] text-pretty md:justify-self-end">
-                    {copy.lead}
-                </p>
-            </header>
+            <PageHeading
+                title=copy.title
+                lead=format!("{count}.")
+                description=copy.lead
+                action=support
+            />
             {groups_view}
         </div>
     }
