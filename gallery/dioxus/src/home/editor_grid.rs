@@ -1,19 +1,19 @@
 use dioxus::prelude::*;
-use ndekoui_dioxus::icons::CodeIcon;
+use ndekoui_dioxus::cn;
 
-use crate::components::lib::brand_logos::{BrandLogo, BrandSlug};
-use crate::mcp::content::{OTHER_CLIENT_ID, SERVER_COMMAND, client_path_of};
+use crate::components::lib::brand_logos::BrandSlug;
+use crate::mcp::client_mark::app_tile_of;
+use crate::mcp::content::{ClientMark, OTHER_CLIENT_ID, SERVER_COMMAND, client_path_of};
 use crate::site::copy_button::CopyButton;
+use crate::site::tray_style::{TRAY, TRAY_CELL};
 
 const SETUP_COMMAND: &str = "ndekoui mcp init --client";
-
-const NEUTRAL_TILE: &str = "#27272a";
 
 struct Client {
     name: &'static str,
     id: &'static str,
     guide_id: &'static str,
-    mark: Option<BrandSlug>,
+    mark: ClientMark,
 }
 
 const CLIENTS: [Client; 4] = [
@@ -21,45 +21,27 @@ const CLIENTS: [Client; 4] = [
         name: "Claude Code",
         id: "claude",
         guide_id: "claude-code",
-        mark: Some(BrandSlug::ClaudeCode),
+        mark: ClientMark::Brand(BrandSlug::ClaudeCode),
     },
     Client {
         name: "Codex",
         id: "codex",
         guide_id: "codex",
-        mark: Some(BrandSlug::Codex),
+        mark: ClientMark::Brand(BrandSlug::Codex),
     },
     Client {
         name: "Cursor",
         id: "cursor",
         guide_id: "cursor",
-        mark: Some(BrandSlug::Cursor),
+        mark: ClientMark::Brand(BrandSlug::Cursor),
     },
     Client {
         name: "VS Code",
         id: "vscode",
         guide_id: "vs-code",
-        mark: None,
+        mark: ClientMark::Neutral,
     },
 ];
-
-fn tile_colour_of(mark: Option<BrandSlug>) -> &'static str {
-    let Some(mark) = mark else {
-        return NEUTRAL_TILE;
-    };
-    mark.brand().hex
-}
-
-fn mark_view_of(mark: Option<BrandSlug>) -> Element {
-    let Some(mark) = mark else {
-        return rsx! {
-            CodeIcon { class: "size-5 text-white" }
-        };
-    };
-    rsx! {
-        BrandLogo { brand: mark, class: "size-5 text-white dark:text-white" }
-    }
-}
 
 #[component]
 fn CommandLine(#[props(into)] command: String, label: &'static str) -> Element {
@@ -72,17 +54,12 @@ fn CommandLine(#[props(into)] command: String, label: &'static str) -> Element {
 }
 
 fn client_cell_of(client: &'static Client) -> Element {
-    let tile = tile_colour_of(client.mark);
     let name = client.name;
     let command = format!("{SETUP_COMMAND} {}", client.id);
     let guide_path = client_path_of(client.guide_id);
     rsx! {
-        li { class: "bg-background flex min-h-36 min-w-0 flex-col justify-between gap-8 p-5",
-            span {
-                style: "--tile:{tile}",
-                class: "flex size-10 items-center justify-center rounded-[0.7rem] bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--tile)_80%,white),var(--tile))] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22),inset_0_0_0_1px_rgb(255_255_255/0.08),0_1px_2px_rgb(0_0_0/0.3)]",
-                {mark_view_of(client.mark)}
-            }
+        li { class: cn(&[TRAY_CELL, "flex min-h-36 flex-col justify-between gap-8 p-5"]),
+            {app_tile_of(client.mark)}
             div { class: "flex flex-col gap-2",
                 a { href: guide_path, class: "focus-visible:ring-ring/25 w-fit rounded-sm text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]", "{name}" }
                 CommandLine { command, label: "Copy the setup command" }
@@ -95,17 +72,15 @@ fn client_cell_of(client: &'static Client) -> Element {
 pub fn EditorGrid() -> Element {
     let other_path = client_path_of(OTHER_CLIENT_ID);
     rsx! {
-        div { class: "hairline-ring ring-border overflow-hidden rounded-2xl",
-            ul { class: "bg-border grid grid-cols-1 gap-(--hairline) sm:grid-cols-2 lg:grid-cols-4",
-                {CLIENTS.iter().map(client_cell_of)}
-                li { class: "bg-background col-span-full flex flex-wrap items-center justify-between gap-4 p-5",
-                    p { class: "text-muted-foreground text-sm text-pretty",
-                        "Using an app that is not listed? Have it start the server with this command, or "
-                        a { href: other_path, class: "text-foreground focus-visible:ring-ring/25 rounded-sm underline underline-offset-4 outline-none focus-visible:ring-[3px]", "see the setup" }
-                        "."
-                    }
-                    CommandLine { command: SERVER_COMMAND, label: "Copy the server command" }
+        ul { class: cn(&[TRAY, "grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-4"]),
+            {CLIENTS.iter().map(client_cell_of)}
+            li { class: cn(&[TRAY_CELL, "col-span-full flex flex-wrap items-center justify-between gap-4 px-5 py-4"]),
+                p { class: "text-muted-foreground text-sm text-pretty",
+                    "Using an app that is not listed? Have it start the server with this command, or "
+                    a { href: other_path, class: "text-foreground focus-visible:ring-ring/25 rounded-sm underline underline-offset-4 outline-none focus-visible:ring-[3px]", "see the setup" }
+                    "."
                 }
+                CommandLine { command: SERVER_COMMAND, label: "Copy the server command" }
             }
         }
     }

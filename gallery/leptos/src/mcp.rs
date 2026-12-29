@@ -1,6 +1,6 @@
 mod client_choice;
 mod client_guide;
-mod client_mark;
+pub mod client_mark;
 #[path = "../../shared/mcp.rs"]
 pub mod content;
 mod reference;
