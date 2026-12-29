@@ -148,7 +148,7 @@ pub fn EditorMarquee() -> impl IntoView {
     view! {
         <div
             node_ref=root
-            class="flex overflow-hidden py-[0.12em] text-[4.5rem] leading-[1.2] font-semibold tracking-[-0.03em] whitespace-nowrap sm:text-[8rem] lg:text-[10.5rem]"
+            class="flex overflow-hidden py-[0.24em] text-[4.5rem] leading-[1.2] font-semibold tracking-[-0.03em] whitespace-nowrap sm:text-[8rem] lg:text-[10.5rem]"
         >
             <div class="flex w-max" style:transform=move || transform.get()>
                 <span node_ref=first_copy class="shrink-0 pr-[0.4em]">

@@ -146,7 +146,7 @@ pub fn EditorMarquee() -> Element {
     rsx! {
         div {
             id: MARQUEE_ID,
-            class: "flex overflow-hidden py-[0.12em] text-[4.5rem] leading-[1.2] font-semibold tracking-[-0.03em] whitespace-nowrap sm:text-[8rem] lg:text-[10.5rem]",
+            class: "flex overflow-hidden py-[0.24em] text-[4.5rem] leading-[1.2] font-semibold tracking-[-0.03em] whitespace-nowrap sm:text-[8rem] lg:text-[10.5rem]",
             div { class: "flex w-max",
                 span { class: "shrink-0 pr-[0.4em]", Line {} }
                 for _ in 1..COPIES {
