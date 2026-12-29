@@ -1,30 +1,43 @@
 use leptos::prelude::*;
 
+use super::kit_group_nav::kit_group_id_of;
 use super::kit_item::KitItem;
 use super::{KitGroup, KitUnit};
-use crate::registry::registry_item_of;
+use crate::registry::{RegistryItem, registry_item_of};
+use crate::site::page_heading::GroupHeading;
+use crate::site::tile_rows::without_holes;
+use crate::site::tray::Tray;
 
-fn tile_of(unit: &'static KitUnit) -> Option<impl IntoView> {
+type ShownUnit = (&'static RegistryItem, &'static KitUnit);
+
+fn shown_unit_of(unit: &'static KitUnit) -> Option<ShownUnit> {
     let item = registry_item_of(unit.name)?;
-    let tile = view! { <KitItem item unit /> };
-    Some(tile)
+    Some((item, unit))
+}
+
+pub fn shown_units_of(group: &'static KitGroup) -> Vec<ShownUnit> {
+    group.units.iter().filter_map(shown_unit_of).collect()
 }
 
 #[component]
 pub fn KitGroupSection(group: &'static KitGroup) -> impl IntoView {
+    let section_id = kit_group_id_of(group.id);
     let heading_id = format!("kit-{}", group.id);
     let labelled_by = heading_id.clone();
-    let tiles = group.units.iter().filter_map(tile_of);
+    let units = shown_units_of(group);
+    let widths: Vec<_> = units.iter().map(|(_, unit)| unit.width).collect();
+    let widths = without_holes(&widths);
+    let tiles = units.into_iter().zip(widths);
+    let tiles = tiles.map(|((item, unit), width)| view! { <KitItem item unit width /> });
     let tiles = tiles.collect_view();
     view! {
-        <section aria-labelledby=labelled_by class="flex flex-col gap-5">
-            <div class="flex flex-col gap-1">
-                <h2 id=heading_id class="scroll-mt-20 text-base font-semibold">
-                    {group.title}
-                </h2>
-                <p class="text-muted-foreground text-[13px]">{group.description}</p>
-            </div>
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-6">{tiles}</div>
+        <section
+            id=section_id
+            aria-labelledby=labelled_by
+            class="flex scroll-mt-36 flex-col gap-6"
+        >
+            <GroupHeading id=heading_id title=group.title description=group.description />
+            <Tray class="sm:grid-cols-6">{tiles}</Tray>
         </section>
     }
 }

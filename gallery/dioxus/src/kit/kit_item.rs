@@ -5,10 +5,11 @@ use super::{KitUnit, PreviewWidth, kit_full_page_path_of};
 use crate::registry::RegistryItem;
 use crate::site::preview_stage::PreviewStage;
 use crate::site::tile_header::{TileHeader, TitleTag};
+use crate::site::tray_style::TRAY_CELL;
 
-pub const TRAY: &str = "bg-foreground/[0.025] flex min-w-0 scroll-mt-20 flex-col rounded-2xl p-1.5";
+const TILE: &str = "flex min-w-0 scroll-mt-32 flex-col";
 
-pub const STAGE: &str = "bg-card hairline-ring ring-border min-h-48 flex-1 rounded-[calc(var(--radius-2xl)-0.375rem)] shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
+const STAGE: &str = "min-h-48 flex-1";
 
 pub fn width_class_of(width: PreviewWidth) -> &'static str {
     match width {
@@ -26,16 +27,20 @@ fn stage_padding_of(width: PreviewWidth) -> &'static str {
 }
 
 #[component]
-pub fn KitItem(item: &'static RegistryItem, unit: &'static KitUnit) -> Element {
+pub fn KitItem(
+    item: &'static RegistryItem,
+    unit: &'static KitUnit,
+    width: PreviewWidth,
+) -> Element {
     let full_page_path = kit_full_page_path_of(item.name);
-    let width_class = width_class_of(unit.width);
-    let tray_class = cn(&[TRAY, width_class]);
-    let stage_padding = stage_padding_of(unit.width);
-    let stage_class = cn(&[STAGE, stage_padding]);
+    let width_class = width_class_of(width);
+    let tile_class = cn(&[TILE, width_class]);
+    let stage_padding = stage_padding_of(width);
+    let stage_class = cn(&[TRAY_CELL, STAGE, stage_padding]);
     let item_name = item.name;
     let demo = unit.demo;
     rsx! {
-        article { id: "{item_name}", class: "{tray_class}",
+        article { id: "{item_name}", class: "{tile_class}",
             TileHeader {
                 title: item.title,
                 title_as: TitleTag::H3,

@@ -33,7 +33,7 @@ pub fn TileHeader(
         view! { <FullPageButton href title class=FULL_PAGE_BUTTON /> }
     });
     view! {
-        <header class="@container/tile-header flex items-center gap-3 py-1.5 ps-3 pe-0.5">
+        <header class="@container/tile-header flex items-center gap-3 py-1.5 ps-3.5 pe-0.5">
             <div class="flex min-w-0 flex-1 flex-col">
                 {heading}
                 <div class="flex min-w-0 items-center gap-0.5">
