@@ -1,5 +1,6 @@
 use crate::docs::docs_example_at;
 
+use super::introduction::INTRODUCTION;
 use super::of_this_gallery;
 use super::pages::{NAVIGATION, PAGES};
 
@@ -30,6 +31,7 @@ pub enum Inline {
         children: &'static [Inline],
     },
     Break,
+    MotionCount,
 }
 
 #[derive(PartialEq)]
@@ -81,6 +83,8 @@ pub enum Block {
     },
     Section(&'static [Block]),
     Preview(Example),
+    MotionHighlights,
+    MotionIndex,
     ByFlavour(ByFlavour<&'static [Block]>),
 }
 
@@ -157,7 +161,11 @@ fn is_page_shown(page: &DocsPage) -> bool {
     is_section_shown(page.slug, page.blocks)
 }
 
+// NOTE: the introduction is written by hand, so it stands in for the one the converter writes in `PAGES`.
 pub fn docs_page_at(path: &str) -> Option<&'static DocsPage> {
+    if path == DOCS_ROUTE {
+        return Some(&INTRODUCTION);
+    }
     let is_docs_path = path.starts_with(DOCS_ROUTE);
     if !is_docs_path {
         return None;
@@ -193,6 +201,16 @@ pub fn shown_groups() -> Vec<&'static NavGroup> {
     groups
         .filter(|group| !shown_items_of(group).is_empty())
         .collect()
+}
+
+// NOTE: the first group holds the guides, the others the motion components.
+pub fn motion_groups() -> Vec<&'static NavGroup> {
+    shown_groups().into_iter().skip(1).collect()
+}
+
+pub fn motion_count() -> usize {
+    let groups = motion_groups().into_iter();
+    groups.map(|group| shown_items_of(group).len()).sum()
 }
 
 pub fn headings_of(page: &DocsPage, shows_manual: bool) -> Vec<Heading> {
@@ -251,7 +269,9 @@ fn collect_headings(
             | Block::Source { .. }
             | Block::Command { .. }
             | Block::Install { .. }
-            | Block::Preview(_) => {}
+            | Block::Preview(_)
+            | Block::MotionHighlights
+            | Block::MotionIndex => {}
         }
     }
 }

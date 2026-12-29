@@ -3,7 +3,11 @@ mod code;
 #[path = "../../docs/content.rs"]
 mod content;
 mod example;
+#[path = "../../docs/introduction.rs"]
+mod introduction;
 mod layout;
+mod motion_highlights;
+mod motion_index;
 mod navigation;
 #[path = "../../docs/pages.rs"]
 mod pages;
