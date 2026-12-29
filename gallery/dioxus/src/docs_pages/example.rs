@@ -1,12 +1,13 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
-use super::code::FileCode;
+use super::code::{FileCode, TRAY_FILE_SURFACE};
 use super::content::{Example, example_path_of};
 use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
 use crate::docs::docs_example_at;
 use crate::site::full_page_button::FullPageButton;
 use crate::site::replay_button::ReplayButton;
+use crate::site::tray_style::{TRAY, TRAY_CELL, TRAY_CORNERS};
 
 const PREVIEW: &str = "preview";
 
@@ -43,31 +44,32 @@ pub fn ExamplePreview(slug: &'static str, example: &'static Example) -> Element 
         return rsx! {};
     };
     let draw = entry.demo;
+    let tray_class = cn(&[TRAY, "relative w-full min-w-0"]);
+    let preview_class = cn(&[TRAY_CELL, "mt-0"]);
+    let code_class = cn(&[TRAY_CORNERS, "mt-0"]);
     rsx! {
         div { class: "not-prose relative z-0 flex items-center justify-between pb-4",
-            Tabs { default_value: PREVIEW, class: "relative mr-auto w-full",
-                TabsList {
-                    TabsTrigger { value: PREVIEW, "Preview" }
-                    TabsTrigger { value: CODE, "Code" }
-                }
-                div { class: "absolute top-1.5 right-0",
+            Tabs { default_value: PREVIEW, class: tray_class,
+                div { class: "flex items-center justify-between p-0.5 pb-2",
+                    TabsList {
+                        TabsTrigger { value: PREVIEW, "Preview" }
+                        TabsTrigger { value: CODE, "Code" }
+                    }
                     FullPageButton {
                         href: path,
                         title: example.title,
                         class: "text-muted-foreground",
                     }
                 }
-                TabsContent {
-                    value: PREVIEW,
-                    class: "bg-card hairline-ring ring-border shadow-[0_1px_2px_rgb(0_0_0/0.04)]",
+                TabsContent { value: PREVIEW, class: preview_class,
                     ExampleStage {
                         class: example.class,
                         is_replayable: example.is_replayable,
                         demo: move |()| draw(),
                     }
                 }
-                TabsContent { value: CODE,
-                    FileCode { file: example.file }
+                TabsContent { value: CODE, class: code_class,
+                    FileCode { file: example.file, surface: TRAY_FILE_SURFACE }
                 }
             }
         }
