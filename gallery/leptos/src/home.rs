@@ -13,6 +13,7 @@ mod primitives_showcase;
 mod replay;
 pub mod reveal;
 pub mod section_heading;
+mod state_chip;
 mod statement;
 mod states;
 mod tile_field;
@@ -100,7 +101,7 @@ pub fn HomePage() -> impl IntoView {
             <AnnouncementBar />
             <SiteHeader is_wide=true />
             <main class=PAGE_RHYTHM>
-                <HomeHero component_phrase=phrase.clone()>
+                <HomeHero>
                     <PauseOffscreen>
                         <HeroShowcase />
                     </PauseOffscreen>
