@@ -7,6 +7,8 @@ use super::model::presets::Preset;
 use crate::site::code_preview::CodePreview;
 use crate::site::copy_field::CopyField;
 use crate::site::install_command::install_command_of;
+use crate::site::tray::{Tray, TrayCell};
+use crate::site::tray_style::TRAY_CORNERS;
 
 #[component]
 pub fn ThemeDetails(#[prop(into)] preset: Signal<&'static Preset>) -> impl IntoView {
@@ -18,24 +20,28 @@ pub fn ThemeDetails(#[prop(into)] preset: Signal<&'static Preset>) -> impl IntoV
     let checks = Signal::derive(move || preset.get().checks());
     let stylesheet = Signal::derive(move || preset.get().stylesheet().to_string());
     view! {
-        <section aria-labelledby="themes-details-title" class="flex flex-col gap-4">
-            <div class="flex flex-col gap-1">
-                <h3 id="themes-details-title" class="text-sm font-medium">
-                    {move || preset.get().title}
-                </h3>
-                <p class="text-muted-foreground text-[13px]">
-                    {move || preset.get().description}
-                </p>
-            </div>
-            <CopyField value=command label=copy_label />
-            <ContrastTable checks />
-            <div class=SHORT_CODE>
-                <div class="not-prose rounded-xl text-[13px]">
-                    <CodePreview code=stylesheet>
+        <section aria-labelledby="themes-details-title">
+            <Tray>
+                <TrayCell class="flex flex-col gap-4 p-5">
+                    <div class="flex flex-col gap-0.5">
+                        <h3 id="themes-details-title" class="text-base font-medium">
+                            {move || preset.get().title}
+                        </h3>
+                        <p class="text-muted-foreground text-[13px]">
+                            {move || preset.get().description}
+                        </p>
+                    </div>
+                    <CopyField value=command label=copy_label />
+                </TrayCell>
+                <TrayCell class="p-5">
+                    <ContrastTable checks />
+                </TrayCell>
+                <div class=SHORT_CODE>
+                    <CodePreview code=stylesheet class=TRAY_CORNERS>
                         <CssLines css=stylesheet />
                     </CodePreview>
                 </div>
-            </div>
+            </Tray>
         </section>
     }
 }

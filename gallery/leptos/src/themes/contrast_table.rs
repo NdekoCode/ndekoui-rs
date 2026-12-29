@@ -72,7 +72,7 @@ pub fn ContrastTable(#[prop(into)] checks: Signal<Vec<ContrastCheck>>) -> impl I
     let rows = core_pairs.map(row_of).collect_view();
     let summary = move || checks.with(|checks| summary_of(checks));
     view! {
-        <div class="bg-foreground/[0.04] flex flex-col gap-2 rounded-lg px-3 py-2.5">
+        <div class="flex flex-col gap-2">
             <table class="w-full text-[13px]">
                 <caption class="sr-only">"Contrast of the colours this theme sets"</caption>
                 <thead>

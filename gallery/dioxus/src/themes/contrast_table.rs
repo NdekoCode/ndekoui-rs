@@ -56,7 +56,7 @@ pub fn ContrastTable(checks: Vec<ContrastCheck>) -> Element {
     let summary = summary_of(&checks);
     let core_pairs = CONTRAST_PAIRS.iter().filter(|pair| pair.is_core);
     rsx! {
-        div { class: "bg-foreground/[0.04] flex flex-col gap-2 rounded-lg px-3 py-2.5",
+        div { class: "flex flex-col gap-2",
             table { class: "w-full text-[13px]",
                 caption { class: "sr-only", "Contrast of the colours this theme sets" }
                 thead {

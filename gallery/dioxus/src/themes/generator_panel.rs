@@ -11,6 +11,8 @@ use super::model::neutrals::{NEUTRAL_FAMILIES, NeutralFamily};
 use crate::components::ui::segments::{Segment, Segments};
 use crate::site::code_preview::CodePreview;
 use crate::site::copy_field::CopyField;
+use crate::site::tray::{Tray, TrayCell};
+use crate::site::tray_style::TRAY_CORNERS;
 
 fn neutral_segments() -> Vec<Segment> {
     let segment_of = |family: NeutralFamily| Segment::new(family.id(), family.label());
@@ -74,56 +76,55 @@ pub fn ThemeGeneratorPanel(
     };
 
     rsx! {
-        div { class: "bg-foreground/[0.025] rounded-2xl p-1.5",
-            div { class: "bg-card hairline-ring ring-border flex flex-col gap-6 rounded-[calc(var(--radius-2xl)-0.375rem)] p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:p-5",
-                div { class: "flex flex-col gap-5",
-                    ControlRow { label: "Hue", value: "{choice.hue}°",
-                        HueSlider { hue: choice.hue, on_hue_change: change_hue }
+        Tray {
+            TrayCell { class: "flex flex-col gap-5 p-5",
+                ControlRow { label: "Hue", value: "{choice.hue}°",
+                    HueSlider { hue: choice.hue, on_hue_change: change_hue }
+                }
+                ControlRow { label: "Neutral family",
+                    Segments {
+                        value: choice.neutral.id(),
+                        segments: neutral_segments(),
+                        on_value_change: change_neutral,
+                        label: "Neutral family",
+                        class: "w-full sm:w-64",
                     }
-                    ControlRow { label: "Neutral family",
-                        Segments {
-                            value: choice.neutral.id(),
-                            segments: neutral_segments(),
-                            on_value_change: change_neutral,
-                            label: "Neutral family",
-                            class: "w-full sm:w-64",
-                        }
+                }
+                ControlRow { label: "Radius",
+                    Segments {
+                        value: choice.radius,
+                        segments: radius_segments(),
+                        on_value_change: change_radius,
+                        label: "Radius",
+                        class: "w-full sm:w-80",
                     }
-                    ControlRow { label: "Radius",
-                        Segments {
-                            value: choice.radius,
-                            segments: radius_segments(),
-                            on_value_change: change_radius,
-                            label: "Radius",
-                            class: "w-full sm:w-80",
+                }
+            }
+            TrayCell { class: "flex flex-col gap-4 p-5",
+                div { class: "flex flex-wrap items-start gap-x-4 gap-y-3",
+                    ThemeMiniature { scope: CUSTOM_SCOPE, class: "w-32 shrink-0" }
+                    ul { class: "text-muted-foreground flex min-w-48 flex-1 flex-col gap-1 text-xs",
+                        for note in theme.notes {
+                            li { key: "{note}", "{note}" }
                         }
                     }
                 }
-                div { class: "flex flex-col gap-3",
-                    div { class: "flex flex-wrap items-start gap-x-4 gap-y-3",
-                        ThemeMiniature { scope: CUSTOM_SCOPE, class: "w-32 shrink-0" }
-                        ul { class: "text-muted-foreground flex min-w-48 flex-1 flex-col gap-1 text-xs",
-                            for note in theme.notes {
-                                li { key: "{note}", "{note}" }
-                            }
-                        }
-                    }
-                    ContrastTable { checks: theme.checks }
+                ContrastTable { checks: theme.checks }
+            }
+            div { class: "flex flex-wrap items-baseline justify-between gap-x-4 px-5 pt-3 pb-1.5",
+                span { class: "text-[13px] font-medium", "Stylesheet" }
+                p { class: "text-muted-foreground text-xs",
+                    "Paste it after the ndekoui theme in your stylesheet."
                 }
-                div { class: "flex flex-col gap-5",
-                    ControlRow { label: "Stylesheet",
-                        div { class: SHORT_CODE,
-                            CodePreview { code: stylesheet.clone(),
-                                CssLines { css: stylesheet }
-                            }
-                        }
-                        p { class: "text-muted-foreground text-xs",
-                            "Paste it after the ndekoui theme in your stylesheet."
-                        }
-                    }
-                    ControlRow { label: "Link to this theme",
-                        CopyField { value: share_url, label: "Copy the link to this theme" }
-                    }
+            }
+            div { class: SHORT_CODE,
+                CodePreview { code: stylesheet.clone(), class: TRAY_CORNERS,
+                    CssLines { css: stylesheet }
+                }
+            }
+            TrayCell { class: "p-5",
+                ControlRow { label: "Link to this theme",
+                    CopyField { value: share_url, label: "Copy the link to this theme" }
                 }
             }
         }
