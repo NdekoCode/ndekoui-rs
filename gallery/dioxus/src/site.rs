@@ -1,6 +1,7 @@
 pub mod bundle_tiles;
 #[path = "../../shared/catalogue.rs"]
 pub mod catalogue;
+pub mod category_tray;
 pub mod code_dialog;
 #[path = "../../shared/code_files.rs"]
 pub mod code_files;
