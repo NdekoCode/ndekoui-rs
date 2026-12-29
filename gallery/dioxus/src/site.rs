@@ -25,6 +25,7 @@ pub mod offscreen_pause;
 pub mod page_events;
 pub mod palette;
 pub mod preview_stage;
+pub mod question_cards;
 pub mod replay_button;
 #[path = "../../shared/rust_tones.rs"]
 mod rust_tones;
