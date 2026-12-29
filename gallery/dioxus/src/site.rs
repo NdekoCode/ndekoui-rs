@@ -36,6 +36,9 @@ pub mod theme;
 pub mod theme_switch;
 pub mod theme_toggle;
 pub mod tile_header;
+pub mod tray;
+#[path = "../../shared/tray_style.rs"]
+pub mod tray_style;
 
 pub fn query_of(route: &str) -> &str {
     let without_fragment = route.split('#').next().unwrap_or_default();
