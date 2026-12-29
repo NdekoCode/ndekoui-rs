@@ -37,6 +37,8 @@ pub mod theme_switch;
 pub mod theme_toggle;
 mod theme_transition;
 pub mod tile_header;
+#[path = "../../shared/tile_rows.rs"]
+pub mod tile_rows;
 pub mod tray;
 #[path = "../../shared/tray_style.rs"]
 pub mod tray_style;
