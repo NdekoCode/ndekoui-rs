@@ -1,21 +1,16 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
-use ndekoui_dioxus::icons::{GithubIcon, MenuIcon, StarIcon};
-use ndekoui_dioxus::menu::MenuLinkItem;
-use ndekoui_dioxus::motion::{Transition, TravelGroup, use_travel, use_travel_group};
-use ndekoui_dioxus::use_prefers_reduced_motion;
+use ndekoui_dioxus::icons::{GithubIcon, StarIcon};
 
 use super::framework_switch::FrameworkSwitch;
 use super::logo::NdekoUiLogo;
-use super::navigation::{NAVIGATION, REPOSITORY_URL, aria_current_of};
+use super::navigation::REPOSITORY_URL;
 use super::page_events::use_page_events;
+use super::section_menu::SectionMenu;
+use super::section_navigation::SectionNavigation;
 use super::site_search::SiteSearch;
 use super::theme_toggle::ThemeToggle;
-use crate::components::lib::recipes::MENU_ITEM;
-use crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};
-use crate::components::ui::dropdown_menu::{
-    Align, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger,
-};
+use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::path_of;
 
 const BAR: &str =
@@ -25,10 +20,6 @@ const SCROLLED_BAR: &str = "bg-background/80 shadow-[0_1px_0_var(--border)] back
 
 const ROW: &str =
     "mx-auto flex h-16 w-full items-center gap-4 px-4 md:grid md:grid-cols-[1fr_auto_1fr]";
-
-const SECTION: &str = "text-muted-foreground aria-[current=page]:text-foreground hover:text-foreground focus-visible:ring-ring/25 relative rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors outline-none focus-visible:ring-[3px]";
-
-const HIGHLIGHT_TRAVEL: Transition = Transition::spring(0.3, 0.0);
 
 const SCROLL_WATCH: &str = r#"
 const scrolledAfterPx = 8;
@@ -62,91 +53,13 @@ fn container_width_of(is_wide: bool) -> &'static str {
     "max-w-6xl md:px-6"
 }
 
-fn travel_transition_of(prefers_reduced_motion: bool) -> Transition {
-    if prefers_reduced_motion {
-        return Transition::Instant;
-    }
-    HIGHLIGHT_TRAVEL
-}
-
-#[component]
-fn SectionMenu(path: String) -> Element {
-    let button = button_variants(ButtonVariant::Ghost, ButtonSize::IconSm);
-    let trigger_class = cn(&[&button, "md:hidden"]);
-    rsx! {
-        DropdownMenu {
-            DropdownMenuTrigger { class: trigger_class, aria_label: "Open the sections menu", MenuIcon {} }
-            DropdownMenuContent { align: Align::End, class: "min-w-40",
-                for link in NAVIGATION {
-                    MenuLinkItem {
-                        key: "{link.href}",
-                        href: link.href,
-                        class: MENU_ITEM,
-                        aria_current: aria_current_of(&path, link.href),
-                        {link.label}
-                    }
-                }
-            }
-        }
-    }
-}
-
-#[component]
-fn SectionHighlight(travel: TravelGroup, transition: Transition) -> Element {
-    let highlight = use_travel(travel, transition);
-    rsx! {
-        span {
-            "data-ndekoui-travel": highlight.mark(),
-            onmounted: move |event| highlight.on_mounted(event),
-            "aria-hidden": "true",
-            class: "bg-foreground/[0.06] absolute inset-0 rounded-full",
-        }
-    }
-}
-
-#[component]
-fn SectionNavigation(path: String) -> Element {
-    let mut hovered = use_signal(|| None::<&'static str>);
-    let mut visit = use_signal(|| 0_u32);
-    let travel = use_travel_group();
-    let prefers_reduced_motion = use_prefers_reduced_motion();
-    let transition = travel_transition_of(prefers_reduced_motion());
-    let mut clear_hover = move || {
-        hovered.set(None);
-        visit += 1;
-    };
-    let visit_part = visit().to_string();
-    rsx! {
-        nav {
-            "aria-label": "Sections",
-            class: "hidden items-center md:flex",
-            onpointerleave: move |_| clear_hover(),
-            for link in NAVIGATION {
-                a {
-                    key: "{link.href}",
-                    href: link.href,
-                    "aria-current": aria_current_of(&path, link.href),
-                    onpointerenter: move |_| hovered.set(Some(link.href)),
-                    onfocus: move |_| hovered.set(Some(link.href)),
-                    onblur: move |_| clear_hover(),
-                    class: SECTION,
-                    if hovered() == Some(link.href) {
-                        SectionHighlight { travel: travel.part(&visit_part), transition }
-                    }
-                    span { class: "relative", {link.label} }
-                }
-            }
-        }
-    }
-}
-
 #[component]
 fn GithubStarLink() -> Element {
     rsx! {
         Button {
             variant: ButtonVariant::Outline,
             size: ButtonSize::Sm,
-            class: "hidden rounded-full xl:inline-flex",
+            class: "hidden rounded-full lg:inline-flex",
             href: REPOSITORY_URL,
             "aria-label": "Star ndekoui-rs on GitHub",
             GithubIcon {}
@@ -168,6 +81,7 @@ pub fn SiteHeader(#[props(default)] is_wide: bool) -> Element {
     rsx! {
         header { "data-scrolled": "{is_scrolled}", class: "{bar_class}",
             div { class: "{row_class}",
+                SectionNavigation { path }
                 div { class: "flex items-center gap-3 md:gap-2 lg:gap-3",
                     a {
                         href: "/",
@@ -177,7 +91,6 @@ pub fn SiteHeader(#[props(default)] is_wide: bool) -> Element {
                     }
                     FrameworkSwitch {}
                 }
-                SectionNavigation { path }
                 div { class: "ml-auto flex items-center gap-1 md:justify-self-end",
                     SiteSearch {}
                     SectionMenu { path }

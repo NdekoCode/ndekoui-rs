@@ -14,6 +14,7 @@ pub mod frameworks;
 pub mod full_page_button;
 pub mod install_command;
 pub mod lazy_preview;
+pub mod library_card;
 pub mod logo;
 #[path = "../../shared/navigation.rs"]
 pub mod navigation;
@@ -28,6 +29,8 @@ pub mod replay_button;
 mod rust_tones;
 mod scaled_frame;
 pub mod scroll;
+mod section_menu;
+mod section_navigation;
 pub mod site_footer;
 pub mod site_header;
 mod site_search;

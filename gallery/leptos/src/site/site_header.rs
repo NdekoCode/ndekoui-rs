@@ -1,22 +1,16 @@
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
-use ndekoui_leptos::icons::{GithubIcon, MenuIcon, StarIcon};
-use ndekoui_leptos::menu::MenuLinkItem;
-use ndekoui_leptos::motion::{Transition, TravelGroup, use_travel, use_travel_group};
-use ndekoui_leptos::position::Align;
-use ndekoui_leptos::use_prefers_reduced_motion;
+use ndekoui_leptos::icons::{GithubIcon, StarIcon};
 
 use super::framework_switch::FrameworkSwitch;
 use super::logo::NdekoUiLogo;
-use super::navigation::{NAVIGATION, REPOSITORY_URL, SectionLink, aria_current_of};
+use super::navigation::REPOSITORY_URL;
+use super::section_menu::SectionMenu;
+use super::section_navigation::SectionNavigation;
 use super::site_search::SiteSearch;
 use super::theme_toggle::ThemeToggle;
-use crate::components::lib::recipes::MENU_ITEM;
-use crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};
-use crate::components::ui::dropdown_menu::{
-    DropdownMenu, DropdownMenuContent, DropdownMenuTrigger,
-};
+use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 const SCROLLED_AFTER_PX: f64 = 8.0;
 
@@ -27,10 +21,6 @@ const SCROLLED_BAR: &str = "bg-background/80 shadow-[0_1px_0_var(--border)] back
 
 const ROW: &str =
     "mx-auto flex h-16 w-full items-center gap-4 px-4 md:grid md:grid-cols-[1fr_auto_1fr]";
-
-const SECTION: &str = "text-muted-foreground aria-[current=page]:text-foreground hover:text-foreground focus-visible:ring-ring/25 relative rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors outline-none focus-visible:ring-[3px]";
-
-const HIGHLIGHT_TRAVEL: Transition = Transition::spring(0.3, 0.0);
 
 fn has_left_top() -> bool {
     let scroll_y = window().scroll_y().unwrap_or_default();
@@ -51,104 +41,13 @@ fn container_width_of(is_wide: bool) -> &'static str {
     "max-w-6xl md:px-6"
 }
 
-fn travel_transition_of(prefers_reduced_motion: bool) -> Transition {
-    if prefers_reduced_motion {
-        return Transition::Instant;
-    }
-    HIGHLIGHT_TRAVEL
-}
-
-#[component]
-fn SectionMenu(path: StoredValue<String>) -> impl IntoView {
-    let button = button_variants(ButtonVariant::Ghost, ButtonSize::IconSm);
-    let trigger_class = cn(&[&button, "md:hidden"]);
-    let item_of = move |link: &'static SectionLink| {
-        let current = path.with_value(|path| aria_current_of(path, link.href));
-        view! {
-            <MenuLinkItem href=link.href class=MENU_ITEM attr:aria-current=current>
-                {link.label}
-            </MenuLinkItem>
-        }
-    };
-    view! {
-        <DropdownMenu>
-            <DropdownMenuTrigger class=trigger_class attr:aria-label="Open the sections menu">
-                <MenuIcon />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align=Align::End class="min-w-40">
-                {NAVIGATION.iter().map(item_of).collect_view()}
-            </DropdownMenuContent>
-        </DropdownMenu>
-    }
-}
-
-#[component]
-fn SectionHighlight(travel: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
-    let highlight = use_travel(travel, transition);
-    view! {
-        <span
-            node_ref=highlight.node()
-            aria-hidden="true"
-            class="bg-foreground/[0.06] absolute inset-0 rounded-full"
-        ></span>
-    }
-}
-
-#[component]
-fn SectionNavigation(path: StoredValue<String>) -> impl IntoView {
-    let hovered = RwSignal::new(None::<&'static str>);
-    let visit = RwSignal::new(0_u32);
-    let travel = use_travel_group();
-    let prefers_reduced_motion = use_prefers_reduced_motion();
-    let transition = Signal::derive(move || travel_transition_of(prefers_reduced_motion.get()));
-    let clear_hover = move || {
-        hovered.set(None);
-        visit.update(|visit| *visit += 1);
-    };
-    let link_of = move |link: &'static SectionLink| {
-        let current = path.with_value(|path| aria_current_of(path, link.href));
-        let is_hovered = Memo::new(move |_| hovered.get() == Some(link.href));
-        let show_hover = move || hovered.set(Some(link.href));
-        let highlight = move || {
-            let is_shown = is_hovered.get();
-            is_shown.then(|| {
-                let visit = visit.get_untracked().to_string();
-                let travel = travel.part(&visit);
-                view! { <SectionHighlight travel transition /> }
-            })
-        };
-        view! {
-            <a
-                href=link.href
-                aria-current=current
-                on:pointerenter=move |_| show_hover()
-                on:focus=move |_| show_hover()
-                on:blur=move |_| clear_hover()
-                class=SECTION
-            >
-                {highlight}
-                <span class="relative">{link.label}</span>
-            </a>
-        }
-    };
-    view! {
-        <nav
-            aria-label="Sections"
-            class="hidden items-center md:flex"
-            on:pointerleave=move |_| clear_hover()
-        >
-            {NAVIGATION.iter().map(link_of).collect_view()}
-        </nav>
-    }
-}
-
 #[component]
 fn GithubStarLink() -> impl IntoView {
     view! {
         <Button
             variant=ButtonVariant::Outline
             size=ButtonSize::Sm
-            class="hidden rounded-full xl:inline-flex"
+            class="hidden rounded-full lg:inline-flex"
             href=REPOSITORY_URL
             attr:aria-label="Star ndekoui-rs on GitHub"
         >
@@ -179,6 +78,7 @@ pub fn SiteHeader(#[prop(optional)] is_wide: bool) -> impl IntoView {
     view! {
         <header data-scrolled=scrolled_state class=bar_class>
             <div class=row_class>
+                <SectionNavigation path />
                 <div class="flex items-center gap-3 md:gap-2 lg:gap-3">
                     <a
                         href="/"
@@ -189,7 +89,6 @@ pub fn SiteHeader(#[prop(optional)] is_wide: bool) -> impl IntoView {
                     </a>
                     <FrameworkSwitch />
                 </div>
-                <SectionNavigation path />
                 <div class="ml-auto flex items-center gap-1 md:justify-self-end">
                     <SiteSearch />
                     <SectionMenu path />
