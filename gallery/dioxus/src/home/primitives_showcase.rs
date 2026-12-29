@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::UserIcon;
 
 use crate::components::hooks::use_timeouts::use_timeouts;
@@ -20,6 +21,7 @@ use crate::components::ui::select::{
 use crate::components::ui::slider::{Slider, SliderThumbValue};
 use crate::components::ui::switch::Switch;
 use crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsTab};
+use crate::site::tray_style::{TRAY, TRAY_CELL};
 
 const SAVE_MS: u64 = 800;
 
@@ -246,14 +248,12 @@ fn DigestRadios() -> Element {
 #[component]
 fn Cell(name: &'static str, motion: &'static str, children: Element) -> Element {
     rsx! {
-        li { class: "flex flex-col gap-3",
-            div { class: "bg-foreground/[0.025] flex h-44 items-center justify-center rounded-2xl px-4",
-                {children}
+        li { class: cn(&[TRAY_CELL, "flex flex-col p-5"]),
+            div { class: "flex flex-col gap-0.5",
+                p { class: "text-base font-medium", "{name}" }
+                p { class: "text-muted-foreground text-[13px]", "{motion}" }
             }
-            div { class: "flex flex-col gap-0.5 px-1",
-                p { class: "text-[13px] font-medium", "{name}" }
-                p { class: "text-muted-foreground text-xs", "{motion}" }
-            }
+            div { class: "flex h-36 items-center justify-center", {children} }
         }
     }
 }
@@ -261,7 +261,7 @@ fn Cell(name: &'static str, motion: &'static str, children: Element) -> Element 
 #[component]
 pub fn PrimitivesShowcase() -> Element {
     rsx! {
-        ul { class: "grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-4",
+        ul { class: cn(&[TRAY, "grid gap-1.5 sm:grid-cols-2 lg:grid-cols-4"]),
             Cell { name: "Button", motion: "Gives on press, then its label morphs", MorphingSave {} }
             Cell { name: "Dialog", motion: "Resizes to the content of each step", InviteDialog {} }
             Cell { name: "Tabs", motion: "The thumb travels to the new choice", PeriodTabs {} }
