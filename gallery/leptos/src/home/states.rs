@@ -5,7 +5,6 @@ mod state_tile;
 use std::collections::BTreeMap;
 
 use leptos::prelude::*;
-use ndekoui_leptos::icons::RepeatIcon;
 use ndekoui_leptos::json::JsonValue;
 
 use self::data::{
@@ -29,6 +28,7 @@ use crate::components::run::run_01::ToolCallGroup;
 use crate::components::run::run_05::ContextWindowBar;
 use crate::components::ui::morph_button::{MorphButton, MorphState};
 use crate::components::voice::voice_01::{VoiceOrb, VoiceState, use_microphone_level};
+use crate::site::tray::Tray;
 
 const TRAY_CARD: &str = "bg-card hairline-ring ring-foreground/12 dark:ring-foreground/15 flex flex-col gap-1 rounded-[calc(var(--radius-2xl)-0.25rem)] p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
@@ -155,7 +155,7 @@ fn save_picture(state: Signal<MorphState>, _entered_at: Signal<f64>) -> impl Int
 #[component]
 fn StateShowcase() -> impl IntoView {
     view! {
-        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <Tray class="md:grid-cols-2 xl:grid-cols-3">
             <StateTile
                 title="Tool call"
                 name="run-01"
@@ -220,7 +220,7 @@ fn StateShowcase() -> impl IntoView {
                 class="md:col-span-2 xl:col-span-1"
                 picture=save_picture
             />
-        </div>
+        </Tray>
     }
 }
 
@@ -230,11 +230,9 @@ pub fn StatesSection(class: &'static str) -> impl IntoView {
         <section aria-labelledby="states-title" class=class>
             <SectionHeading
                 id="states-title"
-                icon=RepeatIcon
-                eyebrow="Every state"
-                lead="See what changes"
-                title="from one state to the next"
-                description="Each component plays through its states here: queued, running, waiting on you, done, failed. Pick one to hold it. The motion between two states is part of what you install."
+                title="Watch each piece go from one state to the next"
+                lead="Queued, running, waiting on you, done, failed."
+                description="Pick a state to hold it."
             />
             <Reveal is_large=true>
                 <StateShowcase />

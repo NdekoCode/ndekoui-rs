@@ -1,4 +1,5 @@
 use crate::components::lib::brand_logos::BrandSlug;
+use crate::site::question_cards::Question;
 
 pub const MCP_PAGE_PATH: &str = "/mcp/connect";
 
@@ -509,13 +510,7 @@ pub const EXAMPLE_PROMPTS: [&str; 5] = [
     "Read the ndekoui design guidelines, then review this card against them and fix what differs",
 ];
 
-pub struct Question {
-    pub id: &'static str,
-    pub question: &'static str,
-    pub answer: &'static str,
-}
-
-pub const QUESTIONS: [Question; 7] = [
+pub const QUESTIONS: &[Question] = &[
     Question {
         id: "changes",
         question: "Can the server change my project?",

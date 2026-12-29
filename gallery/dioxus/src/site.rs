@@ -23,6 +23,7 @@ pub mod near_screen;
 pub mod not_found;
 pub mod offscreen_pause;
 pub mod page_events;
+pub mod page_heading;
 pub mod palette;
 pub mod preview_stage;
 pub mod question_cards;

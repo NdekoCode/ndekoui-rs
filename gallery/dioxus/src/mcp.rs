@@ -7,37 +7,47 @@ mod reference;
 mod snippet_block;
 
 use dioxus::prelude::*;
-use ndekoui_dioxus::Orientation;
+use ndekoui_dioxus::icons::ArrowRightIcon;
+use ndekoui_dioxus::{Orientation, cn};
 
 use self::client_choice::{show_client, use_requested_client};
 use self::client_guide::client_guide_of;
-use self::client_mark::client_mark_of;
+use self::client_mark::{app_tile_of, client_mark_of};
 use self::content::{
     CLIENTS, Client, SERVER_ADDRESS, SERVER_COMMAND, SETUP_SECTION_ID, client_tab_id_of,
 };
 use self::reference::{ExamplesSection, McpFaq, ToolsSection, ValuePoints};
 use crate::components::ui::animated_size::AnimatedSize;
-use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsPanel, TabsTab};
 use crate::home::reveal::use_reveal_watch;
 use crate::home::section_heading::SectionHeading;
 use crate::site::copy_field::CopyField;
+use crate::site::page_heading::PageHeading;
+use crate::site::tray_style::{TRAY, TRAY_CELL, TRAY_CELL_LINK};
 
 const PAGE_TITLE: &str = "MCP server for Leptos and Dioxus components - ndekoui";
 
-#[component]
-fn HeroActions(chosen: Signal<&'static str>) -> Element {
-    let featured = CLIENTS.iter().filter(|client| client.is_featured);
+const HERO_CELLS: &str = "grid grid-cols-2 gap-1.5 lg:grid-cols-4";
+
+const CLIENT_CELL: &str =
+    "flex h-full min-h-36 w-full flex-col justify-between gap-8 p-5 text-start";
+
+const SERVER_CELL: &str =
+    "col-span-full flex flex-col justify-between gap-3 px-5 py-4 lg:col-span-2";
+
+fn client_cell_of(client: &'static Client, chosen: Signal<&'static str>) -> Element {
+    let name = client.name;
+    let cell_class = cn(&[TRAY_CELL, TRAY_CELL_LINK, CLIENT_CELL]);
     rsx! {
-        div { class: "flex flex-wrap gap-2",
-            for client in featured {
-                Button {
-                    key: "{client.id}",
-                    variant: ButtonVariant::Outline,
-                    size: ButtonSize::Lg,
-                    onclick: move |_| show_client(chosen, client.id),
-                    {client_mark_of(client.mark)}
-                    "Add to {client.name}"
+        li { key: "{client.id}",
+            button {
+                r#type: "button",
+                onclick: move |_| show_client(chosen, client.id),
+                class: cell_class,
+                {app_tile_of(client.mark)}
+                span { class: "flex items-center gap-1 text-sm font-medium",
+                    "Add to {name}"
+                    ArrowRightIcon { class: "size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 max-sm:hidden" }
                 }
             }
         }
@@ -45,34 +55,48 @@ fn HeroActions(chosen: Signal<&'static str>) -> Element {
 }
 
 #[component]
-fn McpHero(chosen: Signal<&'static str>) -> Element {
+fn ServerCell(
+    lead: &'static str,
+    text: &'static str,
+    value: &'static str,
+    copy_label: &'static str,
+) -> Element {
+    let cell_class = cn(&[TRAY_CELL, SERVER_CELL]);
     rsx! {
-        section { class: "grid gap-8 md:grid-cols-2 md:items-start",
-            div { class: "flex flex-col gap-3",
-                p { class: "text-primary-ink text-xs font-medium", "MCP server" }
-                h1 { class: "text-3xl font-semibold text-balance sm:text-4xl",
-                    "Connect Claude Code, Cursor and Codex to ndekoui with MCP"
-                }
+        li { class: cell_class,
+            p { class: "text-muted-foreground text-sm text-pretty",
+                span { class: "text-foreground font-medium", "{lead}" }
+                " {text}"
             }
-            div { class: "flex flex-col gap-5",
-                p { class: "text-muted-foreground max-w-md text-sm text-pretty",
-                    "Give your coding agent the whole catalogue. It searches the primitives, components, blocks and templates, reads their source, installs them with one command and writes the code around them by the rules of the design system."
+            CopyField { value, label: copy_label }
+        }
+    }
+}
+
+#[component]
+fn McpHero(chosen: Signal<&'static str>) -> Element {
+    let tray_class = cn(&[TRAY, HERO_CELLS]);
+    let featured = CLIENTS.iter().filter(|client| client.is_featured);
+    rsx! {
+        section { class: "flex flex-col gap-10",
+            PageHeading {
+                title: "Connect Claude Code, Cursor and Codex to ndekoui with MCP",
+                lead: "Give your coding agent the whole catalogue.",
+                description: "It searches the primitives, components, blocks and templates, reads their source, installs them with one command and writes the code around them by the rules of the design system.",
+            }
+            ul { class: tray_class,
+                {featured.map(|client| client_cell_of(client, chosen))}
+                ServerCell {
+                    lead: "Using an app that is not listed?",
+                    text: "Have it start this command as a local server, with no sign-in.",
+                    value: SERVER_COMMAND,
+                    copy_label: "Copy the server command",
                 }
-                HeroActions { chosen }
-                div { class: "flex flex-col gap-2",
-                    p { class: "text-sm font-medium", "Using an app that is not listed?" }
-                    div { class: "max-w-sm",
-                        CopyField { value: SERVER_COMMAND, label: "Copy the server command" }
-                    }
-                    p { class: "text-muted-foreground text-xs",
-                        "Have it start this command as a local server, with no sign-in."
-                    }
-                    div { class: "mt-2 max-w-sm",
-                        CopyField { value: SERVER_ADDRESS, label: "Copy the server address" }
-                    }
-                    p { class: "text-muted-foreground text-xs",
-                        "Or connect it to this address, with nothing to install."
-                    }
+                ServerCell {
+                    lead: "Or connect it to this address,",
+                    text: "with nothing to install.",
+                    value: SERVER_ADDRESS,
+                    copy_label: "Copy the server address",
                 }
             }
         }
@@ -110,16 +134,20 @@ fn SetupTabs(chosen: Signal<&'static str>) -> Element {
             chosen.set(picked.id);
         }
     };
+    let tabs_class = cn(&[
+        TRAY,
+        "gap-1.5 data-[orientation=vertical]:flex-col lg:items-start lg:data-[orientation=vertical]:flex-row",
+    ]);
     rsx! {
         Tabs {
             value: chosen(),
             on_value_change: select_client,
             orientation: Orientation::Vertical,
-            class: "gap-6 data-[orientation=vertical]:flex-col lg:items-start lg:data-[orientation=vertical]:flex-row",
+            class: tabs_class,
             TabsList {
                 variant: TabsListVariant::Segmented,
                 aria_label: "MCP clients",
-                class: "grid w-full grid-cols-2 sm:grid-cols-3 lg:flex lg:w-52 lg:shrink-0 lg:flex-col lg:items-stretch",
+                class: "grid w-full grid-cols-2 bg-transparent sm:grid-cols-3 lg:flex lg:w-52 lg:shrink-0 lg:flex-col lg:items-stretch",
                 {CLIENTS.iter().map(client_tab_of)}
             }
             AnimatedSize { class: "w-full min-w-0 lg:flex-1",
@@ -136,17 +164,17 @@ pub fn McpPage() -> Element {
     use_reveal_watch();
     rsx! {
         document::Title { "{PAGE_TITLE}" }
-        div { class: "flex flex-col gap-24 pt-4 pb-16 md:pt-8",
+        div { class: "flex flex-col gap-24 pb-16",
             McpHero { chosen }
             section {
                 id: SETUP_SECTION_ID,
                 aria_labelledby: "setup-title",
-                class: "flex scroll-mt-20 flex-col gap-8",
+                class: "flex scroll-mt-24 flex-col gap-10",
                 SectionHeading {
                     id: "setup-title",
-                    eyebrow: "Setup",
                     title: "Add the server to your client",
-                    description: "Every client starts the same command. Only the file that names it changes, and each tab links the client's own documentation.",
+                    lead: "Every client starts the same command.",
+                    description: "Only the file that names it changes, and each tab links the client's own documentation.",
                 }
                 SetupTabs { chosen }
             }

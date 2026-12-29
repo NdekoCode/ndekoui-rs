@@ -5,7 +5,6 @@ mod state_tile;
 use std::collections::BTreeMap;
 
 use dioxus::prelude::*;
-use ndekoui_dioxus::icons::RepeatIcon;
 use ndekoui_dioxus::json::JsonValue;
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
@@ -32,6 +31,7 @@ use crate::components::ui::morph_button::{MorphButton, MorphState};
 use crate::components::voice::voice_01::{
     MicStatus, VoiceOrb, VoiceState, still_word_of, use_orb_script, value_of,
 };
+use crate::site::tray::Tray;
 
 const TRAY_CARD: &str = "bg-card hairline-ring ring-foreground/12 dark:ring-foreground/15 flex flex-col gap-1 rounded-[calc(var(--radius-2xl)-0.25rem)] p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
@@ -94,7 +94,7 @@ fn PermissionPicture(state: PermissionState) -> Element {
 #[component]
 fn StateShowcase() -> Element {
     rsx! {
-        div { class: "grid gap-4 md:grid-cols-2 xl:grid-cols-3",
+        Tray { class: "md:grid-cols-2 xl:grid-cols-3",
             StateTile {
                 title: "Tool call",
                 name: "run-01",
@@ -211,13 +211,9 @@ pub fn StatesSection(class: &'static str) -> Element {
         section { aria_labelledby: "states-title", class,
             SectionHeading {
                 id: "states-title",
-                icon: rsx! {
-                    RepeatIcon { class: "size-4" }
-                },
-                eyebrow: "Every state",
-                lead: "See what changes",
-                title: "from one state to the next",
-                description: "Each component plays through its states here: queued, running, waiting on you, done, failed. Pick one to hold it. The motion between two states is part of what you install.",
+                title: "Watch each piece go from one state to the next",
+                lead: "Queued, running, waiting on you, done, failed.",
+                description: "Pick a state to hold it.",
             }
             Reveal { is_large: true, StateShowcase {} }
         }

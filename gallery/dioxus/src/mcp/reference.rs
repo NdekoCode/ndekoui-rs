@@ -1,17 +1,23 @@
 use dioxus::prelude::*;
-use ndekoui_dioxus::icons::{Icon, IconProps, LockIcon, NetworkIcon};
+use ndekoui_dioxus::cn;
+use ndekoui_dioxus::icons::{Icon, LockIcon, NetworkIcon};
 
-use super::content::{EXAMPLE_PROMPTS, PROMPTS, Prompt, QUESTIONS, Question, TOOLS, Tool};
-use crate::components::ui::accordion::{
-    Accordion, AccordionContent, AccordionItem, AccordionTrigger,
-};
+use super::content::{EXAMPLE_PROMPTS, PROMPTS, Prompt, QUESTIONS, TOOLS, Tool};
 use crate::home::section_heading::SectionHeading;
 use crate::kit::page::count_label_of;
 use crate::site::copy_button::CopyButton;
+use crate::site::question_cards::QuestionCards;
+use crate::site::tray::corner_tiles_of;
+use crate::site::tray_style::{TRAY, TRAY_CELL};
 
-const SPLIT_SECTION: &str = "grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]";
+const ASIDE_SECTION: &str = "grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-6";
 
-const TILE: &str = "bg-card hairline-ring ring-border flex flex-col gap-3 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
+const ASIDE_HEADING: &str = "content-start lg:pt-5";
+
+const TILES: &str = "grid gap-1.5 sm:grid-cols-2";
+
+// NOTE: an odd last tile takes the whole row, so the tray never ends on a hole.
+const TILE: &str = "flex flex-col gap-4 p-5 sm:last:odd:col-span-full";
 
 struct ValuePoint {
     title: &'static str,
@@ -37,8 +43,9 @@ fn tool_tile_of(tool: &'static Tool) -> Element {
     let summary = tool.summary;
     let takes = tool.takes;
     let returns = tool.returns;
+    let tile_class = cn(&[TRAY_CELL, TILE]);
     rsx! {
-        li { class: TILE,
+        li { class: tile_class,
             div { class: "flex flex-col gap-1",
                 h3 { class: "font-mono text-sm font-medium", "{name}" }
                 p { class: "text-muted-foreground text-[13px] text-pretty", "{summary}" }
@@ -58,8 +65,9 @@ fn prompt_tile_of(prompt: &'static Prompt) -> Element {
     let title = prompt.title;
     let description = prompt.description;
     let takes = prompt.takes;
+    let tile_class = cn(&[TRAY_CELL, TILE]);
     rsx! {
-        li { class: TILE,
+        li { class: tile_class,
             div { class: "flex flex-col gap-1",
                 h3 { class: "text-sm font-medium", "{title}" }
                 p { class: "text-muted-foreground text-[13px] text-pretty", "{description}" }
@@ -78,20 +86,21 @@ fn prompt_tile_of(prompt: &'static Prompt) -> Element {
 pub fn ToolsSection() -> Element {
     let tool_count = count_label_of(TOOLS.len(), "tool", "tools");
     let prompt_count = count_label_of(PROMPTS.len(), "prompt", "prompts");
-    let counts = format!("{tool_count} and {prompt_count}");
+    let counts = format!("{tool_count} and {prompt_count}.");
+    let tiles_class = cn(&[TRAY, TILES]);
     rsx! {
-        section { aria_labelledby: "tools-title", class: "flex flex-col gap-8",
+        section { aria_labelledby: "tools-title", class: "flex flex-col gap-10",
             SectionHeading {
                 id: "tools-title",
-                eyebrow: counts,
                 title: "What your agent can ask for",
+                lead: counts,
                 description: "Every tool reads and none writes. Your agent gets data and commands back, and you decide what runs.",
             }
             div { class: "flex flex-col gap-10",
-                ul { class: "grid gap-3 sm:grid-cols-2", {TOOLS.iter().map(tool_tile_of)} }
+                ul { class: "{tiles_class}", {TOOLS.iter().map(tool_tile_of)} }
                 div { class: "flex flex-col gap-3",
-                    h3 { class: "text-sm font-medium", "Prompts that come with it" }
-                    ul { class: "grid gap-3 sm:grid-cols-2", {PROMPTS.iter().map(prompt_tile_of)} }
+                    h3 { class: "px-5 text-base font-medium", "Prompts that come with it" }
+                    ul { class: "{tiles_class}", {PROMPTS.iter().map(prompt_tile_of)} }
                 }
             }
         }
@@ -99,33 +108,33 @@ pub fn ToolsSection() -> Element {
 }
 
 fn value_point_of(point: &'static ValuePoint) -> Element {
-    let glyph = (point.icon)(IconProps::default());
     let title = point.title;
     let body = point.body;
+    let cell_class = cn(&[TRAY_CELL, "flex flex-col gap-1.5 p-5 pb-36"]);
     rsx! {
-        li { class: "grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1",
-            span { class: "keycap-3d text-muted-foreground row-span-2 flex size-8 items-center justify-center rounded-lg",
-                {glyph}
-            }
-            h2 { class: "pt-1 text-sm font-medium", "{title}" }
-            p { class: "text-muted-foreground text-[13px] leading-relaxed text-pretty", "{body}" }
+        li { class: cell_class,
+            h2 { class: "text-base font-medium", "{title}" }
+            p { class: "text-muted-foreground max-w-md text-sm text-pretty", "{body}" }
+            {corner_tiles_of(point.icon, "")}
         }
     }
 }
 
 #[component]
 pub fn ValuePoints() -> Element {
+    let tray_class = cn(&[TRAY, "grid gap-1.5 md:grid-cols-2"]);
     rsx! {
-        ul { aria_label: "Why connect it", class: "grid gap-10 md:grid-cols-2",
+        ul { aria_label: "Why connect it", class: tray_class,
             {POINTS.iter().map(value_point_of)}
         }
     }
 }
 
 fn prompt_row_of(prompt: &'static str) -> Element {
+    let row_class = cn(&[TRAY_CELL, "flex items-start gap-3 py-3 ps-5 pe-3"]);
     rsx! {
-        li { class: "bg-foreground/[0.04] flex items-start gap-2 rounded-lg py-1 ps-3.5 pe-1",
-            p { class: "min-w-0 flex-1 py-1.5 text-[13px] text-pretty", "{prompt}" }
+        li { class: row_class,
+            p { class: "min-w-0 flex-1 py-1 text-sm text-pretty", "{prompt}" }
             CopyButton { value: prompt, label: "Copy this prompt" }
         }
     }
@@ -133,26 +142,17 @@ fn prompt_row_of(prompt: &'static str) -> Element {
 
 #[component]
 pub fn ExamplesSection() -> Element {
+    let tray_class = cn(&[TRAY, "flex flex-col gap-1.5"]);
     rsx! {
-        section { aria_labelledby: "prompts-title", class: SPLIT_SECTION,
+        section { aria_labelledby: "prompts-title", class: ASIDE_SECTION,
             SectionHeading {
                 id: "prompts-title",
-                eyebrow: "Examples",
                 title: "Things to ask once it is connected",
-                description: "Name the library in the request, and the agent reaches for the server on its own.",
+                lead: "Name the library in the request,",
+                description: "and the agent reaches for the server on its own.",
+                class: ASIDE_HEADING,
             }
-            ul { class: "flex flex-col gap-2", {EXAMPLE_PROMPTS.into_iter().map(prompt_row_of)} }
-        }
-    }
-}
-
-fn question_of(item: &'static Question) -> Element {
-    let question = item.question;
-    let answer = item.answer;
-    rsx! {
-        AccordionItem { value: item.id,
-            AccordionTrigger { class: "text-sm", "{question}" }
-            AccordionContent { class: "text-muted-foreground text-sm leading-relaxed", "{answer}" }
+            ul { class: tray_class, {EXAMPLE_PROMPTS.into_iter().map(prompt_row_of)} }
         }
     }
 }
@@ -160,14 +160,17 @@ fn question_of(item: &'static Question) -> Element {
 #[component]
 pub fn McpFaq() -> Element {
     rsx! {
-        section { aria_labelledby: "mcp-faq-title", class: SPLIT_SECTION,
+        section { aria_labelledby: "mcp-faq-title", class: ASIDE_SECTION,
             SectionHeading {
                 id: "mcp-faq-title",
-                eyebrow: "Questions",
                 title: "Before you connect it",
-                description: "What people ask about the server, answered short.",
+                lead: "What people ask about the server,",
+                description: "answered short.",
+                class: ASIDE_HEADING,
             }
-            Accordion { {QUESTIONS.iter().map(question_of)} }
+            div { class: TRAY,
+                QuestionCards { questions: QUESTIONS }
+            }
         }
     }
 }

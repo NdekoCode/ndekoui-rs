@@ -1,6 +1,8 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{CodeIcon, CommandIcon};
 
+use crate::site::framework_switch::FrameworkMark;
+use crate::site::frameworks::Framework;
 use crate::site::page_events::use_page_events;
 
 const STATEMENT_ID: &str = "home-statement";
@@ -51,7 +53,7 @@ const STRONG: &str = "text-foreground";
 
 const SOFT: &str = "text-muted-foreground";
 
-const STATEMENT_TEXT: &str = "mx-auto max-w-4xl text-center text-2xl leading-[1.3] font-medium text-balance sm:text-4xl lg:text-5xl lg:leading-[1.2]";
+const STATEMENT_TEXT: &str = "mx-auto max-w-4xl text-center text-[1.75rem] leading-[1.25] font-semibold tracking-[-0.03em] text-balance sm:text-4xl lg:text-5xl lg:leading-[1.18]";
 
 #[derive(Clone)]
 enum Token {
@@ -67,19 +69,14 @@ fn words_of(text: &str, tone: &'static str) -> Vec<Token> {
     words.collect()
 }
 
-fn tokens_of(component_phrase: &str, blocks: &str, templates: &str) -> Vec<Token> {
-    let contents = format!("a library of {component_phrase}, {blocks} and {templates}");
+fn tokens() -> Vec<Token> {
     let parts = [
-        words_of("ndekoui is", SOFT),
-        words_of(&contents, STRONG),
+        words_of("One design language", STRONG),
         vec![Token::Icons],
-        words_of("for Leptos, Dioxus and Tailwind CSS. Developers", SOFT),
-        words_of("copy the full source,", STRONG),
-        words_of("or let", SOFT),
-        words_of("their AI editor pull it in", STRONG),
-        words_of("through MCP. Every piece", SOFT),
-        words_of("moves when its state changes,", STRONG),
-        words_of("so the work left is making it yours.", SOFT),
+        words_of("for Leptos, Dioxus and Tailwind CSS,", SOFT),
+        words_of("yours to copy", STRONG),
+        words_of("or to ask", SOFT),
+        words_of("your editor for.", STRONG),
     ];
     parts.concat()
 }
@@ -87,7 +84,9 @@ fn tokens_of(component_phrase: &str, blocks: &str, templates: &str) -> Vec<Token
 #[component]
 fn IconPill() -> Element {
     rsx! {
-        span { class: "bg-foreground/[0.06] mx-1 inline-flex translate-y-[-0.08em] items-center gap-3 rounded-full px-4 py-2 align-middle text-[0.62em]",
+        span { class: "bg-foreground/[0.06] mx-1 inline-flex translate-y-[-0.08em] items-center gap-3 rounded-full px-4 py-2 align-middle text-[0.62em] [&_img]:size-[1.15em]",
+            FrameworkMark { framework: Framework::Leptos }
+            FrameworkMark { framework: Framework::Dioxus }
             CodeIcon { class: "size-[1.15em]" }
             CommandIcon { class: "size-[1.15em]" }
         }
@@ -106,12 +105,12 @@ fn token_view_of(token: Token) -> Element {
 }
 
 #[component]
-pub fn Statement(component_phrase: String, blocks: String, templates: String) -> Element {
+pub fn Statement() -> Element {
     let light = use_page_events(LIGHT_WORDS, |(): ()| {});
     use_effect(move || {
         let _ = light.send(STATEMENT_ID);
     });
-    let tokens = tokens_of(&component_phrase, &blocks, &templates);
+    let tokens = tokens();
     rsx! {
         p { id: STATEMENT_ID, class: STATEMENT_TEXT,
             for token in tokens {

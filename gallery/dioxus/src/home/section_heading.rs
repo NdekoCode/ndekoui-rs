@@ -3,19 +3,25 @@ use ndekoui_dioxus::cn;
 
 use super::reveal::Reveal;
 
-pub const DISPLAY_TITLE: &str = "text-[2.5rem] leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-6xl lg:text-7xl lg:leading-[1.02]";
+pub const DISPLAY_TITLE: &str = "text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-6xl lg:text-7xl lg:leading-[1.06]";
 
-pub const SECTION_TITLE: &str = "text-3xl leading-[1.12] font-semibold tracking-[-0.02em] text-balance sm:text-4xl lg:text-5xl lg:leading-[1.06] lg:tracking-[-0.025em]";
+pub const SECTION_TITLE: &str = "text-[1.75rem] leading-[1.12] font-semibold tracking-[-0.03em] text-balance sm:text-4xl lg:text-[2.625rem] lg:leading-[1.08]";
 
-pub const SECTION_LEAD: &str = "text-muted-foreground text-base text-pretty";
+pub const SECTION_LEAD: &str =
+    "text-muted-foreground text-base text-pretty sm:text-lg sm:leading-[1.5]";
 
 pub const STAGGER_MS: usize = 60;
 
 #[component]
-pub fn Eyebrow(icon: Option<Element>, #[props(into)] text: String) -> Element {
+pub fn TwoTone(
+    #[props(into)] lead: String,
+    #[props(into)] text: String,
+    #[props(default)] class: &'static str,
+) -> Element {
+    let classes = cn(&[SECTION_LEAD, class]);
     rsx! {
-        p { class: "text-primary-ink inline-flex w-fit items-center gap-2 text-sm font-medium tabular-nums",
-            {icon}
+        p { class: classes,
+            span { class: "text-foreground font-medium", "{lead} " }
             "{text}"
         }
     }
@@ -24,46 +30,28 @@ pub fn Eyebrow(icon: Option<Element>, #[props(into)] text: String) -> Element {
 #[component]
 pub fn SectionHeading(
     id: &'static str,
-    icon: Option<Element>,
-    #[props(into)] eyebrow: String,
-    lead: Option<&'static str>,
     title: &'static str,
-    description: &'static str,
-    #[props(default)] is_centered: bool,
+    #[props(into)] lead: String,
+    #[props(into)] description: String,
+    #[props(default)] class: &'static str,
     action: Option<Element>,
 ) -> Element {
-    let mut row_alignment = "";
-    let mut column_alignment = "";
-    if is_centered {
-        row_alignment = "flex-col items-center text-center";
-        column_alignment = "items-center";
-    }
     let row = cn(&[
-        "flex flex-wrap items-end justify-between gap-x-10 gap-y-6",
-        row_alignment,
+        "flex flex-wrap items-end justify-between gap-x-10 gap-y-6 px-5",
+        class,
     ]);
-    let column = cn(&["flex max-w-2xl flex-col gap-4", column_alignment]);
-    let paragraph = cn(&[SECTION_LEAD, "max-w-xl"]);
     rsx! {
         div { class: row,
-            div { class: column,
+            div { class: "flex max-w-2xl flex-col gap-3",
                 Reveal {
-                    Eyebrow { icon, text: eyebrow }
+                    h2 { id, class: SECTION_TITLE, "{title}" }
                 }
                 Reveal { delay: STAGGER_MS,
-                    h2 { id, class: SECTION_TITLE,
-                        if let Some(lead) = lead {
-                            span { class: "text-tint", "{lead} " }
-                        }
-                        "{title}"
-                    }
-                }
-                Reveal { delay: STAGGER_MS * 2,
-                    p { class: paragraph, "{description}" }
+                    TwoTone { lead, text: description }
                 }
             }
             if let Some(action) = action {
-                Reveal { delay: STAGGER_MS * 3, {action} }
+                Reveal { delay: STAGGER_MS * 2, {action} }
             }
         }
     }

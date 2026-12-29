@@ -1,17 +1,11 @@
 use leptos::prelude::*;
-use ndekoui_leptos::accordion::{
-    Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger,
-};
-use ndekoui_leptos::icons::{CodeIcon, Icon, IconProps, InfoIcon, MessageCircleIcon};
+use ndekoui_leptos::cn;
+use ndekoui_leptos::icons::{CodeIcon, Icon, IconProps, InfoIcon};
 
 use super::reveal::Reveal;
-use super::section_heading::{STAGGER_MS, SectionHeading};
-
-struct Question {
-    id: &'static str,
-    question: &'static str,
-    answer: &'static str,
-}
+use super::section_heading::SectionHeading;
+use crate::site::question_cards::{Question, QuestionCards};
+use crate::site::tray_style::TRAY;
 
 struct QuestionGroup {
     name: &'static str,
@@ -69,72 +63,38 @@ const GROUPS: [QuestionGroup; 2] = [
     },
 ];
 
-#[component]
-fn PlusMinus() -> impl IntoView {
-    view! {
-        <span
-            aria-hidden="true"
-            class="bg-foreground/[0.05] group-data-[panel-open]:bg-primary group-data-[panel-open]:text-primary-foreground relative flex size-6 shrink-0 items-center justify-center rounded-md transition-colors duration-200"
-        >
-            <span class="absolute h-px w-2.5 bg-current"></span>
-            <span class="absolute h-2.5 w-px bg-current transition-transform duration-200 ease-out group-data-[panel-open]:scale-y-0"></span>
-        </span>
-    }
-}
-
-fn question_card_of(item: &'static Question) -> impl IntoView {
-    view! {
-        <AccordionItem
-            value=item.id
-            class="bg-card hairline-ring ring-border rounded-2xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]"
-        >
-            <AccordionHeader>
-                <AccordionTrigger class="group focus-visible:ring-ring/25 data-[panel-open]:text-primary-ink flex w-full items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left text-base font-medium outline-none focus-visible:ring-[3px]">
-                    {item.question} <PlusMinus />
-                </AccordionTrigger>
-            </AccordionHeader>
-            <AccordionPanel class="h-[var(--accordion-panel-height)] overflow-hidden transition-[height] duration-200 ease-out data-[ending-style]:h-0 data-[starting-style]:h-0 motion-reduce:transition-none">
-                <p class="text-muted-foreground px-5 pb-5 text-sm leading-relaxed text-pretty">
-                    {item.answer}
-                </p>
-            </AccordionPanel>
-        </AccordionItem>
-    }
-}
-
-fn group_view_of(index: usize, group: &'static QuestionGroup) -> impl IntoView {
+fn group_view_of(group: &'static QuestionGroup) -> impl IntoView {
     let props = IconProps::builder().class("size-4").build();
     let glyph = (group.icon)(props);
-    let cards = || group.questions.iter().map(question_card_of).collect_view();
     view! {
-        <Reveal delay=index * STAGGER_MS class="flex flex-col gap-3">
-            <p class="text-muted-foreground flex items-center gap-2 text-sm font-medium">
+        <div class="flex flex-col gap-1.5">
+            <p class="text-muted-foreground flex items-center gap-2 px-5 pt-2.5 pb-1 text-[13px] font-medium">
                 {glyph}
                 {group.name}
             </p>
-            <Accordion class="flex flex-col gap-3">{cards()}</Accordion>
-        </Reveal>
+            <QuestionCards questions=group.questions />
+        </div>
     }
 }
 
 #[component]
 pub fn HomeFaq() -> impl IntoView {
-    let groups = GROUPS
-        .iter()
-        .enumerate()
-        .map(|(index, group)| group_view_of(index, group));
+    let groups = GROUPS.iter().map(group_view_of);
     view! {
-        <section aria-labelledby="faq-title" class="flex flex-col gap-10 lg:gap-12">
+        <section
+            aria-labelledby="faq-title"
+            class="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-6"
+        >
             <SectionHeading
                 id="faq-title"
-                icon=MessageCircleIcon
-                eyebrow="Questions"
-                lead="Everything"
-                title="people ask first"
-                description="The short answers."
-                is_centered=true
+                title="What people ask first"
+                lead="The short answers."
+                description="The repository has the long ones."
+                class="content-start lg:pt-5"
             />
-            <div class="mx-auto flex w-full max-w-3xl flex-col gap-8">{groups.collect_view()}</div>
+            <Reveal is_large=true>
+                <div class=cn(&[TRAY, "flex flex-col gap-1.5"])>{groups.collect_view()}</div>
+            </Reveal>
         </section>
     }
 }
