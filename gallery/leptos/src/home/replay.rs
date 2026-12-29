@@ -16,6 +16,7 @@ use self::script::{CHAPTERS, PROJECT_NAME, chapter_index_at};
 use self::session_pane::SessionPane;
 use crate::components::lib::brand_logos::{BrandLogo, BrandSlug};
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
+use crate::site::tray::Tray;
 
 const PROJECT_CHAPTER_INDEX: usize = 3;
 
@@ -68,10 +69,10 @@ pub fn ProjectReplay() -> impl IntoView {
         clock.seek(chapter.start_ms);
     });
     view! {
-        <div class="flex flex-col gap-8">
+        <Tray>
             <div
                 node_ref=stage
-                class="dark bg-card text-foreground hairline-ring ring-border overflow-hidden rounded-2xl shadow-[0_24px_48px_-24px_rgb(0_0_0/0.35)]"
+                class="dark bg-card text-foreground overflow-hidden rounded-[calc(1.75rem-0.375rem)]"
             >
                 <div class="flex h-11 items-center gap-2.5 ps-4 pe-2">
                     <BrandLogo brand=BrandSlug::ClaudeCode class="size-4" />
@@ -97,6 +98,6 @@ pub fn ProjectReplay() -> impl IntoView {
                 active_index=Signal::from(active_index)
                 on_seek=seek_to_chapter
             />
-        </div>
+        </Tray>
     }
 }

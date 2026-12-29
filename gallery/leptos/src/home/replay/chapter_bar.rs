@@ -2,8 +2,11 @@ use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
 use crate::components::ui::timer_ring::TimerRing;
+use crate::site::tray_style::TRAY_CELL;
 
 use super::script::{CHAPTERS, Chapter, chapter_progress_of};
+
+const CHAPTER: &str = "group focus-visible:ring-ring/50 flex size-full p-5 text-left outline-none focus-visible:ring-[3px] max-sm:p-4";
 
 const TITLE: &str = "flex items-center gap-2 text-sm font-medium transition-colors duration-150";
 
@@ -43,7 +46,7 @@ fn ChapterButton(
                 type="button"
                 aria-current=move || current_of(is_active())
                 on:click=move |_| on_seek.run(index)
-                class="group focus-visible:ring-ring/50 flex w-full rounded-md text-left outline-none focus-visible:ring-[3px]"
+                class=cn(&[TRAY_CELL, CHAPTER])
             >
                 <span class="flex flex-col gap-1">
                     <span class=move || title_class_of(is_active())>
@@ -72,7 +75,7 @@ pub fn ChapterBar(
     view! {
         <ol
             aria-label="Chapters of the replay"
-            class="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4"
+            class="grid grid-cols-2 gap-1.5 md:grid-cols-4"
         >
             {chapters.collect_view()}
         </ol>
