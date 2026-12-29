@@ -2278,7 +2278,7 @@ pub fn CategoryThumbnail(slug: &'static str) -> Element {
     rsx! {
         div {
             "aria-hidden": "true",
-            class: "bg-foreground/[0.025] flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg",
+            class: "flex h-44 items-center justify-center overflow-hidden",
             {thumbnail}
         }
     }
