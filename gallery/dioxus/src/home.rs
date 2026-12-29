@@ -6,6 +6,7 @@ mod editor_marquee;
 mod faq;
 mod hero;
 mod hero_showcase;
+mod library_tray;
 mod pause_offscreen;
 mod pieces;
 mod primitives_showcase;
@@ -16,6 +17,7 @@ mod state_chip;
 mod statement;
 mod states;
 mod tile_field;
+mod tools_strip;
 mod turns;
 
 use std::collections::BTreeSet;
