@@ -22,7 +22,7 @@ pub const INPUT_CLASS: &str = "placeholder:text-muted-foreground/75 h-full min-w
 pub const TAB_SCROLLER_CLASS: &str =
     "overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
-pub const FIELD_CLASS: &str = "text-muted-foreground hover:text-foreground me-1 hidden h-8 cursor-pointer items-center gap-2 ps-2.5 pe-1.5 text-left lg:flex lg:w-44 xl:w-56";
+pub const FIELD_CLASS: &str = "text-muted-foreground hover:text-foreground me-1 hidden h-8 cursor-pointer items-center gap-2 rounded-full ps-3 pe-1.5 text-left lg:flex lg:w-44 xl:w-56";
 
 pub const ROW_CLASS: &str = "h-auto min-h-11 gap-3 py-1.5";
 
