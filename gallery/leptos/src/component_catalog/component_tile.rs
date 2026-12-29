@@ -3,9 +3,14 @@ use ndekoui_leptos::cn;
 
 use crate::component_pages::{ComponentPage, full_page_path_of};
 use crate::kit::PreviewWidth;
-use crate::kit::kit_item::{STAGE, TRAY, width_class_of};
+use crate::kit::kit_item::width_class_of;
 use crate::site::lazy_preview::LazyPreview;
 use crate::site::tile_header::TileHeader;
+use crate::site::tray_style::TRAY_CELL;
+
+const TILE: &str = "flex min-w-0 scroll-mt-20 flex-col";
+
+const STAGE: &str = "min-h-48 flex-1";
 
 fn stage_padding_of(width: PreviewWidth) -> &'static str {
     match width {
@@ -16,15 +21,15 @@ fn stage_padding_of(width: PreviewWidth) -> &'static str {
 }
 
 #[component]
-pub fn ComponentTile(page: &'static ComponentPage) -> impl IntoView {
-    let width_class = width_class_of(page.width);
-    let tray_class = cn(&[TRAY, width_class]);
-    let stage_padding = stage_padding_of(page.width);
-    let stage_class = cn(&[STAGE, stage_padding]);
+pub fn ComponentTile(page: &'static ComponentPage, width: PreviewWidth) -> impl IntoView {
+    let width_class = width_class_of(width);
+    let tile_class = cn(&[TILE, width_class]);
+    let stage_padding = stage_padding_of(width);
+    let stage_class = cn(&[TRAY_CELL, STAGE, stage_padding]);
     let full_page_path = full_page_path_of(page.category, page.name);
     let demo = page.demo;
     view! {
-        <article id=page.name class=tray_class>
+        <article id=page.name class=tile_class>
             <TileHeader title=page.title name=page.name full_page_href=full_page_path />
             <LazyPreview class=stage_class>{demo()}</LazyPreview>
         </article>
