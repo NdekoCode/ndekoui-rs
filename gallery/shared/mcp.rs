@@ -411,6 +411,11 @@ pub fn requested_client_id(query: &str) -> Option<&'static str> {
     listed.find(|id| *id == asked)
 }
 
+pub fn featured_clients() -> Vec<&'static Client> {
+    let featured = CLIENTS.iter().filter(|client| client.is_featured);
+    featured.collect()
+}
+
 pub fn client_path_of(client_id: &str) -> String {
     format!("{MCP_PAGE_PATH}?{CLIENT_PARAMETER}{client_id}")
 }

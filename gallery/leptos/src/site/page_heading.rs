@@ -7,13 +7,15 @@ pub fn PageHeading(
     #[prop(into)] title: String,
     #[prop(into)] lead: String,
     #[prop(into)] description: String,
+    #[prop(optional, into)] title_chip: Option<ViewFnOnce>,
     #[prop(optional, into)] action: Option<ViewFnOnce>,
 ) -> impl IntoView {
+    let title_chip = title_chip.map(ViewFnOnce::run);
     let action = action.map(ViewFnOnce::run);
     view! {
         <header class="flex flex-wrap items-end justify-between gap-x-10 gap-y-6 px-5">
             <div class="flex max-w-2xl flex-col gap-3">
-                <h1 class=SECTION_TITLE>{title}</h1>
+                <h1 class=SECTION_TITLE>{title} " " {title_chip}</h1>
                 <TwoTone lead text=description />
             </div>
             {action}

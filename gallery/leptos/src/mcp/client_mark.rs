@@ -29,7 +29,7 @@ pub fn client_mark_of(mark: ClientMark) -> AnyView {
     }
 }
 
-fn tile_colour_of(mark: ClientMark) -> &'static str {
+pub fn tile_colour_of(mark: ClientMark) -> &'static str {
     match mark {
         ClientMark::Brand(brand) => brand.brand().hex,
         ClientMark::Path { .. } | ClientMark::Neutral => NEUTRAL_TILE,

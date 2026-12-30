@@ -3,6 +3,7 @@ mod client_guide;
 pub mod client_mark;
 #[path = "../../shared/mcp.rs"]
 pub mod content;
+mod editor_chip;
 mod reference;
 mod snippet_block;
 
@@ -13,7 +14,9 @@ use self::client_guide::ClientGuide;
 use self::client_mark::{app_tile_of, client_mark_of};
 use self::content::{
     CLIENTS, Client, SERVER_ADDRESS, SERVER_COMMAND, SETUP_SECTION_ID, client_tab_id_of,
+    featured_clients,
 };
+use self::editor_chip::EditorChip;
 use self::reference::{ExamplesSection, McpFaq, ToolsSection, ValuePoints};
 use crate::components::ui::animated_size::AnimatedSize;
 use crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsPanel, TabsTab};
@@ -57,8 +60,8 @@ fn ClientCells(chosen: RwSignal<String>) -> impl IntoView {
             </li>
         }
     };
-    let featured = CLIENTS.iter().filter(|client| client.is_featured);
-    featured.map(cell_of).collect_view()
+    let featured = featured_clients();
+    featured.into_iter().map(cell_of).collect_view()
 }
 
 #[component]
@@ -85,7 +88,8 @@ fn McpHero(chosen: RwSignal<String>) -> impl IntoView {
     view! {
         <section class="flex flex-col gap-10">
             <PageHeading
-                title="Connect Claude Code, Cursor and Codex to ndekoui with MCP"
+                title="Connect ndekoui through MCP to"
+                title_chip=|| view! { <EditorChip /> }
                 lead="Give your coding agent the whole catalogue."
                 description="It searches the primitives, components, blocks and templates, reads their source, installs them with one command and writes the code around them by the rules of the design system."
             />

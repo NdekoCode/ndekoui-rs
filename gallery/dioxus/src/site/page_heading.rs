@@ -7,12 +7,13 @@ pub fn PageHeading(
     #[props(into)] title: String,
     #[props(into)] lead: String,
     #[props(into)] description: String,
+    title_chip: Option<Element>,
     action: Option<Element>,
 ) -> Element {
     rsx! {
         header { class: "flex flex-wrap items-end justify-between gap-x-10 gap-y-6 px-5",
             div { class: "flex max-w-2xl flex-col gap-3",
-                h1 { class: SECTION_TITLE, "{title}" }
+                h1 { class: SECTION_TITLE, "{title} ", {title_chip} }
                 TwoTone { lead, text: description }
             }
             {action}

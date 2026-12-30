@@ -3,6 +3,7 @@ mod client_guide;
 pub mod client_mark;
 #[path = "../../shared/mcp.rs"]
 pub mod content;
+mod editor_chip;
 mod reference;
 mod snippet_block;
 
@@ -15,7 +16,9 @@ use self::client_guide::client_guide_of;
 use self::client_mark::{app_tile_of, client_mark_of};
 use self::content::{
     CLIENTS, Client, SERVER_ADDRESS, SERVER_COMMAND, SETUP_SECTION_ID, client_tab_id_of,
+    featured_clients,
 };
+use self::editor_chip::EditorChip;
 use self::reference::{ExamplesSection, McpFaq, ToolsSection, ValuePoints};
 use crate::components::ui::animated_size::AnimatedSize;
 use crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsPanel, TabsTab};
@@ -76,16 +79,19 @@ fn ServerCell(
 #[component]
 fn McpHero(chosen: Signal<&'static str>) -> Element {
     let tray_class = cn(&[TRAY, HERO_CELLS]);
-    let featured = CLIENTS.iter().filter(|client| client.is_featured);
+    let featured = featured_clients();
     rsx! {
         section { class: "flex flex-col gap-10",
             PageHeading {
-                title: "Connect Claude Code, Cursor and Codex to ndekoui with MCP",
+                title: "Connect ndekoui through MCP to",
+                title_chip: rsx! {
+                    EditorChip {}
+                },
                 lead: "Give your coding agent the whole catalogue.",
                 description: "It searches the primitives, components, blocks and templates, reads their source, installs them with one command and writes the code around them by the rules of the design system.",
             }
             ul { class: tray_class,
-                {featured.map(|client| client_cell_of(client, chosen))}
+                {featured.into_iter().map(|client| client_cell_of(client, chosen))}
                 ServerCell {
                     lead: "Using an app that is not listed?",
                     text: "Have it start this command as a local server, with no sign-in.",
