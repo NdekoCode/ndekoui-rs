@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 const SCROLL_TO_TARGET: &str = r#"
 const id = await dioxus.recv();
 const target = document.getElementById(id);
-target?.scrollIntoView();
+target?.scrollIntoView({ behavior: "instant" });
 "#;
 
 fn fragment_of(route: &str) -> Option<&str> {

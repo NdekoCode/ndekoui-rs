@@ -15,8 +15,9 @@ use crate::components::ui::tooltip::{
 };
 use crate::site::code_dialog::CodeDialog;
 use crate::site::install_command::InstallCommand;
+use crate::site::tray_style::{TRAY, TRAY_CORNERS};
 
-const STAGE: &str = "bg-background hairline-ring ring-border overflow-hidden rounded-[calc(var(--radius-2xl)-0.375rem)] shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[width] duration-300 ease-(--ease-out-quint)";
+const STAGE: &str = "bg-background overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[width] duration-300 ease-(--ease-out-quint)";
 
 const TOOL_BUTTON: &str = "text-muted-foreground";
 
@@ -136,16 +137,16 @@ pub fn BundleFrame(
     let frame_width = use_container_width(frame, 0.0);
     let hint = use_tooltip_handle::<PreviewHint>();
     let reload_preview = Callback::new(move |()| reload_frame(preview));
-    let frame_class = move || cn(&[viewport.get().width_class(), STAGE]);
+    let frame_class = move || cn(&[TRAY_CORNERS, STAGE, viewport.get().width_class()]);
     let preview_style = format!("height: {height}px");
     let switch_label = format!("Preview width of {title}");
     view! {
-        <div class="bg-foreground/[0.025] flex flex-col gap-1.5 rounded-2xl p-1.5">
-            <div class="flex flex-col gap-0.5 px-1.5 pt-1.5 pb-1">
+        <div class=cn(&[TRAY, "flex flex-col gap-1.5"])>
+            <div class="flex flex-col gap-0.5 px-3.5 pt-2 pb-1">
                 <h2 class="text-sm font-semibold">{title}</h2>
                 <p class="text-muted-foreground text-xs text-pretty">{description}</p>
             </div>
-            <div class="@container/tile-header flex items-center gap-2">
+            <div class="@container/tile-header flex items-center gap-2 px-1.5">
                 <div class="flex shrink-0 items-center gap-1">
                     <ViewportSwitch viewport hint label=switch_label class="hidden sm:flex" />
                     <ReloadButton title hint on_reload=reload_preview />

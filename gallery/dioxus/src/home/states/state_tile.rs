@@ -10,6 +10,7 @@ use crate::components::answer::parts::in_view::use_in_view;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::segments::{Segment, Segments};
 use crate::components::ui::timer_ring::{TimerRing, TimerRingSize};
+use crate::site::tray_style::TRAY_CELL;
 
 const IN_VIEW_SHARE: f64 = 0.5;
 
@@ -17,7 +18,7 @@ const HOLD_MS: u64 = 2600;
 
 const HOLD_SECONDS: f64 = HOLD_MS as f64 / 1000.0;
 
-const TILE: &str = "bg-foreground/[0.025] flex min-w-0 flex-col gap-3 rounded-2xl p-3";
+const TILE: &str = "flex flex-col gap-3 p-3.5";
 
 fn next_index_of(index: usize, total: usize) -> usize {
     let next = index + 1;
@@ -81,7 +82,7 @@ pub fn StateTile<State: Copy + PartialEq + 'static>(
     let is_free = !is_pinned();
     let held_index = is_playing().then_some(index());
     rsx! {
-        article { id: tile_id, class: cn(&[TILE, class]),
+        article { id: tile_id, class: cn(&[TRAY_CELL, TILE, class]),
             header { class: "flex items-baseline justify-between gap-3 px-1",
                 a {
                     href,

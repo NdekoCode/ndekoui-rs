@@ -1,9 +1,11 @@
 use leptos::prelude::*;
 
-use super::kit_group::KitGroupSection;
+use super::kit_group::{KitGroupSection, shown_units_of};
+use super::kit_group_nav::{KitGroupLink, KitGroupNav, kit_group_id_of};
 use super::{KIT_GROUPS, KitGroup};
 use crate::registry::PRIMITIVE_COUNT;
 use crate::site::framework_switch::FrameworkSupport;
+use crate::site::page_heading::PageHeading;
 use crate::site::scroll::scroll_to_named_target;
 
 const PAGE_TITLE: &str = "Primitives - ndekoui";
@@ -15,6 +17,14 @@ pub fn count_label_of(count: usize, singular: &str, plural: &str) -> String {
     format!("{count} {plural}")
 }
 
+fn group_link_of(group: &'static KitGroup) -> KitGroupLink {
+    KitGroupLink {
+        section_id: kit_group_id_of(group.id),
+        title: group.title,
+        count: shown_units_of(group).len(),
+    }
+}
+
 fn section_of(group: &'static KitGroup) -> impl IntoView {
     view! { <KitGroupSection group /> }
 }
@@ -22,24 +32,21 @@ fn section_of(group: &'static KitGroup) -> impl IntoView {
 #[component]
 pub fn KitPage() -> impl IntoView {
     document().set_title(PAGE_TITLE);
-    let count = count_label_of(PRIMITIVE_COUNT, "primitive", "primitives");
+    let links: Vec<KitGroupLink> = KIT_GROUPS.iter().map(group_link_of).collect();
+    let shown_count: usize = links.iter().map(|link| link.count).sum();
+    let lead = format!("{shown_count} of the {PRIMITIVE_COUNT} primitives, live on this page.");
     let sections = KIT_GROUPS.iter().map(section_of);
     let sections = sections.collect_view();
     Effect::new(move |_| scroll_to_named_target());
     view! {
         <div class="flex flex-col gap-14">
-            <header class="flex flex-wrap items-end justify-between gap-4">
-                <div class="flex flex-col gap-1">
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-                        <p class="text-primary-ink text-xs font-medium">{count}</p>
-                        <FrameworkSupport />
-                    </div>
-                    <h1 class="text-2xl font-semibold text-balance sm:text-3xl">"Primitives"</h1>
-                    <p class="text-muted-foreground max-w-xl text-[13px] text-balance">
-                        "Each one exists for Leptos and for Dioxus, drawn on one design language. Open the code of any of them to copy it or the command that installs it."
-                    </p>
-                </div>
-            </header>
+            <PageHeading
+                title="Primitives"
+                lead
+                description="Open the code of any of them to copy it or the command that installs it. The others come with the components that use them."
+                action=|| view! { <FrameworkSupport /> }
+            />
+            <KitGroupNav links />
             {sections}
         </div>
     }

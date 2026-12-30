@@ -1,10 +1,14 @@
 use dioxus::prelude::*;
+use ndekoui_dioxus::cn;
 
 use super::code::{CodeBlock, CommandTabs, FileCode, InstallationCli};
-use super::content::{Block, Inline, is_link_ready, is_section_shown};
+use super::content::{Block, Inline, is_link_ready, is_section_shown, motion_count};
 use super::example::ExamplePreview;
+use super::motion_highlights::MotionHighlights;
+use super::motion_index::MotionIndex;
 use super::of_this_gallery;
 use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
+use crate::site::tray_style::{TRAY, TRAY_CELL};
 
 pub const CLI: &str = "cli";
 
@@ -40,6 +44,7 @@ fn inline_view(inline: &'static Inline) -> Element {
         Inline::Break => rsx! {
             br {}
         },
+        Inline::MotionCount => rsx! { "{motion_count()}" },
     }
 }
 
@@ -93,17 +98,21 @@ fn table_view(
     rows: &'static [&'static [&'static [Inline]]],
 ) -> Element {
     let rows = rows.iter().map(|row| row_view(row));
+    let tray_class = cn(&["not-prose w-full text-sm", TRAY]);
+    let cell_class = cn(&[TRAY_CELL, "overflow-auto"]);
     rsx! {
-        div { class: "not-prose bg-card hairline-ring ring-border relative w-full table-auto overflow-auto rounded-xl text-sm",
-            table { class: "w-full",
-                thead { class: "bg-foreground/[0.03] text-foreground",
-                    tr { class: "h-10",
-                        for title in titles {
-                            th { class: "px-4 pb-0 text-left align-middle font-[450]", "{title}" }
+        div { class: tray_class,
+            div { class: cell_class,
+                table { class: "w-full",
+                    thead { class: "text-muted-foreground",
+                        tr { class: "h-10",
+                            for title in titles {
+                                th { class: "px-4 pb-0 text-left align-middle font-[450]", "{title}" }
+                            }
                         }
                     }
+                    tbody { class: "hairline-divide-y divide-border", {rows} }
                 }
-                tbody { class: "hairline-divide-y divide-border", {rows} }
             }
         }
     }
@@ -181,6 +190,12 @@ fn block_view(context: PageContext, block: &'static Block) -> Element {
         }
         Block::Preview(example) => rsx! {
             ExamplePreview { slug: context.slug, example }
+        },
+        Block::MotionHighlights => rsx! {
+            MotionHighlights {}
+        },
+        Block::MotionIndex => rsx! {
+            MotionIndex {}
         },
         Block::ByFlavour(sides) => blocks_view(context, of_this_gallery(sides)),
     }

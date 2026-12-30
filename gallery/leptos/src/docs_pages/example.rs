@@ -1,12 +1,13 @@
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
-use super::code::FileCode;
+use super::code::{FileCode, TRAY_FILE_SURFACE};
 use super::content::{Example, example_path_of};
 use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
 use crate::docs::{DocsExample, docs_example_at};
 use crate::site::full_page_button::FullPageButton;
 use crate::site::replay_button::ReplayButton;
+use crate::site::tray_style::{TRAY, TRAY_CELL, TRAY_CORNERS};
 
 const PREVIEW: &str = "preview";
 
@@ -43,22 +44,19 @@ pub fn ExamplePreview(slug: &'static str, example: &'static Example) -> impl Int
     let entry = docs_example_at(&path)?;
     Some(view! {
         <div class="not-prose relative z-0 flex items-center justify-between pb-4">
-            <Tabs default_value=PREVIEW class="relative mr-auto w-full">
-                <TabsList>
-                    <TabsTrigger value=PREVIEW>"Preview"</TabsTrigger>
-                    <TabsTrigger value=CODE>"Code"</TabsTrigger>
-                </TabsList>
-                <div class="absolute top-1.5 right-0">
+            <Tabs default_value=PREVIEW class=cn(&[TRAY, "relative w-full min-w-0"])>
+                <div class="flex items-center justify-between p-0.5 pb-2">
+                    <TabsList>
+                        <TabsTrigger value=PREVIEW>"Preview"</TabsTrigger>
+                        <TabsTrigger value=CODE>"Code"</TabsTrigger>
+                    </TabsList>
                     <FullPageButton href=path title=example.title class="text-muted-foreground" />
                 </div>
-                <TabsContent
-                    value=PREVIEW
-                    class="bg-card hairline-ring ring-border shadow-[0_1px_2px_rgb(0_0_0/0.04)]"
-                >
+                <TabsContent value=PREVIEW class=cn(&[TRAY_CELL, "mt-0"])>
                     <ExampleStage example entry />
                 </TabsContent>
-                <TabsContent value=CODE>
-                    <FileCode file=example.file />
+                <TabsContent value=CODE class=cn(&[TRAY_CORNERS, "mt-0"])>
+                    <FileCode file=example.file surface=TRAY_FILE_SURFACE />
                 </TabsContent>
             </Tabs>
         </div>

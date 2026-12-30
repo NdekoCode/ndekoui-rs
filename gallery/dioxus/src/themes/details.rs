@@ -7,6 +7,8 @@ use super::model::presets::Preset;
 use crate::site::code_preview::CodePreview;
 use crate::site::copy_field::CopyField;
 use crate::site::install_command::install_command_of;
+use crate::site::tray::{Tray, TrayCell};
+use crate::site::tray_style::TRAY_CORNERS;
 
 #[component]
 pub fn ThemeDetails(preset: &'static Preset) -> Element {
@@ -15,18 +17,24 @@ pub fn ThemeDetails(preset: &'static Preset) -> Element {
     let copy_label = format!("Copy the install command of {title}");
     let stylesheet = preset.stylesheet();
     rsx! {
-        section {
-            "aria-labelledby": "themes-details-title",
-            class: "flex flex-col gap-4",
-            div { class: "flex flex-col gap-1",
-                h3 { id: "themes-details-title", class: "text-sm font-medium", "{title}" }
-                p { class: "text-muted-foreground text-[13px]", "{preset.description}" }
-            }
-            CopyField { value: command, label: copy_label }
-            ContrastTable { checks: preset.checks() }
-            div { class: SHORT_CODE,
-                div { class: "not-prose rounded-xl text-[13px]",
-                    CodePreview { code: stylesheet,
+        section { "aria-labelledby": "themes-details-title",
+            Tray {
+                TrayCell { class: "flex flex-col gap-4 p-5",
+                    div { class: "flex flex-col gap-0.5",
+                        h3 {
+                            id: "themes-details-title",
+                            class: "text-base font-medium",
+                            "{title}"
+                        }
+                        p { class: "text-muted-foreground text-[13px]", "{preset.description}" }
+                    }
+                    CopyField { value: command, label: copy_label }
+                }
+                TrayCell { class: "p-5",
+                    ContrastTable { checks: preset.checks() }
+                }
+                div { class: SHORT_CODE,
+                    CodePreview { code: stylesheet, class: TRAY_CORNERS,
                         CssLines { css: stylesheet }
                     }
                 }

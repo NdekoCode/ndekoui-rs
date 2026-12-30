@@ -1,70 +1,73 @@
-use dioxus::html::{ScrollLogicalPosition, ScrollToOptions};
 use dioxus::prelude::*;
-use ndekoui_dioxus::cn;
 
 use super::content::{NavGroup, NavItem, docs_path_of, shown_groups, shown_items_of};
 use crate::components::ui::scroll_area::ScrollArea;
+use crate::components::ui::select_native::SelectNative;
 
-const LINK: &str = "text-muted-foreground hover:text-foreground relative inline-flex items-center pl-4 text-sm font-normal transition-colors";
+const NAVIGATION_ID: &str = "docs-navigation";
 
-const ACTIVE_LINK: &str = "text-foreground";
+const LINK: &str = "text-muted-foreground hover:text-foreground aria-[current=page]:bg-foreground/[0.06] aria-[current=page]:text-foreground aria-[current=page]:font-medium focus-visible:ring-ring/25 flex h-8 w-fit items-center rounded-full px-3 text-[13px] transition-colors outline-none focus-visible:ring-[3px]";
 
-const INDICATOR: &str = "bg-foreground absolute top-0 -left-px -z-1 h-full w-0.5 rounded-full";
+const NEW_MARK: &str = "bg-success/10 text-success-foreground ml-2 rounded-full px-1.5 text-[11px] font-medium whitespace-nowrap";
 
-const NEW_MARK: &str = "bg-success/10 text-success-foreground ml-2 rounded-sm px-1.5 text-[11px] font-medium whitespace-nowrap";
+const UPDATED_MARK: &str = "bg-warning/10 text-warning-foreground ml-2 rounded-full px-1.5 text-[11px] font-medium whitespace-nowrap";
 
-const UPDATED_MARK: &str = "bg-warning/10 text-warning-foreground ml-2 rounded-sm px-1.5 text-[11px] font-medium whitespace-nowrap";
+const KEEP_PLACE: &str = r#"
+const navigationId = await dioxus.recv();
+const navigation = document.getElementById(navigationId);
+const rail = navigation?.closest("[data-slot='scroll-area-viewport']");
+
+const storedPlace = () => {
+  try {
+    return window.sessionStorage.getItem(navigationId);
+  } catch {
+    return null;
+  }
+};
+const returnToLastPlace = () => {
+  const stored = storedPlace();
+  if (stored !== null) {
+    rail.scrollTop = Number(stored);
+  }
+};
+const keepPlace = () => {
+  const place = Math.round(rail.scrollTop);
+  try {
+    window.sessionStorage.setItem(navigationId, String(place));
+  } catch {
+    return;
+  }
+};
+
+if (rail) {
+  returnToLastPlace();
+  const link = navigation.querySelector("[aria-current]");
+  link?.scrollIntoView({ block: "nearest" });
+  navigation.addEventListener("click", keepPlace);
+}
+"#;
 
 const OPEN_PAGE: &str = r"
 const href = await dioxus.recv();
 window.location.assign(href);
 ";
 
-fn link_class_of(is_active: bool) -> String {
-    if is_active {
-        return cn(&[LINK, ACTIVE_LINK]);
-    }
-    LINK.to_string()
-}
-
-async fn show_active_link(link: Event<MountedData>) {
-    let options = ScrollToOptions {
-        behavior: ScrollBehavior::Instant,
-        vertical: ScrollLogicalPosition::Nearest,
-        horizontal: ScrollLogicalPosition::Nearest,
-    };
-    let _ = link.scroll_to_with_options(options).await;
-}
-
-fn item_link_view(item: &'static NavItem, is_active: bool) -> Element {
+fn item_view(item: &'static NavItem, slug: &str) -> Element {
     let href = docs_path_of(item.slug);
-    let link_class = link_class_of(is_active);
+    let is_open = item.slug == slug;
+    let current_mark = is_open.then_some("page");
     rsx! {
-        a { class: "{link_class}", href,
-            if is_active {
-                div { class: INDICATOR }
-            }
-            span { "{item.name}" }
-            if item.is_new {
-                span { class: NEW_MARK, "New" }
-            }
-            if item.is_updated {
-                span { class: UPDATED_MARK, "Updated" }
+        li {
+            a { class: LINK, href, "aria-current": current_mark,
+                span { "{item.name}" }
+                if item.is_new {
+                    span { class: NEW_MARK, "New" }
+                }
+                if item.is_updated {
+                    span { class: UPDATED_MARK, "Updated" }
+                }
             }
         }
-    }
-}
-
-fn item_view(item: &'static NavItem, slug: &str) -> Element {
-    let is_active = item.slug == slug;
-    let link = item_link_view(item, is_active);
-    if is_active {
-        return rsx! {
-            li { onmounted: show_active_link, {link} }
-        };
-    }
-    rsx! {
-        li { {link} }
     }
 }
 
@@ -73,22 +76,25 @@ fn group_view(group: &'static NavGroup, slug: &str) -> Element {
     let items = items.map(|item| item_view(item, slug));
     rsx! {
         li {
-            div { class: "bg-background text-foreground relative z-10 w-11/12 pb-4 text-sm/6 font-medium",
-                "{group.name}"
-            }
-            ul { role: "list", class: "hairline-l border-border space-y-3.5", {items} }
+            div { class: "text-foreground px-3 pb-2 text-[13px] font-medium", "{group.name}" }
+            ul { role: "list", class: "space-y-0.5", {items} }
         }
     }
 }
 
+// NOTE: a link reloads the page, so the place of the rail is kept for the next page.
 #[component]
 pub fn NavigationDesktop(slug: &'static str) -> Element {
+    use_effect(move || {
+        let script = document::eval(KEEP_PLACE);
+        let _ = script.send(NAVIGATION_ID);
+    });
     let groups = shown_groups().into_iter();
     let groups = groups.map(|group| group_view(group, slug));
     rsx! {
-        aside { class: "sticky top-14 hidden h-[calc(100dvh-(--spacing(16)))] w-[220px] shrink-0 pt-8 md:block lg:pt-12",
+        aside { class: "sticky top-16 -ms-3 hidden h-[calc(100dvh-4rem)] w-[232px] shrink-0 pt-8 md:block lg:pt-12",
             ScrollArea { class: "h-full w-full",
-                nav {
+                nav { id: NAVIGATION_ID, "aria-label": "Docs pages",
                     ul {
                         role: "list",
                         class: "h-full pb-9 [&>li:not(:first-child)>div]:pt-6",
@@ -102,9 +108,9 @@ pub fn NavigationDesktop(slug: &'static str) -> Element {
 
 fn option_view(item: &'static NavItem, slug: &str) -> Element {
     let href = docs_path_of(item.slug);
-    let is_active = item.slug == slug;
+    let is_open = item.slug == slug;
     rsx! {
-        option { value: "{href}", selected: is_active, "{item.name}" }
+        option { value: "{href}", selected: is_open, "{item.name}" }
     }
 }
 
@@ -127,9 +133,10 @@ pub fn NavigationMobile(slug: &'static str) -> Element {
     let groups = groups.map(|group| option_group_view(group, slug));
     rsx! {
         div { class: "block w-full pt-8 md:hidden",
-            select {
-                class: "bg-card text-foreground hairline-ring ring-border block w-full appearance-none rounded-lg px-4 py-2 text-sm font-medium",
+            SelectNative {
+                aria_label: "Docs pages",
                 onchange: open_page,
+                class: "h-10 w-full rounded-full ps-4 text-sm font-medium",
                 {groups}
             }
         }

@@ -9,8 +9,14 @@ use crate::site::code_files::{CodeFile, CodeSource};
 use crate::site::copy_button::CopyButton;
 use crate::site::framework_code::FrameworkCode;
 use crate::site::frameworks::INSTALL_NOTE;
+use crate::site::tray_style::{TRAY, TRAY_CELL};
 
-const COMMAND_CARD: &str = "not-prose bg-card hairline-ring ring-border overflow-hidden rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
+const CODE_SURFACE: &str =
+    "dark bg-card text-card-foreground hairline-ring ring-border relative rounded-xl";
+
+const FILE_SURFACE: &str = "rounded-xl bg-[hsl(240_6%_8%)]";
+
+pub const TRAY_FILE_SURFACE: &str = "rounded-[calc(1.75rem-0.375rem)] bg-[hsl(240_6%_8%)]";
 
 const RUST: &str = "rust";
 
@@ -22,14 +28,16 @@ const ADD_COMMAND: &str = "ndekoui add";
 pub fn CodePreview(
     #[props(into)] code: String,
     #[props(default = RUST)] language: &'static str,
+    #[props(default)] class: &'static str,
 ) -> Element {
+    let classes = cn(&[CODE_SURFACE, class]);
     let html = highlighted_html(&code, language);
     rsx! {
-        div { class: "dark bg-card text-card-foreground hairline-ring ring-border relative rounded-xl",
+        div { class: classes,
             div { class: "absolute top-2 right-2 z-10",
                 CopyButton { value: code, label: "Copy code" }
             }
-            div { class: "max-h-[650px] overflow-auto rounded-xl",
+            div { class: "max-h-[650px] overflow-auto rounded-[inherit]",
                 div { class: CODE_FRAME,
                     div { class: "font-mono",
                         div { dangerous_inner_html: html }
@@ -57,19 +65,26 @@ pub fn CodeBlock(
 fn files_view(files: Vec<CodeFile>) -> Element {
     rsx! {
         for file in files {
-            CodePreview { key: "{file.label}", code: file.source }
+            CodePreview {
+                key: "{file.label}",
+                code: file.source,
+                class: "rounded-[inherit]",
+            }
         }
     }
 }
 
 #[component]
-pub fn FileCode(file: &'static str) -> Element {
+pub fn FileCode(
+    file: &'static str,
+    #[props(default = FILE_SURFACE)] surface: &'static str,
+) -> Element {
     rsx! {
         div { class: "not-prose text-[13px]",
             FrameworkCode {
                 source: CodeSource::Docs(file),
                 draw: files_view,
-                surface: "rounded-xl bg-[hsl(240_6%_8%)]",
+                surface,
             }
         }
     }
@@ -120,23 +135,25 @@ pub fn CommandTabs(
         runner.set(id);
     };
     let has_note = !note.is_empty();
+    let tray_class = cn(&["not-prose", TRAY]);
+    let panel_class = cn(&[TRAY_CELL, "mt-0 p-3"]);
     rsx! {
-        Tabs { value: runner(), on_value_change: choose, class: COMMAND_CARD,
-            TabsList { class: "px-1",
+        Tabs { value: runner(), on_value_change: choose, class: tray_class,
+            TabsList { class: "p-0.5 pb-2",
                 for choice in RUNNERS {
-                    TabsTrigger { key: "{choice.id}", value: choice.id, class: "px-3", "{choice.id}" }
+                    TabsTrigger { key: "{choice.id}", value: choice.id, "{choice.id}" }
                 }
             }
             for choice in RUNNERS {
                 TabsContent {
                     key: "{choice.id}",
                     value: choice.id,
-                    class: "mt-0 rounded-none p-3",
+                    class: panel_class.clone(),
                     CommandLine { line: choice.line(&line) }
                 }
             }
             if has_note {
-                p { class: "text-muted-foreground px-4 pb-3 text-xs text-pretty", {note} }
+                p { class: "text-muted-foreground px-4 pt-2.5 pb-1.5 text-xs text-pretty", {note} }
             }
         }
     }

@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
-use ndekoui_leptos::icons::BotIcon;
+use ndekoui_leptos::icons::ArrowRightIcon;
 
 use super::pieces::piece_of;
 use super::reveal::Reveal;
@@ -12,14 +12,16 @@ use crate::kit::PreviewWidth;
 use crate::kit::page::count_label_of;
 use crate::site::preview_stage::PreviewStage;
 use crate::site::tile_header::{TileHeader, TitleTag};
+use crate::site::tray::Tray;
+use crate::site::tray_style::TRAY_CELL;
 
 const AI_CATEGORIES: [&str; 6] = ["prompt", "answer", "agent", "run", "review", "voice"];
 
-const CATEGORY_PILL: &str = "bg-card hairline-ring ring-border text-foreground hover:bg-foreground/[0.03] focus-visible:ring-ring/25 inline-flex h-8 items-center gap-2 rounded-full px-3 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition-colors focus-visible:ring-[3px]";
+const CATEGORY_PILL: &str = "text-muted-foreground hover:bg-card hover:text-foreground focus-visible:ring-ring/25 inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-[3px]";
 
-const TILE: &str = "bg-foreground/[0.025] flex min-w-0 scroll-mt-20 flex-col rounded-2xl p-1.5";
+const TILE: &str = "flex min-w-0 scroll-mt-20 flex-col";
 
-const STAGE: &str = "bg-card hairline-ring ring-border min-h-48 flex-1 rounded-[calc(var(--radius-2xl)-0.375rem)] shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
+const STAGE: &str = "min-h-48 flex-1";
 
 const TURN_ORDER: &[&str] = &[
     "prompt-02",
@@ -114,7 +116,7 @@ fn piece_tile_of(piece: &'static Piece) -> Option<impl IntoView> {
     let demo = page.demo;
     let full_page_path = format!("/view/components/{}/{}", page.category, page.name);
     let tile_class = cn(&[TILE, piece.placement]);
-    let stage_class = cn(&[STAGE, stage_padding_of(page.width)]);
+    let stage_class = cn(&[TRAY_CELL, STAGE, stage_padding_of(page.width)]);
     Some(view! {
         <article id=page.name class=tile_class>
             <TileHeader
@@ -131,7 +133,7 @@ fn piece_tile_of(piece: &'static Piece) -> Option<impl IntoView> {
 }
 
 fn column_view_of(column: &'static Column) -> impl IntoView {
-    let classes = cn(&["flex min-w-0 flex-col gap-4", column.visibility]);
+    let classes = cn(&["flex min-w-0 flex-col gap-1.5", column.visibility]);
     let tiles = column.pieces.iter().filter_map(piece_tile_of);
     view! { <div class=classes>{tiles.collect_view()}</div> }
 }
@@ -143,7 +145,7 @@ fn AiPieces() -> impl IntoView {
         <TurnTaking
             order=TURN_ORDER
             turn_ms=TURN_MS
-            class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+            class="grid grid-cols-1 gap-1.5 md:grid-cols-2 xl:grid-cols-3"
         >
             {columns()}
         </TurnTaking>
@@ -155,7 +157,7 @@ fn category_view_of(category: AiCategory) -> impl IntoView {
     view! {
         <a href=href class=CATEGORY_PILL>
             {category.name}
-            <span class="text-muted-foreground tabular-nums">{category.count}</span>
+            <span class="tabular-nums opacity-70">{category.count}</span>
         </a>
     }
 }
@@ -166,11 +168,13 @@ pub fn AiKitSection(class: &'static str) -> impl IntoView {
     let categories: Vec<AiCategory> = categories.collect();
     let total = categories.iter().map(|category| category.count).sum();
     let count = count_label_of(total, "AI component", "AI components");
+    let lead = format!("{count}, as you install them.");
     let pills = categories.into_iter().map(category_view_of).collect_view();
     let browse = || {
         view! {
             <Button variant=ButtonVariant::Outline class="rounded-full" href="/components#ai">
                 "Browse the AI kit"
+                <ArrowRightIcon />
             </Button>
         }
     };
@@ -178,20 +182,18 @@ pub fn AiKitSection(class: &'static str) -> impl IntoView {
         <section aria-labelledby="ai-kit-title" class=class>
             <SectionHeading
                 id="ai-kit-title"
-                icon=BotIcon
-                eyebrow=count
-                lead="For AI products,"
-                title="the parts your users touch"
-                description="A composer with its files and its model, answers that show their sources, a plan the agent waits on, the permission it asks before a command, a reply to listen to. These are the components you install, each playing its own demo."
+                title="The parts of an AI product people touch"
+                lead
+                description="Each one plays its own demo."
                 action=browse
             />
             <Reveal is_large=true>
-                <AiPieces />
-            </Reveal>
-            <Reveal>
-                <nav aria-label="AI categories" class="flex flex-wrap gap-2">
-                    {pills}
-                </nav>
+                <Tray>
+                    <nav aria-label="AI categories" class="flex flex-wrap p-0.5">
+                        {pills}
+                    </nav>
+                    <AiPieces />
+                </Tray>
             </Reveal>
         </section>
     }

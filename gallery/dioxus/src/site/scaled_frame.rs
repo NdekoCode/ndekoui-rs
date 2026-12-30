@@ -52,7 +52,7 @@ pub fn ScaledFrame(src: String, title: String) -> Element {
             id: "{box_id}",
             "data-ndekoui-width": frame_box.mark(),
             onmounted: move |event| frame_box.on_mounted(event),
-            class: "bg-background relative aspect-[16/10] overflow-hidden rounded-lg",
+            class: "bg-background relative aspect-[16/10] overflow-hidden rounded-[1rem]",
             if is_loaded {
                 iframe {
                     src: still_src_of(&src),

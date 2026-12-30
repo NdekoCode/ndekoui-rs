@@ -1,9 +1,8 @@
 use leptos::prelude::*;
-use ndekoui_leptos::cn;
-use ndekoui_leptos::icons::{ArrowRightIcon, ArrowUpRightIcon, GithubIcon, StarIcon};
+use ndekoui_leptos::icons::{ArrowRightIcon, ArrowUpRightIcon, GithubIcon};
 
 use super::reveal::Reveal;
-use super::section_heading::{Eyebrow, SECTION_LEAD, SECTION_TITLE, STAGGER_MS};
+use super::section_heading::{SECTION_TITLE, STAGGER_MS, TwoTone};
 use super::tile_field::TileField;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::mcp::content::MCP_PAGE_PATH;
@@ -13,28 +12,30 @@ const BAND_WASH: &str = "grain-wash pointer-events-none absolute inset-0 -z-10 [
 
 #[component]
 pub fn ClosingBand() -> impl IntoView {
-    let lead_class = cn(&[SECTION_LEAD, "max-w-lg"]);
     view! {
         <section
             aria-labelledby="closing-title"
             class="relative isolate overflow-hidden px-4 py-20 sm:py-28"
         >
-            <span aria-hidden="true" class=BAND_WASH></span>
+            <span
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 -z-10 mask-b-from-75%"
+            >
+                <span class=BAND_WASH></span>
+            </span>
             <TileField class="top-6 opacity-80" />
             <div class="relative mx-auto flex max-w-2xl flex-col items-center gap-6 text-center">
                 <Reveal>
-                    <Eyebrow icon=StarIcon text="Free, for Leptos and Dioxus" />
-                </Reveal>
-                <Reveal delay=STAGGER_MS>
                     <h2 id="closing-title" class=SECTION_TITLE>
-                        <span class="text-tint">"Start your next screen"</span>
-                        " from pieces that already move"
+                        "Start your next screen from pieces that already move"
                     </h2>
                 </Reveal>
-                <Reveal delay=STAGGER_MS * 2>
-                    <p class=lead_class>
-                        "Star the repository to follow new components, blocks and templates as they land, or connect your editor and ask it for the next one."
-                    </p>
+                <Reveal delay=STAGGER_MS>
+                    <TwoTone
+                        lead="Free, for Leptos and Dioxus."
+                        text="Star the repository to follow what lands next."
+                        class="max-w-lg"
+                    />
                 </Reveal>
                 <div class="flex flex-wrap items-center justify-center gap-3">
                     <Button size=ButtonSize::Lg class="rounded-full px-5" href=REPOSITORY_URL>

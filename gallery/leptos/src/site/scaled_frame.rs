@@ -48,7 +48,7 @@ pub fn ScaledFrame(src: String, title: String) -> impl IntoView {
     view! {
         <div
             node_ref=frame_box
-            class="bg-background relative aspect-[16/10] overflow-hidden rounded-lg"
+            class="bg-background relative aspect-[16/10] overflow-hidden rounded-[1rem]"
         >
             <Show when=is_loaded>
                 <iframe

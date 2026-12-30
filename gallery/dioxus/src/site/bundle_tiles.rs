@@ -1,8 +1,9 @@
 use dioxus::prelude::*;
 
+use super::category_tray::{CategoryCell, CategoryTray};
 use super::scaled_frame::ScaledFrame;
 
-const TILE: &str = "flex flex-col gap-3 rounded-xl bg-card p-2 pb-3 hairline-ring ring-border shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition-colors hover:bg-foreground/[0.015] focus-visible:ring-[3px] focus-visible:ring-ring/25";
+const CELLS_PER_ROW: usize = 3;
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct BundleTile {
@@ -12,21 +13,25 @@ pub struct BundleTile {
     pub count: String,
 }
 
+fn cell_of(tile: BundleTile) -> CategoryCell {
+    let preview_title = format!("{} preview", tile.name);
+    let picture = rsx! {
+        span { class: "block p-1.5 pb-0",
+            ScaledFrame { src: tile.preview_src, title: preview_title }
+        }
+    };
+    CategoryCell {
+        href: tile.href,
+        name: tile.name.to_string(),
+        count: tile.count,
+        picture,
+    }
+}
+
 #[component]
 pub fn BundleTileGrid(tiles: Vec<BundleTile>) -> Element {
+    let cells: Vec<CategoryCell> = tiles.into_iter().map(cell_of).collect();
     rsx! {
-        ul { class: "grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3",
-            for tile in tiles {
-                li { key: "{tile.href}",
-                    a { href: "{tile.href}", class: TILE,
-                        ScaledFrame { src: tile.preview_src, title: "{tile.name} preview" }
-                        span { class: "flex items-baseline justify-between gap-2 px-1",
-                            span { class: "text-[13px] font-medium", "{tile.name}" }
-                            span { class: "text-muted-foreground text-xs tabular-nums", "{tile.count}" }
-                        }
-                    }
-                }
-            }
-        }
+        CategoryTray { cells, cells_per_row: CELLS_PER_ROW }
     }
 }

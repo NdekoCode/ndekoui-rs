@@ -1,15 +1,17 @@
 use dioxus::prelude::*;
+use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::ArrowUpRightIcon;
 
 use super::client_mark::client_mark_of;
 use super::content::{Client, SERVER_COMMAND, SERVER_NAME, SetupStep, Source, inline_parts_of};
 use super::snippet_block::snippet_block_of;
 use crate::site::copy_field::CopyField;
+use crate::site::tray_style::TRAY_CELL;
 
 fn inline_part_of((is_code, part): (bool, &'static str)) -> Element {
     if is_code {
         return rsx! {
-            code { class: "bg-foreground/[0.06] rounded-sm px-1 py-0.5 font-mono text-[12px]",
+            code { class: "bg-foreground/[0.06] rounded-sm px-1 py-0.5 font-mono text-[12px] wrap-anywhere",
                 "{part}"
             }
         };
@@ -89,8 +91,9 @@ fn source_link_of(source: &'static Source) -> Element {
 
 pub fn client_guide_of(client: &'static Client) -> Element {
     let name = client.name;
+    let guide_class = cn(&[TRAY_CELL, "flex flex-col gap-5 p-5"]);
     rsx! {
-        div { class: "bg-card hairline-ring ring-border flex flex-col gap-5 rounded-xl p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]",
+        div { class: guide_class,
             div { class: "flex flex-wrap items-center gap-x-2.5 gap-y-2",
                 {client_mark_of(client.mark)}
                 h3 { class: "text-sm font-medium", "{name}" }

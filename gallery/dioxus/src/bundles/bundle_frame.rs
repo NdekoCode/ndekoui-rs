@@ -12,8 +12,9 @@ use crate::components::ui::tooltip::{
 };
 use crate::site::code_dialog::CodeDialog;
 use crate::site::install_command::InstallCommand;
+use crate::site::tray_style::{TRAY, TRAY_CORNERS};
 
-const STAGE: &str = "bg-background hairline-ring ring-border overflow-hidden rounded-[calc(var(--radius-2xl)-0.375rem)] shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[width] duration-300 ease-(--ease-out-quint)";
+const STAGE: &str = "bg-background overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[width] duration-300 ease-(--ease-out-quint)";
 
 const TOOL_BUTTON: &str = "text-muted-foreground";
 
@@ -112,14 +113,14 @@ pub fn BundleFrame(
         let _ = reload.send(frame_id.clone());
     };
     let shown_viewport = viewport();
-    let frame_class = cn(&[shown_viewport.width_class(), STAGE]);
+    let frame_class = cn(&[TRAY_CORNERS, STAGE, shown_viewport.width_class()]);
     rsx! {
-        div { class: "bg-foreground/[0.025] flex flex-col gap-1.5 rounded-2xl p-1.5",
-            div { class: "flex flex-col gap-0.5 px-1.5 pt-1.5 pb-1",
+        div { class: cn(&[TRAY, "flex flex-col gap-1.5"]),
+            div { class: "flex flex-col gap-0.5 px-3.5 pt-2 pb-1",
                 h2 { class: "text-sm font-semibold", "{title}" }
                 p { class: "text-muted-foreground text-xs text-pretty", "{description}" }
             }
-            div { class: "@container/tile-header flex items-center gap-2",
+            div { class: "@container/tile-header flex items-center gap-2 px-1.5",
                 div { class: "flex shrink-0 items-center gap-1",
                     ViewportSwitch {
                         viewport,

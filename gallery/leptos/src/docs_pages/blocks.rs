@@ -1,10 +1,14 @@
 use leptos::prelude::*;
+use ndekoui_leptos::cn;
 
 use super::code::{CodeBlock, CommandTabs, FileCode, InstallationCli};
-use super::content::{Block, Inline, is_link_ready, is_section_shown};
+use super::content::{Block, Inline, is_link_ready, is_section_shown, motion_count};
 use super::example::ExamplePreview;
+use super::motion_highlights::MotionHighlights;
+use super::motion_index::MotionIndex;
 use super::of_this_gallery;
 use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
+use crate::site::tray_style::{TRAY, TRAY_CELL};
 
 pub const CLI: &str = "cli";
 
@@ -32,6 +36,7 @@ fn inline_view(inline: &'static Inline) -> AnyView {
         Inline::Strong(children) => view! { <strong>{inlines_view(children)}</strong> }.into_any(),
         Inline::Link { href, children } => link_view(href, children),
         Inline::Break => view! { <br /> }.into_any(),
+        Inline::MotionCount => motion_count().into_any(),
     }
 }
 
@@ -73,13 +78,15 @@ fn table_view(
     });
     let rows = rows.iter().map(|row| row_view(row));
     view! {
-        <div class="not-prose bg-card hairline-ring ring-border relative w-full table-auto overflow-auto rounded-xl text-sm">
-            <table class="w-full">
-                <thead class="bg-foreground/[0.03] text-foreground">
-                    <tr class="h-10">{titles.collect_view()}</tr>
-                </thead>
-                <tbody class="hairline-divide-y divide-border">{rows.collect_view()}</tbody>
-            </table>
+        <div class=cn(&["not-prose w-full text-sm", TRAY])>
+            <div class=cn(&[TRAY_CELL, "overflow-auto"])>
+                <table class="w-full">
+                    <thead class="text-muted-foreground">
+                        <tr class="h-10">{titles.collect_view()}</tr>
+                    </thead>
+                    <tbody class="hairline-divide-y divide-border">{rows.collect_view()}</tbody>
+                </table>
+            </div>
         </div>
     }
     .into_any()
@@ -157,6 +164,8 @@ fn block_view(context: PageContext, block: &'static Block) -> AnyView {
         Block::Preview(example) => {
             view! { <ExamplePreview slug=context.slug example /> }.into_any()
         }
+        Block::MotionHighlights => view! { <MotionHighlights /> }.into_any(),
+        Block::MotionIndex => view! { <MotionIndex /> }.into_any(),
         Block::ByFlavour(sides) => blocks_view(context, of_this_gallery(sides)),
     }
 }

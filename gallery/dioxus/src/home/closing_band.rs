@@ -1,9 +1,8 @@
 use dioxus::prelude::*;
-use ndekoui_dioxus::cn;
-use ndekoui_dioxus::icons::{ArrowRightIcon, ArrowUpRightIcon, GithubIcon, StarIcon};
+use ndekoui_dioxus::icons::{ArrowRightIcon, ArrowUpRightIcon, GithubIcon};
 
 use super::reveal::Reveal;
-use super::section_heading::{Eyebrow, SECTION_LEAD, SECTION_TITLE, STAGGER_MS};
+use super::section_heading::{SECTION_TITLE, STAGGER_MS, TwoTone};
 use super::tile_field::TileField;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::mcp::content::MCP_PAGE_PATH;
@@ -13,31 +12,27 @@ const BAND_WASH: &str = "grain-wash pointer-events-none absolute inset-0 -z-10 [
 
 #[component]
 pub fn ClosingBand() -> Element {
-    let lead_class = cn(&[SECTION_LEAD, "max-w-lg"]);
     rsx! {
         section {
             aria_labelledby: "closing-title",
             class: "relative isolate overflow-hidden px-4 py-20 sm:py-28",
-            span { aria_hidden: "true", class: BAND_WASH }
+            span {
+                aria_hidden: "true",
+                class: "pointer-events-none absolute inset-0 -z-10 mask-b-from-75%",
+                span { class: BAND_WASH }
+            }
             TileField { class: "top-6 opacity-80" }
             div { class: "relative mx-auto flex max-w-2xl flex-col items-center gap-6 text-center",
                 Reveal {
-                    Eyebrow {
-                        icon: rsx! {
-                            StarIcon { class: "size-4" }
-                        },
-                        text: "Free, for Leptos and Dioxus",
+                    h2 { id: "closing-title", class: SECTION_TITLE,
+                        "Start your next screen from pieces that already move"
                     }
                 }
                 Reveal { delay: STAGGER_MS,
-                    h2 { id: "closing-title", class: SECTION_TITLE,
-                        span { class: "text-tint", "Start your next screen" }
-                        " from pieces that already move"
-                    }
-                }
-                Reveal { delay: STAGGER_MS * 2,
-                    p { class: lead_class,
-                        "Star the repository to follow new components, blocks and templates as they land, or connect your editor and ask it for the next one."
+                    TwoTone {
+                        lead: "Free, for Leptos and Dioxus.",
+                        text: "Star the repository to follow what lands next.",
+                        class: "max-w-lg",
                     }
                 }
                 div { class: "flex flex-wrap items-center justify-center gap-3",

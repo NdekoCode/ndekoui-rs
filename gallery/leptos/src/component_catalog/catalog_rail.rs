@@ -1,9 +1,10 @@
 use leptos::prelude::*;
 
 use super::catalog::{Category, PublishedFamily, published_families};
+use super::category_list::CategoryList;
 use super::{aria_current_of, category_path_of};
 
-const RAIL_LINK: &str = "flex h-7 items-center gap-2 rounded-md px-2 text-[13px] text-muted-foreground outline-none transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/25 aria-[current=page]:bg-foreground/5 aria-[current=page]:font-medium aria-[current=page]:text-foreground";
+const RAIL_LINK: &str = "flex h-7 shrink-0 items-center gap-2 rounded-full px-3 text-[13px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/25 focus-visible:ring-inset aria-[current=page]:bg-foreground/[0.06] aria-[current=page]:font-medium aria-[current=page]:text-foreground";
 
 fn link_of(category: Category, current_slug: &str) -> impl IntoView + use<> {
     let is_current = category.slug == current_slug;
@@ -23,7 +24,7 @@ fn family_of(family: PublishedFamily, current_slug: &str) -> impl IntoView + use
     let links = links.collect_view();
     view! {
         <div class="flex flex-col gap-1">
-            <p class="text-muted-foreground/80 px-2 pb-1 text-xs font-medium">{family.name}</p>
+            <p class="text-foreground px-3 pb-1 text-[13px] font-medium">{family.name}</p>
             {links}
         </div>
     }
@@ -35,11 +36,12 @@ pub fn CatalogRail(current_slug: &'static str) -> impl IntoView {
     let families = families.map(|family| family_of(family, current_slug));
     let families = families.collect_view();
     view! {
-        <nav
-            aria-label="Component categories"
-            class="sticky top-20 hidden max-h-[calc(100dvh-6rem)] flex-col gap-5 overflow-y-auto pb-6 lg:flex"
+        <CategoryList
+            id="category-rail"
+            label="Component categories"
+            class="sticky top-20 -ms-3 hidden max-h-[calc(100dvh-6rem)] flex-col gap-5 overflow-y-auto pb-6 lg:flex"
         >
             {families}
-        </nav>
+        </CategoryList>
     }
 }

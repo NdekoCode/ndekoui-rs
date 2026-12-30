@@ -1,4 +1,5 @@
 use crate::components::lib::brand_logos::BrandSlug;
+use crate::site::question_cards::Question;
 
 pub const MCP_PAGE_PATH: &str = "/mcp/connect";
 
@@ -410,6 +411,11 @@ pub fn requested_client_id(query: &str) -> Option<&'static str> {
     listed.find(|id| *id == asked)
 }
 
+pub fn featured_clients() -> Vec<&'static Client> {
+    let featured = CLIENTS.iter().filter(|client| client.is_featured);
+    featured.collect()
+}
+
 pub fn client_path_of(client_id: &str) -> String {
     format!("{MCP_PAGE_PATH}?{CLIENT_PARAMETER}{client_id}")
 }
@@ -509,13 +515,7 @@ pub const EXAMPLE_PROMPTS: [&str; 5] = [
     "Read the ndekoui design guidelines, then review this card against them and fix what differs",
 ];
 
-pub struct Question {
-    pub id: &'static str,
-    pub question: &'static str,
-    pub answer: &'static str,
-}
-
-pub const QUESTIONS: [Question; 7] = [
+pub const QUESTIONS: &[Question] = &[
     Question {
         id: "changes",
         question: "Can the server change my project?",

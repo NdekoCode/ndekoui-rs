@@ -7,6 +7,7 @@ use crate::components::blocks::boards_01::card_parts::{
 };
 use crate::components::blocks::boards_01::data::first_tasks;
 use crate::site::palette::{PagePalette, use_page_palette};
+use crate::site::tray_style::{TRAY, TRAY_CORNERS};
 use crate::themes::model::palette::Palette;
 use crate::themes::model::presets::{Preset, preset_of};
 
@@ -53,7 +54,7 @@ const TASK_CARD: &str = "boards-01-card";
 
 const SHOWN_TASK: &str = "task-142";
 
-const COLUMNS: [Column; 3] = [
+const COLUMNS: [Column; 4] = [
     Column {
         visibility: "flex",
         groups: &[
@@ -81,14 +82,24 @@ const COLUMNS: [Column; 3] = [
             &[piece("activity-05")],
         ],
     },
+    Column {
+        visibility: "hidden min-[90rem]:flex",
+        groups: &[
+            &[piece("voice-01")],
+            &[surface_piece("crypto-02")],
+            &[surface_piece("audio-player-01")],
+            &[surface_piece("card-03")],
+        ],
+    },
 ];
 
-const CARD_SURFACE: &str =
-    "bg-card hairline-ring ring-border p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
+const CARD_SURFACE: &str = "bg-card p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
 const STILL_PIECE: &str = "[&>div>div]:hidden";
 
-const STAGE: &str = "bg-foreground/[0.025] relative overflow-clip rounded-3xl p-3 h-[36rem] md:h-[52rem] [mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]";
+const STAGE: &str = "relative overflow-clip h-[36rem] md:h-[52rem] [mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]";
+
+const PICKER: &str = "surface-raised absolute bottom-6 left-1/2 z-20 flex h-11 -translate-x-1/2 items-center gap-3.5 rounded-full ps-4 pe-3.5";
 
 const DOT: &str = "bg-primary focus-visible:ring-ring/40 ring-offset-background size-5 rounded-full ring-offset-2 transition-[box-shadow,scale] duration-150 outline-none focus-visible:ring-[3px] active:scale-90";
 
@@ -125,7 +136,7 @@ fn SwatchPicker() -> Element {
         div {
             role: "radiogroup",
             aria_label: "Colour of the site",
-            class: "flex items-center gap-2.5",
+            class: "flex items-center gap-2",
             for preset in presets {
                 {dot_view_of(preset, page_palette)}
             }
@@ -182,7 +193,8 @@ fn card_view_of(group: &'static [Piece]) -> Element {
     }
     let classes = cn(&[
         surface,
-        "mb-3 flex flex-wrap items-center justify-center gap-4 rounded-2xl last:mb-0",
+        TRAY_CORNERS,
+        "mb-1.5 flex flex-wrap items-center justify-center gap-4 last:mb-0",
     ]);
     let pieces = group.iter().filter_map(piece_view_of);
     rsx! {
@@ -201,7 +213,7 @@ fn column_view_of(column: &'static Column) -> Element {
 #[component]
 fn ShowcaseColumns() -> Element {
     rsx! {
-        div { class: "grid grid-cols-[minmax(0,1fr)] gap-x-3 md:grid-cols-2 xl:grid-cols-3",
+        div { class: "grid grid-cols-[minmax(0,1fr)] gap-x-1.5 md:grid-cols-2 xl:grid-cols-3 min-[90rem]:grid-cols-4",
             {COLUMNS.iter().map(column_view_of)}
         }
     }
@@ -210,19 +222,19 @@ fn ShowcaseColumns() -> Element {
 #[component]
 pub fn HeroShowcase() -> Element {
     rsx! {
-        div { class: "flex flex-col gap-4 text-left",
-            div { class: "flex flex-wrap items-center justify-between gap-4 px-1",
-                p { class: "text-muted-foreground text-sm",
-                    "Live components from the catalogue. Try them, or change the colour of the whole site."
-                }
-                SwatchPicker {}
-            }
-            div { class: STAGE,
+        div { class: "relative text-left",
+            div { class: cn(&[TRAY, STAGE]),
                 div {
                     aria_hidden: "true",
                     class: "pointer-events-none absolute inset-x-0 bottom-0 z-10 h-40 [mask-image:linear-gradient(to_bottom,transparent,black_75%)] backdrop-blur-[3px]",
                 }
                 ShowcaseColumns {}
+            }
+            div { class: PICKER,
+                span { class: "text-muted-foreground text-[13px] font-medium whitespace-nowrap",
+                    "Site colour"
+                }
+                SwatchPicker {}
             }
         }
     }

@@ -1,6 +1,7 @@
 #[path = "../../shared/catalog.rs"]
 mod catalog;
 mod catalog_rail;
+mod category_list;
 mod category_page;
 mod category_thumbnail;
 mod component_tile;

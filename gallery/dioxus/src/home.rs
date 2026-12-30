@@ -6,21 +6,22 @@ mod editor_marquee;
 mod faq;
 mod hero;
 mod hero_showcase;
+mod library_tray;
 mod pause_offscreen;
 mod pieces;
 mod primitives_showcase;
 mod replay;
 pub mod reveal;
 pub mod section_heading;
+mod state_chip;
 mod statement;
 mod states;
 mod tile_field;
+mod tools_strip;
 mod turns;
 
-use std::collections::BTreeSet;
-
 use dioxus::prelude::*;
-use ndekoui_dioxus::icons::{CpuIcon, LayersIcon, PlayIcon};
+use ndekoui_dioxus::icons::ArrowRightIcon;
 
 use self::ai_kit::AiKitSection;
 use self::announcement_bar::AnnouncementBar;
@@ -30,6 +31,7 @@ use self::editor_marquee::EditorMarquee;
 use self::faq::HomeFaq;
 use self::hero::{HeroBackdrop, HomeHero};
 use self::hero_showcase::HeroShowcase;
+use self::library_tray::LibraryTray;
 use self::pause_offscreen::PauseOffscreen;
 use self::primitives_showcase::PrimitivesShowcase;
 use self::replay::ProjectReplay;
@@ -37,10 +39,10 @@ use self::reveal::{Reveal, use_reveal_watch};
 use self::section_heading::SectionHeading;
 use self::statement::Statement;
 use self::states::StatesSection;
-use crate::bundle_pages::BUNDLE_PAGES;
-use crate::component_pages::COMPONENT_PAGES;
+use self::tools_strip::ToolsStrip;
 use crate::components::ui::button::{Button, ButtonVariant};
 use crate::kit::page::count_label_of;
+use crate::mcp::content::MCP_PAGE_PATH;
 use crate::registry::PRIMITIVE_COUNT;
 use crate::site::site_footer::SiteFooter;
 use crate::site::site_header::SiteHeader;
@@ -51,44 +53,30 @@ const PAGE_RHYTHM: &str = "flex flex-col gap-24 lg:gap-32";
 
 const SECTION: &str = "mx-auto w-full max-w-7xl px-4 md:px-8";
 
-const SECTION_STACK: &str = "mx-auto w-full max-w-7xl px-4 md:px-8 flex flex-col gap-10 lg:gap-12";
+const OPENING: &str = "mx-auto w-full max-w-7xl px-4 md:px-8 flex flex-col gap-12 lg:gap-16";
 
-const BLOCK_KIND: &str = "blocks";
+const SECTION_STACK: &str = "mx-auto w-full max-w-7xl px-4 md:px-8 flex flex-col gap-8";
 
-const TEMPLATE_KIND: &str = "templates";
-
-fn family_count() -> usize {
-    let categories = COMPONENT_PAGES.iter().map(|page| page.category);
-    let families: BTreeSet<&str> = categories.collect();
-    families.len()
-}
-
-fn bundle_count_of(kind: &str) -> usize {
-    let bundles = BUNDLE_PAGES.iter().filter(|page| page.kind == kind);
-    bundles.count()
-}
-
-fn component_phrase() -> String {
-    let variants = count_label_of(
-        COMPONENT_PAGES.len(),
-        "component variant",
-        "component variants",
-    );
-    let families = count_label_of(family_count(), "family", "families");
-    format!("{variants} across {families}")
+#[component]
+fn LinkButton(href: &'static str, label: &'static str) -> Element {
+    rsx! {
+        Button { variant: ButtonVariant::Outline, class: "rounded-full", href,
+            {label}
+            ArrowRightIcon {}
+        }
+    }
 }
 
 #[component]
 pub fn HomePage() -> Element {
     use_reveal_watch();
-    let phrase = component_phrase();
-    let blocks = count_label_of(bundle_count_of(BLOCK_KIND), "block", "blocks");
-    let templates = count_label_of(bundle_count_of(TEMPLATE_KIND), "template", "templates");
     let primitives = count_label_of(PRIMITIVE_COUNT, "primitive", "primitives");
+    let primitives_lead = format!("{primitives} on our own headless parts.");
     let every_primitive = rsx! {
-        Button { variant: ButtonVariant::Outline, href: "/kit",
-            "See every primitive"
-        }
+        LinkButton { href: "/kit", label: "See every primitive" }
+    };
+    let setup = rsx! {
+        LinkButton { href: MCP_PAGE_PATH, label: "See the setup" }
     };
     rsx! {
         document::Title { "{PAGE_TITLE}" }
@@ -97,24 +85,22 @@ pub fn HomePage() -> Element {
             AnnouncementBar {}
             SiteHeader { is_wide: true }
             main { class: PAGE_RHYTHM,
-                HomeHero { component_phrase: phrase.clone(),
+                HomeHero {
                     PauseOffscreen { HeroShowcase {} }
                 }
-                div { class: SECTION,
-                    Statement { component_phrase: phrase, blocks, templates }
+                PauseOffscreen { class: SECTION, ToolsStrip {} }
+                div { class: OPENING,
+                    Statement {}
+                    Reveal { is_large: true, LibraryTray {} }
                 }
                 PauseOffscreen { AiKitSection { class: SECTION_STACK } }
                 PauseOffscreen { StatesSection { class: SECTION_STACK } }
                 section { aria_labelledby: "primitives-title", class: SECTION_STACK,
                     SectionHeading {
                         id: "primitives-title",
-                        icon: rsx! {
-                            LayersIcon { class: "size-4" }
-                        },
-                        eyebrow: primitives,
-                        lead: "Try the pieces",
-                        title: "before you install them",
-                        description: "Every component is built from these primitives. Press, slide and open them here: the motion you feel is the motion you install.",
+                        title: "Try the pieces before you install them",
+                        lead: primitives_lead,
+                        description: "The motion you feel here is the motion you install.",
                         action: every_primitive,
                     }
                     Reveal { is_large: true,
@@ -124,13 +110,9 @@ pub fn HomePage() -> Element {
                 section { aria_labelledby: "replay-title", class: SECTION_STACK,
                     SectionHeading {
                         id: "replay-title",
-                        icon: rsx! {
-                            PlayIcon { class: "size-4" }
-                        },
-                        eyebrow: "From prompt to page",
-                        lead: "Ask in your editor",
-                        title: "and it lands in your project",
-                        description: "A replay of the whole path in Claude Code: the ndekoui server finds the component, the ndekoui command installs it, and it shows up on the page. The tools, the command and the files it writes are the real ones.",
+                        title: "Ask in your editor, and it lands in your project",
+                        lead: "The whole path in Claude Code, replayed.",
+                        description: "The tools, the command and the files are the real ones.",
                     }
                     Reveal { is_large: true,
                         PauseOffscreen { ProjectReplay {} }
@@ -138,18 +120,15 @@ pub fn HomePage() -> Element {
                 }
                 section {
                     aria_labelledby: "editor-title",
-                    class: "dark bg-background text-foreground flex flex-col gap-12 overflow-hidden py-16 lg:gap-16 lg:py-24",
+                    class: "flex flex-col gap-10 overflow-hidden lg:gap-14",
                     PauseOffscreen { EditorMarquee {} }
                     div { class: SECTION_STACK,
                         SectionHeading {
                             id: "editor-title",
-                            icon: rsx! {
-                                CpuIcon { class: "size-4" }
-                            },
-                            eyebrow: "MCP server",
-                            lead: "Connect Claude, Codex and Cursor",
-                            title: "to ndekoui with MCP",
-                            description: "The ndekoui server lets your editor search the catalogue, read the full source and install what a screen needs, with the theme it follows.",
+                            title: "Connect Claude, Codex and Cursor",
+                            lead: "One MCP server, one command to set it up.",
+                            description: "Your editor searches, reads and installs what a screen needs.",
+                            action: setup,
                         }
                         Reveal { is_large: true, EditorGrid {} }
                     }
