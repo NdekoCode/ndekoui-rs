@@ -2,6 +2,7 @@ pub mod bundle_tiles;
 #[path = "../../shared/catalogue.rs"]
 pub mod catalogue;
 pub mod category_tray;
+pub mod chip_turn;
 pub mod code_dialog;
 #[path = "../../shared/code_files.rs"]
 pub mod code_files;
@@ -45,6 +46,8 @@ mod theme_transition;
 pub mod tile_header;
 #[path = "../../shared/tile_rows.rs"]
 pub mod tile_rows;
+#[path = "../../shared/title_chip.rs"]
+pub mod title_chip;
 pub mod tray;
 #[path = "../../shared/tray_style.rs"]
 pub mod tray_style;
