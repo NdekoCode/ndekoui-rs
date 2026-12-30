@@ -99,7 +99,7 @@ pub fn KitGroupNav(links: Vec<KitGroupLink>) -> Element {
         nav {
             aria_label: "Primitive families",
             class: "surface-raised sticky top-[4.5rem] z-30 mx-auto max-w-full overflow-hidden rounded-full",
-            div { class: "relative flex [scrollbar-width:none] overflow-x-auto p-1", {links} }
+            div { class: "relative flex [scrollbar-width:none] overflow-x-auto p-1 motion-safe:scroll-smooth", {links} }
         }
     }
 }

@@ -158,6 +158,12 @@
     scrollbar-width: thin;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   code {
     font-family: var(--font-mono);
   }

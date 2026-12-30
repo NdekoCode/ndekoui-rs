@@ -111,7 +111,7 @@ pub fn KitGroupNav(links: Vec<KitGroupLink>) -> impl IntoView {
             aria-label="Primitive families"
             class="surface-raised sticky top-[4.5rem] z-30 mx-auto max-w-full overflow-hidden rounded-full"
         >
-            <div node_ref=row class="relative flex [scrollbar-width:none] overflow-x-auto p-1">
+            <div node_ref=row class="relative flex [scrollbar-width:none] overflow-x-auto p-1 motion-safe:scroll-smooth">
                 {links.collect_view()}
             </div>
         </nav>
