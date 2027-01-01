@@ -103,6 +103,7 @@ pub struct TextRoll {
 }
 
 component!(TextRoll);
+ndekoui_gpui::default_new!(TextRoll);
 
 impl TextRoll {
     #[track_caller]

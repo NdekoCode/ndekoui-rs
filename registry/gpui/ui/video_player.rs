@@ -181,6 +181,7 @@ pub struct VideoPlayer {
 }
 
 component!(VideoPlayer);
+ndekoui_gpui::default_new!(VideoPlayer);
 
 impl VideoPlayer {
     #[track_caller]
@@ -243,6 +244,7 @@ pub struct VideoStage {
 }
 
 component!(VideoStage);
+ndekoui_gpui::default_new!(VideoStage);
 
 impl VideoStage {
     #[track_caller]
@@ -324,6 +326,7 @@ pub struct VideoControls {
 }
 
 component!(VideoControls);
+ndekoui_gpui::default_new!(VideoControls);
 
 impl VideoControls {
     #[track_caller]
@@ -386,6 +389,7 @@ pub struct VideoCaptions {
 }
 
 component!(VideoCaptions);
+ndekoui_gpui::default_new!(VideoCaptions);
 
 impl VideoCaptions {
     #[track_caller]
@@ -451,6 +455,7 @@ pub struct CaptionsButton {
 }
 
 component!(CaptionsButton);
+ndekoui_gpui::default_new!(CaptionsButton);
 
 impl CaptionsButton {
     #[track_caller]
@@ -526,6 +531,7 @@ pub struct FullscreenButton {
 }
 
 component!(FullscreenButton);
+ndekoui_gpui::default_new!(FullscreenButton);
 
 impl FullscreenButton {
     #[track_caller]
@@ -573,6 +579,7 @@ pub struct PictureButton {
 }
 
 component!(PictureButton);
+ndekoui_gpui::default_new!(PictureButton);
 
 impl PictureButton {
     #[track_caller]

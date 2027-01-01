@@ -9,10 +9,10 @@ pub struct LiveRegion {
 }
 
 component!(LiveRegion);
+ndekoui_gpui::default_new!(LiveRegion);
 
 impl LiveRegion {
     #[track_caller]
-    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
             key: Key::here(),

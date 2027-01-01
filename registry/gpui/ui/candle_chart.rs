@@ -993,6 +993,7 @@ pub struct CandleChart {
 }
 
 component!(CandleChart);
+ndekoui_gpui::default_new!(CandleChart);
 
 impl CandleChart {
     #[track_caller]

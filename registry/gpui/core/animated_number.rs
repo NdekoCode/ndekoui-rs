@@ -21,6 +21,7 @@ pub struct AnimatedNumber {
 }
 
 component!(AnimatedNumber);
+ndekoui_gpui::default_new!(AnimatedNumber);
 
 impl AnimatedNumber {
     #[track_caller]

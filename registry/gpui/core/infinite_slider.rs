@@ -108,6 +108,7 @@ pub struct InfiniteSlider {
 }
 
 component!(InfiniteSlider);
+ndekoui_gpui::default_new!(InfiniteSlider);
 
 impl InfiniteSlider {
     #[track_caller]

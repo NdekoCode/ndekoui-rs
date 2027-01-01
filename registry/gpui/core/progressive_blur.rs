@@ -63,6 +63,7 @@ pub struct ProgressiveBlur {
 }
 
 component!(ProgressiveBlur);
+ndekoui_gpui::default_new!(ProgressiveBlur);
 
 impl ProgressiveBlur {
     #[track_caller]

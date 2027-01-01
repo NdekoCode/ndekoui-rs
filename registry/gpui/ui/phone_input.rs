@@ -317,6 +317,7 @@ pub struct PhoneInput {
 }
 
 component!(PhoneInput);
+ndekoui_gpui::default_new!(PhoneInput);
 
 impl PhoneInput {
     #[track_caller]

@@ -478,10 +478,10 @@ pub struct NumberField {
 }
 
 component!(NumberField);
+ndekoui_gpui::default_new!(NumberField);
 
 impl NumberField {
     #[track_caller]
-    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
             key: Key::here(),

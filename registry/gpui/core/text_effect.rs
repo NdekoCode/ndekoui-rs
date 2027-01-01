@@ -260,6 +260,7 @@ pub struct TextEffect {
 }
 
 component!(TextEffect);
+ndekoui_gpui::default_new!(TextEffect);
 
 impl TextEffect {
     #[track_caller]

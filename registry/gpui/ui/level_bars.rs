@@ -122,6 +122,7 @@ pub struct LevelBars {
 }
 
 component!(LevelBars);
+ndekoui_gpui::default_new!(LevelBars);
 
 impl LevelBars {
     #[track_caller]

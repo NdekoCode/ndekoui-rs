@@ -60,10 +60,10 @@ pub struct Segments {
 }
 
 component!(Segments);
+ndekoui_gpui::default_new!(Segments);
 
 impl Segments {
     #[track_caller]
-    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
             key: Key::here(),

@@ -398,6 +398,7 @@ pub struct PostCard {
 }
 
 component!(PostCard);
+ndekoui_gpui::default_new!(PostCard);
 
 impl PostCard {
     #[track_caller]

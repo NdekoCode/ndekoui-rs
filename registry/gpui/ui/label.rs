@@ -29,6 +29,7 @@ pub struct Label {
 }
 
 component!(Label);
+ndekoui_gpui::default_new!(Label);
 
 impl Label {
     #[track_caller]

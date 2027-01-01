@@ -174,6 +174,7 @@ pub struct Rating {
 }
 
 component!(Rating);
+ndekoui_gpui::default_new!(Rating);
 
 impl Rating {
     #[track_caller]

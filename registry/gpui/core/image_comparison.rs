@@ -21,6 +21,7 @@ pub struct ImageComparison {
 }
 
 component!(ImageComparison);
+ndekoui_gpui::default_new!(ImageComparison);
 
 impl ImageComparison {
     #[track_caller]
@@ -126,6 +127,7 @@ pub struct ImageComparisonImage {
 }
 
 component!(ImageComparisonImage);
+ndekoui_gpui::default_new!(ImageComparisonImage);
 
 impl ImageComparisonImage {
     #[track_caller]
@@ -184,6 +186,7 @@ pub struct ImageComparisonSlider {
 }
 
 component!(ImageComparisonSlider);
+ndekoui_gpui::default_new!(ImageComparisonSlider);
 
 impl ImageComparisonSlider {
     #[track_caller]

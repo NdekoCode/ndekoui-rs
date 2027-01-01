@@ -13,11 +13,11 @@ pub struct ClockGate {
 }
 
 component!(ClockGate);
+ndekoui_gpui::default_new!(ClockGate);
 
 #[allow(dead_code, reason = "a project may never stop its clocks")]
 impl ClockGate {
     #[track_caller]
-    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
             key: Key::here(),
@@ -75,11 +75,11 @@ pub struct LiveDuration {
 }
 
 component!(LiveDuration);
+ndekoui_gpui::default_new!(LiveDuration);
 
 #[allow(dead_code, reason = "a project uses only some of them")]
 impl LiveDuration {
     #[track_caller]
-    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
             key: Key::here(),

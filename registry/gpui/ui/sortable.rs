@@ -785,6 +785,7 @@ pub struct Sortable<T: Clone + PartialEq + 'static> {
 }
 
 component!([T: Clone + PartialEq + 'static] Sortable<T>);
+ndekoui_gpui::default_new!([T: Clone + PartialEq + 'static] Sortable<T>);
 
 impl<T: Clone + PartialEq + 'static> Sortable<T> {
     #[track_caller]

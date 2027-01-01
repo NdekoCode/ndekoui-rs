@@ -160,6 +160,7 @@ pub struct WordRotate {
 }
 
 component!(WordRotate);
+ndekoui_gpui::default_new!(WordRotate);
 
 impl WordRotate {
     #[track_caller]

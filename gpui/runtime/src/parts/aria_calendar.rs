@@ -528,6 +528,7 @@ pub struct Calendar {
 }
 
 component!(Calendar);
+crate::default_new!(Calendar);
 
 impl Calendar {
     #[track_caller]
@@ -673,6 +674,7 @@ pub struct RangeCalendar {
 }
 
 component!(RangeCalendar);
+crate::default_new!(RangeCalendar);
 
 impl RangeCalendar {
     #[track_caller]
@@ -829,6 +831,7 @@ pub struct CalendarButton {
 }
 
 component!(CalendarButton);
+crate::default_new!(CalendarButton);
 
 impl CalendarButton {
     #[track_caller]
@@ -899,6 +902,7 @@ pub struct CalendarHeading {
 }
 
 component!(CalendarHeading);
+crate::default_new!(CalendarHeading);
 
 impl CalendarHeading {
     #[track_caller]
@@ -940,6 +944,7 @@ pub struct CalendarGrid {
 }
 
 component!(CalendarGrid);
+crate::default_new!(CalendarGrid);
 
 impl CalendarGrid {
     #[track_caller]

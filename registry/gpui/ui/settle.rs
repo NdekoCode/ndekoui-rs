@@ -78,6 +78,7 @@ pub struct Settle {
 }
 
 component!(Settle);
+ndekoui_gpui::default_new!(Settle);
 
 impl Settle {
     #[track_caller]
@@ -130,6 +131,7 @@ pub struct SettleItem {
 }
 
 component!(SettleItem);
+ndekoui_gpui::default_new!(SettleItem);
 
 impl SettleItem {
     #[track_caller]

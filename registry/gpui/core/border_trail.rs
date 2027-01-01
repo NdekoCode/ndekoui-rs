@@ -68,6 +68,7 @@ pub struct BorderTrail {
 }
 
 component!(BorderTrail);
+ndekoui_gpui::default_new!(BorderTrail);
 
 impl BorderTrail {
     #[track_caller]

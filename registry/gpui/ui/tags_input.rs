@@ -426,6 +426,7 @@ pub struct TagsInput {
 }
 
 component!(TagsInput);
+ndekoui_gpui::default_new!(TagsInput);
 
 impl TagsInput {
     #[track_caller]

@@ -36,6 +36,7 @@ pub struct Spotlight {
 }
 
 component!(Spotlight);
+ndekoui_gpui::default_new!(Spotlight);
 
 impl Spotlight {
     #[track_caller]

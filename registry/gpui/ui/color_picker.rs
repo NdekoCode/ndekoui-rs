@@ -518,6 +518,7 @@ pub struct ColorArea {
 }
 
 component!(ColorArea);
+ndekoui_gpui::default_new!(ColorArea);
 
 impl ColorArea {
     #[track_caller]
@@ -596,6 +597,7 @@ pub struct HueSlider {
 }
 
 component!(HueSlider);
+ndekoui_gpui::default_new!(HueSlider);
 
 impl HueSlider {
     #[track_caller]
@@ -646,6 +648,7 @@ pub struct AlphaSlider {
 }
 
 component!(AlphaSlider);
+ndekoui_gpui::default_new!(AlphaSlider);
 
 impl AlphaSlider {
     #[track_caller]
@@ -753,6 +756,7 @@ pub struct ColorFields {
 }
 
 component!(ColorFields);
+ndekoui_gpui::default_new!(ColorFields);
 
 impl ColorFields {
     #[track_caller]
@@ -826,6 +830,7 @@ pub struct ColorSwatch {
 }
 
 component!(ColorSwatch);
+ndekoui_gpui::default_new!(ColorSwatch);
 
 impl ColorSwatch {
     #[track_caller]
@@ -907,6 +912,7 @@ pub struct ColorSwatches {
 }
 
 component!(ColorSwatches);
+ndekoui_gpui::default_new!(ColorSwatches);
 
 impl ColorSwatches {
     #[track_caller]
@@ -980,6 +986,7 @@ pub struct ColorPicker {
 }
 
 component!(ColorPicker);
+ndekoui_gpui::default_new!(ColorPicker);
 
 impl ColorPicker {
     #[track_caller]

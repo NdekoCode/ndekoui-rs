@@ -246,6 +246,7 @@ pub struct Cropper {
 }
 
 component!(Cropper);
+ndekoui_gpui::default_new!(Cropper);
 
 impl Cropper {
     #[track_caller]
@@ -422,6 +423,7 @@ pub struct CropperDescription {
 }
 
 component!(CropperDescription);
+ndekoui_gpui::default_new!(CropperDescription);
 
 impl CropperDescription {
     #[track_caller]
@@ -452,6 +454,7 @@ pub struct CropperImage {
 }
 
 component!(CropperImage);
+ndekoui_gpui::default_new!(CropperImage);
 
 impl CropperImage {
     #[track_caller]
@@ -499,6 +502,7 @@ pub struct CropperCropArea {
 }
 
 component!(CropperCropArea);
+ndekoui_gpui::default_new!(CropperCropArea);
 
 impl CropperCropArea {
     #[track_caller]

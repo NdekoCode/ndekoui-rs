@@ -227,6 +227,7 @@ pub struct ChatContainerRoot {
 }
 
 component!(ChatContainerRoot);
+ndekoui_gpui::default_new!(ChatContainerRoot);
 
 impl ChatContainerRoot {
     #[track_caller]
@@ -299,6 +300,7 @@ pub struct ChatContainerContent {
 }
 
 component!(ChatContainerContent);
+ndekoui_gpui::default_new!(ChatContainerContent);
 
 impl ChatContainerContent {
     #[track_caller]
@@ -384,6 +386,7 @@ pub struct ChatContainerScrollAnchor {
 }
 
 component!(ChatContainerScrollAnchor);
+ndekoui_gpui::default_new!(ChatContainerScrollAnchor);
 
 impl ChatContainerScrollAnchor {
     #[track_caller]

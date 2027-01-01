@@ -226,6 +226,7 @@ pub struct OrderBook {
 }
 
 component!(OrderBook);
+ndekoui_gpui::default_new!(OrderBook);
 
 impl OrderBook {
     #[track_caller]

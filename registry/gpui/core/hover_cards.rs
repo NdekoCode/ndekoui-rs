@@ -228,6 +228,7 @@ pub struct HoverEffectCard {
 }
 
 component!(HoverEffectCard);
+ndekoui_gpui::default_new!(HoverEffectCard);
 
 impl HoverEffectCard {
     #[track_caller]

@@ -16,6 +16,7 @@ pub struct Spinner {
 }
 
 component!(Spinner);
+ndekoui_gpui::default_new!(Spinner);
 
 impl Spinner {
     #[track_caller]

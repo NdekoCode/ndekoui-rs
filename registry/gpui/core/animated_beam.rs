@@ -225,6 +225,7 @@ pub struct AnimatedBeam {
 }
 
 component!(AnimatedBeam);
+ndekoui_gpui::default_new!(AnimatedBeam);
 
 /// One builder for each number of the beam.
 macro_rules! numbers {
@@ -412,6 +413,7 @@ pub struct BeamNode {
 }
 
 component!(BeamNode);
+ndekoui_gpui::default_new!(BeamNode);
 
 impl BeamNode {
     #[track_caller]

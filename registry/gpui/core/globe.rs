@@ -708,6 +708,7 @@ pub struct Globe {
 }
 
 component!(Globe);
+ndekoui_gpui::default_new!(Globe);
 
 impl Globe {
     #[track_caller]

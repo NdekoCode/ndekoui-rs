@@ -101,6 +101,7 @@ pub struct SpotlightCards {
 }
 
 component!(SpotlightCards);
+ndekoui_gpui::default_new!(SpotlightCards);
 
 impl SpotlightCards {
     #[track_caller]
@@ -180,6 +181,7 @@ pub struct SpotlightCard {
 }
 
 component!(SpotlightCard);
+ndekoui_gpui::default_new!(SpotlightCard);
 
 impl SpotlightCard {
     #[track_caller]

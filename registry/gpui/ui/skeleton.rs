@@ -17,6 +17,8 @@ pub struct Skeleton {
 component!(Skeleton);
 
 impl Skeleton {
+ndekoui_gpui::default_new!(Skeleton);
+ndekoui_gpui::attributes!(Skeleton);
     #[track_caller]
     pub fn new() -> Self {
         Self {

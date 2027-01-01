@@ -53,6 +53,7 @@ pub struct AnimatedSize {
 }
 
 component!(AnimatedSize);
+ndekoui_gpui::default_new!(AnimatedSize);
 
 impl AnimatedSize {
     #[track_caller]

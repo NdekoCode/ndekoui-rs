@@ -57,6 +57,7 @@ pub struct TextShimmerWave {
 }
 
 component!(TextShimmerWave);
+ndekoui_gpui::default_new!(TextShimmerWave);
 
 impl TextShimmerWave {
     #[track_caller]

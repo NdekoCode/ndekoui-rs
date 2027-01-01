@@ -162,6 +162,7 @@ pub struct Toaster {
 }
 
 component!(Toaster);
+ndekoui_gpui::default_new!(Toaster);
 
 impl Toaster {
     #[track_caller]

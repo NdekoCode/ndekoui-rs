@@ -102,6 +102,7 @@ pub struct ScrollAnimation {
 }
 
 component!(ScrollAnimation);
+ndekoui_gpui::default_new!(ScrollAnimation);
 
 impl ScrollAnimation {
     #[track_caller]
@@ -189,6 +190,7 @@ pub struct ScrollParallax {
 }
 
 component!(ScrollParallax);
+ndekoui_gpui::default_new!(ScrollParallax);
 
 impl ScrollParallax {
     #[track_caller]

@@ -219,6 +219,7 @@ pub struct StepSwap {
 }
 
 component!(StepSwap);
+ndekoui_gpui::default_new!(StepSwap);
 
 impl StepSwap {
     #[track_caller]
@@ -298,6 +299,7 @@ pub struct AuthCard {
 }
 
 component!(AuthCard);
+ndekoui_gpui::default_new!(AuthCard);
 
 impl AuthCard {
     #[track_caller]
@@ -349,6 +351,7 @@ pub struct AuthMark {
 }
 
 component!(AuthMark);
+ndekoui_gpui::default_new!(AuthMark);
 
 impl AuthMark {
     #[track_caller]
@@ -393,6 +396,7 @@ pub struct AuthHead {
 }
 
 component!(AuthHead);
+ndekoui_gpui::default_new!(AuthHead);
 
 impl AuthHead {
     #[track_caller]
@@ -475,6 +479,7 @@ pub struct AuthDivider {
 }
 
 component!(AuthDivider);
+ndekoui_gpui::default_new!(AuthDivider);
 
 impl AuthDivider {
     #[track_caller]
@@ -512,6 +517,7 @@ pub struct ErrorPresence {
 }
 
 component!(ErrorPresence);
+ndekoui_gpui::default_new!(ErrorPresence);
 
 impl ErrorPresence {
     #[track_caller]
@@ -671,6 +677,7 @@ pub struct SubmitButton {
 }
 
 component!(SubmitButton);
+ndekoui_gpui::default_new!(SubmitButton);
 
 impl SubmitButton {
     #[track_caller]
@@ -770,6 +777,7 @@ pub struct SwapLabel {
 }
 
 component!(SwapLabel);
+ndekoui_gpui::default_new!(SwapLabel);
 
 impl SwapLabel {
     #[track_caller]

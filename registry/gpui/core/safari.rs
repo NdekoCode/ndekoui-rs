@@ -372,6 +372,7 @@ pub struct Safari {
 }
 
 component!(Safari);
+ndekoui_gpui::default_new!(Safari);
 
 impl Safari {
     #[track_caller]

@@ -314,6 +314,7 @@ pub struct CodeTreeViewer {
 }
 
 component!(CodeTreeViewer);
+ndekoui_gpui::default_new!(CodeTreeViewer);
 
 impl CodeTreeViewer {
     #[track_caller]

@@ -25,6 +25,7 @@ pub struct ScrollProgress {
 }
 
 component!(ScrollProgress);
+ndekoui_gpui::default_new!(ScrollProgress);
 
 impl ScrollProgress {
     #[track_caller]

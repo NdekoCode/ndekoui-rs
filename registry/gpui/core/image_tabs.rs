@@ -205,6 +205,7 @@ pub struct ImageTabs {
 }
 
 component!(ImageTabs);
+ndekoui_gpui::default_new!(ImageTabs);
 
 impl ImageTabs {
     #[track_caller]
@@ -300,6 +301,7 @@ pub struct ImageTabsList {
 }
 
 component!(ImageTabsList);
+ndekoui_gpui::default_new!(ImageTabsList);
 
 impl ImageTabsList {
     #[track_caller]
@@ -436,6 +438,7 @@ pub struct ImageTabsTab {
 }
 
 component!(ImageTabsTab);
+ndekoui_gpui::default_new!(ImageTabsTab);
 
 impl ImageTabsTab {
     #[track_caller]
@@ -541,6 +544,7 @@ pub struct ImageTabsTitle {
 }
 
 component!(ImageTabsTitle);
+ndekoui_gpui::default_new!(ImageTabsTitle);
 
 impl ImageTabsTitle {
     #[track_caller]
@@ -582,6 +586,7 @@ pub struct ImageTabsDescription {
 }
 
 component!(ImageTabsDescription);
+ndekoui_gpui::default_new!(ImageTabsDescription);
 
 impl ImageTabsDescription {
     #[track_caller]
@@ -623,6 +628,7 @@ pub struct ImageTabsFrame {
 }
 
 component!(ImageTabsFrame);
+ndekoui_gpui::default_new!(ImageTabsFrame);
 
 impl ImageTabsFrame {
     #[track_caller]
@@ -689,6 +695,7 @@ pub struct ImageTabsPanel {
 }
 
 component!(ImageTabsPanel);
+ndekoui_gpui::default_new!(ImageTabsPanel);
 
 impl ImageTabsPanel {
     #[track_caller]
@@ -790,6 +797,7 @@ pub struct ImageTabsImage {
 }
 
 component!(ImageTabsImage);
+ndekoui_gpui::default_new!(ImageTabsImage);
 
 impl ImageTabsImage {
     #[track_caller]

@@ -96,6 +96,7 @@ pub struct StickyScroll {
 }
 
 component!(StickyScroll);
+ndekoui_gpui::default_new!(StickyScroll);
 
 impl StickyScroll {
     #[track_caller]
@@ -244,6 +245,7 @@ pub struct StickySections {
 }
 
 component!(StickySections);
+ndekoui_gpui::default_new!(StickySections);
 attributes!(StickySections);
 
 impl StickySections {
@@ -286,6 +288,7 @@ pub struct StickySection {
 }
 
 component!(StickySection);
+ndekoui_gpui::default_new!(StickySection);
 attributes!(StickySection);
 
 impl StickySection {

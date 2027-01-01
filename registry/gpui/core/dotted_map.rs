@@ -181,6 +181,7 @@ pub struct DottedMap {
 }
 
 component!(DottedMap);
+ndekoui_gpui::default_new!(DottedMap);
 
 impl DottedMap {
     #[track_caller]

@@ -167,6 +167,7 @@ pub struct MorphButton {
 }
 
 component!(MorphButton);
+ndekoui_gpui::default_new!(MorphButton);
 
 impl MorphButton {
     #[track_caller]

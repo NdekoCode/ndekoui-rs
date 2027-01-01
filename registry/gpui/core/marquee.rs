@@ -100,6 +100,7 @@ pub struct Marquee {
 }
 
 component!(Marquee);
+ndekoui_gpui::default_new!(Marquee);
 
 impl Marquee {
     #[track_caller]

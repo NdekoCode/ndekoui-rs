@@ -58,6 +58,7 @@ struct GroupContext {
 }
 
 #[derive(Clone, Copy)]
+ndekoui_gpui::default_new!(CommandDialog);
 enum Move {
     Item(isize),
     Group(isize),
@@ -432,7 +433,6 @@ component!(CommandDialog);
 #[allow(dead_code)]
 impl CommandDialog {
     #[track_caller]
-    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
             key: Key::here(),

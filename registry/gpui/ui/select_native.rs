@@ -123,6 +123,7 @@ pub struct SelectNative {
 }
 
 component!(SelectNative);
+ndekoui_gpui::default_new!(SelectNative);
 ndekoui_gpui::attributes!(SelectNative);
 
 macro_rules! handlers {
@@ -138,7 +139,6 @@ macro_rules! handlers {
 
 impl SelectNative {
     #[track_caller]
-    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
             key: Key::here(),

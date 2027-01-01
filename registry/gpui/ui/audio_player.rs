@@ -561,6 +561,7 @@ pub struct MediaFrame {
 }
 
 component!(MediaFrame);
+ndekoui_gpui::default_new!(MediaFrame);
 
 impl MediaFrame {
     #[track_caller]
@@ -660,6 +661,7 @@ pub struct AudioPlayer {
 }
 
 component!(AudioPlayer);
+ndekoui_gpui::default_new!(AudioPlayer);
 
 impl AudioPlayer {
     #[track_caller]
@@ -713,6 +715,7 @@ pub struct MediaControls {
 }
 
 component!(MediaControls);
+ndekoui_gpui::default_new!(MediaControls);
 
 impl MediaControls {
     #[track_caller]
@@ -764,6 +767,7 @@ pub struct MediaKeyGuard {
 }
 
 component!(MediaKeyGuard);
+ndekoui_gpui::default_new!(MediaKeyGuard);
 
 impl MediaKeyGuard {
     #[track_caller]
@@ -823,6 +827,7 @@ pub struct PlayButton {
 }
 
 component!(PlayButton);
+ndekoui_gpui::default_new!(PlayButton);
 
 impl PlayButton {
     #[track_caller]
@@ -900,6 +905,7 @@ pub struct SkipButton {
 }
 
 component!(SkipButton);
+ndekoui_gpui::default_new!(SkipButton);
 
 impl SkipButton {
     #[track_caller]
@@ -979,6 +985,7 @@ pub struct MediaClock {
 }
 
 component!(MediaClock);
+ndekoui_gpui::default_new!(MediaClock);
 
 impl MediaClock {
     #[track_caller]
@@ -1025,6 +1032,7 @@ pub struct MediaSeekBar {
 }
 
 component!(MediaSeekBar);
+ndekoui_gpui::default_new!(MediaSeekBar);
 
 impl MediaSeekBar {
     #[track_caller]
@@ -1116,6 +1124,7 @@ pub struct MuteButton {
 }
 
 component!(MuteButton);
+ndekoui_gpui::default_new!(MuteButton);
 
 impl MuteButton {
     #[track_caller]
@@ -1167,6 +1176,7 @@ pub struct VolumeControl {
 }
 
 component!(VolumeControl);
+ndekoui_gpui::default_new!(VolumeControl);
 
 impl VolumeControl {
     #[track_caller]
@@ -1224,6 +1234,7 @@ pub struct SpeedButton {
 }
 
 component!(SpeedButton);
+ndekoui_gpui::default_new!(SpeedButton);
 
 impl SpeedButton {
     #[track_caller]
@@ -1272,6 +1283,7 @@ pub struct MediaFailure {
 }
 
 component!(MediaFailure);
+ndekoui_gpui::default_new!(MediaFailure);
 
 impl MediaFailure {
     #[track_caller]

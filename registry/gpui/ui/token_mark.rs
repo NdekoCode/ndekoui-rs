@@ -98,6 +98,7 @@ pub struct TokenMark {
 }
 
 component!(TokenMark);
+ndekoui_gpui::default_new!(TokenMark);
 
 impl TokenMark {
     #[track_caller]

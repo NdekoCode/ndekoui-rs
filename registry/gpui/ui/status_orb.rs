@@ -150,6 +150,7 @@ pub struct StatusOrb {
 }
 
 component!(StatusOrb);
+ndekoui_gpui::default_new!(StatusOrb);
 
 impl StatusOrb {
     #[track_caller]

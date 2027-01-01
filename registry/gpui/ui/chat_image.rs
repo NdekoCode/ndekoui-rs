@@ -105,6 +105,7 @@ pub struct Image {
 }
 
 component!(Image);
+ndekoui_gpui::default_new!(Image);
 
 impl Image {
     #[track_caller]

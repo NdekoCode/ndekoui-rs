@@ -246,6 +246,7 @@ pub struct DatePicker {
 }
 
 component!(DatePicker);
+crate::default_new!(DatePicker);
 
 impl DatePicker {
     #[track_caller]
@@ -295,6 +296,7 @@ pub struct DateRangePicker {
 }
 
 component!(DateRangePicker);
+crate::default_new!(DateRangePicker);
 
 impl DateRangePicker {
     #[track_caller]
@@ -405,6 +407,7 @@ pub struct Group {
 }
 
 component!(Group);
+crate::default_new!(Group);
 
 impl Group {
     #[track_caller]
@@ -477,6 +480,7 @@ pub struct Button {
 }
 
 component!(Button);
+crate::default_new!(Button);
 
 impl Button {
     #[track_caller]
@@ -606,6 +610,7 @@ pub struct Popover {
 }
 
 component!(Popover);
+crate::default_new!(Popover);
 
 impl Popover {
     #[track_caller]
@@ -707,6 +712,7 @@ pub struct Dialog {
 }
 
 component!(Dialog);
+crate::default_new!(Dialog);
 
 impl Dialog {
     #[track_caller]
@@ -748,6 +754,7 @@ pub struct FieldError {
 }
 
 component!(FieldError);
+crate::default_new!(FieldError);
 
 impl FieldError {
     #[track_caller]

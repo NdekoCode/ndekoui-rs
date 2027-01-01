@@ -35,6 +35,7 @@ pub struct Kbd {
 }
 
 component!(Kbd);
+ndekoui_gpui::default_new!(Kbd);
 
 impl Kbd {
     #[track_caller]
@@ -71,6 +72,7 @@ pub struct KbdGroup {
 }
 
 component!(KbdGroup);
+ndekoui_gpui::default_new!(KbdGroup);
 
 impl KbdGroup {
     #[track_caller]

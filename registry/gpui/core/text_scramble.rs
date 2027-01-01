@@ -163,6 +163,7 @@ pub struct TextScramble {
 }
 
 component!(TextScramble);
+ndekoui_gpui::default_new!(TextScramble);
 
 impl TextScramble {
     #[track_caller]

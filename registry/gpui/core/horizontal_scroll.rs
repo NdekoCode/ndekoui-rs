@@ -87,6 +87,7 @@ pub struct HorizontalScroll {
 }
 
 component!(HorizontalScroll);
+ndekoui_gpui::default_new!(HorizontalScroll);
 
 impl HorizontalScroll {
     #[track_caller]

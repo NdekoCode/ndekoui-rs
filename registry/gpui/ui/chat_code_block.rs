@@ -68,6 +68,7 @@ pub struct CodeBlock {
 }
 
 component!(CodeBlock);
+ndekoui_gpui::default_new!(CodeBlock);
 
 impl CodeBlock {
     #[track_caller]
@@ -177,6 +178,7 @@ pub struct CodeBlockCode {
 }
 
 component!(CodeBlockCode);
+ndekoui_gpui::default_new!(CodeBlockCode);
 
 impl CodeBlockCode {
     #[track_caller]
@@ -241,6 +243,7 @@ pub struct CodeBlockGroup {
 }
 
 component!(CodeBlockGroup);
+ndekoui_gpui::default_new!(CodeBlockGroup);
 
 impl CodeBlockGroup {
     #[track_caller]
@@ -279,6 +282,7 @@ pub struct CodeBlockLanguage {
 }
 
 component!(CodeBlockLanguage);
+ndekoui_gpui::default_new!(CodeBlockLanguage);
 
 impl CodeBlockLanguage {
     #[track_caller]
@@ -350,6 +354,7 @@ pub struct CodeBlockCopyButton {
 }
 
 component!(CodeBlockCopyButton);
+ndekoui_gpui::default_new!(CodeBlockCopyButton);
 
 impl CodeBlockCopyButton {
     #[track_caller]

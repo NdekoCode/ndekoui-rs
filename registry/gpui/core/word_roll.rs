@@ -280,6 +280,7 @@ pub struct WordRoll {
 }
 
 component!(WordRoll);
+ndekoui_gpui::default_new!(WordRoll);
 
 impl WordRoll {
     #[track_caller]

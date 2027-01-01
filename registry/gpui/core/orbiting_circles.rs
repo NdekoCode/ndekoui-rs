@@ -66,6 +66,7 @@ pub struct OrbitingCircles {
 }
 
 component!(OrbitingCircles);
+ndekoui_gpui::default_new!(OrbitingCircles);
 
 impl OrbitingCircles {
     #[track_caller]

@@ -187,6 +187,7 @@ pub struct MagicCard {
 }
 
 component!(MagicCard);
+ndekoui_gpui::default_new!(MagicCard);
 
 impl MagicCard {
     #[track_caller]

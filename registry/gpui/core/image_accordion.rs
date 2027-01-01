@@ -93,6 +93,7 @@ pub struct ImageAccordion {
 }
 
 component!(ImageAccordion);
+ndekoui_gpui::default_new!(ImageAccordion);
 
 impl ImageAccordion {
     #[track_caller]

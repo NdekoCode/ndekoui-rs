@@ -143,6 +143,7 @@ pub struct Timeline {
 }
 
 component!(Timeline);
+ndekoui_gpui::default_new!(Timeline);
 ndekoui_gpui::attributes!(Timeline);
 
 impl Timeline {
@@ -234,6 +235,7 @@ pub struct TimelineContent {
 }
 
 component!(TimelineContent);
+ndekoui_gpui::default_new!(TimelineContent);
 ndekoui_gpui::attributes!(TimelineContent);
 
 impl TimelineContent {
@@ -278,6 +280,7 @@ pub struct TimelineDate {
 }
 
 component!(TimelineDate);
+ndekoui_gpui::default_new!(TimelineDate);
 ndekoui_gpui::attributes!(TimelineDate);
 
 impl TimelineDate {
@@ -336,6 +339,7 @@ pub struct TimelineHeader {
 }
 
 component!(TimelineHeader);
+ndekoui_gpui::default_new!(TimelineHeader);
 ndekoui_gpui::attributes!(TimelineHeader);
 
 impl TimelineHeader {
@@ -375,6 +379,7 @@ pub struct TimelineIndicator {
 }
 
 component!(TimelineIndicator);
+ndekoui_gpui::default_new!(TimelineIndicator);
 ndekoui_gpui::attributes!(TimelineIndicator);
 
 impl TimelineIndicator {
@@ -424,6 +429,7 @@ pub struct TimelineItem {
 }
 
 component!(TimelineItem);
+ndekoui_gpui::default_new!(TimelineItem);
 ndekoui_gpui::attributes!(TimelineItem);
 
 impl TimelineItem {
@@ -485,6 +491,7 @@ pub struct TimelineSeparator {
 }
 
 component!(TimelineSeparator);
+ndekoui_gpui::default_new!(TimelineSeparator);
 ndekoui_gpui::attributes!(TimelineSeparator);
 
 impl TimelineSeparator {
@@ -524,6 +531,7 @@ pub struct TimelineTitle {
 }
 
 component!(TimelineTitle);
+ndekoui_gpui::default_new!(TimelineTitle);
 ndekoui_gpui::attributes!(TimelineTitle);
 
 impl TimelineTitle {

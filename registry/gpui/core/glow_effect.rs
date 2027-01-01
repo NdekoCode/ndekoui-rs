@@ -170,6 +170,7 @@ pub struct GlowEffect {
 }
 
 component!(GlowEffect);
+ndekoui_gpui::default_new!(GlowEffect);
 
 impl GlowEffect {
     #[track_caller]

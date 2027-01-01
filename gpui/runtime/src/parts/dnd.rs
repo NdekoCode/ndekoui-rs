@@ -838,9 +838,9 @@ pub struct DndContext {
 }
 
 component!(DndContext);
+crate::default_new!(DndContext);
 
 impl DndContext {
-    #[allow(clippy::new_without_default)]
     #[track_caller]
     pub fn new() -> Self {
         Self {
@@ -942,9 +942,9 @@ pub struct SortableContext {
 }
 
 component!(SortableContext);
+crate::default_new!(SortableContext);
 
 impl SortableContext {
-    #[allow(clippy::new_without_default)]
     #[track_caller]
     pub fn new() -> Self {
         Self {
@@ -1007,9 +1007,9 @@ pub struct DragOverlay {
 }
 
 component!(DragOverlay);
+crate::default_new!(DragOverlay);
 
 impl DragOverlay {
-    #[allow(clippy::new_without_default)]
     #[track_caller]
     pub fn new() -> Self {
         Self {

@@ -137,6 +137,7 @@ pub struct SmoothScroll {
 }
 
 component!(SmoothScroll);
+ndekoui_gpui::default_new!(SmoothScroll);
 
 impl SmoothScroll {
     #[track_caller]

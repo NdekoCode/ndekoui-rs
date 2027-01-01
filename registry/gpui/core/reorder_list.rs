@@ -324,6 +324,7 @@ pub struct ReorderList<T: Clone + PartialEq + 'static> {
 }
 
 component!([T: Clone + PartialEq + 'static] ReorderList<T>);
+ndekoui_gpui::default_new!([T: Clone + PartialEq + 'static] ReorderList<T>);
 
 impl<T: Clone + PartialEq + 'static> ReorderList<T> {
     #[track_caller]

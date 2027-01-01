@@ -151,6 +151,7 @@ pub struct ImageTrail {
 }
 
 component!(ImageTrail);
+ndekoui_gpui::default_new!(ImageTrail);
 
 impl ImageTrail {
     #[track_caller]

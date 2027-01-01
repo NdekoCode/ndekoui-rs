@@ -69,6 +69,7 @@ pub struct TimelineAnimation {
 }
 
 component!(TimelineAnimation);
+ndekoui_gpui::default_new!(TimelineAnimation);
 
 impl TimelineAnimation {
     #[track_caller]
@@ -120,6 +121,7 @@ pub struct TimelineAnimationItem {
 }
 
 component!(TimelineAnimationItem);
+ndekoui_gpui::default_new!(TimelineAnimationItem);
 
 impl TimelineAnimationItem {
     #[track_caller]

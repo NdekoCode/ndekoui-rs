@@ -74,6 +74,7 @@ pub struct Reasoning {
 }
 
 component!(Reasoning);
+ndekoui_gpui::default_new!(Reasoning);
 
 impl Reasoning {
     #[track_caller]
@@ -161,6 +162,7 @@ pub struct ReasoningTrigger {
 }
 
 component!(ReasoningTrigger);
+ndekoui_gpui::default_new!(ReasoningTrigger);
 
 impl ReasoningTrigger {
     #[track_caller]
@@ -211,6 +213,7 @@ pub struct ReasoningContent {
 }
 
 component!(ReasoningContent);
+ndekoui_gpui::default_new!(ReasoningContent);
 
 impl ReasoningContent {
     #[track_caller]

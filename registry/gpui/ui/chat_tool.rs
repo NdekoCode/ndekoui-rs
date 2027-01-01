@@ -222,6 +222,7 @@ pub struct Tool {
 }
 
 component!(Tool);
+ndekoui_gpui::default_new!(Tool);
 
 impl Tool {
     #[track_caller]

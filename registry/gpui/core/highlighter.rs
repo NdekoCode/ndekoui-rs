@@ -707,6 +707,7 @@ pub struct Highlighter {
 }
 
 component!(Highlighter);
+ndekoui_gpui::default_new!(Highlighter);
 
 impl Highlighter {
     #[track_caller]

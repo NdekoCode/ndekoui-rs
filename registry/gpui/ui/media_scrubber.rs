@@ -306,6 +306,7 @@ pub struct MediaScrubber {
 }
 
 component!(MediaScrubber);
+ndekoui_gpui::default_new!(MediaScrubber);
 
 impl MediaScrubber {
     #[track_caller]

@@ -35,10 +35,10 @@ pub struct CopyButton {
 }
 
 component!(CopyButton);
+ndekoui_gpui::default_new!(CopyButton);
 
 impl CopyButton {
     #[track_caller]
-    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
             key: Key::here(),

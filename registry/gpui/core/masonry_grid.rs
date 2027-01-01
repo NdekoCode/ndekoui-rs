@@ -206,6 +206,7 @@ pub struct MasonryGrid {
 }
 
 component!(MasonryGrid);
+ndekoui_gpui::default_new!(MasonryGrid);
 
 impl MasonryGrid {
     #[track_caller]

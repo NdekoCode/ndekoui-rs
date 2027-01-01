@@ -450,6 +450,7 @@ pub struct Markdown {
     text: SharedString,
     look: Look,
 }
+ndekoui_gpui::default_new!(Markdown);
 
 component!(Markdown);
 

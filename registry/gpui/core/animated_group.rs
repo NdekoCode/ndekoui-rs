@@ -284,6 +284,7 @@ pub struct AnimatedGroup {
 }
 
 component!(AnimatedGroup);
+ndekoui_gpui::default_new!(AnimatedGroup);
 
 impl AnimatedGroup {
     #[track_caller]

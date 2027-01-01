@@ -83,6 +83,7 @@ pub struct DragAndDrop {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum TreeItemElement {
+ndekoui_gpui::default_new!(Tree);
     #[default]
     Button,
     Link(String),
@@ -151,6 +152,7 @@ impl TreeData {
             name_of: Rc::new(name_of),
             folder_of: Rc::new(folder_of),
             children_of: config.data_loader.get_children,
+ndekoui_gpui::default_new!(TreeItem);
             on_primary_action: config.on_primary_action,
             selection: features.selection,
             can_check_folders: features.can_check_folders,
@@ -234,6 +236,7 @@ pub fn use_tree_with<T: 'static>(
         handles: use_hook(window, cx, || CopyValue::new(HashMap::new())),
         anchor: use_hook(window, cx, || CopyValue::new(None)),
         search_input: use_hook(window, cx, || CopyValue::new(None)),
+ndekoui_gpui::default_new!(TreeItemLabel);
         next_focus: use_signal(window, cx, || None),
         drag_memo: use_hook(window, cx, || CopyValue::new(DragMemo::default())),
         boxes: use_hook(window, cx, || CopyValue::new(DragBoxes::default())),
@@ -292,6 +295,7 @@ fn press_modifiers(keys: &mut PressedKeys, held: &gpui::Modifiers) {
     for (is_held, code) in modifiers {
         if !is_held {
             continue;
+ndekoui_gpui::default_new!(TreeDragLine);
         }
         keys.press(KeyInput {
             code,

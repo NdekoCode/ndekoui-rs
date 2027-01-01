@@ -24,6 +24,7 @@ pub struct CheckboxTree {
 }
 
 component!(CheckboxTree);
+ndekoui_gpui::default_new!(CheckboxTree);
 
 impl CheckboxTree {
     #[track_caller]

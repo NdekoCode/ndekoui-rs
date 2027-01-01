@@ -104,6 +104,7 @@ pub struct PromptSuggestion {
 }
 
 component!(PromptSuggestion);
+ndekoui_gpui::default_new!(PromptSuggestion);
 
 impl PromptSuggestion {
     #[track_caller]

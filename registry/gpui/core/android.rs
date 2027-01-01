@@ -251,6 +251,7 @@ pub struct Android {
 }
 
 component!(Android);
+ndekoui_gpui::default_new!(Android);
 
 impl Android {
     #[track_caller]

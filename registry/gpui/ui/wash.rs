@@ -39,11 +39,11 @@ pub struct Wash {
 }
 
 component!(Wash);
+ndekoui_gpui::default_new!(Wash);
 
 #[allow(dead_code, reason = "a project uses only some of them")]
 impl Wash {
     #[track_caller]
-    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
             key: Key::here(),

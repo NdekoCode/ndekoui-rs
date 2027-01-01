@@ -118,6 +118,7 @@ pub struct TextMorph {
 }
 
 component!(TextMorph);
+ndekoui_gpui::default_new!(TextMorph);
 
 impl TextMorph {
     #[track_caller]

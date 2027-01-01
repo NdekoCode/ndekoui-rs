@@ -109,6 +109,7 @@ pub struct FeedbackBar {
 }
 
 component!(FeedbackBar);
+ndekoui_gpui::default_new!(FeedbackBar);
 
 impl FeedbackBar {
     #[track_caller]

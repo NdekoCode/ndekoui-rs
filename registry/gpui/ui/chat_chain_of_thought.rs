@@ -76,6 +76,7 @@ pub struct ChainOfThought {
 }
 
 component!(ChainOfThought);
+ndekoui_gpui::default_new!(ChainOfThought);
 
 impl ChainOfThought {
     #[track_caller]
@@ -120,6 +121,7 @@ pub struct ChainOfThoughtStep {
 }
 
 component!(ChainOfThoughtStep);
+ndekoui_gpui::default_new!(ChainOfThoughtStep);
 
 impl ChainOfThoughtStep {
     #[track_caller]
@@ -194,6 +196,7 @@ pub struct ChainOfThoughtTrigger {
 }
 
 component!(ChainOfThoughtTrigger);
+ndekoui_gpui::default_new!(ChainOfThoughtTrigger);
 
 impl ChainOfThoughtTrigger {
     #[track_caller]
@@ -277,6 +280,7 @@ pub struct ChainOfThoughtContent {
 }
 
 component!(ChainOfThoughtContent);
+ndekoui_gpui::default_new!(ChainOfThoughtContent);
 
 impl ChainOfThoughtContent {
     #[track_caller]
@@ -337,6 +341,7 @@ pub struct ChainOfThoughtItem {
 }
 
 component!(ChainOfThoughtItem);
+ndekoui_gpui::default_new!(ChainOfThoughtItem);
 
 impl ChainOfThoughtItem {
     #[track_caller]

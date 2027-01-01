@@ -238,6 +238,7 @@ pub struct AmountInput {
 }
 
 component!(AmountInput);
+ndekoui_gpui::default_new!(AmountInput);
 
 impl AmountInput {
     #[track_caller]

@@ -404,6 +404,7 @@ pub struct ConfettiStage {
 }
 
 component!(ConfettiStage);
+ndekoui_gpui::default_new!(ConfettiStage);
 
 impl ConfettiStage {
     #[track_caller]
@@ -435,6 +436,7 @@ pub struct ConfettiButton {
 }
 
 component!(ConfettiButton);
+ndekoui_gpui::default_new!(ConfettiButton);
 
 impl ConfettiButton {
     #[track_caller]

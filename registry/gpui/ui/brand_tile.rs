@@ -61,6 +61,7 @@ pub struct BrandTile {
 }
 
 component!(BrandTile);
+ndekoui_gpui::default_new!(BrandTile);
 
 impl BrandTile {
     #[track_caller]

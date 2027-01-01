@@ -134,6 +134,7 @@ pub struct ToolbarDynamic {
 }
 
 component!(ToolbarDynamic);
+ndekoui_gpui::default_new!(ToolbarDynamic);
 
 impl ToolbarDynamic {
     #[track_caller]

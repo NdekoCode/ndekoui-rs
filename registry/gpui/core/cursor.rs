@@ -133,6 +133,7 @@ pub struct Cursor {
 }
 
 component!(Cursor);
+ndekoui_gpui::default_new!(Cursor);
 
 impl Cursor {
     #[track_caller]

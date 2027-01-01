@@ -99,6 +99,7 @@ pub struct Swap {
 }
 
 component!(Swap);
+ndekoui_gpui::default_new!(Swap);
 
 impl Swap {
     #[track_caller]
@@ -195,6 +196,7 @@ pub struct Fold {
 }
 
 component!(Fold);
+ndekoui_gpui::default_new!(Fold);
 
 impl Fold {
     #[track_caller]

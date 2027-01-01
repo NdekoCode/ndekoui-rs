@@ -161,6 +161,7 @@ pub struct Dock {
 }
 
 component!(Dock);
+ndekoui_gpui::default_new!(Dock);
 
 impl Dock {
     #[track_caller]
@@ -279,6 +280,7 @@ pub struct DockItem {
 }
 
 component!(DockItem);
+ndekoui_gpui::default_new!(DockItem);
 
 impl DockItem {
     #[track_caller]
@@ -371,6 +373,7 @@ pub struct DockLabel {
 }
 
 component!(DockLabel);
+ndekoui_gpui::default_new!(DockLabel);
 
 impl DockLabel {
     #[track_caller]
@@ -435,6 +438,7 @@ pub struct DockSeparator {
 }
 
 component!(DockSeparator);
+ndekoui_gpui::default_new!(DockSeparator);
 
 impl DockSeparator {
     #[track_caller]
@@ -473,6 +477,7 @@ pub struct DockIcon {
 }
 
 component!(DockIcon);
+ndekoui_gpui::default_new!(DockIcon);
 
 impl DockIcon {
     #[track_caller]

@@ -154,6 +154,7 @@ pub struct SystemMessage {
 }
 
 component!(SystemMessage);
+ndekoui_gpui::default_new!(SystemMessage);
 
 impl SystemMessage {
     #[track_caller]

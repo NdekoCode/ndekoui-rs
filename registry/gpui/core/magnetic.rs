@@ -100,6 +100,7 @@ pub struct Magnetic {
 }
 
 component!(Magnetic);
+ndekoui_gpui::default_new!(Magnetic);
 
 impl Magnetic {
     #[track_caller]

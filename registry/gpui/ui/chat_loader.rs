@@ -155,6 +155,7 @@ pub struct SpinnerLoader {
 }
 
 component!(SpinnerLoader);
+ndekoui_gpui::default_new!(SpinnerLoader);
 
 impl SpinnerLoader {
     #[track_caller]
@@ -199,6 +200,7 @@ pub struct DotsLoader {
 }
 
 component!(DotsLoader);
+ndekoui_gpui::default_new!(DotsLoader);
 
 impl DotsLoader {
     #[track_caller]
@@ -256,6 +258,7 @@ pub struct PulseDotLoader {
 }
 
 component!(PulseDotLoader);
+ndekoui_gpui::default_new!(PulseDotLoader);
 
 impl PulseDotLoader {
     #[track_caller]
@@ -308,6 +311,7 @@ pub struct BarsLoader {
 }
 
 component!(BarsLoader);
+ndekoui_gpui::default_new!(BarsLoader);
 
 impl BarsLoader {
     #[track_caller]
@@ -367,6 +371,7 @@ pub struct TextLoader {
 }
 
 component!(TextLoader);
+ndekoui_gpui::default_new!(TextLoader);
 
 impl TextLoader {
     #[track_caller]
@@ -421,6 +426,7 @@ pub struct Loader {
 }
 
 component!(Loader);
+ndekoui_gpui::default_new!(Loader);
 
 impl Loader {
     #[track_caller]

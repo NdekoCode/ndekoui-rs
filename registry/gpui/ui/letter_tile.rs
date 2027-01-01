@@ -52,6 +52,7 @@ pub struct LetterTile {
 }
 
 component!(LetterTile);
+ndekoui_gpui::default_new!(LetterTile);
 
 impl LetterTile {
     #[track_caller]

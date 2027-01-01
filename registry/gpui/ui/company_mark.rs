@@ -219,6 +219,7 @@ pub struct CompanyMark {
 }
 
 component!(CompanyMark);
+ndekoui_gpui::default_new!(CompanyMark);
 
 impl CompanyMark {
     #[track_caller]

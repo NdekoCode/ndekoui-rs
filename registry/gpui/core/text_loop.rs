@@ -82,6 +82,7 @@ pub struct TextLoop {
 }
 
 component!(TextLoop);
+ndekoui_gpui::default_new!(TextLoop);
 
 impl TextLoop {
     #[track_caller]

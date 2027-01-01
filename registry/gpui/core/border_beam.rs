@@ -228,6 +228,7 @@ pub struct BorderBeam {
 }
 
 component!(BorderBeam);
+ndekoui_gpui::default_new!(BorderBeam);
 
 impl BorderBeam {
     #[track_caller]

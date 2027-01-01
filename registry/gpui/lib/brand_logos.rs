@@ -693,6 +693,7 @@ pub struct BrandLogo {
 }
 
 component!(BrandLogo);
+ndekoui_gpui::default_new!(BrandLogo);
 
 impl BrandLogo {
     #[track_caller]

@@ -125,6 +125,7 @@ pub struct Source {
 }
 
 component!(Source);
+ndekoui_gpui::default_new!(Source);
 
 impl Source {
     #[track_caller]
@@ -165,6 +166,7 @@ pub struct SourceMark {
 }
 
 component!(SourceMark);
+ndekoui_gpui::default_new!(SourceMark);
 
 impl SourceMark {
     #[track_caller]
@@ -199,6 +201,7 @@ pub struct SourceTrigger {
 }
 
 component!(SourceTrigger);
+ndekoui_gpui::default_new!(SourceTrigger);
 
 impl SourceTrigger {
     #[track_caller]
@@ -254,6 +257,7 @@ pub struct SourceContent {
 }
 
 component!(SourceContent);
+ndekoui_gpui::default_new!(SourceContent);
 
 impl SourceContent {
     #[track_caller]

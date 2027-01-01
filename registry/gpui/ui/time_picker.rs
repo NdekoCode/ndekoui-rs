@@ -471,6 +471,7 @@ pub struct TimePicker {
 }
 
 component!(TimePicker);
+ndekoui_gpui::default_new!(TimePicker);
 
 impl TimePicker {
     #[track_caller]

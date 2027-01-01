@@ -95,6 +95,7 @@ pub struct Accordion {
 }
 
 component!(Accordion);
+ndekoui_gpui::default_new!(Accordion);
 
 impl Accordion {
     #[track_caller]
@@ -170,6 +171,7 @@ pub struct AccordionItem {
 }
 
 component!(AccordionItem);
+ndekoui_gpui::default_new!(AccordionItem);
 
 impl AccordionItem {
     #[track_caller]
@@ -220,6 +222,7 @@ pub struct AccordionTrigger {
 }
 
 component!(AccordionTrigger);
+ndekoui_gpui::default_new!(AccordionTrigger);
 
 impl AccordionTrigger {
     #[track_caller]
@@ -271,6 +274,7 @@ pub struct AccordionContent {
 }
 
 component!(AccordionContent);
+ndekoui_gpui::default_new!(AccordionContent);
 
 impl AccordionContent {
     #[track_caller]

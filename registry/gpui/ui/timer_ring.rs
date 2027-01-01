@@ -163,6 +163,7 @@ pub struct TimerRing {
 }
 
 component!(TimerRing);
+ndekoui_gpui::default_new!(TimerRing);
 
 impl TimerRing {
     #[track_caller]

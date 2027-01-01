@@ -71,6 +71,7 @@ pub struct Progress {
 }
 
 component!(Progress);
+ndekoui_gpui::default_new!(Progress);
 
 impl Progress {
     #[track_caller]
@@ -147,6 +148,7 @@ pub struct ProgressLabel {
 }
 
 component!(ProgressLabel);
+ndekoui_gpui::default_new!(ProgressLabel);
 
 impl ProgressLabel {
     #[track_caller]
@@ -187,6 +189,7 @@ pub struct ProgressValue {
 }
 
 component!(ProgressValue);
+ndekoui_gpui::default_new!(ProgressValue);
 
 impl ProgressValue {
     #[track_caller]

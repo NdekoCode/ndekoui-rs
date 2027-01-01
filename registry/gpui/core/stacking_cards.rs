@@ -61,6 +61,7 @@ pub struct StackingCards {
 }
 
 component!(StackingCards);
+ndekoui_gpui::default_new!(StackingCards);
 
 impl StackingCards {
     #[track_caller]
@@ -145,6 +146,7 @@ pub struct StackingCard {
 }
 
 component!(StackingCard);
+ndekoui_gpui::default_new!(StackingCard);
 
 impl StackingCard {
     #[track_caller]

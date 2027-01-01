@@ -65,6 +65,7 @@ pub struct SpinningText {
 }
 
 component!(SpinningText);
+ndekoui_gpui::default_new!(SpinningText);
 
 impl SpinningText {
     #[track_caller]

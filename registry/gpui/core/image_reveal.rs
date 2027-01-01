@@ -192,6 +192,7 @@ pub struct ImageReveal {
 }
 
 component!(ImageReveal);
+ndekoui_gpui::default_new!(ImageReveal);
 
 impl ImageReveal {
     #[track_caller]

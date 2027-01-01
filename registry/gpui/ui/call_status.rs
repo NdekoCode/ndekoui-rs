@@ -56,10 +56,10 @@ pub struct CallStatusMark {
 }
 
 component!(CallStatusMark);
+ndekoui_gpui::default_new!(CallStatusMark);
 
 impl CallStatusMark {
     #[track_caller]
-    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
             key: Key::here(),

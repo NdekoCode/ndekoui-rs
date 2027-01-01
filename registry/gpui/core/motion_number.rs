@@ -104,6 +104,7 @@ pub struct MotionNumber {
 }
 
 component!(MotionNumber);
+ndekoui_gpui::default_new!(MotionNumber);
 
 impl MotionNumber {
     #[track_caller]

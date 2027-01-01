@@ -45,6 +45,7 @@ pub struct MeshTile {
 }
 
 component!(MeshTile);
+ndekoui_gpui::default_new!(MeshTile);
 
 impl MeshTile {
     #[track_caller]

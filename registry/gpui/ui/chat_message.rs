@@ -64,6 +64,7 @@ pub struct Message {
 }
 
 component!(Message);
+ndekoui_gpui::default_new!(Message);
 
 impl Message {
     #[track_caller]
@@ -102,6 +103,7 @@ pub struct MessageAvatar {
 }
 
 component!(MessageAvatar);
+ndekoui_gpui::default_new!(MessageAvatar);
 
 impl MessageAvatar {
     #[track_caller]
@@ -161,6 +163,7 @@ pub struct MessageGlyph {
 }
 
 component!(MessageGlyph);
+ndekoui_gpui::default_new!(MessageGlyph);
 
 impl MessageGlyph {
     #[track_caller]
@@ -225,6 +228,7 @@ pub struct MessageContent {
 }
 
 component!(MessageContent);
+ndekoui_gpui::default_new!(MessageContent);
 
 impl MessageContent {
     #[track_caller]
@@ -331,6 +335,7 @@ pub struct MessageActions {
 }
 
 component!(MessageActions);
+ndekoui_gpui::default_new!(MessageActions);
 
 impl MessageActions {
     #[track_caller]
@@ -381,6 +386,7 @@ pub struct MessageAction {
 }
 
 component!(MessageAction);
+ndekoui_gpui::default_new!(MessageAction);
 
 impl MessageAction {
     #[track_caller]

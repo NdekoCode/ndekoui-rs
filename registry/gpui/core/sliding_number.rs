@@ -88,6 +88,7 @@ pub struct SlidingNumber {
 }
 
 component!(SlidingNumber);
+ndekoui_gpui::default_new!(SlidingNumber);
 
 impl SlidingNumber {
     #[track_caller]

@@ -80,6 +80,7 @@ pub struct Disclosure {
 }
 
 component!(Disclosure);
+ndekoui_gpui::default_new!(Disclosure);
 
 impl Disclosure {
     #[track_caller]
@@ -155,6 +156,7 @@ pub struct DisclosureTrigger {
 }
 
 component!(DisclosureTrigger);
+ndekoui_gpui::default_new!(DisclosureTrigger);
 
 impl DisclosureTrigger {
     #[track_caller]
@@ -219,6 +221,7 @@ pub struct DisclosureContent {
 }
 
 component!(DisclosureContent);
+ndekoui_gpui::default_new!(DisclosureContent);
 
 impl DisclosureContent {
     #[track_caller]

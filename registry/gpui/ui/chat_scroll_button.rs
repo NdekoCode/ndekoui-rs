@@ -86,6 +86,7 @@ pub struct ScrollButton {
 }
 
 component!(ScrollButton);
+ndekoui_gpui::default_new!(ScrollButton);
 
 impl ScrollButton {
     #[track_caller]

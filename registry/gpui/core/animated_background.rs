@@ -98,6 +98,7 @@ pub struct AnimatedBackground {
 }
 
 component!(AnimatedBackground);
+ndekoui_gpui::default_new!(AnimatedBackground);
 
 impl AnimatedBackground {
     #[track_caller]
@@ -213,6 +214,7 @@ pub struct AnimatedBackgroundItem {
 }
 
 component!(AnimatedBackgroundItem);
+ndekoui_gpui::default_new!(AnimatedBackgroundItem);
 
 impl AnimatedBackgroundItem {
     #[track_caller]

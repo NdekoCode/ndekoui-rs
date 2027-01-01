@@ -20,6 +20,7 @@ pub struct DateField {
 }
 
 component!(DateField);
+ndekoui_gpui::default_new!(DateField);
 
 impl DateField {
     #[track_caller]
@@ -98,6 +99,7 @@ pub struct TimeField {
 }
 
 component!(TimeField);
+ndekoui_gpui::default_new!(TimeField);
 
 impl TimeField {
     #[track_caller]
@@ -228,6 +230,7 @@ pub struct DateInput {
 }
 
 component!(DateInput);
+ndekoui_gpui::default_new!(DateInput);
 
 impl DateInput {
     #[track_caller]

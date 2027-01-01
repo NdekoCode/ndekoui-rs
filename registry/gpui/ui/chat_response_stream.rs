@@ -267,6 +267,7 @@ pub struct ResponseStreamSegments {
 }
 
 component!(ResponseStreamSegments);
+ndekoui_gpui::default_new!(ResponseStreamSegments);
 
 impl ResponseStreamSegments {
     #[track_caller]
@@ -331,6 +332,7 @@ pub struct ResponseStream {
 }
 
 component!(ResponseStream);
+ndekoui_gpui::default_new!(ResponseStream);
 
 impl ResponseStream {
     #[track_caller]

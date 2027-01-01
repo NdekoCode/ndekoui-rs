@@ -51,6 +51,7 @@ pub struct ScrollVelocity {
 }
 
 component!(ScrollVelocity);
+ndekoui_gpui::default_new!(ScrollVelocity);
 
 impl ScrollVelocity {
     #[track_caller]
@@ -124,6 +125,7 @@ pub struct ScrollVelocityRow {
 }
 
 component!(ScrollVelocityRow);
+ndekoui_gpui::default_new!(ScrollVelocityRow);
 
 impl ScrollVelocityRow {
     #[track_caller]

@@ -29,6 +29,7 @@ pub struct TextShimmer {
 }
 
 component!(TextShimmer);
+ndekoui_gpui::default_new!(TextShimmer);
 
 impl TextShimmer {
     #[track_caller]

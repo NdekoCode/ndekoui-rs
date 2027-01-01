@@ -310,6 +310,7 @@ pub struct Calendar {
 }
 
 component!(Calendar);
+ndekoui_gpui::default_new!(Calendar);
 
 impl Calendar {
     #[track_caller]

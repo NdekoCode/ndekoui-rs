@@ -101,6 +101,7 @@ pub struct Tilt {
 }
 
 component!(Tilt);
+ndekoui_gpui::default_new!(Tilt);
 
 impl Tilt {
     #[track_caller]

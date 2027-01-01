@@ -621,6 +621,7 @@ pub struct AvatarArt {
 }
 
 component!(AvatarArt);
+ndekoui_gpui::default_new!(AvatarArt);
 
 impl AvatarArt {
     #[track_caller]

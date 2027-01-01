@@ -71,6 +71,7 @@ pub struct ThinkingBar {
 }
 
 component!(ThinkingBar);
+ndekoui_gpui::default_new!(ThinkingBar);
 
 impl ThinkingBar {
     #[track_caller]

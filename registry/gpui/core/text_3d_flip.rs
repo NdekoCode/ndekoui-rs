@@ -238,6 +238,7 @@ pub struct Text3DFlip {
 }
 
 component!(Text3DFlip);
+ndekoui_gpui::default_new!(Text3DFlip);
 
 impl Text3DFlip {
     #[track_caller]

@@ -104,6 +104,7 @@ pub struct StreamCaret {
 }
 
 component!(StreamCaret);
+ndekoui_gpui::default_new!(StreamCaret);
 
 impl StreamCaret {
     #[track_caller]
@@ -222,6 +223,7 @@ pub struct FadingText {
 }
 
 component!(FadingText);
+ndekoui_gpui::default_new!(FadingText);
 
 impl FadingText {
     #[track_caller]
@@ -355,6 +357,7 @@ pub struct StreamedWords {
 }
 
 component!(StreamedWords);
+ndekoui_gpui::default_new!(StreamedWords);
 
 impl StreamedWords {
     #[track_caller]
@@ -423,6 +426,7 @@ pub struct StreamedText {
 }
 
 component!(StreamedText);
+ndekoui_gpui::default_new!(StreamedText);
 
 impl StreamedText {
     #[track_caller]
@@ -480,6 +484,7 @@ pub struct StreamedInk {
 }
 
 component!(StreamedInk);
+ndekoui_gpui::default_new!(StreamedInk);
 
 impl StreamedInk {
     #[track_caller]

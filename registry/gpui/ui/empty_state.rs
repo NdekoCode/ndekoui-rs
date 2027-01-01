@@ -65,11 +65,11 @@ pub struct EmptyState {
 }
 
 component!(EmptyState);
+ndekoui_gpui::default_new!(EmptyState);
 
 #[allow(dead_code, reason = "a project uses only some of the parts")]
 impl EmptyState {
     #[track_caller]
-    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
             key: Key::here(),

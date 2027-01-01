@@ -648,6 +648,7 @@ pub struct QrCode {
 }
 
 component!(QrCode);
+ndekoui_gpui::default_new!(QrCode);
 
 impl QrCode {
     #[track_caller]

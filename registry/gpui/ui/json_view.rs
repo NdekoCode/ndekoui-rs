@@ -53,11 +53,11 @@ pub struct JsonView {
 }
 
 component!(JsonView);
+ndekoui_gpui::default_new!(JsonView);
 
 #[allow(dead_code, reason = "a project uses only some of them")]
 impl JsonView {
     #[track_caller]
-    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
             key: Key::here(),

@@ -58,6 +58,7 @@ pub struct TransitionPanel {
 }
 
 component!(TransitionPanel);
+ndekoui_gpui::default_new!(TransitionPanel);
 
 impl TransitionPanel {
     #[track_caller]

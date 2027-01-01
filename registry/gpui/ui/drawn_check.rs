@@ -172,6 +172,7 @@ pub struct DrawnCheck {
 }
 
 component!(DrawnCheck);
+ndekoui_gpui::default_new!(DrawnCheck);
 
 impl DrawnCheck {
     #[track_caller]

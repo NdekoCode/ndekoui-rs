@@ -240,6 +240,7 @@ pub struct SignatureInk {
 }
 
 component!(SignatureInk);
+ndekoui_gpui::default_new!(SignatureInk);
 
 impl SignatureInk {
     #[track_caller]
@@ -301,6 +302,7 @@ pub struct SignaturePad {
 }
 
 component!(SignaturePad);
+ndekoui_gpui::default_new!(SignaturePad);
 
 impl SignaturePad {
     #[track_caller]

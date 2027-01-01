@@ -193,6 +193,7 @@ pub struct LinearModal {
 }
 
 component!(LinearModal);
+ndekoui_gpui::default_new!(LinearModal);
 
 impl LinearModal {
     #[track_caller]

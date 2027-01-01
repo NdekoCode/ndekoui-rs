@@ -209,6 +209,7 @@ pub struct Carousel {
 }
 
 component!(Carousel);
+ndekoui_gpui::default_new!(Carousel);
 
 impl Carousel {
     #[track_caller]
@@ -438,6 +439,7 @@ pub struct CarouselNavigation {
 }
 
 component!(CarouselNavigation);
+ndekoui_gpui::default_new!(CarouselNavigation);
 
 impl CarouselNavigation {
     #[track_caller]
@@ -555,6 +557,7 @@ pub struct CarouselIndicator {
 }
 
 component!(CarouselIndicator);
+ndekoui_gpui::default_new!(CarouselIndicator);
 
 impl CarouselIndicator {
     #[track_caller]
@@ -680,6 +683,7 @@ pub struct CarouselProgress {
 }
 
 component!(CarouselProgress);
+ndekoui_gpui::default_new!(CarouselProgress);
 
 impl CarouselProgress {
     #[track_caller]
@@ -801,6 +805,7 @@ pub struct CarouselAutoplayToggle {
 }
 
 component!(CarouselAutoplayToggle);
+ndekoui_gpui::default_new!(CarouselAutoplayToggle);
 
 impl CarouselAutoplayToggle {
     #[track_caller]
@@ -966,6 +971,7 @@ pub struct CarouselThumbnails {
 }
 
 component!(CarouselThumbnails);
+ndekoui_gpui::default_new!(CarouselThumbnails);
 
 impl CarouselThumbnails {
     #[track_caller]
@@ -1048,6 +1054,7 @@ pub struct CarouselThumbnail {
 }
 
 component!(CarouselThumbnail);
+ndekoui_gpui::default_new!(CarouselThumbnail);
 
 impl CarouselThumbnail {
     #[track_caller]
@@ -1206,6 +1213,7 @@ pub struct CarouselContent {
 }
 
 component!(CarouselContent);
+ndekoui_gpui::default_new!(CarouselContent);
 
 impl CarouselContent {
     #[track_caller]
@@ -1334,6 +1342,7 @@ pub struct CarouselItem {
 }
 
 component!(CarouselItem);
+ndekoui_gpui::default_new!(CarouselItem);
 
 impl CarouselItem {
     #[track_caller]

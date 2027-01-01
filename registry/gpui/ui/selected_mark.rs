@@ -20,6 +20,7 @@ pub struct SelectedMark {
 }
 
 component!(SelectedMark);
+ndekoui_gpui::default_new!(SelectedMark);
 
 impl SelectedMark {
     #[track_caller]

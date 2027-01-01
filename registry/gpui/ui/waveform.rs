@@ -91,6 +91,7 @@ pub struct Waveform {
 }
 
 component!(Waveform);
+ndekoui_gpui::default_new!(Waveform);
 
 impl Waveform {
     #[track_caller]

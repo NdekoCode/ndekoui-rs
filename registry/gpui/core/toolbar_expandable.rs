@@ -235,6 +235,7 @@ pub struct ToolbarExpandable {
 }
 
 component!(ToolbarExpandable);
+ndekoui_gpui::default_new!(ToolbarExpandable);
 
 impl ToolbarExpandable {
     #[track_caller]

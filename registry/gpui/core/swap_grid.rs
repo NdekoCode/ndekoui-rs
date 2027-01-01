@@ -341,6 +341,7 @@ pub struct SwapGrid {
 }
 
 component!(SwapGrid);
+ndekoui_gpui::default_new!(SwapGrid);
 
 impl SwapGrid {
     #[track_caller]

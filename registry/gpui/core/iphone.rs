@@ -442,6 +442,7 @@ pub struct Iphone {
 }
 
 component!(Iphone);
+ndekoui_gpui::default_new!(Iphone);
 
 impl Iphone {
     #[track_caller]

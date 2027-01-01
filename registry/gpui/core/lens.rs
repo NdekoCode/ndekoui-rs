@@ -191,6 +191,7 @@ pub struct Lens {
 }
 
 component!(Lens);
+ndekoui_gpui::default_new!(Lens);
 
 impl Lens {
     #[track_caller]

@@ -158,6 +158,7 @@ pub struct PromptInput {
 }
 
 component!(PromptInput);
+ndekoui_gpui::default_new!(PromptInput);
 
 impl PromptInput {
     #[track_caller]
@@ -352,6 +353,7 @@ pub struct PromptInputTextarea {
 }
 
 component!(PromptInputTextarea);
+ndekoui_gpui::default_new!(PromptInputTextarea);
 
 impl PromptInputTextarea {
     #[track_caller]
@@ -458,6 +460,7 @@ pub struct PromptInputActions {
 }
 
 component!(PromptInputActions);
+ndekoui_gpui::default_new!(PromptInputActions);
 
 impl PromptInputActions {
     #[track_caller]
@@ -504,6 +507,7 @@ pub struct PromptInputAction {
 }
 
 component!(PromptInputAction);
+ndekoui_gpui::default_new!(PromptInputAction);
 
 impl PromptInputAction {
     #[track_caller]
@@ -647,6 +651,7 @@ pub struct PromptInputSubmit {
 }
 
 component!(PromptInputSubmit);
+ndekoui_gpui::default_new!(PromptInputSubmit);
 
 impl PromptInputSubmit {
     #[track_caller]

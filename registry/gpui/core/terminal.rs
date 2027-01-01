@@ -201,6 +201,7 @@ pub struct Terminal {
 }
 
 component!(Terminal);
+ndekoui_gpui::default_new!(Terminal);
 
 impl Terminal {
     #[track_caller]

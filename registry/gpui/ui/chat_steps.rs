@@ -72,6 +72,7 @@ pub struct Steps {
 }
 
 component!(Steps);
+ndekoui_gpui::default_new!(Steps);
 
 impl Steps {
     #[track_caller]
@@ -143,6 +144,7 @@ pub struct StepsTrigger {
 }
 
 component!(StepsTrigger);
+ndekoui_gpui::default_new!(StepsTrigger);
 
 impl StepsTrigger {
     #[track_caller]
@@ -217,6 +219,7 @@ pub struct StepsBar {
 }
 
 component!(StepsBar);
+ndekoui_gpui::default_new!(StepsBar);
 
 impl StepsBar {
     #[track_caller]
@@ -253,6 +256,7 @@ pub struct StepsContent {
 }
 
 component!(StepsContent);
+ndekoui_gpui::default_new!(StepsContent);
 
 impl StepsContent {
     #[track_caller]
@@ -322,6 +326,7 @@ pub struct StepsItem {
 }
 
 component!(StepsItem);
+ndekoui_gpui::default_new!(StepsItem);
 
 impl StepsItem {
     #[track_caller]

@@ -132,6 +132,7 @@ pub struct ScrollText {
 }
 
 component!(ScrollText);
+ndekoui_gpui::default_new!(ScrollText);
 
 impl ScrollText {
     #[track_caller]

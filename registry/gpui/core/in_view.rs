@@ -46,6 +46,7 @@ pub struct InView {
 }
 
 component!(InView);
+ndekoui_gpui::default_new!(InView);
 
 impl InView {
     #[track_caller]

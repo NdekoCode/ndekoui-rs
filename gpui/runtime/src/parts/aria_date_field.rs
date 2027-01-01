@@ -205,6 +205,7 @@ pub struct DateField {
 }
 
 component!(DateField);
+crate::default_new!(DateField);
 
 impl DateField {
     #[track_caller]
@@ -291,6 +292,7 @@ pub struct TimeField {
 }
 
 component!(TimeField);
+crate::default_new!(TimeField);
 
 impl TimeField {
     #[track_caller]
@@ -364,6 +366,7 @@ pub struct Label {
 }
 
 component!(Label);
+crate::default_new!(Label);
 
 impl Label {
     #[track_caller]
@@ -442,6 +445,7 @@ pub struct DateInput {
 }
 
 component!(DateInput);
+crate::default_new!(DateInput);
 
 impl DateInput {
     #[track_caller]

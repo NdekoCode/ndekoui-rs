@@ -325,6 +325,7 @@ pub struct Sparkline {
 }
 
 component!(Sparkline);
+ndekoui_gpui::default_new!(Sparkline);
 
 impl Sparkline {
     #[track_caller]
@@ -400,6 +401,7 @@ pub struct TrendText {
 }
 
 component!(TrendText);
+ndekoui_gpui::default_new!(TrendText);
 
 impl TrendText {
     #[track_caller]

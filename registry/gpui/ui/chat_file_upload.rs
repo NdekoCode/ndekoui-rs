@@ -115,6 +115,7 @@ fn media_type_of(extension: &str) -> Option<&'static str> {
 
 /// A file the person dropped or chose.
 #[derive(Clone, Debug, PartialEq, Eq)]
+ndekoui_gpui::default_new!(FileUpload);
 pub struct FileData {
     path: PathBuf,
 }
@@ -194,6 +195,7 @@ pub fn use_file_upload(window: &mut Window, cx: &mut App) -> FileUploadContext {
 pub struct FileUpload {
     key: Key,
     on_files_added: Option<Callback<Vec<FileData>>>,
+ndekoui_gpui::default_new!(FileUploadTrigger);
     multiple: bool,
     accept: Option<SharedString>,
     disabled: bool,
@@ -249,6 +251,7 @@ fn pick_files(
     on_files_added: Option<Callback<Vec<FileData>>>,
     cx: &mut App,
 ) {
+ndekoui_gpui::default_new!(FileUploadContent);
     let picked = cx.prompt_for_paths(PathPromptOptions {
         files: true,
         directories: false,

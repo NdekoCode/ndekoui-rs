@@ -25,6 +25,7 @@ pub struct Separator {
 }
 
 component!(Separator);
+ndekoui_gpui::default_new!(Separator);
 
 impl Separator {
     #[track_caller]

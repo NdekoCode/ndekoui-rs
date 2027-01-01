@@ -163,6 +163,7 @@ pub struct ShineBorder {
 }
 
 component!(ShineBorder);
+ndekoui_gpui::default_new!(ShineBorder);
 
 impl ShineBorder {
     #[track_caller]
