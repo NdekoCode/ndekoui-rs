@@ -1,6 +1,6 @@
 //! What a component takes: the same reading serves its struct and every use of it.
 
-use super::super::index::{Function, Property};
+use super::super::index::Property;
 use super::super::types::{Node, TextKind, Type, Types};
 
 #[derive(Clone, Debug)]

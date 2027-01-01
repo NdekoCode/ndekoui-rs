@@ -5,7 +5,6 @@ use std::rc::Rc;
 
 use quote::ToTokens;
 use syn::punctuated::Punctuated;
-use syn::spanned::Spanned;
 use syn::{BinOp, Block, Expr, ImplItem, Item, Lit, Pat, Stmt, Token, UnOp};
 
 use super::facts::{Facts, key_of};
