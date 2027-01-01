@@ -17,6 +17,7 @@ use ndekoui_core::Orientation;
 use ndekoui_core::checkable::CheckableState;
 
 use crate::callback::{Callback, EventHandler};
+use crate::labels::name_focus;
 use crate::look::{Boxed, Look, Looked};
 use crate::motion::{
     Carry, CubicBezier, MeasuredElement, Transition, TransitionPresence, use_measured_size,
@@ -170,8 +171,19 @@ impl Attributes {
         self.tab_index = Some(tab_index);
     }
 
-    /// A negative index leaves the tab order, as in HTML.
-    pub fn focus_of(&self, focus: &FocusHandle, is_in_order: bool) -> FocusHandle {
+    /// The focus of a control with these attributes. Its id leads to it from `focus_handle_of`. A
+    /// negative index leaves the tab order, as in HTML.
+    #[track_caller]
+    pub fn focus_of(
+        &self,
+        window: &mut Window,
+        cx: &mut App,
+        focus: &FocusHandle,
+        is_in_order: bool,
+    ) -> FocusHandle {
+        if let Some(name) = self.name() {
+            name_focus(window, cx, name, focus);
+        }
         let tab_index = self.tab_index.unwrap_or(0);
         let is_stop = is_in_order && tab_index >= 0;
         let index = tab_index.max(0);

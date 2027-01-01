@@ -127,7 +127,7 @@ impl RenderOnce for Radio {
             group
                 .roving
                 .join(window, &value, &held_focus, state.disabled, picked.as_ref());
-        let focus = attributes.focus_of(&held_focus, is_stop);
+        let focus = attributes.focus_of(window, cx, &held_focus, is_stop);
         let pressable = Pressable {
             focus,
             is_disabled: state.disabled,

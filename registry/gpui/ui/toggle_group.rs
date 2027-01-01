@@ -209,7 +209,7 @@ impl RenderOnce for ToggleGroupItem {
         let is_stop = group
             .roving
             .join(window, &value, &held_focus, is_disabled, None);
-        let focus = self.attributes.focus_of(&held_focus, is_stop);
+        let focus = self.attributes.focus_of(window, cx, &held_focus, is_stop);
         let focus_events = FocusEvents {
             on_focus: self.on_focus,
             on_blur: self.on_blur,

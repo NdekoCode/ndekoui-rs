@@ -18,7 +18,7 @@ use ndekoui_core::position::{Align, Side};
 use crate::control;
 use crate::control::{Attributes, Pressable, text_of, use_focus_handle};
 use crate::focus_trap::InitialFocusTarget;
-use crate::labels::{press_control, use_labelled};
+use crate::labels::{focus_handle_of, press_control, use_labelled};
 use crate::prelude::*;
 use crate::typeahead::TypeaheadEntry;
 
@@ -370,7 +370,7 @@ pub fn button_with_focus(
         use_labelled(window, cx, name, move |window, cx| named.focus(window, cx));
     }
     let takes_focus = !button.disabled || button.focusable_when_disabled;
-    let focus = attributes.focus_of(held_focus, takes_focus);
+    let focus = attributes.focus_of(window, cx, held_focus, takes_focus);
     let element = attributes.draw(button.look);
     let pressable = Pressable {
         focus,
@@ -524,6 +524,11 @@ fn focus_target(
         InitialFocusTarget::Popup => inside.focus(window, cx),
         InitialFocusTarget::FirstTabbable => focus_first_inside(inside, window, cx),
         InitialFocusTarget::Element(id) => {
+            if let Some(control) = focus_handle_of(&id) {
+                control.focus(window, cx);
+                return;
+            }
+            // What takes the focus in its own way, such as the slots of a code.
             let is_found = press_control(&SharedString::from(id), window, cx);
             if !is_found {
                 focus_first_inside(inside, window, cx);

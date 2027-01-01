@@ -1127,7 +1127,9 @@ impl RenderOnce for TreeItemRoot {
         let item = self.item.expect("a tree item takes an item of the tree");
         let tree = item.tree();
         let focus = use_focus_handle(window, cx);
-        let focus = self.attributes.focus_of(&focus, item.is_focused());
+        let focus = self
+            .attributes
+            .focus_of(window, cx, &focus, item.is_focused());
         item.register(focus.clone());
         let dropped = item.clone();
         use_drop(window, cx, move || dropped.unregister());

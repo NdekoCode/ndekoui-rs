@@ -101,7 +101,7 @@ impl RenderOnce for BreadcrumbLink {
         let is_link = self.href.is_some();
         let held_focus = use_focus_handle(window, cx);
         let pressable = Pressable {
-            focus: self.attributes.focus_of(&held_focus, is_link),
+            focus: self.attributes.focus_of(window, cx, &held_focus, is_link),
             is_disabled: false,
             is_focusable_when_disabled: false,
         };

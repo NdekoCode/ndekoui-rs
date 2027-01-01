@@ -410,7 +410,7 @@ impl RenderOnce for ResizableHandle {
         };
         let drag = use_drag(window, cx, options);
         let own_focus = use_focus_handle(window, cx);
-        let focus = self.attributes.focus_of(&own_focus, true);
+        let focus = self.attributes.focus_of(window, cx, &own_focus, true);
         self.attributes.set_default_role(Role::Splitter);
         self.attributes.set_default_label(self.label);
         let rule = layout.rules[index];

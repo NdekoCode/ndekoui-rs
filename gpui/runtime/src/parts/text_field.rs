@@ -20,6 +20,7 @@ use crate::control::{
     Act, FocusEvents, Form, handle, name_from_label, use_focus_events, use_keys_before,
 };
 use crate::field_scope::FieldScope;
+use crate::labels::name_focus;
 use crate::look::Look;
 use crate::state::try_use_context;
 use crate::theme::theme;
@@ -390,6 +391,7 @@ pub fn use_text_field<M: TextMode>(
         on_mounted: settings.on_mounted.clone(),
     };
     let on_key_down = settings.on_key_down.clone();
+    let name = settings.name.clone();
     let checked = settings.clone();
     let first = settings.clone();
     let typing =
@@ -406,6 +408,9 @@ pub fn use_text_field<M: TextMode>(
     });
     if let Some(field) = field {
         field.register(&value, move |value| checked.checks(value));
+    }
+    if let Some(name) = name {
+        name_focus(window, cx, name, &focus);
     }
     use_focus_events(window, cx, &focus, events);
     use_keys_before(window, cx, &focus, on_key_down);

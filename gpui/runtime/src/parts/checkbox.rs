@@ -72,7 +72,7 @@ impl RenderOnce for Checkbox {
         attributes.set_default_role(Role::CheckBox);
         let form = try_use_context::<Form>(window, cx);
         let held_focus = use_focus_handle(window, cx);
-        let focus = attributes.focus_of(&held_focus, !self.disabled);
+        let focus = attributes.focus_of(window, cx, &held_focus, !self.disabled);
         let pressable = Pressable {
             focus,
             is_disabled: self.disabled,

@@ -200,7 +200,7 @@ impl RenderOnce for ListBox {
         use_focus_events(window, cx, &held_focus, events);
         // Once an option has had the focus, Tab goes back to it and not to the list.
         let is_stop = scope.focused.get().is_none();
-        let focus = self.attributes.focus_of(&held_focus, is_stop);
+        let focus = self.attributes.focus_of(window, cx, &held_focus, is_stop);
         let mut attributes = self.attributes;
         attributes.set_default_role(Role::ListBox);
         let list = attributes
@@ -255,7 +255,9 @@ impl RenderOnce for ListBoxItem {
         let is_stop = scope.focused.get().as_deref() == Some(key.as_str());
         let is_focused = held_focus.is_focused(window);
         let is_focus_visible = is_focused && window.last_input_was_keyboard();
-        let focus = self.attributes.focus_of(&held_focus, is_stop && is_enabled);
+        let focus = self
+            .attributes
+            .focus_of(window, cx, &held_focus, is_stop && is_enabled);
         let content = self.render.map(|render| render.call(is_selected));
         let probed_key = key.clone();
         let probe = canvas(

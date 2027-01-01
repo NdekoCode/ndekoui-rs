@@ -128,7 +128,7 @@ impl RenderOnce for TabsTab {
         let is_stop = list
             .roving
             .join(window, &value, &held_focus, self.disabled, chosen.as_ref());
-        let focus = self.attributes.focus_of(&held_focus, is_stop);
+        let focus = self.attributes.focus_of(window, cx, &held_focus, is_stop);
         let mut attributes = self.attributes;
         attributes.set_default_role(Role::Tab);
         let element = attributes
@@ -180,7 +180,7 @@ impl RenderOnce for TabsPanel {
             return nothing();
         }
         let held_focus = use_focus_handle(window, cx);
-        let focus = self.attributes.focus_of(&held_focus, is_open);
+        let focus = self.attributes.focus_of(window, cx, &held_focus, is_open);
         let mut look = self.look;
         if !is_open {
             look = look.hidden();

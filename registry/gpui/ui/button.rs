@@ -237,7 +237,9 @@ impl RenderOnce for Button {
         let is_enabled = !self.disabled;
         let hears_keys = is_enabled || self.focusable_when_disabled;
         let held_focus = use_focus_handle(window, cx);
-        let focus = self.attributes.focus_of(&held_focus, hears_keys);
+        let focus = self
+            .attributes
+            .focus_of(window, cx, &held_focus, hears_keys);
         let events = FocusEvents {
             on_focus: self.on_focus,
             on_blur: self.on_blur,

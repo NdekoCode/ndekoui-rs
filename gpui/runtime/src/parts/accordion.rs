@@ -68,7 +68,9 @@ impl RenderOnce for AccordionTrigger {
         let is_open = item.is_open;
         let is_disabled = self.disabled || item.is_disabled;
         let held_focus = use_focus_handle(window, cx);
-        let focus = self.attributes.focus_of(&held_focus, !is_disabled);
+        let focus = self
+            .attributes
+            .focus_of(window, cx, &held_focus, !is_disabled);
         let mut attributes = self.attributes;
         attributes.set_default_role(Role::Button);
         let element = attributes

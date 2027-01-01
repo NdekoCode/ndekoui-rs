@@ -346,7 +346,9 @@ impl RenderOnce for ChoiceList {
         let active = use_hook(window, cx, || CopyValue::new(None::<usize>));
         let held_focus = use_focus_handle(window, cx);
         let is_enabled = !native.disabled;
-        let focus = native.attributes.focus_of(&held_focus, is_enabled);
+        let focus = native
+            .attributes
+            .focus_of(window, cx, &held_focus, is_enabled);
         let events = FocusEvents {
             on_focus: native.on_focus,
             on_blur: native.on_blur,

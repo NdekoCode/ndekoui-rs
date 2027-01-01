@@ -461,7 +461,7 @@ impl RenderOnce for SliderThumb {
             scope.step_to(next, index, SliderChangeReason::InputChange);
         };
         let is_enabled = !scope.is_disabled;
-        let focus = self.attributes.focus_of(&focus, is_enabled);
+        let focus = self.attributes.focus_of(window, cx, &focus, is_enabled);
         let mut attributes = self.attributes;
         attributes.set_default_role(Role::Slider);
         let thumb = attributes

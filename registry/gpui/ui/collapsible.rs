@@ -50,7 +50,9 @@ impl RenderOnce for CollapsibleTrigger {
         let is_open = scope.open.get();
         let is_disabled = self.disabled.unwrap_or(scope.disabled);
         let held_focus = use_focus_handle(window, cx);
-        let focus = self.attributes.focus_of(&held_focus, !is_disabled);
+        let focus = self
+            .attributes
+            .focus_of(window, cx, &held_focus, !is_disabled);
         let mut attributes = self.attributes;
         attributes.set_default_role(Role::Button);
         let own = Look::new().cursor_pointer();
