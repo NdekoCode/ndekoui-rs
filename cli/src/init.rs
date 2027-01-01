@@ -1,5 +1,8 @@
 use clap::Args;
 
+use crate::crates;
+use crate::flavour::Flavour;
+use crate::gpui;
 use crate::install;
 use crate::project::Project;
 use crate::registry::{Item, Registry};
@@ -8,7 +11,6 @@ use crate::tailwind;
 use crate::{ProjectOptions, RegistryOptions, StyleOptions};
 
 const THEME: &str = "theme";
-const THEME_TYPE: &str = "registry:theme";
 
 #[derive(Args)]
 pub struct InitArgs {
@@ -32,6 +34,10 @@ pub struct InitArgs {
 
 pub fn run(arguments: &InitArgs) -> Result<(), String> {
     let project = Project::open(&arguments.project)?;
+    let is_gpui = project.flavour == Flavour::Gpui;
+    if is_gpui {
+        return set_up_gpui(arguments, &project);
+    }
     let given = arguments.style.tailwind_input.as_deref();
     let input = tailwind::find(&project, given)?;
     let registry = Registry::open(&arguments.registry.registry)?;
@@ -45,13 +51,7 @@ pub fn run(arguments: &InitArgs) -> Result<(), String> {
     let wiring = tailwind::wire(&project.root, &input, &theme_files)?;
     let steps = install::plan(&project.root, items, arguments.overwrite)?;
 
-    let flavour = project.flavour.title();
-    let place = project.root.display();
-    if arguments.dry_run {
-        println!("Plan for the {flavour} project in {place}, nothing written (--dry-run):");
-    } else {
-        println!("Setting up the {flavour} project in {place}:");
-    }
+    print_heading(arguments, &project);
     report::print_steps(&steps);
     report::print_kept_note(&steps);
     report::print_wiring(&input, &wiring);
@@ -66,8 +66,41 @@ pub fn run(arguments: &InitArgs) -> Result<(), String> {
     Ok(())
 }
 
+fn set_up_gpui(arguments: &InitArgs, project: &Project) -> Result<(), String> {
+    let registry = Registry::open(&arguments.registry.registry)?;
+    let names = [THEME.to_string()];
+    let items = registry.items_with_needs(project.flavour, &names)?;
+    for item in &items {
+        check_theme(item)?;
+    }
+    let manifest = crates::plan(project, &items)?;
+    let setup = gpui::plan(project, &items, &[])?;
+
+    print_heading(arguments, project);
+    report::print_crates(&manifest);
+    report::print_crates_note(&manifest);
+    report::print_setup(&setup);
+    if arguments.dry_run {
+        return Ok(());
+    }
+
+    crates::apply(&manifest)?;
+    report::print_crates_summary(&manifest);
+    Ok(())
+}
+
+fn print_heading(arguments: &InitArgs, project: &Project) {
+    let flavour = project.flavour.title();
+    let place = project.root.display();
+    if arguments.dry_run {
+        println!("Plan for the {flavour} project in {place}, nothing written (--dry-run):");
+    } else {
+        println!("Setting up the {flavour} project in {place}:");
+    }
+}
+
 fn check_theme(item: &Item) -> Result<(), String> {
-    let is_theme = item.item_type == THEME_TYPE;
+    let is_theme = item.item_type == tailwind::THEME_TYPE;
     if is_theme {
         return Ok(());
     }

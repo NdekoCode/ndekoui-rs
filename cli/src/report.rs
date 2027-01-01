@@ -1,5 +1,6 @@
 use crate::counted;
-use crate::crates::{CrateAction, ManifestPlan};
+use crate::crates::{CRATES_REPOSITORY, CrateAction, ManifestPlan};
+use crate::gpui::Setup;
 use crate::install::{Action, Step};
 use crate::modules::ModulePlan;
 use crate::tailwind::{Input, Wiring};
@@ -166,5 +167,34 @@ pub fn print_wiring_summary(input: &Input, wiring: &Wiring) {
         println!(
             "`dark:` classes now follow the `dark` class on <html>, as the theme's dark colours do. The starters set it from the system's light or dark setting."
         );
+    }
+}
+
+pub fn print_setup(setup: &Setup) {
+    let target = &setup.target;
+    if let Some(preset) = &setup.preset {
+        println!("{target}:");
+        println!("  {:<7}  Theme::preset(\"{preset}\", ..)", "set");
+    }
+    let is_complete = setup.to_add.is_empty();
+    if is_complete {
+        return;
+    }
+    println!(
+        "A GPUI app needs these calls, and {target} does not make them. Unless another file does, add:"
+    );
+    let mut widest = 0;
+    for call in &setup.to_add {
+        widest = widest.max(call.place.len());
+    }
+    for call in &setup.to_add {
+        println!("  {:<widest$}  {}", call.place, call.line);
+    }
+    println!("The GPUI starter has them in place: {CRATES_REPOSITORY}/tree/main/starters/gpui");
+}
+
+pub fn print_setup_summary(setup: &Setup) {
+    if let Some(preset) = &setup.preset {
+        println!("{} now takes the {preset} preset.", setup.target);
     }
 }

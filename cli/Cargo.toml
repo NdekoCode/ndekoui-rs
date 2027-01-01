@@ -1,6 +1,6 @@
 [package]
 name = "ndekoui"
-description = "Copies ndekoui items into a Leptos or Dioxus project."
+description = "Copies ndekoui items into a Leptos, Dioxus or GPUI project."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 readme = "README.md"
-keywords = ["leptos", "dioxus", "ui", "components", "tailwindcss"]
+keywords = ["leptos", "dioxus", "gpui", "components", "tailwindcss"]
 categories = ["command-line-utilities", "gui", "wasm"]
 publish = true
 

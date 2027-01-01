@@ -188,7 +188,7 @@ fn action_for(path: &Path, file: &ItemFile, overwrite: bool) -> Result<Action, S
     Ok(Action::Keep)
 }
 
-fn sha256_hex(bytes: &[u8]) -> String {
+pub fn sha256_hex(bytes: &[u8]) -> String {
     let digest = Sha256::digest(bytes);
     let mut pairs = Vec::new();
     for byte in digest.iter() {

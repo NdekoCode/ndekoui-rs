@@ -38,7 +38,9 @@ pub fn chosen_flavour(options: &ProjectOptions) -> Result<Flavour, String> {
         return Ok(flavour);
     }
     let project = Project::open(options).map_err(|error| {
-        format!("{error}\nOutside a project, pass --flavour leptos or --flavour dioxus.")
+        format!(
+            "{error}\nOutside a project, pass --flavour leptos, --flavour dioxus or --flavour gpui."
+        )
     })?;
     Ok(project.flavour)
 }
@@ -68,7 +70,7 @@ fn manifest_path(options: &ProjectOptions, start: Option<&Path>) -> Result<PathB
         return Ok(manifest);
     }
     Err(format!(
-        "No {MANIFEST} in {shown} or above it. Run the command inside a Leptos or Dioxus project, or pass --manifest-path."
+        "No {MANIFEST} in {shown} or above it. Run the command inside a Leptos, Dioxus or GPUI project, or pass --manifest-path."
     ))
 }
 
@@ -128,11 +130,15 @@ fn settle_flavour(
         )),
         (Some(flavour), _) => Ok(flavour),
         (None, []) => Err(format!(
-            "{shown} depends on neither leptos nor dioxus. Pass --flavour leptos or --flavour dioxus."
+            "{shown} depends on none of leptos, dioxus and gpui. Pass --flavour leptos, --flavour dioxus or --flavour gpui."
         )),
-        (None, _) => Err(format!(
-            "{shown} depends on both leptos and dioxus. Pass --flavour leptos or --flavour dioxus."
-        )),
+        (None, _) => {
+            let names: Vec<&str> = found.iter().map(|flavour| flavour.name()).collect();
+            let listed = names.join(" and ");
+            Err(format!(
+                "{shown} depends on {listed}. Pass --flavour with the one the items are for."
+            ))
+        }
     }
 }
 

@@ -6,6 +6,9 @@ use serde::{Deserialize, Serialize, Serializer};
 
 use super::{Sources, json_answer};
 use crate::flavour::Flavour;
+use crate::gpui;
+use crate::registry::{Item, ItemFile};
+use crate::tailwind::THEME_TYPE;
 
 const THEME_ITEM: &str = "theme";
 const STYLESHEET_EXTENSION: &str = ".css";
@@ -56,9 +59,15 @@ const RULES: [&str; 3] = [
     "Every primitive, component, block, template and motion piece lists theme as a registry dependency, so ndekoui installs it with the first one.",
 ];
 
+const GPUI_RULES: [&str; 3] = [
+    "Each token is a field of theme(), from ndekoui_gpui::prelude: theme().primary is a colour, and theme().primary.opacity(0.1) a lighter one.",
+    "Theme::apply(cx, Theme::preset(\"rust\", is_dark)) sets the colours of the whole app. Call it when the app starts, and again when the system turns light or dark.",
+    "primary is a fill (the one primary action, checked controls, indicators); brand text uses primary_ink, which passes AA on both themes.",
+];
+
 #[derive(Deserialize, JsonSchema)]
 pub struct ThemeArguments {
-    /// The framework of the items: leptos or dioxus. Defaults to the framework of the project the server runs in.
+    /// The framework of the items: leptos, dioxus or gpui. Defaults to the framework of the project the server runs in.
     framework: Option<Flavour>,
 }
 
@@ -77,6 +86,17 @@ struct ThemeAnswer<'a> {
     other_theme_variables: Variables<'a>,
     utilities: Vec<Utility<'a>>,
     keyframes: &'a [String],
+    rules: [&'static str; 3],
+}
+
+#[derive(Serialize)]
+struct GpuiThemeAnswer<'a> {
+    framework: Flavour,
+    name: &'a str,
+    description: &'a str,
+    install: String,
+    presets: Vec<String>,
+    tokens: Vec<Token<'a>>,
     rules: [&'static str; 3],
 }
 
@@ -136,15 +156,12 @@ struct Reader {
 
 pub fn answer(sources: &Sources, arguments: &ThemeArguments) -> Result<CallToolResult, String> {
     let flavour = sources.framework(arguments.framework)?;
+    let is_gpui = flavour == Flavour::Gpui;
+    if is_gpui {
+        return gpui_answer(sources);
+    }
     let item = sources.registry.named_item(flavour, THEME_ITEM)?;
-    let mut stylesheets = item.files.iter();
-    let found = stylesheets.find(|file| file.target.ends_with(STYLESHEET_EXTENSION));
-    let Some(stylesheet) = found else {
-        return Err(format!(
-            "The {} theme item has no stylesheet.",
-            flavour.title()
-        ));
-    };
+    let stylesheet = stylesheet_of(&item, flavour)?;
     let sheet = Stylesheet::read(&stylesheet.content);
     let (tailwind_colours, scales) = split_theme_variables(&sheet.theme);
     let names = [THEME_ITEM];
@@ -164,6 +181,51 @@ pub fn answer(sources: &Sources, arguments: &ThemeArguments) -> Result<CallToolR
         rules: RULES,
     };
     json_answer(&answer)
+}
+
+// NOTE: The fields of the runtime's theme are the variables of the stylesheet,
+// which the GPUI item does not carry.
+fn gpui_answer(sources: &Sources) -> Result<CallToolResult, String> {
+    let flavour = Flavour::Gpui;
+    let item = sources.registry.named_item(flavour, THEME_ITEM)?;
+    let web_item = sources.registry.named_item(Flavour::Dioxus, THEME_ITEM)?;
+    let stylesheet = stylesheet_of(&web_item, Flavour::Dioxus)?;
+    let sheet = Stylesheet::read(&stylesheet.content);
+    let mut fields = Vec::new();
+    for declaration in &sheet.light {
+        let field = declaration.short_name().replace('-', "_");
+        fields.push(field);
+    }
+    let mut tokens = sheet.tokens();
+    for (token, field) in tokens.iter_mut().zip(&fields) {
+        token.name = field;
+    }
+    let index = sources.registry.index(flavour)?;
+    let mut presets = Vec::new();
+    for entry in &index.items {
+        let is_theme = entry.item_type == THEME_TYPE;
+        if is_theme {
+            let preset = gpui::preset_of(&entry.name);
+            presets.push(preset);
+        }
+    }
+    let names = [THEME_ITEM];
+    let answer = GpuiThemeAnswer {
+        framework: flavour,
+        name: &item.name,
+        description: &item.description,
+        install: sources.add_command(flavour, &names),
+        presets,
+        tokens,
+        rules: GPUI_RULES,
+    };
+    json_answer(&answer)
+}
+
+fn stylesheet_of(item: &Item, flavour: Flavour) -> Result<&ItemFile, String> {
+    let mut files = item.files.iter();
+    let found = files.find(|file| file.target.ends_with(STYLESHEET_EXTENSION));
+    found.ok_or_else(|| format!("The {} theme item has no stylesheet.", flavour.title()))
 }
 
 fn split_theme_variables(theme: &[Declaration]) -> (Vec<&str>, Scales<'_>) {

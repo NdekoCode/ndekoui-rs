@@ -15,7 +15,7 @@ const TRUNK_SETTINGS: &str = "Trunk.toml";
 const TRUNK_PAGE: &str = "index.html";
 const TAILWIND_IMPORT: &str = "@import \"tailwindcss\";";
 const DARK_VARIANT: &str = "@custom-variant dark (&:is(.dark *));";
-const THEME_FILE_TYPE: &str = "registry:theme";
+pub const THEME_TYPE: &str = "registry:theme";
 const PRESET_PREFIX: &str = "theme-";
 const STYLESHEET_EXTENSION: &str = ".css";
 
@@ -57,6 +57,10 @@ pub fn find(project: &Project, given: Option<&str>) -> Result<Input, String> {
     match project.flavour {
         Flavour::Leptos => leptos_input(project),
         Flavour::Dioxus => dioxus_input(project),
+        Flavour::Gpui => Err(
+            "A GPUI project has no Tailwind input: its themes are in the ndekoui-gpui crate."
+                .to_string(),
+        ),
     }
 }
 
@@ -436,7 +440,7 @@ fn imported_presets(text: &str) -> Vec<String> {
 }
 
 pub fn is_theme_file(file: &ItemFile) -> bool {
-    file.file_type == THEME_FILE_TYPE
+    file.file_type == THEME_TYPE
 }
 
 pub fn is_preset_file(name: &str) -> bool {

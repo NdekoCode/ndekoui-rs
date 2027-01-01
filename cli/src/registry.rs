@@ -40,6 +40,8 @@ pub struct Index {
 #[derive(Deserialize)]
 pub struct IndexEntry {
     pub name: String,
+    #[serde(rename = "type")]
+    pub item_type: String,
     pub title: String,
     #[serde(default)]
     pub description: String,
