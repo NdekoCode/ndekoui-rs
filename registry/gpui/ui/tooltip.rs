@@ -6,23 +6,21 @@ use std::rc::Rc;
 
 use gpui::{Bounds, ClickEvent, MouseDownEvent, PathBuilder, Pixels, Point, Role, canvas, point};
 use gpui_base::Placement;
-use gpui_base::motion::transition;
 use ndekoui_gpui::control;
 use ndekoui_gpui::control::{FocusEvents, use_focus_events, use_focus_handle};
-use ndekoui_gpui::hover::{HoverIntent, TriggerProbe, pointer_watch, use_trigger_probe};
+use ndekoui_gpui::hover::{HoverIntent, TriggerProbe, use_trigger_probe};
 use ndekoui_gpui::layer::{
-    Anchor, BareButton, Layer, Spot, button_with_focus, float_beside, floating, glide, is_kept_by,
-    parts, use_anchor, use_stage,
+    Anchor, BareButton, Layer, PositionerScope, button_with_focus, is_kept_by, parts, use_anchor,
 };
+use ndekoui_gpui::menu::{opens_menu, use_menu};
 use ndekoui_gpui::popup::OpenChangeReason;
 use ndekoui_gpui::prelude::*;
 use ndekoui_gpui::time::now_ms;
-use ndekoui_gpui::tooltip::TooltipScope;
+use ndekoui_gpui::tooltip::{TooltipPopup, TooltipPortal, TooltipPositioner, TooltipScope};
 
 pub use ndekoui_gpui::position::{Align, Side};
 
 use crate::components::ui::animated_size::{AnimatedSize, SizeAxis};
-use crate::components::ui::dropdown_menu::{opens_menu, use_menu};
 
 const TOOLTIP_DELAY_MS: u32 = 400;
 
@@ -35,8 +33,6 @@ pub const TOOLTIP_GLIDE_CLOSE_DELAY: u32 = 120;
 
 const GLIDE_MS: u64 = 200;
 
-const EXIT_MS: u64 = 100;
-
 const ARROW_HEIGHT: f32 = 6.0;
 
 const ARROW_HALF_WIDTH: f32 = 6.0;
@@ -46,22 +42,42 @@ const ARROW_TIP: f32 = 5.5;
 /// The room kept between the arrow and a corner of the popup.
 const ARROW_PADDING: Pixels = px(5.0);
 
-/// The point of a popup, on the edge that faces its trigger.
-pub(crate) fn popup_arrow(
+type ArrowFill = Rc<dyn Fn(Placement) -> Hsla>;
+
+/// The point of a popup, on the edge that faces its trigger. Goes in the popup.
+pub(crate) struct PopupArrow {
+    key: Key,
     layer: Layer,
-    anchor: Bounds<Pixels>,
-    fill: impl Fn(Placement) -> Hsla + 'static,
-) -> impl IntoElement {
-    canvas(
-        |_, _, _| {},
-        move |popup, (), window, _| {
-            let placement = layer.placement();
-            let spot = ArrowSpot::new(anchor, popup, placement);
-            spot.paint(fill(placement), window);
-        },
-    )
-    .absolute()
-    .inset(px(0.0))
+    fill: ArrowFill,
+}
+
+component!(PopupArrow);
+
+impl PopupArrow {
+    #[track_caller]
+    pub(crate) fn new(layer: Layer, fill: impl Fn(Placement) -> Hsla + 'static) -> Self {
+        Self {
+            key: Key::here(),
+            layer,
+            fill: Rc::new(fill),
+        }
+    }
+}
+
+impl RenderOnce for PopupArrow {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let anchor = use_context::<PositionerScope>(window, cx).anchor;
+        canvas(
+            |_, _, _| {},
+            move |popup, (), window, _| {
+                let placement = self.layer.placement();
+                let spot = ArrowSpot::new(anchor, popup, placement);
+                spot.paint((self.fill)(placement), window);
+            },
+        )
+        .absolute()
+        .inset(px(0.0))
+    }
 }
 
 struct ArrowSpot {
@@ -692,42 +708,18 @@ fn tooltip_body(glides: bool, children: Vec<AnyElement>) -> AnyElement {
 
 impl RenderOnce for TooltipContent {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let store = use_context::<TooltipStore>(window, cx);
-        let intent = store.intent;
-        let layer = intent.layer;
-        let is_open = layer.is_open();
-        let is_instant = store.is_instant.get();
-        let mut exit_ms = EXIT_MS;
-        if is_instant {
-            exit_ms = 0;
-        }
-        let stage = use_stage(window, cx, is_open, exit_ms);
-        if !stage.is_mounted {
-            return floating(None);
-        }
-        let mut anchor = layer.anchor_bounds();
-        let glides = self.glide && is_open;
-        if glides {
-            anchor = transition("glide", anchor, glide(GLIDE_MS), window, cx);
-        }
-        let mut look = cn([bubble(), layer.origin(), self.look]);
-        if is_instant {
-            look = look.no_transition();
-        }
-        let popup = self
-            .attributes
-            .draw(look)
+        let layer = use_context::<TooltipScope>(window, cx).intent.layer;
+        let popup = TooltipPopup::new()
+            .attributes(self.attributes)
+            .look(cn([bubble(), self.look]))
             .child(tooltip_body(self.glide, self.children))
-            .child(popup_arrow(layer, anchor, arrow_fill))
-            .child(pointer_watch(intent));
-        let popup = stage.mark(popup, is_open);
-        let spot = Spot {
-            side: self.side,
-            side_offset: self.side_offset,
-            align: self.align,
-            takes_pointer: intent.keeps_on_popup.get(),
-            ..Spot::default()
-        };
-        float_beside(layer, anchor, spot, popup, window)
+            .child(PopupArrow::new(layer, arrow_fill));
+        let positioner = TooltipPositioner::new()
+            .side(self.side)
+            .side_offset(self.side_offset)
+            .align(self.align)
+            .when(self.glide, |positioner| positioner.glide_ms(GLIDE_MS))
+            .child(popup);
+        TooltipPortal::new().child(positioner)
     }
 }
