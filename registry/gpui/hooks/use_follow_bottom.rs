@@ -37,6 +37,11 @@ impl FollowBottom {
         self.container.handle()
     }
 
+    /// For `.scroller(..)` of an element of `ndekoui_gpui::html`.
+    pub fn container(&self) -> ScrollContainer {
+        self.container
+    }
+
     pub fn probe(&self) -> impl IntoElement + use<> {
         let follow = *self;
         canvas(move |_, _, _| follow.update_pinned(), |_, (), _, _| {})

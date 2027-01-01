@@ -4,6 +4,7 @@ use ndekoui_gpui::prelude::*;
 use ndekoui_gpui::slider_input::{
     allowed_value, is_decimal_draft, shows_reset, texts_of, typed_number,
 };
+use ndekoui_gpui::text_field::FormEvent;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct SliderWithInputOptions {
@@ -51,7 +52,8 @@ impl SliderWithInput {
         replace_at(&mut texts.write(), index, allowed_text);
     }
 
-    pub fn handle_input_change(&self, draft: &str, index: usize) {
+    pub fn handle_input_change(&self, event: &FormEvent, index: usize) {
+        let draft = &event.value();
         let is_draft = is_decimal_draft(draft);
         if !is_draft {
             return;

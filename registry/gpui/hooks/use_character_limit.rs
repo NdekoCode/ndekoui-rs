@@ -2,6 +2,7 @@
 
 use ndekoui_gpui::character_limit::{fits_limit, js_length};
 use ndekoui_gpui::prelude::*;
+use ndekoui_gpui::text_field::FormEvent;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct CharacterLimitOptions {
@@ -17,7 +18,8 @@ pub struct CharacterLimit {
 }
 
 impl CharacterLimit {
-    pub fn handle_change(&self, next_value: &str) {
+    pub fn handle_change(&self, event: &FormEvent) {
+        let next_value = &event.value();
         let fits = fits_limit(next_value, self.max_length);
         if fits {
             self.value.set(next_value.to_string());
