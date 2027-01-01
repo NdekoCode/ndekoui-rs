@@ -5,7 +5,7 @@ use std::ops::Range;
 
 use gpui::{
     App, Bounds, ContentMask, Element, ElementId, FontId, GlobalElementId, GlyphId, Hsla,
-    InspectorElementId, IntoElement, LayoutId, Pixels, Point, Radians, ScaledPixels, SharedString,
+    InspectorElementId, LayoutId, Pixels, Point, Radians, ScaledPixels, SharedString,
     StyledText, TextAlign, TextStyle, TransformationMatrix, Window, WrapBoundary, point, px, size,
 };
 use ndekoui_core::motion::Look;
