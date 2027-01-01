@@ -11,14 +11,24 @@ pub use in_dark::{InDark, in_dark};
 use presets::PRESETS;
 pub use presets::Theme;
 
-/// The system font, as the sites use it.
+/// The system font, as the sites use it. A page in a browser has none: it loads Geist itself.
+#[cfg(not(target_family = "wasm"))]
 pub const FONT: &str = ".SystemUIFont";
+#[cfg(target_family = "wasm")]
+pub const FONT: &str = "Geist";
 
 #[cfg(target_os = "windows")]
 pub const MONO: &str = "Consolas";
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 pub const MONO: &str = "Menlo";
-#[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "ios")))]
+#[cfg(target_family = "wasm")]
+pub const MONO: &str = "Geist Mono";
+#[cfg(not(any(
+    target_os = "windows",
+    target_os = "macos",
+    target_os = "ios",
+    target_family = "wasm"
+)))]
 pub const MONO: &str = "DejaVu Sans Mono";
 
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "ios"))]
