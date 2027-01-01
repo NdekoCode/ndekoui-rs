@@ -10,3 +10,4 @@ pub mod audio_player;
 pub mod auth_kit;
 pub mod avatar;
 pub mod avatar_generator;
+pub mod background;
