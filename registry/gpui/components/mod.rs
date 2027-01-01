@@ -33,3 +33,4 @@ pub mod dock;
 pub mod drawer;
 pub mod dropdown;
 pub mod editor;
+pub mod effect;
