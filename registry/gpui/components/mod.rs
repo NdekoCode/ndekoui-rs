@@ -19,3 +19,4 @@ pub mod calendar_date_picker;
 pub mod card;
 pub mod carousel;
 pub mod cascader;
+pub mod chart;
