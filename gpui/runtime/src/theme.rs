@@ -1,79 +1,88 @@
-use gpui::{App, BoxShadow, Global, Hsla, Pixels, hsla, point, px};
+//! The colours and radii of ndeko.css, light and dark, for the ten presets.
+
+mod in_dark;
+mod presets;
+
+use std::cell::Cell;
+
+use gpui::{App, BoxShadow, Global, Hsla, Pixels, point, px};
+
+pub use in_dark::{InDark, in_dark};
+use presets::PRESETS;
+pub use presets::Theme;
 
 /// The system font, as the sites use it.
 pub const FONT: &str = ".SystemUIFont";
 
+#[cfg(target_os = "windows")]
+pub const MONO: &str = "Consolas";
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+pub const MONO: &str = "Menlo";
+#[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "ios")))]
+pub const MONO: &str = "DejaVu Sans Mono";
+
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "ios"))]
+pub const SERIF: &str = "Georgia";
+#[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "ios")))]
+pub const SERIF: &str = "DejaVu Serif";
+
 const FULL_TURN: f32 = 360.0;
 const PERCENT: f32 = 100.0;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Theme {
-    pub is_dark: bool,
-    pub background: Hsla,
-    pub foreground: Hsla,
-    pub card: Hsla,
-    pub card_foreground: Hsla,
-    pub primary: Hsla,
-    pub primary_foreground: Hsla,
-    pub primary_ink: Hsla,
-    pub muted_foreground: Hsla,
-    pub destructive: Hsla,
-    pub border: Hsla,
-    pub input: Hsla,
-    pub ring: Hsla,
+thread_local! {
+    static CURRENT: Cell<Theme> = const { Cell::new(PRESETS[0].0) };
+}
+
+/// The theme in use, readable anywhere on the main thread.
+pub fn theme() -> Theme {
+    CURRENT.get()
 }
 
 impl Global for Theme {}
 
 /// Takes the three numbers as the stylesheet writes them.
-fn hsl(hue: f32, saturation: f32, lightness: f32) -> Hsla {
-    hsla(
-        hue / FULL_TURN,
-        saturation / PERCENT,
-        lightness / PERCENT,
-        1.0,
-    )
+const fn hsl(hue: f32, saturation: f32, lightness: f32) -> Hsla {
+    Hsla {
+        h: hue / FULL_TURN,
+        s: saturation / PERCENT,
+        l: lightness / PERCENT,
+        a: 1.0,
+    }
 }
 
 impl Theme {
-    pub fn light() -> Self {
-        Self {
-            is_dark: false,
-            background: hsl(240.0, 11.0, 98.0),
-            foreground: hsl(240.0, 6.0, 10.0),
-            card: hsl(0.0, 0.0, 100.0),
-            card_foreground: hsl(240.0, 6.0, 10.0),
-            primary: hsl(18.0, 100.0, 40.0),
-            primary_foreground: hsl(0.0, 0.0, 100.0),
-            primary_ink: hsl(18.0, 100.0, 35.0),
-            muted_foreground: hsl(240.0, 4.0, 42.0),
-            destructive: hsl(0.0, 84.0, 60.0),
-            border: hsl(240.0, 3.0, 89.0),
-            input: hsl(240.0, 3.0, 89.0),
-            ring: hsl(18.0, 100.0, 40.0),
+    /// The names `Theme::preset` knows, the default one first.
+    pub fn names() -> impl Iterator<Item = &'static str> {
+        PRESETS.iter().map(|(light, _)| light.name)
+    }
+
+    /// An unknown name gives the default preset.
+    pub fn preset(name: &str, is_dark: bool) -> Self {
+        let found = PRESETS.iter().find(|(light, _)| light.name == name);
+        let (light, dark) = found.unwrap_or(&PRESETS[0]);
+        if is_dark {
+            return *dark;
         }
+        *light
+    }
+
+    /// Sets the theme and draws every window again.
+    pub fn apply(cx: &mut App, theme: Self) {
+        CURRENT.set(theme);
+        cx.set_global(theme);
+        cx.refresh_windows();
+    }
+
+    pub fn light() -> Self {
+        PRESETS[0].0
     }
 
     pub fn dark() -> Self {
-        Self {
-            is_dark: true,
-            background: hsl(240.0, 5.0, 7.0),
-            foreground: hsl(240.0, 5.0, 90.0),
-            card: hsl(240.0, 5.0, 10.0),
-            card_foreground: hsl(240.0, 5.0, 90.0),
-            primary: hsl(18.0, 100.0, 40.0),
-            primary_foreground: hsl(0.0, 0.0, 100.0),
-            primary_ink: hsl(20.0, 95.0, 62.0),
-            muted_foreground: hsl(240.0, 5.0, 62.0),
-            destructive: hsl(0.0, 72.0, 51.0),
-            border: hsl(240.0, 4.0, 16.0),
-            input: hsl(240.0, 4.0, 18.0),
-            ring: hsl(0.0, 0.0, 40.0),
-        }
+        PRESETS[0].1
     }
 
     pub fn of(cx: &App) -> Self {
-        *cx.global::<Self>()
+        cx.try_global::<Self>().copied().unwrap_or_else(theme)
     }
 }
 
