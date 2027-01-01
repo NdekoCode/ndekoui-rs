@@ -1,0 +1,187 @@
+//! Svg drawn once into an image, then painted from a cache.
+
+use std::cell::RefCell;
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::sync::Arc;
+
+use gpui::{
+    App, Bounds, Canvas, Corners, Hsla, Pixels, RenderImage, Size, Styled, Window, canvas, px,
+};
+
+use super::gradient::Recipe;
+use crate::look::env;
+
+/// Drawings kept: the least used one leaves first.
+const KEPT: usize = 256;
+/// GPUI draws an svg at twice the scale it is given.
+const RENDERER_SCALE: f32 = 2.0;
+const SOFT_SCALE: f32 = 0.25;
+const LARGEST_SIDE: f32 = 4096.0;
+/// A gaussian blur is gone after three times its radius.
+const BLUR_REACH: f32 = 3.0;
+const SMALLEST: f32 = 0.5;
+
+struct Entry {
+    key: u64,
+    image: Option<Arc<RenderImage>>,
+    last_use: u64,
+}
+
+#[derive(Default)]
+struct Cache {
+    entries: Vec<Entry>,
+    clock: u64,
+}
+
+thread_local! {
+    static CACHE: RefCell<Cache> = RefCell::default();
+}
+
+fn cached(
+    key: u64,
+    scale: f32,
+    window: &mut Window,
+    cx: &mut App,
+    svg: impl FnOnce() -> String,
+) -> Option<Arc<RenderImage>> {
+    let found = CACHE.with_borrow_mut(|cache| {
+        cache.clock += 1;
+        let clock = cache.clock;
+        let entry = cache.entries.iter_mut().find(|entry| entry.key == key)?;
+        entry.last_use = clock;
+        Some(entry.image.clone())
+    });
+    if let Some(image) = found {
+        return image;
+    }
+
+    let renderer = cx.svg_renderer();
+    let drawing = svg();
+    let image = renderer
+        .render_single_frame(drawing.as_bytes(), scale / RENDERER_SCALE)
+        .ok();
+    let dropped = CACHE.with_borrow_mut(|cache| cache.keep(key, image.clone()));
+    if let Some(dropped) = dropped {
+        cx.drop_image(dropped, Some(window));
+    }
+    image
+}
+
+impl Cache {
+    /// Adds a drawing and gives back the one that leaves.
+    fn keep(&mut self, key: u64, image: Option<Arc<RenderImage>>) -> Option<Arc<RenderImage>> {
+        let last_use = self.clock;
+        self.entries.push(Entry {
+            key,
+            image,
+            last_use,
+        });
+        let is_full = self.entries.len() > KEPT;
+        if !is_full {
+            return None;
+        }
+        let oldest = self
+            .entries
+            .iter()
+            .enumerate()
+            .min_by_key(|(_, entry)| entry.last_use)
+            .map(|(index, _)| index)?;
+        self.entries.swap_remove(oldest).image
+    }
+}
+
+/// Never asks for an image larger than the graphics card takes.
+fn bounded_scale(size: Size<Pixels>, scale: f32) -> f32 {
+    let longest = f32::from(size.width.max(size.height));
+    scale.min(LARGEST_SIDE / longest.max(1.0))
+}
+
+fn is_too_small(size: Size<Pixels>) -> bool {
+    let smallest = px(SMALLEST);
+    size.width < smallest || size.height < smallest
+}
+
+fn hash_size(size: Size<Pixels>, scale: f32, hasher: &mut impl Hasher) {
+    f32::from(size.width).to_bits().hash(hasher);
+    f32::from(size.height).to_bits().hash(hasher);
+    scale.to_bits().hash(hasher);
+}
+
+/// Paints a background made of gradients. The corners are cut by GPUI, except under a blur.
+pub(crate) fn paint_recipe(
+    recipe: &Recipe,
+    bounds: Bounds<Pixels>,
+    corners: Corners<Pixels>,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    if is_too_small(bounds.size) {
+        return;
+    }
+    let margin = (recipe.blur * BLUR_REACH).ceil();
+    let room = px(margin);
+    let area = bounds.dilate(room);
+    let sharp_scale = window.scale_factor();
+    let wanted = if recipe.is_soft() {
+        SOFT_SCALE * RENDERER_SCALE
+    } else {
+        sharp_scale
+    };
+    let scale = bounded_scale(area.size, wanted);
+    let mut hasher = DefaultHasher::new();
+    hash_size(bounds.size, scale, &mut hasher);
+    recipe.hash_into(&mut hasher);
+    let key = hasher.finish();
+    let image = cached(key, scale, window, cx, || recipe.svg(bounds.size, margin));
+    let has_blur = recipe.blur > 0.0;
+    let corners = if has_blur {
+        Corners::default()
+    } else {
+        corners
+    };
+    paint(area, corners, image, window);
+}
+
+fn paint(
+    bounds: Bounds<Pixels>,
+    corners: Corners<Pixels>,
+    image: Option<Arc<RenderImage>>,
+    window: &mut Window,
+) {
+    let Some(image) = image else {
+        return;
+    };
+    let painted = window.paint_image(bounds, bounds, corners, image, 0, false);
+    debug_assert!(painted.is_ok());
+}
+
+/// Paints svg text over `bounds`, drawn again only when the text, the size or the screen changes.
+pub fn paint_svg(svg: &str, bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
+    if is_too_small(bounds.size) {
+        return;
+    }
+    let scale = bounded_scale(bounds.size, window.scale_factor());
+    let mut hasher = DefaultHasher::new();
+    hash_size(bounds.size, scale, &mut hasher);
+    svg.hash(&mut hasher);
+    let key = hasher.finish();
+    let image = cached(key, scale, window, cx, || svg.to_string());
+    paint(bounds, Corners::default(), image, window);
+}
+
+pub type Picture = Canvas<()>;
+
+/// An element that draws the svg written by `draw` for its size, in pixels. The second argument is
+/// the text colour, `currentcolor` in CSS.
+pub fn picture(draw: impl Fn(Size<Pixels>, Hsla) -> String + 'static) -> Picture {
+    canvas(
+        |_, _, _| (),
+        move |bounds, (), window, cx| {
+            let ink = window.text_style().color;
+            let placed = env::map().upright(bounds);
+            let svg = draw(placed.size, ink);
+            paint_svg(&svg, placed, window, cx);
+        },
+    )
+    .size_full()
+}
