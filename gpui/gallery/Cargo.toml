@@ -8,6 +8,10 @@ publish.workspace = true
 [features]
 check = ["gpui/test-support", "gpui_platform/test-support"]
 
+[[bin]]
+name = "pictures"
+required-features = ["check"]
+
 [dependencies]
 gpui.workspace = true
 gpui-base.workspace = true
