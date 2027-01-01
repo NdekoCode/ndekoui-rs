@@ -32,3 +32,4 @@ pub mod diff_viewer;
 pub mod dock;
 pub mod drawer;
 pub mod dropdown;
+pub mod editor;
