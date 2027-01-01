@@ -32,7 +32,7 @@ fn otp_field_input() -> Look {
     Look::new()
         .flex()
         .size_10()
-        .flex_shrink_0()
+        .min_w_0()
         .cursor_text()
         .items_center()
         .justify_center()
@@ -48,7 +48,6 @@ fn otp_field_separator() -> Look {
     Look::new()
         .h_0p5()
         .w_2()
-        .flex_shrink_0()
         .rounded_full()
         .bg(theme().foreground.opacity(0.2))
 }

@@ -1,3 +1,4 @@
+use ndekoui_gpui::control::{text_of, use_label_scope};
 use ndekoui_gpui::labels::press_control;
 use ndekoui_gpui::prelude::*;
 
@@ -66,15 +67,22 @@ impl ParentElement for Label {
 }
 
 impl RenderOnce for Label {
-    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
-        div()
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let mut children = self.children;
+        let named = self.r#for;
+        // A control written in the label is pressed with it, and takes its words as its name.
+        let scope = use_label_scope(window, cx);
+        scope.set_text(text_of(&mut children));
+        let label = div()
             .id(self.id)
             .look(cn([label_recipe(), self.look]))
-            .when_some(self.r#for, |label, control| {
-                label.on_click(move |_, window, cx| {
-                    press_control(&control, window, cx);
-                })
+            .on_click(move |_, window, cx| match &named {
+                Some(control) => {
+                    press_control(control, window, cx);
+                }
+                None => scope.press(window, cx),
             })
-            .children(self.children)
+            .children(children);
+        provide(scope, label)
     }
 }

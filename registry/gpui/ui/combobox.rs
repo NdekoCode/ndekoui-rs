@@ -701,7 +701,9 @@ impl RenderOnce for ComboboxInput {
         paint_text(&text.state, &look, cx);
         let editor = div().flex_1().min_w_0().child(text.state);
         self.attributes = self.attributes.silent();
+        let is_focused = input.is_focused(window);
         let element = mark_part(self.attributes.draw(look), context)
+            .data("focus-visible", is_focused)
             .on_mouse_down(MouseButton::Left, move |_, window, cx| {
                 cx.stop_propagation();
                 let is_taken = window.default_prevented();
@@ -827,11 +829,15 @@ fn combobox_button(
     if is_disabled {
         return (element, anchor);
     }
+    let pressed_focus = held_focus.clone();
     let element = element
         .on_mouse_down(MouseButton::Left, move |_, window, cx| {
             cx.stop_propagation();
-            if !is_control {
-                window.prevent_default();
+            window.prevent_default();
+            if is_control {
+                // The list gives the focus back to what had it when it opened.
+                pressed_focus.focus(window, cx);
+            } else {
                 context.focus_input();
             }
             toggle(false);
@@ -947,16 +953,22 @@ fn shown_labels(context: ComboboxContext, placeholder: Option<SharedString>) -> 
 
 ndekoui_gpui::control! {
     ComboboxValue as "combobox-value" {
-        options { render: ValuesView }
+        options { view: ValuesView }
         texts { placeholder }
+    }
+}
+
+impl ComboboxValue {
+    pub fn render(self, render: impl Fn(Vec<String>) -> AnyElement + 'static) -> Self {
+        self.view(Callback::new(render))
     }
 }
 
 impl RenderOnce for ComboboxValue {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let context = use_context::<ComboboxContext>(window, cx);
-        if let Some(render) = self.render {
-            return render.call(context.values.get());
+        if let Some(view) = self.view {
+            return view.call(context.values.get());
         }
         shown_labels(context, self.placeholder).into_any_element()
     }

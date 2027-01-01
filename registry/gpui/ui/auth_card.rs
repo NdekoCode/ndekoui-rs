@@ -235,6 +235,12 @@ impl StepSwap {
         self.step_key = step_key;
         self
     }
+
+    /// What the step shows, drawn for this step only.
+    pub fn content<E: IntoElement>(mut self, content: impl Fn() -> E + 'static) -> Self {
+        self.children.push(content().into_any_element());
+        self
+    }
 }
 
 impl ParentElement for StepSwap {
@@ -434,22 +440,25 @@ impl ParentElement for AuthHead {
 
 impl RenderOnce for AuthHead {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let title_look = Look::new()
+            .text_size(px(18.0))
+            .line_height(px(28.0))
+            .font_weight(FontWeight::SEMIBOLD)
+            .balance();
         let title = div()
             .id("title")
             .role(Role::Heading)
             .aria_level(2)
-            .text_size(px(18.0))
-            .line_height(px(28.0))
-            .font_weight(FontWeight::SEMIBOLD)
             .when_some(try_use_context::<StepTitle>(window, cx), |title, step| {
                 title.track_focus(&step.0.tab_stop(false))
             })
+            .look(title_look)
             .child(self.title);
-        let text = div()
+        let text_look = Look::new()
             .text_size(px(13.0))
             .line_height(px(19.5))
-            .text_color(theme().muted_foreground)
-            .children(self.children);
+            .text_color(theme().muted_foreground);
+        let text = div().look(text_look).children(self.children);
         let words = div()
             .flex()
             .flex_col()

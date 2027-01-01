@@ -4,6 +4,7 @@ use gpui::{Context, CursorStyle, Entity, KeyDownEvent, Role, Subscription};
 use gpui_base::input::{Input, InputAccessibility, InputEvent, InputState};
 use ndekoui_gpui::icons::{PlusIcon, XIcon};
 use ndekoui_gpui::prelude::*;
+use ndekoui_gpui::text_field::paint_text;
 use ndekoui_gpui::theme::theme;
 
 use crate::components::lib::recipes::control_recipe;
@@ -565,6 +566,7 @@ impl RenderOnce for TagsInput {
             field_box(),
             state_of(is_invalid, is_disabled),
         ]);
+        paint_text(&state, &look, cx);
         let field = div()
             .id("box")
             .look(look)
@@ -608,7 +610,7 @@ impl RenderOnce for TagsInput {
             .look(cn([look, self.look]))
             .child(label)
             .child(field)
-            .children(note_of(problem, self.hint))
+            .child(div().children(note_of(problem, self.hint)))
             .when(has_offers, |stack| stack.child(suggestions))
             .child(LiveRegion::new().message(list.announcement.get()))
     }

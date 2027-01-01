@@ -446,7 +446,11 @@ impl RenderOnce for NumberGroup {
                     take_focus(window, cx);
                 }
             })
-            .child(div().flex_1().min_w_0().child(text.state));
+            .child(
+                div()
+                    .look(Look::new().flex_1().min_w_0())
+                    .child(TypedText::new(text.state)),
+            );
         div()
             .id("number-field-group")
             .look(cn([control_recipe(), group()]))

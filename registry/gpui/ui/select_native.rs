@@ -5,15 +5,14 @@ use ndekoui_gpui::control;
 use ndekoui_gpui::control::{
     FocusEvents, name_from_label, use_focus_events, use_focus_handle, use_held,
 };
+use ndekoui_gpui::icons::ChevronDownIcon;
 use ndekoui_gpui::prelude::*;
-use ndekoui_gpui::select::ItemLabel;
+use ndekoui_gpui::select::{ItemLabel, SelectTrigger};
 use ndekoui_gpui::text_field::{FormEvent, focus_act};
 
 use crate::components::lib::recipes::control_recipe;
 use crate::components::ui::label::use_labelled;
-use crate::components::ui::select::{
-    Select, SelectContent, SelectItem, SelectLabel, SelectTrigger, SelectValue,
-};
+use crate::components::ui::select::{Select, SelectContent, SelectItem, SelectLabel, SelectValue};
 
 /// What `option { .. }` becomes.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -88,19 +87,57 @@ impl From<SelectOption> for SelectOptionGroup {
     }
 }
 
+/// The line of an option, which keeps the height of its font in a browser.
+const OPTION_LINE: f32 = 16.0;
+const PHONE_OPTION_LINE: f32 = 18.5;
+
+/// Four options and the edges, as a browser shows a list of several choices.
+const LIST_HEIGHT: f32 = 106.0;
+const PHONE_LIST_HEIGHT: f32 = 116.0;
+
 fn select() -> Look {
-    Look::new().cursor_pointer().h_8().pl_2p5().pr_2()
+    let ink = theme().foreground;
+    Look::new()
+        .flex()
+        .cursor_pointer()
+        .items_center()
+        .justify_between()
+        .gap_2()
+        .h_8()
+        .pl_2p5()
+        .pr_2()
+        .text_left()
+        .when_data("popup-open", move |look| {
+            look.border_color(ink.opacity(0.3))
+        })
+}
+
+/// A list on a page is as wide as its longest option, whichever one is chosen.
+fn longest_text(options: &[SelectOption]) -> SharedString {
+    let texts = options.iter().map(|option| option.text.clone());
+    let longest = texts.max_by_key(|text| text.chars().count());
+    longest.unwrap_or_default()
 }
 
 fn list() -> Look {
-    Look::new().flex().flex_col().cursor_pointer().py_1()
+    Look::new()
+        .flex()
+        .flex_col()
+        .cursor_pointer()
+        .max_h(px(PHONE_LIST_HEIGHT))
+        .md(|look| look.max_h(px(LIST_HEIGHT)))
+        .overflow_y_scroll()
+        .py_1()
 }
 
 fn row() -> Look {
     let ink = theme().foreground;
     Look::new()
+        .flex_shrink_0()
         .px_2p5()
         .py_1()
+        .line_height(px(PHONE_OPTION_LINE))
+        .md(|look| look.line_height(px(OPTION_LINE)))
         .when_data("checked", move |look| look.bg(ink.opacity(0.05)))
         .disabled(|look| look.opacity(0.5))
 }
@@ -226,6 +263,7 @@ impl SelectNative {
     fn draw_menu(self, window: &mut Window, cx: &mut App) -> AnyElement {
         let options = self.options();
         let first = first_value(&options);
+        let longest = longest_text(&options);
         let labels = options
             .iter()
             .map(|option| ItemLabel::new(option.value.to_string(), option.text.to_string()));
@@ -240,10 +278,25 @@ impl SelectNative {
         use_focus_events(window, cx, &around, events);
         let rows = self.groups.into_iter().flat_map(menu_rows);
         let content = SelectContent::new().children(rows);
+        let room_for_longest = div()
+            .look(Look::new().h_0().overflow_hidden().whitespace_nowrap())
+            .data("aria-hidden", true)
+            .child(longest);
+        let theme = theme();
+        let chevron = Look::new()
+            .flex_shrink_0()
+            .size_4()
+            .text_color(theme.muted_foreground);
         let trigger = SelectTrigger::new()
             .attributes(self.attributes)
-            .look(cn([select(), self.look]))
-            .child(SelectValue::new());
+            .look(cn([control_recipe(), select(), self.look]))
+            .child(
+                div()
+                    .look(Look::new().flex().flex_col().min_w_0())
+                    .child(SelectValue::new().look(Look::new().flex_none()))
+                    .child(room_for_longest),
+            )
+            .child(ChevronDownIcon::new().look(chevron));
         let chosen = Select::new()
             .items(labels.collect())
             .disabled(self.disabled)
@@ -257,7 +310,7 @@ impl SelectNative {
             .child(content);
         div()
             .id("select-native-box")
-            .look(Look::new().relative().flex().w_full())
+            .look(Look::new().relative().flex())
             .track_focus(&around)
             .when_some(self.on_key_down, |element, on_key_down| {
                 element.capture_key_down(move |event, window, cx| {
