@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::panic::Location;
 use std::rc::Rc;
 
-use gpui::{AnyWindowHandle, App, ElementId, EntityId, Window};
+use gpui::{AnyWindowHandle, App, ElementId, EntityId, SharedString, Window};
 
 use super::slot::Slot;
 use super::task::{self, Task};
@@ -177,6 +177,20 @@ pub(crate) fn enter<R>(owner: Option<Rc<Owner>>, work: impl FnOnce() -> R) -> R 
     let result = work();
     CURRENT.set(outer);
     result
+}
+
+/// Runs the hooks of one row of a loop: they stay with the row when another one comes before it.
+pub(crate) fn in_row<R>(
+    row: SharedString,
+    window: &mut Window,
+    cx: &mut App,
+    work: impl FnOnce(&mut Window, &mut App) -> R,
+) -> R {
+    window.with_id(row, |window| {
+        let owner = Owner::at_this_place(window, cx);
+        owner.start_render();
+        owner.enter(|| work(window, cx))
+    })
 }
 
 pub(crate) fn effect_of(owner: &Rc<Owner>, place: &'static Location<'static>) -> Rc<Effect> {

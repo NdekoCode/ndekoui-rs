@@ -11,6 +11,7 @@ use gpui::{
 use super::owner::Owner;
 use super::reactive::Effect;
 use super::slot::Redraw;
+use super::task;
 use crate::time::now_ms;
 
 /// A value written on every draw asks for another draw each time. After this many in a row the
@@ -89,6 +90,7 @@ pub(crate) fn begin_draw(window: &Window, cx: &mut App) {
 
 fn end_draw(cx: &mut App) {
     IS_DRAWING.set(false);
+    task::free_retired();
     IS_FLUSH_PLANNED.set(true);
     run_effects();
     flush(cx);

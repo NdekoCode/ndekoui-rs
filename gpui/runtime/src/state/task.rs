@@ -59,27 +59,25 @@ impl Drop for Loose {
     fn drop(&mut self) {
         let count = LOOSE_COUNT.get() - 1;
         LOOSE_COUNT.set(count);
-        if count == 0 {
-            free_retired();
-        }
     }
 }
 
-fn free_retired() {
+/// Gives the values back once the draw is over: the components it drops go in no order, and the
+/// last work of one may still read the values of another.
+pub(crate) fn free_retired() {
+    let has_loose_tasks = LOOSE_COUNT.get() > 0;
+    if has_loose_tasks {
+        return;
+    }
     let retired = RETIRED.take();
     for slot in retired {
         slot.free();
     }
 }
 
-/// Frees the values of a component that is gone.
+/// The values of a component that is gone, freed at the end of the draw.
 pub(crate) fn retire(slots: Vec<&'static Slot>) {
     RETIRED.with_borrow_mut(|retired| retired.extend(slots));
-    let has_loose_tasks = LOOSE_COUNT.get() > 0;
-    if has_loose_tasks {
-        return;
-    }
-    free_retired();
 }
 
 pub(crate) fn touch(slot: &Slot) {
