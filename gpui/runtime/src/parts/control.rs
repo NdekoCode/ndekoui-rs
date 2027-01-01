@@ -325,6 +325,22 @@ macro_rules! control {
             $(props { $($prop:ident: $kind:ty = $default:expr),* $(,)? })?
             $(options { $($option:ident: $given:ty),* $(,)? })?
             $(texts { $($text:ident),* $(,)? })?
+/// `Default` for a component whose `new()` takes nothing. Its key is where it is asked for.
+#[macro_export]
+macro_rules! default_new {
+    ([$($generics:tt)*] $name:ty) => {
+        impl<$($generics)*> Default for $name {
+            #[track_caller]
+            fn default() -> Self {
+                Self::new()
+            }
+        }
+    };
+    ($name:ty) => {
+        $crate::default_new!([] $name);
+    };
+}
+
             $(events { $($event:ident($argument:ty)),* $(,)? })?
             $(numbers { $($number:ident),* $(,)? })?
         }
@@ -349,7 +365,6 @@ macro_rules! control {
         #[allow(dead_code)]
         impl $name {
             #[track_caller]
-            #[allow(clippy::new_without_default)]
             pub fn new() -> Self {
                 Self {
                     key: $crate::component::Key::here(),
@@ -357,6 +372,7 @@ macro_rules! control {
                     attributes: $crate::control::Attributes::new($id),
                     children: Vec::new(),
                     $($($prop: $default,)*)?
+        $crate::default_new!($name);
                     $($($option: None,)*)?
                     $($($text: None,)*)?
                     $($($event: None,)*)?
