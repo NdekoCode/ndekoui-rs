@@ -7,3 +7,4 @@ pub mod answer;
 pub mod aside;
 pub mod assistant;
 pub mod audio_player;
+pub mod auth_kit;
