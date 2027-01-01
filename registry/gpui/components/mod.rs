@@ -17,3 +17,4 @@ pub mod breadcrumb;
 pub mod button;
 pub mod calendar_date_picker;
 pub mod card;
+pub mod carousel;
