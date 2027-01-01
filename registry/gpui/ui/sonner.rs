@@ -657,10 +657,6 @@ impl RenderOnce for ToastRow {
             corner = Look::new().top_0();
         }
         let is_custom = record.custom.is_some();
-        let mut surface = toast_surface();
-        if is_custom {
-            surface = Look::new().absolute().left_0().right_0();
-        }
         let motion = Look::new()
             .transition(
                 Moves::MOVE | Moves::OPACITY | Moves::SIZE,
@@ -669,7 +665,7 @@ impl RenderOnce for ToastRow {
             )
             .starting(move |look| look.opacity(0.0).translate_y(relative(-lift)));
         let given = record.options.look.clone().unwrap_or_default();
-        let mut look = resting(cn([surface, corner, motion, given]), place, lift);
+        let mut look = resting(cn([toast_surface(), corner, motion, given]), place, lift);
         let is_hidden = place.index >= VISIBLE_TOASTS;
         if is_hidden {
             look = look.opacity(0.0);
@@ -693,7 +689,7 @@ impl RenderOnce for ToastRow {
             look = leaving(look, place, lift, out);
         }
         let content = match &record.custom {
-            Some(custom) => div().look(Look::new().w_full()).child(custom()),
+            Some(custom) => div().look(toast_row()).child(custom()),
             None => usual_toast(&record, &dismiss),
         };
         let shows_close = record.options.close_button.unwrap_or(false) && !is_custom;

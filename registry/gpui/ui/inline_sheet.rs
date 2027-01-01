@@ -257,6 +257,14 @@ struct Closing {
     close: Callback<()>,
 }
 
+impl Closing {
+    /// What `[data-sheet-close="name"]` finds.
+    fn mark(&self) -> SharedString {
+        let name = self.name.clone().unwrap_or_default();
+        format!("sheet-close={name}").into()
+    }
+}
+
 /// The grip closes the sheet when it is pressed, and when it is pulled far enough.
 #[track_caller]
 fn use_grip(window: &mut Window, cx: &mut App, pull: Pull, closing: &Closing) -> Boxed {
@@ -265,6 +273,7 @@ fn use_grip(window: &mut Window, cx: &mut App, pull: Pull, closing: &Closing) ->
     if let Some(name) = &closing.name {
         attributes.set_name(name.clone());
     }
+    attributes.mark(closing.mark(), true);
     let button = BareButton {
         attributes,
         look: grip(),
@@ -300,6 +309,7 @@ fn close_row(closing: &Closing) -> impl IntoElement {
         .on_click(move |_| close.call(()))
         .look(Look::new().text_color(theme().muted_foreground))
         .aria_label(closing.label.clone())
+        .data(closing.mark(), true)
         .child(XIcon::new());
     div().look(row).child(button)
 }

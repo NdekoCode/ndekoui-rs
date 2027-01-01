@@ -104,7 +104,7 @@ impl RenderOnce for DropdownMenuContent {
                 align: self.align,
                 align_offset: self.align_offset,
                 is_modal: is_open && menu.is_modal,
-                takes_pointer: true,
+                ..Spot::default()
             },
             attributes: self.attributes,
             children: self.children,
@@ -476,7 +476,7 @@ impl RenderOnce for DropdownMenuSubContent {
                 align: Align::Start,
                 align_offset: self.align_offset,
                 is_modal: false,
-                takes_pointer: true,
+                ..Spot::default()
             },
             attributes: self.attributes,
             children: self.children,

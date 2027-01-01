@@ -20,6 +20,8 @@ const TRIGGER_GROUP: &str = "navigation-menu-trigger";
 
 const MORPH_MS: u64 = 250;
 
+const EDGE_GAP: f64 = 16.0;
+
 const SIDE_OFFSET: f64 = 8.0;
 
 const NARROW: Pixels = px(640.0);
@@ -41,6 +43,7 @@ impl RenderOnce for NavigationMenu {
             .child(NavigationMenuViewport::new());
         let positioner = NavigationMenuPositioner::new()
             .side_offset(SIDE_OFFSET)
+            .edge_gap(EDGE_GAP)
             .glide_ms(MORPH_MS)
             .child(popup);
         NavigationMenuRoot::new()

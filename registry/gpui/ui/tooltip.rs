@@ -4,17 +4,20 @@ use std::any::Any;
 use std::marker::PhantomData;
 use std::rc::Rc;
 
-use gpui::{Bounds, ClickEvent, MouseDownEvent, PathBuilder, Pixels, Point, Role, canvas, point};
+use gpui::{Bounds, ClickEvent, PathBuilder, Pixels, Point, Role, canvas, point};
 use gpui_base::Placement;
 use ndekoui_gpui::control;
 use ndekoui_gpui::control::{FocusEvents, use_focus_events, use_focus_handle};
 use ndekoui_gpui::hover::{HoverIntent, TriggerProbe, use_trigger_probe};
+use ndekoui_gpui::html::PointerEvent;
+use ndekoui_gpui::labels::focus_handle_of;
 use ndekoui_gpui::layer::{
     Anchor, BareButton, Layer, PositionerScope, button_with_focus, is_kept_by, parts, use_anchor,
 };
 use ndekoui_gpui::menu::{opens_menu, use_menu};
 use ndekoui_gpui::popup::OpenChangeReason;
 use ndekoui_gpui::prelude::*;
+use ndekoui_gpui::theme::in_dark;
 use ndekoui_gpui::time::now_ms;
 use ndekoui_gpui::tooltip::{TooltipPopup, TooltipPortal, TooltipPositioner, TooltipScope};
 
@@ -456,7 +459,7 @@ ndekoui_gpui::control! {
         texts { href }
         events {
             on_click(ClickEvent),
-            on_pointer_down(MouseDownEvent),
+            on_pointer_down(PointerEvent),
         }
     }
 }
@@ -562,9 +565,14 @@ impl RenderOnce for TooltipTrigger {
         let wiring = use_tip_wiring(window, cx, settings);
         let mut children = self.children;
         children.push(wiring.probe);
+        let own_id = use_id(window, cx);
         if let Some(render) = self.render {
+            let id = wiring.trigger.id.unwrap_or_else(|| own_id.into());
+            if let Some(focus) = focus_handle_of(&id) {
+                use_focus_events(window, cx, &focus, wiring.events);
+            }
             return render.call(TriggerRender {
-                id: wiring.trigger.id,
+                id: Some(id),
                 is_open: wiring.is_open,
                 children,
             });
@@ -599,7 +607,9 @@ impl RenderOnce for TooltipTrigger {
             .on_key_down(move |event, _, cx| intent.layer.close_on_escape(event, cx))
             .when_some(self.on_pointer_down, |button, on_pointer_down| {
                 button.on_mouse_down(MouseButton::Left, move |event, window, cx| {
-                    control::handle(window, cx, || on_pointer_down.call(event.clone()));
+                    control::handle(window, cx, || {
+                        on_pointer_down.call(PointerEvent::pressed(event))
+                    });
                 })
             })
             .children(children)
@@ -691,6 +701,7 @@ ndekoui_gpui::control! {
             side_offset: f64 = 8.0,
             align: Align = Align::Center,
             glide: bool = false,
+            is_dark: bool = false,
         }
     }
 }
@@ -706,14 +717,35 @@ fn tooltip_body(glides: bool, children: Vec<AnyElement>) -> AnyElement {
         .into_any_element()
 }
 
-impl RenderOnce for TooltipContent {
+ndekoui_gpui::control! {
+    TooltipBubble as "tooltip-bubble" {
+        props { glide: bool = false }
+    }
+}
+
+impl RenderOnce for TooltipBubble {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let layer = use_context::<TooltipScope>(window, cx).intent.layer;
-        let popup = TooltipPopup::new()
+        TooltipPopup::new()
             .attributes(self.attributes)
             .look(cn([bubble(), self.look]))
             .child(tooltip_body(self.glide, self.children))
-            .child(PopupArrow::new(layer, arrow_fill));
+            .child(PopupArrow::new(layer, arrow_fill))
+    }
+}
+
+impl RenderOnce for TooltipContent {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        let bubble = TooltipBubble::new()
+            .attributes(self.attributes)
+            .look(self.look)
+            .glide(self.glide)
+            .children(self.children);
+        let popup = if self.is_dark {
+            in_dark(bubble).into_any_element()
+        } else {
+            bubble.into_any_element()
+        };
         let positioner = TooltipPositioner::new()
             .side(self.side)
             .side_offset(self.side_offset)

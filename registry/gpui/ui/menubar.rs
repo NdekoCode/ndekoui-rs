@@ -264,7 +264,7 @@ impl RenderOnce for MenubarMenu {
                 align: Align::Start,
                 align_offset: 0.0,
                 is_modal: false,
-                takes_pointer: true,
+                ..Spot::default()
             },
             attributes: self.attributes,
             children: self.children,

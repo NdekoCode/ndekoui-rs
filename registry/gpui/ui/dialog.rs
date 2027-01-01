@@ -26,9 +26,6 @@ const POPUP_EXIT_MS: u64 = 150;
 /// How long the veil, the slower of the two, takes to leave.
 pub(crate) const EXIT_MS: u64 = 200;
 
-/// The veil is darker than on the web, where it also blurs the page.
-const VEIL: f32 = 0.5;
-
 #[derive(Clone, Copy)]
 pub(crate) struct DialogContext {
     pub layer: Layer,
@@ -191,8 +188,7 @@ pub(crate) fn float_modal(modal: Modal, window: &Window) -> Floating {
     let mut veil_look = Look::new().absolute();
     let shows_veil = !modal.context.is_nested;
     if shows_veil {
-        let color = Look::new().bg(black().opacity(VEIL));
-        veil_look = cn([overlay_backdrop(), color, veil_look, modal.veil]);
+        veil_look = cn([overlay_backdrop(), veil_look, modal.veil]);
     }
     let veil = div()
         .id("veil")
