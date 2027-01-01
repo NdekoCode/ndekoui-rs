@@ -39,3 +39,9 @@ pub mod toast;
 pub mod tooltip;
 pub mod tree;
 pub mod window_scroll;
+
+/// What each window draws once, last under its root: the voice of `announce`.
+#[track_caller]
+pub fn window_layers() -> impl gpui::IntoElement {
+    crate::live_announcer::LiveAnnouncer::new()
+}
