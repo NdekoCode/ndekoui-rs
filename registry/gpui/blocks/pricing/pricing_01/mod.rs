@@ -5,12 +5,12 @@ use gpui::{
     Context, Div, FontWeight, IntoElement, Render, SharedString, Window, black, div, px, relative,
 };
 
-use crate::theme::{FONT, Theme, drop, ring};
-use crate::ui::badge::{Badge, BadgeVariant};
-use crate::ui::button::{Button, ButtonSize, ButtonVariant};
-use crate::ui::chip::Chip;
-use crate::ui::tabs::SegmentedTabs;
-use crate::ui::wash::Wash;
+use crate::components::ui::badge::{Badge, BadgeVariant};
+use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
+use crate::components::ui::chip::Chip;
+use crate::components::ui::tabs::SegmentedTabs;
+use crate::components::ui::wash::Wash;
+use ndekoui_gpui::theme::{FONT, Theme, drop, ring};
 
 use self::data::{BillingPeriod, DEFAULT_PERIOD, PLANS, Plan, SECTION};
 

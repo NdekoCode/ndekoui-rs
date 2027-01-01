@@ -9,7 +9,7 @@ use gpui::{
 use gpui_base::motion::{Easing, Transition, transition};
 use gpui_base::{Tab as TabPrimitive, Tabs as TabsPrimitive};
 
-use crate::theme::{Theme, drop, ring};
+use ndekoui_gpui::theme::{Theme, drop, ring};
 
 const SLIDE: Duration = Duration::from_millis(200);
 const LIST_PADDING: Pixels = px(2.0);

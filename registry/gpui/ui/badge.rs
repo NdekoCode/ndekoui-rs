@@ -1,7 +1,7 @@
 use gpui::prelude::*;
 use gpui::{App, FontWeight, IntoElement, RenderOnce, SharedString, Window, div, px};
 
-use crate::theme::{Theme, ring};
+use ndekoui_gpui::theme::{Theme, ring};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BadgeVariant {

@@ -2,7 +2,7 @@ use gpui::prelude::*;
 use gpui::{App, Entity, Focusable, IntoElement, Pixels, RenderOnce, Window, black, px};
 use gpui_base::input::{Input as InputPrimitive, InputState};
 
-use crate::theme::{Theme, drop, ring};
+use ndekoui_gpui::theme::{Theme, drop, ring};
 
 const HAIRLINE: Pixels = px(1.0);
 const FOCUS_REACH: Pixels = px(3.0);

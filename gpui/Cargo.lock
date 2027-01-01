@@ -3173,14 +3173,31 @@ dependencies = [
 ]
 
 [[package]]
-name = "ndekoui-gpui-trial"
-version = "0.0.0"
+name = "ndekoui-core"
+version = "0.2.0"
+
+[[package]]
+name = "ndekoui-gpui"
+version = "0.2.0"
+dependencies = [
+ "gpui",
+ "gpui-base",
+ "ndekoui-core",
+]
+
+[[package]]
+name = "ndekoui-gpui-gallery"
+version = "0.2.0"
 dependencies = [
  "gpui",
  "gpui-base",
  "gpui_platform",
- "wasm-bindgen",
+ "ndekoui-gpui",
 ]
+
+[[package]]
+name = "ndekoui-gpui-translate"
+version = "0.2.0"
 
 [[package]]
 name = "ndk-sys"

@@ -5,7 +5,7 @@ use gpui::{
 };
 use gpui_base::Button as ButtonPrimitive;
 
-use crate::theme::{Theme, drop, ring, top_light};
+use ndekoui_gpui::theme::{Theme, drop, ring, top_light};
 
 const HAIRLINE: Pixels = px(1.0);
 const FOCUS_GAP: Pixels = px(2.0);

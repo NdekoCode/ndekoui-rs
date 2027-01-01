@@ -4,7 +4,7 @@ use gpui::{
     linear_color_stop, linear_gradient, point, px, white,
 };
 
-use crate::theme::{Theme, drop};
+use ndekoui_gpui::theme::{Theme, drop};
 
 const DOWNWARDS: f32 = 180.0;
 

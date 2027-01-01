@@ -8,8 +8,8 @@ use gpui::{
 use gpui_base::motion::{Easing, Presence, PresencePhase, Transition};
 use gpui_base::{Dialog as DialogPrimitive, DialogHandle};
 
-use crate::theme::{Theme, drop, ring};
-use crate::ui::button::{Button, ButtonSize, ButtonVariant};
+use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
+use ndekoui_gpui::theme::{Theme, drop, ring};
 
 const APPEAR: Duration = Duration::from_millis(200);
 const VEIL: f32 = 0.4;

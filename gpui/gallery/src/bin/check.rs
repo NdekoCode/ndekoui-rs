@@ -11,12 +11,12 @@ use gpui::{
 };
 use gpui_base::input::InputState;
 use gpui_base::{DialogHandle, Root};
-use ndekoui_gpui_trial::blocks::pricing_01::Pricing01;
-use ndekoui_gpui_trial::theme::{FONT, Theme, ring};
-use ndekoui_gpui_trial::ui::button::{Button, ButtonSize, ButtonVariant};
-use ndekoui_gpui_trial::ui::dialog::Dialog;
-use ndekoui_gpui_trial::ui::input::Input;
-use ndekoui_gpui_trial::ui::wash::Wash;
+use ndekoui_gpui::theme::{FONT, Theme, ring};
+use ndekoui_gpui_gallery::components::blocks::pricing::pricing_01::Pricing01;
+use ndekoui_gpui_gallery::components::ui::button::{Button, ButtonSize, ButtonVariant};
+use ndekoui_gpui_gallery::components::ui::dialog::Dialog;
+use ndekoui_gpui_gallery::components::ui::input::Input;
+use ndekoui_gpui_gallery::components::ui::wash::Wash;
 
 const FOLDER: &str = "pictures";
 const FRAME: Duration = Duration::from_millis(16);

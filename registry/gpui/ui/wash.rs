@@ -5,7 +5,7 @@ use gpui::{
     Window, canvas, px,
 };
 
-use crate::theme::Theme;
+use ndekoui_gpui::theme::Theme;
 
 const LIGHT_STRENGTH: f32 = 0.6;
 const DARK_STRENGTH: f32 = 0.9;

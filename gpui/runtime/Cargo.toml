@@ -1,0 +1,13 @@
+[package]
+name = "ndekoui-gpui"
+description = "State, looks, motion and drawing for ndekoui's GPUI items."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+gpui.workspace = true
+gpui-base.workspace = true
+ndekoui-core.workspace = true

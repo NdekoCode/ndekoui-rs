@@ -2,7 +2,7 @@
 resolver = "3"
 members = ["cli", "crates/core", "crates/dioxus", "crates/leptos", "gallery/dioxus", "gallery/leptos", "xtask"]
 # Each starter is a project of its own, with its own lockfile.
-exclude = ["starters"]
+exclude = ["gpui", "starters"]
 
 [workspace.package]
 version = "0.2.0"

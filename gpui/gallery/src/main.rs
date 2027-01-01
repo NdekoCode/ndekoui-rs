@@ -1,8 +1,8 @@
 use gpui::prelude::*;
 use gpui::{App, WindowOptions};
 use gpui_base::Root;
-use ndekoui_gpui_trial::blocks::pricing_01::Pricing01;
-use ndekoui_gpui_trial::theme::Theme;
+use ndekoui_gpui::theme::Theme;
+use ndekoui_gpui_gallery::components::blocks::pricing::pricing_01::Pricing01;
 
 fn open(cx: &mut App) {
     gpui_base::init(cx);
