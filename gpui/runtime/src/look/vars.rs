@@ -1,4 +1,6 @@
-use gpui::{DefiniteLength, Hsla, Length, Pixels, Rems, Rgba, Window, px};
+use gpui::{
+    DefiniteLength, Hsla, Length, Pixels, Refineable, Rems, Rgba, TextStyleRefinement, Window, px,
+};
 
 use super::env::{self, Frame};
 use crate::paint::transparent;
@@ -49,10 +51,29 @@ impl From<Length> for Var {
     }
 }
 
+impl From<usize> for Var {
+    fn from(number: usize) -> Self {
+        Self::Number(number as f32)
+    }
+}
+
 impl From<f32> for Var {
     fn from(number: f32) -> Self {
         Self::Number(number)
     }
+}
+
+/// A colour variable of the element being drawn or of one above it. Known while GPUI lays out and paints.
+pub fn color_var(name: &str, fallback: Hsla) -> Hsla {
+    let mut frame = env::frame();
+    while let Some(current) = frame {
+        let found = current.vars.iter().rev().find(|(key, _)| *key == name);
+        if let Some((_, Var::Color(color))) = found {
+            return *color;
+        }
+        frame = current.parent.clone();
+    }
+    fallback
 }
 
 pub(crate) type VarList = Vec<(&'static str, Var)>;
@@ -82,6 +103,18 @@ impl<'a> Vars<'a> {
             line_height: text.line_height_in_pixels(rem),
             rem,
             container: container.unwrap_or(window_width),
+        }
+    }
+
+    /// `em`, `lh` and `currentcolor` read the text of the element itself once it has one.
+    pub(crate) fn with_text(self, own: &TextStyleRefinement, window: &Window) -> Self {
+        let mut text = window.text_style();
+        text.refine(own);
+        Self {
+            color: text.color,
+            font_size: text.font_size.to_pixels(self.rem),
+            line_height: text.line_height_in_pixels(self.rem),
+            ..self
         }
     }
 
@@ -147,7 +180,7 @@ impl<'a> Vars<'a> {
         }
     }
 
-    /// `currentcolor`: the text colour around the element.
+    /// `currentcolor`.
     pub fn current(&self) -> Hsla {
         self.color
     }

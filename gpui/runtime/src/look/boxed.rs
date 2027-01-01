@@ -1,27 +1,36 @@
 //! A `Div` with a look: the element that keeps its states, moves, and paints what GPUI cannot.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::panic::Location;
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, Bounds, Div, Element, ElementId, FocusHandle, GlobalElementId, Img,
-    InspectorElementId, InteractiveElement, Interactivity, IntoElement, LayoutId, ParentElement,
-    Pixels, Refineable, SharedString, Stateful, StatefulInteractiveElement, StyleRefinement,
-    Styled, StyledImage, Svg, Window, div,
+    AbsoluteLength, AnyElement, App, Bounds, DefiniteLength, Display, Div, Edges, Element,
+    ElementId, FocusHandle, GlobalElementId, HighlightStyle, Img, InspectorElementId,
+    InteractiveElement, Interactivity, IntoElement, LayoutId, ParentElement, Pixels, Position,
+    Refineable, SharedString, Stateful, StatefulInteractiveElement, Style, StyleRefinement, Styled,
+    StyledImage, Svg, Window, div, relative,
 };
 
 use super::Look;
 use super::draw::{Facts, settle};
-use super::env::{self, Frame, Live, Peer, Peers, Spot};
+use super::env::{self, Frame, Live, Peer, Spot};
+use super::fitted::Fitted;
+use super::flow;
+use super::frame_probe::framed_probe;
+use super::grid::Area;
 use super::layout::{self, order_of};
 use super::placed::Placed;
-use super::slot::{Lettering, Place, Slot, text_of};
+use super::slot::{Lettering, PLACED, Place, Slot, text_of};
+use super::weight::fit_weight;
 use crate::state::runtime;
 use crate::theme::theme;
 
 const GROUP: &str = "ndekoui-live";
+/// What `descendants` calls every element that carries a name.
+const EVERYTHING: &str = "*";
 
 /// Gives a look to an element. Written before the children: `div().look(..).child(..)`.
 pub trait Looked: Sized {
@@ -41,6 +50,8 @@ struct Build {
     place: &'static Location<'static>,
     is_touched: bool,
     placed: Option<Placed>,
+    /// The box itself, when a row stands around it.
+    in_row: Option<LayoutId>,
 }
 
 impl Boxed {
@@ -59,6 +70,7 @@ impl Boxed {
             place: Location::caller(),
             is_touched: false,
             placed: None,
+            in_row: None,
         }))
     }
 
@@ -184,7 +196,7 @@ impl InteractiveElement for Boxed {
 
 impl StatefulInteractiveElement for Boxed {}
 
-fn framed(image: Img, look: &Look) -> Img {
+fn framed(image: Img, look: &Look) -> AnyElement {
     let mut image = image;
     if let Some(fit) = &look.extra.object_fit {
         image = image.object_fit(fit());
@@ -193,14 +205,24 @@ fn framed(image: Img, look: &Look) -> Img {
     let size = &look.style.size;
     let has_ratio = look.style.aspect_ratio.is_some();
     let has_width = size.width.is_some() || has_ratio;
-    let has_height = size.height.is_some() || has_ratio;
+    let grows = look.style.flex_grow.is_some_and(|share| share > 0.0);
+    let has_height = size.height.is_some() || has_ratio || grows;
     if has_width {
         image = image.w_full();
     }
     if has_height {
         image = image.h_full();
     }
-    image
+    // The height of a box that only has a ratio is not known to its child: it needs the ratio too.
+    if has_ratio {
+        image.style().aspect_ratio = look.style.aspect_ratio;
+        return image.into_any_element();
+    }
+    let has_both_sizes = has_width && has_height;
+    if has_both_sizes {
+        return Fitted::new(image).into_any_element();
+    }
+    image.into_any_element()
 }
 
 /// Names an element by the line that made it, among the ones of the same line around it.
@@ -259,7 +281,8 @@ fn add_given_looks(
     let mut frame = above;
     while let Some(current) = frame {
         for (name, given) in &current.descendants {
-            if is_named(data, name) {
+            let is_meant = *name == EVERYTHING || is_named(data, name);
+            if is_meant {
                 look.merge((**given).clone());
             }
         }
@@ -276,31 +299,17 @@ fn aside(part: Option<Look>) -> Option<AnyElement> {
     Some(element.into_any_element())
 }
 
+fn aside_spot(part: &mut AnyElement, has_cells: bool) -> Spot {
+    let area = has_cells.then(|| Area::first_guess(part));
+    Spot {
+        area: RefCell::new(area),
+        ..Spot::default()
+    }
+}
+
 impl Build {
     fn is_live(&self) -> bool {
         self.look.is_live || self.group.is_some()
-    }
-
-    fn facts<'a>(
-        &'a self,
-        live: Option<&'a Live>,
-        spot: Option<&'a Spot>,
-        frame: Option<&'a Frame>,
-        peers: Option<&'a Peers>,
-        window: &Window,
-        cx: &App,
-    ) -> Facts<'a> {
-        Facts {
-            live,
-            spot,
-            frame,
-            peers,
-            data: &self.data,
-            is_empty: self.children.is_empty() && self.image.is_none(),
-            is_still: cx.reduce_motion(),
-            window_width: window.viewport_size().width.into(),
-            is_dark: theme().is_dark,
-        }
     }
 
     fn lay_out(&mut self, window: &mut Window, cx: &mut App) -> LayoutId {
@@ -324,15 +333,19 @@ impl Build {
         add_given_looks(&mut look, &self.data, spot.as_deref(), above.as_deref());
         self.look.is_live = look.is_live;
         let mut live = self.is_live().then(|| live_of(key, window));
-        let facts = self.facts(
-            live.as_deref(),
-            spot.as_deref(),
-            above.as_deref(),
-            peers.as_ref(),
-            window,
-            cx,
-        );
-        let is_empty = facts.is_empty;
+        let has_no_child = self.children.iter_mut().all(is_empty_text);
+        let is_empty = has_no_child && self.image.is_none();
+        let facts = Facts {
+            live: live.as_deref(),
+            spot: spot.as_deref(),
+            frame: above.as_deref(),
+            peers: peers.as_ref(),
+            data: &self.data,
+            is_empty,
+            is_still: cx.reduce_motion(),
+            window_width: window.viewport_size().width.into(),
+            is_dark: theme().is_dark,
+        };
         let (mut plain, is_running) = settle(look, &facts, window);
         let needs_id = id.is_none() && (self.is_touched || plain.scrolls());
         if needs_id {
@@ -356,9 +369,13 @@ impl Build {
         }
 
         layout::prepare(&mut plain, live.as_deref(), window);
+        fit_weight(&mut plain.style.text, window);
         let parts = plain.parts.take().map(|parts| *parts).unwrap_or_default();
-        let known_width = live.as_ref().map(|live| live.size.get().width);
-        let container = container.zip(known_width.filter(|width| *width > gpui::px(0.0)));
+        let known_width = live.as_ref().map(|live| live.inner_width.get());
+        let known_width = known_width.filter(|width| *width > gpui::px(0.0));
+        let is_new_container = container.is_some() && known_width.is_none();
+        let is_below_new = above.as_ref().is_some_and(|above| above.is_unmeasured);
+        let container = container.zip(known_width);
         let reads_heard = plain.reads_descendants || group.is_some();
         let inherited_tracking = above.as_ref().map_or(0.0, |frame| frame.tracking);
         let tracking = plain.extra.tracking.unwrap_or(inherited_tracking);
@@ -372,6 +389,7 @@ impl Build {
             spot: spot.clone(),
             is_empty,
             container,
+            is_unmeasured: is_new_container || is_below_new,
             vars: plain.vars.clone(),
             tracking,
             svg: parts.svg.map(Rc::new),
@@ -380,50 +398,201 @@ impl Build {
             heard: reads_heard.then(Default::default),
         });
 
+        let is_apart = plain.style.position == Some(Position::Absolute);
         if let Some(spot) = &spot {
-            let default_z = i32::from(plain.extra.is_sticky.unwrap_or(false));
-            spot.z.set(plain.extra.z.unwrap_or(default_z));
+            spot.z.set(level_of(&plain));
+            spot.keeps_levels.set(keeps_levels(&plain));
+            spot.is_apart.set(is_apart);
+            spot.order.set(plain.extra.order.unwrap_or_default());
+            let is_cell = spot.area.borrow().is_some();
+            if is_cell {
+                // The grid around puts the cell where the child asks: inside it there is one track.
+                let area = Area::of(&plain.style);
+                spot.area.replace(Some(area));
+                plain.style.grid_location = None;
+            }
         }
 
         let mut children = std::mem::take(&mut self.children);
         if let Some(image) = self.image.take() {
-            children.push(framed(image, &plain).into_any_element());
+            children.push(framed(image, &plain));
         }
         let has_content = !children.is_empty();
         let lettering = lettering_of(&plain, tracking, window);
         let around = parts.children.map(Rc::new);
         let window_width = f32::from(window.viewport_size().width);
-        let children = in_order(children, window_width);
-        let (mut slots, mut places) = in_slots(children, &lettering, around);
-        if let Some(before) = aside(parts.before) {
-            let (slot, place) = in_slot(before, &lettering, Spot::default());
+        let told = told_orders(key);
+        let (turns, children) = in_order(children, &told, &frame, window_width);
+        let children = flow::sentence(&mut plain, children, window);
+        let scroll_padding = plain.scrolls().then(|| padding_of(&plain, window));
+        let has_cells = layout::has_cells(&plain);
+        let (mut slots, mut places) = in_slots(
+            children,
+            &turns,
+            &lettering,
+            around,
+            has_cells,
+            scroll_padding,
+        );
+        let ordered = spots_of(&places);
+        if let Some(mut before) = aside(parts.before) {
+            let spot = aside_spot(&mut before, has_cells);
+            let (slot, place) = in_slot(before, &lettering, spot);
             slots.insert(0, slot);
             places.insert(0, place);
         }
-        if let Some(after) = aside(parts.after) {
-            let (slot, place) = in_slot(after, &lettering, Spot::default());
+        if let Some(mut after) = aside(parts.after) {
+            let spot = aside_spot(&mut after, has_cells);
+            let (slot, place) = in_slot(after, &lettering, spot);
             slots.push(slot);
             places.push(place);
         }
-        let slots = layout::arrange(&mut plain, slots, &frame, live.as_deref(), window);
+        let spots = if has_cells {
+            spots_of(&places)
+        } else {
+            Vec::new()
+        };
+        let areas = known_areas(&spots, live.as_deref());
+        let slots = layout::arrange(&mut plain, slots, &areas, &frame, live.as_deref(), window);
         base.extend(slots);
 
+        let needs_row = layout::needs_row(&plain, window);
+        let is_full_height = plain.style.size.height == Some(relative(1.0).into());
+        let grid = live.clone().filter(|_| has_cells);
         let mut placed = Placed::new(plain, frame, live, places, is_running, has_content);
-        let layout_id = placed.request_layout(base, window, cx);
+        let layout_id = if is_apart {
+            env::without_line(|| placed.request_layout(base, window, cx))
+        } else {
+            placed.request_layout(base, window, cx)
+        };
+        keep_orders(key, &turns, &ordered, told, window);
+        if let Some(grid) = grid {
+            keep_areas(&spots, &grid, window);
+        }
         self.placed = Some(placed);
-        layout_id
+        if !needs_row {
+            return layout_id;
+        }
+        self.in_row = Some(layout_id);
+        let side = layout::side_of_text(window.text_style().text_align);
+        let mut row = Style {
+            display: Display::Flex,
+            justify_content: Some(side),
+            ..Style::default()
+        };
+        if is_full_height {
+            row.size.height = relative(1.0).into();
+        }
+        window.request_layout(row, [layout_id], cx)
     }
 }
 
-/// Sorts by `order`. The ones that ask for none keep their turn.
-fn in_order(children: Vec<AnyElement>, window_width: f32) -> Vec<AnyElement> {
-    let ordered = children.into_iter().map(|mut child| {
-        let order = order_of(&mut child, window_width);
-        (order, child)
+/// On the web, a placed element is painted over the plain ones beside it, even the later ones.
+fn level_of(look: &Look) -> i32 {
+    let is_sticky = look.extra.is_sticky.unwrap_or(false);
+    let is_placed = is_sticky || look.style.position.is_some();
+    match look.extra.z {
+        Some(0) => PLACED,
+        Some(z) => z * 2,
+        None if is_placed => PLACED,
+        None => 0,
+    }
+}
+
+fn keeps_levels(look: &Look) -> bool {
+    let extra = &look.extra;
+    let is_faded = look.style.opacity.is_some_and(|opacity| opacity < 1.0);
+    let is_turned = extra.rotate.is_some_and(|degrees| degrees != 0.0);
+    let is_scaled = [extra.scale_x, extra.scale_y]
+        .iter()
+        .flatten()
+        .any(|scale| *scale != 1.0);
+    let is_mapped = is_turned || is_scaled;
+    // A heading kept in sight in a scroll box must not lift the box over the bar that floats on it.
+    let is_scroll_box = look.scrolls();
+    extra.z.is_some() || is_faded || is_mapped || is_scroll_box
+}
+
+/// A text of no letter: on the web it leaves its element empty.
+fn is_empty_text(child: &mut AnyElement) -> bool {
+    text_of(child).is_some_and(|text| text.is_empty())
+}
+
+fn spots_of(places: &[Rc<Place>]) -> Vec<Rc<Spot>> {
+    let spots = places.iter().map(|place| place.spot.clone());
+    spots.collect()
+}
+
+fn areas_of(spots: &[Rc<Spot>]) -> Vec<Area> {
+    let areas = spots.iter().map(|spot| spot.area.borrow().clone());
+    areas.map(Option::unwrap_or_default).collect()
+}
+
+/// The cells the children asked for in the draw before: a component only says it once drawn.
+fn known_areas(spots: &[Rc<Spot>], live: Option<&Live>) -> Vec<Area> {
+    let known = live.map(|live| live.areas.borrow().clone());
+    let known = known.filter(|areas| areas.len() == spots.len());
+    known.unwrap_or_else(|| areas_of(spots))
+}
+
+fn keep_areas(spots: &[Rc<Spot>], live: &Live, window: &Window) {
+    let guessed = known_areas(spots, Some(live));
+    let now = areas_of(spots);
+    let has_changed = guessed != now;
+    live.areas.replace(now);
+    if has_changed {
+        window.request_animation_frame();
+    }
+}
+
+thread_local! {
+    /// By box, the `order` of each of its children, for the few boxes where one asks for it.
+    static ORDERS: RefCell<HashMap<u64, Vec<i32>>> = RefCell::default();
+}
+
+fn told_orders(key: u64) -> Vec<i32> {
+    let told = ORDERS.with_borrow(|orders| orders.get(&key).cloned());
+    told.unwrap_or_default()
+}
+
+/// Sorts by `order`, and says which child each one was. The ones that ask for none keep their turn.
+/// A component only says its order once drawn: `told` is what they said in the draw before.
+fn in_order(
+    children: Vec<AnyElement>,
+    told: &[i32],
+    frame: &Frame,
+    window_width: f32,
+) -> (Vec<usize>, Vec<AnyElement>) {
+    let ordered = children.into_iter().enumerate().map(|(turn, mut child)| {
+        let own = order_of(&mut child, frame, window_width);
+        let told = told.get(turn).copied().unwrap_or_default();
+        let order = if own == 0 { told } else { own };
+        (order, turn, child)
     });
-    let mut ordered: Vec<(i32, AnyElement)> = ordered.collect();
-    ordered.sort_by_key(|(order, _)| *order);
-    ordered.into_iter().map(|(_, child)| child).collect()
+    let mut ordered: Vec<(i32, usize, AnyElement)> = ordered.collect();
+    ordered.sort_by_key(|(order, ..)| *order);
+    let ordered = ordered.into_iter().map(|(_, turn, child)| (turn, child));
+    ordered.unzip()
+}
+
+fn keep_orders(key: u64, turns: &[usize], spots: &[Rc<Spot>], told: Vec<i32>, window: &Window) {
+    let is_one_sentence = turns.len() != spots.len();
+    if is_one_sentence {
+        return;
+    }
+    let mut now = vec![0; turns.len()];
+    for (turn, spot) in turns.iter().zip(spots) {
+        now[*turn] = spot.order.get();
+    }
+    let has_none = now.iter().all(|order| *order == 0);
+    if has_none {
+        now.clear();
+    }
+    if now == told {
+        return;
+    }
+    ORDERS.with_borrow_mut(|orders| orders.insert(key, now));
+    window.request_animation_frame();
 }
 
 fn named_looks(looks: Vec<(SharedString, Look)>) -> Vec<(SharedString, Rc<Look>)> {
@@ -439,7 +608,13 @@ fn lettering_of(look: &Look, tracking: f32, window: &Window) -> Lettering {
     let layers = look.extra.layers.as_ref().filter(|_| has_gradient);
     Lettering {
         tracking: tracking * f32::from(font_size.to_pixels(rem)),
+        align: look
+            .style
+            .text
+            .text_align
+            .unwrap_or(window.text_style().text_align),
         gradient: layers.and_then(|layers| layers.first().cloned()),
+        is_balanced: look.extra.is_balanced.unwrap_or(false),
     }
 }
 
@@ -449,22 +624,49 @@ fn in_slot(mut child: AnyElement, lettering: &Lettering, spot: Spot) -> (AnyElem
     (slot.into_any_element(), place)
 }
 
+/// A share of the width counts for nothing: no box that scrolls asks for one.
+fn padding_of(look: &Look, window: &Window) -> Edges<Pixels> {
+    let rem = window.rem_size();
+    let padding = &look.style.padding;
+    let side = |room: Option<DefiniteLength>| {
+        let room = room.unwrap_or_default();
+        room.to_pixels(AbsoluteLength::default(), rem)
+    };
+    Edges {
+        top: side(padding.top),
+        right: side(padding.right),
+        bottom: side(padding.bottom),
+        left: side(padding.left),
+    }
+}
+
+/// `turns` says which child each one was before `order` moved it: `first` and `last` follow that.
 fn in_slots(
     children: Vec<AnyElement>,
+    turns: &[usize],
     lettering: &Lettering,
     look: Option<Rc<Look>>,
+    has_cells: bool,
+    scroll_padding: Option<Edges<Pixels>>,
 ) -> (Vec<AnyElement>, Vec<Rc<Place>>) {
     let count = children.len();
+    let is_one_sentence = turns.len() != count;
     let mut slots = Vec::with_capacity(count + 2);
     let mut places = Vec::with_capacity(count + 2);
-    for (index, child) in children.into_iter().enumerate() {
+    for (rank, mut child) in children.into_iter().enumerate() {
+        let index = if is_one_sentence { rank } else { turns[rank] };
+        let area = has_cells.then(|| Area::first_guess(&mut child));
         let spot = Spot {
             index,
             count,
             reads: Cell::new(0),
             look: look.clone(),
-            z: Cell::new(0),
+            area: RefCell::new(area),
+            ..Spot::default()
         };
+        if let Some(padding) = scroll_padding {
+            child = framed_probe(child, padding);
+        }
         let (slot, place) = in_slot(child, lettering, spot);
         slots.push(slot);
         places.push(place);
@@ -473,9 +675,29 @@ fn in_slots(
 }
 
 impl Boxed {
+    /// The parts of a box that is only words written another way, with that way.
+    pub(super) fn wording(&mut self) -> Option<(&mut [AnyElement], HighlightStyle)> {
+        let build = &mut *self.0;
+        let has_more = build.is_touched || build.image.is_some() || build.group.is_some();
+        if has_more {
+            return None;
+        }
+        let highlight = flow::highlight_of(&build.look)?;
+        Some((&mut build.children, highlight))
+    }
+
+    /// The children as they were given, for a parent that reads their words.
+    pub(crate) fn written_children(&mut self) -> &mut [AnyElement] {
+        &mut self.0.children
+    }
+
     /// The base look alone, for a parent that sorts its children before they are laid out.
     pub(super) fn written_look(&self) -> &Look {
         &self.0.look
+    }
+
+    pub(super) fn written_look_mut(&mut self) -> &mut Look {
+        &mut self.0.look
     }
 
     fn placed(&mut self) -> &mut Placed {
@@ -517,6 +739,8 @@ impl Element for Boxed {
         window: &mut Window,
         cx: &mut App,
     ) {
+        let own = self.0.in_row.map(|own| window.layout_bounds(own));
+        let bounds = own.unwrap_or(bounds);
         self.placed().prepaint(bounds, window, cx);
     }
 

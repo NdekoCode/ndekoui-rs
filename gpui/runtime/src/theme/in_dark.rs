@@ -3,7 +3,7 @@ use gpui::{
     LayoutId, Pixels, Window,
 };
 
-use super::{CURRENT, Theme, theme};
+use super::{Theme, theme, with_theme};
 
 /// Draws a part of the page with the dark colours of the theme, whatever the theme around it.
 pub fn in_dark(child: impl IntoElement) -> InDark {
@@ -19,10 +19,7 @@ pub struct InDark {
 fn with_dark_theme<R>(work: impl FnOnce() -> R) -> R {
     let around = theme();
     let dark = Theme::preset(around.name, true);
-    CURRENT.set(dark);
-    let result = work();
-    CURRENT.set(around);
-    result
+    with_theme(dark, work)
 }
 
 impl Element for InDark {

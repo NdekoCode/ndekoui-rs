@@ -1,7 +1,8 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 use gpui::{
-    Bounds, Canvas, Pixels, SharedString, Styled, TransformationMatrix, Window, canvas, px, radians,
+    Bounds, Canvas, Pixels, SharedString, Styled, TransformationMatrix, Window, canvas, px,
+    radians, size,
 };
 
 use crate::look::env;
@@ -35,7 +36,20 @@ fn movement_of(bounds: Bounds<Pixels>, window: &Window) -> TransformationMatrix 
 /// Fills its box with SVG text, in one colour: the colour of the text around
 /// it. Only how solid each part is counts, so parts can be lighter than others.
 pub fn ink(text: impl Into<SharedString>) -> Ink {
-    let text = text.into();
+    drawn(text.into(), |bounds| bounds)
+}
+
+/// The same for a square drawing: in a box that is not square it stays whole, in the middle.
+pub(super) fn square_ink(text: impl Into<SharedString>) -> Ink {
+    drawn(text.into(), square_in)
+}
+
+fn square_in(bounds: Bounds<Pixels>) -> Bounds<Pixels> {
+    let side = bounds.size.width.min(bounds.size.height);
+    Bounds::centered_at(bounds.center(), size(side, side))
+}
+
+fn drawn(text: SharedString, place: fn(Bounds<Pixels>) -> Bounds<Pixels>) -> Ink {
     let ink = canvas(
         |_, _, _| (),
         move |bounds, (), window, cx| {
@@ -43,6 +57,7 @@ pub fn ink(text: impl Into<SharedString>) -> Ink {
             if is_empty {
                 return;
             }
+            let bounds = place(bounds);
             let color = window.text_style().color;
             let movement = movement_of(bounds, window);
             let name = name_of(&text);

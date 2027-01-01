@@ -6,27 +6,35 @@ mod boxed;
 mod curve;
 mod draw;
 pub(crate) mod env;
+mod fitted;
+mod flow;
+mod frame_probe;
 mod glide;
 mod grid;
 mod layout;
+mod mark;
 mod moves;
 mod painted;
 mod placed;
 mod setters;
 mod slot;
 mod states;
+mod typed;
 mod utilities;
 mod vars;
+mod weight;
 mod when;
+mod wrapping;
 
 use std::rc::Rc;
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    DefiniteLength, Hsla, ObjectFit, Overflow, Pixels, Refineable, SharedString, StyleRefinement, Styled,
+    AbsoluteLength, Background, DefiniteLength, GridLocation, GridPlacement, Hsla, Length,
+    ObjectFit, Overflow, Pixels, Refineable, SharedString, StyleRefinement, Styled, px,
 };
 
-use crate::paint::{Layer, Edge};
+use crate::paint::{Edge, Layer};
 use glide::Pace;
 use vars::VarList;
 use when::When;
@@ -37,12 +45,16 @@ pub use curve::{
     Curve, ease_drawer, ease_in_out_strong, ease_out_quint, ease_out_strong, ease_standard,
 };
 pub use env::{parent_box, parent_radius};
+pub(crate) use flow::has_words;
 pub use grid::Track;
+pub use mark::{WordMark, rows_of};
 pub use moves::Moves;
 pub(crate) use painted::{Painted, use_painted};
 pub use slot::{icon_default, icon_look};
+pub use typed::TypedText;
 pub use utilities::hairline;
-pub use vars::{Var, Vars, vh, vw};
+pub use vars::{Var, Vars, color_var, vh, vw};
+pub use wrapping::breaking;
 
 pub(crate) const DISABLED: &str = "disabled";
 pub(crate) const STARTING: &str = "starting-style";
@@ -58,6 +70,10 @@ macro_rules! extra {
         }
 
         impl Extra {
+            fn is_set(&self) -> bool {
+                $(self.$name.is_some())||*
+            }
+
             fn merge(&mut self, other: Self) {
                 $(if other.$name.is_some() {
                     self.$name = other.$name;
@@ -90,7 +106,10 @@ extra! {
     blur: f32,
     backdrop_blur: f32,
     layers: Vec<Layer>,
+    hatch: Background,
+    picture: SharedString,
     fades: Vec<(Edge, DefiniteLength, DefiniteLength)>,
+    decoration_color: Hsla,
     grain: bool,
     has_gradient_text: bool,
     tracking: f32,
@@ -118,10 +137,15 @@ extra! {
     order: i32,
     z: i32,
     is_fixed: bool,
+    is_inline: bool,
     is_sticky: bool,
+    // Hidden from the eye only: the focus and the keys still reach it.
+    is_for_readers: bool,
     fixed_to: [Option<Pixels>; 4],
     stuck_top: Pixels,
     stuck_bottom: Pixels,
+    stuck_left: Pixels,
+    stuck_right: Pixels,
     object_fit: Rc<dyn Fn() -> ObjectFit>,
     fill: Option<Hsla>,
     stroke: Option<Hsla>,
@@ -131,6 +155,12 @@ extra! {
     inherits_radius: bool,
     inherits_top_radius: bool,
     ignores_pointer: bool,
+    fits_width: bool,
+    hugs: bool,
+    hugs_letters: bool,
+    is_sentence: bool,
+    fits_height: bool,
+    is_balanced: bool,
 }
 
 /// The looks of what belongs to the element without being it.
@@ -205,13 +235,34 @@ impl Parts {
     }
 }
 
+/// The column of one look and the row of another go together.
+fn joined_place(under: &StyleRefinement, over: &StyleRefinement) -> Option<GridLocation> {
+    let Some(mut place) = over.grid_location.clone() else {
+        return under.grid_location.clone();
+    };
+    let Some(under) = &under.grid_location else {
+        return Some(place);
+    };
+    let free = GridPlacement::Auto..GridPlacement::Auto;
+    if place.row == free {
+        place.row = under.row.clone();
+    }
+    if place.column == free {
+        place.column = under.column.clone();
+    }
+    Some(place)
+}
+
 impl Look {
     pub fn new() -> Self {
         Self::default()
     }
 
     /// Adds `other` on top: what it sets wins, state by state.
-    pub fn merge(&mut self, other: Self) {
+    pub fn merge(&mut self, mut other: Self) {
+        if other.keeps_no_height() {
+            other.style.min_size.height = None;
+        }
         let has_late_rule = self
             .rules
             .iter()
@@ -231,11 +282,69 @@ impl Look {
             };
             self.push_rule(When::Always, Body::Look(over));
         } else {
+            self.forget_what_is_sized_again(&other.style);
+            let place = joined_place(&self.style, &other.style);
             self.style.refine(&other.style);
+            self.style.grid_location = place;
             self.extra.merge(*other.extra);
         }
         for rule in other.rules {
             self.push_rule(rule.when, rule.body);
+        }
+    }
+
+    /// Whether the look says that a disabled element is not faded.
+    pub fn is_clear_when_disabled(&self) -> bool {
+        self.rules.iter().any(|rule| {
+            let Body::Look(look) = &rule.body else {
+                return false;
+            };
+            let is_clear = look.style.opacity == Some(1.0);
+            is_clear && rule.when == When::Data(DISABLED.into())
+        })
+    }
+
+    /// The look without what it says of a disabled element.
+    pub fn without_disabled(mut self) -> Self {
+        self.rules
+            .retain(|rule| rule.when != When::Data(DISABLED.into()));
+        self
+    }
+
+    /// The `min_h` of a `KeptBox` that has not measured anything yet.
+    fn keeps_no_height(&self) -> bool {
+        let Some(Length::Definite(least)) = self.style.min_size.height else {
+            return false;
+        };
+        let DefiniteLength::Absolute(AbsoluteLength::Pixels(least)) = least else {
+            return false;
+        };
+        least < px(0.0)
+    }
+
+    /// A plain size written later wins over a computed one.
+    fn forget_what_is_sized_again(&mut self, style: &StyleRefinement) {
+        let extra = &mut self.extra;
+        if style.size.width.is_some() {
+            extra.calc_width = None;
+            extra.fits_width = None;
+        }
+        if style.size.height.is_some() {
+            extra.calc_height = None;
+            extra.fits_height = None;
+        }
+        if style.max_size.width.is_some() {
+            extra.calc_max_width = None;
+        }
+        if style.max_size.height.is_some() {
+            extra.calc_max_height = None;
+        }
+        if style.grid_cols.is_some() {
+            extra.columns = None;
+            extra.fill_min = None;
+        }
+        if style.grid_rows.is_some() {
+            extra.lines = None;
         }
     }
 
@@ -260,6 +369,19 @@ impl Look {
         overflow.x == scroll || overflow.y == scroll
     }
 
+    /// `table-cell` written as a block: the cell stays the column that centres its content.
+    pub(crate) fn blocks_to_columns(&mut self) {
+        let display = &mut self.style.display;
+        if *display == Some(gpui::Display::Block) {
+            *display = Some(gpui::Display::Flex);
+        }
+        for rule in &mut self.rules {
+            if let Body::Look(look) = &mut rule.body {
+                look.blocks_to_columns();
+            }
+        }
+    }
+
     pub(crate) fn parts_mut(&mut self) -> &mut Parts {
         self.parts.get_or_insert_default()
     }
@@ -282,11 +404,17 @@ impl Look {
     }
 }
 
-/// Later looks win, field by field, state by state.
+/// Later looks win, field by field, state by state. A text size brings its own line height, or the
+/// one of the text around: the line height given before it goes, as on the web.
 pub fn cn(looks: impl IntoIterator<Item = Look>) -> Look {
     let mut looks = looks.into_iter();
     let mut merged = looks.next().unwrap_or_default();
     for look in looks {
+        let text = &look.style.text;
+        let is_only_sized = text.font_size.is_some() && text.line_height.is_none();
+        if is_only_sized {
+            merged.style.text.line_height = None;
+        }
         merged.merge(look);
     }
     merged

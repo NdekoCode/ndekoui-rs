@@ -19,7 +19,7 @@ pub use ink::{Ink, ink};
 pub use native::*;
 
 const DEFAULT_STROKE_WIDTH: f32 = 1.75;
-const DEFAULT_SIZE: f32 = 16.0;
+const DEFAULT_SIZE: f32 = 24.0;
 const NO_FILL: &str = "none";
 const FULL_FILL: &str = "currentColor";
 
@@ -149,7 +149,7 @@ impl RenderOnce for IconView {
             own = own.size(size);
         }
         let look = cn([resting, icon_default(), own, self.look.clone(), icon_look()]);
-        let drawing = ink(self.svg(&look, window));
+        let drawing = ink::square_ink(self.svg(&look, window));
         div()
             .id("icon")
             .look(look)

@@ -6,22 +6,29 @@ use std::rc::Rc;
 use gpui::{
     AbsoluteLength, AnyElement, App, Bounds, ContentMask, Corners, Div, Element, ElementId, Fill,
     GlobalElementId, Hitbox, HitboxBehavior, Hsla, InspectorElementId, Interactivity, IntoElement,
-    LayoutId, MouseButton, MouseDownEvent, MouseExitEvent, MouseMoveEvent, MouseUpEvent, Overflow,
-    Pixels, Point, Role, Size, Stateful, Styled, Window, point, px, size,
+    JustifyContent, LayoutId, MouseButton, MouseDownEvent, MouseExitEvent, MouseMoveEvent,
+    MouseUpEvent, Overflow, Pixels, Point, Role, Size, Stateful, Styled, Window, point, px, size,
 };
 
 use super::Look;
 use super::affine::Affine;
 use super::env::{self, Frame, Live};
+use super::layout;
 use super::slot::Place;
+use super::vars::{Var, VarList};
+use super::wrapping::balanced;
 use crate::paint::Edge;
 use crate::paint::gradient::{Fade, Layer, Recipe};
-use crate::paint::picture::paint_recipe;
+use crate::paint::picture::{paint_cover, paint_recipe};
 use crate::paint::shade::{self, Shape};
+use crate::theme::{Theme, theme, with_theme};
 
 const TO_BOTTOM: f32 = 180.0;
 /// What GPUI cannot blur behind an element gets denser instead.
 const VEIL: f32 = 0.6;
+
+/// A child, and the foot of its first line of text.
+type FootOf<'a> = (&'a Rc<Place>, Pixels);
 
 /// GPUI's own element, told where it really is: a scale does not go through the layout.
 struct Core {
@@ -96,6 +103,21 @@ impl Element for Core {
     }
 }
 
+/// The theme below an element whose variables change its colours.
+fn recoloured(mut theme: Theme, vars: &VarList) -> Theme {
+    for (name, value) in vars {
+        let Var::Color(color) = *value else {
+            continue;
+        };
+        match *name {
+            "primary" => theme.primary = color,
+            "ring" => theme.ring = color,
+            _ => {}
+        }
+    }
+    theme
+}
+
 pub(super) struct Placed {
     look: Look,
     frame: Rc<Frame>,
@@ -103,7 +125,9 @@ pub(super) struct Placed {
     places: Vec<Rc<Place>>,
     is_running: bool,
     has_content: bool,
+    aligns_lines: bool,
     core: Option<AnyElement>,
+    core_id: Option<ElementId>,
     core_bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
     /// Where the scales and turns, its own included, put what is inside.
     map: Affine,
@@ -112,17 +136,19 @@ pub(super) struct Placed {
     clip: Option<Bounds<Pixels>>,
     hitbox: Option<Hitbox>,
     text_color: Hsla,
+    turn: isize,
 }
 
 impl Placed {
     pub fn new(
-        look: Look,
+        mut look: Look,
         frame: Rc<Frame>,
         live: Option<Rc<Live>>,
         places: Vec<Rc<Place>>,
         is_running: bool,
         has_content: bool,
     ) -> Self {
+        let aligns_lines = layout::takes_baselines(&mut look);
         Self {
             look,
             frame,
@@ -130,13 +156,16 @@ impl Placed {
             places,
             is_running,
             has_content,
+            aligns_lines,
             core: None,
+            core_id: None,
             core_bounds: Rc::default(),
             map: Affine::SAME,
             bounds: Bounds::default(),
             clip: None,
             hitbox: None,
             text_color: Hsla::default(),
+            turn: 0,
         }
     }
 
@@ -149,6 +178,7 @@ impl Placed {
         let around = window.text_style().color;
         self.text_color = self.look.style.text.color.unwrap_or(around);
         *base.style() = self.core_style();
+        self.core_id = base.id();
         let core = Core {
             base,
             bounds: self.core_bounds.clone(),
@@ -156,9 +186,15 @@ impl Placed {
         let mut core = core.into_any_element();
         let radius = self.look.style.corner_radii.top_left;
         let radius = radius.map_or(px(0.0), |radius| radius.to_pixels(window.rem_size()));
+        let extra = &self.look.extra;
+        let is_sentence = extra.is_inline.or(extra.is_sentence).unwrap_or(false);
         let layout_id = self.inside(|| {
             env::with_radius(radius, || {
-                env::with_peers(Some(Rc::default()), || core.request_layout(window, cx))
+                env::with_flow(&self.look.style, || {
+                    env::with_sentence(is_sentence, || {
+                        env::with_peers(Some(Rc::default()), || core.request_layout(window, cx))
+                    })
+                })
             })
         });
         self.core = Some(core);
@@ -180,13 +216,33 @@ impl Placed {
         style.box_shadow = Some(inside);
         style.background = None;
         style.opacity = None;
+        // GPUI gives no focus and no key to what is hidden.
+        if self.is_for_readers() {
+            style.visibility = None;
+        }
         style
     }
 
+    fn is_hidden(&self) -> bool {
+        self.look.style.visibility == Some(gpui::Visibility::Hidden)
+    }
+
+    fn is_for_readers(&self) -> bool {
+        let is_marked = self.look.extra.is_for_readers.unwrap_or(false);
+        is_marked && self.is_hidden()
+    }
+
     fn inside<R>(&self, draw: impl FnOnce() -> R) -> R {
-        env::with_frame(Some(self.frame.clone()), || {
-            env::with_spot(None, || env::with_map(self.map, draw))
-        })
+        let draw_below = || {
+            env::with_frame(Some(self.frame.clone()), || {
+                env::with_spot(None, || env::with_map(self.map, draw))
+            })
+        };
+        let is_plain = self.frame.vars.is_empty();
+        if is_plain {
+            return draw_below();
+        }
+        with_theme(recoloured(theme(), &self.frame.vars), draw_below)
     }
 
     /// The names set below the element, for `has_data`.
@@ -203,6 +259,7 @@ impl Placed {
     }
 
     pub fn prepaint(&mut self, bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
+        self.turn = env::next_turn();
         let shift = self.shift(bounds, window);
         let flat = bounds + shift;
         self.place(flat);
@@ -220,13 +277,24 @@ impl Placed {
         let scrolls = self.look.scrolls();
         let scroller = if scrolls { Some(flat) } else { env::scroller() };
         let clip = self.clip.map(|bounds| ContentMask { bounds });
+        if self.aligns_lines {
+            self.align_lines(window);
+        }
+        if self.balances_words() {
+            self.balance_words(window);
+        }
         let mut core = self.core.take().expect("an element is laid out first");
+        let has_position = self.look.style.position.is_some();
+        let positioned = has_position.then_some(flat);
         let (handle, is_told) = self.inside(|| {
             env::with_parent_box(content, || {
-                env::with_scroller(scroller, || {
-                    env::watch_focus(|| {
-                        window.with_content_mask(clip, |window| {
-                            window.with_element_offset(shift, |window| core.prepaint(window, cx))
+                env::with_positioned_box(positioned, || {
+                    env::with_scroller(scroller, || {
+                        env::watch_focus(|| {
+                            window.with_content_mask(clip, |window| {
+                                let draw = |window: &mut Window| core.prepaint(window, cx);
+                                window.with_element_offset(shift, draw)
+                            })
                         })
                     })
                 })
@@ -236,6 +304,70 @@ impl Placed {
         let has_focus = handle.is_some();
         self.watch_focus(has_focus && !is_told, has_focus, window);
         self.insert_hitbox(window);
+    }
+
+    /// Drops the children of each row until their first lines of text stand on one line.
+    fn align_lines(&self, window: &mut Window) {
+        let mut rows: Vec<(Pixels, Vec<FootOf>)> = Vec::new();
+        for place in &self.places {
+            let Some(layout) = place.layout.get() else {
+                continue;
+            };
+            let bounds = window.layout_bounds(layout);
+            let is_out = place.spot.is_apart.get() || bounds.size.height <= px(0.0);
+            if is_out {
+                continue;
+            }
+            let foot = match place.line.get() {
+                Some((text, baseline)) => window.layout_bounds(text).top() + baseline,
+                None => bounds.bottom(),
+            };
+            let top = bounds.top();
+            match rows.iter_mut().find(|(known, _)| *known == top) {
+                Some((_, row)) => row.push((place, foot)),
+                None => rows.push((top, vec![(place, foot)])),
+            }
+        }
+        for (_, row) in rows {
+            let feet = row.iter().map(|(_, foot)| *foot);
+            let lowest = feet.fold(Pixels::MIN, Pixels::max);
+            for (place, foot) in row {
+                place.drop.set(point(px(0.0), (lowest - foot).round()));
+            }
+        }
+    }
+
+    fn balances_words(&self) -> bool {
+        let extra = &self.look.extra;
+        let is_sentence = extra.is_sentence.unwrap_or(false);
+        let is_balanced = extra.is_balanced.unwrap_or(false);
+        is_sentence && is_balanced
+    }
+
+    /// Moves the words of a sentence that wraps, for about the same length on each line.
+    fn balance_words(&self, window: &mut Window) {
+        let mut words: Vec<(&Rc<Place>, Bounds<Pixels>)> = Vec::new();
+        for place in &self.places {
+            let Some(layout) = place.layout.get() else {
+                continue;
+            };
+            let bounds = window.layout_bounds(layout);
+            let is_out = place.spot.is_apart.get() || bounds.size.width <= px(0.0);
+            if !is_out {
+                words.push((place, bounds));
+            }
+        }
+        let boxes: Vec<Bounds<Pixels>> = words.iter().map(|(_, bounds)| *bounds).collect();
+        let share = match self.look.style.justify_content {
+            Some(JustifyContent::Center) => 0.5,
+            Some(JustifyContent::End | JustifyContent::FlexEnd) => 1.0,
+            _ => 0.0,
+        };
+        let moves = balanced(&boxes, share);
+        for ((place, _), moved) in words.iter().zip(moves) {
+            let drop = place.drop.get();
+            place.drop.set(drop + moved);
+        }
     }
 
     /// How far from its place in the layout the element is drawn.
@@ -255,7 +387,7 @@ impl Placed {
             shift += fixed_shift(edges, bounds, window.viewport_size());
         }
         if extra.is_sticky.unwrap_or(false) {
-            shift.y += self.stuck_shift(bounds);
+            shift += point(self.stuck_across(bounds), self.stuck_shift(bounds));
         }
         shift
     }
@@ -274,6 +406,25 @@ impl Placed {
         if let Some(bottom) = self.look.extra.stuck_bottom {
             let missing = bounds.bottom() + bottom - scroller.bottom();
             let room = (bounds.top() - parent.top()).max(px(0.0));
+            return -missing.max(px(0.0)).min(room);
+        }
+        px(0.0)
+    }
+
+    /// The same from left to right, for the column a table keeps in sight.
+    fn stuck_across(&self, bounds: Bounds<Pixels>) -> Pixels {
+        let Some(scroller) = env::scroller() else {
+            return px(0.0);
+        };
+        let parent = env::parent_box();
+        if let Some(left) = self.look.extra.stuck_left {
+            let missing = scroller.left() + left - bounds.left();
+            let room = (parent.right() - bounds.right()).max(px(0.0));
+            return missing.max(px(0.0)).min(room);
+        }
+        if let Some(right) = self.look.extra.stuck_right {
+            let missing = bounds.right() + right - scroller.right();
+            let room = (bounds.left() - parent.left()).max(px(0.0));
             return -missing.max(px(0.0)).min(room);
         }
         px(0.0)
@@ -318,6 +469,8 @@ impl Placed {
         if is_turned {
             style.box_shadow = None;
             style.border_color = Some(gpui::transparent_black());
+            // GPUI only cuts upright: the end of a turned text would be lost.
+            style.overflow = Default::default();
         }
         let core = self.core.as_mut();
         if let Some(core) = core.and_then(|core| core.downcast_mut::<Core>()) {
@@ -351,9 +504,14 @@ impl Placed {
             return;
         };
         let content = self.content_box(bounds, window);
-        let parent = env::parent_box().size;
+        let is_absolute = self.look.style.position == Some(gpui::Position::Absolute);
+        let parent = if is_absolute {
+            env::positioned_box().size
+        } else {
+            env::parent_box().size
+        };
         let extra = &self.look.extra;
-        let has_new_size = live.size.replace(bounds.size) != bounds.size;
+        live.size.set(bounds.size);
         let has_new_width = live.inner_width.replace(content.size.width) != content.size.width;
         let has_new_parent = live.parent.replace(parent) != parent;
         let is_container = extra.container.is_some();
@@ -367,7 +525,7 @@ impl Placed {
             extra.calc_max_height,
         ];
         let has_calc = calcs.iter().any(Option::is_some);
-        let is_container_new = is_container && has_new_size;
+        let is_container_new = is_container && has_new_width;
         let is_grid_new = is_filled && has_new_width;
         let is_calc_new = has_calc && has_new_parent;
         if is_container_new || is_grid_new || is_calc_new {
@@ -406,12 +564,23 @@ impl Placed {
     }
 
     pub fn paint(&mut self, window: &mut Window, cx: &mut App) {
+        let turn = Some(self.turn);
+        window.with_tab_group(turn, |window| self.paint_in_turn(window, cx));
+    }
+
+    fn paint_in_turn(&mut self, window: &mut Window, cx: &mut App) {
         self.keep_moving(window);
         self.listen_to_pointer(window);
         let style = &self.look.style;
         let is_gone = style.display == Some(gpui::Display::None);
-        let is_hidden = style.visibility == Some(gpui::Visibility::Hidden);
+        let is_hidden = self.is_hidden();
         let mut core = self.core.take().expect("an element is laid out first");
+        if self.is_for_readers() && !is_gone {
+            with_opacity(0.0, self.bounds, window, cx, |window, cx| {
+                self.inside(|| core.paint(window, cx));
+            });
+            return;
+        }
         if is_gone || is_hidden {
             self.inside(|| core.paint(window, cx));
             return;
@@ -431,19 +600,40 @@ impl Placed {
         let ground = self.ground();
         self.paint_outside(shape, ground, window);
         self.paint_ground(shape, ground, window, cx);
+        self.paint_cover(shape, window, cx);
         let surface = ground.filter(|color| color.a >= 1.0);
         let surface = surface.unwrap_or_else(env::surface);
-        self.inside(|| {
-            env::with_surface(surface, || {
-                self.paint_places(window, cx, |z| z < 0);
-                core.paint(window, cx);
-                self.paint_places(window, cx, |z| z > 0);
+        let round = self.round(shape);
+        let mut paint_inside = || {
+            self.inside(|| {
+                env::with_round(round, || {
+                    env::with_surface(surface, || {
+                        self.paint_places(window, cx, |z| z < 0);
+                        core.paint(window, cx);
+                        self.paint_places(window, cx, |z| z > 0);
+                    });
+                });
             });
-        });
+        };
+        let is_the_cut = self.overflow_mask().is_some();
+        if is_the_cut {
+            let spills = env::watch_spills(paint_inside);
+            shade::paint_outer_corners(shape, spills, env::surface(), window);
+            let square = |spills: bool, corner: Pixels| spills && corner <= px(0.0);
+            env::pass_spills(Corners {
+                top_left: square(spills.top_left, shape.corners.top_left),
+                top_right: square(spills.top_right, shape.corners.top_right),
+                bottom_right: square(spills.bottom_right, shape.corners.bottom_right),
+                bottom_left: square(spills.bottom_left, shape.corners.bottom_left),
+            });
+        } else {
+            paint_inside();
+        }
         if shape.is_turned() {
             self.paint_turned_lines(shape, window);
         }
-        if self.has_content {
+        let is_hatched = self.look.extra.hatch.is_some();
+        if self.has_content || is_hatched {
             self.paint_veils(window);
         }
         let extra = &self.look.extra;
@@ -466,23 +656,41 @@ impl Placed {
         }
         wanted.sort_by_key(|place| place.spot.z.get());
         let text = Some(self.look.style.text.clone());
-        window.with_content_mask(self.overflow_mask(), |window| {
-            window.with_text_style(text, |window| {
-                for place in wanted {
-                    place.paint(window, cx);
-                }
+        let paint = |window: &mut Window| {
+            window.with_content_mask(self.overflow_mask(), |window| {
+                window.with_text_style(text, |window| {
+                    for place in wanted {
+                        place.paint(window, cx);
+                    }
+                });
             });
-        });
+        };
+        // They were laid out inside GPUI's element, so their names start with its own.
+        match self.core_id.clone() {
+            Some(id) => window.with_id(id, paint),
+            None => paint(window),
+        }
     }
 
     /// What GPUI's element cuts its children by: the ones painted here need it too.
     fn overflow_mask(&self) -> Option<ContentMask<Pixels>> {
         let overflow = &self.look.style.overflow;
         let cuts = |side: Option<Overflow>| side.is_some_and(|side| side != Overflow::Visible);
-        let is_cut = cuts(overflow.x) || cuts(overflow.y);
+        let is_upright = !self.map.is_turned();
+        let is_cut = is_upright && (cuts(overflow.x) || cuts(overflow.y));
         is_cut.then_some(ContentMask {
             bounds: self.bounds,
         })
+    }
+
+    /// The round box what is inside is seen in: this one when it cuts, or the one above.
+    fn round(&self, shape: Shape) -> Option<env::Round> {
+        if self.overflow_mask().is_none() {
+            return env::round();
+        }
+        let round = env::seen_in_round(shape.bounds, shape.corners);
+        let is_upright = !shape.is_turned();
+        is_upright.then_some(round)
     }
 
     fn corners(&self, window: &Window) -> Corners<Pixels> {
@@ -519,7 +727,8 @@ impl Placed {
         let fill = self.look.style.background.as_ref().and_then(Fill::color);
         let mut color = fill.and_then(|fill| fill.as_solid())?;
         let blurs = self.look.extra.backdrop_blur.unwrap_or_default() > 0.0;
-        let is_veil = blurs && color.a > 0.0;
+        // Under half, it is the dark of a dialog: the web shows that share of it.
+        let is_veil = blurs && color.a >= 0.5;
         if is_veil {
             color.a += (1.0 - color.a) * VEIL;
         }
@@ -571,7 +780,7 @@ impl Placed {
             if needs_picture {
                 layers.push(Layer::Linear(TO_BOTTOM, vec![(color, 0.0), (color, 1.0)]));
             } else {
-                shade::paint_fill(shape, color.into(), window);
+                shade::paint_seen(shape, color.into(), window);
             }
         } else if let Some(fill) = self.look.style.background.as_ref().and_then(Fill::color) {
             shade::paint_fill(shape, fill, window);
@@ -584,7 +793,10 @@ impl Placed {
         let is_plain = !needs_picture && !has_grain;
         let gradient = shade::plain_gradient(&layers).filter(|_| is_plain);
         if let Some(gradient) = gradient {
-            shade::paint_fill(shape, gradient, window);
+            let seen = shape.cut();
+            let is_whole = seen.bounds == shape.bounds;
+            let filled = if is_whole { seen } else { shape };
+            shade::paint_fill(filled, gradient, window);
             self.paint_inner_ring(shape, window);
             return;
         }
@@ -598,8 +810,18 @@ impl Placed {
             recipe.fades = fades;
             recipe.blur = blur;
         }
-        paint_recipe(&recipe, shape.bounds, shape.corners, window, cx);
+        paint_recipe(&recipe, shape, window, cx);
         self.paint_inner_ring(shape, window);
+    }
+
+    fn paint_cover(&self, shape: Shape, window: &mut Window, cx: &mut App) {
+        let extra = &self.look.extra;
+        if let Some(hatch) = extra.hatch {
+            shade::paint_fill(shape.cut(), hatch, window);
+        }
+        if let Some(source) = &extra.picture {
+            paint_cover(source, shape.bounds, shape.corners, window, cx);
+        }
     }
 
     fn paint_inner_ring(&self, shape: Shape, window: &mut Window) {
@@ -657,6 +879,7 @@ impl Placed {
 
     fn paint_veils(&self, window: &mut Window) {
         let color = env::surface();
+        let (bounds, corners) = env::seen_in_round(self.bounds, self.corners(window));
         for fade in self.fades(window) {
             let angle = match fade.side {
                 Edge::Top => 180.0,
@@ -664,7 +887,8 @@ impl Placed {
                 Edge::Bottom => 0.0,
                 Edge::Left => 90.0,
             };
-            shade::paint_veil(self.bounds, angle, color, (fade.from, fade.to), window);
+            let share = (fade.from, fade.to);
+            shade::paint_veil(bounds, corners, angle, color, share, window);
         }
     }
 

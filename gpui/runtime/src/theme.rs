@@ -50,6 +50,14 @@ pub fn theme() -> Theme {
 
 impl Global for Theme {}
 
+/// Runs `work` with another theme than the one around it.
+pub(crate) fn with_theme<R>(theme: Theme, work: impl FnOnce() -> R) -> R {
+    let around = CURRENT.replace(theme);
+    let result = work();
+    CURRENT.set(around);
+    result
+}
+
 /// Takes the three numbers as the stylesheet writes them.
 const fn hsl(hue: f32, saturation: f32, lightness: f32) -> Hsla {
     Hsla {

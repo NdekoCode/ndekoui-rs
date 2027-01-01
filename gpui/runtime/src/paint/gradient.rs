@@ -15,6 +15,7 @@ const FULL_TURN: f32 = 360.0;
 const OVERLAP: f32 = 0.35;
 const HARD_STOP: f32 = 0.004;
 
+/// A side of a box, for what fades towards it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Edge {
     Top,

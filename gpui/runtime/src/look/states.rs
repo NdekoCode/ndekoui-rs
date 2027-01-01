@@ -1,6 +1,6 @@
 //! The states of a look: each method gives the part that applies in one of them.
 
-use gpui::{Pixels, SharedString};
+use gpui::{Pixels, SharedString, StyleRefinement, Styled};
 
 use super::when::{State, When};
 use super::{Body, DISABLED, ENDING, Look, Vars};
@@ -41,7 +41,8 @@ impl Look {
                 | When::BelowContainer(..)
         );
         self.is_live |= needs_memory || look.is_live;
-        self.reads_descendants |= look.reads_descendants || matches!(when, When::HasData(_));
+        let hears_inside = matches!(when, When::HasData(_) | When::HasFocusVisible);
+        self.reads_descendants |= look.reads_descendants || hears_inside;
         self.push_rule(when, Body::Look(look));
         self
     }
@@ -186,6 +187,20 @@ impl Look {
     /// `[&>*:nth-child(n+5)]:` is `from_child(5, ..)`: that child and the next ones.
     pub fn from_child(self, number: usize, build: impl FnOnce(Self) -> Self) -> Self {
         self.children_look(|look| look.rule(When::FromChild(number), build))
+    }
+
+    /// `auto-rows-fr`: the rows share the height, the content of each keeps its own columns.
+    pub fn even_rows(self) -> Self {
+        self.flex()
+            .flex_col()
+            .children_look(|look| look.flex_1().min_h_0())
+    }
+
+    /// Whether nothing was asked of it.
+    pub fn is_empty(&self) -> bool {
+        let has_style = *self.style != StyleRefinement::default();
+        let is_bare = self.parts.is_none() && self.rules.is_empty() && self.vars.is_empty();
+        is_bare && !has_style && !self.extra.is_set()
     }
 
     /// `[&_td]:`, everything below that carries this tag or this data name.

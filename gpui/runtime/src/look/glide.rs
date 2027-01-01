@@ -23,6 +23,7 @@ pub(crate) enum Prop {
     RingOffsetColor,
     InsetRingColor,
     OutlineColor,
+    DecorationColor,
     RingWidth,
     RingOffset,
     InsetRing,
@@ -112,6 +113,7 @@ impl Prop {
             | Self::Border
             | Self::Fill
             | Self::Stroke
+            | Self::DecorationColor
             | Self::Layers => Moves::COLORS,
             Self::RingColor
             | Self::RingOffsetColor
@@ -379,6 +381,11 @@ impl Glides {
         is_running
     }
 
+    /// The next draw is the first one again.
+    pub(crate) fn forget(&mut self) {
+        *self = Self::default();
+    }
+
     /// The first draw: nothing glides, but what `starting` sets starts from there.
     fn begin(&mut self, targets: &Values, starting: Option<&Look>) {
         let first = starting.map(read).unwrap_or_default();
@@ -453,6 +460,7 @@ fn read_colors(style: &StyleRefinement, extra: &Extra, values: &mut Values) {
         (Prop::RingOffsetColor, extra.ring_offset_color),
         (Prop::InsetRingColor, extra.inset_ring_color),
         (Prop::OutlineColor, extra.outline_color),
+        (Prop::DecorationColor, extra.decoration_color),
     ];
     for (prop, color) in colors {
         if let Some(color) = color {
@@ -577,6 +585,7 @@ fn write_color(look: &mut Look, prop: Prop, color: Hsla) {
         Prop::RingOffsetColor => extra.ring_offset_color = Some(color),
         Prop::InsetRingColor => extra.inset_ring_color = Some(color),
         Prop::OutlineColor => extra.outline_color = Some(color),
+        Prop::DecorationColor => extra.decoration_color = Some(color),
         _ => {}
     }
 }

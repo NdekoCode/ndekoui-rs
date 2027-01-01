@@ -1,16 +1,27 @@
 //! The settings of a look that GPUI's `Styled` does not have.
 
+use std::ops::Range;
 use std::rc::Rc;
 
 use gpui::{
-    AbsoluteLength, AlignItems, BoxShadow, DefiniteLength, FontFeatures, Hsla, Length, ObjectFit,
-    Overflow, Pixels, SharedString, Styled, Visibility, px, relative,
+    AbsoluteLength, Background, BoxShadow, DefiniteLength, FontFeatures, GridPlacement, Hsla,
+    Length, ObjectFit, Overflow, Pixels, SharedString, Styled, Visibility, px, relative,
 };
 
 use super::{Animation, Curve, Look, Moves, Track, Var};
-use crate::paint::{ConicGradient, Layer, RadialGradient, Edge};
+use crate::paint::{ConicGradient, Edge, Layer, RadialGradient};
 
 const UNNAMED: &str = "";
+
+const ONE_FREE_TRACK: Range<GridPlacement> = GridPlacement::Span(1)..GridPlacement::Auto;
+
+fn span_from(tracks: &mut Range<GridPlacement>, span: u16) {
+    let has_start = matches!(tracks.start, GridPlacement::Line(_));
+    if !has_start {
+        tracks.start = GridPlacement::Span(span);
+    }
+    tracks.end = GridPlacement::Span(span);
+}
 
 /// `fn name(self, value)`, written straight into the field of the same name.
 macro_rules! numbers {
@@ -163,6 +174,11 @@ impl Look {
         self
     }
 
+    /// `overflow-x: clip`: cuts the sides, and lets the shadows out above and below. It cuts the ring of the box too.
+    pub fn overflow_x_clip(self) -> Self {
+        self.clip(-1.0, 0.0, -1.0, 0.0)
+    }
+
     pub fn scale(self, scale: f32) -> Self {
         self.scale_x(scale).scale_y(scale)
     }
@@ -206,6 +222,18 @@ impl Look {
 
     pub fn no_gradient(mut self) -> Self {
         self.extra.layers = Some(Vec::new());
+        self
+    }
+
+    /// Stripes over the background.
+    pub fn hatch(mut self, hatch: Background) -> Self {
+        self.extra.hatch = Some(hatch);
+        self
+    }
+
+    /// An image that covers the background, cut at the edges of the box.
+    pub fn picture(mut self, source: impl Into<SharedString>) -> Self {
+        self.extra.picture = Some(source.into());
         self
     }
 
@@ -263,12 +291,14 @@ impl Look {
     /// Columns of different sizes.
     pub fn grid_columns(mut self, columns: &[Track]) -> Self {
         self.extra.columns = Some(columns.to_vec());
+        self.is_live = true;
         self
     }
 
     /// Rows of different sizes.
     pub fn grid_lines(mut self, lines: &[Track]) -> Self {
         self.extra.lines = Some(lines.to_vec());
+        self.is_live = true;
         self
     }
 
@@ -282,13 +312,25 @@ impl Look {
     /// As wide as its content: a stretched element stops stretching.
     pub fn w_fit(mut self) -> Self {
         self.style.size.width = Some(Length::Auto);
-        self.style.align_self.get_or_insert(AlignItems::FlexStart);
+        self.extra.fits_width = Some(true);
+        self
+    }
+
+    /// `inline-flex`: a block or the cell of a table does not stretch it, a flex box or a grid does.
+    /// Words with a background in a sentence: it is as tall as the letters, not as the line.
+    pub fn hugs_letters(mut self) -> Self {
+        self.extra.hugs_letters = Some(true);
+        self
+    }
+
+    pub fn hugs(mut self) -> Self {
+        self.extra.hugs = Some(true);
         self
     }
 
     pub fn h_fit(mut self) -> Self {
         self.style.size.height = Some(Length::Auto);
-        self.style.align_self.get_or_insert(AlignItems::FlexStart);
+        self.extra.fits_height = Some(true);
         self
     }
 
@@ -340,15 +382,30 @@ impl Look {
     }
 
     /// Read by the screen reader, seen by nobody.
+    ///
+    /// It still takes the focus and the keys. `visible` shows it again.
     pub fn sr_only(self) -> Self {
         let mut look = self.absolute().size(px(1.0)).overflow_hidden();
         look.style.visibility = Some(Visibility::Hidden);
+        look.extra.is_for_readers = Some(true);
         look
     }
 }
 
 /// Text.
 impl Look {
+    /// The colour of the line under or through the text, whichever it has.
+    pub fn text_decoration_color(mut self, color: impl Into<Hsla>) -> Self {
+        self.extra.decoration_color = Some(color.into());
+        self
+    }
+
+    /// A row whose texts break their lines with the elements beside them.
+    pub(crate) fn words(mut self) -> Self {
+        self.extra.is_inline = Some(true);
+        self
+    }
+
     /// Digits of one width.
     pub fn tabular(mut self) -> Self {
         let features = vec![("tnum".to_string(), 1)];
@@ -356,8 +413,42 @@ impl Look {
         self
     }
 
-    /// GPUI breaks lines one way only.
-    pub fn balance(self) -> Self {
+    /// As many rows, from the one `row_start` gave when it is written before.
+    pub fn row_span(mut self, span: u16) -> Self {
+        let place = self.style.grid_location.get_or_insert_default();
+        span_from(&mut place.row, span);
+        self
+    }
+
+    pub fn col_span(mut self, span: u16) -> Self {
+        let place = self.style.grid_location.get_or_insert_default();
+        span_from(&mut place.column, span);
+        self
+    }
+
+    /// The free cell again, over a line that the look asked for before: a plain `Auto` says nothing.
+    pub fn row_start_auto(mut self) -> Self {
+        let place = self.style.grid_location.get_or_insert_default();
+        place.row = ONE_FREE_TRACK;
+        self
+    }
+
+    pub fn col_start_auto(mut self) -> Self {
+        let place = self.style.grid_location.get_or_insert_default();
+        place.column = ONE_FREE_TRACK;
+        self
+    }
+
+    /// Cuts the text after some lines, with "…" at the end.
+    pub fn line_clamp(self, lines: usize) -> Self {
+        Styled::line_clamp(self, lines).text_ellipsis()
+    }
+
+    /// Lines of about the same length.
+    pub fn balance(mut self) -> Self {
+        self.extra.is_balanced = Some(true);
+        let white_space = &mut self.style.text.white_space;
+        white_space.get_or_insert(gpui::WhiteSpace::Normal);
         self
     }
 
