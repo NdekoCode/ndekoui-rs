@@ -27,3 +27,4 @@ pub mod comment;
 pub mod context_menu;
 pub mod crypto;
 pub mod data_grid;
+pub mod dialog;
