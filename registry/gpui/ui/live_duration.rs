@@ -8,7 +8,7 @@ const TICK_MS: u64 = 100;
 /// Stops the clocks below while it is closed.
 pub struct ClockGate {
     key: Key,
-    is_active: Option<ReadSignal<bool>>,
+    is_active: Option<bool>,
     children: Vec<AnyElement>,
 }
 
@@ -26,7 +26,7 @@ impl ClockGate {
         }
     }
 
-    pub fn is_active(mut self, is_active: ReadSignal<bool>) -> Self {
+    pub fn is_active(mut self, is_active: bool) -> Self {
         self.is_active = Some(is_active);
         self
     }
@@ -48,12 +48,18 @@ fn one_element(mut children: Vec<AnyElement>) -> AnyElement {
 }
 
 impl RenderOnce for ClockGate {
-    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let content = one_element(self.children);
-        let Some(is_active) = self.is_active else {
+        let asked = self.is_active.unwrap_or(true);
+        let is_open = use_signal(window, cx, || asked);
+        let has_changed = *is_open.peek() != asked;
+        if has_changed {
+            is_open.set(asked);
+        }
+        if self.is_active.is_none() {
             return content;
-        };
-        provide(ClockGateContext(is_active), content).into_any_element()
+        }
+        provide(ClockGateContext(is_open.into()), content).into_any_element()
     }
 }
 

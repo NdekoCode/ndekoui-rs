@@ -2,8 +2,8 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use ndekoui_gpui::motion::{
-    Carry, CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_moving_value,
-    prefers_reduced_motion, use_row_presence, use_swap,
+    Carry, CubicBezier, PresenceMotion, PresenceRow, Target, Transition, prefers_reduced_motion,
+    use_moving_value, use_row_presence, use_swap,
 };
 use ndekoui_gpui::prelude::*;
 

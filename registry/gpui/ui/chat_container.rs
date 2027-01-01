@@ -10,7 +10,8 @@ use ndekoui_gpui::stick_to_bottom::{
 use ndekoui_gpui::theme::theme;
 use ndekoui_gpui::time::now_ms;
 
-const GUTTER: gpui::Pixels = px(10.0);
+/// The bar floats over the thread, which keeps its whole width.
+const TRACK_WIDTH: gpui::Pixels = px(10.0);
 
 const THUMB_WIDTH: gpui::Pixels = px(6.0);
 
@@ -339,7 +340,7 @@ impl RenderOnce for ChatContainerContent {
             .mode(ScrollbarMode::Always)
             .styles(move |styles| {
                 styles
-                    .track(|track| track.width(GUTTER))
+                    .track(|track| track.width(TRACK_WIDTH))
                     .thumb(move |bar| bar.bg(thumb).width(THUMB_WIDTH).radius(THUMB_WIDTH))
             });
         let follower = canvas(
@@ -353,7 +354,7 @@ impl RenderOnce for ChatContainerContent {
         )
         .absolute()
         .size_0();
-        let scroll_look = Look::new().size_full().px(GUTTER);
+        let scroll_look = Look::new().size_full();
         let scroll = div()
             .id("scroll")
             .overflow_y_scroll()

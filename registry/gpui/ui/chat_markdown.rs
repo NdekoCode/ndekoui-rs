@@ -1,10 +1,11 @@
 use std::ops::Range;
 
 use gpui::{
-    FontStyle, FontWeight, HighlightStyle, InteractiveText, Role, StrikethroughStyle, StyledText,
-    UnderlineStyle,
+    Bounds, FontStyle, FontWeight, HighlightStyle, InteractiveText, Role, StrikethroughStyle,
+    StyledText, TextLayout, UnderlineStyle, canvas, fill,
 };
 use ndekoui_gpui::icons::CheckIcon;
+use ndekoui_gpui::look::rows_of;
 use ndekoui_gpui::markdown::{Align, Block, Inline, ListItem, blocks_of};
 use ndekoui_gpui::prelude::*;
 use ndekoui_gpui::theme::{MONO, theme};
@@ -15,7 +16,10 @@ use crate::components::ui::chat_code_block::{
 
 const PLAIN_LANGUAGE: &str = "text";
 
-const BULLET: &str = "\u{2022}";
+/// The room around a piece of code, narrow and without a break.
+const CODE_ROOM: &str = "\u{202f}";
+
+const CODE_PLATE_INSET: Pixels = px(1.0);
 
 fn markdown() -> Look {
     Look::new()
@@ -37,13 +41,6 @@ fn link(style: HighlightStyle) -> HighlightStyle {
     HighlightStyle {
         color: Some(theme().primary_ink),
         underline: Some(line),
-        ..style
-    }
-}
-
-fn inline_code(style: HighlightStyle) -> HighlightStyle {
-    HighlightStyle {
-        background_color: Some(theme().foreground.opacity(0.06)),
         ..style
     }
 }
@@ -128,6 +125,7 @@ struct Prose {
     text: String,
     highlights: Vec<(Range<usize>, HighlightStyle)>,
     code: Vec<Range<usize>>,
+    code_plates: Vec<Range<usize>>,
     links: Vec<(Range<usize>, String)>,
 }
 
@@ -192,8 +190,16 @@ impl ProseWriter {
                 self.write_text(&text, style);
             }
             Inline::Code(code) => {
-                let range = self.write_text(&code, inline_code(style));
+                let before = self.write_text(CODE_ROOM, style);
+                let range = self.write_text(&code, style);
+                let is_plain = style == HighlightStyle::default();
+                if is_plain {
+                    // A stretch takes another font only when it is a run of its own.
+                    self.prose.highlights.push((range.clone(), style));
+                }
+                let after = self.write_text(CODE_ROOM, style);
                 self.prose.code.push(range);
+                self.prose.code_plates.push(before.start..after.end);
             }
             Inline::Strong(children) => self.write_all(children, strong(style)),
             Inline::Emphasis(children) => self.write_all(children, emphasis(style)),
@@ -210,20 +216,51 @@ impl ProseWriter {
     }
 }
 
+/// GPUI paints the background of a stretch of text as tall as its line, with square corners.
+fn code_plates(ranges: Vec<Range<usize>>, layout: TextLayout) -> impl IntoElement {
+    let color = theme().foreground.opacity(0.06);
+    let corner = theme().radius_sm;
+    let paint = move |_: Bounds<Pixels>, (): (), window: &mut Window, _: &mut App| {
+        let align = window.text_style().text_align;
+        for range in ranges {
+            for row in rows_of(&layout, range, align) {
+                let plate = row.inset(CODE_PLATE_INSET);
+                window.paint_quad(fill(plate, color).corner_radii(corner));
+            }
+        }
+    };
+    canvas(|_, _, _| (), paint).absolute().inset_0()
+}
+
 fn prose_element(prose: Prose, ids: &mut Ids) -> AnyElement {
+    if prose.code_plates.is_empty() {
+        return prose_text(prose, ids).1;
+    }
+    let ranges = prose.code_plates.clone();
+    let (layout, text) = prose_text(prose, ids);
+    div()
+        .relative()
+        .child(code_plates(ranges, layout))
+        .child(text)
+        .into_any_element()
+}
+
+fn prose_text(prose: Prose, ids: &mut Ids) -> (TextLayout, AnyElement) {
     let fonts = prose.code.into_iter();
     let fonts = fonts.map(|range| (range, SharedString::from(MONO)));
     let text = StyledText::new(prose.text)
         .with_highlights(prose.highlights)
         .with_font_family_overrides(fonts);
+    let layout = text.layout().clone();
     if prose.links.is_empty() {
-        return text.into_any_element();
+        return (layout, text.into_any_element());
     }
     let (ranges, hrefs): (Vec<Range<usize>>, Vec<String>) = prose.links.into_iter().unzip();
     let id = ElementId::from(("prose", ids.next()));
-    InteractiveText::new(id, text)
+    let text = InteractiveText::new(id, text)
         .on_click(ranges, move |index, _, cx| cx.open_url(&hrefs[index]))
-        .into_any_element()
+        .into_any_element();
+    (layout, text)
 }
 
 fn prose_part_element(part: ProsePart, ids: &mut Ids) -> AnyElement {
@@ -327,16 +364,28 @@ fn checkbox_element(is_checked: bool) -> gpui::Div {
         .children(check)
 }
 
-fn marker_of(is_ordered: bool, number: u64) -> String {
-    if is_ordered {
-        return format!("{number}.");
-    }
-    BULLET.to_string()
+fn bullet() -> AnyElement {
+    let dot = Look::new()
+        .absolute()
+        .left(rems(0.375))
+        .using(|look, vars| look.top(vars.lh(0.5) - px(2.5)))
+        .size(px(5.0))
+        .rounded_full()
+        .bg(theme().muted_foreground);
+    div().look(dot).into_any_element()
 }
 
-fn item_element(marker: String, item: ListItem, ids: &mut Ids) -> gpui::Div {
+fn marker_of(is_ordered: bool, number: u64) -> AnyElement {
+    if is_ordered {
+        return format!("{number}.").into_any_element();
+    }
+    bullet()
+}
+
+fn item_element(marker: AnyElement, item: ListItem, ids: &mut Ids) -> gpui::Div {
     let marker = div()
         .look(Look::new().tabular())
+        .relative()
         .flex_shrink_0()
         .min_w_5()
         .pr(px(6.0))

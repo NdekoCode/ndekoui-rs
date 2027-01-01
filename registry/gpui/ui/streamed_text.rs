@@ -320,7 +320,8 @@ impl RenderOnce for FadingText {
         if is_fading || is_pulsing {
             window.request_animation_frame();
         }
-        let styled = StyledText::new(text).with_highlights(highlights);
+        let text = SharedString::from(text);
+        let styled = StyledText::new(text.clone()).with_highlights(highlights);
         let layout = styled.layout().clone();
         let caret = self
             .caret
@@ -328,7 +329,7 @@ impl RenderOnce for FadingText {
         div()
             .relative()
             .look(self.look)
-            .child(styled)
+            .child(breaking(text, styled))
             .children(caret)
     }
 }
