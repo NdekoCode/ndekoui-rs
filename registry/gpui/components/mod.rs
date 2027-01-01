@@ -34,3 +34,4 @@ pub mod drawer;
 pub mod dropdown;
 pub mod editor;
 pub mod effect;
+pub mod emoji_picker;
