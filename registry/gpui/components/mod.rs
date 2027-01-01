@@ -23,3 +23,4 @@ pub mod chart;
 pub mod checkbox;
 pub mod color_picker;
 pub mod command_palette;
+pub mod comment;
