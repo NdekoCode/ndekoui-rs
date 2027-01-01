@@ -10,13 +10,13 @@ import { startProgram } from './program.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const REGISTRY = `${ROOT}dist/r/rs`;
 const ANSWERS = `${ROOT}host/mcp/answers.json`;
-const FRAMEWORKS = ['leptos', 'dioxus'];
+const FRAMEWORKS = ['leptos', 'dioxus', 'gpui'];
 const KINDS = ['primitive', 'component', 'block', 'template', 'motion', 'lib'];
 const PAGE_SIZE = 200;
 
 // The program knows the project it runs in. The online server has none.
 const LOCAL_DEFAULT = 'Defaults to the framework of the project the server runs in.';
-const ONLINE_DEFAULT = 'Needed unless the address of the server ends with ?framework=leptos or ?framework=dioxus.';
+const ONLINE_DEFAULT = 'Needed unless the address of the server ends with ?framework=leptos, ?framework=dioxus or ?framework=gpui.';
 const LOCAL_INSTRUCTION = 'Each tool reads the framework of the project the server runs in, unless the call names one.';
 const ONLINE_INSTRUCTION =
   'Read the framework of the project in its Cargo.toml and name it in each call, unless the address of the server names it. When the ndekoui command is missing, `cargo install ndekoui` installs it, and `npx ndekoui` runs it without an install.';

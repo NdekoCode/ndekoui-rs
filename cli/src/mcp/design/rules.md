@@ -1,6 +1,6 @@
 # Writing UI with ndekoui
 
-Install pieces with `ndekoui add` and compose them; do not restyle them. Every piece depends on the `theme` item, which ships the tokens and utilities named below.
+Install pieces with `ndekoui add` and compose them; do not restyle them. Every piece depends on the `theme` item, which ships the tokens and utilities named below. The rules are written with Tailwind classes, for Leptos and Dioxus. In GPUI the same rules hold, written as methods of `Look`: `p-4` is `.p_4()`, and `bg-primary-ink` is `.bg(theme().primary_ink)`.
 
 ## Surfaces and lines (sections 3 and 4)
 - A surface is drawn with a hairline ring and a soft shadow, never a full opaque border: a card is `bg-card hairline-ring ring-border rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]`. A real border is only a separator.
@@ -26,7 +26,7 @@ Install pieces with `ndekoui add` and compose them; do not restyle them. Every p
 
 ## Composing the primitives
 - The primitives follow Base UI for behaviour and accessibility, with Rust names: `on_value_change`, `default_value`, `ButtonVariant::Outline`. Read the source with get_item before you guess an argument.
-- A press is `on_click` in Leptos and `onclick` in Dioxus, menu items included.
+- A press is `on_click` in Leptos and GPUI, and `onclick` in Dioxus, menu items included.
 - In Leptos, build the children of a primitive inside its `view!`: they read their parent's context as soon as they are evaluated.
 - Icons come from the `icons` module of the flavour crate, never from an icon crate directly. Icon-only buttons carry an accessible name.
 

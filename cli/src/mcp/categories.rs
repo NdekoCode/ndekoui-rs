@@ -8,7 +8,7 @@ use crate::flavour::Flavour;
 
 #[derive(Deserialize, JsonSchema)]
 pub struct CategoriesArguments {
-    /// The framework of the items: leptos or dioxus. Defaults to the framework of the project the server runs in.
+    /// The framework of the items: leptos, dioxus or gpui. Defaults to the framework of the project the server runs in.
     framework: Option<Flavour>,
 }
 

@@ -21,7 +21,7 @@ pub struct ItemArguments {
     /// Path of one file from a previous get_item answer, to read only that file
     #[schemars(length(max = MAX_FILE_LENGTH))]
     file: Option<String>,
-    /// The framework of the items: leptos or dioxus. Defaults to the framework of the project the server runs in.
+    /// The framework of the items: leptos, dioxus or gpui. Defaults to the framework of the project the server runs in.
     framework: Option<Flavour>,
 }
 

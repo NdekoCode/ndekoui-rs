@@ -1,6 +1,6 @@
 # ndekoui design system
 
-The rules behind everything the Rust registry publishes: primitives, components, blocks and templates, for Leptos and for Dioxus. It is the Rust edition of ndekoui's design system. The section on ndekoui's own site is left out, so the numbers skip 12.
+The rules behind everything the Rust registry publishes: primitives, components, blocks and templates, for Leptos, for Dioxus and for GPUI. It is the Rust edition of ndekoui's design system. The section on ndekoui's own site is left out, so the numbers skip 12.
 
 The grammar fits in one sentence: **surfaces are drawn with a hairline ring and a soft tinted shadow, never with a full opaque border; a real border is a separator.**
 
@@ -128,7 +128,7 @@ Movement answers the user, shows a state change, keeps space consistent, or expl
 
 ### Reduced motion
 
-The theme keeps fades and colour changes and drops movement when the system asks for reduced motion. Motion driven from Rust reads `use_prefers_reduced_motion()` from the flavour crate (`ndekoui_leptos` or `ndekoui_dioxus`) and falls back to an opacity change or an instant one. A spinner keeps turning, so it spins with `animate-spin`.
+The theme keeps fades and colour changes and drops movement when the system asks for reduced motion. Motion driven from Rust reads `use_prefers_reduced_motion()` from the flavour crate (`ndekoui_leptos`, `ndekoui_dioxus` or `ndekoui_gpui`) and falls back to an opacity change or an instant one. A spinner keeps turning, so it spins with `animate-spin`.
 
 ## 8. Icons
 
