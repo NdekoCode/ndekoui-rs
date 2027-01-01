@@ -24,3 +24,4 @@ pub mod checkbox;
 pub mod color_picker;
 pub mod command_palette;
 pub mod comment;
+pub mod context_menu;
