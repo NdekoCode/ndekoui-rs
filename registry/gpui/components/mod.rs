@@ -14,3 +14,4 @@ pub mod background;
 pub mod badge;
 pub mod banner;
 pub mod breadcrumb;
+pub mod button;
