@@ -8,3 +8,4 @@ pub mod aside;
 pub mod assistant;
 pub mod audio_player;
 pub mod auth_kit;
+pub mod avatar;
