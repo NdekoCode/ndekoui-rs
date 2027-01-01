@@ -1,4 +1,4 @@
-use gpui::ScrollWheelEvent;
+use gpui::ScrollEvent;
 use ndekoui_gpui::frames::use_page_scroll;
 use ndekoui_gpui::motion::{ScrollContainer, use_scroll_container};
 use ndekoui_gpui::prelude::*;
@@ -37,7 +37,7 @@ fn last_position_of(container: ScrollContainer) -> f64 {
 }
 
 /// The wheel of a scroll box, which goes to its target little by little. The element inside the box takes
-/// `.on_scroll_wheel(move |event, window, cx| smooth.on_wheel(event, window, cx))`.
+/// `.on_scroll(move |event, window, cx| smooth.on_wheel(event, window, cx))`.
 #[derive(Clone, Copy, PartialEq)]
 pub struct SmoothScrolling {
     container: ScrollContainer,
@@ -46,7 +46,7 @@ pub struct SmoothScrolling {
 }
 
 impl SmoothScrolling {
-    pub fn on_wheel(&self, event: &ScrollWheelEvent, window: &mut Window, cx: &mut App) {
+    pub fn on_wheel(&self, event: &ScrollEvent, window: &mut Window, cx: &mut App) {
         let is_zoom = event.modifiers.control;
         let is_sideways = event.modifiers.shift;
         if !self.is_enabled || is_zoom || is_sideways {
@@ -193,7 +193,7 @@ impl RenderOnce for SmoothScroll {
         let content = div()
             .min_h_full()
             .flex_none()
-            .on_scroll_wheel(move |event, window, cx| smooth.on_wheel(event, window, cx));
+            .on_scroll(move |event, window, cx| smooth.on_wheel(event, window, cx));
         if self.root {
             let content = content.look(self.look).children(self.children);
             return content.into_any_element();
