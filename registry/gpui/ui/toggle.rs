@@ -1,9 +1,10 @@
-use gpui::{ClickEvent, FocusHandle, KeyDownEvent, KeyUpEvent, MouseDownEvent, Role};
+use gpui::{ClickEvent, FocusHandle, KeyDownEvent, Role};
 use gpui_base::A11yDisabledExt;
 use ndekoui_gpui::control;
 use ndekoui_gpui::control::{
     FocusEvents, PressEvents, Pressable, use_focus_events, use_focus_handle, use_held,
 };
+use ndekoui_gpui::html::PointerEvent;
 use ndekoui_gpui::prelude::*;
 
 fn toggle_base() -> Look {
@@ -107,10 +108,10 @@ control! {
         events {
             on_pressed_change(bool),
             on_click(ClickEvent),
-            on_mouse_down(MouseDownEvent),
-            on_pointer_down(MouseDownEvent),
+            on_mouse_down(ClickEvent),
+            on_pointer_down(PointerEvent),
             on_key_down(KeyDownEvent),
-            on_key_up(KeyUpEvent),
+            on_key_up(KeyDownEvent),
             on_focus(()),
             on_blur(()),
             on_mounted(FocusHandle),

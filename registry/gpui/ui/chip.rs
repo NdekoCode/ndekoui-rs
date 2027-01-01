@@ -5,6 +5,7 @@ use ndekoui_gpui::prelude::*;
 fn chip(color: Hsla) -> Look {
     Look::new()
         .chip_3d(color)
+        .var("chip", color)
         .flex()
         .h_5()
         .w_fit()

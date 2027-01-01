@@ -1,7 +1,4 @@
-use gpui::{
-    AbsoluteLength, Bounds, ClickEvent, FocusHandle, KeyDownEvent, KeyUpEvent, MouseDownEvent,
-    Pixels, Role,
-};
+use gpui::{AbsoluteLength, Bounds, ClickEvent, FocusHandle, KeyDownEvent, Pixels, Role};
 use gpui_base::A11yDisabledExt;
 use ndekoui_gpui::Orientation;
 use ndekoui_gpui::control;
@@ -9,6 +6,7 @@ use ndekoui_gpui::control::{
     FocusEvents, Held, Place, PressEvents, Pressable, Roving, use_focus_events, use_focus_handle,
     use_held, use_place, use_roving,
 };
+use ndekoui_gpui::html::PointerEvent;
 use ndekoui_gpui::motion::{Transition, use_moving_value};
 use ndekoui_gpui::prelude::*;
 use ndekoui_gpui::toggle_group::{is_pressed_in_group, toggle_group_values};
@@ -178,10 +176,10 @@ control! {
         events {
             on_pressed_change(bool),
             on_click(ClickEvent),
-            on_mouse_down(MouseDownEvent),
-            on_pointer_down(MouseDownEvent),
+            on_mouse_down(ClickEvent),
+            on_pointer_down(PointerEvent),
             on_key_down(KeyDownEvent),
-            on_key_up(KeyUpEvent),
+            on_key_up(KeyDownEvent),
             on_focus(()),
             on_blur(()),
             on_mounted(FocusHandle),

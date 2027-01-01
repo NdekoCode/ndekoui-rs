@@ -21,19 +21,20 @@ const LEAVE_MS: f64 = 100.0;
 
 const RADIUS: Pixels = px(4.0);
 
-fn edge_of_checked() -> Hsla {
-    let theme = theme();
-    if theme.is_dark {
-        return mix(white(), theme.primary, 0.15);
+fn edge_of_checked(fill: Hsla) -> Hsla {
+    if theme().is_dark {
+        return mix(white(), fill, 0.15);
     }
-    mix(black(), theme.primary, 0.15)
+    mix(black(), fill, 0.15)
 }
 
 fn filled(look: Look) -> Look {
     let theme = theme();
-    look.bg(theme.primary)
-        .text_color(theme.primary_foreground)
-        .ring_color(edge_of_checked())
+    look.text_color(theme.primary_foreground)
+        .using(move |look, vars| {
+            let fill = vars.color_or("primary", theme.primary);
+            look.bg(fill).ring_color(edge_of_checked(fill))
+        })
 }
 
 fn checkbox() -> Look {

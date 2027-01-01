@@ -416,6 +416,7 @@ impl RenderOnce for Thumb {
         div()
             .id(("slider-thumb", index))
             .look(cn([thumb(), self.look, place]))
+            .data("index", true)
             .role(Role::Slider)
             .aria_orientation(orientation)
             .aria_numeric_value(value)

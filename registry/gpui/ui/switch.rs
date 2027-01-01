@@ -13,6 +13,10 @@ use crate::components::ui::label::use_labelled;
 
 const GROUP: &str = "switch";
 
+fn filled(look: Look) -> Look {
+    look.using(|look, vars| look.bg(vars.color_or("primary", theme().primary)))
+}
+
 fn switch() -> Look {
     let theme = theme();
     let ink = theme.foreground;
@@ -30,12 +34,9 @@ fn switch() -> Look {
         .p_0p5()
         .transition(Moves::COLORS, 200, Curve::Default)
         .focus_visible(move |look| look.ring(px(3.0), theme.ring.opacity(0.25)))
-        .when_data("checked", move |look| look.bg(theme.primary))
+        .when_data("checked", filled)
         .disabled(|look| look.cursor_not_allowed().opacity(0.5))
-        .dark(move |look| {
-            look.bg(ink.opacity(0.2))
-                .when_data("checked", move |look| look.bg(theme.primary))
-        })
+        .dark(move |look| look.bg(ink.opacity(0.2)).when_data("checked", filled))
 }
 
 fn thumb() -> Look {
@@ -115,6 +116,7 @@ impl RenderOnce for Switch {
         let thumb = div()
             .id("switch-thumb")
             .look(thumb())
+            .data("slot=switch-thumb", true)
             .data("checked", state.checked);
         pressable
             .press(element, window, move |_, window, cx| {

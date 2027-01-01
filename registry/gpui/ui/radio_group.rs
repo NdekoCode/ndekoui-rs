@@ -10,16 +10,18 @@ fn radio_group() -> Look {
     Look::new().grid().gap_3()
 }
 
-fn edge_of_checked() -> Hsla {
-    let theme = theme();
-    if theme.is_dark {
-        return mix(white(), theme.primary, 0.15);
+fn edge_of_checked(fill: Hsla) -> Hsla {
+    if theme().is_dark {
+        return mix(white(), fill, 0.15);
     }
-    mix(black(), theme.primary, 0.15)
+    mix(black(), fill, 0.15)
 }
 
 fn filled(look: Look) -> Look {
-    look.bg(theme().primary).ring_color(edge_of_checked())
+    look.using(|look, vars| {
+        let fill = vars.color_or("primary", theme().primary);
+        look.bg(fill).ring_color(edge_of_checked(fill))
+    })
 }
 
 fn item() -> Look {
@@ -117,6 +119,7 @@ fn draw_dot(window: &mut Window, cx: &mut App, is_checked: bool) -> Option<Boxed
     let dot = div()
         .id("radio-group-indicator")
         .look(look)
+        .data("slot=radio-group-indicator", true)
         .data("ending-style", presence.ending_style());
     Some(dot)
 }
