@@ -1,19 +1,22 @@
-use gpui::prelude::*;
 use gpui::{
-    AnyElement, App, BoxShadow, ClickEvent, ElementId, FontWeight, Hsla, IntoElement, Pixels,
-    RenderOnce, Window, black, px, transparent_black, white,
+    BoxShadow, ClickEvent, FocusHandle, FontWeight, KeyDownEvent, KeyUpEvent, MouseDownEvent,
+    MouseUpEvent, Pixels, Role, black, white,
 };
-use gpui_base::Button as ButtonPrimitive;
+use gpui_base::A11yDisabledExt;
+use ndekoui_gpui::control;
+use ndekoui_gpui::control::{
+    FocusEvents, Form, PressEvents, Pressable, use_focus_events, use_focus_handle,
+};
+use ndekoui_gpui::paint::mix;
+use ndekoui_gpui::prelude::*;
 
-use ndekoui_gpui::theme::{Theme, drop, ring, top_light};
+use crate::components::ui::label::use_labelled;
 
-const HAIRLINE: Pixels = px(1.0);
-const FOCUS_GAP: Pixels = px(2.0);
-const FOCUS_REACH: Pixels = px(4.0);
-const PILL: Pixels = px(999.0);
-const MEDIUM_RADIUS: Pixels = px(8.0);
-const DISABLED_OPACITY: f32 = 0.5;
+const TEXT: Pixels = px(13.0);
 
+const SUBMIT: &str = "submit";
+
+#[allow(dead_code, reason = "an app uses only some of the variants")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ButtonVariant {
     #[default]
@@ -25,6 +28,92 @@ pub enum ButtonVariant {
     Link,
 }
 
+fn edge_of(color: Hsla) -> Hsla {
+    let is_dark = theme().is_dark;
+    if is_dark {
+        return mix(white(), color, 0.15);
+    }
+    mix(black(), color, 0.18)
+}
+
+fn raised(color: Hsla, ink: Hsla) -> Look {
+    let shade = BoxShadow::new(px(0.0), px(1.0), black().opacity(0.14)).blur_radius(px(2.0));
+    let top_light = BoxShadow::new(px(0.0), px(1.0), white().opacity(0.12)).inset();
+    let hovered = color.opacity(0.9);
+    Look::new()
+        .bg(color)
+        .text_color(ink)
+        .shadow_css(&[shade, top_light])
+        .ring(theme().hairline, edge_of(color))
+        .hover(move |look| look.bg(hovered))
+}
+
+fn outline() -> Look {
+    let theme = theme();
+    let ink = theme.foreground;
+    let shade = BoxShadow::new(px(0.0), px(1.0), black().opacity(0.05)).blur_radius(px(2.0));
+    let opened = move |look: Look| look.bg(ink.opacity(0.04));
+    let opened_at_night = move |look: Look| look.bg(ink.opacity(0.08));
+    Look::new()
+        .bg(theme.card)
+        .text_color(ink)
+        .shadow_css(&[shade])
+        .ring(theme.hairline, ink.opacity(0.12))
+        .hover(move |look| look.bg(ink.opacity(0.03)))
+        .when_data("popup-open", opened)
+        .when_data("aria-expanded", opened)
+        .dark(move |look| {
+            look.bg(ink.opacity(0.04))
+                .ring_color(ink.opacity(0.15))
+                .hover(move |look| look.bg(ink.opacity(0.07)))
+                .when_data("popup-open", opened_at_night)
+                .when_data("aria-expanded", opened_at_night)
+                .focus_visible(move |look| look.ring_color(theme.ring))
+        })
+}
+
+fn secondary() -> Look {
+    let ink = theme().foreground;
+    Look::new()
+        .bg(ink.opacity(0.06))
+        .text_color(ink)
+        .hover(move |look| look.bg(ink.opacity(0.09)))
+}
+
+fn ghost() -> Look {
+    let theme = theme();
+    let ink = theme.foreground;
+    let veiled = move |look: Look| look.bg(ink.opacity(0.05));
+    Look::new()
+        .rounded(theme.radius_md)
+        .hover(move |look| look.bg(ink.opacity(0.05)).text_color(ink))
+        .when_data("popup-open", veiled)
+        .when_data("aria-expanded", veiled)
+}
+
+fn link() -> Look {
+    let theme = theme();
+    Look::new()
+        .rounded(theme.radius_md)
+        .text_color(theme.primary_ink)
+        .hover(|look| look.underline())
+}
+
+impl ButtonVariant {
+    pub fn look(self) -> Look {
+        let theme = theme();
+        match self {
+            Self::Default => raised(theme.primary, theme.primary_foreground),
+            Self::Destructive => raised(theme.destructive, white()),
+            Self::Outline => outline(),
+            Self::Secondary => secondary(),
+            Self::Ghost => ghost(),
+            Self::Link => link(),
+        }
+    }
+}
+
+#[allow(dead_code, reason = "an app uses only some of the sizes")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ButtonSize {
     Sm,
@@ -36,221 +125,161 @@ pub enum ButtonSize {
     IconLg,
 }
 
-struct Measures {
-    height: Pixels,
-    padding: Option<Pixels>,
-    text: Pixels,
-    radius: Pixels,
-}
-
 impl ButtonSize {
-    fn measures(self) -> Measures {
-        let (height, padding, text, radius) = match self {
-            Self::Sm => (28.0, Some(10.0), 12.0, PILL),
-            Self::Default => (32.0, Some(14.0), 13.0, MEDIUM_RADIUS),
-            Self::Lg => (36.0, Some(16.0), 13.0, MEDIUM_RADIUS),
-            Self::IconSm => (28.0, None, 13.0, PILL),
-            Self::Icon => (32.0, None, 13.0, PILL),
-            Self::IconLg => (36.0, None, 13.0, PILL),
-        };
-        Measures {
-            height: px(height),
-            padding: padding.map(px),
-            text: px(text),
-            radius,
-        }
-    }
-}
-
-struct Look {
-    fill: Hsla,
-    hover: Hsla,
-    text: Hsla,
-    shadows: Vec<BoxShadow>,
-    underlines: bool,
-}
-
-fn raised(color: Hsla, theme: &Theme) -> Vec<BoxShadow> {
-    let edge = if theme.is_dark {
-        color.blend(white().opacity(0.15))
-    } else {
-        color.blend(black().opacity(0.18))
-    };
-    vec![
-        ring(edge, HAIRLINE),
-        drop(black().opacity(0.14), px(1.0), px(2.0)),
-        top_light(white().opacity(0.12)),
-    ]
-}
-
-impl ButtonVariant {
-    fn look(self, theme: &Theme) -> Look {
-        let ink = theme.foreground;
-        let clear = transparent_black();
+    pub fn look(self) -> Look {
+        let radius = theme().radius_md;
+        let look = Look::new();
         match self {
-            Self::Default => Look {
-                fill: theme.primary,
-                hover: theme.primary.opacity(0.9),
-                text: theme.primary_foreground,
-                shadows: raised(theme.primary, theme),
-                underlines: false,
-            },
-            Self::Destructive => Look {
-                fill: theme.destructive,
-                hover: theme.destructive.opacity(0.9),
-                text: white(),
-                shadows: raised(theme.destructive, theme),
-                underlines: false,
-            },
-            Self::Outline => Self::outline(theme),
-            Self::Secondary => Look {
-                fill: ink.opacity(0.06),
-                hover: ink.opacity(0.09),
-                text: ink,
-                shadows: Vec::new(),
-                underlines: false,
-            },
-            Self::Ghost => Look {
-                fill: clear,
-                hover: ink.opacity(0.05),
-                text: ink,
-                shadows: Vec::new(),
-                underlines: false,
-            },
-            Self::Link => Look {
-                fill: clear,
-                hover: clear,
-                text: theme.primary_ink,
-                shadows: Vec::new(),
-                underlines: true,
-            },
-        }
-    }
-
-    fn outline(theme: &Theme) -> Look {
-        let ink = theme.foreground;
-        let drop_shadow = drop(black().opacity(0.05), px(1.0), px(2.0));
-        if theme.is_dark {
-            // A see-through fill would show the shadow under it.
-            let fill = theme.background.blend(ink.opacity(0.04));
-            let hover = theme.background.blend(ink.opacity(0.07));
-            let edge = theme.background.blend(ink.opacity(0.15));
-            return Look {
-                fill,
-                hover,
-                text: ink,
-                shadows: vec![ring(edge, HAIRLINE), drop_shadow],
-                underlines: false,
-            };
-        }
-        Look {
-            fill: theme.card,
-            hover: theme.card.blend(ink.opacity(0.03)),
-            text: ink,
-            shadows: vec![ring(ink.opacity(0.12), HAIRLINE), drop_shadow],
-            underlines: false,
+            Self::Sm => look
+                .h_7()
+                .px_2p5()
+                .text_size(rems(0.75))
+                .line_height(relative(4.0 / 3.0)),
+            Self::Default => look.rounded(radius).h_8().px_3p5().text_size(TEXT),
+            Self::Lg => look.rounded(radius).h_9().px_4().text_size(TEXT),
+            Self::IconSm => look.size_7(),
+            Self::Icon => look.size_8(),
+            Self::IconLg => look.size_9(),
         }
     }
 }
 
-type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
-
-#[derive(IntoElement)]
-pub struct Button {
-    id: ElementId,
-    variant: ButtonVariant,
-    size: ButtonSize,
-    disabled: bool,
-    on_click: Option<ClickHandler>,
-    children: Vec<AnyElement>,
+fn button_base() -> Look {
+    let theme = theme();
+    let glides = Moves::COLORS | Moves::SHADOW | Moves::MOVE;
+    Look::new()
+        .group("button")
+        .relative()
+        .flex()
+        .flex_shrink_0()
+        .cursor_pointer()
+        .select_none()
+        .items_center()
+        .justify_center()
+        .gap_2()
+        .whitespace_nowrap()
+        .rounded_full()
+        .line_height(relative(1.5))
+        .font_weight(FontWeight::MEDIUM)
+        .transition(glides, 150, Curve::OutStrong)
+        .focus_visible(move |look| {
+            look.ring(px(2.0), theme.ring)
+                .ring_offset(px(2.0), theme.background)
+        })
+        .active(|look| look.unless_data("aria-haspopup", |look| look.scale(0.97)))
+        .disabled(|look| look.pointer_events_none().opacity(0.5))
+        .svg_look(|look| look.flex_shrink_0())
+        .svg_default(|look| look.size_4())
 }
 
-impl Button {
-    pub fn new(id: impl Into<ElementId>) -> Self {
-        Self {
-            id: id.into(),
-            variant: ButtonVariant::default(),
-            size: ButtonSize::default(),
-            disabled: false,
-            on_click: None,
-            children: Vec::new(),
+pub fn button_variants(variant: ButtonVariant, size: ButtonSize) -> Look {
+    cn([button_base(), variant.look(), size.look()])
+}
+
+control! {
+    Button as "button" {
+        props {
+            variant: ButtonVariant = ButtonVariant::default(),
+            size: ButtonSize = ButtonSize::default(),
+            disabled: bool = false,
+            focusable_when_disabled: bool = false,
+        }
+        texts { href, r#type }
+        events {
+            on_click(ClickEvent),
+            on_mouse_down(MouseDownEvent),
+            on_pointer_down(MouseDownEvent),
+            on_pointer_up(MouseUpEvent),
+            on_pointer_leave(()),
+            on_pointer_cancel(()),
+            on_key_down(KeyDownEvent),
+            on_key_up(KeyUpEvent),
+            on_focus(()),
+            on_blur(()),
+            on_context_menu(MouseDownEvent),
+            on_mounted(FocusHandle),
         }
     }
-
-    pub fn variant(mut self, variant: ButtonVariant) -> Self {
-        self.variant = variant;
-        self
-    }
-
-    pub fn size(mut self, size: ButtonSize) -> Self {
-        self.size = size;
-        self
-    }
-
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.disabled = disabled;
-        self
-    }
-
-    pub fn on_click(
-        mut self,
-        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-    ) -> Self {
-        self.on_click = Some(Box::new(handler));
-        self
-    }
 }
 
-impl ParentElement for Button {
-    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
-        self.children.extend(elements);
+fn role_of(is_link: bool) -> Role {
+    if is_link {
+        return Role::Link;
+    }
+    Role::Button
+}
+
+struct Press {
+    on_click: Option<Callback<ClickEvent>>,
+    href: Option<SharedString>,
+    submitted: Option<Form>,
+}
+
+impl Press {
+    fn run(&self, event: &ClickEvent, window: &mut Window, cx: &mut App) {
+        let asked = control::handle(window, cx, || {
+            if let Some(on_click) = &self.on_click {
+                on_click.call(event.clone());
+            }
+        });
+        if asked.prevents_default {
+            return;
+        }
+        if let Some(form) = &self.submitted {
+            form.submit();
+        }
+        control::follow(self.href.as_deref(), cx);
     }
 }
 
 impl RenderOnce for Button {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let theme = Theme::of(cx);
-        let look = self.variant.look(&theme);
-        let measures = self.size.measures();
-        let hover_fill = look.hover;
-        let underlines = look.underlines;
-        let focus = vec![
-            ring(theme.background, FOCUS_GAP),
-            ring(theme.ring, FOCUS_REACH),
-        ];
-
-        ButtonPrimitive::new(self.id)
-            .disabled(self.disabled)
-            .flex()
-            .flex_shrink_0()
-            .items_center()
-            .justify_center()
-            .gap_2()
-            .h(measures.height)
-            .map(|button| match measures.padding {
-                Some(padding) => button.px(padding),
-                None => button.w(measures.height),
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let is_enabled = !self.disabled;
+        let hears_keys = is_enabled || self.focusable_when_disabled;
+        let held_focus = use_focus_handle(window, cx);
+        let focus = self.attributes.focus_of(&held_focus, hears_keys);
+        let events = FocusEvents {
+            on_focus: self.on_focus,
+            on_blur: self.on_blur,
+            on_mounted: self.on_mounted,
+        };
+        use_focus_events(window, cx, &focus, events);
+        if let Some(name) = self.attributes.name() {
+            let named = focus.clone();
+            use_labelled(window, cx, name, move |window, cx| named.focus(window, cx));
+        }
+        let form = try_use_context::<Form>(window, cx);
+        let submits = self.r#type.as_deref() == Some(SUBMIT);
+        let is_link = self.href.is_some();
+        let press = Press {
+            on_click: self.on_click,
+            href: self.href,
+            submitted: form.filter(|_| submits),
+        };
+        let mut attributes = self.attributes;
+        attributes.set_default_role(role_of(is_link));
+        let look = cn([button_variants(self.variant, self.size), self.look]);
+        let element = attributes.draw(look);
+        let events = PressEvents {
+            on_mouse_down: self.on_mouse_down,
+            on_pointer_down: self.on_pointer_down,
+            on_pointer_up: self.on_pointer_up,
+            on_pointer_leave: self.on_pointer_leave,
+            on_context_menu: self.on_context_menu,
+            on_key_down: self.on_key_down,
+            on_key_up: self.on_key_up,
+        };
+        let element = events.unless(self.disabled).hear(element);
+        let pressable = Pressable {
+            focus,
+            is_disabled: self.disabled,
+            is_focusable_when_disabled: self.focusable_when_disabled,
+        };
+        pressable
+            .press(element, window, move |event, window, cx| {
+                press.run(event, window, cx);
             })
-            .rounded(measures.radius)
-            .bg(look.fill)
-            .shadow(look.shadows)
-            .text_color(look.text)
-            .text_size(measures.text)
-            .font_weight(FontWeight::MEDIUM)
-            .whitespace_nowrap()
-            .cursor_pointer()
-            .when(self.disabled, |button| button.opacity(DISABLED_OPACITY))
-            .when(!self.disabled, |button| {
-                button.hover(move |style| {
-                    let style = style.bg(hover_fill);
-                    if underlines {
-                        return style.underline();
-                    }
-                    style
-                })
-            })
-            .focus_visible(move |style| style.shadow(focus))
-            .when_some(self.on_click, |button, handler| button.on_click(handler))
             .children(self.children)
+            .a11y_disabled(self.disabled)
     }
 }

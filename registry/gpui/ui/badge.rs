@@ -1,61 +1,74 @@
-use gpui::prelude::*;
-use gpui::{App, FontWeight, IntoElement, RenderOnce, SharedString, Window, div, px};
+use gpui::FontWeight;
+use ndekoui_gpui::control;
+use ndekoui_gpui::prelude::*;
 
-use ndekoui_gpui::theme::{Theme, ring};
-
+#[allow(dead_code, reason = "an app uses only some of the variants")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BadgeVariant {
     #[default]
     Default,
     Secondary,
     Outline,
+    Success,
+    Warning,
+    Info,
+    Destructive,
 }
 
-#[derive(IntoElement)]
-pub struct Badge {
-    text: SharedString,
-    variant: BadgeVariant,
+fn tinted(tint: Hsla, ink: Hsla) -> Look {
+    Look::new().bg(tint.opacity(0.1)).text_color(ink)
 }
 
-impl Badge {
-    pub fn new(text: impl Into<SharedString>) -> Self {
-        Self {
-            text: text.into(),
-            variant: BadgeVariant::default(),
+impl BadgeVariant {
+    pub fn look(self) -> Look {
+        let theme = theme();
+        let ink = theme.foreground;
+        match self {
+            Self::Default => tinted(theme.primary, theme.primary_ink),
+            Self::Secondary => Look::new().bg(ink.opacity(0.06)).text_color(ink),
+            Self::Outline => Look::new()
+                .bg(theme.card)
+                .text_color(ink)
+                .ring(theme.hairline, theme.border),
+            Self::Success => tinted(theme.success, theme.success_foreground),
+            Self::Warning => tinted(theme.warning, theme.warning_foreground),
+            Self::Info => tinted(theme.info, theme.info_foreground),
+            Self::Destructive => tinted(theme.destructive, theme.destructive_ink),
         }
     }
+}
 
-    pub fn variant(mut self, variant: BadgeVariant) -> Self {
-        self.variant = variant;
-        self
+fn badge_base() -> Look {
+    Look::new()
+        .flex()
+        .h_5()
+        .w_fit()
+        .flex_shrink_0()
+        .items_center()
+        .justify_center()
+        .gap_1()
+        .whitespace_nowrap()
+        .rounded(theme().radius_md)
+        .px_1p5()
+        .text_size(rems(0.75))
+        .line_height(relative(4.0 / 3.0))
+        .font_weight(FontWeight::MEDIUM)
+        .svg_default(|look| look.size_3())
+}
+
+pub fn badge_variants(variant: BadgeVariant) -> Look {
+    cn([badge_base(), variant.look()])
+}
+
+control! {
+    Badge as "badge" {
+        props { variant: BadgeVariant = BadgeVariant::default() }
     }
 }
 
 impl RenderOnce for Badge {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let theme = Theme::of(cx);
-        let badge = div()
-            .flex()
-            .flex_shrink_0()
-            .items_center()
-            .h(px(20.0))
-            .px(px(6.0))
-            .rounded(px(8.0))
-            .text_size(px(12.0))
-            .font_weight(FontWeight::MEDIUM)
-            .whitespace_nowrap()
-            .child(self.text);
-        match self.variant {
-            BadgeVariant::Default => badge
-                .bg(theme.primary.opacity(0.1))
-                .text_color(theme.primary_ink),
-            BadgeVariant::Secondary => badge
-                .bg(theme.foreground.opacity(0.06))
-                .text_color(theme.muted_foreground),
-            BadgeVariant::Outline => badge
-                .bg(theme.card)
-                .text_color(theme.foreground)
-                .shadow(vec![ring(theme.border, px(1.0))]),
-        }
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        let look = cn([badge_variants(self.variant), self.look]);
+        self.attributes.draw(look).children(self.children)
     }
 }
