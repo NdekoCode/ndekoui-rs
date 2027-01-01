@@ -1,9 +1,11 @@
 use gpui::Role;
-use gpui_base::A11yDisabledExt;
 use ndekoui_gpui::Orientation;
-use ndekoui_gpui::accordion::{is_item_open, next_value};
+use ndekoui_gpui::accordion::{
+    AccordionHeader, AccordionScope, AccordionTrigger as AccordionTriggerPrimitive, ItemScope,
+    is_item_open,
+};
 use ndekoui_gpui::control;
-use ndekoui_gpui::control::{Held, Pressable, use_focus_handle, use_held, use_unfolding};
+use ndekoui_gpui::control::{use_held, use_unfolding};
 use ndekoui_gpui::icons::ChevronDownIcon;
 use ndekoui_gpui::prelude::*;
 
@@ -59,14 +61,6 @@ fn content() -> Look {
         .text_color(theme().muted_foreground)
 }
 
-#[derive(Clone, Copy)]
-struct AccordionScope {
-    values: Held<Vec<String>>,
-    multiple: bool,
-    disabled: bool,
-    keep_mounted: bool,
-}
-
 control! {
     Accordion as "accordion" {
         props {
@@ -106,27 +100,6 @@ impl RenderOnce for Accordion {
             .data("disabled", self.disabled)
             .children(self.children);
         provide(scope, element)
-    }
-}
-
-#[derive(Clone)]
-struct ItemScope {
-    accordion: AccordionScope,
-    value: SharedString,
-    is_open: bool,
-    is_disabled: bool,
-    on_open_change: Option<EventHandler<bool>>,
-}
-
-impl ItemScope {
-    fn toggle(&self) {
-        let next_open = !self.is_open;
-        if let Some(on_open_change) = &self.on_open_change {
-            on_open_change.call(next_open);
-        }
-        let current = self.accordion.values.peek();
-        let next = next_value(&current, &self.value, next_open, self.accordion.multiple);
-        self.accordion.values.change(next);
     }
 }
 
@@ -170,30 +143,16 @@ control! {
 }
 
 impl RenderOnce for AccordionTrigger {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let item = use_context::<ItemScope>(window, cx);
-        let is_open = item.is_open;
-        let is_disabled = self.disabled || item.is_disabled;
-        let held_focus = use_focus_handle(window, cx);
-        let focus = self.attributes.focus_of(&held_focus, !is_disabled);
-        let mut attributes = self.attributes;
-        attributes.set_default_role(Role::Button);
-        let element = attributes
-            .draw(cn([trigger(), self.look]))
-            .aria_expanded(is_open)
-            .data("aria-expanded", is_open)
-            .data("panel-open", is_open);
-        let pressable = Pressable {
-            focus,
-            is_disabled,
-            is_focusable_when_disabled: false,
-        };
-        let button = pressable
-            .press(element, window, move |_, _, _| item.toggle())
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        let button = AccordionTriggerPrimitive::new()
+            .attributes(self.attributes)
+            .look(cn([trigger(), self.look]))
+            .disabled(self.disabled)
             .children(self.children)
-            .child(ChevronDownIcon::new().look(chevron()))
-            .a11y_disabled(is_disabled);
-        div().flex().child(button)
+            .child(ChevronDownIcon::new().look(chevron()));
+        AccordionHeader::new()
+            .look(Look::new().flex())
+            .child(button)
     }
 }
 
