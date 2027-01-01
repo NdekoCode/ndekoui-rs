@@ -1,6 +1,6 @@
-//! Draws the scenes without a window and saves them as pictures.
+//! Draws the items without a window and saves them as pictures.
 //!
-//! `pictures [name..]`, all the scenes without a name.
+//! `pictures [name..]`, all the items without a name. A shelf name takes all its items.
 
 use std::env;
 use std::fs;
@@ -8,32 +8,17 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use gpui::prelude::*;
-use gpui::{AnyElement, AnyWindowHandle, Context, HeadlessAppContext, Window, div, px, size};
+use gpui::{AnyWindowHandle, HeadlessAppContext, px, size};
 use gpui_base::Root;
-use ndekoui_gpui::theme::{FONT, Theme, theme};
-use ndekoui_gpui_gallery::scenes::SCENES;
+use ndekoui_gpui::theme::Theme;
+use ndekoui_gpui_gallery::catalogue::SHELVES;
+use ndekoui_gpui_gallery::stage::{Page, Stage};
 
 const FOLDER: &str = "pictures";
 const FRAME: Duration = Duration::from_millis(16);
 const FRAMES: usize = 40;
 const WIDTHS: [f32; 2] = [1024.0, 375.0];
 const HEIGHT: f32 = 700.0;
-
-struct Page {
-    draw: fn() -> AnyElement,
-}
-
-impl Render for Page {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .size_full()
-            .p_6()
-            .bg(theme().background)
-            .text_color(theme().foreground)
-            .font_family(FONT)
-            .child((self.draw)())
-    }
-}
 
 fn settle(cx: &mut HeadlessAppContext, window: AnyWindowHandle) {
     for _ in 0..FRAMES {
@@ -44,11 +29,11 @@ fn settle(cx: &mut HeadlessAppContext, window: AnyWindowHandle) {
     }
 }
 
-fn shoot(cx: &mut HeadlessAppContext, name: &str, draw: fn() -> AnyElement, width: f32) {
+fn shoot(cx: &mut HeadlessAppContext, page: &'static Page, mode: &str, width: f32) {
     let window = cx
         .open_window(size(px(width), px(HEIGHT)), |window, cx| {
-            let page = cx.new(|_| Page { draw });
-            cx.new(|cx| Root::new(page, window, cx))
+            let stage = cx.new(|_| Stage { page });
+            cx.new(|cx| Root::new(stage, window, cx))
         })
         .expect("a window");
     let window = AnyWindowHandle::from(window);
@@ -57,13 +42,29 @@ fn shoot(cx: &mut HeadlessAppContext, name: &str, draw: fn() -> AnyElement, widt
     let started = Instant::now();
     let picture = cx.capture_screenshot(window).expect("a picture");
     let spent = started.elapsed();
-    let path = format!("{FOLDER}/{name}.png");
+    let name = page.name;
+    let path = format!("{FOLDER}/{name}-{mode}-{width}.png");
     picture.save(path).expect("the picture file");
     println!("{name} {spent:?}");
 }
 
+fn pages_asked(asked: &[String]) -> Vec<&'static Page> {
+    let mut pages = Vec::new();
+    for (shelf, items) in SHELVES {
+        let is_shelf_asked = asked.is_empty() || asked.iter().any(|name| name == shelf);
+        for page in *items {
+            let is_page_asked = asked.iter().any(|name| name == page.name);
+            if is_shelf_asked || is_page_asked {
+                pages.push(page);
+            }
+        }
+    }
+    pages
+}
+
 fn main() {
     let asked: Vec<String> = env::args().skip(1).collect();
+    let pages = pages_asked(&asked);
     fs::create_dir_all(FOLDER).expect("the pictures folder");
     let platform = gpui_platform::current_platform(true);
     let text_system = platform.text_system();
@@ -75,13 +76,9 @@ fn main() {
     cx.update(gpui_base::init);
     for (mode, is_dark) in [("light", false), ("dark", true)] {
         cx.update(|cx| Theme::apply(cx, Theme::preset("rust", is_dark)));
-        for (name, draw) in SCENES {
-            let is_asked = asked.is_empty() || asked.iter().any(|asked| asked == name);
-            if !is_asked {
-                continue;
-            }
+        for page in &pages {
             for width in WIDTHS {
-                shoot(&mut cx, &format!("{name}-{mode}-{width}"), draw, width);
+                shoot(&mut cx, page, mode, width);
             }
         }
     }

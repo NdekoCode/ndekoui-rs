@@ -20,14 +20,19 @@ use crate::components::ui::switch::Switch;
 use crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsPanel, TabsTab};
 use crate::components::ui::textarea::Textarea;
 use crate::components::ui::wash::Wash;
+use crate::stage::{Frame, Page};
 
-pub type Scene = (&'static str, fn() -> AnyElement);
+const fn scene(name: &'static str, draw: fn() -> AnyElement) -> Page {
+    let frame = Frame::Full;
+    Page { name, frame, draw }
+}
 
-pub const SCENES: [Scene; 4] = [
-    ("buttons", buttons),
-    ("fields", fields),
-    ("tabs", tabs),
-    ("cards", cards),
+/// The primitives, which no item shows alone.
+pub const PAGES: &[Page] = &[
+    scene("buttons", buttons),
+    scene("fields", fields),
+    scene("tabs", tabs),
+    scene("cards", cards),
 ];
 
 fn column() -> gpui::Div {

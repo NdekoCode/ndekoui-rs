@@ -9,6 +9,10 @@ publish.workspace = true
 check = ["gpui/test-support", "gpui_platform/test-support"]
 
 [[bin]]
+name = "ndekoui-gpui-gallery"
+path = "src/main.rs"
+
+[[bin]]
 name = "pictures"
 required-features = ["check"]
 
@@ -22,3 +26,4 @@ gpui_platform = { workspace = true, features = ["font-kit", "runtime_shaders"] }
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 gpui_platform.workspace = true
+web-sys = { version = "0.3", features = ["Location", "Window"] }
