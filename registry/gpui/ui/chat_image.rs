@@ -154,13 +154,19 @@ impl RenderOnce for Image {
             media_type: self.media_type,
         };
         let picture = use_picture(window, cx, origin);
-        let frame = div().id("image").role(Role::Image).aria_label(self.alt);
         let Some(picture) = picture else {
-            let placeholder = Skeleton::new().look(cn([placeholder_look(), self.look]));
-            return frame.w_full().child(placeholder).into_any_element();
+            return Skeleton::new()
+                .role(Role::Image)
+                .aria_label(self.alt)
+                .aria_hidden(false)
+                .look(cn([placeholder_look(), self.look]))
+                .into_any_element();
         };
         let drawn = img(picture).max_w_full().rounded(theme().radius_lg);
-        frame
+        div()
+            .id("image")
+            .role(Role::Image)
+            .aria_label(self.alt)
             .look(cn([picture_look(), self.look]))
             .child(drawn)
             .into_any_element()
