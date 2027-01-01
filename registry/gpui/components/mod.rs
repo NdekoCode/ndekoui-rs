@@ -20,3 +20,4 @@ pub mod card;
 pub mod carousel;
 pub mod cascader;
 pub mod chart;
+pub mod checkbox;
