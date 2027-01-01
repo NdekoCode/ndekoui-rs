@@ -4,7 +4,11 @@ use ndekoui_gpui::prelude::*;
 
 const SHADOW_STRENGTH: f32 = 0.05;
 
-fn popup_transition(look: Look) -> Look {
+pub fn popup_transition() -> Look {
+    popup_moves(Look::new())
+}
+
+fn popup_moves(look: Look) -> Look {
     look.transition(Moves::OPACITY | Moves::MOVE, 150, Curve::OutStrong)
         .starting(|look| look.scale(0.95).opacity(0.0))
         .ending(|look| look.transition_duration(100).scale(0.95).opacity(0.0))
@@ -86,7 +90,7 @@ impl ControlSize {
 }
 
 pub fn popup_motion() -> Look {
-    popup_transition(Look::new())
+    popup_moves(Look::new())
 }
 
 pub fn menu_popup() -> Look {
@@ -97,7 +101,7 @@ pub fn menu_popup() -> Look {
         .overflow_y_scroll()
         .rounded(theme().radius_xl)
         .p_1();
-    popup_transition(popup)
+    popup_moves(popup)
 }
 
 pub fn menu_item() -> Look {
@@ -167,7 +171,6 @@ pub fn overlay_backdrop() -> Look {
         .inset_0()
         .z(50)
         .bg(black().opacity(0.4))
-        .backdrop_blur(px(4.0))
         .transition(Moves::OPACITY, 200, Curve::Default)
         .starting(|look| look.opacity(0.0))
         .ending(|look| look.opacity(0.0))
