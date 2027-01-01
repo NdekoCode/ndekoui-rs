@@ -6,12 +6,12 @@
 
 use gpui::{Bounds, KeyDownEvent, LongPressEvent, Pixels, Point, TouchPhase, canvas, size};
 use ndekoui_gpui::layer::{Anchor, Spot, parts};
+use ndekoui_gpui::menu::{Content, Edge, Menu, MenuRoot, menu_content, use_menu_root};
 use ndekoui_gpui::popup::OpenChangeReason;
 use ndekoui_gpui::prelude::*;
 
-use crate::components::ui::dropdown_menu::{
-    Align, Content, Edge, Menu, MenuRoot, Side, menu_content, use_menu_root,
-};
+use crate::components::lib::recipes::menu_popup;
+use crate::components::ui::dropdown_menu::{Align, Side};
 pub use crate::components::ui::dropdown_menu::{
     DropdownMenuCheckboxItem as ContextMenuCheckboxItem, DropdownMenuGroup as ContextMenuGroup,
     DropdownMenuGroupLabel as ContextMenuGroupLabel, DropdownMenuItem as ContextMenuItem,
@@ -158,7 +158,7 @@ impl RenderOnce for ContextMenuContent {
         self.attributes.set_default_label(Some(label));
         let content = Content {
             menu,
-            look: self.look,
+            look: cn([menu_popup(), self.look]),
             spot: Spot {
                 side: Side::Bottom,
                 side_offset: SIDE_OFFSET,

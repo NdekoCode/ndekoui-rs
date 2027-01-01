@@ -7,12 +7,12 @@
 use gpui::{FocusHandle, KeyDownEvent, Role};
 use ndekoui_gpui::control::{self, Attributes, use_focus_handle};
 use ndekoui_gpui::layer::{BareButton, Spot, anchor_probe, button_with_focus, parts, use_anchor};
+use ndekoui_gpui::menu::{Content, Edge, Menu, MenuRoot, menu_content, opens_menu, use_menu_root};
 use ndekoui_gpui::popup::OpenChangeReason;
 use ndekoui_gpui::prelude::*;
 
-use crate::components::ui::dropdown_menu::{
-    Align, Content, Edge, Menu, MenuRoot, Side, menu_content, opens_menu, use_menu_root,
-};
+use crate::components::lib::recipes::menu_popup;
+use crate::components::ui::dropdown_menu::{Align, Side};
 pub use crate::components::ui::dropdown_menu::{
     DropdownMenuCheckboxItem as MenubarCheckboxItem, DropdownMenuGroup as MenubarGroup,
     DropdownMenuGroupLabel as MenubarGroupLabel, DropdownMenuItem as MenubarItem,
@@ -257,7 +257,7 @@ impl RenderOnce for MenubarMenu {
             .child(button);
         let content = Content {
             menu,
-            look: self.look,
+            look: cn([menu_popup(), self.look]),
             spot: Spot {
                 side: Side::Bottom,
                 side_offset: SIDE_OFFSET,
