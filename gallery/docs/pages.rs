@@ -937,7 +937,7 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Text("The "),
                 Inline::Code("ndekoui"),
                 Inline::Text(
-                    " command sets a project up, adds items to it and connects AI editors. It is the same for Leptos and Dioxus. ",
+                    " command sets a project up, adds items to it and connects AI editors. It is the same for Leptos, Dioxus and GPUI. ",
                 ),
                 Inline::Link {
                     href: "/docs/installation",
@@ -11033,7 +11033,7 @@ pub static PAGES: &[DocsPage] = &[
                 children: &[Inline::Text("Installation")],
             },
             Block::Paragraph(&[Inline::Text(
-                "ndekoui copies the Rust source of an item into your project, with the pieces it uses, and the files become your own code. It works with Leptos and Dioxus, and with Tailwind CSS 4.",
+                "ndekoui copies the Rust source of an item into your project, with the pieces it uses, and the files become your own code. It works with Leptos, Dioxus and GPUI. Leptos and Dioxus are styled with Tailwind CSS 4, GPUI in Rust.",
             )]),
             Block::Steps(&[
                 Block::Step {
