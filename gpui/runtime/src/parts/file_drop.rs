@@ -60,10 +60,8 @@ impl FileData {
     pub fn read(path: PathBuf) -> Option<Self> {
         let metadata = std::fs::metadata(&path).ok()?;
         let is_file = metadata.is_file();
-        is_file.then(|| Self {
-            path,
-            size: metadata.len(),
-        })
+        let size = metadata.len();
+        is_file.then_some(Self { path, size })
     }
 
     pub fn path(&self) -> &Path {

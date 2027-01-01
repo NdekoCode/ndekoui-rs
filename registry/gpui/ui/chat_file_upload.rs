@@ -1,10 +1,8 @@
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
-use std::path::{Path, PathBuf};
-
-use gpui::{ExternalPaths, PathPromptOptions, Point, Role, anchored, deferred};
-use ndekoui_gpui::file_drop::added_files;
-use ndekoui_gpui::file_upload::{ANY_TYPE, FileFacts, is_accepted};
+use gpui::{Point, Role, anchored, deferred};
+pub use ndekoui_gpui::file_drop::FileData;
+use ndekoui_gpui::file_drop::{FileDrop, FileInput, added_files, use_window_file_drop};
 use ndekoui_gpui::motion::{CubicBezier, PresenceMotion, Target, Transition, use_presence};
 use ndekoui_gpui::prelude::*;
 
@@ -56,8 +54,6 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-const CATCHER_LAYER: usize = 50;
-
 const CONTENT_LAYER: usize = 51;
 
 fn presence_of(should_reduce_motion: bool) -> PresenceMotion {
@@ -79,103 +75,20 @@ fn content_look() -> Look {
         .pointer_events_none()
 }
 
-fn media_type_of(extension: &str) -> Option<&'static str> {
-    let media_type = match extension {
-        "png" => "image/png",
-        "jpg" | "jpeg" => "image/jpeg",
-        "gif" => "image/gif",
-        "webp" => "image/webp",
-        "svg" => "image/svg+xml",
-        "bmp" => "image/bmp",
-        "avif" => "image/avif",
-        "heic" => "image/heic",
-        "tif" | "tiff" => "image/tiff",
-        "ico" => "image/x-icon",
-        "pdf" => "application/pdf",
-        "json" => "application/json",
-        "zip" => "application/zip",
-        "doc" => "application/msword",
-        "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "xls" => "application/vnd.ms-excel",
-        "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "txt" => "text/plain",
-        "md" => "text/markdown",
-        "csv" => "text/csv",
-        "html" => "text/html",
-        "mp4" => "video/mp4",
-        "mov" => "video/quicktime",
-        "webm" => "video/webm",
-        "mp3" => "audio/mpeg",
-        "wav" => "audio/wav",
-        "m4a" => "audio/mp4",
-        _ => return None,
-    };
-    Some(media_type)
-}
-
-/// A file the person dropped or chose.
-#[derive(Clone, Debug, PartialEq, Eq)]
-ndekoui_gpui::default_new!(FileUpload);
-pub struct FileData {
-    path: PathBuf,
-}
-
-impl From<PathBuf> for FileData {
-    fn from(path: PathBuf) -> Self {
-        Self { path }
-    }
-}
-
-impl FileData {
-    pub fn path(&self) -> &Path {
-        &self.path
-    }
-
-    pub fn name(&self) -> String {
-        let name = self.path.file_name().unwrap_or_default();
-        name.to_string_lossy().into_owned()
-    }
-
-    pub fn size(&self) -> u64 {
-        let facts = std::fs::metadata(&self.path);
-        facts.map(|facts| facts.len()).unwrap_or_default()
-    }
-
-    pub fn content_type(&self) -> Option<String> {
-        let extension = self.path.extension()?;
-        let extension = extension.to_string_lossy().to_lowercase();
-        media_type_of(&extension).map(str::to_string)
-    }
-
-    pub async fn read_bytes(&self) -> std::io::Result<Vec<u8>> {
-        std::fs::read(&self.path)
-    }
-
-    fn facts(&self) -> FileFacts {
-        let media_type = self.content_type().unwrap_or_default();
-        FileFacts::new(self.name(), self.size(), media_type)
-    }
-}
-
-fn files_of(paths: &[PathBuf]) -> Vec<FileData> {
-    paths.iter().cloned().map(FileData::from).collect()
-}
-
 #[derive(Clone, Copy)]
 pub struct FileUploadContext {
-    is_dragging: bool,
-    asks_for_files: Signal<bool>,
+    file_drop: FileDrop,
     multiple: bool,
     disabled: bool,
 }
 
 impl FileUploadContext {
     pub fn is_dragging(&self) -> bool {
-        self.is_dragging
+        self.file_drop.is_dragging()
     }
 
     pub fn open_picker(&self) {
-        self.asks_for_files.set(true);
+        self.file_drop.open_picker();
     }
 
     pub fn multiple(&self) -> bool {
@@ -195,7 +108,6 @@ pub fn use_file_upload(window: &mut Window, cx: &mut App) -> FileUploadContext {
 pub struct FileUpload {
     key: Key,
     on_files_added: Option<Callback<Vec<FileData>>>,
-ndekoui_gpui::default_new!(FileUploadTrigger);
     multiple: bool,
     accept: Option<SharedString>,
     disabled: bool,
@@ -203,6 +115,7 @@ ndekoui_gpui::default_new!(FileUploadTrigger);
 }
 
 component!(FileUpload);
+ndekoui_gpui::default_new!(FileUpload);
 
 impl FileUpload {
     #[track_caller]
@@ -244,45 +157,6 @@ impl ParentElement for FileUpload {
     }
 }
 
-/// Asks for files with the panel of the system, which cannot leave out the other types itself.
-fn pick_files(
-    multiple: bool,
-    accept: Option<SharedString>,
-    on_files_added: Option<Callback<Vec<FileData>>>,
-    cx: &mut App,
-) {
-ndekoui_gpui::default_new!(FileUploadContent);
-    let picked = cx.prompt_for_paths(PathPromptOptions {
-        files: true,
-        directories: false,
-        multiple,
-        prompt: None,
-    });
-    spawn(async move {
-        let Ok(Ok(Some(paths))) = picked.await else {
-            return;
-        };
-        let accept = accept.as_deref().unwrap_or(ANY_TYPE);
-        let mut files = files_of(&paths);
-        files.retain(|file| is_accepted(accept, &file.facts()));
-        hand_files(files, multiple, &on_files_added);
-    });
-}
-
-fn hand_files(
-    files: Vec<FileData>,
-    multiple: bool,
-    on_files_added: &Option<Callback<Vec<FileData>>>,
-) {
-    if files.is_empty() {
-        return;
-    }
-    let added = added_files(files, multiple);
-    if let Some(on_files_added) = on_files_added {
-        on_files_added.call(added);
-    }
-}
-
 fn over_window(content: impl IntoElement, layer: usize) -> impl IntoElement {
     let corner = Point::default();
     let placed = anchored().position(corner).child(content);
@@ -291,50 +165,24 @@ fn over_window(content: impl IntoElement, layer: usize) -> impl IntoElement {
 
 impl RenderOnce for FileUpload {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let has_files_over = use_signal(window, cx, || false);
-        let asks_for_files = use_signal(window, cx, || false);
         let multiple = self.multiple;
         let disabled = self.disabled;
-        let on_files_added = self.on_files_added;
-        let has_lost_files = has_files_over.get() && !cx.has_active_drag();
-        if has_lost_files {
-            has_files_over.set(false);
-        }
-        if asks_for_files.get() {
-            asks_for_files.set(false);
-            pick_files(multiple, self.accept, on_files_added.clone(), cx);
-        }
-        let is_dragging = has_files_over.get() && !disabled;
-        let watcher = div()
-            .absolute()
-            .on_drag_move::<ExternalPaths>(move |_, _, _| {
-                let is_known = *has_files_over.peek();
-                if !is_known {
-                    has_files_over.set(true);
-                }
+        let file_drop = use_window_file_drop(window, cx, disabled);
+        let input = FileInput::new(file_drop)
+            .multiple(multiple)
+            .when_some(self.accept, FileInput::accept)
+            .when_some(self.on_files_added, |input, on_files_added| {
+                input.on_change(move |files| {
+                    let added = added_files(files, multiple);
+                    on_files_added.call(added);
+                })
             });
-        let catcher = is_dragging.then(|| {
-            let catcher = div().id("catcher").w(vw(100.0)).h(vh(100.0)).on_drop(
-                move |dropped: &ExternalPaths, _, _| {
-                    has_files_over.set(false);
-                    let files = files_of(dropped.paths());
-                    hand_files(files, multiple, &on_files_added);
-                },
-            );
-            over_window(catcher, CATCHER_LAYER)
-        });
         let context = FileUploadContext {
-            is_dragging,
-            asks_for_files,
+            file_drop,
             multiple,
             disabled,
         };
-        let content = div()
-            .flex()
-            .flex_col()
-            .children(self.children)
-            .child(watcher)
-            .children(catcher);
+        let content = div().flex().flex_col().children(self.children).child(input);
         provide(context, content)
     }
 }
@@ -347,6 +195,7 @@ pub struct FileUploadTrigger {
 }
 
 component!(FileUploadTrigger);
+ndekoui_gpui::default_new!(FileUploadTrigger);
 
 impl FileUploadTrigger {
     #[track_caller]
@@ -402,6 +251,7 @@ pub struct FileUploadContent {
 }
 
 component!(FileUploadContent);
+ndekoui_gpui::default_new!(FileUploadContent);
 
 impl FileUploadContent {
     #[track_caller]

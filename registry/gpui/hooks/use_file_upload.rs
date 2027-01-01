@@ -1,108 +1,20 @@
 #![allow(dead_code, reason = "a project calls it where it draws an upload")]
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use gpui::{AsyncApp, DragMoveEvent, ExternalPaths, PathPromptOptions};
+pub use ndekoui_gpui::file_drop::FileData;
+use ndekoui_gpui::file_drop::files_of;
 use ndekoui_gpui::file_upload::{self, FileFacts, UploadRules, plan_added};
 use ndekoui_gpui::prelude::*;
 
 const IMAGE_FAMILY: &str = "image/";
 
-/// A path tells no media type: these are the ones of the usual endings.
-const MEDIA_TYPES: [(&str, &str); 26] = [
-    ("avif", "image/avif"),
-    ("bmp", "image/bmp"),
-    ("csv", "text/csv"),
-    (
-        "docx",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    ),
-    ("gif", "image/gif"),
-    ("html", "text/html"),
-    ("jpeg", "image/jpeg"),
-    ("jpg", "image/jpeg"),
-    ("json", "application/json"),
-    ("m4a", "audio/mp4"),
-    ("md", "text/markdown"),
-    ("mov", "video/quicktime"),
-    ("mp3", "audio/mpeg"),
-    ("mp4", "video/mp4"),
-    ("pdf", "application/pdf"),
-    ("png", "image/png"),
-    (
-        "pptx",
-        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    ),
-    ("svg", "image/svg+xml"),
-    ("tiff", "image/tiff"),
-    ("txt", "text/plain"),
-    ("wav", "audio/wav"),
-    ("webm", "video/webm"),
-    ("webp", "image/webp"),
-    (
-        "xlsx",
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    ),
-    ("xml", "text/xml"),
-    ("zip", "application/zip"),
-];
-
 static NEXT_FILE_NUMBER: AtomicU64 = AtomicU64::new(1);
 
 pub fn format_bytes(bytes: u64, decimals: i32) -> String {
     file_upload::format_bytes(bytes, decimals)
-}
-
-fn media_type_of(path: &Path) -> String {
-    let extension = path.extension().unwrap_or_default();
-    let extension = extension.to_string_lossy().to_lowercase();
-    let known = MEDIA_TYPES.iter().find(|(ending, _)| *ending == extension);
-    known.map_or_else(String::new, |(_, media_type)| media_type.to_string())
-}
-
-/// A file of the machine, picked or dropped.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct FileData {
-    path: PathBuf,
-    size: u64,
-}
-
-impl FileData {
-    fn read(path: PathBuf) -> Option<Self> {
-        let metadata = std::fs::metadata(&path).ok()?;
-        let is_file = metadata.is_file();
-        is_file.then(|| Self {
-            path,
-            size: metadata.len(),
-        })
-    }
-
-    pub fn path(&self) -> &Path {
-        &self.path
-    }
-
-    pub fn name(&self) -> String {
-        let name = self.path.file_name().unwrap_or_default();
-        name.to_string_lossy().into_owned()
-    }
-
-    pub fn size(&self) -> u64 {
-        self.size
-    }
-
-    pub fn media_type(&self) -> String {
-        media_type_of(&self.path)
-    }
-
-    fn facts(&self) -> FileFacts {
-        FileFacts::new(self.name(), self.size, self.media_type())
-    }
-}
-
-fn files_of(paths: &[PathBuf]) -> Vec<FileData> {
-    let files = paths.iter().cloned().map(FileData::read);
-    files.flatten().collect()
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -213,7 +125,7 @@ fn preview_of(file: &FileData) -> Option<String> {
     if !is_image {
         return None;
     }
-    let path = file.path.to_string_lossy();
+    let path = file.path().to_string_lossy();
     Some(path.into_owned())
 }
 
