@@ -239,7 +239,7 @@ impl RenderOnce for DottedMap {
         let should_reduce_motion = use_prefers_reduced_motion(cx);
         let radius = self.marker_size / 2.0;
         let ratio = VIEW_WIDTH / VIEW_HEIGHT;
-        let dots = ink(&map_drawing(self.dot_size));
+        let dots = ink(map_drawing(self.dot_size));
         let dots = div()
             .size_full()
             .look(cn([dots_look(), self.dot_look]))

@@ -98,7 +98,7 @@ impl ScreenMedia {
     }
 
     /// What does not fit is cut at the bottom instead of on both sides.
-    fn from_top(mut self) -> Self {
+    fn cut_at_bottom(mut self) -> Self {
         self.is_from_top = true;
         self
     }
@@ -457,7 +457,7 @@ impl RenderOnce for Safari {
             screen = screen.aspect_ratio(ratio as f32);
             content = content.absolute().inset_0().overflow_y_scroll();
         }
-        let media = media.map(|media| ScreenMedia::new(media, self.alt).from_top());
+        let media = media.map(|media| ScreenMedia::new(media, self.alt).cut_at_bottom());
         let screen = div()
             .look(screen)
             .children(media)

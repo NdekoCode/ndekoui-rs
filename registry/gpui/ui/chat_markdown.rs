@@ -355,11 +355,9 @@ fn item_element(marker: String, item: ListItem, ids: &mut Ids) -> gpui::Div {
 
 fn list_element(is_ordered: bool, start: u64, items: Vec<ListItem>, ids: &mut Ids) -> AnyElement {
     let mut rows = Vec::new();
-    let mut number = start;
-    for item in items {
+    for (number, item) in (start..).zip(items) {
         let marker = marker_of(is_ordered, number);
         rows.push(item_element(marker, item, ids));
-        number += 1;
     }
     let id = ElementId::from(("list", ids.next()));
     div()
@@ -450,9 +448,9 @@ pub struct Markdown {
     text: SharedString,
     look: Look,
 }
-ndekoui_gpui::default_new!(Markdown);
 
 component!(Markdown);
+ndekoui_gpui::default_new!(Markdown);
 
 impl Markdown {
     #[track_caller]

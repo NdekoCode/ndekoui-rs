@@ -29,13 +29,15 @@ struct Press {
     current: Option<Vec<f64>>,
 }
 
+type DetailedChange = Callback<(Vec<f64>, SliderChangeReason)>;
+
 /// Provided by the root to its parts.
 #[derive(Clone, Copy)]
 pub struct SliderScope {
     values: Held<Vec<f64>>,
     range: CopyValue<SliderRange>,
     collision: CopyValue<ThumbCollision>,
-    on_details: CopyValue<Option<Callback<(Vec<f64>, SliderChangeReason)>>>,
+    on_details: CopyValue<Option<DetailedChange>>,
     on_committed: CopyValue<Option<Callback<Vec<f64>>>>,
     focuses: CopyValue<Vec<FocusHandle>>,
     dragging: Signal<bool>,

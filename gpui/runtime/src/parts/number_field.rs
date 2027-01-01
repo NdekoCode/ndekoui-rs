@@ -28,13 +28,15 @@ fn press_reason_of(direction: f64) -> NumberFieldChangeReason {
     NumberFieldChangeReason::DecrementPress
 }
 
+type NumberChange = EventHandler<(Option<f64>, NumberFieldChangeReason)>;
+
 /// The number, and the text that shows it while someone types. Provided by the root to its parts.
 #[derive(Clone, Copy)]
 struct Number {
     own_value: Signal<Option<f64>>,
     /// A caller that clears the number hands nothing: the own value, cleared too, then shows.
     given: CopyValue<Option<f64>>,
-    on_change: CopyValue<Option<EventHandler<(Option<f64>, NumberFieldChangeReason)>>>,
+    on_change: CopyValue<Option<NumberChange>>,
     rules: CopyValue<NumberFieldRules>,
     typed: Signal<String>,
     /// The text is the one typed, not the number written with its format.

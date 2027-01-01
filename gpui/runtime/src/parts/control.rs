@@ -325,18 +325,6 @@ macro_rules! attributes {
     };
 }
 
-/// Declares a component of `ui/`: its struct, `new()`, `.key(..)`, `.look(..)`, its children, one
-/// builder per prop, and the builders of [`attributes!`]. `props` have a default, `options` and
-/// `texts` are optional, `events` are optional handlers, `numbers` are optional HTML numbers. The text after `as` is its element
-/// id, and its `data-slot` for the looks around.
-#[macro_export]
-macro_rules! control {
-    (
-        $(#[$meta:meta])*
-        $name:ident as $id:literal {
-            $(props { $($prop:ident: $kind:ty = $default:expr),* $(,)? })?
-            $(options { $($option:ident: $given:ty),* $(,)? })?
-            $(texts { $($text:ident),* $(,)? })?
 /// `Default` for a component whose `new()` takes nothing. Its key is where it is asked for.
 #[macro_export]
 macro_rules! default_new {
@@ -353,6 +341,18 @@ macro_rules! default_new {
     };
 }
 
+/// Declares a component of `ui/`: its struct, `new()`, `.key(..)`, `.look(..)`, its children, one
+/// builder per prop, and the builders of [`attributes!`]. `props` have a default, `options` and
+/// `texts` are optional, `events` are optional handlers, `numbers` are optional HTML numbers. The text after `as` is its element
+/// id, and its `data-slot` for the looks around.
+#[macro_export]
+macro_rules! control {
+    (
+        $(#[$meta:meta])*
+        $name:ident as $id:literal {
+            $(props { $($prop:ident: $kind:ty = $default:expr),* $(,)? })?
+            $(options { $($option:ident: $given:ty),* $(,)? })?
+            $(texts { $($text:ident),* $(,)? })?
             $(events { $($event:ident($argument:ty)),* $(,)? })?
             $(numbers { $($number:ident),* $(,)? })?
         }
@@ -373,6 +373,7 @@ macro_rules! default_new {
 
         $crate::component!($name);
         $crate::attributes!($name);
+        $crate::default_new!($name);
 
         #[allow(dead_code)]
         impl $name {
@@ -384,7 +385,6 @@ macro_rules! default_new {
                     attributes: $crate::control::Attributes::new($id),
                     children: Vec::new(),
                     $($($prop: $default,)*)?
-        $crate::default_new!($name);
                     $($($option: None,)*)?
                     $($($text: None,)*)?
                     $($($event: None,)*)?

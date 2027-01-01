@@ -146,12 +146,14 @@ struct Press {
     current: Option<Vec<f64>>,
 }
 
+type DetailedChange = Callback<(Vec<f64>, SliderChangeReason)>;
+
 #[derive(Clone, Copy)]
 struct SliderScope {
     values: control::Held<Vec<f64>>,
     range: CopyValue<SliderRange>,
     collision: CopyValue<ThumbCollision>,
-    on_details: CopyValue<Option<Callback<(Vec<f64>, SliderChangeReason)>>>,
+    on_details: CopyValue<Option<DetailedChange>>,
     on_committed: CopyValue<Option<Callback<Vec<f64>>>>,
     focuses: CopyValue<Vec<FocusHandle>>,
     dragging: Signal<bool>,
