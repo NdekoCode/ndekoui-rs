@@ -1,6 +1,6 @@
 # ndekoui
 
-Adds [ndekoui](https://rs.ndekocode.dev) components to your project. The command looks at the project and takes the version that fits: Leptos, Dioxus or React. The source is copied in and becomes your own code.
+Adds [ndekoui](https://rs.ndekocode.dev) components to your project. The command looks at the project and takes the version that fits: Leptos, Dioxus, GPUI or React. The source is copied in and becomes your own code.
 
 ```bash
 npx ndekoui init
@@ -11,7 +11,7 @@ npx ndekoui add button
 
 In a Rust project:
 
-- `init` lays the theme down beside your Tailwind CSS 4 input.
+- `init` lays the theme down beside your Tailwind CSS 4 input. A GPUI project has no Tailwind: there it adds the crates and prints the calls your entry file misses.
 - `add <item>` copies an item with everything it needs. It reads your `Cargo.toml` to tell Leptos from Dioxus.
 - `list` shows the items.
 - `mcp init --client claude` connects Claude Code to the catalogue. Cursor, VS Code and Codex work too.
