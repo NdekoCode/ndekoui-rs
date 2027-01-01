@@ -5,8 +5,8 @@ use std::rc::Rc;
 use gpui::{ClickEvent, FocusHandle, KeyDownEvent, MouseDownEvent, Role};
 use gpui_base::input::InputMode;
 use ndekoui_gpui::combobox::{
-    ChipFocus, ChipKey, ClosedInput, base_equal, chip_key_down, filter_indices, input_after_close,
-    toggled, without_index,
+    ChipFocus, ChipKey, ClosedInput, ComboboxItems, base_equal, chip_key_down, filter_indices,
+    input_after_close, toggled, without_index,
 };
 use ndekoui_gpui::control::{
     self, Attributes, FocusEvents, Held, focus, name_from_label, nothing, text_of,
@@ -22,8 +22,10 @@ use ndekoui_gpui::layer::{
 use ndekoui_gpui::look::Boxed;
 use ndekoui_gpui::popup::OpenChangeReason;
 use ndekoui_gpui::prelude::*;
+use ndekoui_gpui::select::{choice_checks, use_choice_in_field};
 use ndekoui_gpui::text_field::{TextSettings, focus_act, paint_text, use_text_field};
 
+pub use ndekoui_gpui::combobox::use_combobox_items;
 pub use ndekoui_gpui::position::{Align, Side};
 pub use ndekoui_gpui::select::ItemLabel;
 
@@ -32,7 +34,7 @@ use crate::components::lib::recipes::{
 };
 use crate::components::ui::label::use_labelled;
 use crate::components::ui::popover::plain_part;
-use crate::components::ui::select::{Choice, choice_checks, choice_row, use_choice_in_field};
+use crate::components::ui::select::{Choice, choice_row};
 
 const EXIT_MS: u64 = 100;
 
@@ -541,13 +543,10 @@ impl RenderOnce for Combobox {
         use_choice_in_field(window, cx, field, joined, move |value| {
             choice_checks(value, is_required, is_editable)
         });
-        provide(layer, provide(context, parts(self.children)))
+        let items = ComboboxItems(context.filtered);
+        let children = provide(items, parts(self.children));
+        provide(layer, provide(context, children))
     }
-}
-
-/// The rows that the text lets through, for a list that draws them itself.
-pub fn use_combobox_items(window: &mut Window, cx: &mut App) -> CopyValue<Vec<ItemLabel>> {
-    use_context::<ComboboxContext>(window, cx).filtered
 }
 
 fn mark_part(part: Boxed, context: ComboboxContext) -> Boxed {
