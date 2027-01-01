@@ -1,13 +1,13 @@
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
-use gpui::{Bounds, BoxShadow, FontWeight, Pixels, Role, black};
-use gpui_base::A11yDisabledExt;
+use gpui::{Bounds, BoxShadow, FontWeight, Pixels, black};
 use ndekoui_gpui::Orientation;
 use ndekoui_gpui::control;
-use ndekoui_gpui::control::{
-    Held, Place, Pressable, Roving, nothing, use_focus_handle, use_held, use_place, use_roving,
-};
 use ndekoui_gpui::prelude::*;
+use ndekoui_gpui::tabs::{
+    Tabs as TabsPrimitive, TabsList as TabsListPrimitive, TabsPanel as TabsPanelPrimitive,
+    TabsScope, TabsTab as TabsTabPrimitive,
+};
 
 const LIST_GROUP: &str = "tabs-list";
 
@@ -20,8 +20,6 @@ const UNDERLINE_KEY: &str = "variant=underline";
 const SEGMENTED_KEY: &str = "variant=segmented";
 
 const VERTICAL_KEY: &str = "orientation=vertical";
-
-const HORIZONTAL_KEY: &str = "orientation=horizontal";
 
 fn tabs() -> Look {
     Look::new()
@@ -156,20 +154,6 @@ impl TabsListVariant {
     }
 }
 
-#[derive(Clone, Copy)]
-struct TabsScope {
-    chosen: Held<Option<SharedString>>,
-    is_given: bool,
-    orientation: Orientation,
-    place: Place,
-}
-
-#[derive(Clone, Copy)]
-struct ListScope {
-    roving: Roving,
-    activate_on_focus: bool,
-}
-
 control! {
     Tabs as "tabs" {
         props { orientation: Orientation = Orientation::default() }
@@ -179,49 +163,18 @@ control! {
 }
 
 impl RenderOnce for Tabs {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let is_given = self.value.is_some();
-        let on_value_change = self.on_value_change;
-        let on_change = Callback::new(move |next: Option<SharedString>| {
-            let next = next.unwrap_or_default();
-            if let Some(on_value_change) = &on_value_change {
-                on_value_change.call(next.to_string());
-            }
-        });
-        let default_value = self.default_value;
-        let given = self.value.map(Some);
-        let chosen = use_held(window, cx, given, || default_value, Some(on_change));
-        let place = use_place(window, cx);
-        let is_vertical = self.orientation == Orientation::Vertical;
-        let look = cn([tabs(), self.look]);
-        let content = self
-            .attributes
-            .draw(look)
-            .data(VERTICAL_KEY, is_vertical)
-            .data(HORIZONTAL_KEY, !is_vertical)
-            .children(self.children);
-        let scope = TabsScope {
-            chosen,
-            is_given,
-            orientation: self.orientation,
-            place,
-        };
-        provide(scope, content)
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        TabsPrimitive::new()
+            .attributes(self.attributes)
+            .look(cn([tabs(), self.look]))
+            .orientation(self.orientation)
+            .when_some(self.value, TabsPrimitive::value)
+            .when_some(self.default_value, TabsPrimitive::default_value)
+            .when_some(self.on_value_change, |tabs, on_value_change| {
+                tabs.on_value_change(move |value| on_value_change.call(value))
+            })
+            .children(self.children)
     }
-}
-
-/// Without a choice of the caller, the first tab that can be chosen is.
-fn use_fallback(window: &mut Window, cx: &mut App, tabs: TabsScope, roving: Roving) {
-    use_effect(window, cx, move || {
-        let current = tabs.chosen.get();
-        let is_choice = current.is_some_and(|value| roving.can_choose(&value));
-        if tabs.is_given || is_choice {
-            return;
-        }
-        if let Some(first) = roving.first() {
-            tabs.chosen.change(Some(first));
-        }
-    });
 }
 
 control! {
@@ -237,29 +190,21 @@ control! {
 impl RenderOnce for TabsList {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let tabs = use_context::<TabsScope>(window, cx);
-        let roving = use_roving(window, cx, tabs.orientation.into(), self.loop_focus);
-        use_fallback(window, cx, tabs, roving);
         let is_underline = self.variant == TabsListVariant::Underline;
         let indicator = tabs.place.in_row().map(|tab| {
             let look = self.variant.indicator_look(tab);
             div().id("tabs-indicator").look(look)
         });
         let own = self.variant.list_look().group(LIST_GROUP);
-        let look = cn([own, self.look]);
-        let mut attributes = self.attributes;
-        attributes.set_default_role(Role::TabList);
-        let list = attributes
-            .draw(look)
+        TabsListPrimitive::new()
+            .attributes(self.attributes)
+            .look(cn([own, self.look]))
+            .activate_on_focus(self.activate_on_focus)
+            .loop_focus(self.loop_focus)
             .data(UNDERLINE_KEY, is_underline)
             .data(SEGMENTED_KEY, !is_underline)
-            .child(tabs.place.of_row())
             .children(indicator)
-            .children(self.children);
-        let scope = ListScope {
-            roving,
-            activate_on_focus: self.activate_on_focus,
-        };
-        provide(scope, list)
+            .children(self.children)
     }
 }
 
@@ -271,49 +216,13 @@ control! {
 }
 
 impl RenderOnce for TabsTab {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let tabs = use_context::<TabsScope>(window, cx);
-        let list = use_context::<ListScope>(window, cx);
-        let value = self.value.unwrap_or_default();
-        let chosen = tabs.chosen.get();
-        let is_active = chosen.as_ref() == Some(&value);
-        let held_focus = use_focus_handle(window, cx);
-        let is_stop = list
-            .roving
-            .join(window, &value, &held_focus, self.disabled, chosen.as_ref());
-        let focus = self.attributes.focus_of(&held_focus, is_stop);
-        let look = cn([tab(), self.look]);
-        let mut attributes = self.attributes;
-        attributes.set_default_role(Role::Tab);
-        let element = attributes
-            .draw(look)
-            .aria_selected(is_active)
-            .data("active", is_active)
-            .data("aria-selected", is_active);
-        let pressable = Pressable {
-            focus,
-            is_disabled: self.disabled,
-            is_focusable_when_disabled: true,
-        };
-        let pressed = value.clone();
-        let place = is_active.then(|| tabs.place.of_item());
-        pressable
-            .press(element, window, move |_, _, _| {
-                let is_same = tabs.chosen.peek().as_ref() == Some(&pressed);
-                if !is_same {
-                    tabs.chosen.change(Some(pressed.clone()));
-                }
-            })
-            .on_key_down(move |event, window, cx| {
-                let next = list.roving.press(event, &value, window, cx);
-                let activated = next.filter(|_| list.activate_on_focus);
-                if let Some(next) = activated {
-                    tabs.chosen.change(Some(next.value));
-                }
-            })
-            .children(place)
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        TabsTabPrimitive::new()
+            .attributes(self.attributes)
+            .look(cn([tab(), self.look]))
+            .disabled(self.disabled)
+            .when_some(self.value, TabsTabPrimitive::value)
             .children(self.children)
-            .a11y_disabled(self.disabled)
     }
 }
 
@@ -325,30 +234,13 @@ control! {
 }
 
 impl RenderOnce for TabsPanel {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let tabs = use_context::<TabsScope>(window, cx);
-        let is_open = tabs.chosen.get() == self.value;
-        let is_drawn = is_open || self.keep_mounted;
-        if !is_drawn {
-            return nothing();
-        }
-        let is_vertical = tabs.orientation == Orientation::Vertical;
-        let held_focus = use_focus_handle(window, cx);
-        let focus = self.attributes.focus_of(&held_focus, is_open);
-        let mut shown = Look::new();
-        if !is_open {
-            shown = shown.hidden();
-        }
-        let mut attributes = self.attributes;
-        attributes.set_default_role(Role::TabPanel);
-        attributes
-            .draw(cn([panel(), shown, self.look]))
-            .data(VERTICAL_KEY, is_vertical)
-            .data(HORIZONTAL_KEY, !is_vertical)
-            .data("hidden", !is_open)
-            .track_focus(&focus)
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        TabsPanelPrimitive::new()
+            .attributes(self.attributes)
+            .look(cn([panel(), self.look]))
+            .keep_mounted(self.keep_mounted)
+            .when_some(self.value, TabsPanelPrimitive::value)
             .children(self.children)
-            .into_any_element()
     }
 }
 
