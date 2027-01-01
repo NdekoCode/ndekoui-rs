@@ -1,0 +1,42 @@
+[workspace]
+
+[package]
+name = "ndekoui-gpui-trial"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[features]
+check = ["gpui/test-support", "gpui_platform/test-support"]
+
+[[bin]]
+name = "check"
+path = "src/bin/check.rs"
+required-features = ["check"]
+
+[dependencies]
+gpui = "=0.3.0"
+gpui-base = "=1.2.0"
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "runtime_shaders"] }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+gpui_platform = { version = "=0.3.0", default-features = false }
+wasm-bindgen = "0.2"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.web]
+inherits = "release"
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
