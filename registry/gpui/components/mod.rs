@@ -21,3 +21,4 @@ pub mod carousel;
 pub mod cascader;
 pub mod chart;
 pub mod checkbox;
+pub mod color_picker;
