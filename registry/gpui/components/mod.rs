@@ -12,3 +12,4 @@ pub mod avatar;
 pub mod avatar_generator;
 pub mod background;
 pub mod badge;
+pub mod banner;
