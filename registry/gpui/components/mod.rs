@@ -29,3 +29,4 @@ pub mod crypto;
 pub mod data_grid;
 pub mod dialog;
 pub mod diff_viewer;
+pub mod dock;
