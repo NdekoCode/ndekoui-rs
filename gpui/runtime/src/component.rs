@@ -34,7 +34,13 @@ impl Key {
         }
     }
 
-    fn id_in(&self, window: &mut Window) -> ElementId {
+    /// Runs hooks under this key, for a component whose parent draws it.
+    pub fn enter<R>(&self, window: &mut Window, work: impl FnOnce(&mut Window) -> R) -> R {
+        let id = self.id_in(window);
+        window.with_id(id, work)
+    }
+
+    pub(crate) fn id_in(&self, window: &mut Window) -> ElementId {
         match &self.name {
             Some(name) => name.clone(),
             None => runtime::place_of(ElementId::from(self.place), window),

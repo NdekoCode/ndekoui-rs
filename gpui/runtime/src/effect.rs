@@ -2,7 +2,7 @@ use std::cell::RefCell;
 
 use gpui::{App, Window};
 
-use crate::state::{CopyValue, Task, spawn, use_drop, use_effect, use_hook};
+use crate::state::{CopyValue, Task, spawn, use_drop, use_effect, use_hook, use_reactive_effect};
 use crate::time::{Ticker, wait_ms};
 
 type Cleanup = Box<dyn FnOnce()>;
@@ -90,6 +90,24 @@ pub fn start_interval(mut task: impl FnMut() + 'static, delay_ms: u64) -> Timer 
     };
     let task = spawn(ticking);
     Timer { task }
+}
+
+/// `use_cleanup_effect` that also runs again when `deps` differs from the last draw.
+#[track_caller]
+pub fn use_reactive_cleanup_effect<D: PartialEq + Clone + 'static>(
+    window: &mut Window,
+    cx: &mut App,
+    deps: D,
+    mut effect: impl FnMut(D) + 'static,
+) {
+    let cleanups = use_hook(window, cx, || CopyValue::new(Vec::<Cleanup>::new()));
+    use_reactive_effect(window, cx, deps, move |deps| {
+        run_cleanups(cleanups);
+        let mut run = || effect(deps.clone());
+        let gathered = gather(&mut run);
+        keep_cleanups(cleanups, gathered);
+    });
+    use_drop(window, cx, move || run_cleanups(cleanups));
 }
 
 #[cfg(test)]

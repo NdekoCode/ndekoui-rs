@@ -27,7 +27,9 @@ mod transition_status;
 mod travel;
 mod wheel;
 
-use gpui::App;
+use gpui::{App, Window};
+
+use crate::state::{Signal, use_signal};
 
 pub use ancestor_activity::{AncestorActivity, use_ancestor_activity};
 pub use carry::{Carried, Carry, Mover, watch};
@@ -75,4 +77,16 @@ pub use wheel::{DigitStrip, use_digit_wheel};
 /// Whether the system asks for less motion. A change of the setting draws every window again.
 pub fn prefers_reduced_motion(cx: &App) -> bool {
     cx.reduce_motion()
+}
+
+/// The same as a signal, for the closures that outlive the draw.
+#[track_caller]
+pub fn use_prefers_reduced_motion(window: &mut Window, cx: &mut App) -> Signal<bool> {
+    let now = prefers_reduced_motion(cx);
+    let kept = use_signal(window, cx, || now);
+    let has_changed = *kept.peek() != now;
+    if has_changed {
+        kept.set(now);
+    }
+    kept
 }

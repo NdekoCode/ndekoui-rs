@@ -572,8 +572,9 @@ impl Mover for Drag {
                 }
             });
         }
+        // The one on top is told first, so it is the one that holds the axis.
         window.on_mouse_event(move |event: &MouseMoveEvent, phase, _, _| {
-            if phase.capture() && drag.is_pressed() {
+            if phase.bubble() && drag.is_pressed() {
                 drag.moved(point_of(event.position));
             }
         });

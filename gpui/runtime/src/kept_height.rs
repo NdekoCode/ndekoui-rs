@@ -9,10 +9,15 @@ pub struct KeptBox {
     tallest: Signal<Size<Pixels>>,
 }
 
+/// Nothing is measured yet: a look with this `min_h` leaves the one written before it.
+const NOTHING_KEPT: Pixels = px(-1.0);
+
 impl KeptBox {
     /// The `min_h` of the box.
     pub fn min_height(&self) -> Pixels {
-        self.tallest.read().height
+        let height = self.tallest.read().height;
+        let is_measured = height > px(0.0);
+        if is_measured { height } else { NOTHING_KEPT }
     }
 
     /// Goes in the box, as one of its children.
@@ -24,10 +29,9 @@ impl KeptBox {
     fn keep(self, measured: Size<Pixels>) {
         let tallest = *self.tallest.peek();
         let has_new_width = measured.width != tallest.width;
-        let was_held = tallest.height > px(0.0);
-        let is_measured_too_tall = has_new_width && was_held;
-        if is_measured_too_tall {
-            // The old minimum still applies to this measure: the next draw takes it again.
+        if has_new_width {
+            // The old minimum still applies to this measure, and on the first draw the containers
+            // inside do not know their width: the next draw takes it again.
             let forgotten = size(measured.width, px(0.0));
             self.tallest.set(forgotten);
             return;

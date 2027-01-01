@@ -45,6 +45,11 @@ pub struct ScrollContainer {
 }
 
 impl ScrollContainer {
+    /// The component that made the box is still drawn.
+    pub(crate) fn is_kept(&self) -> bool {
+        self.handle.try_peek().is_ok()
+    }
+
     pub fn handle(&self) -> ScrollHandle {
         self.handle.get()
     }
@@ -76,8 +81,16 @@ impl ScrollContainer {
     }
 
     pub fn glide_to_bottom(&self) {
+        self.glide_to_top(self.max_scroll_top());
+    }
+
+    fn is_drawn(self) -> bool {
+        self.handle().bounds().size.height > pixels(0.0)
+    }
+
+    pub fn max_scroll_top(&self) -> f64 {
         let room = self.handle().max_offset().y;
-        self.glide_to_top(f64::from(room));
+        f64::from(room)
     }
 
     fn stop_glide(self) {
@@ -90,7 +103,9 @@ impl ScrollContainer {
     fn place_at(self, top: f64) {
         let handle = self.handle();
         let room = f64::from(handle.max_offset().y);
-        let reached = top.min(room).max(0.0);
+        // Before its first draw the box does not know its room: GPUI cuts what is too far.
+        let reached = if self.is_drawn() { top.min(room) } else { top };
+        let reached = reached.max(0.0);
         let across = handle.offset().x;
         handle.set_offset(point(across, pixels(-reached)));
         self.turn.with_mut(|turn| *turn += 1);
@@ -98,11 +113,17 @@ impl ScrollContainer {
 
     /// From 0 at the top to 1 at the bottom.
     pub fn y_progress(&self) -> f64 {
+        if !self.is_drawn() {
+            return 0.0;
+        }
         let room = self.handle().max_offset().y;
         scrolled_share(self.scroll_top(), f64::from(room))
     }
 
     pub fn x_progress(&self) -> f64 {
+        if !self.is_drawn() {
+            return 0.0;
+        }
         let room = self.handle().max_offset().x;
         scrolled_share(self.scroll_left(), f64::from(room))
     }
@@ -163,8 +184,12 @@ impl ScrollThrough {
 
 impl Mover for ScrollThrough {
     fn placed(&self, bounds: Bounds<Pixels>, window: &mut Window, _: &mut App) -> Point<Pixels> {
-        let handle = self.container.handle();
-        let view = handle.bounds();
+        let page = window.viewport_size();
+        let mut view = self.container.handle().bounds();
+        // No box scrolls: the element is seen through the window.
+        if !self.container.is_drawn() {
+            view.size = page;
+        }
         let current = self.container.scroll_top();
         let from_view_top = bounds.top() - view.top();
         let axis = ScrollAxis {
@@ -173,7 +198,6 @@ impl Mover for ScrollThrough {
             target_length: f64::from(bounds.size.height),
             target_inset: f64::from(from_view_top) + current,
         };
-        let page = window.viewport_size();
         let viewport = MeasuredSize {
             width: f64::from(page.width),
             height: f64::from(page.height),
