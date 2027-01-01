@@ -21,6 +21,7 @@ pub mod paint;
 mod parts;
 pub mod prelude;
 mod probe;
+pub mod raster;
 pub mod run_session;
 pub mod session;
 pub mod state;
