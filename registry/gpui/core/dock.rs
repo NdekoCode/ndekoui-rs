@@ -509,6 +509,7 @@ impl RenderOnce for DockIcon {
         div()
             .look(cn([icon, self.look]))
             .w(px(half as f32))
+            .h(px(half as f32))
             .children(self.children)
     }
 }

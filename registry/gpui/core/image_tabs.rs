@@ -664,13 +664,17 @@ impl RenderOnce for ImageTabsFrame {
         if prefers_reduced_motion(cx) {
             transition = ImageTabsTransition::Fade;
         }
-        let look = Look::new()
+        let mut own_look = self.look;
+        let has_height = own_look.style().size.height.is_some();
+        let mut look = Look::new()
             .relative()
-            .aspect_ratio(3.0 / 2.0)
             .overflow_hidden()
             .rounded(theme().radius_xl)
             .bg(theme().foreground.opacity(0.04));
-        let frame = div().look(cn([look, self.look])).children(self.children);
+        if !has_height {
+            look = look.aspect_ratio(3.0 / 2.0);
+        }
+        let frame = div().look(cn([look, own_look])).children(self.children);
         provide(transition, frame)
     }
 }

@@ -269,7 +269,7 @@ impl RenderOnce for ReorderRow {
                 drag.start(event);
             })
             .look(handle_look())
-            .child(GripVerticalIcon::new());
+            .child(GripVerticalIcon::new().size(px(16.0)));
         let content = Look::new().min_w_0().flex_1().px(px(4.0));
         let content = div().look(content).child(self.content);
 

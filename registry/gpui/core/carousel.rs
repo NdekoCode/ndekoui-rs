@@ -358,7 +358,7 @@ impl RenderOnce for Carousel {
             .on_key_down(step)
             .on_hover(move |is_over, _, _| is_hovered.set(*is_over))
             .look(cn([look, self.look]))
-            .child(div().overflow_hidden().children(self.children));
+            .child(div().children(self.children));
         provide(carousel, root)
     }
 }
@@ -634,6 +634,7 @@ impl RenderOnce for IndicatorButton {
             .size_2()
             .rounded_full()
             .bg(tone)
+            .focus_visible(|look| look.outline(px(1.0), theme().ring.opacity(0.5)))
             .transition(Moves::OPACITY, 300, Curve::Default);
         let number = position + 1;
         let dot = shows_travelling_dot.then(|| TravellingDot { key: Key::here() });
@@ -1309,12 +1310,14 @@ impl RenderOnce for CarouselContent {
         if direction.is_some() {
             look = look.cursor_grab().active(|look| look.cursor_grabbing());
         }
-        div()
+        let slides = div()
             .on_children_prepainted(count_slides)
             .look(cn([look, self.look]))
             .children(self.children)
             .child(track_box.probe())
-            .carried(drag)
+            .carried(drag);
+        // The slides are cut here and not on the carousel: its arrows stand outside.
+        div().overflow_hidden().child(slides)
     }
 }
 

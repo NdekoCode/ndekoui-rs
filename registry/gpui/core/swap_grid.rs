@@ -337,6 +337,7 @@ pub struct SwapGrid {
     on_slots_change: Option<Callback<SwapGridSlots>>,
     look: Look,
     item_look: Look,
+    row_height: Option<Pixels>,
     aria_label: Option<SharedString>,
 }
 
@@ -354,6 +355,7 @@ impl SwapGrid {
             on_slots_change: None,
             look: Look::new(),
             item_look: Look::new(),
+            row_height: None,
             aria_label: None,
         }
     }
@@ -380,6 +382,12 @@ impl SwapGrid {
 
     pub fn look(mut self, look: Look) -> Self {
         self.look = look;
+        self
+    }
+
+    /// The height of every row. A row is as tall as its tiles when it is absent.
+    pub fn row_height(mut self, row_height: Pixels) -> Self {
+        self.row_height = Some(row_height);
         self
     }
 
@@ -427,6 +435,7 @@ impl RenderOnce for SwapGrid {
         let grab = grid.grab.get();
         let places = slots.iter().enumerate().map(|(index, id)| {
             let look = slot_look(id.is_none(), target == Some(index));
+            let look = look.when_some(self.row_height, |look, height| look.h(height));
             div()
                 .look(cn([look, placement_of(index, columns)]))
                 .child(grid.slot_probe(index))

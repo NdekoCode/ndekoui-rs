@@ -1,4 +1,5 @@
 use gpui::Role;
+use ndekoui_gpui::frames::use_box;
 use ndekoui_gpui::icons::{
     ChevronLeftIcon, ChevronRightIcon, CopyIcon, PadlockIcon, PanelLeftIcon, PlayIcon, PlusIcon,
     RefreshCwIcon, ShareBoxIcon,
@@ -130,12 +131,13 @@ struct MediaLayer {
 
 component!(MediaLayer);
 
-fn picture_of(src: SharedString, is_from_top: bool) -> AnyElement {
-    let image = img(src).w_full().object_fit(ObjectFit::Cover);
-    if is_from_top {
-        return image.min_h_full().into_any_element();
+/// GPUI only follows the shape of a picture whose width is a number.
+fn picture_of(src: SharedString, whole_width: Option<Pixels>) -> AnyElement {
+    let image = img(src).object_fit(ObjectFit::Cover);
+    match whole_width {
+        Some(width) => image.w(width).min_h_full().into_any_element(),
+        None => image.size_full().into_any_element(),
     }
-    image.h_full().into_any_element()
 }
 
 fn dark_screen() -> AnyElement {
@@ -154,8 +156,10 @@ fn dark_screen() -> AnyElement {
 impl RenderOnce for MediaLayer {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let presence = use_row_presence(window, cx, self.presence, MEDIA_MOTION);
-        let is_from_top = self.is_from_top;
-        let picture = self.media.image.map(|src| picture_of(src, is_from_top));
+        let layer = use_box(window, cx);
+        let width = layer.get().map(|bounds| bounds.size.width);
+        let whole_width = width.filter(|_| self.is_from_top);
+        let picture = self.media.image.map(|src| picture_of(src, whole_width));
         let picture = picture.unwrap_or_else(dark_screen);
         let has_name = !self.alt.is_empty();
         let place = Look::new().absolute().inset_0().overflow_hidden();
@@ -166,6 +170,7 @@ impl RenderOnce for MediaLayer {
                 layer.role(Role::Image).aria_label(self.alt)
             })
             .child(picture)
+            .child(layer.probe())
             .carried(presence)
     }
 }
@@ -262,7 +267,8 @@ fn toolbar_glyph(icon: impl IntoElement, look: Look) -> Boxed {
         .size_7()
         .flex_shrink_0()
         .items_center()
-        .justify_center();
+        .justify_center()
+        .svg_look(|look| look.size_4());
     div().look(cn([glyph, look])).child(icon)
 }
 

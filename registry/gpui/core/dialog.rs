@@ -149,7 +149,11 @@ fn content_look() -> Look {
         .shadow_css(&[far, near])
 }
 
-control! { DialogContent as "dialog-content" {} }
+control! {
+    DialogContent as "dialog-content" {
+        props { look_veil: Look = Look::new() }
+    }
+}
 
 impl RenderOnce for DialogContent {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
@@ -173,17 +177,16 @@ impl RenderOnce for DialogContent {
             is_ending: false,
         };
         let look = cn([content_look(), self.look, presence.look()]);
-        let body = div().w_full().children(self.children);
         let popup = context
             .popup(self.attributes, look)
             .occlude()
-            .child(body)
+            .children(self.children)
             .child(presence.probe());
         let modal = Modal {
             context,
             stage,
             inside,
-            veil: Look::new().no_transition(),
+            veil: cn([Look::new().no_transition(), self.look_veil]),
             popup,
         };
         float_modal(modal, window)

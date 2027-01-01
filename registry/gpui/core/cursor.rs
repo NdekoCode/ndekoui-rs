@@ -1,5 +1,6 @@
 use gpui::{
-    Bounds, Hitbox, HitboxBehavior, MouseMoveEvent, Pixels, Point, canvas, deferred, point,
+    Bounds, DefiniteLength, Hitbox, HitboxBehavior, Length, MouseMoveEvent, Pixels, Point, canvas,
+    deferred, point,
 };
 use ndekoui_gpui::motion::{
     Carry, CubicBezier, Mover, PresenceMotion, SpringOptions, SpringValue, Target, Transition,
@@ -60,6 +61,16 @@ fn motion_of(variants: CursorVariants, transition: Transition) -> PresenceMotion
         delay: 0.0,
         exit_transition: transition,
         exit_delay: 0.0,
+    }
+}
+
+/// A side of the look in pixels. The caller moves the cursor away from the pointer with it.
+fn pixels_of(side: Option<Length>, window: &Window) -> Pixels {
+    match side {
+        Some(Length::Definite(DefiniteLength::Absolute(length))) => {
+            length.to_pixels(window.rem_size())
+        }
+        _ => px(0.0),
     }
 }
 
@@ -212,7 +223,11 @@ impl RenderOnce for Cursor {
             |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
             move |_, hitbox, window, _| follow.listen(hitbox, window),
         );
-        let place = point(px(x.get() as f32), px(y.get() as f32));
+        let mut look = self.look;
+        let inset = look.style().inset.clone();
+        let away = point(pixels_of(inset.left, window), pixels_of(inset.top, window));
+        let pointer = point(px(x.get() as f32), px(y.get() as f32));
+        let place = pointer + away;
         let watched = div()
             .absolute()
             .inset_0()
@@ -223,7 +238,7 @@ impl RenderOnce for Cursor {
                 .children(self.children)
                 .carried(presence);
             let cursor = div()
-                .look(cn([Look::new().absolute(), self.look]))
+                .look(cn([Look::new().absolute(), look]))
                 .child(content)
                 .carried(Centered(place));
             watched.child(deferred(cursor).with_priority(LAYER))

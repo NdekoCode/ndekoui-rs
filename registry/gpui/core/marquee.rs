@@ -1,5 +1,4 @@
 use ndekoui_gpui::frames::{BoxProbe, use_box, use_running_time};
-use ndekoui_gpui::paint::Side;
 use ndekoui_gpui::prelude::*;
 
 const HORIZONTAL_DURATION: f64 = 40.0;
@@ -53,13 +52,13 @@ impl MarqueeDirection {
         match self {
             Self::Horizontal => {
                 Look::new()
-                    .mask_fade(Side::Left, clear, full)
-                    .mask_fade(Side::Right, clear, full)
+                    .mask_fade(Edge::Left, clear, full)
+                    .mask_fade(Edge::Right, clear, full)
             }
             Self::Vertical => {
                 Look::new()
-                    .mask_fade(Side::Top, clear, full)
-                    .mask_fade(Side::Bottom, clear, full)
+                    .mask_fade(Edge::Top, clear, full)
+                    .mask_fade(Edge::Bottom, clear, full)
             }
         }
     }

@@ -78,11 +78,13 @@ const DISC_DRAWING: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="
 type Direction = [f32; 3];
 
 fn root_look() -> Look {
-    Look::new()
-        .relative()
-        .aspect_square()
-        .w_full()
-        .max_w(px(600.0))
+    Look::new().relative().w_full().max_w(px(600.0))
+}
+
+/// In a box of its own: with a largest width on the same box, the one around it would be as high
+/// as the whole width.
+fn square_look() -> Look {
+    Look::new().relative().w_full().aspect_square()
 }
 
 fn host_look() -> Look {
@@ -861,6 +863,7 @@ impl RenderOnce for Globe {
             .on_key_down(move |event, window, cx| turn_with_keys(globes, event, window, cx))
             .look(host_look())
             .child(drawn);
-        div().look(cn([root_look(), self.look])).child(host)
+        let square = div().look(square_look()).child(host);
+        div().look(cn([root_look(), self.look])).child(square)
     }
 }

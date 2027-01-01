@@ -166,14 +166,14 @@ fn card_text(words: CardWords) -> impl IntoElement {
             .child(description)
     });
     let meta = words.meta.map(|meta| {
-        div()
+        let look = Look::new()
             .mt_2()
             .flex()
             .items_center()
             .gap_2()
             .text_xs()
-            .text_color(theme.muted_foreground)
-            .child(meta)
+            .text_color(theme.muted_foreground);
+        div().look(look).child(meta)
     });
     div()
         .flex()

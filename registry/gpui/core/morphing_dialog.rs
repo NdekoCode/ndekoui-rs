@@ -1,6 +1,8 @@
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
-use gpui::Role;
+use std::sync::Arc;
+
+use gpui::{Image, ImageSource, Role};
 use ndekoui_gpui::control;
 use ndekoui_gpui::control::use_focus_handle;
 use ndekoui_gpui::icons::XIcon;
@@ -308,6 +310,7 @@ impl RenderOnce for MorphingDialogDescription {
 control! {
     MorphingDialogImage as "morphing-dialog-image" {
         props { style: Look = Look::new() }
+        options { drawn: Arc<Image> }
         texts { src, alt }
     }
 }
@@ -318,7 +321,12 @@ impl RenderOnce for MorphingDialogImage {
         let image = use_morph(window, cx, part_options(IMAGE, side));
         let look = cn([self.look, self.style, image.look()]);
         let alt = self.alt.filter(|alt| !alt.is_empty());
-        img(self.src.unwrap_or_default())
+        // A picture the app makes itself comes before `src`.
+        let source = match self.drawn {
+            Some(image) => ImageSource::Image(image),
+            None => ImageSource::from(self.src.unwrap_or_default()),
+        };
+        img(source)
             .look(look)
             .id("picture")
             .when_some(alt, |picture, alt| {

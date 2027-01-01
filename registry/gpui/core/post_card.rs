@@ -279,7 +279,10 @@ fn post_text(text: SharedString) -> impl IntoElement {
         .mt_3()
         .text_sm()
         .line_height(relative(1.625))
-        .child(StyledText::new(text).with_highlights(highlights))
+        .child(breaking(
+            text.clone(),
+            StyledText::new(text).with_highlights(highlights),
+        ))
 }
 
 fn picture(media: PostMedia) -> impl IntoElement {

@@ -1,4 +1,6 @@
-use gpui::{MouseMoveEvent, Role};
+use std::sync::Arc;
+
+use gpui::{Image, ImageSource, MouseMoveEvent, Role};
 use ndekoui_gpui::frames::use_box;
 use ndekoui_gpui::motion::{SpringOptions, SpringValue, use_spring_follow};
 use ndekoui_gpui::prelude::*;
@@ -123,6 +125,7 @@ pub struct ImageComparisonImage {
     look: Look,
     alt: SharedString,
     src: SharedString,
+    drawn: Option<Arc<Image>>,
     position: ImageComparisonPosition,
 }
 
@@ -137,6 +140,7 @@ impl ImageComparisonImage {
             look: Look::new(),
             alt: SharedString::default(),
             src: SharedString::default(),
+            drawn: None,
             position: ImageComparisonPosition::Left,
         }
     }
@@ -156,6 +160,13 @@ impl ImageComparisonImage {
         self
     }
 
+    /// A picture the app makes itself, in place of `src`.
+    #[allow(dead_code, reason = "an app often has only files")]
+    pub fn drawn(mut self, image: Arc<Image>) -> Self {
+        self.drawn = Some(image);
+        self
+    }
+
     pub fn position(mut self, position: ImageComparisonPosition) -> Self {
         self.position = position;
         self
@@ -171,7 +182,11 @@ impl RenderOnce for ImageComparisonImage {
             .inset_0()
             .size_full()
             .object_fit(ObjectFit::Cover);
-        img(self.src)
+        let source = match self.drawn {
+            Some(image) => ImageSource::Image(image),
+            None => ImageSource::from(self.src),
+        };
+        img(source)
             .look(cn([look, self.look, clip]))
             .id("image")
             .role(Role::Image)

@@ -209,6 +209,7 @@ pub struct AnimatedBackgroundItem {
     key: Key,
     id: SharedString,
     r#as: AnimatedBackgroundItemAs,
+    aria_label: Option<SharedString>,
     look: Look,
     children: Vec<AnyElement>,
 }
@@ -223,6 +224,7 @@ impl AnimatedBackgroundItem {
             key: Key::here(),
             id: SharedString::default(),
             r#as: AnimatedBackgroundItemAs::default(),
+            aria_label: None,
             look: Look::new(),
             children: Vec::new(),
         }
@@ -235,6 +237,12 @@ impl AnimatedBackgroundItem {
 
     pub fn r#as(mut self, element: AnimatedBackgroundItemAs) -> Self {
         self.r#as = element;
+        self
+    }
+
+    #[allow(dead_code, reason = "an app names only the items without a text")]
+    pub fn aria_label(mut self, aria_label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(aria_label.into());
         self
     }
 
@@ -290,8 +298,12 @@ impl RenderOnce for AnimatedBackgroundItem {
             .child(div().relative().children(self.children))
             .child(presence.probe());
         match self.r#as {
-            AnimatedBackgroundItemAs::Div => body.on_click(click).into_any_element(),
+            AnimatedBackgroundItemAs::Div => body
+                .when_some(self.aria_label, |item, label| item.aria_label(label))
+                .on_click(click)
+                .into_any_element(),
             AnimatedBackgroundItemAs::Button => gpui_base::Button::new("button")
+                .when_some(self.aria_label, |item, label| item.aria_label(label))
                 .on_click(click)
                 .child(body)
                 .into_any_element(),
