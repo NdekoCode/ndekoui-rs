@@ -1173,6 +1173,7 @@ pub struct VolumeControl {
     key: Key,
     player: Option<MediaPlayer>,
     look: Look,
+    slider_look: Look,
 }
 
 component!(VolumeControl);
@@ -1185,6 +1186,7 @@ impl VolumeControl {
             key: Key::here(),
             player: None,
             look: Look::new(),
+            slider_look: Look::new(),
         }
     }
 
@@ -1195,6 +1197,12 @@ impl VolumeControl {
 
     pub fn look(mut self, look: Look) -> Self {
         self.look = look;
+        self
+    }
+
+    #[allow(dead_code)]
+    pub fn slider_look(mut self, look: Look) -> Self {
+        self.slider_look = look;
         self
     }
 }
@@ -1212,7 +1220,7 @@ impl RenderOnce for VolumeControl {
                 player.set_volume(next);
             });
         let guarded = MediaKeyGuard::new()
-            .look(Look::new().w(px(80.0)))
+            .look(cn([Look::new().w(px(80.0)), self.slider_look]))
             .child(slider);
         div()
             .look(cn([row, self.look]))

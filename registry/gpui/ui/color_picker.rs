@@ -140,6 +140,7 @@ fn swatch(color: Color) -> Look {
 
 fn check_mark() -> Look {
     Look::new()
+        .relative()
         .transition(Moves::OPACITY | Moves::MOVE, 150, Curve::Default)
         .starting(|look| look.scale(0.6).opacity(0.0))
         .motion_reduce(|look| look.no_transition())

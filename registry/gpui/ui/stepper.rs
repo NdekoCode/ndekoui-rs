@@ -297,7 +297,7 @@ impl RenderOnce for StepperIndicator {
         let number = SharedString::from(item.step.to_string());
         let check = CheckIcon::new().stroke_width(2.5).look(step_check());
         indicator
-            .child(div().look(step_number()).child(number))
+            .child(div().look(step_number()).tag("span").child(number))
             .child(check)
             .when(item.is_loading, |indicator| {
                 indicator.child(LoaderCircleIcon::new().look(step_loader()))

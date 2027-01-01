@@ -835,7 +835,8 @@ fn month_control(
 ) -> AnyElement {
     let Some(Dropdown(draw)) = dropdown else {
         let name = format_month_dropdown(display_month);
-        return name.into_any_element();
+        let month = div().look(Look::new()).tag("span").child(name);
+        return month.into_any_element();
     };
     let change_picker = picker.clone();
     let on_change = EventHandler::new(move |index: i32| {

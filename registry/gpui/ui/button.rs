@@ -1,12 +1,13 @@
 use gpui::{
-    BoxShadow, ClickEvent, FocusHandle, FontWeight, KeyDownEvent, KeyUpEvent, MouseDownEvent,
-    MouseUpEvent, Pixels, Role, black, white,
+    BoxShadow, ClickEvent, FocusHandle, FontWeight, KeyDownEvent, Pixels, Role, black, white,
 };
 use gpui_base::A11yDisabledExt;
 use ndekoui_gpui::control;
 use ndekoui_gpui::control::{
     FocusEvents, Form, PressEvents, Pressable, use_focus_events, use_focus_handle,
 };
+use ndekoui_gpui::html::PointerEvent;
+use ndekoui_gpui::page;
 use ndekoui_gpui::paint::mix;
 use ndekoui_gpui::prelude::*;
 
@@ -40,12 +41,21 @@ fn raised(color: Hsla, ink: Hsla) -> Look {
     let shade = BoxShadow::new(px(0.0), px(1.0), black().opacity(0.14)).blur_radius(px(2.0));
     let top_light = BoxShadow::new(px(0.0), px(1.0), white().opacity(0.12)).inset();
     let hovered = color.opacity(0.9);
+    let edge = edge_of(color);
+    // The web fades the button as one picture: its words stay clear on the faded colour.
+    let faded_ink = mix(ink, theme().card, 0.5);
     Look::new()
         .bg(color)
         .text_color(ink)
         .shadow_css(&[shade, top_light])
-        .ring(theme().hairline, edge_of(color))
+        .ring(theme().hairline, edge)
         .hover(move |look| look.bg(hovered))
+        .disabled(move |look| {
+            look.opacity(1.0)
+                .bg(color.opacity(0.5))
+                .text_color(faded_ink)
+                .ring_color(edge.opacity(0.5))
+        })
 }
 
 fn outline() -> Look {
@@ -150,6 +160,7 @@ fn button_base() -> Look {
     Look::new()
         .group("button")
         .relative()
+        .hugs()
         .flex()
         .flex_shrink_0()
         .cursor_pointer()
@@ -184,19 +195,19 @@ control! {
             disabled: bool = false,
             focusable_when_disabled: bool = false,
         }
-        texts { href, r#type }
+        texts { href, download, r#type }
         events {
             on_click(ClickEvent),
-            on_mouse_down(MouseDownEvent),
-            on_pointer_down(MouseDownEvent),
-            on_pointer_up(MouseUpEvent),
+            on_mouse_down(ClickEvent),
+            on_pointer_down(PointerEvent),
+            on_pointer_up(PointerEvent),
             on_pointer_leave(()),
             on_pointer_cancel(()),
             on_key_down(KeyDownEvent),
-            on_key_up(KeyUpEvent),
+            on_key_up(KeyDownEvent),
             on_focus(()),
             on_blur(()),
-            on_context_menu(MouseDownEvent),
+            on_context_menu(ClickEvent),
             on_mounted(FocusHandle),
         }
     }
@@ -212,6 +223,7 @@ fn role_of(is_link: bool) -> Role {
 struct Press {
     on_click: Option<Callback<ClickEvent>>,
     href: Option<SharedString>,
+    download: Option<SharedString>,
     submitted: Option<Form>,
 }
 
@@ -227,6 +239,10 @@ impl Press {
         }
         if let Some(form) = &self.submitted {
             form.submit();
+        }
+        if let (Some(name), Some(href)) = (&self.download, &self.href) {
+            page::save(name.to_string(), href);
+            return;
         }
         control::follow(self.href.as_deref(), cx);
     }
@@ -256,11 +272,17 @@ impl RenderOnce for Button {
         let press = Press {
             on_click: self.on_click,
             href: self.href,
+            download: self.download,
             submitted: form.filter(|_| submits),
         };
         let mut attributes = self.attributes;
         attributes.set_default_role(role_of(is_link));
-        let look = cn([button_variants(self.variant, self.size), self.look]);
+        let mut variant_look = button_variants(self.variant, self.size);
+        if self.look.is_clear_when_disabled() {
+            let clear = variant_look.without_disabled();
+            variant_look = clear.disabled(|look| look.pointer_events_none());
+        }
+        let look = cn([variant_look, self.look]);
         let element = attributes.draw(look);
         let events = PressEvents {
             on_mouse_down: self.on_mouse_down,

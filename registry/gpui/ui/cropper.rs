@@ -9,6 +9,7 @@ use ndekoui_gpui::cropper::{
 };
 use ndekoui_gpui::keyboard::web_key;
 use ndekoui_gpui::motion::{MeasuredSize, Point, use_measured_size};
+use ndekoui_gpui::paint::{natural_size, source_of};
 use ndekoui_gpui::pointer_area::{PointerSpot, PointerStep, use_pointer_area};
 use ndekoui_gpui::prelude::*;
 
@@ -72,13 +73,14 @@ fn natural_size_of(
     if image.is_empty() {
         return None;
     }
-    let ImageSource::Resource(resource) = ImageSource::from(image.clone()) else {
+    let ImageSource::Resource(resource) = source_of(image) else {
         return None;
     };
     let loaded = window.use_asset::<ImgResourceLoader>(&resource, cx)?;
-    let size = loaded.ok()?.size(0);
-    let width = f64::from(i32::from(size.width));
-    let height = f64::from(i32::from(size.height));
+    let file = loaded.ok()?;
+    let (width, height) = natural_size(image, &file);
+    let width = f64::from(width);
+    let height = f64::from(height);
     let is_empty = width <= 0.0 || height <= 0.0;
     if is_empty {
         return None;
@@ -482,7 +484,7 @@ impl RenderOnce for CropperImage {
         let zoom = state.held_zoom.unwrap_or(state.internal_zoom.get());
         let width = layout.wrapper.width * zoom;
         let height = layout.wrapper.height * zoom;
-        let picture = img(state.image).look(cn([picture_look(), self.look]));
+        let picture = img(source_of(&state.image)).look(cn([picture_look(), self.look]));
         div()
             .absolute()
             .top(relative(0.5))

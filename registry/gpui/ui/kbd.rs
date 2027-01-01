@@ -1,5 +1,6 @@
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
+use ndekoui_gpui::control::Attributes;
 use ndekoui_gpui::prelude::*;
 
 fn kbd() -> Look {
@@ -31,11 +32,13 @@ fn kbd_group() -> Look {
 pub struct Kbd {
     key: Key,
     look: Look,
+    attributes: Attributes,
     children: Vec<AnyElement>,
 }
 
 component!(Kbd);
 ndekoui_gpui::default_new!(Kbd);
+ndekoui_gpui::attributes!(Kbd);
 
 impl Kbd {
     #[track_caller]
@@ -43,6 +46,7 @@ impl Kbd {
         Self {
             key: Key::here(),
             look: Look::new(),
+            attributes: Attributes::new("kbd"),
             children: Vec::new(),
         }
     }
@@ -61,18 +65,22 @@ impl ParentElement for Kbd {
 
 impl RenderOnce for Kbd {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
-        div().look(cn([kbd(), self.look])).children(self.children)
+        self.attributes
+            .draw(cn([kbd(), self.look]))
+            .children(self.children)
     }
 }
 
 pub struct KbdGroup {
     key: Key,
     look: Look,
+    attributes: Attributes,
     children: Vec<AnyElement>,
 }
 
 component!(KbdGroup);
 ndekoui_gpui::default_new!(KbdGroup);
+ndekoui_gpui::attributes!(KbdGroup);
 
 impl KbdGroup {
     #[track_caller]
@@ -80,6 +88,7 @@ impl KbdGroup {
         Self {
             key: Key::here(),
             look: Look::new(),
+            attributes: Attributes::new("kbd-group"),
             children: Vec::new(),
         }
     }
@@ -98,8 +107,8 @@ impl ParentElement for KbdGroup {
 
 impl RenderOnce for KbdGroup {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
-        div()
-            .look(cn([kbd_group(), self.look]))
+        self.attributes
+            .draw(cn([kbd_group(), self.look]))
             .children(self.children)
     }
 }

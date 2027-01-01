@@ -89,6 +89,7 @@ pub fn tab() -> Look {
     let ink = theme.foreground;
     Look::new()
         .relative()
+        .z(10)
         .flex()
         .flex_shrink_0()
         .cursor_pointer()

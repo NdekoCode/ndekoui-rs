@@ -69,14 +69,14 @@ fn empty_dot_look(is_completed: bool) -> Look {
     look.scale(0.75)
 }
 
-fn separator_look(is_across: bool, leads_to_completed: bool) -> Look {
+fn separator_look(is_across: bool) -> Look {
     let look = Look::new()
         .absolute()
         .self_start()
         .rounded_full()
         .bg(theme().foreground.opacity(0.1))
         .transition(Moves::COLORS, 300, Curve::Default);
-    let look = match is_across {
+    match is_across {
         true => look
             .top(px(-24.0))
             .h(px(2.0))
@@ -89,7 +89,12 @@ fn separator_look(is_across: bool, leads_to_completed: bool) -> Look {
             .w(px(2.0))
             .translate_x(relative(-0.5))
             .translate_y(px(18.0)),
-    };
+    }
+}
+
+/// Over the look of the item: a state wins over a plain background.
+fn reached_look(leads_to_completed: bool) -> Look {
+    let look = Look::new();
     if leads_to_completed {
         return look.bg(theme().primary);
     }
@@ -316,6 +321,7 @@ impl TimelineDate {
 impl RenderOnce for TimelineDate {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let mut look = Look::new()
+            .block()
             .mb_1()
             .text_size(px(12.0))
             .line_height(px(16.0))
@@ -516,9 +522,10 @@ impl RenderOnce for TimelineSeparator {
         if item.is_last {
             return div().into_any_element();
         }
-        let look = separator_look(is_across(window, cx), item.leads_to_completed);
+        let look = separator_look(is_across(window, cx));
+        let reached = reached_look(item.leads_to_completed);
         self.attributes
-            .draw(cn([look, self.look]))
+            .draw(cn([look, self.look, reached]))
             .into_any_element()
     }
 }

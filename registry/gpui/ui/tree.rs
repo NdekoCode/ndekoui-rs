@@ -13,6 +13,9 @@ use ndekoui_gpui::tree::{TreeItemRoot, TreeRoot};
 
 const DEFAULT_INDENT: f64 = 20.0;
 
+/// A row that paints its own tint sets this one see-through.
+const LABEL_TINT: &str = "tree-label-tint";
+
 const ITEM_GROUP: &str = "tree-item";
 
 #[derive(Clone)]
@@ -45,10 +48,11 @@ fn label_look(item: &TreeItemInstance) -> Look {
     let is_selected = tree.has_selection() && item.is_selected();
     if is_selected {
         let tint = theme().primary.opacity(0.08);
+        let own = move |look: Look, vars: &Vars| look.bg(vars.color_or(LABEL_TINT, tint));
         look = look
-            .bg(tint)
+            .using(own)
             .text_color(theme().foreground)
-            .hover(move |look| look.bg(tint));
+            .hover(move |look| look.using(own));
     }
     let is_drag_target = tree.has_drag() && item.is_drag_target();
     if is_drag_target {

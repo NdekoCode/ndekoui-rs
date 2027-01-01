@@ -1,7 +1,5 @@
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
-use std::path::{Path, PathBuf};
-
 use gpui::{ImageSource, ImgResourceLoader, Role};
 pub use ndekoui_gpui::avatar::ImageLoadingStatus;
 use ndekoui_gpui::avatar::{is_fallback_shown, starts_past_delay};
@@ -9,6 +7,7 @@ use ndekoui_gpui::control;
 use ndekoui_gpui::control::{entering, nothing};
 use ndekoui_gpui::effect::{Timer, start_timeout};
 use ndekoui_gpui::motion::use_transition_status;
+use ndekoui_gpui::paint::source_of;
 use ndekoui_gpui::prelude::*;
 
 use crate::components::lib::mesh::mesh_of;
@@ -78,17 +77,6 @@ impl RenderOnce for Avatar {
         let root = self.attributes.draw(look).children(self.children);
         provide(scope, root)
     }
-}
-
-/// A picture that the user picked is a path on the machine. The others are addresses or assets of
-/// the app.
-fn source_of(src: &str) -> ImageSource {
-    let path = Path::new(src);
-    let is_picked = path.is_absolute() && path.is_file();
-    if is_picked {
-        return PathBuf::from(src).into();
-    }
-    src.into()
 }
 
 fn status_of(source: &ImageSource, window: &mut Window, cx: &mut App) -> ImageLoadingStatus {

@@ -294,12 +294,12 @@ ndekoui_gpui::control! {
 }
 
 fn panel(size: f64) -> Look {
-    let share = size / WHOLE;
     let panel = Look::new()
         .min_h_0()
         .min_w_0()
         .flex_shrink_1()
-        .flex_basis(relative(share as f32))
+        .flex_grow(size as f32)
+        .flex_basis(px(0.0))
         .overflow_hidden();
     let is_gone = size == 0.0;
     if is_gone {

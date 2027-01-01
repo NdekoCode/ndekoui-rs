@@ -138,18 +138,24 @@ impl RenderOnce for AccordionItem {
 
 control! {
     AccordionTrigger as "accordion-trigger" {
-        props { disabled: bool = false }
+        props {
+            disabled: bool = false,
+            chevron_first: bool = false,
+        }
     }
 }
 
 impl RenderOnce for AccordionTrigger {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        let is_first = self.chevron_first;
+        let icon = || ChevronDownIcon::new().look(chevron());
         let button = AccordionTriggerPrimitive::new()
             .attributes(self.attributes)
             .look(cn([trigger(), self.look]))
             .disabled(self.disabled)
+            .when(is_first, |button| button.child(icon()))
             .children(self.children)
-            .child(ChevronDownIcon::new().look(chevron()));
+            .when(!is_first, |button| button.child(icon()));
         AccordionHeader::new()
             .look(Look::new().flex())
             .child(button)
