@@ -23,7 +23,7 @@ use std::rc::Rc;
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    DefiniteLength, Hsla, ObjectFit, Pixels, Refineable, SharedString, StyleRefinement, Styled,
+    DefiniteLength, Hsla, ObjectFit, Overflow, Pixels, Refineable, SharedString, StyleRefinement, Styled,
 };
 
 use crate::paint::{Layer, Side};
@@ -170,7 +170,6 @@ pub struct Look {
     pub(crate) vars: VarList,
     /// The element keeps something from one draw to the next.
     pub(crate) is_live: bool,
-    pub(crate) scrolls: bool,
     pub(crate) reads_descendants: bool,
 }
 
@@ -218,7 +217,6 @@ impl Look {
             .iter()
             .any(|rule| matches!(rule.body, Body::Late(_)));
         self.is_live |= other.is_live;
-        self.scrolls |= other.scrolls;
         self.reads_descendants |= other.reads_descendants;
         if let Some(parts) = other.parts {
             self.parts_mut().merge(*parts);
@@ -253,6 +251,13 @@ impl Look {
 
     pub fn selection_look(&self) -> Option<&Self> {
         self.parts.as_ref()?.selection.as_ref()
+    }
+
+    /// Whether it scrolls once its states are laid in.
+    pub(crate) fn scrolls(&self) -> bool {
+        let overflow = &self.style.overflow;
+        let scroll = Some(Overflow::Scroll);
+        overflow.x == scroll || overflow.y == scroll
     }
 
     pub(crate) fn parts_mut(&mut self) -> &mut Parts {

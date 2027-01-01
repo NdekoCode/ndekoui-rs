@@ -315,14 +315,14 @@ impl Build {
         let id = base.interactivity().element_id.clone();
         let key = key_of(self.place, id.as_ref(), above.as_deref(), window, cx);
         let mut look = std::mem::take(&mut self.look);
+        // GPUI's own methods, `overflow_y_scroll` for one, write in its element.
+        let written_since = std::mem::take(base.style());
+        look.merge(Look {
+            style: Box::new(written_since),
+            ..Look::new()
+        });
         add_given_looks(&mut look, &self.data, spot.as_deref(), above.as_deref());
         self.look.is_live = look.is_live;
-        let scrolls = look.scrolls;
-        let needs_id = id.is_none() && (self.is_touched || scrolls);
-        if needs_id {
-            base.interactivity().element_id = Some((GROUP, key).into());
-        }
-
         let mut live = self.is_live().then(|| live_of(key, window));
         let facts = self.facts(
             live.as_deref(),
@@ -334,6 +334,10 @@ impl Build {
         );
         let is_empty = facts.is_empty;
         let (mut plain, is_running) = settle(look, &facts, window);
+        let needs_id = id.is_none() && (self.is_touched || plain.scrolls());
+        if needs_id {
+            base.interactivity().element_id = Some((GROUP, key).into());
+        }
 
         let group = self.group.take().or_else(|| plain.extra.group.clone());
         let peer = plain.extra.peer.clone();

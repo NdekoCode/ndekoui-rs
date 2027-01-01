@@ -217,7 +217,7 @@ impl Placed {
         }
 
         let content = self.content_box(flat, window);
-        let scrolls = self.look.scrolls;
+        let scrolls = self.look.scrolls();
         let scroller = if scrolls { Some(flat) } else { env::scroller() };
         let clip = self.clip.map(|bounds| ContentMask { bounds });
         let mut core = self.core.take().expect("an element is laid out first");

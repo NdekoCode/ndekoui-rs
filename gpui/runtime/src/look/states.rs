@@ -41,7 +41,6 @@ impl Look {
                 | When::BelowContainer(..)
         );
         self.is_live |= needs_memory || look.is_live;
-        self.scrolls |= look.scrolls;
         self.reads_descendants |= look.reads_descendants || matches!(when, When::HasData(_));
         self.push_rule(when, Body::Look(look));
         self
@@ -202,6 +201,8 @@ impl Look {
 
     /// Runs when the element is laid out, with the variables above it.
     pub fn using(mut self, build: impl Fn(Self, &Vars) -> Self + 'static) -> Self {
+        // What it builds is only known at layout: it may have states or moves.
+        self.is_live = true;
         self.push_rule(When::Always, Body::Late(std::rc::Rc::new(build)));
         self
     }

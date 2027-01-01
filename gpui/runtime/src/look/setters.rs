@@ -309,13 +309,11 @@ impl Look {
 
     pub fn overflow_x_scroll(mut self) -> Self {
         self.style.overflow.x = Some(Overflow::Scroll);
-        self.scrolls = true;
         self
     }
 
     pub fn overflow_y_scroll(mut self) -> Self {
         self.style.overflow.y = Some(Overflow::Scroll);
-        self.scrolls = true;
         self
     }
 
