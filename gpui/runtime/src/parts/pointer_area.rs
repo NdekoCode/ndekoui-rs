@@ -5,6 +5,7 @@ use gpui::{
 };
 
 use crate::callback::Callback;
+use crate::look::env;
 use crate::state::{CopyValue, Signal, use_hook, use_signal};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -89,8 +90,12 @@ impl PointerArea {
     pub fn layer(self, on_step: impl Fn(PointerStep, PointerSpot) + 'static) -> impl IntoElement {
         let on_step = Callback::new(move |(step, spot)| on_step(step, spot));
         canvas(
-            |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
-            move |bounds, hitbox, window, _| {
+            |bounds, window, _| {
+                let drawn = env::map().upright(bounds);
+                let hitbox = window.insert_hitbox(drawn, HitboxBehavior::Normal);
+                (drawn, hitbox)
+            },
+            move |_, (bounds, hitbox), window, _| {
                 let press = on_step.clone();
                 let pressed_box = hitbox.clone();
                 window.on_mouse_event(move |event: &MouseDownEvent, phase, window, _| {

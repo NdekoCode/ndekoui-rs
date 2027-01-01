@@ -387,7 +387,7 @@ impl RenderOnce for SliderIndicator {
         let shown = shown_values(&scope.values.get(), &range);
         let (start, end) = filled_part(&shown, &range);
         let place = indicator_place(scope.is_vertical, start, end);
-        let indicator = self.attributes.draw(cn([place, self.look]));
+        let indicator = self.attributes.draw(cn([self.look, place]));
         scope.mark(indicator).children(self.children)
     }
 }
@@ -467,7 +467,7 @@ impl RenderOnce for SliderThumb {
         let mut attributes = self.attributes;
         attributes.set_default_role(Role::Slider);
         let thumb = attributes
-            .draw(cn([place, self.look]))
+            .draw(cn([self.look, place]))
             .aria_orientation(spoken_orientation(scope.is_vertical))
             .aria_numeric_value(value)
             .aria_min_numeric_value(range.min)

@@ -177,6 +177,8 @@ pub fn tell_cell_of_checkbox(window: &mut Window, cx: &mut App) {
 #[derive(Clone, Copy)]
 enum Width {
     Free,
+    /// `w-full max-w-0`: takes the rest, and its content asks for nothing.
+    Squeezed,
     Tight,
     Given(DefiniteLength),
     Rest,
@@ -184,6 +186,13 @@ enum Width {
 
 /// Takes the width out of the look of a cell: it belongs to the column.
 fn width_of(look: &mut Look) -> Width {
+    let most = look.style().max_size.width;
+    let is_squeezed = most == Some(px(0.0).into());
+    if is_squeezed {
+        look.style().max_size.width = None;
+        look.style().size.width = None;
+        return Width::Squeezed;
+    }
     let Some(Length::Definite(width)) = look.style().size.width.take() else {
         return Width::Free;
     };
@@ -203,6 +212,7 @@ pub fn table_cell<E: IntoElement>(
     draw: impl FnOnce(Look) -> E,
 ) -> TableCellSlot {
     let width = width_of(&mut look);
+    look.blocks_to_columns();
     let content = draw(look.w_full()).into_any_element();
     let span = span.max(1);
     TableCellSlot {
@@ -252,6 +262,12 @@ impl TableCellSlot {
                 least: width,
                 has_width: given.is_some(),
                 takes_the_rest: false,
+            };
+        }
+        if matches!(self.width, Width::Squeezed) {
+            return Column {
+                takes_the_rest: true,
+                ..Column::default()
             };
         }
         let natural = width_in(AvailableSpace::MaxContent, layout_id, window, cx);

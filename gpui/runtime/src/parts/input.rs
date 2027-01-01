@@ -42,6 +42,7 @@ impl RenderOnce for Input {
             value: self.value,
             default_value: self.default_value,
             placeholder: self.placeholder.unwrap_or_default(),
+            wraps_placeholder: false,
             label: self.attributes.label(),
             name: name.clone(),
             role: self.attributes.chosen_role(),
@@ -60,6 +61,7 @@ impl RenderOnce for Input {
             on_mounted: self.on_mounted,
         };
         let text = use_text_field::<InputMode>(window, cx, settings);
+        text.answer_to(self.attributes.names());
         let take_focus = focus_act(&text.focus);
         if let Some(name) = name {
             let take_focus = take_focus.clone();

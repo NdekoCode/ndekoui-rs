@@ -696,7 +696,7 @@ impl RenderOnce for Popover {
                 .on_any_mouse_down(move |_, _, _| is_open.set(false));
             whole = whole.child(shield);
         }
-        let whole = whole.relative().look(page_text()).child(positioner);
+        let whole = whole.relative().look(page_text().z(0)).child(positioner);
         let corner = point(px(0.0), px(0.0));
         let placed = anchored().position(corner).child(whole);
         deferred(placed)

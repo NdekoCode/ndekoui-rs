@@ -150,6 +150,7 @@ impl RenderOnce for PopoverPositioner {
                 side_offset: self.side_offset,
                 align: self.align,
                 align_offset: self.align_offset,
+                turns_sideways: true,
                 ..Spot::default()
             },
             glide_ms: self.glide_ms,

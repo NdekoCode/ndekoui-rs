@@ -2,6 +2,7 @@
 //! the raw `input { .. }` and `textarea { .. }` of the items are drawn over it. Typing, selection,
 //! the clipboard and undo are the ones of `gpui_base::input`.
 
+use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui::prelude::*;
@@ -20,8 +21,10 @@ use crate::control::{
     Act, FocusEvents, Form, handle, name_from_label, use_focus_events, use_keys_before,
 };
 use crate::field_scope::FieldScope;
+use crate::html::field_act;
 use crate::labels::name_focus;
 use crate::look::Look;
+use crate::page;
 use crate::state::try_use_context;
 use crate::theme::theme;
 
@@ -31,7 +34,7 @@ const NOT_AN_ADDRESS: &str = "Please enter a URL.";
 const SELECTION_OPACITY: f32 = 0.25;
 
 /// What someone typed, as `oninput` hands it.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct FormEvent {
     value: String,
 }
@@ -86,6 +89,8 @@ pub struct TextSettings {
     pub value: Option<SharedString>,
     pub default_value: Option<SharedString>,
     pub placeholder: SharedString,
+    /// The caller draws the placeholder itself, on as many lines as it takes.
+    pub wraps_placeholder: bool,
     pub label: Option<SharedString>,
     pub name: Option<SharedString>,
     pub role: Option<Role>,
@@ -107,6 +112,13 @@ pub struct TextSettings {
 }
 
 impl TextSettings {
+    fn editor_placeholder(&self) -> SharedString {
+        if self.wraps_placeholder {
+            return SharedString::default();
+        }
+        self.placeholder.clone()
+    }
+
     fn accepts(&self, value: &str) -> bool {
         let length = value.chars().count();
         let is_short_enough = self.max_length.is_none_or(|most| length <= most);
@@ -200,6 +212,10 @@ impl TextMode for TextareaMode {
     }
 }
 
+thread_local! {
+    static IS_TAB_LAST: Cell<bool> = const { Cell::new(false) };
+}
+
 /// The text, and the wire from what is typed to the handlers of the last draw.
 struct Typing<M: TextMode> {
     state: Entity<InputBaseState<M>>,
@@ -209,7 +225,10 @@ struct Typing<M: TextMode> {
     shown: SharedString,
     committed: SharedString,
     is_masked: bool,
+    /// The whole window lost the focus: the text is found again as it was left.
+    has_left_window: bool,
     _events: Subscription,
+    _keys: Subscription,
 }
 
 impl<M: TextMode> Typing<M> {
@@ -217,7 +236,7 @@ impl<M: TextMode> Typing<M> {
         let given = settings.value.clone();
         let first = given.or_else(|| settings.default_value.clone());
         let first = first.unwrap_or_default();
-        let placeholder = settings.placeholder.clone();
+        let placeholder = settings.editor_placeholder();
         let state = cx.new(|cx| {
             let state = M::create(window, cx).default_value(first.clone());
             state.placeholder(placeholder)
@@ -226,8 +245,11 @@ impl<M: TextMode> Typing<M> {
         let events = cx.subscribe_in(&state, window, |typing, _, event, window, cx| match event {
             InputEvent::Change => typing.change(window, cx),
             InputEvent::PressEnter { .. } => typing.enter(window, cx),
-            InputEvent::Focus => typing.focus(),
+            InputEvent::Focus => typing.focus(window, cx),
             InputEvent::Blur => typing.blur(window, cx),
+        });
+        let keys = cx.intercept_keystrokes(|event, _, _| {
+            IS_TAB_LAST.set(event.keystroke.key == "tab");
         });
         Self {
             state,
@@ -237,15 +259,22 @@ impl<M: TextMode> Typing<M> {
             shown: first.clone(),
             committed: first,
             is_masked: false,
+            has_left_window: false,
             _events: events,
+            _keys: keys,
         }
     }
 
     fn write(&mut self, value: SharedString, window: &mut Window, cx: &mut Context<Self>) {
         self.shown = value.clone();
         self.state.update(cx, |state, cx| {
-            let end = value.len();
-            let caret = state.selected_range().end.min(end);
+            // The text after the caret stays: a space put in by a card number moves the caret too.
+            let before = state.selected_range().end;
+            let after = state.value().len().saturating_sub(before);
+            let mut caret = value.len().saturating_sub(after);
+            while !value.is_char_boundary(caret) {
+                caret -= 1;
+            }
             state.set_value(value, window, cx);
             state.set_selected_range(caret..caret, cx);
         });
@@ -306,7 +335,14 @@ impl<M: TextMode> Typing<M> {
         }
     }
 
-    fn focus(&self) {
+    fn focus(&self, window: &mut Window, cx: &mut Context<Self>) {
+        // As in a browser, a line reached with Tab is chosen whole. One focused by code is not.
+        let is_from_tab = window.last_input_was_keyboard() && IS_TAB_LAST.get();
+        let is_found_again = self.has_left_window;
+        if is_from_tab && !is_found_again && !M::MULTI_LINE {
+            self.state
+                .update(cx, |state, cx| state.select_all(window, cx));
+        }
         let field = self.field.filter(|_| !self.settings.is_disabled);
         if let Some(field) = field {
             field.focus();
@@ -314,6 +350,7 @@ impl<M: TextMode> Typing<M> {
     }
 
     fn blur(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.has_left_window = !window.is_window_active();
         self.tell_change(window, cx);
         if let Some(field) = self.field {
             field.blur(&self.shown);
@@ -339,12 +376,12 @@ impl<M: TextMode> Typing<M> {
             .with_label(settings.label.clone())
             .with_placeholder(Some(settings.placeholder.clone()))
             .with_accessibility_id(settings.name.clone());
-        let placeholder = settings.placeholder.clone();
+        let placeholder = settings.editor_placeholder();
         let is_disabled = settings.is_disabled;
         let is_readonly = settings.is_readonly;
         let changes_mask = self.is_masked != is_masked;
         self.is_masked = is_masked;
-        let has_new_placeholder = self.settings.placeholder != placeholder;
+        let has_new_placeholder = self.settings.editor_placeholder() != placeholder;
         self.settings = settings;
         self.state.update(cx, |state, cx| {
             if has_new_placeholder {
@@ -372,6 +409,16 @@ pub struct TextField<M: TextMode> {
     pub focus: FocusHandle,
     pub field: FieldState,
     pub value: SharedString,
+}
+
+impl<M: TextMode> TextField<M> {
+    /// `page::focus_on`, `page::select_on` and the like find the field by these names.
+    pub fn answer_to(&self, names: Vec<SharedString>) {
+        for name in names {
+            page::name_focus(name.clone(), &self.focus);
+            page::name_field(name, field_act(&self.state));
+        }
+    }
 }
 
 #[track_caller]

@@ -1149,6 +1149,7 @@ impl RenderOnce for TreeItemRoot {
             .aria_selected(item.is_selected())
             .when(item.is_folder(), |row| {
                 row.aria_expanded(item.is_expanded())
+                    .data("aria-expanded", item.is_expanded())
             })
             .when_some(item.meta(), |row, meta| {
                 row.aria_level(meta.level + 1)

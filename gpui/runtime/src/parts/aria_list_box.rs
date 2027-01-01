@@ -5,6 +5,7 @@ pub use ndekoui_core::aria_list_box::*;
 
 use crate::control;
 use crate::control::{FocusEvents, use_focus_events, use_focus_handle};
+use crate::drawing::Roots;
 use crate::keyboard::web_key;
 use crate::layer::bring_into_view;
 use crate::prelude::*;
@@ -12,7 +13,7 @@ use crate::time::wait_ms;
 
 const SEARCH_RESET_MS: u64 = 1000;
 
-type RenderOption = Callback<bool, AnyElement>;
+type RenderOption = Callback<bool, Roots>;
 
 #[derive(Clone)]
 struct Entry {
@@ -258,7 +259,8 @@ impl RenderOnce for ListBoxItem {
         let focus = self
             .attributes
             .focus_of(window, cx, &held_focus, is_stop && is_enabled);
-        let content = self.render.map(|render| render.call(is_selected));
+        let drawn = self.render.map(|render| render.call(is_selected));
+        let content = drawn.into_iter().flatten();
         let probed_key = key.clone();
         let probe = canvas(
             move |bounds, window, _| scope.reveal(&probed_key, bounds, window),

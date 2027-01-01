@@ -7,7 +7,7 @@ use std::time::Duration;
 use gpui::{
     AvailableSpace, Bounds, ClickEvent, Display, Element, FocusHandle, GlobalElementId,
     InspectorElementId, KeyDownEvent, LayoutId, MouseDownEvent, Pixels, Point, Role, ScrollHandle,
-    Style, canvas, deferred, point, size,
+    Size, Style, canvas, deferred, point, size,
 };
 use gpui_base::motion::{Easing, Presence, PresencePhase, Transition, transition};
 use gpui_base::{POPUP_PRIORITY, Placement, Positioner, ResolvedPosition};
@@ -19,6 +19,7 @@ use crate::control;
 use crate::control::{Attributes, Pressable, text_of, use_focus_handle};
 use crate::focus_trap::InitialFocusTarget;
 use crate::labels::{focus_handle_of, press_control, use_labelled};
+use crate::look::env;
 use crate::prelude::*;
 use crate::typeahead::TypeaheadEntry;
 
@@ -323,6 +324,7 @@ pub fn use_anchor(window: &mut Window, cx: &mut App, layer: Layer) -> Anchor {
 pub fn anchor_probe(anchor: Anchor) -> impl IntoElement {
     canvas(
         move |bounds, _, _| {
+            let bounds = env::map().upright(bounds);
             let is_same = *anchor.peek() == bounds;
             if is_same {
                 return;
@@ -938,7 +940,7 @@ pub fn above_the_page_at(
         .relative()
         .w(viewport.width)
         .h(viewport.height)
-        .look(page_text())
+        .look(page_text().z(0))
         .child(content);
     deferred(whole).with_priority(priority).into_any_element()
 }
@@ -953,6 +955,10 @@ pub struct Spot {
     pub is_modal: bool,
     /// A popup that the pointer goes through, such as a hint, does not keep it.
     pub takes_pointer: bool,
+    /// With no room above nor below, the popup goes beside its trigger.
+    pub turns_sideways: bool,
+    /// The least room between the popup and the edges of the window.
+    pub edge_gap: Pixels,
 }
 
 impl Default for Spot {
@@ -964,6 +970,8 @@ impl Default for Spot {
             align_offset: 0.0,
             is_modal: false,
             takes_pointer: true,
+            turns_sideways: false,
+            edge_gap: EDGE_GAP,
         }
     }
 }
@@ -1016,6 +1024,58 @@ fn available_height(
     above.max(below).max(px(0.0))
 }
 
+/// The side of the popup once its size is known.
+fn roomy_placement(
+    anchor: Bounds<Pixels>,
+    spot: Spot,
+    popup: Size<Pixels>,
+    window: &Window,
+) -> Placement {
+    let wanted = placement_of(spot.side);
+    let may_turn = spot.turns_sideways && !wanted.is_horizontal();
+    if !may_turn {
+        return wanted;
+    }
+    let fits_in_height = popup.height <= available_height(anchor, spot, wanted, window);
+    if fits_in_height {
+        return wanted;
+    }
+    let gap = px(spot.side_offset as f32) + EDGE_GAP;
+    let room_at_right = window.viewport_size().width - anchor.right() - gap;
+    let room_at_left = anchor.left() - gap;
+    if popup.width <= room_at_right {
+        return Placement::Right;
+    }
+    if popup.width <= room_at_left {
+        return Placement::Left;
+    }
+    wanted
+}
+
+/// A popup that would leave the window by one edge hangs from the other edge of its trigger.
+fn roomy_align(
+    anchor: Bounds<Pixels>,
+    spot: Spot,
+    placement: Placement,
+    width: Pixels,
+    window: &Window,
+) -> Align {
+    if placement.is_horizontal() {
+        return spot.align;
+    }
+    let last = window.viewport_size().width - spot.edge_gap;
+    let offset = px(spot.align_offset as f32);
+    let right_from_start = anchor.left() + offset + width;
+    let left_from_end = anchor.right() - offset - width;
+    let fits_from_start = right_from_start <= last;
+    let fits_from_end = left_from_end >= spot.edge_gap;
+    match spot.align {
+        Align::Start if !fits_from_start && fits_from_end => Align::End,
+        Align::End if !fits_from_end && fits_from_start => Align::Start,
+        wanted => wanted,
+    }
+}
+
 /// Draws the popup beside a box of the window.
 pub fn float_beside(
     layer: Layer,
@@ -1024,8 +1084,11 @@ pub fn float_beside(
     popup: impl IntoElement,
     window: &Window,
 ) -> Floating {
-    let placement = placement_of(spot.side);
+    let popup_size = layer.popup_bounds().size;
+    let placement = roomy_placement(anchor, spot, popup_size, window);
     layer.expect_placement(placement);
+    let align = roomy_align(anchor, spot, placement, popup_size.width, window);
+    let spot = Spot { align, ..spot };
     let height = available_height(anchor, spot, placement, window);
     let measures = Look::new()
         .var("anchor-width", anchor.size.width)
@@ -1039,7 +1102,7 @@ pub fn float_beside(
         .placement(placement)
         .align(base_align(spot.align))
         .offset(px(spot.side_offset as f32))
-        .margin(EDGE_GAP)
+        .margin(spot.edge_gap)
         .on_position(move |position| layer.receive_position(position));
     if spot.takes_pointer {
         positioner = positioner.occlude();

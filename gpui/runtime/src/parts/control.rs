@@ -8,24 +8,26 @@ use std::rc::Rc;
 use gpui::prelude::*;
 use gpui::{
     AnyElement, App, Bounds, ClickEvent, Context, Div, ElementId, FocusHandle, Interactivity,
-    IntoElement, KeyDownEvent, KeyUpEvent, KeyboardButton, MouseButton, MouseDownEvent,
-    MouseUpEvent, Pixels, Role, SharedString, Stateful, Subscription, Toggled, Window, canvas, div,
-    px,
+    IntoElement, KeyDownEvent, KeyboardButton, MouseButton, Pixels, Role, SharedString, Stateful,
+    Subscription, Toggled, Window, canvas, div, px,
 };
 
 use ndekoui_core::Orientation;
 use ndekoui_core::checkable::CheckableState;
 
 use crate::callback::{Callback, EventHandler};
+use crate::html::{PointerEvent, let_go, mouse_event};
 use crate::labels::name_focus;
 use crate::look::{Boxed, Look, Looked};
 use crate::motion::{
     Carry, CubicBezier, MeasuredElement, Transition, TransitionPresence, use_measured_size,
     use_moving_value,
 };
+use crate::page;
 use crate::state::{
     CopyValue, Provide, Signal, provide, runtime, try_use_context, use_effect, use_hook, use_signal,
 };
+use crate::text_field::FormEvent;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Asked {
@@ -131,6 +133,13 @@ impl Attributes {
         self.name.clone()
     }
 
+    /// What leads to the element from elsewhere: its id and the data names it carries.
+    pub fn names(&self) -> Vec<SharedString> {
+        let carried = self.marks.iter().filter(|(_, is_on)| *is_on);
+        let marks = carried.map(|(name, _)| name.clone());
+        self.name.clone().into_iter().chain(marks).collect()
+    }
+
     pub fn set_label(&mut self, label: SharedString) {
         self.label = Some(label);
     }
@@ -171,6 +180,10 @@ impl Attributes {
         self.tab_index = Some(tab_index);
     }
 
+    pub fn has_tab_index(&self) -> bool {
+        self.tab_index.is_some()
+    }
+
     /// The focus of a control with these attributes. Its id leads to it from `focus_handle_of`. A
     /// negative index leaves the tab order, as in HTML.
     #[track_caller]
@@ -183,6 +196,10 @@ impl Attributes {
     ) -> FocusHandle {
         if let Some(name) = self.name() {
             name_focus(window, cx, name, focus);
+        }
+        let carried = self.marks.iter().filter(|(_, is_on)| *is_on);
+        for (mark, _) in carried {
+            page::name_focus(mark.clone(), focus);
         }
         let tab_index = self.tab_index.unwrap_or(0);
         let is_stop = is_in_order && tab_index >= 0;
@@ -276,6 +293,14 @@ macro_rules! attributes {
                 self.attributes.mark("aria-pressed".into(), is_pressed);
                 self.attributes
                     .change(|element| element.aria_toggled(is_pressed.into()));
+                self
+            }
+
+            pub fn aria_checked(mut self, is_checked: bool) -> Self {
+                use $crate::gpui::StatefulInteractiveElement as _;
+                self.attributes.mark("aria-checked".into(), is_checked);
+                self.attributes
+                    .change(|element| element.aria_toggled(is_checked.into()));
                 self
             }
 
@@ -622,9 +647,9 @@ impl Form {
 }
 
 /// What `form { onsubmit }` becomes.
-pub fn form(on_submit: impl Fn(()) + 'static, child: impl IntoElement) -> Provide {
+pub fn form(on_submit: impl Fn(FormEvent) + 'static, child: impl IntoElement) -> Provide {
     let form = Form {
-        on_submit: EventHandler::new(on_submit),
+        on_submit: EventHandler::new(move |()| on_submit(FormEvent::default())),
     };
     provide(form, child)
 }
@@ -671,7 +696,7 @@ pub fn name_from_label(window: &mut Window, cx: &mut App, act: Act) -> Option<Sh
     scope.text.get()
 }
 
-/// The words written directly in a label.
+/// The words written in a label, in its boxes too.
 pub fn text_of(children: &mut [AnyElement]) -> Option<SharedString> {
     let mut words = Vec::new();
     for child in children {
@@ -681,6 +706,12 @@ pub fn text_of(children: &mut [AnyElement]) -> Option<SharedString> {
         }
         if let Some(text) = child.downcast_mut::<&'static str>() {
             words.push((*text).to_string());
+            continue;
+        }
+        let inside = child.downcast_mut::<Boxed>();
+        let text = inside.and_then(|inside| text_of(inside.written_children()));
+        if let Some(text) = text {
+            words.push(text.to_string());
         }
     }
     let has_words = !words.is_empty();
@@ -842,7 +873,16 @@ impl Roving {
             focus: focus.clone(),
             is_disabled,
         };
-        self.stops.with_mut(|stops| stops.push(stop));
+        // A box that is measured draws its items twice: the second draw takes the same place.
+        let place = self.place_of(value);
+        self.stops.with_mut(|stops| {
+            let is_known = place < stops.len();
+            if is_known {
+                stops[place] = stop;
+            } else {
+                stops.push(stop);
+            }
+        });
         is_stop
     }
 
@@ -867,9 +907,17 @@ impl Roving {
         if let Some(choice) = choice {
             return choice == value;
         }
+        let place = self.place_of(value);
         let stops = self.stops.peek();
-        let has_one_before = stops.iter().any(|stop| !stop.is_disabled);
+        let has_one_before = stops[..place].iter().any(|stop| !stop.is_disabled);
         !is_disabled && !has_one_before
+    }
+
+    /// The place of an item in the row: after the others when it is new.
+    fn place_of(self, value: &SharedString) -> usize {
+        let stops = self.stops.peek();
+        let known = stops.iter().position(|stop| stop.value == *value);
+        known.unwrap_or(stops.len())
     }
 
     /// The first item that can be chosen, once the row has been drawn.
@@ -936,22 +984,19 @@ impl Roving {
 /// The pointer and key handlers that a caller puts on a button.
 #[derive(Default)]
 pub struct PressEvents {
-    pub on_mouse_down: Option<EventHandler<MouseDownEvent>>,
-    pub on_pointer_down: Option<EventHandler<MouseDownEvent>>,
-    pub on_pointer_up: Option<EventHandler<MouseUpEvent>>,
+    pub on_mouse_down: Option<EventHandler<ClickEvent>>,
+    pub on_pointer_down: Option<EventHandler<PointerEvent>>,
+    pub on_pointer_up: Option<EventHandler<PointerEvent>>,
     pub on_pointer_leave: Option<EventHandler>,
-    pub on_context_menu: Option<EventHandler<MouseDownEvent>>,
+    pub on_context_menu: Option<EventHandler<ClickEvent>>,
     pub on_key_down: Option<EventHandler<KeyDownEvent>>,
-    pub on_key_up: Option<EventHandler<KeyUpEvent>>,
+    pub on_key_up: Option<EventHandler<KeyDownEvent>>,
 }
 
-fn with_button(
-    element: Boxed,
-    button: MouseButton,
-    on_down: EventHandler<MouseDownEvent>,
-) -> Boxed {
+fn with_button(element: Boxed, button: MouseButton, on_down: EventHandler<ClickEvent>) -> Boxed {
     element.on_mouse_down(button, move |event, window, cx| {
-        handle(window, cx, || on_down.call(event.clone()));
+        let event = mouse_event(event.position, event.button, event.modifiers);
+        handle(window, cx, || on_down.call(event));
     })
 }
 
@@ -975,7 +1020,10 @@ impl PressEvents {
     pub fn hear(self, element: Boxed) -> Boxed {
         element
             .when_some(self.on_pointer_down, |element, on_down| {
-                with_button(element, MouseButton::Left, on_down)
+                element.on_mouse_down(MouseButton::Left, move |event, window, cx| {
+                    let event = PointerEvent::pressed(event);
+                    handle(window, cx, || on_down.call(event));
+                })
             })
             .when_some(self.on_mouse_down, |element, on_down| {
                 with_button(element, MouseButton::Left, on_down)
@@ -985,7 +1033,8 @@ impl PressEvents {
             })
             .when_some(self.on_pointer_up, |element, on_up| {
                 element.on_mouse_up(MouseButton::Left, move |event, window, cx| {
-                    handle(window, cx, || on_up.call(event.clone()));
+                    let event = PointerEvent::released(event);
+                    handle(window, cx, || on_up.call(event));
                 })
             })
             .when_some(self.on_pointer_leave, |element, on_leave| {
@@ -1003,7 +1052,7 @@ impl PressEvents {
             })
             .when_some(self.on_key_up, |element, on_key_up| {
                 element.capture_key_up(move |event, window, cx| {
-                    handle(window, cx, || on_key_up.call(event.clone()));
+                    handle(window, cx, || on_key_up.call(let_go(event)));
                 })
             })
     }

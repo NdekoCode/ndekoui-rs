@@ -225,6 +225,11 @@ impl RenderOnce for FileInput {
             file_drop.asks_for_files.set(false);
             pick_files(self.multiple, self.accept, on_change.clone(), cx);
         }
+        if file_drop.disabled {
+            // The zone around dims itself when it hears it.
+            let told = div().look(Look::new().absolute()).data("disabled", true);
+            return floating(Some(told.into_any_element()));
+        }
         if !file_drop.is_dragging() {
             let watcher = div()
                 .absolute()

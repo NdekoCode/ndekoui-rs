@@ -303,6 +303,7 @@ control! {
             side_offset: f64 = 0.0,
             align: Align = Align::Center,
             align_offset: f64 = 0.0,
+            edge_gap: f64 = 5.0,
             glide_ms: u64 = 0,
         }
         options { anchor: PageAnchor }
@@ -319,6 +320,7 @@ impl RenderOnce for NavigationMenuPositioner {
                 side_offset: self.side_offset,
                 align: self.align,
                 align_offset: self.align_offset,
+                edge_gap: px(self.edge_gap as f32),
                 ..Spot::default()
             },
             glide_ms: self.glide_ms,

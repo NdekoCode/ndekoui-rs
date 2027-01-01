@@ -18,7 +18,8 @@ pub(crate) const START_SLOT: &str = "start";
 pub(crate) const END_SLOT: &str = "end";
 
 /// Marks that say which way to read the time. The font has no drawing for them.
-const READING_MARKS: [char; 2] = ['\u{2066}', '\u{2069}'];
+/// The marks that set the reading direction, and the space a page drops at the ends of a text.
+const UNSEEN: [char; 3] = ['\u{2066}', '\u{2069}', ' '];
 
 #[derive(Clone, Copy, Default)]
 pub(crate) struct Clock {
@@ -575,7 +576,7 @@ fn leave_lost_part(
 }
 
 fn literal_view(text: &str, look: Look) -> AnyElement {
-    let shown = text.trim_matches(READING_MARKS);
+    let shown = text.trim_matches(UNSEEN);
     if shown.is_empty() {
         return div().into_any_element();
     }
