@@ -35,3 +35,4 @@ pub mod dropdown;
 pub mod editor;
 pub mod effect;
 pub mod emoji_picker;
+pub mod event_calendar;
