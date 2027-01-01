@@ -2,6 +2,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use gpui::ClickEvent;
+use ndekoui_gpui::control::Attributes;
 use ndekoui_gpui::icons::{CheckIcon, LoaderCircleIcon};
 use ndekoui_gpui::look::Animation;
 use ndekoui_gpui::motion::{
@@ -162,12 +163,13 @@ pub struct MorphButton {
     disabled: bool,
     r#type: Option<SharedString>,
     look: Look,
-    aria_label: Option<SharedString>,
+    attributes: Attributes,
     on_click: Option<Callback<ClickEvent>>,
 }
 
 component!(MorphButton);
 ndekoui_gpui::default_new!(MorphButton);
+ndekoui_gpui::attributes!(MorphButton);
 
 impl MorphButton {
     #[track_caller]
@@ -182,7 +184,7 @@ impl MorphButton {
             disabled: false,
             r#type: None,
             look: Look::new(),
-            aria_label: None,
+            attributes: Attributes::new("button"),
             on_click: None,
         }
     }
@@ -197,8 +199,8 @@ impl MorphButton {
         self
     }
 
-    pub fn idle_icon(mut self, idle_icon: impl IntoElement) -> Self {
-        self.idle_icon = Some(idle_icon.into_any_element());
+    pub fn idle_icon<E: IntoElement>(mut self, idle_icon: impl Fn() -> E) -> Self {
+        self.idle_icon = Some(idle_icon().into_any_element());
         self
     }
 
@@ -224,11 +226,6 @@ impl MorphButton {
 
     pub fn look(mut self, look: Look) -> Self {
         self.look = look;
-        self
-    }
-
-    pub fn aria_label(mut self, aria_label: impl Into<SharedString>) -> Self {
-        self.aria_label = Some(aria_label.into());
         self
     }
 
@@ -273,13 +270,13 @@ impl RenderOnce for MorphButton {
             .children(label_rows);
         let on_click = self.on_click;
         Button::new()
+            .attributes(self.attributes)
             .variant(self.variant)
             .size(self.size)
             .disabled(self.disabled || is_busy)
             .focusable_when_disabled(true)
             .look(cn([busy_look_of(is_busy), self.look]))
             .when_some(self.r#type, |button, kind| button.r#type(kind))
-            .when_some(self.aria_label, |button, label| button.aria_label(label))
             .when_some(on_click, |button, on_click| {
                 button.on_click(move |event| on_click.call(event))
             })

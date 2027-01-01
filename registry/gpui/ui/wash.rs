@@ -1,4 +1,3 @@
-use ndekoui_gpui::paint::Side;
 use ndekoui_gpui::prelude::*;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -23,7 +22,7 @@ impl WashShape {
             Self::Bar => Look::new()
                 .grain_wash_at(ink, (0.0, 0.5), (0.24, 1.0))
                 .no_mask()
-                .mask_fade(Side::Right, relative(0.0), relative(1.0))
+                .mask_fade(Edge::Right, relative(0.0), relative(1.0))
                 .inset_0(),
         }
     }

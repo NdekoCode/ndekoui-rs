@@ -6,8 +6,8 @@
 use gpui::{Bounds, LineCap, LineJoin, PathBuilder, PathStyle, Pixels, Role, StrokeOptions};
 use gpui::{canvas, point};
 use ndekoui_gpui::motion::{
-    CubicBezier, InViewOptions, Target, Transition, use_entrance, use_in_view_within,
-    use_moving_look, use_moving_value, prefers_reduced_motion,
+    CubicBezier, InViewOptions, Target, Transition, prefers_reduced_motion, use_entrance,
+    use_in_view_within, use_moving_look, use_moving_value,
 };
 use ndekoui_gpui::prelude::*;
 use ndekoui_gpui::theme::theme;

@@ -1,5 +1,6 @@
+use ndekoui_gpui::control::Attributes;
 use ndekoui_gpui::motion::{
-    Carry, Transition, use_measured_size, prefers_reduced_motion, use_size_look,
+    Carry, Transition, prefers_reduced_motion, use_measured_size, use_size_look,
 };
 use ndekoui_gpui::prelude::*;
 
@@ -30,7 +31,7 @@ fn outer_look_of(r#as: AnimatedSizeAs, is_width_animated: bool) -> Look {
         look = look.flex().items_start();
     }
     if r#as == AnimatedSizeAs::Span {
-        look = look.w_fit();
+        look = look.w_fit().hugs();
     }
     look
 }
@@ -49,11 +50,13 @@ pub struct AnimatedSize {
     r#as: AnimatedSizeAs,
     look: Look,
     content_look: Look,
+    attributes: Attributes,
     children: Vec<AnyElement>,
 }
 
 component!(AnimatedSize);
 ndekoui_gpui::default_new!(AnimatedSize);
+ndekoui_gpui::attributes!(AnimatedSize);
 
 impl AnimatedSize {
     #[track_caller]
@@ -64,6 +67,7 @@ impl AnimatedSize {
             r#as: AnimatedSizeAs::default(),
             look: Look::new(),
             content_look: Look::new(),
+            attributes: Attributes::new("animated-size"),
             children: Vec::new(),
         }
     }
@@ -80,6 +84,15 @@ impl AnimatedSize {
 
     pub fn look(mut self, look: Look) -> Self {
         self.look = look;
+        self
+    }
+
+    /// Out of reach of the pointer while it is hidden.
+    pub fn inert(mut self, inert: bool) -> Self {
+        self.attributes.mark("inert".into(), inert);
+        if inert {
+            self.look = self.look.pointer_events_none();
+        }
         self
     }
 
@@ -108,6 +121,8 @@ impl RenderOnce for AnimatedSize {
             .look(cn([inner, self.content_look]))
             .children(self.children)
             .carried(measured);
-        div().look(cn([outer, self.look, size])).child(content)
+        self.attributes
+            .draw(cn([outer, self.look, size]))
+            .child(content)
     }
 }

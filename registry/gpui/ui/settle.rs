@@ -2,7 +2,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use ndekoui_gpui::motion::{
-    CubicBezier, Target, Transition, use_entrance, use_moving_look, prefers_reduced_motion,
+    CubicBezier, Target, Transition, prefers_reduced_motion, use_entrance, use_moving_look,
 };
 use ndekoui_gpui::prelude::*;
 
