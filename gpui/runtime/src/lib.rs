@@ -25,6 +25,7 @@ pub mod prelude;
 mod probe;
 pub mod raster;
 pub mod run_session;
+pub mod script;
 pub mod session;
 pub mod sideways;
 pub mod stage;
