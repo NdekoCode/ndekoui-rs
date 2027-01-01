@@ -5,10 +5,12 @@ use std::ops::Range;
 
 use gpui::{
     App, Bounds, ContentMask, Element, ElementId, FontId, GlobalElementId, GlyphId, Hsla,
-    InspectorElementId, LayoutId, Pixels, Point, Radians, ScaledPixels, SharedString,
-    StyledText, TextAlign, TextStyle, TransformationMatrix, Window, WrapBoundary, point, px, size,
+    InspectorElementId, LayoutId, Pixels, Point, Radians, ScaledPixels, SharedString, StyledText,
+    TextAlign, TextStyle, TransformationMatrix, Window, WrapBoundary, point, px, size,
 };
 use ndekoui_core::motion::Look;
+
+use crate::css::css_color;
 
 /// The width of one step of a tint, small enough to read as a gradient.
 const TINT_STEP: Pixels = px(2.0);
@@ -51,7 +53,7 @@ impl LetterMove {
         pivot: None,
     };
 
-    /// The place and the shape a motion look gives to a letter. Its blur and its colour are left out.
+    /// The place and the shape a motion look gives to a letter. Its blur is left out.
     pub fn of(look: &Look) -> Self {
         let scale = look.scale.unwrap_or(1.0);
         let tilt = look.rotate_x.unwrap_or(0.0).to_radians();
@@ -60,6 +62,7 @@ impl LetterMove {
             x: look.x.unwrap_or(0.0) as f32,
             y: look.y.unwrap_or(0.0) as f32,
             opacity: look.opacity.unwrap_or(1.0) as f32,
+            color: look.color.map(css_color),
             scale_x: scale as f32,
             scale_y: height as f32,
             turn: look.rotate.unwrap_or(0.0) as f32,
