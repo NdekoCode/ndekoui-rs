@@ -13,6 +13,6 @@ pub use crate::component::Key;
 pub use crate::id::use_id;
 pub use crate::look::*;
 pub use crate::motion::use_prefers_reduced_motion;
-pub use crate::paint::mix;
+pub use crate::paint::{ConicGradient, RadialGradient, mix};
 pub use crate::state::*;
 pub use crate::theme::{FONT, MONO, SERIF, Theme, theme};
