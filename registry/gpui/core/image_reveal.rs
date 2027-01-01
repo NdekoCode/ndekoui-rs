@@ -247,7 +247,7 @@ impl RenderOnce for ImageReveal {
             preview: use_signal(window, cx, || None),
             x: use_spring_follow(window, cx, 0.0, FOLLOW_SPRING),
             y: use_spring_follow(window, cx, 0.0, FOLLOW_SPRING),
-            should_reduce_motion: use_prefers_reduced_motion(cx),
+            should_reduce_motion: prefers_reduced_motion(cx),
         };
         let mut rows = Vec::new();
         let mut images = Vec::new();

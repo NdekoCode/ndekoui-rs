@@ -262,7 +262,7 @@ impl ParentElement for ChatContainerRoot {
 
 impl RenderOnce for ChatContainerRoot {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let behaviours = behaviours_of(should_reduce_motion);
         let context = ChatContainerContext {
             at_bottom: use_signal(window, cx, || true),

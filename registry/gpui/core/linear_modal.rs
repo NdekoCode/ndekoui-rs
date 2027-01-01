@@ -431,7 +431,7 @@ component!(FeatureDetails);
 
 impl RenderOnce for FeatureDetails {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let is_shown = use_signal(window, cx, || false);
         use_reactive_effect(window, cx, self.is_open, move |is_open| {
             is_shown.set(is_open);

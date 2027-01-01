@@ -154,7 +154,7 @@ impl MotionNumber {
 impl RenderOnce for MotionNumber {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let value = self.value;
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let trend_state = use_hook(window, cx, || {
             CopyValue::new(NumberTrendState::first(value))
         });

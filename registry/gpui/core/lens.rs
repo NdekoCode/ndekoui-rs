@@ -266,7 +266,7 @@ fn follow_focus(glass: Glass, was_focused: CopyValue<bool>, is_focused: bool) {
 
 impl RenderOnce for Lens {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let focus = use_focus_handle(window, cx);
         let root = use_box(window, cx);
         let default_position = self.default_position;

@@ -236,7 +236,7 @@ impl DottedMap {
 
 impl RenderOnce for DottedMap {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let radius = self.marker_size / 2.0;
         let ratio = VIEW_WIDTH / VIEW_HEIGHT;
         let dots = ink(map_drawing(self.dot_size));

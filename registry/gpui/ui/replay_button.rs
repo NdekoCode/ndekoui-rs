@@ -48,7 +48,7 @@ impl ReplayButton {
 
 impl RenderOnce for ReplayButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let motion = rise_presence_of(should_reduce_motion);
         let presence = use_presence(window, cx, self.is_shown, motion);
         if !presence.is_mounted() {

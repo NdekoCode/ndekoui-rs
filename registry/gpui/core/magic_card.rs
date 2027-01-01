@@ -251,7 +251,7 @@ impl RenderOnce for MagicCard {
             is_inside: use_signal(window, cx, || false),
             proximity: self.proximity,
             spread: self.spread,
-            is_still: use_prefers_reduced_motion(cx),
+            is_still: prefers_reduced_motion(cx),
         };
         let disc = disc_of_light(light.place.get(), WASH_RADIUS, self.tint.wash());
         let wash = div()

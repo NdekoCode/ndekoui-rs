@@ -289,7 +289,7 @@ impl PulseDotLoader {
 
 impl RenderOnce for PulseDotLoader {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let plan = pulse_plan(use_prefers_reduced_motion(cx));
+        let plan = pulse_plan(prefers_reduced_motion(cx));
         let dot = Look::new()
             .size(self.size.pick([8.0, 10.0, 12.0]))
             .rounded_full()
@@ -342,7 +342,7 @@ impl BarsLoader {
 
 impl RenderOnce for BarsLoader {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let reduces = use_prefers_reduced_motion(cx);
+        let reduces = prefers_reduced_motion(cx);
         let bar = Look::new()
             .h_full()
             .w(self.size.pick([2.0, 3.0, 4.0]))
@@ -402,7 +402,7 @@ impl TextLoader {
 
 impl RenderOnce for TextLoader {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let plan = text_plan(use_prefers_reduced_motion(cx));
+        let plan = text_plan(prefers_reduced_motion(cx));
         let looped = use_keyframe_loop(window, cx, &plan);
         let look = Look::new()
             .w_fit()

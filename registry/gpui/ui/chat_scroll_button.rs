@@ -130,7 +130,7 @@ impl ScrollButton {
 impl RenderOnce for ScrollButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let stick = use_chat_container(window, cx);
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let motion = presence_of(should_reduce_motion);
         let is_visible = !stick.is_at_bottom();
         let presence = use_presence(window, cx, is_visible, motion);

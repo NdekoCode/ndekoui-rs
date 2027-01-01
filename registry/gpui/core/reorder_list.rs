@@ -228,7 +228,7 @@ fn move_button(label: String, is_disabled: bool) -> Button {
 
 impl RenderOnce for ReorderRow {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let reduces_motion = use_prefers_reduced_motion(cx);
+        let reduces_motion = prefers_reduced_motion(cx);
         let grabbed_at = use_signal(window, cx, || None::<usize>);
         let index = self.index;
         let count = self.count;
@@ -390,7 +390,7 @@ fn announce_move(label: &str, index: usize, count: usize) {
 
 impl<T: Clone + PartialEq + 'static> RenderOnce for ReorderList<T> {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let reduces_motion = use_prefers_reduced_motion(cx);
+        let reduces_motion = prefers_reduced_motion(cx);
         let active = use_signal(window, cx, || None::<String>);
         let slide = use_layout_slide(window, cx);
         let area = use_drag_area(window, cx);

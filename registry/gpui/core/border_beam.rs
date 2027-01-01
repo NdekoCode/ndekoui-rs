@@ -305,7 +305,7 @@ impl RenderOnce for BorderBeam {
             offset: self.offset as f32,
             reverse: self.reverse,
             is_active: self.active,
-            is_still: use_prefers_reduced_motion(cx),
+            is_still: prefers_reduced_motion(cx),
         };
         let light = canvas(
             |_, _, _| {},

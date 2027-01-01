@@ -147,7 +147,7 @@ impl ParentElement for Accordion {
 impl RenderOnce for Accordion {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let own_expanded = use_signal(window, cx, || None);
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let is_controlled = self.expanded_value.is_some();
         let own_value = own_expanded.get();
         let context = AccordionContext {

@@ -335,7 +335,7 @@ impl WordRoll {
 
 impl RenderOnce for WordRoll {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let value = self.value;
         let items = items_of(self.text, self.words);
         let keys = keys_of(&items);

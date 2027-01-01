@@ -73,6 +73,6 @@ pub use travel::{Travel, TravelGroup, use_position_travel, use_travel, use_trave
 pub use wheel::{DigitStrip, use_digit_wheel};
 
 /// Whether the system asks for less motion. A change of the setting draws every window again.
-pub fn use_prefers_reduced_motion(cx: &App) -> bool {
+pub fn prefers_reduced_motion(cx: &App) -> bool {
     cx.reduce_motion()
 }

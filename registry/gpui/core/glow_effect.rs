@@ -232,7 +232,7 @@ impl GlowEffect {
 impl RenderOnce for GlowEffect {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let started_at = use_hook(window, cx, now_ms);
-        let reduces_motion = use_prefers_reduced_motion(cx);
+        let reduces_motion = prefers_reduced_motion(cx);
         let mode = self.mode;
         let mut colors = self.colors.unwrap_or_default();
         if colors.is_empty() {

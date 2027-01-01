@@ -185,7 +185,7 @@ fn face_text(
 
 impl RenderOnce for TextRoll {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let transition = timed(self.transition, self.duration);
         let count = self.text.chars().count();
         let mut leaving = Vec::new();

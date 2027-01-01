@@ -153,7 +153,7 @@ impl ParentElement for ScrollAnimation {
 
 impl RenderOnce for ScrollAnimation {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let options = InViewOptions {
             amount: self.amount,
             once: true,
@@ -234,7 +234,7 @@ impl ParentElement for ScrollParallax {
 
 impl RenderOnce for ScrollParallax {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let container = use_page_scroll(window, cx, self.container_ref);
         let through = use_scroll_through(window, cx, container, ["start end", "end start"]);
         let strength = self.strength;

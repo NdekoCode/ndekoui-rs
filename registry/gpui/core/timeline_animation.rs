@@ -150,7 +150,7 @@ impl RenderOnce for TimelineAnimationItem {
         let context = try_use_context::<TimelineAnimationContext>(window, cx);
         let given = context.and_then(|context| context.container_ref);
         let container = use_page_scroll(window, cx, given);
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let options = InViewOptions {
             margin: Some(SETTLE_MARGIN),
             once: true,

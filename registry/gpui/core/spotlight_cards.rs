@@ -134,7 +134,7 @@ impl ParentElement for SpotlightCards {
 impl RenderOnce for SpotlightCards {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_lit = use_signal(window, cx, || false);
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let x = use_spring_follow(window, cx, 0.0, FOLLOW_SPRING);
         let y = use_spring_follow(window, cx, 0.0, FOLLOW_SPRING);
         let context = SpotlightContext {

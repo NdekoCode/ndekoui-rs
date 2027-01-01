@@ -278,7 +278,7 @@ impl ParentElement for FileUploadContent {
 impl RenderOnce for FileUploadContent {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let upload = use_file_upload(window, cx);
-        let motion = presence_of(use_prefers_reduced_motion(cx));
+        let motion = presence_of(prefers_reduced_motion(cx));
         let presence = use_presence(window, cx, upload.is_dragging(), motion);
         if !presence.is_mounted() {
             return div().into_any_element();

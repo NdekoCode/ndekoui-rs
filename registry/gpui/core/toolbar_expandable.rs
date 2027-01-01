@@ -249,7 +249,7 @@ impl RenderOnce for ToolbarExpandable {
         let active = use_signal(window, cx, || None::<Tool>);
         let menu = use_measured_size(window, cx);
         let measured = use_measured_size(window, cx);
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let shown = active.get();
         let is_open = shown.is_some();
         let content_height = measured.size().map(|size| size.height);

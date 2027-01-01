@@ -835,7 +835,7 @@ impl RenderOnce for SidebarMenuButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let context = use_sidebar(window, cx);
         let panel = use_context::<PanelContext>(window, cx);
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let transition = spring_of(should_reduce_motion);
         let on_click = self.on_click;
         let keeps_sheet = self.keeps_sheet;

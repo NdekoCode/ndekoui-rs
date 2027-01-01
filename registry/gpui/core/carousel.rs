@@ -295,7 +295,7 @@ impl ParentElement for Carousel {
 
 impl RenderOnce for Carousel {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let is_page_visible = use_document_visible(window, cx);
         let settings = Settings {
             disable_drag: self.disable_drag,
@@ -927,7 +927,7 @@ fn use_reveal_item(
     index: usize,
     axis: Axis,
 ) {
-    let should_reduce_motion = use_prefers_reduced_motion(cx);
+    let should_reduce_motion = prefers_reduced_motion(cx);
     let shown = use_hook(window, cx, || CopyValue::new(None::<usize>));
     let reveal = use_hook(window, cx, || CopyValue::new(None::<Reveal>));
     let is_laid_out = scroll.bounds_for_item(index).is_some();
@@ -1246,7 +1246,7 @@ impl ParentElement for CarouselContent {
 impl RenderOnce for CarouselContent {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let carousel = use_carousel(window, cx);
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let visible_items = use_signal(window, cx, || 1_usize);
         let track_box = use_box(window, cx);
         let settings = carousel.settings();

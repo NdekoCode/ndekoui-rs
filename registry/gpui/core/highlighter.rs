@@ -487,7 +487,7 @@ struct Moment {
 
 #[track_caller]
 fn use_moment(window: &mut Window, cx: &mut App, is_shown: bool, end: f64) -> Moment {
-    let should_reduce_motion = use_prefers_reduced_motion(cx);
+    let should_reduce_motion = prefers_reduced_motion(cx);
     let kept = use_hook(window, cx, || {
         CopyValue::new(Shown {
             is_shown: false,

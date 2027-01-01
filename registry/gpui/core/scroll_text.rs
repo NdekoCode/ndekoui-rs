@@ -181,7 +181,7 @@ impl ScrollText {
 
 impl RenderOnce for ScrollText {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let container = use_page_scroll(window, cx, self.container_ref);
         let through = use_scroll_through(window, cx, container, self.offset);
         let mut progress = through.progress();

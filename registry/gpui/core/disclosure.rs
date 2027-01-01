@@ -138,7 +138,7 @@ impl RenderOnce for Disclosure {
             last_asked.set(open);
             is_open.set(open);
         }
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let context = DisclosureContext {
             is_open,
             on_open_change: self.on_open_change,

@@ -115,7 +115,7 @@ pub fn use_smooth_scroll(
     cx: &mut App,
     options: SmoothScrollOptions,
 ) -> SmoothScrolling {
-    let should_reduce_motion = use_prefers_reduced_motion(cx);
+    let should_reduce_motion = prefers_reduced_motion(cx);
     let container = use_page_scroll(window, cx, options.container);
     let glide = use_hook(window, cx, || CopyValue::new(None));
     let smooth = SmoothScrolling {

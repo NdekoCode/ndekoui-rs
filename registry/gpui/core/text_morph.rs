@@ -161,7 +161,7 @@ impl TextMorph {
 
 impl RenderOnce for TextMorph {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let characters = characters_of(&self.text);
         let slide = use_layout_slide(window, cx);
         slide.follow(&self.text, &self.transition, should_reduce_motion);

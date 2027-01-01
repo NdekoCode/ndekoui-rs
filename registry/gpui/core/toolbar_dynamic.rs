@@ -146,7 +146,7 @@ impl ToolbarDynamic {
 impl RenderOnce for ToolbarDynamic {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_open = use_signal(window, cx, || false);
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let is_shown = is_open.get();
         let mut transition = TRANSITION;
         if is_still {

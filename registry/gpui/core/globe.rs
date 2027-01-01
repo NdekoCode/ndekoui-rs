@@ -793,7 +793,7 @@ impl Globe {
 
 impl RenderOnce for Globe {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let reduced_motion = use_prefers_reduced_motion(cx);
+        let reduced_motion = prefers_reduced_motion(cx);
         let handle = focus_handle(window, cx);
         let tilt = radians_of(self.tilt);
         let motion = use_hook(window, cx, || CopyValue::new(GlobeMotion::new(tilt)));

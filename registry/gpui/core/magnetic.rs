@@ -150,7 +150,7 @@ impl RenderOnce for Magnetic {
             intensity: self.intensity,
             range: self.range,
             area: self.action_area,
-            is_still: use_prefers_reduced_motion(cx),
+            is_still: prefers_reduced_motion(cx),
             was_pulled: use_hook(window, cx, || CopyValue::new(false)),
             parent: use_hook(window, cx, || CopyValue::new(Bounds::default())),
         };

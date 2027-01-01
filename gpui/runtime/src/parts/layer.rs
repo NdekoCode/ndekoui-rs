@@ -422,7 +422,7 @@ pub fn use_stage(window: &mut Window, cx: &mut App, is_open: bool, exit_ms: u64)
     let is_mounted = is_open || presence.should_render();
     let is_first = is_mounted && !was_mounted.get();
     was_mounted.set(is_mounted);
-    let is_still = use_prefers_reduced_motion(cx);
+    let is_still = prefers_reduced_motion(cx);
     let is_animated = exit_ms > 0 && !is_still;
     let is_starting = is_first && is_animated;
     if is_starting {

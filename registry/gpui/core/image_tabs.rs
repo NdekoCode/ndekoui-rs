@@ -661,7 +661,7 @@ impl ParentElement for ImageTabsFrame {
 impl RenderOnce for ImageTabsFrame {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let mut transition = self.transition;
-        if use_prefers_reduced_motion(cx) {
+        if prefers_reduced_motion(cx) {
             transition = ImageTabsTransition::Fade;
         }
         let look = Look::new()

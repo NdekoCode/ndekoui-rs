@@ -278,7 +278,7 @@ impl FadingText {
 
 impl RenderOnce for FadingText {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let arrivals = use_hook(window, cx, || CopyValue::new(Arrivals::default()));
         let now = now_ms();
         let shown = self.shown.min(self.pieces.len());

@@ -1,5 +1,5 @@
 use ndekoui_gpui::motion::{
-    Carry, Transition, use_measured_size, use_prefers_reduced_motion, use_size_look,
+    Carry, Transition, use_measured_size, prefers_reduced_motion, use_size_look,
 };
 use ndekoui_gpui::prelude::*;
 
@@ -98,7 +98,7 @@ impl ParentElement for AnimatedSize {
 impl RenderOnce for AnimatedSize {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let measured = use_measured_size(window, cx);
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let transition = transition_of(should_reduce_motion);
         let size = use_size_look(window, cx, self.axis, measured.size(), &transition);
         let is_width_animated = self.axis.moves_width();

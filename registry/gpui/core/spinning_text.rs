@@ -129,7 +129,7 @@ impl SpinningText {
 
 impl RenderOnce for SpinningText {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let has_entered = use_entrance(window, cx).get();
         let steady = Transition::tween(self.duration, LINEAR);
         let transition = self.transition.unwrap_or(steady);
@@ -184,7 +184,7 @@ component!(SpinningLetter);
 
 impl RenderOnce for SpinningLetter {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let target = f64::from(u8::from(self.has_entered));
         let share = use_moving_value(window, cx, target, &LETTER_TRANSITION, self.delay);
         let hidden = LetterMove::of(&self.variants.hidden);

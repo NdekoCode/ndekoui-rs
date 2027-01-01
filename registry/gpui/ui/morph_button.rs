@@ -6,7 +6,7 @@ use ndekoui_gpui::icons::{CheckIcon, LoaderCircleIcon};
 use ndekoui_gpui::look::Animation;
 use ndekoui_gpui::motion::{
     Carry, CubicBezier, PresenceMode, PresenceMotion, PresenceRow, Target, Transition,
-    use_prefers_reduced_motion, use_presence_list, use_row_presence, use_swap,
+    prefers_reduced_motion, use_presence_list, use_row_presence, use_swap,
 };
 use ndekoui_gpui::prelude::*;
 
@@ -298,7 +298,7 @@ component!(MorphGlyph);
 
 impl RenderOnce for MorphGlyph {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let motion = swap_motion_of(use_prefers_reduced_motion(cx));
+        let motion = swap_motion_of(prefers_reduced_motion(cx));
         let presence = use_row_presence(window, cx, self.presence, motion);
         let icon = icon_of(self.glyph, &self.idle_icon);
         div()
@@ -318,7 +318,7 @@ component!(MorphLabel);
 
 impl RenderOnce for MorphLabel {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let motion = swap_motion_of(use_prefers_reduced_motion(cx));
+        let motion = swap_motion_of(prefers_reduced_motion(cx));
         let presence = use_row_presence(window, cx, self.presence, motion);
         div()
             .look(presence.look())

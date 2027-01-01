@@ -101,7 +101,7 @@ impl TransitionPanel {
 
 impl RenderOnce for TransitionPanel {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let motion = panel_motion(self.variants, self.transition, should_reduce_motion);
         let swap = use_swap(window, cx, &self.active_index, key_of_index);
         let mut panels = Vec::new();

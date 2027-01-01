@@ -59,7 +59,7 @@ impl ParentElement for ImageComparison {
 
 impl RenderOnce for ImageComparison {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let enable_hover = self.enable_hover;
         let root = use_box(window, cx);
         let is_dragging = use_hook(window, cx, || CopyValue::new(false));

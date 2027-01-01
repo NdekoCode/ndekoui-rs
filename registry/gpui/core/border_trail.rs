@@ -121,7 +121,7 @@ fn fill_of(mut look: Look) -> Background {
 
 impl RenderOnce for BorderTrail {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let lap = use_hook(window, cx, || CopyValue::new(Lap::default()));
         let radius = parent_radius();
         let size = self.size as f32;

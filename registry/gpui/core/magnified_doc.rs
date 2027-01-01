@@ -175,7 +175,7 @@ control! {
 
 impl RenderOnce for MagnifiedDocDock {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let magnifier = Magnifier {
             pointer: use_spring_follow(window, cx, 0.0, POINTER_SPRING),
             presence: use_spring_follow(window, cx, 0.0, PRESENCE_SPRING),

@@ -190,7 +190,7 @@ impl Marquee {
 
 impl RenderOnce for Marquee {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let is_hovered = use_signal(window, cx, || false);
         let fresh_focus = cx.focus_handle();
         let focus = use_hook(window, cx, || fresh_focus);

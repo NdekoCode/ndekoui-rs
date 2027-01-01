@@ -249,7 +249,7 @@ fn key_of_step(step: &&'static str) -> &'static str {
 
 impl RenderOnce for StepSwap {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let motion = step_variants_of(should_reduce_motion);
         let step = self.step_key;
         let frame = window.use_keyed_state("frame", cx, |_, cx| cx.focus_handle());
@@ -536,7 +536,7 @@ impl ErrorPresence {
 
 impl RenderOnce for ErrorPresence {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let motion = error_variants_of(should_reduce_motion);
         let has_error = self.error.is_some();
         let presence = use_presence(window, cx, has_error, motion);
@@ -722,7 +722,7 @@ impl RenderOnce for SubmitButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_working = self.is_working;
         let is_blocked = is_working || self.disabled;
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let motion = swap_variants_of(should_reduce_motion);
         let mut shown_label = self.label;
         if is_working {
@@ -796,7 +796,7 @@ impl SwapLabel {
 
 impl RenderOnce for SwapLabel {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let motion = swap_variants_of(should_reduce_motion);
         let list = use_swap(window, cx, &self.text, SharedString::clone);
         let rows = list.rows().into_iter().map(|row| {

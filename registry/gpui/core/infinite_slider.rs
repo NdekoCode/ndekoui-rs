@@ -164,7 +164,7 @@ impl ParentElement for InfiniteSlider {
 
 impl RenderOnce for InfiniteSlider {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let is_horizontal = self.direction == InfiniteSliderDirection::Horizontal;
         let is_hovered = use_signal(window, cx, || false);
         let fresh_focus = cx.focus_handle();

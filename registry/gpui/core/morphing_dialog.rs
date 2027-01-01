@@ -98,7 +98,7 @@ fn use_part_presence(
     let DialogMove(transition) = use_context::<DialogMove>(window, cx);
     let is_shown = use_signal(window, cx, || false);
     use_reactive_effect(window, cx, is_open, move |is_open| is_shown.set(is_open));
-    let is_still = use_prefers_reduced_motion(cx);
+    let is_still = prefers_reduced_motion(cx);
     let motion = part_motion(variants, transition, is_still);
     use_presence(window, cx, is_shown.get(), motion)
 }

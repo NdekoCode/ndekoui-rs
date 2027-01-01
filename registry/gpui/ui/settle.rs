@@ -2,7 +2,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use ndekoui_gpui::motion::{
-    CubicBezier, Target, Transition, use_entrance, use_moving_look, use_prefers_reduced_motion,
+    CubicBezier, Target, Transition, use_entrance, use_moving_look, prefers_reduced_motion,
 };
 use ndekoui_gpui::prelude::*;
 
@@ -162,7 +162,7 @@ impl RenderOnce for SettleItem {
             return content.look(self.look);
         };
         let place = use_hook(window, cx, || group.joined());
-        let reduces_now = use_prefers_reduced_motion(cx);
+        let reduces_now = prefers_reduced_motion(cx);
         let fades = use_hook(window, cx, || reduces_now);
         let has_entered = use_entrance(window, cx);
         let is_settled = group.has_shown && has_entered.get();

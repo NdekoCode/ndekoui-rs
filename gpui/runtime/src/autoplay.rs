@@ -6,7 +6,7 @@ use gpui::{App, Bounds, IntoElement, MouseDownEvent, Pixels, Window, canvas, px}
 use ndekoui_core::autoplay::{AutoplayState, PendingStep, typing_texts};
 pub use ndekoui_core::autoplay::{IN_VIEW_AMOUNT, TypingOptions};
 
-use crate::motion::use_prefers_reduced_motion;
+use crate::motion::prefers_reduced_motion;
 use crate::state::owner::Owner;
 use crate::state::{
     CopyValue, Memo, ReadSignal, Signal, Task, spawn, try_use_context, use_drop, use_effect,
@@ -301,7 +301,7 @@ pub fn use_autoplay(
 /// The setting of the application, as a signal that memos and effects can follow.
 #[track_caller]
 pub(crate) fn use_reduced_motion(window: &mut Window, cx: &mut App) -> ReadSignal<bool> {
-    let is_reduced_now = use_prefers_reduced_motion(cx);
+    let is_reduced_now = prefers_reduced_motion(cx);
     let is_reduced = use_signal(window, cx, || is_reduced_now);
     set_if_changed(is_reduced, is_reduced_now);
     is_reduced

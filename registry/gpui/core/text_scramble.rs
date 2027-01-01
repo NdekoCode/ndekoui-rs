@@ -259,7 +259,7 @@ impl RenderOnce for TextScramble {
             characters: self.character_set.chars().collect(),
             duration: self.duration,
             speed: self.speed,
-            should_reduce_motion: use_prefers_reduced_motion(cx),
+            should_reduce_motion: prefers_reduced_motion(cx),
             on_complete: self.on_scramble_complete,
         };
         let scramble = Scramble {

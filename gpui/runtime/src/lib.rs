@@ -35,6 +35,6 @@ pub use gpui;
 pub use gpui_base;
 pub use id::use_id;
 pub use look::cn;
-pub use motion::use_prefers_reduced_motion;
+pub use motion::prefers_reduced_motion;
 pub use parts::*;
 pub use state::*;

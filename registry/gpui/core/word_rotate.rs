@@ -221,7 +221,7 @@ impl WordRotate {
 
 impl RenderOnce for WordRotate {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let view = use_in_view_within(window, cx, InViewOptions::default());
         let is_window_visible = use_document_visible(window, cx);
         let index = use_signal(window, cx, || 0_usize);

@@ -418,7 +418,7 @@ impl RenderOnce for SwapGrid {
         grid.columns.set(columns);
         grid.on_slots_change.set(self.on_slots_change);
         let slide = use_layout_slide(window, cx);
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         slide.follow(&grid.settled.get().to_string(), &SETTLE, is_still);
 
         let slots = grid.slots.get();

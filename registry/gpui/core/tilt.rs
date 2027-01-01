@@ -167,7 +167,7 @@ impl RenderOnce for Tilt {
             lean,
             place,
             was_over,
-            is_still: use_prefers_reduced_motion(cx),
+            is_still: prefers_reduced_motion(cx),
         };
         div()
             .look(cn([self.look, self.style, lean.look()]))

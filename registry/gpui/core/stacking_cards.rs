@@ -105,7 +105,7 @@ impl ParentElement for StackingCards {
 
 impl RenderOnce for StackingCards {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let container = use_page_scroll(window, cx, self.container_ref);
         let through = use_scroll_through(window, cx, container, SINK);
         let progress = through.progress();

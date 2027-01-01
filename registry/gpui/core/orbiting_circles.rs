@@ -139,7 +139,7 @@ impl OrbitingCircles {
 
 impl RenderOnce for OrbitingCircles {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let is_turning = !self.paused && !is_still;
         let elapsed = use_running_time(window, cx, is_turning);
         let seconds = self.duration / self.speed.max(MIN_SPEED);

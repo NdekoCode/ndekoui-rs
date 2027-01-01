@@ -2,7 +2,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::rc::Rc;
 
-use ndekoui_gpui::motion::use_prefers_reduced_motion;
+use ndekoui_gpui::motion::prefers_reduced_motion;
 use ndekoui_gpui::prelude::*;
 use ndekoui_gpui::time::Frames;
 
@@ -184,7 +184,7 @@ impl RenderOnce for LevelBars {
             seed,
             ..
         } = self;
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let painted = use_signal(window, cx, || Vec::from(resting_scales_of(count, seed)));
         let latest = use_hook(window, cx, || {
             Rc::new(Latest {

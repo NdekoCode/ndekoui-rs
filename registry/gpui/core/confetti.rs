@@ -415,7 +415,7 @@ impl ConfettiStage {
 
 impl RenderOnce for ConfettiStage {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let pieces = canvas(
             |_, _, _| {},
             move |_, (), window, _cx| paint_stage(is_still, window),

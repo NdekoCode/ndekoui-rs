@@ -86,7 +86,7 @@ control! {
 
 impl RenderOnce for Dialog {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let motion = dialog_motion(self.variants, self.transition, is_still);
         let root = DialogRoot {
             open: self.open,

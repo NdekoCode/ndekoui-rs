@@ -190,7 +190,7 @@ impl ParentElement for Cursor {
 impl RenderOnce for Cursor {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let attach_to_parent = self.attach_to_parent;
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let is_visible = use_signal(window, cx, || !attach_to_parent);
         let middle = window.viewport_size().center();
         let start_x = f64::from(middle.x);

@@ -56,7 +56,7 @@ impl ScrollProgress {
 
 impl RenderOnce for ScrollProgress {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let container = use_page_scroll(window, cx, self.container_ref);
         let progress = use_spring_value(
             window,

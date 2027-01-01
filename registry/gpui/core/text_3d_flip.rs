@@ -305,7 +305,7 @@ impl Text3DFlip {
 
 impl RenderOnce for Text3DFlip {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let activity = use_ancestor_activity(window, cx, self.flipped.is_none());
         let is_active = activity.is_hovered.get() || activity.is_focused.get();
         let is_flipped = self.flipped.unwrap_or(is_active);

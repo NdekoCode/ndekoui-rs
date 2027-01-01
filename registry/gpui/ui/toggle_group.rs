@@ -102,7 +102,7 @@ component!(TravellingIndicator);
 
 impl RenderOnce for TravellingIndicator {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let travel = travel_of(should_reduce_motion);
         let Bounds { origin, size } = self.to;
         let left = use_moving_value(window, cx, origin.x.into(), &travel, 0.0);

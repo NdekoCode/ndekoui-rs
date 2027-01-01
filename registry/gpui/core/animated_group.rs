@@ -211,7 +211,7 @@ component!(ShownBox);
 
 impl RenderOnce for ShownBox {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let AnimatedGroupVariant {
             hidden,
             visible,

@@ -170,7 +170,7 @@ impl ScrollVelocityRow {
 impl RenderOnce for ScrollVelocityRow {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let context = use_context::<ScrollVelocityContext>(window, cx);
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let container = use_page_scroll(window, cx, context.container_ref);
         let view = use_in_view_within(window, cx, InViewOptions::default());
         let row_box = use_box(window, cx);

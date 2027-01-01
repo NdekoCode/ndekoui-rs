@@ -119,7 +119,7 @@ impl SlidingNumber {
 
 impl RenderOnce for SlidingNumber {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let places = places_of(self.value, self.pad_start);
         let slide = use_layout_slide(window, cx);
         let layout = layout_of(&places);
@@ -152,7 +152,7 @@ component!(Digit);
 
 impl RenderOnce for Digit {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let target = f64::from(self.digit);
         let turned = use_spring_value(window, cx, target, SPRING, should_reduce_motion);
         let turned = turned.get();

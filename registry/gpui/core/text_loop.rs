@@ -151,7 +151,7 @@ struct Turn {
 
 impl RenderOnce for TextLoop {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let current_index = use_signal(window, cx, || 0_usize);
         let count = self.items.len();
         let has_items = count > 0;

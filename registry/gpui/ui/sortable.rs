@@ -887,7 +887,7 @@ impl<T: Clone + PartialEq + 'static> RenderOnce for Sortable<T> {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let board = use_board(window, cx);
         let slide = use_layout_slide(window, cx);
-        let reduces_motion = use_prefers_reduced_motion(cx);
+        let reduces_motion = prefers_reduced_motion(cx);
         let items = self.items;
         let read_key = |item: &T| read_text(&self.get_key, item.clone());
         let keys: Vec<String> = items.iter().map(read_key).collect();

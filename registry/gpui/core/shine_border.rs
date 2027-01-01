@@ -212,7 +212,7 @@ impl RenderOnce for ShineBorder {
             trigger: self.trigger,
             sweep_ms: self.duration * MS_PER_SECOND,
             rest_ms: self.interval * MS_PER_SECOND,
-            is_still: use_prefers_reduced_motion(cx),
+            is_still: prefers_reduced_motion(cx),
         };
         let is_looping = shine.trigger == ShineTrigger::Loop;
         let line = px(self.width as f32);

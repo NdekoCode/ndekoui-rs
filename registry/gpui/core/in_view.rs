@@ -90,7 +90,7 @@ impl ParentElement for InView {
 
 impl RenderOnce for InView {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let view = use_in_view_within(window, cx, self.view_options);
         let is_viewed = use_signal(window, cx, || false);
         let state = InViewState { view, is_viewed };

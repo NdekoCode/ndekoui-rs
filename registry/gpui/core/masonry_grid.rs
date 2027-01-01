@@ -161,7 +161,7 @@ fn reveal_look(is_in_view: bool, column_index: usize) -> Look {
 
 impl RenderOnce for Cell {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let seen_keys = self.seen_keys;
         let is_new = !seen_keys.peek().contains(&self.item.key);
         let is_first_entry = use_hook(window, cx, || is_new);

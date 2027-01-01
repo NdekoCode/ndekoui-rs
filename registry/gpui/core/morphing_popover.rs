@@ -85,7 +85,7 @@ impl RenderOnce for MorphingPopover {
                 on_open_change: without_reason(self.on_open_change),
             },
         );
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let context = PopoverContext {
             layer,
             motion: content_motion(self.variants, self.transition, is_still),

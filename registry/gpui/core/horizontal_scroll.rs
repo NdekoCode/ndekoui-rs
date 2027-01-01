@@ -143,7 +143,7 @@ impl ParentElement for HorizontalScroll {
 
 impl RenderOnce for HorizontalScroll {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let container = use_page_scroll(window, cx, self.container_ref);
         let sideways = use_scroll_container(window, cx);
         let through = use_scroll_through(window, cx, container, ["start start", "end end"]);

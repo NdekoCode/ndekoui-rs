@@ -224,7 +224,7 @@ impl ParentElement for Dock {
 impl RenderOnce for Dock {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let pointer = use_signal(window, cx, || None::<f64>);
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let peak_width = peak_width_of(
             self.disable_magnification,
             self.magnification,
@@ -319,7 +319,7 @@ impl ParentElement for DockItem {
 impl RenderOnce for DockItem {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let dock = use_context::<DockContext>(window, cx);
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let focus = use_focus_handle(window, cx);
         let is_hovered = use_signal(window, cx, || false);
         let place = use_hook(window, cx, || CopyValue::new(Bounds::default()));
@@ -417,7 +417,7 @@ fn label_look(share: f64) -> Look {
 impl RenderOnce for DockLabel {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let item = use_context::<DockItemContext>(window, cx);
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let motion = label_motion_of(is_still);
         let presence = use_presence(window, cx, item.is_named, motion);
         let name = text_of(&mut self.children);

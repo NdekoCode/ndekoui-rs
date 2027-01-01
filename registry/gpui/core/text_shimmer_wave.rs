@@ -144,7 +144,7 @@ impl TextShimmerWave {
 
 impl RenderOnce for TextShimmerWave {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let elapsed = use_running_time(window, cx, true);
         let peak = self.peak();
         let default_transition = Transition::tween(self.duration, EASE_IN_OUT);

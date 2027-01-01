@@ -7,7 +7,7 @@ use gpui::{Bounds, LineCap, LineJoin, PathBuilder, PathStyle, Pixels, Role, Stro
 use gpui::{canvas, point};
 use ndekoui_gpui::motion::{
     CubicBezier, InViewOptions, Target, Transition, use_entrance, use_in_view_within,
-    use_moving_look, use_moving_value, use_prefers_reduced_motion,
+    use_moving_look, use_moving_value, prefers_reduced_motion,
 };
 use ndekoui_gpui::prelude::*;
 use ndekoui_gpui::theme::theme;
@@ -221,7 +221,7 @@ impl DrawnCheck {
 
 impl RenderOnce for DrawnCheck {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let reduces_now = use_prefers_reduced_motion(cx);
+        let reduces_now = prefers_reduced_motion(cx);
         let fades = use_hook(window, cx, || reduces_now);
         let view_options = InViewOptions {
             once: true,

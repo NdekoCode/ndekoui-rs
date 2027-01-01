@@ -3,7 +3,7 @@ use std::rc::Rc;
 
 use ndekoui_gpui::motion::{
     Carry, CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_moving_value,
-    use_prefers_reduced_motion, use_row_presence, use_swap,
+    prefers_reduced_motion, use_row_presence, use_swap,
 };
 use ndekoui_gpui::prelude::*;
 
@@ -144,7 +144,7 @@ fn drawn_once(children: Vec<AnyElement>) -> Draw {
 
 impl RenderOnce for Swap {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let motion = swap_presence_of(should_reduce_motion);
         let children = self.children;
         let draw = self.content.unwrap_or_else(|| drawn_once(children));

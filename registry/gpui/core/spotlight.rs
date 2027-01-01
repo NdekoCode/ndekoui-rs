@@ -68,7 +68,7 @@ impl Spotlight {
 impl RenderOnce for Spotlight {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_hovered = use_signal(window, cx, || false);
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let x = use_spring_follow(window, cx, 0.0, self.spring_options);
         let y = use_spring_follow(window, cx, 0.0, self.spring_options);
         let watcher = canvas(

@@ -1081,7 +1081,7 @@ impl RenderOnce for DragOverlay {
         keep_current(dnd.overlay, Some(self.drop_animation));
         use_drop(window, cx, move || dnd.overlay.set(None));
         let shift = use_hook(window, cx, || CopyValue::new(Shift::STILL));
-        let shown = dragged_in(dnd, use_prefers_reduced_motion(cx)).or_else(|| dropped_in(dnd));
+        let shown = dragged_in(dnd, prefers_reduced_motion(cx)).or_else(|| dropped_in(dnd));
         let (Some(shown), Some(render)) = (shown, self.render) else {
             shift.set(Shift::STILL);
             return floating(None);

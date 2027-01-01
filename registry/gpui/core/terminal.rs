@@ -265,7 +265,7 @@ fn root_look() -> Look {
 impl RenderOnce for Terminal {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let run = use_signal(window, cx, || 0_usize);
-        let can_replay = !use_prefers_reduced_motion(cx);
+        let can_replay = !prefers_reduced_motion(cx);
         let commands = commands_of(&self.lines);
         let replay = can_replay.then(|| {
             Button::new()
@@ -328,7 +328,7 @@ component!(Caret);
 
 impl RenderOnce for Caret {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let wants_blink = self.is_blinking && !should_reduce_motion;
         let should_blink = use_signal(window, cx, || wants_blink);
         let is_shown = use_signal(window, cx, || true);
@@ -413,7 +413,7 @@ component!(TerminalSession);
 
 impl RenderOnce for TerminalSession {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let options = InViewOptions {
             amount: SEEN_SHARE,
             once: true,
@@ -488,7 +488,7 @@ impl RenderOnce for CopyCommandsButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let has_copied = use_signal(window, cx, || false);
         let reset = use_hook(window, cx, || CopyValue::new(None::<Timer>));
-        let should_reduce_motion = use_prefers_reduced_motion(cx);
+        let should_reduce_motion = prefers_reduced_motion(cx);
         let motion = icon_motion_of(should_reduce_motion);
         let is_copied = has_copied.get();
         let icons = use_swap(window, cx, &is_copied, key_of_copied);

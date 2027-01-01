@@ -246,7 +246,7 @@ impl RenderOnce for ImageTrail {
         let trail = use_hook(window, cx, || CopyValue::new(Trail::default()));
         let turn = use_signal(window, cx, || 0_u32);
         let _ = turn.get();
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let can_draw = !is_still && !self.images.is_empty();
         let rules = Rules {
             distance: self.distance,

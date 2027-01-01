@@ -303,7 +303,7 @@ impl RenderOnce for AnimatedBeam {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let started_at = use_hook(window, cx, now_ms);
         let is_waiting = use_hook(window, cx, || CopyValue::new(false));
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let turn = use_signal(window, cx, || 0_u32);
         let container = self.container_ref;
         let from = self.from_ref;

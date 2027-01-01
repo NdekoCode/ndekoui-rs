@@ -389,7 +389,7 @@ impl Pointer {
 
 impl RenderOnce for TiltCard {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let is_still = use_prefers_reduced_motion(cx);
+        let is_still = prefers_reduced_motion(cx);
         let focus = use_focus_handle(window, cx);
         let pointer = Pointer {
             at: use_signal(window, cx, || (CENTRE, CENTRE)),
