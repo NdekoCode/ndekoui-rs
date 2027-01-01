@@ -14,7 +14,7 @@ use super::Look;
 use super::affine::Affine;
 use super::env::{self, Frame, Live};
 use super::slot::Place;
-use crate::paint::Side;
+use crate::paint::Edge;
 use crate::paint::gradient::{Fade, Layer, Recipe};
 use crate::paint::picture::paint_recipe;
 use crate::paint::shade::{self, Shape};
@@ -640,7 +640,7 @@ impl Placed {
         let rem = window.rem_size();
         let whole = self.bounds.size;
         let fades = fades.iter().map(|(side, from, to)| {
-            let is_across = matches!(side, Side::Left | Side::Right);
+            let is_across = matches!(side, Edge::Left | Edge::Right);
             let length = if is_across { whole.width } else { whole.height };
             let share = |place: &gpui::DefiniteLength| {
                 let place = place.to_pixels(AbsoluteLength::Pixels(length), rem);
@@ -659,10 +659,10 @@ impl Placed {
         let color = env::surface();
         for fade in self.fades(window) {
             let angle = match fade.side {
-                Side::Top => 180.0,
-                Side::Right => 270.0,
-                Side::Bottom => 0.0,
-                Side::Left => 90.0,
+                Edge::Top => 180.0,
+                Edge::Right => 270.0,
+                Edge::Bottom => 0.0,
+                Edge::Left => 90.0,
             };
             shade::paint_veil(self.bounds, angle, color, (fade.from, fade.to), window);
         }

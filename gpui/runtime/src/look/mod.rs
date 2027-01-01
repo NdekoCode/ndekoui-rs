@@ -26,7 +26,7 @@ use gpui::{
     DefiniteLength, Hsla, ObjectFit, Overflow, Pixels, Refineable, SharedString, StyleRefinement, Styled,
 };
 
-use crate::paint::{Layer, Side};
+use crate::paint::{Layer, Edge};
 use glide::Pace;
 use vars::VarList;
 use when::When;
@@ -90,7 +90,7 @@ extra! {
     blur: f32,
     backdrop_blur: f32,
     layers: Vec<Layer>,
-    fades: Vec<(Side, DefiniteLength, DefiniteLength)>,
+    fades: Vec<(Edge, DefiniteLength, DefiniteLength)>,
     grain: bool,
     has_gradient_text: bool,
     tracking: f32,

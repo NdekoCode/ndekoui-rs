@@ -218,7 +218,7 @@ impl Look {
 
     fn mask_to_bottom(self) -> Self {
         self.no_mask().mask_fade(
-            crate::paint::Side::Bottom,
+            crate::paint::Edge::Bottom,
             gpui::relative(0.0),
             gpui::relative(1.0),
         )

@@ -16,7 +16,7 @@ const OVERLAP: f32 = 0.35;
 const HARD_STOP: f32 = 0.004;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Side {
+pub enum Edge {
     Top,
     Right,
     Bottom,
@@ -83,7 +83,7 @@ pub enum Layer {
 /// Transparent up to `from`, opaque after `to`, in shares measured from that side.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Fade {
-    pub side: Side,
+    pub side: Edge,
     pub from: f32,
     pub to: f32,
 }
@@ -387,10 +387,10 @@ pub(crate) fn color_at(stops: &[(Hsla, f32)], place: f32) -> Hsla {
 
 fn write_fade(defs: &mut String, index: usize, fade: Fade, (width, height): (f32, f32)) {
     let (x1, y1, x2, y2) = match fade.side {
-        Side::Top => (0, 0, 0, 1),
-        Side::Bottom => (0, 1, 0, 0),
-        Side::Left => (0, 0, 1, 0),
-        Side::Right => (1, 0, 0, 0),
+        Edge::Top => (0, 0, 0, 1),
+        Edge::Bottom => (0, 1, 0, 0),
+        Edge::Left => (0, 0, 1, 0),
+        Edge::Right => (1, 0, 0, 0),
     };
     let from = fade.from;
     let to = fade.to;

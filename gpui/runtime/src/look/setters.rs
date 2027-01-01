@@ -8,7 +8,7 @@ use gpui::{
 };
 
 use super::{Animation, Curve, Look, Moves, Track, Var};
-use crate::paint::{ConicGradient, Layer, RadialGradient, Side};
+use crate::paint::{ConicGradient, Layer, RadialGradient, Edge};
 
 const UNNAMED: &str = "";
 
@@ -212,7 +212,7 @@ impl Look {
     /// Transparent up to `from`, opaque after `to`, measured from that side. Once per side.
     pub fn mask_fade(
         mut self,
-        side: Side,
+        side: Edge,
         from: impl Into<DefiniteLength>,
         to: impl Into<DefiniteLength>,
     ) -> Self {
