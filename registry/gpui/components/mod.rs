@@ -5,3 +5,4 @@ pub mod ai_studio;
 pub mod alert;
 pub mod answer;
 pub mod aside;
+pub mod assistant;
