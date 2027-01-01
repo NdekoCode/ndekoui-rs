@@ -1,10 +1,12 @@
 use std::f64::consts::PI;
+use std::ops::Range;
 
 use gpui::{
-    Bounds, LineCap, LineJoin, PathBuilder, PathStyle, Pixels, StrokeOptions, StyledText,
-    TextAlign, TextLayout, canvas, point, size,
+    Bounds, LineCap, LineJoin, PathBuilder, PathStyle, Pixels, StrokeOptions, TextLayout, canvas,
+    point,
 };
-use ndekoui_gpui::motion::{Carry, CubicBezier, InViewOptions, use_in_view_within};
+use ndekoui_gpui::look::{WordMark, rows_of};
+use ndekoui_gpui::motion::{Carry, CubicBezier, ElementInView, InViewOptions, use_in_view_within};
 use ndekoui_gpui::prelude::*;
 use ndekoui_gpui::time::now_ms;
 
@@ -613,48 +615,6 @@ fn line_box_of(bounds: Bounds<Pixels>) -> LineBox {
     }
 }
 
-/// The box of the letters of each row, as tall as the font and not as the line.
-fn rows_of(layout: &TextLayout, align: TextAlign) -> Vec<LineBox> {
-    let bounds = layout.bounds();
-    let line_height = layout.line_height();
-    let text = layout.text();
-    let mut rows = Vec::new();
-    let mut top = bounds.top();
-    let mut line_start = 0;
-    for line in layout.line_layouts() {
-        let height = line.ascent() + line.descent();
-        let mut starts = Vec::new();
-        for boundary in line.wrap_boundaries() {
-            let glyph = &line.runs()[boundary.run_ix].glyphs[boundary.glyph_ix];
-            starts.push((glyph.index, glyph.position.x));
-        }
-        starts.push((line.len(), line.unwrapped_layout.width));
-        let mut row_index = 0;
-        let mut row_left = px(0.0);
-        for (end_index, end) in starts {
-            let row_text = &text[line_start + row_index..line_start + end_index];
-            let kept_length = row_text.trim_end().len();
-            let kept_end = line.unwrapped_layout.x_for_index(row_index + kept_length);
-            let width = kept_end - row_left;
-            let room = bounds.size.width - width;
-            let indent = match align {
-                TextAlign::Left => px(0.0),
-                TextAlign::Center => room / 2.0,
-                TextAlign::Right => room,
-            };
-            let origin = point(bounds.left() + indent, top + (line_height - height) / 2.0);
-            if width >= px(1.0) {
-                rows.push(line_box_of(Bounds::new(origin, size(width, height))));
-            }
-            top += line_height;
-            row_index = end_index;
-            row_left = end;
-        }
-        line_start += line.len() + 1;
-    }
-    rows
-}
-
 /// The text of a child that is only text.
 fn text_of(child: &mut AnyElement) -> Option<SharedString> {
     if let Some(text) = child.downcast_mut::<&'static str>() {
@@ -663,21 +623,16 @@ fn text_of(child: &mut AnyElement) -> Option<SharedString> {
     child.downcast_mut::<SharedString>().cloned()
 }
 
-/// The pen of a highlighter, over its parent or under it.
+/// The pen of a highlighter, over its words or under them.
 struct Pen {
     options: PenOptions,
     moment: Moment,
     color: Hsla,
-    text: Option<TextLayout>,
 }
 
 impl Pen {
-    fn draw(self, bounds: Bounds<Pixels>, window: &mut Window) {
-        let align = window.text_style().text_align;
-        let mut lines = vec![line_box_of(bounds)];
-        if let Some(text) = &self.text {
-            lines = rows_of(text, align);
-        }
+    fn draw(&self, rows: Vec<Bounds<Pixels>>, window: &mut Window) {
+        let lines: Vec<LineBox> = rows.into_iter().map(line_box_of).collect();
         let line_cap = self.options.action.line_cap();
         for stroke in strokes_of(&lines, &self.options) {
             let (share, opacity) = self.moment.stroke(&stroke);
@@ -689,6 +644,24 @@ impl Pen {
             let color = self.color.opacity(opacity as f32);
             paint_stroke(&points, stroke.width, line_cap, color, window);
         }
+    }
+
+    fn is_under(&self) -> bool {
+        self.options.action == HighlighterAction::Highlight
+    }
+
+    /// The words, with a stroke on each row they take.
+    fn mark(self, text: SharedString) -> WordMark {
+        let is_under = self.is_under();
+        let draw = move |layout: &TextLayout, range: Range<usize>, window: &mut Window| {
+            let align = window.text_style().text_align;
+            self.draw(rows_of(layout, range, align), window);
+        };
+        let mark = WordMark::new(text);
+        if is_under {
+            return mark.under(draw);
+        }
+        mark.over(draw)
     }
 }
 
@@ -779,8 +752,21 @@ impl ParentElement for Highlighter {
     }
 }
 
-impl RenderOnce for Highlighter {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+impl Highlighter {
+    /// The words for the sentence around, which breaks its lines inside them:
+    /// `html::inline().child("Read ").child(Highlighter::new().child("this").inline(window, cx))`.
+    #[allow(dead_code, reason = "an app may only highlight whole boxes")]
+    pub fn inline(mut self, window: &mut Window, cx: &mut App) -> WordMark {
+        let key = self.key.clone();
+        key.enter(window, |window| {
+            let (pen, view) = self.pen(window, cx);
+            let texts: Vec<SharedString> = self.children.iter_mut().filter_map(text_of).collect();
+            let text = SharedString::from(texts.concat());
+            pen.mark(text).look(&self.look).told(view)
+        })
+    }
+
+    fn pen(&self, window: &mut Window, cx: &mut App) -> (Pen, ElementInView) {
         let id = use_id(window, cx);
         let view = use_in_view_within(
             window,
@@ -805,38 +791,39 @@ impl RenderOnce for Highlighter {
             duration: self.duration,
             delay: self.delay,
         };
-        let mut children = self.children;
-        let mut text = None;
-        if let [only] = children.as_mut_slice() {
-            text = text_of(only);
-        }
-        let mut layout = None;
-        if let Some(text) = text {
-            let styled = StyledText::new(text);
-            layout = Some(styled.layout().clone());
-            children = vec![styled.into_any_element()];
-        }
         let tone = self.tone.unwrap_or(action.default_tone());
         let pen = Pen {
             options,
             moment,
             color: action.color(tone),
-            text: layout,
         };
+        (pen, view)
+    }
+}
+
+impl RenderOnce for Highlighter {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let (pen, view) = self.pen(window, cx);
+        let look = Look::new().relative().w_fit();
+        let root = div().look(cn([look, self.look]));
+        let mut children = self.children;
+        let mut text = None;
+        if let [only] = children.as_mut_slice() {
+            text = text_of(only);
+        }
+        if let Some(text) = text {
+            return root.child(pen.mark(text)).carried(view);
+        }
+        let is_under = pen.is_under();
         let layer = canvas(
             |_, _, _| {},
-            move |bounds, (), window, _| pen.draw(bounds, window),
+            move |bounds, (), window, _| pen.draw(vec![bounds], window),
         )
         .absolute()
         .inset_0();
-        let is_under = action == HighlighterAction::Highlight;
-        let look = Look::new().relative().w_fit();
-        let mut root = div().look(cn([look, self.look]));
         if is_under {
-            root = root.child(layer).children(children);
-        } else {
-            root = root.children(children).child(layer);
+            return root.child(layer).children(children).carried(view);
         }
-        root.carried(view)
+        root.children(children).child(layer).carried(view)
     }
 }

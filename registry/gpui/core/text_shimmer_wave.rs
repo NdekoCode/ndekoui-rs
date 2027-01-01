@@ -1,5 +1,6 @@
 use ndekoui_gpui::frames::use_running_time;
 use ndekoui_gpui::letters::{LetterMove, LetterPart, Letters, letter_parts};
+use ndekoui_gpui::look::color_var;
 use ndekoui_gpui::motion::{Course, EASE_IN_OUT, Transition};
 use ndekoui_gpui::prelude::*;
 
@@ -158,6 +159,8 @@ impl RenderOnce for TextShimmerWave {
         let light = theme().foreground;
         let draw = move |part: LetterPart| {
             let height = wave.height_of(part.index, elapsed) as f32;
+            let base = color_var("base-color", base);
+            let light = color_var("base-gradient-color", light);
             let color = base.blend(light.opacity(height));
             let mut moved = LetterMove::REST;
             if !should_reduce_motion {

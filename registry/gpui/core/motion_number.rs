@@ -90,7 +90,10 @@ fn slot_motion_of(should_reduce_motion: bool) -> PresenceMotion {
 
 fn affix_view(slide: LayoutSlide, key: &'static str, text: SharedString) -> impl IntoElement {
     let item = slide.item(key);
-    div().flex_none().child(text).carried(item)
+    div()
+        .look(Look::new().flex_none())
+        .child(text)
+        .carried(item)
 }
 
 pub struct MotionNumber {
@@ -191,9 +194,7 @@ impl RenderOnce for MotionNumber {
         let suffix = suffix.map(|suffix| affix_view(slide, SUFFIX_KEY, suffix));
         let spoken = div().look(Look::new().sr_only()).child(spoken_value);
         let drawn = div()
-            .relative()
-            .flex()
-            .items_baseline()
+            .look(Look::new().relative().flex().items_baseline())
             .children(prefix)
             .children(slot_views)
             .children(suffix);
@@ -220,7 +221,11 @@ impl RenderOnce for Slot {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let presence = use_row_presence(window, cx, self.presence, self.motion);
         let content = match self.slot.content {
-            NumberSlotContent::Symbol(text) => div().child(text).into_any_element(),
+            NumberSlotContent::Symbol(text) => {
+                // The look is what tells a row of texts where this one stands.
+                let symbol = div().look(Look::new()).child(text);
+                symbol.into_any_element()
+            }
             NumberSlotContent::Digit { digit, glyph } => Wheel {
                 key: Key::here(),
                 digit,
@@ -252,13 +257,13 @@ component!(Wheel);
 fn wheel_digit(place: i32, cell: f64) -> impl IntoElement {
     let digit = place.rem_euclid(DIGIT_COUNT);
     let cells_below = f64::from(place) - cell;
-    div()
+    let place = Look::new()
         .absolute()
         .left_0()
         .right_0()
         .top(relative(cells_below as f32))
-        .text_center()
-        .child(digit.to_string())
+        .text_center();
+    div().look(place).child(digit.to_string())
 }
 
 impl RenderOnce for Wheel {
@@ -275,12 +280,13 @@ impl RenderOnce for Wheel {
         let upper = cell.floor();
         let is_between = cell > upper;
         let upper = upper as i32;
-        let room = div().invisible().child(self.glyph.to_string());
+        let room = div()
+            .look(Look::new().invisible())
+            .child(self.glyph.to_string());
         let lower = is_between.then(|| wheel_digit(upper + 1, cell));
+        // The look takes the digits along when the number stands in something scaled.
         div()
-            .relative()
-            .flex()
-            .overflow_y_hidden()
+            .look(Look::new().relative().flex().overflow_y_hidden())
             .child(room)
             .child(wheel_digit(upper, cell))
             .children(lower)

@@ -264,7 +264,8 @@ fn content_of(word: RollItem, index: usize) -> AnyElement {
         .flex()
         .items_baseline()
         .child(" ")
-        .child(node)
+        // A box with a look tells the row where its line of text stands.
+        .child(div().look(Look::new()).child(node))
         .into_any_element()
 }
 
@@ -416,17 +417,23 @@ impl RenderOnce for WordSlot {
         } else {
             use_presence_list(window, cx, &items, key_of_item, PresenceMode::Wait)
         };
-        let current_key = self.item.map(|item| item.key);
+        let current_key = self.item.as_ref().map(|item| item.key.clone());
         let motion = word_motion_of(self.direction, self.plan, self.should_reduce_motion);
         let mut rows = Vec::new();
         for row in list.rows() {
             let is_current = current_key.as_ref() == Some(&row.key);
             let row_key = SharedString::from(row.key);
+            let mut word = row.item;
+            // What the list keeps from an earlier draw cannot be drawn again.
+            word.node = None;
+            if is_current {
+                word = self.item.clone().unwrap_or(word);
+            }
             let word_row = WordRow {
                 key: Key::here().named(row_key),
                 index: self.plan.index,
                 is_current,
-                word: row.item,
+                word,
                 presence: row.presence,
                 motion,
             };

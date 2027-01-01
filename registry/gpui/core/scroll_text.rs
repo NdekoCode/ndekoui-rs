@@ -1,9 +1,12 @@
 use std::ops::Range;
 
-use gpui::Role;
+use gpui::{Role, TextLayout, fill};
 use ndekoui_gpui::frames::use_page_scroll;
 use ndekoui_gpui::letters::{LetterMove, LetterPart, Letters, letter_parts};
-use ndekoui_gpui::motion::{Carry, ScrollContainer, ScrollOffset, map_range, use_scroll_through};
+use ndekoui_gpui::look::{WordMark, rows_of};
+use ndekoui_gpui::motion::{
+    Carry, ScrollContainer, ScrollOffset, ScrollThrough, map_range, use_scroll_through,
+};
 use ndekoui_gpui::prelude::*;
 
 const DEFAULT_OFFSET: ScrollOffset = ["start 0.85", "end 0.5"];
@@ -92,33 +95,27 @@ fn lit_text(text: SharedString, parts: Vec<Range<usize>>, progress: f64) -> Lett
     Letters::new(text, parts, draw)
 }
 
-fn highlighted_text(text: &str, progress: f64) -> impl IntoElement {
-    let words: Vec<&str> = text.split(' ').collect();
+/// The words, each with a ground that grows from its left while the page scrolls.
+fn highlighted_text(text: SharedString, progress: f64) -> WordMark {
+    let color = theme().primary.opacity(0.15);
+    let words = word_parts(&text);
     let count = words.len();
-    let mut row = div().flex().flex_wrap();
-    for (index, word) in words.into_iter().enumerate() {
-        let share = map_range(progress, turn_of(index, count), [0.0, 1.0]);
-        let mark = Look::new()
-            .absolute()
-            .left_0()
-            .w(relative(share as f32))
-            .bg(theme().primary.opacity(0.15))
-            .using(|look, vars| {
-                let inset = vars.em(HIGHLIGHT_INSET);
-                look.top(inset).bottom(inset)
-            });
-        let is_last = index + 1 == count;
-        let mut shown = word.to_string();
-        if !is_last {
-            shown.push(' ');
+    let draw = move |layout: &TextLayout, range: Range<usize>, window: &mut Window| {
+        let style = window.text_style();
+        let font_size = style.font_size.to_pixels(window.rem_size());
+        let inset = font_size * HIGHLIGHT_INSET;
+        for (index, word) in words.iter().enumerate() {
+            let share = map_range(progress, turn_of(index, count), [0.0, 1.0]);
+            let place = range.start + word.start..range.start + word.end;
+            for mut row in rows_of(layout, place, style.text_align) {
+                row.origin.y += inset;
+                row.size.height -= inset * 2.0;
+                row.size.width *= share as f32;
+                window.paint_quad(fill(row, color));
+            }
         }
-        let word = div()
-            .relative()
-            .child(div().look(mark))
-            .child(div().relative().child(shown));
-        row = row.child(word);
-    }
-    row
+    };
+    WordMark::new(text).under(draw)
 }
 
 pub struct ScrollText {
@@ -179,17 +176,39 @@ impl ScrollText {
     }
 }
 
-impl RenderOnce for ScrollText {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+impl ScrollText {
+    /// The highlighted words for the sentence around, which breaks its lines inside them.
+    #[allow(dead_code, reason = "an app may only scroll whole paragraphs")]
+    pub fn inline(self, window: &mut Window, cx: &mut App) -> WordMark {
+        let key = self.key.clone();
+        key.enter(window, |window| {
+            let (through, progress) = self.progress(window, cx);
+            let words = highlighted_text(self.plain_text(), progress);
+            words.look(&self.look).told(through)
+        })
+    }
+
+    fn progress(&self, window: &mut Window, cx: &mut App) -> (ScrollThrough, f64) {
         let should_reduce_motion = prefers_reduced_motion(cx);
-        let container = use_page_scroll(window, cx, self.container_ref);
+        let container = use_page_scroll(window, cx, self.container_ref.clone());
         let through = use_scroll_through(window, cx, container, self.offset);
         let mut progress = through.progress();
         if should_reduce_motion {
             progress = 1.0;
         }
+        (through, progress)
+    }
+
+    fn plain_text(&self) -> SharedString {
         let words: Vec<&str> = self.text.split_whitespace().collect();
-        let text = SharedString::from(words.join(" "));
+        SharedString::from(words.join(" "))
+    }
+}
+
+impl RenderOnce for ScrollText {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let (through, progress) = self.progress(window, cx);
+        let text = self.plain_text();
         let content = match self.mode {
             ScrollTextMode::Word => {
                 let parts = word_parts(&text);
@@ -199,14 +218,14 @@ impl RenderOnce for ScrollText {
                 let parts = character_parts(&text);
                 lit_text(text, parts, progress).into_any_element()
             }
-            ScrollTextMode::Highlight => highlighted_text(&text, progress).into_any_element(),
+            ScrollTextMode::Highlight => highlighted_text(text, progress).into_any_element(),
         };
         div()
             .id("scroll-text")
             .role(self.r#as.role())
             .aria_label(self.text)
             .when_some(self.r#as.level(), |root, level| root.aria_level(level))
-            .look(self.look)
+            .look(cn([Look::new().min_w_0(), self.look]))
             .child(content)
             .carried(through)
     }

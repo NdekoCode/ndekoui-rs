@@ -1,6 +1,5 @@
 use ndekoui_gpui::frames::{ScrollRunPlan, use_box, use_page_scroll, use_scroll_run};
 use ndekoui_gpui::motion::{Carry, InViewOptions, ScrollContainer, use_in_view_within};
-use ndekoui_gpui::paint::Side;
 use ndekoui_gpui::prelude::*;
 
 #[allow(dead_code, reason = "an app runs its rows one way or the other")]
@@ -107,8 +106,8 @@ impl RenderOnce for ScrollVelocity {
         let mut look = Look::new().flex().flex_col().overflow_hidden();
         if self.fade {
             look = look
-                .mask_fade(Side::Left, relative(0.0), relative(FADE_SHARE))
-                .mask_fade(Side::Right, relative(0.0), relative(FADE_SHARE));
+                .mask_fade(Edge::Left, relative(0.0), relative(FADE_SHARE))
+                .mask_fade(Edge::Right, relative(0.0), relative(FADE_SHARE));
         }
         let rows = div().look(cn([look, self.look])).children(self.children);
         provide(context, rows)

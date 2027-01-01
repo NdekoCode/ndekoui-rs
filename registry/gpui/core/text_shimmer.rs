@@ -1,5 +1,6 @@
 use ndekoui_gpui::frames::use_running_time;
 use ndekoui_gpui::letters::{LetterMove, Letters};
+use ndekoui_gpui::look::color_var;
 use ndekoui_gpui::prelude::*;
 
 /// The light travels on an image 2.5 times as wide as the text: from a quarter of the text before its start to a
@@ -75,6 +76,8 @@ impl RenderOnce for TextShimmer {
         let base = theme().muted_foreground;
         let light = theme().foreground;
         let tint = move |x: Pixels, width: Pixels| {
+            let base = color_var("base-color", base);
+            let light = color_var("base-gradient-color", light);
             let middle = width * (LIGHT_START + LIGHT_TRAVEL * progress);
             let distance = f32::from(x - middle).abs();
             lit_color(base, light, distance, spread)

@@ -204,6 +204,7 @@ impl RenderOnce for SpinningLetter {
             .top(relative(0.5))
             .left(relative(0.5))
             .text_size(self.font_size)
+            .whitespace_nowrap()
             .translate_x_calc(-0.5, across)
             .translate_y_calc(-0.5, down)
             .rotate(self.angle + moved.turn)
