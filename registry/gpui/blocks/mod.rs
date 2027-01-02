@@ -33,4 +33,5 @@ pub mod logo_clouds;
 pub mod maps;
 pub mod notifications;
 pub mod onboarding;
+pub mod page_headers;
 pub mod pricing;
