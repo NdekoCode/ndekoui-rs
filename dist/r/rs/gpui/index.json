@@ -6278,7 +6278,7 @@
           "path": "registry/gpui/core/linear_modal.rs",
           "type": "registry:component",
           "target": "src/components/core/linear_modal.rs",
-          "sha256": "78d765acf0612a8ffd5a1674608b11471d48c8fcedee23cfd77623c92eb7998f"
+          "sha256": "890fb4ce5b2e5585e27df369ed760cf4907faa50b079a0570434c806bdbdc967"
         }
       ],
       "categories": [

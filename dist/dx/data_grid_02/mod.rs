@@ -84,7 +84,8 @@ fn load_style_of(load: u32) -> Option<String> {
         return None;
     }
     let share = load / 5;
-    let style = format!("background:color-mix(in oklab, var(--primary) {share}%, transparent)");
+    let style =
+        format!("background-color:color-mix(in oklab, var(--primary) {share}%, transparent)");
     Some(style)
 }
 
