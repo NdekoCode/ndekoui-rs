@@ -1500,7 +1500,7 @@ pub static PAGES: &[DocsPage] = &[
                 class: "",
             },
             Block::Paragraph(&[
-                Inline::Code("color_scheme"),
+                Inline::Code("colorScheme"),
                 Inline::Text(" covers what the browser draws itself, such as scrollbars."),
             ]),
             Block::Heading {
@@ -1575,7 +1575,7 @@ pub static PAGES: &[DocsPage] = &[
             },
             Block::Paragraph(&[
                 Inline::Text("Save the choice in "),
-                Inline::Code("local_storage"),
+                Inline::Code("localStorage"),
                 Inline::Text(
                     ", and read it first in the script: the system setting then only counts when nothing is saved. A button that changes the theme toggles the ",
                 ),
@@ -2256,7 +2256,7 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Code("https://rs.ndekocode.dev/mcp"),
                 Inline::Text(" instead. The "),
                 Inline::Link {
-                    href: "/mcp",
+                    href: "/mcp/connect",
                     children: &[Inline::Text("MCP page")],
                 },
                 Inline::Text(" has the steps for each one."),
@@ -3865,7 +3865,7 @@ pub static PAGES: &[DocsPage] = &[
                         &[Inline::Text("The crates it uses")],
                     ],
                     &[
-                        &[Inline::Code("registry_dependencies")],
+                        &[Inline::Code("registryDependencies")],
                         &[Inline::Text("No")],
                         &[Inline::Text("The items it needs")],
                     ],
@@ -4191,9 +4191,9 @@ pub static PAGES: &[DocsPage] = &[
             },
             Block::Heading {
                 level: 3,
-                id: "new",
-                label: "New",
-                children: &[Inline::Text("New")],
+                id: "new-in-022",
+                label: "New in 0.2.2",
+                children: &[Inline::Text("New in 0.2.2")],
             },
             Block::List(&[
                 &[
@@ -4265,9 +4265,9 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text("2 January 2027")]),
             Block::Heading {
                 level: 3,
-                id: "new",
-                label: "New",
-                children: &[Inline::Text("New")],
+                id: "new-in-021",
+                label: "New in 0.2.1",
+                children: &[Inline::Text("New in 0.2.1")],
             },
             Block::List(&[
                 &[
@@ -4297,9 +4297,9 @@ pub static PAGES: &[DocsPage] = &[
             ]),
             Block::Heading {
                 level: 3,
-                id: "fixed",
-                label: "Fixed",
-                children: &[Inline::Text("Fixed")],
+                id: "fixed-in-021",
+                label: "Fixed in 0.2.1",
+                children: &[Inline::Text("Fixed in 0.2.1")],
             },
             Block::List(&[
                 &[Inline::Text(
@@ -4319,9 +4319,9 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text("28 December 2026")]),
             Block::Heading {
                 level: 3,
-                id: "new",
-                label: "New",
-                children: &[Inline::Text("New")],
+                id: "new-in-020",
+                label: "New in 0.2.0",
+                children: &[Inline::Text("New in 0.2.0")],
             },
             Block::List(&[
                 &[

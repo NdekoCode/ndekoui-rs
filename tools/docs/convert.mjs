@@ -166,12 +166,20 @@ class PageConverter {
     return this.attributeSnippet({ text, component, name, value: word ?? constant, isText });
   }
 
+  // A guide is written for Rust already: only the texts of ndekoui change the case of a name.
+  inlineCodeOf(text) {
+    if (GUIDE_BY_SLUG.has(this.slug)) {
+      return text;
+    }
+    return this.codeOf(text);
+  }
+
   inlineOf(node) {
     switch (node.type) {
       case 'text':
         return { kind: 'text', text: node.value.replace(/\s*\n\s*/g, ' ') };
       case 'inlineCode':
-        return { kind: 'code', text: this.codeOf(node.value) };
+        return { kind: 'code', text: this.inlineCodeOf(node.value) };
       case 'strong':
         return { kind: 'strong', children: this.inlinesOf(node.children) };
       case 'link':
