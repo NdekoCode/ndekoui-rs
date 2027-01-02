@@ -13,4 +13,5 @@ pub mod boards;
 pub mod calendars;
 pub mod changelog;
 pub mod chat;
+pub mod contact;
 pub mod pricing;
