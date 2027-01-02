@@ -319,7 +319,7 @@ pub static PAGES: &[DocsPage] = &[
                 ],
             },
             Block::Paragraph(&[Inline::Text(
-                "GPUI does not use Tailwind CSS. Every item is compiled with the oldest and the newest versions of its framework. The files are the same in both editions, so there is nothing to choose.",
+                "GPUI needs Rust 1.95, since the crates it stands on ask for it, and it does not use Tailwind CSS. A Tauri app needs Rust 1.90. Every item is compiled with the oldest and the newest versions of its framework. The files are the same in both editions, so there is nothing to choose.",
             )]),
             Block::Paragraph(&[
                 Inline::Text("You do not have to update your project first. With "),

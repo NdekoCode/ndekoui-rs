@@ -41,7 +41,7 @@ A file you have edited stays as it is, and the command says so. Add `--overwrite
 | Rust edition | 2021 | 2024 |
 | Tailwind CSS | 4 | 4.3.4 |
 
-GPUI does not use Tailwind CSS. Every item is compiled with the oldest and the newest versions of its framework. The files are the same in both editions, so there is nothing to choose.
+GPUI needs Rust 1.95, since the crates it stands on ask for it, and it does not use Tailwind CSS. A Tauri app needs Rust 1.90. Every item is compiled with the oldest and the newest versions of its framework. The files are the same in both editions, so there is nothing to choose.
 
 You do not have to update your project first. With `leptos = "0.8"` or `dioxus = "0.7"` in your `Cargo.toml`, cargo moves to a version that fits when you add the first item. If you hold an older exact version, such as `=0.8.10`, `ndekoui init` says which one to take and writes nothing. It does the same for the 2018 edition.
 
