@@ -111,13 +111,15 @@ fn still_if(is_dragging: bool) -> &'static str {
 
 fn bar_style_of(plan: Plan) -> String {
     let color = plan.color;
-    format!("background:color-mix(in oklab, {color} 24%, var(--card))")
+    format!("background-color:color-mix(in oklab, {color} 24%, var(--card))")
 }
 
 fn fill_style_of(plan: Plan) -> String {
     let color = plan.color;
     let share = f64::from(plan.progress) / 100.0;
-    format!("background:color-mix(in oklab, {color} 48%, var(--card));transform:scaleX({share})")
+    format!(
+        "background-color:color-mix(in oklab, {color} 48%, var(--card));transform:scaleX({share})"
+    )
 }
 
 fn moves_class_of(can_change: bool) -> &'static str {
