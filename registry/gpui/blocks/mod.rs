@@ -7,4 +7,5 @@ pub mod ai_studio;
 pub mod app_shells;
 pub mod auth;
 pub mod automations;
+pub mod billing;
 pub mod pricing;
