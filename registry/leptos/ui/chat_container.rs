@@ -9,7 +9,7 @@ use ndekoui_leptos::use_prefers_reduced_motion;
 
 const ROOT: &str = "relative flex min-h-0 flex-col";
 
-const SCROLL: &str = "overscroll-contain [scrollbar-color:color-mix(in_oklab,var(--foreground)_20%,transparent)_transparent] [scrollbar-width:thin]";
+const SCROLL: &str = "focus-visible:ring-ring/25 overscroll-contain outline-none focus-visible:ring-[3px] focus-visible:ring-inset [scrollbar-color:color-mix(in_oklab,var(--foreground)_20%,transparent)_transparent] [scrollbar-width:thin]";
 
 const CONTENT: &str = "flex w-full flex-col";
 
@@ -76,7 +76,7 @@ pub fn ChatContainerContent(
     };
 
     view! {
-        <div node_ref=stick.scroll_node() style=SCROLL_STYLE class=scroll_classes>
+        <div node_ref=stick.scroll_node() tabindex="0" style=SCROLL_STYLE class=scroll_classes>
             <div
                 data-slot="chat-container-content"
                 node_ref=stick.content_node()
