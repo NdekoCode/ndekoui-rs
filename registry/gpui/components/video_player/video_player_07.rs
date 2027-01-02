@@ -78,14 +78,9 @@ fn handles_look() -> Look {
     Look::new().absolute().inset_0().flex().items_center()
 }
 
-fn bare_slider_look() -> Look {
-    Look::new().descendants("div", |look| {
-        look.descendants("div", |look| {
-            look.bg(transparent_black()).descendants("div", |look| {
-                look.first(|look| look.bg(transparent_black()))
-            })
-        })
-    })
+/// The strip stands for the track: only the handles of the slider are seen.
+fn unseen_look() -> Look {
+    Look::new().bg(transparent_black())
 }
 
 fn handle_look() -> Look {
@@ -247,7 +242,8 @@ impl RenderOnce for VideoPlayer07 {
                     .child(
                         div().look(handles_look()).child(
                             Slider::new()
-                                .look(bare_slider_look())
+                                .track_look(unseen_look())
+                                .indicator_look(unseen_look())
                                 .max(DURATION)
                                 .step(STEP)
                                 .large_step(LARGE_STEP)

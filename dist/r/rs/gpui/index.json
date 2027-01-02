@@ -81308,7 +81308,7 @@
           "path": "registry/gpui/components/video_player/video_player_07.rs",
           "type": "registry:component",
           "target": "src/components/video_player/video_player_07.rs",
-          "sha256": "78807905d44bec96a2540b88c568021915f3b0b6d488d62fe5eaecc58bd2e83f"
+          "sha256": "b709d1fb0f20df5e8f1a716364b66ff74565d614346ed266cd1280ef2bc257dc"
         },
         {
           "path": "registry/gpui/components/video_player/parts/control_row.rs",
