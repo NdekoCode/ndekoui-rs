@@ -540,7 +540,7 @@
           "path": "registry/gpui/lib/mesh.rs",
           "type": "registry:lib",
           "target": "src/components/lib/mesh.rs",
-          "sha256": "fc9fe6a3f34d667154a3be9cc06353ecba665e1686968f894f7ba26a775a16b0"
+          "sha256": "6fd9dbf64966bcbf6b861bf44c888eabe2107b2f91883a846f2fc275688eef61"
         }
       ],
       "categories": [
@@ -64180,7 +64180,7 @@
           "path": "registry/gpui/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "a29ab3f48f7c3e82cd48b0b2371eb7e4d15f08e8cc1aae0e665ebda29b048547"
+          "sha256": "044465a44346ebecf64502c8858bbd302d1c879751ac876c0959efea557f1e7d"
         },
         {
           "path": "registry/gpui/components/audio_player/parts/tracks.rs",
@@ -64223,7 +64223,7 @@
           "path": "registry/gpui/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "a29ab3f48f7c3e82cd48b0b2371eb7e4d15f08e8cc1aae0e665ebda29b048547"
+          "sha256": "044465a44346ebecf64502c8858bbd302d1c879751ac876c0959efea557f1e7d"
         },
         {
           "path": "registry/gpui/components/audio_player/parts/tracks.rs",
@@ -64272,7 +64272,7 @@
           "path": "registry/gpui/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "a29ab3f48f7c3e82cd48b0b2371eb7e4d15f08e8cc1aae0e665ebda29b048547"
+          "sha256": "044465a44346ebecf64502c8858bbd302d1c879751ac876c0959efea557f1e7d"
         },
         {
           "path": "registry/gpui/components/audio_player/parts/playlist.rs",
@@ -64334,7 +64334,7 @@
           "path": "registry/gpui/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "a29ab3f48f7c3e82cd48b0b2371eb7e4d15f08e8cc1aae0e665ebda29b048547"
+          "sha256": "044465a44346ebecf64502c8858bbd302d1c879751ac876c0959efea557f1e7d"
         },
         {
           "path": "registry/gpui/components/audio_player/parts/playlist.rs",
@@ -64394,7 +64394,7 @@
           "path": "registry/gpui/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "a29ab3f48f7c3e82cd48b0b2371eb7e4d15f08e8cc1aae0e665ebda29b048547"
+          "sha256": "044465a44346ebecf64502c8858bbd302d1c879751ac876c0959efea557f1e7d"
         },
         {
           "path": "registry/gpui/components/audio_player/parts/tracks.rs",
@@ -64437,7 +64437,7 @@
           "path": "registry/gpui/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "a29ab3f48f7c3e82cd48b0b2371eb7e4d15f08e8cc1aae0e665ebda29b048547"
+          "sha256": "044465a44346ebecf64502c8858bbd302d1c879751ac876c0959efea557f1e7d"
         },
         {
           "path": "registry/gpui/components/audio_player/parts/playlist.rs",
@@ -64489,7 +64489,7 @@
           "path": "registry/gpui/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "a29ab3f48f7c3e82cd48b0b2371eb7e4d15f08e8cc1aae0e665ebda29b048547"
+          "sha256": "044465a44346ebecf64502c8858bbd302d1c879751ac876c0959efea557f1e7d"
         },
         {
           "path": "registry/gpui/components/audio_player/parts/tracks.rs",
@@ -64566,7 +64566,7 @@
           "path": "registry/gpui/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "a29ab3f48f7c3e82cd48b0b2371eb7e4d15f08e8cc1aae0e665ebda29b048547"
+          "sha256": "044465a44346ebecf64502c8858bbd302d1c879751ac876c0959efea557f1e7d"
         },
         {
           "path": "registry/gpui/components/audio_player/parts/tracks.rs",
@@ -64619,7 +64619,7 @@
           "path": "registry/gpui/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "a29ab3f48f7c3e82cd48b0b2371eb7e4d15f08e8cc1aae0e665ebda29b048547"
+          "sha256": "044465a44346ebecf64502c8858bbd302d1c879751ac876c0959efea557f1e7d"
         },
         {
           "path": "registry/gpui/components/audio_player/parts/recorder.rs",
@@ -64670,7 +64670,7 @@
           "path": "registry/gpui/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "a29ab3f48f7c3e82cd48b0b2371eb7e4d15f08e8cc1aae0e665ebda29b048547"
+          "sha256": "044465a44346ebecf64502c8858bbd302d1c879751ac876c0959efea557f1e7d"
         },
         {
           "path": "registry/gpui/components/audio_player/parts/tracks.rs",
@@ -64716,7 +64716,7 @@
           "path": "registry/gpui/components/audio_player/parts/cover_art.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/cover_art.rs",
-          "sha256": "a29ab3f48f7c3e82cd48b0b2371eb7e4d15f08e8cc1aae0e665ebda29b048547"
+          "sha256": "044465a44346ebecf64502c8858bbd302d1c879751ac876c0959efea557f1e7d"
         },
         {
           "path": "registry/gpui/components/audio_player/parts/equaliser.rs",
@@ -81018,7 +81018,7 @@
           "path": "registry/gpui/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "e81bfebc676dadf41cb99bb086759e0d78a3c7d405d840f6a2b9908243724ab2"
+          "sha256": "9f8ff3bb210fab460b966739f8c2f7f3740194d00d140e0a6c9827da6fcfdd03"
         }
       ],
       "categories": [
@@ -81069,7 +81069,7 @@
           "path": "registry/gpui/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "e81bfebc676dadf41cb99bb086759e0d78a3c7d405d840f6a2b9908243724ab2"
+          "sha256": "9f8ff3bb210fab460b966739f8c2f7f3740194d00d140e0a6c9827da6fcfdd03"
         }
       ],
       "categories": [
@@ -81117,7 +81117,7 @@
           "path": "registry/gpui/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "e81bfebc676dadf41cb99bb086759e0d78a3c7d405d840f6a2b9908243724ab2"
+          "sha256": "9f8ff3bb210fab460b966739f8c2f7f3740194d00d140e0a6c9827da6fcfdd03"
         }
       ],
       "categories": [
@@ -81168,7 +81168,7 @@
           "path": "registry/gpui/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "e81bfebc676dadf41cb99bb086759e0d78a3c7d405d840f6a2b9908243724ab2"
+          "sha256": "9f8ff3bb210fab460b966739f8c2f7f3740194d00d140e0a6c9827da6fcfdd03"
         }
       ],
       "categories": [
@@ -81216,7 +81216,7 @@
           "path": "registry/gpui/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "e81bfebc676dadf41cb99bb086759e0d78a3c7d405d840f6a2b9908243724ab2"
+          "sha256": "9f8ff3bb210fab460b966739f8c2f7f3740194d00d140e0a6c9827da6fcfdd03"
         }
       ],
       "categories": [
@@ -81268,7 +81268,7 @@
           "path": "registry/gpui/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "e81bfebc676dadf41cb99bb086759e0d78a3c7d405d840f6a2b9908243724ab2"
+          "sha256": "9f8ff3bb210fab460b966739f8c2f7f3740194d00d140e0a6c9827da6fcfdd03"
         }
       ],
       "categories": [
@@ -81320,7 +81320,7 @@
           "path": "registry/gpui/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "e81bfebc676dadf41cb99bb086759e0d78a3c7d405d840f6a2b9908243724ab2"
+          "sha256": "9f8ff3bb210fab460b966739f8c2f7f3740194d00d140e0a6c9827da6fcfdd03"
         }
       ],
       "categories": [
@@ -81358,7 +81358,7 @@
           "path": "registry/gpui/components/video_player/video_player_08.rs",
           "type": "registry:component",
           "target": "src/components/video_player/video_player_08.rs",
-          "sha256": "136cf6d745244cf175a7e933f0ade7b819abce502b7abd6a6727b8991e069659"
+          "sha256": "6af60cb4632289b8e7eaf7065981b13738f7ab56a9c4595b6fc00dfc5c56fd7f"
         },
         {
           "path": "registry/gpui/components/video_player/parts/control_row.rs",
@@ -81370,7 +81370,7 @@
           "path": "registry/gpui/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "e81bfebc676dadf41cb99bb086759e0d78a3c7d405d840f6a2b9908243724ab2"
+          "sha256": "9f8ff3bb210fab460b966739f8c2f7f3740194d00d140e0a6c9827da6fcfdd03"
         }
       ],
       "categories": [
@@ -81410,7 +81410,7 @@
           "path": "registry/gpui/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "e81bfebc676dadf41cb99bb086759e0d78a3c7d405d840f6a2b9908243724ab2"
+          "sha256": "9f8ff3bb210fab460b966739f8c2f7f3740194d00d140e0a6c9827da6fcfdd03"
         }
       ],
       "categories": [
@@ -81463,7 +81463,7 @@
           "path": "registry/gpui/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "e81bfebc676dadf41cb99bb086759e0d78a3c7d405d840f6a2b9908243724ab2"
+          "sha256": "9f8ff3bb210fab460b966739f8c2f7f3740194d00d140e0a6c9827da6fcfdd03"
         }
       ],
       "categories": [
