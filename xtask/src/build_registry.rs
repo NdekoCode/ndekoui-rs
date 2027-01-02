@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
+use crate::file_history;
 use crate::sync_theme::{self, REGISTRY, TARGET as THEME_FOLDER, THEME_TYPE};
 use crate::upstream::{self, Upstream};
 use crate::workspace::{self, is_unchanged};
@@ -649,9 +650,9 @@ fn stale_files(workspace: &Path, outputs: &Outputs) -> Result<Vec<String>, Strin
             let file_name = entry.file_name();
             let name = file_name.to_string_lossy();
             let relative = format!("{relative_folder}/{name}");
-            let is_json = name.ends_with(".json");
+            let is_item = name.ends_with(".json") && name != file_history::FILE_NAME;
             let is_known = outputs.contains_key(&relative);
-            if is_json && !is_known {
+            if is_item && !is_known {
                 stale.push(relative);
             }
         }

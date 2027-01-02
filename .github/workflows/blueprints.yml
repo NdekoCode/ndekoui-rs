@@ -11,6 +11,7 @@ on:
       - gpui/runtime/**
       - starters/**
       - tools/blueprints/**
+      - xtask/src/file_history.rs
       - xtask/src/sync_templates.rs
       - .github/workflows/blueprints.yml
 
@@ -48,6 +49,13 @@ jobs:
 
       - name: Check that the templates are the starters
         run: cargo xtask sync-templates --check
+
+      # `ndekoui update` knows an old copy by these lists. They come from each version that main published.
+      - name: Check the lists of older files
+        if: matrix.asked == '--no-build'
+        run: |
+          git fetch --quiet --tags --unshallow --filter=blob:none origin +refs/heads/main:refs/remotes/origin/main
+          cargo xtask file-history --check
 
       # Tauri opens a web view, and GPUI draws on Wayland and X11.
       - name: Install the libraries of a Linux desktop
