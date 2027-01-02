@@ -78,7 +78,7 @@ fn day_button() -> Look {
                 .line_through()
         })
         .group_data("group", "outside", |look| {
-            look.text_color(theme.foreground.opacity(0.3))
+            look.text_color(theme.muted_foreground)
                 .group_data("group", "selected", |look| {
                     look.text_color(theme.primary_foreground)
                 })
