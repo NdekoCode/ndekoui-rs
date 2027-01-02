@@ -48,6 +48,15 @@ impl Flavour {
         }
     }
 
+    /// The oldest version that the items compile with, as in the Cargo.toml of this repository.
+    pub fn oldest_version(self) -> &'static str {
+        match self {
+            Flavour::Leptos => "0.8.14",
+            Flavour::Dioxus => "0.7.2",
+            Flavour::Gpui => "0.3.0",
+        }
+    }
+
     /// The crates of crates.io that the items may add beside ndekoui's own.
     pub fn outside_crates(self) -> &'static [&'static str] {
         match self {

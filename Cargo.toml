@@ -17,11 +17,12 @@ publish = false
 base64 = "0.23"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 clap = { version = "4.6", features = ["derive"] }
-dioxus = { version = "0.7.10", default-features = false, features = ["lib"] }
+# The oldest versions the items compile with: a project may stay on them.
+dioxus = { version = "0.7.2", default-features = false, features = ["lib"] }
 flate2 = "1"
 # The items take JsFuture from it, which came with this version at the latest.
 js-sys = "0.3.107"
-leptos = { version = "0.8.23", default-features = false }
+leptos = { version = "0.8.14", default-features = false }
 ndekoui-core = { path = "crates/core" }
 ndekoui-dioxus = { path = "crates/dioxus" }
 ndekoui-leptos = { path = "crates/leptos" }
