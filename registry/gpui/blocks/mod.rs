@@ -43,3 +43,4 @@ pub mod task_lists;
 pub mod team;
 pub mod team_sections;
 pub mod testimonials;
+pub mod trading;
