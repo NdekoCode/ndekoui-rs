@@ -1,3 +1,4 @@
 pub mod app_01;
 pub mod app_02;
 pub mod app_03;
+pub mod app_04;
