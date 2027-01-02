@@ -66,3 +66,4 @@ pub mod select;
 pub mod sidebar;
 pub mod signature;
 pub mod slider;
+pub mod sortable;
