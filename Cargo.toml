@@ -5,7 +5,7 @@ members = ["cli", "crates/core", "crates/dioxus", "crates/leptos", "gallery/diox
 exclude = ["gpui", "starters"]
 
 [workspace.package]
-version = "0.2.2"
+version = "0.2.3"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
@@ -16,6 +16,7 @@ publish = false
 [workspace.dependencies]
 base64 = "0.23"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
+anstream = "1.0"
 clap = { version = "4.6", features = ["derive"] }
 # The oldest versions the items compile with: a project may stay on them.
 dioxus = { version = "0.7.2", default-features = false, features = ["lib"] }
@@ -31,6 +32,7 @@ serde = { version = "1", features = ["derive"] }
 # preserve_order keeps ndekoui's token order in the generated theme presets.
 serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.11"
+similar = "2.7"
 tar = "0.4"
 tokio = { version = "1", features = ["rt"] }
 toml_edit = "0.25"

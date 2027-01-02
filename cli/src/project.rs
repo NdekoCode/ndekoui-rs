@@ -90,7 +90,7 @@ impl Project {
     }
 
     /// None when the version is not a plain number: a path, a repository or a crate of a workspace that is not found.
-    fn framework_version(&self) -> Result<Option<String>, String> {
+    pub fn framework_version(&self) -> Result<Option<String>, String> {
         let document = read(&self.manifest)?;
         let Some(entry) = dependency(&document, DEPENDENCIES, self.flavour.name()) else {
             return Ok(None);

@@ -1,11 +1,11 @@
 use std::env;
 use std::fs;
-use std::io::{self, BufRead, IsTerminal, Write};
 use std::path::{Component, Path, PathBuf};
 
 use clap::ValueEnum;
 use toml_edit::DocumentMut;
 
+use crate::ask::{self, ask};
 use crate::counted;
 use crate::launcher;
 use crate::modules;
@@ -238,8 +238,7 @@ fn choices(folder: Option<&str>, template: Option<Template>) -> Result<(String, 
     if let (Some(folder), Some(template)) = (folder, template) {
         return Ok((folder.to_string(), template));
     }
-    let is_terminal = io::stdin().is_terminal() && io::stdout().is_terminal();
-    if !is_terminal {
+    if !ask::is_terminal() {
         let command = launcher::command_line();
         let names: Vec<String> = Template::ALL
             .iter()
@@ -313,23 +312,6 @@ fn ask_template() -> Result<Template, String> {
         }
         println!("Type a number from 1 to {count}.");
     }
-}
-
-fn ask(question: &str) -> Result<String, String> {
-    print!("{question}");
-    io::stdout()
-        .flush()
-        .map_err(|error| format!("Cannot write the question: {error}"))?;
-    let mut answer = String::new();
-    let length = io::stdin()
-        .lock()
-        .read_line(&mut answer)
-        .map_err(|error| format!("Cannot read the answer: {error}"))?;
-    if length == 0 {
-        println!();
-        return Err("Stopped before the end of the questions. Nothing was written.".to_string());
-    }
-    Ok(answer.trim().to_string())
 }
 
 /// The folder may not exist yet, so its path is settled without reading it.

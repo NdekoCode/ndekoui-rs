@@ -1,5 +1,6 @@
 mod build_registry;
 mod build_site;
+mod file_history;
 mod hugeicons;
 mod literal;
 mod npm;
@@ -22,6 +23,7 @@ Usage:
   cargo xtask sync-icons --hugeicons <tarball> [--check] [--ndekoui <path>]
   cargo xtask sync-merge --tailwind-merge <tarball> [--check] [--ndekoui <path>]
   cargo xtask build-registry [--check] [--ndekoui <path>]
+  cargo xtask file-history [--check]
   cargo xtask build-site --leptos <built gallery> --dioxus <built gallery> --gpui <built pages> --out <new folder>";
 
 fn main() -> ExitCode {
@@ -37,6 +39,7 @@ fn main() -> ExitCode {
         "sync-icons" => sync_icons::run(options),
         "sync-merge" => sync_merge::run(options),
         "build-registry" => build_registry::run(options),
+        "file-history" => file_history::run(options),
         "build-site" => build_site::run(options),
         _ => Err(format!("Unknown task: {task}\n{USAGE}")),
     };

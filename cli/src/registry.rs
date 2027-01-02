@@ -1,3 +1,4 @@
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::ErrorKind;
 use std::net::IpAddr;
@@ -14,14 +15,20 @@ use crate::flavour::Flavour;
 use crate::github::{self, Repository};
 use crate::settings::NamedRegistry;
 
+pub const PUBLIC_SITE: &str = "https://rs.ndekocode.dev";
 pub const PUBLIC_ADDRESS: &str = "https://rs.ndekocode.dev/r/rs/";
 pub const SECURE_SCHEME: &str = "https://";
 const PLAIN_SCHEME: &str = "http://";
 const RESERVED_NAME: &str = "index";
 const INDEX: &str = "index.json";
+/// What each file was in the versions published before.
+const HISTORY: &str = "index.history.json";
 const TIMEOUT: Duration = Duration::from_secs(30);
 pub const OWN_INDEX_NAME: &str = "ndekoui";
 const USER_AGENT: &str = concat!("ndekoui/", env!("CARGO_PKG_VERSION"));
+
+/// The SHA-256 of the older versions of each file, by target.
+pub type History = BTreeMap<String, BTreeSet<String>>;
 
 pub struct Registry {
     source: Source,
@@ -68,6 +75,10 @@ pub struct IndexEntry {
     pub description: String,
     #[serde(default)]
     pub categories: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub dependencies: Vec<Value>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub files: Vec<ItemFile>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -92,13 +103,15 @@ pub struct Item {
     pub origin: Option<String>,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct ItemFile {
     pub path: String,
     #[serde(rename = "type")]
     pub file_type: String,
     pub target: String,
     pub sha256: String,
+    /// Left out in an index.
+    #[serde(default)]
     pub content: String,
 }
 
@@ -307,6 +320,17 @@ impl Registry {
         let index: Index = parse_json(&place, &text)?;
         check_flavour(&place, &index.flavour, flavour)?;
         Ok(index)
+    }
+
+    /// None when the registry does not tell.
+    pub fn history(&self, flavour: Flavour) -> Result<Option<History>, String> {
+        let relative = format!("{}/{HISTORY}", flavour.name());
+        let place = self.place(&relative);
+        let Some(text) = self.read(&relative)? else {
+            return Ok(None);
+        };
+        let history = parse_json(&place, &text)?;
+        Ok(Some(history))
     }
 
     pub fn named_item(&self, flavour: Flavour, name: &str) -> Result<Item, String> {

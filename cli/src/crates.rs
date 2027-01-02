@@ -39,9 +39,17 @@ struct Need {
     items: Vec<String>,
 }
 
+/// What happens to an entry that names an older version of ndekoui's crate.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Older {
+    Keep,
+    Raise,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum CrateAction {
     Add,
+    Raise,
     Same,
     Keep,
 }
@@ -50,6 +58,7 @@ impl CrateAction {
     pub fn label(self) -> &'static str {
         match self {
             CrateAction::Add => "add",
+            CrateAction::Raise => "raise",
             CrateAction::Same => "same",
             CrateAction::Keep => "keep",
         }
@@ -61,6 +70,8 @@ pub struct CrateStep {
     pub entry: String,
     pub wanted: String,
     pub action: CrateAction,
+    /// The entry names an older version, which `ndekoui update` can raise.
+    pub is_older: bool,
 }
 
 pub struct ManifestPlan {
@@ -72,8 +83,13 @@ pub struct ManifestPlan {
 
 impl ManifestPlan {
     pub fn writes(&self) -> bool {
-        let added = self.added();
-        added > 0
+        let mut steps = self.steps.iter();
+        steps.any(|step| matches!(step.action, CrateAction::Add | CrateAction::Raise))
+    }
+
+    pub fn raises(&self) -> bool {
+        let mut steps = self.steps.iter();
+        steps.any(|step| step.action == CrateAction::Raise)
     }
 
     pub fn added(&self) -> usize {
@@ -82,7 +98,7 @@ impl ManifestPlan {
     }
 }
 
-pub fn plan(project: &Project, items: &[Item]) -> Result<ManifestPlan, String> {
+pub fn plan(project: &Project, items: &[&Item], older: Older) -> Result<ManifestPlan, String> {
     let needs = needs(project.flavour, items)?;
     let path = project.manifest.clone();
     let name = manifest_name(&project.manifest);
@@ -107,7 +123,7 @@ pub fn plan(project: &Project, items: &[Item]) -> Result<ManifestPlan, String> {
     let table = dependencies(&mut document, &shown)?;
     let was_sorted = is_sorted(table);
     for need in needs {
-        let step = merge_need(table, need);
+        let step = merge_need(table, need, older);
         steps.push(step);
     }
     let adds_one = steps.iter().any(|step| step.action == CrateAction::Add);
@@ -135,6 +151,29 @@ pub fn apply(plan: &ManifestPlan, writes: &mut Writes) -> Result<(), String> {
     writes.write(&plan.path, &shown, &plan.content)
 }
 
+/// What Cargo.toml says of ndekoui's own crate.
+pub fn own_entry(project: &Project) -> Result<Option<String>, String> {
+    let shown = project.manifest.display();
+    let text = fs::read_to_string(&project.manifest)
+        .map_err(|error| format!("Cannot read {shown}: {error}"))?;
+    let document: DocumentMut = text
+        .parse()
+        .map_err(|error| format!("{shown} is not valid TOML: {error}"))?;
+    let Some(table) = document.get(DEPENDENCIES).and_then(TomlItem::as_table_like) else {
+        return Ok(None);
+    };
+    let Some(key) = find_entry(table, project.flavour.crate_name()) else {
+        return Ok(None);
+    };
+    Ok(table.get(&key).map(|entry| {
+        let tag = entry.get(TAG).and_then(TomlItem::as_str);
+        match tag {
+            Some(tag) => format!("{key} {tag}"),
+            None => entry_text(&key, entry),
+        }
+    }))
+}
+
 fn manifest_name(manifest: &Path) -> String {
     let Some(name) = manifest.file_name() else {
         return MANIFEST.to_string();
@@ -152,7 +191,7 @@ pub fn check_needs(flavour: Flavour, item: &Item) -> Result<(), String> {
     Ok(())
 }
 
-fn needs(flavour: Flavour, items: &[Item]) -> Result<Vec<Need>, String> {
+fn needs(flavour: Flavour, items: &[&Item]) -> Result<Vec<Need>, String> {
     let mut needs: Vec<Need> = Vec::new();
     for item in items {
         for value in &item.dependencies {
@@ -329,7 +368,7 @@ fn is_sorted(table: &dyn TableLike) -> bool {
     true
 }
 
-fn merge_need(table: &mut dyn TableLike, need: Need) -> CrateStep {
+fn merge_need(table: &mut dyn TableLike, need: Need, older: Older) -> CrateStep {
     let value = entry_value(&need);
     let written = value.to_string();
     let wanted = format!("{} = {}", need.name, written.trim());
@@ -343,14 +382,21 @@ fn merge_need(table: &mut dyn TableLike, need: Need) -> CrateStep {
             entry: shown,
             wanted,
             action: CrateAction::Add,
+            is_older: false,
         };
     };
     let mut action = CrateAction::Keep;
     let mut entry = format!("[{DEPENDENCIES}.{key}]");
-    if let Some(current) = table.get(&key) {
+    let mut is_older = false;
+    if let Some(current) = table.get_mut(&key) {
         let is_same = matches_need(current, &need);
         if is_same {
             action = CrateAction::Same;
+        }
+        is_older = names_older(current, &need);
+        if is_older && older == Older::Raise {
+            set_tag(current, &need.version);
+            action = CrateAction::Raise;
         }
         entry = entry_text(&key, current);
     }
@@ -359,7 +405,43 @@ fn merge_need(table: &mut dyn TableLike, need: Need) -> CrateStep {
         entry,
         wanted,
         action,
+        is_older,
     }
+}
+
+/// Whether the entry takes ndekoui's own repository, at a tag before the one that is needed.
+fn names_older(entry: &TomlItem, need: &Need) -> bool {
+    let repository = entry.get(GIT).and_then(TomlItem::as_str);
+    let is_own = need.is_own && repository == Some(CRATES_REPOSITORY);
+    if !is_own || !has_every_feature(entry, &need.features) {
+        return false;
+    }
+    let tag = entry.get(TAG).and_then(TomlItem::as_str);
+    let version = tag.and_then(|tag| tag.strip_prefix(TAG_PREFIX));
+    version.is_some_and(|version| is_before(version, &need.version))
+}
+
+fn set_tag(entry: &mut TomlItem, version: &str) {
+    let Some(current) = entry.get_mut(TAG).and_then(TomlItem::as_value_mut) else {
+        return;
+    };
+    let around = current.decor().clone();
+    let mut tag = Value::from(format!("{TAG_PREFIX}{version}"));
+    *tag.decor_mut() = around;
+    *current = tag;
+}
+
+/// False when one of the two is not three plain numbers.
+pub fn is_before(version: &str, other: &str) -> bool {
+    match (numbers(version), numbers(other)) {
+        (Some(version), Some(other)) => version < other,
+        _ => false,
+    }
+}
+
+fn numbers(version: &str) -> Option<[u64; 3]> {
+    let parts: Result<Vec<u64>, _> = version.split('.').map(str::parse).collect();
+    parts.ok()?.try_into().ok()
 }
 
 fn entry_value(need: &Need) -> Value {

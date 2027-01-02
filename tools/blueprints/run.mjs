@@ -123,6 +123,11 @@ class Blueprint {
     }
   }
 
+  format() {
+    const result = spawnSync('cargo', ['fmt'], { cwd: this.cwd, encoding: 'utf8' });
+    this.expect(result.status === 0, `cargo fmt failed\n${result.stderr}`);
+  }
+
   takeLocalCrates() {
     const manifests = readdirSync(this.folder, { recursive: true }).filter((name) => path.basename(name) === 'Cargo.toml');
     for (const name of manifests) {

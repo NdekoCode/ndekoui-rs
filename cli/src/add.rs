@@ -1,24 +1,29 @@
 use clap::Args;
 
-use crate::crates;
+use crate::ask;
+use crate::crates::{self, Older};
+use crate::diff;
 use crate::flavour::Flavour;
 use crate::gpui;
 use crate::install;
+use crate::mcp::{self, Entry};
 use crate::modules;
 use crate::project::Project;
-use crate::registries::Registries;
+use crate::registries::{self, Registries};
 use crate::registry::Item;
 use crate::report;
 use crate::tailwind;
 use crate::writes;
 use crate::{ProjectOptions, RegistryOptions, StyleOptions};
 
+/// How many items a question lists.
+const SHOWN: usize = 10;
 const PLAIN_FILE_TYPE: &str = "registry:file";
 
 #[derive(Args)]
 pub struct AddArgs {
-    /// Items to add, by name
-    #[arg(required = true, value_name = "ITEM")]
+    /// Items to add, by name [default: asked in a terminal]
+    #[arg(value_name = "ITEM")]
     items: Vec<String>,
 
     /// Replace the files that differ from the registry, even the ones you changed
@@ -28,6 +33,10 @@ pub struct AddArgs {
     /// Show what would be written, and write nothing
     #[arg(long)]
     dry_run: bool,
+
+    /// Show what differs from the project's files, line by line, and write nothing
+    #[arg(long)]
+    diff: bool,
 
     #[command(flatten)]
     style: StyleOptions,
@@ -41,19 +50,24 @@ pub struct AddArgs {
 
 pub fn run(arguments: &AddArgs) -> Result<(), String> {
     let project = Project::open(&arguments.project)?;
+    let names = match arguments.items.as_slice() {
+        [] => asked_items(arguments, project.flavour)?,
+        names => names.to_vec(),
+    };
     let mut registries = Registries::open(&arguments.registry, &arguments.project, &project)?;
-    let mut items = registries.items_with_needs(&arguments.items)?;
+    let mut items = registries.items_with_needs(&names)?;
     for item in &items {
         check_supported(item)?;
     }
     let theme_files = tailwind::file_names(&items);
     let given = arguments.style.tailwind_input.as_deref();
     let styling = style(&project, given, &mut items, &theme_files)?;
-    let manifest = crates::plan(&project, &items)?;
+    let all: Vec<&Item> = items.iter().collect();
+    let manifest = crates::plan(&project, &all, Older::Keep)?;
     let mut setup = None;
     let is_gpui = project.flavour == Flavour::Gpui;
     if is_gpui {
-        let calls = gpui::plan(&project, &items, &arguments.items)?;
+        let calls = gpui::plan(&project, &items, &names)?;
         setup = Some(calls);
     }
     let origins = report::origins(&items);
@@ -62,7 +76,9 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
 
     let flavour = project.flavour.title();
     let place = project.root.display();
-    if arguments.dry_run {
+    if arguments.diff {
+        println!("Plan for the {flavour} project in {place}, nothing written (--diff):");
+    } else if arguments.dry_run {
         println!("Plan for the {flavour} project in {place}, nothing written (--dry-run):");
     } else {
         println!("Adding to the {flavour} project in {place}:");
@@ -88,7 +104,10 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     if let Some(setup) = &setup {
         report::print_setup(setup);
     }
-    if arguments.dry_run {
+    if arguments.diff {
+        diff::print_steps(&steps)?;
+    }
+    if arguments.dry_run || arguments.diff {
         return Ok(());
     }
 
@@ -116,12 +135,60 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     Ok(())
 }
 
-struct Styling {
-    input: tailwind::Input,
-    wiring: tailwind::Wiring,
+/// Looks items up with the person, when the command names none.
+fn asked_items(arguments: &AddArgs, flavour: Flavour) -> Result<Vec<String>, String> {
+    if !ask::is_terminal() {
+        return Err(
+            "Name the items to add, as in `ndekoui add button`. `ndekoui search dialog` finds them."
+                .to_string(),
+        );
+    }
+    let registry = registries::chosen(&arguments.registry, &arguments.project, None)?;
+    let catalogue = mcp::catalogue_of(flavour, registry.index(flavour)?);
+    let mut words = ask::ask("What do you need, in a word or two (date picker, pricing...)? ")?;
+    loop {
+        let (mut found, total) = mcp::matching(&catalogue.entries, &words);
+        found.truncate(SHOWN);
+        if found.is_empty() {
+            println!("Nothing matches `{words}`.");
+            words = ask::ask("Other words: ")?;
+            continue;
+        }
+        for (index, entry) in found.iter().enumerate() {
+            println!("  {:>2}  {:<28} {}", index + 1, entry.name, entry.title);
+        }
+        let hidden = total - found.len();
+        if hidden > 0 {
+            println!("{hidden} more: add a word to narrow them.");
+        }
+        words = ask::ask("Numbers of the items to add, or other words: ")?;
+        let chosen = numbered(&found, &words);
+        if !chosen.is_empty() {
+            return Ok(chosen);
+        }
+    }
 }
 
-fn style(
+/// The names behind numbers such as `1 3`. Empty when the answer is anything else.
+fn numbered(found: &[&Entry], answer: &str) -> Vec<String> {
+    let mut names = Vec::new();
+    for word in answer.split([' ', ',']).filter(|word| !word.is_empty()) {
+        let number: usize = word.parse().unwrap_or(0);
+        let index = number.checked_sub(1);
+        let Some(entry) = index.and_then(|index| found.get(index)) else {
+            return Vec::new();
+        };
+        names.push(entry.name.clone());
+    }
+    names
+}
+
+pub struct Styling {
+    pub input: tailwind::Input,
+    pub wiring: tailwind::Wiring,
+}
+
+pub fn style(
     project: &Project,
     given: Option<&str>,
     items: &mut [Item],
@@ -279,6 +346,7 @@ fn open(cx: &mut App) {
         let arguments = AddArgs {
             items: items.iter().map(|item| item.to_string()).collect(),
             overwrite,
+            diff: false,
             dry_run: false,
             style: StyleOptions {
                 tailwind_input: None,

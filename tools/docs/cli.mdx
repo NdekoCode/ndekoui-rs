@@ -1,6 +1,6 @@
 # CLI
 
-The `ndekoui` command makes a project or sets yours up, finds and adds items, builds registries and connects AI editors. It is the same for Leptos, Dioxus and GPUI. [Installation](/docs/installation) shows how to get it.
+The `ndekoui` command makes a project or sets yours up, finds, adds and updates items, builds registries and connects AI editors. It is the same for Leptos, Dioxus and GPUI. [Installation](/docs/installation) shows how to get it.
 
 ## init
 
@@ -46,8 +46,11 @@ Copies one or more items, with the items they need, the `mod` lines and the crat
 | Option | What it does |
 | --- | --- |
 | `--overwrite` | Replaces the files that differ from the registry, even the ones you changed |
+| `--diff` | Shows what differs from your files, line by line, and writes nothing |
 | `--dry-run` | Shows what would be written, and writes nothing |
 | `--tailwind-input <PATH>` | Names the Tailwind input, from the project folder |
+
+With no name, it asks what you need, lists what matches and adds the ones you pick.
 
 An item can also come from another registry: `@acme/price-tag`, `acme/ui/price-tag` on GitHub, or a full address. [Namespaces](/docs/registry/namespace) explains each form.
 
@@ -57,6 +60,45 @@ Before it writes, it checks that every file stays inside the project and matches
 - `same`: the project has it already, unchanged.
 - `keep`: yours is different, so it stays.
 - `replace`: yours is different, and you passed `--overwrite`.
+
+## update
+
+Brings the items you have to the latest version, and the crate in `Cargo.toml` with them. `upgrade` is the same command.
+
+<Command line='ndekoui update' />
+
+See what would change first, line by line:
+
+<Command line='ndekoui update --diff' />
+
+ndekoui keeps a list of every version of each file it published. That is how the command tells an old copy from a file you changed:
+
+- An old copy is replaced.
+- A file you changed is never replaced without a yes. In a terminal, the command shows the differences and asks, and Enter keeps your file. Without a terminal, as in a script, your file stays.
+- A file you changed that has no newer version is listed, and left alone.
+
+The command sees through `cargo fmt`, in either edition, when `rustfmt` is installed. A `rustfmt.toml` of your own can still make a file look changed: compare it with `--diff`.
+
+| Option | What it does |
+| --- | --- |
+| `[ITEM]...` | Updates these items only. The crate serves them all, so the command names those it leaves behind |
+| `--diff` | Shows what would change, line by line, and writes nothing |
+| `--dry-run` | Shows what would be written, and writes nothing |
+| `--yes` | Asks nothing, and keeps the files you changed |
+| `--overwrite` | Replaces the files you changed too, when a newer version exists |
+| `--tailwind-input <PATH>` | Names the Tailwind input, from the project folder |
+
+Items of another registry are updated by name: `ndekoui update @acme/price-tag`. That registry does not say what it published before, so every file that differs counts as yours.
+
+A crate that `Cargo.toml` takes from a path, a fork or a workspace stays as it is, and the command says which version the items need.
+
+To get a newer `ndekoui` command, run `cargo install ndekoui` again. With npm, use `npx ndekoui@latest`.
+
+## info
+
+Shows the framework, the version of ndekoui's crate, the items you have, and whether an update exists.
+
+<Command line='ndekoui info' />
 
 ## list
 
@@ -81,6 +123,12 @@ Finds items by what they do, the best match first.
 Prints an item: what it needs, then the source of each file.
 
 <Command line='ndekoui view button' />
+
+## docs
+
+Gives the address of an item's page. With no name, it gives the address of these guides.
+
+<Command line='ndekoui docs button' />
 
 ## build
 
@@ -131,11 +179,12 @@ The [MCP page](/mcp/connect) shows the setting for other editors.
 | `--registry <REGISTRY>` | Reads another registry: an https address, a folder, a name such as `@acme`, or `github:owner/repository` |
 | `--manifest-path <PATH>` | Names the project's `Cargo.toml`, when it is not the nearest one |
 | `--flavour <FLAVOUR>` | `leptos`, `dioxus` or `gpui`, when `Cargo.toml` names none or several |
-| `--help` | Lists the options of a command |
+| `--help`, `-h` | Lists the options of a command, with examples |
 
 ## In a React project
 
 Through npm, the same command works in a React project. It takes the nearest project from the current folder up: a `Cargo.toml` means Rust, a `package.json` with React means React.
 
-- `npx ndekoui init`, `add` and `list` run shadcn's CLI on the React edition of ndekoui.
+- `npx ndekoui init`, `add`, `list` and `info` run shadcn's CLI on the React edition of ndekoui.
+- `npx ndekoui add button --diff` compares your file with the latest one, and `--overwrite` takes it. There is no `update` in React.
 - `npx ndekoui mcp init` connects the editor to the MCP server of the React edition, which is online.

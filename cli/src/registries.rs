@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use crate::directory;
 use crate::flavour::Flavour;
 use crate::project::{self, Project};
-use crate::registry::{self, Item, PUBLIC_ADDRESS, Registry};
+use crate::registry::{self, History, Item, PUBLIC_ADDRESS, Registry};
 use crate::settings::{self, NamedRegistry};
 use crate::{ProjectOptions, RegistryOptions};
 
@@ -26,6 +26,7 @@ pub struct Registries {
     named: OnceCell<BTreeMap<String, NamedRegistry>>,
     opened: Vec<Opened>,
     is_chosen_own: bool,
+    own_history: OnceCell<Option<History>>,
 }
 
 struct Opened {
@@ -108,6 +109,7 @@ impl Registries {
                 listed_as: None,
             }],
             is_chosen_own,
+            own_history: OnceCell::new(),
         })
     }
 
@@ -128,6 +130,49 @@ impl Registries {
     pub fn item(&mut self, name: &str) -> Result<Item, String> {
         let (place, item) = self.find(CHOSEN, name)?;
         self.read(place, &item)
+    }
+
+    /// Each item of the chosen registry, without the content of its files.
+    pub fn index_items(&self) -> Result<Vec<Item>, String> {
+        let registry = &self.opened[CHOSEN].registry;
+        let index = registry.index(self.flavour)?;
+        let lists_files = index.items.iter().any(|entry| !entry.files.is_empty());
+        if !lists_files {
+            return Err(format!(
+                "The index of {} does not list the files of its items. Name the ones to update.",
+                registry.location()
+            ));
+        }
+        let mut origin = None;
+        if !self.is_chosen_own {
+            origin = Some(self.origin(CHOSEN));
+        }
+        let mut items = Vec::new();
+        for entry in index.items {
+            items.push(Item {
+                name: entry.name,
+                item_type: entry.item_type,
+                title: entry.title,
+                description: entry.description,
+                flavour: self.flavour.name().to_string(),
+                dependencies: entry.dependencies,
+                registry_dependencies: Vec::new(),
+                files: entry.files,
+                categories: entry.categories,
+                origin: origin.clone(),
+            });
+        }
+        Ok(items)
+    }
+
+    /// What ndekoui published before. None when its registry does not tell.
+    pub fn own_history(&mut self) -> Result<Option<&History>, String> {
+        if self.own_history.get().is_none() {
+            let own = self.place_named(settings::OWN_NAME)?;
+            let history = self.opened[own].registry.history(self.flavour)?;
+            self.own_history.get_or_init(|| history);
+        }
+        Ok(self.own_history.get().and_then(Option::as_ref))
     }
 
     /// Whether an item that another one needs can be found and read.

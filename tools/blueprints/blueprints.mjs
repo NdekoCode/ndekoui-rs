@@ -1,6 +1,7 @@
 // Each blueprint is one situation a person can be in, from the first command to the build.
 import { spawn, spawnSync } from 'node:child_process';
-import { cpSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 
@@ -412,6 +413,54 @@ const asked = (b, flavour) => {
   b.local(['search', 'zzzzqqq', '--flavour', flavour]);
 };
 
+const inTerminal = (b, { PROGRAM, closedEnv }, input, args) => {
+  const result = spawnSync('python3', [path.join(import.meta.dirname, 'terminal.py'), input, PROGRAM, ...args], { cwd: b.cwd, env: closedEnv, encoding: 'utf8' });
+  b.expect(result.status === 0, `ndekoui ${args.join(' ')} gave ${result.status} in a terminal\n${result.stdout}${result.stderr}`);
+  return result.stdout;
+};
+
+// The registry of this repository, as a later version could be: some items have one line
+// more, or one file more, and what they were is in the list of older files.
+const NEWER = '99.0.0';
+const NEWER_LINE = '// Newer.';
+const newerRegistry = (b, { REGISTRY }, flavour, changes) => {
+  const root = `${b.folder}-registry`;
+  const folder = path.join(root, flavour);
+  cpSync(path.join(REGISTRY, flavour), folder, { recursive: true });
+  const readJson = (name) => JSON.parse(readFileSync(path.join(folder, name), 'utf8'));
+  const writeJson = (name, value) => writeFileSync(path.join(folder, name), JSON.stringify(value));
+  const raise = (item) => {
+    const own = item.dependencies.filter((need) => need.name === `ndekoui-${flavour}`);
+    for (const need of own) {
+      need.version = NEWER;
+    }
+  };
+  const hash = (content) => createHash('sha256').update(content).digest('hex');
+  const index = readJson('index.json');
+  const history = readJson('index.history.json');
+  for (const entry of index.items) {
+    raise(entry);
+    const item = readJson(`${entry.name}.json`);
+    raise(item);
+    if (entry.name in changes) {
+      const [file] = item.files;
+      history[file.target] = [...(history[file.target] ?? []), file.sha256];
+      file.content += `${NEWER_LINE}\n`;
+      file.sha256 = hash(file.content);
+      const extra = changes[entry.name];
+      if (extra !== undefined) {
+        const content = '// A file that came later.\n';
+        item.files.push({ ...file, target: extra, content, sha256: hash(content) });
+      }
+      entry.files = item.files.map(({ content, ...rest }) => rest);
+    }
+    writeJson(`${entry.name}.json`, item);
+  }
+  writeJson('index.json', index);
+  writeJson('index.history.json', history);
+  return root;
+};
+
 const talkToServer = async (b, { PROGRAM, REGISTRY, closedEnv }, flavour) => {
   const server = spawn(PROGRAM, ['mcp', '--registry', REGISTRY], { cwd: b.cwd, env: closedEnv, stdio: ['pipe', 'pipe', 'inherit'] });
   const waiting = new Map();
@@ -492,9 +541,126 @@ const COMMANDS = [
       writeFileSync(file, JSON.stringify({ ...item, registryDependencies: [] }));
       b.ndekoui(['add', 'price-tag', '--registry', built]);
       b.expect(b.has('src/components/price_tag.rs'), 'price_tag.rs is not there');
+      // Its registry does not say what it published before: a file that differs may be the person's.
+      const tag = b.read('src/components/price_tag.rs');
+      b.write({ 'src/components/price_tag.rs': `${tag}// mine\n` });
+      b.expectIncludes(b.ndekoui(['update', 'price-tag', '--registry', built]), 'They may hold your changes', 'update');
+      b.expectIncludes(b.read('src/components/price_tag.rs'), '// mine', 'price_tag.rs');
+      b.expectIncludes(b.ndekoui(['update', 'price-tag', '--overwrite', '--registry', built]), 'Not from ndekoui', 'update');
+      b.expect(b.read('src/components/price_tag.rs') === tag, 'price_tag.rs is not the registry\'s');
       BUILDS[flavour](b, context, name);
     },
   })),
+  ...FLAVOURS.map((flavour) => ({
+    name: `commands that update, in ${flavour}`,
+    run: (b, context) => {
+      const name = `later-${flavour}`;
+      const isWeb = flavour !== 'gpui';
+      b.ndekoui(['init', name, '--template', flavour]);
+      b.enter(name);
+      b.local(['add', ...ITEMS]);
+      const installed = b.files();
+      b.expectIncludes(b.local(['update']), 'up to date', 'update in a new project');
+      b.expectUnchanged(installed, '`ndekoui update` with nothing newer');
+
+      const newer = newerRegistry(b, context, flavour, { button: 'src/components/ui/button_extra.rs', 'dialog-01': undefined });
+      const update = (args = [], settings) => b.ndekoui(['update', ...args, '--registry', newer], settings);
+      b.expectIncludes(update(['button', '--dry-run']), 'older version: dialog-01.', 'update of one item among two');
+      const list = path.join(newer, flavour, 'index.history.json');
+      renameSync(list, `${list}.away`);
+      b.expectIncludes(update(['--dry-run']), 'does not list its older versions', 'update with no list of older files');
+      renameSync(`${list}.away`, list);
+
+      // The person's project: one file untouched, two changed, and a theme they no longer import.
+      const [button, dialog, roll] = ['ui/button.rs', 'dialog/dialog_01.rs', 'core/word_roll.rs'].map((file) => `src/components/${file}`);
+      const sheet = Object.keys(b.files()).find((file) => file.endsWith('.css') && b.read(file).includes('theme-ocean'));
+      b.expect(isWeb === (sheet !== undefined), 'The stylesheet that imports the theme');
+      if (isWeb) {
+        b.write({ [sheet]: b.read(sheet).replace(/^.*theme-ocean.*\n/m, '') });
+      }
+      b.write({ [button]: b.read(button).replaceAll('\n', '\r\n'), [dialog]: `${b.read(dialog)}// mine\n`, [roll]: `${b.read(roll)}// mine\n` });
+      const before = b.files();
+
+      b.expectIncludes(b.ndekoui(['info', '--registry', newer]), 'newer version', 'info');
+      const diff = update(['--diff']);
+      for (const part of [`replace  ${button}`, 'create   src/components/ui/button_extra.rs', NEWER_LINE, `tag = "v${NEWER}"`, '-// mine']) {
+        b.expectIncludes(diff, part, 'update --diff');
+      }
+      b.expect(!diff.includes('\u001b'), 'Colours reach a pipe');
+      update(['--dry-run']);
+      b.expectIncludes(update(['calendar'], { fails: true }), 'ndekoui add calendar', 'update of an item that is not there');
+      const ask = (input, args = []) => inTerminal(b, context, input, ['update', ...args, '--registry', newer]);
+      b.expectIncludes(ask('n\nn\n'), 'Nothing was written', 'update, refused');
+      b.expectUnchanged(before, 'An update that only looks');
+
+      const output = update();
+      b.expectIncludes(output, roll, 'The files with nothing newer');
+      b.expectIncludes(b.read(button), `${NEWER_LINE}\r\n`, button);
+      b.expect(b.read(dialog).endsWith('// mine\n') && !b.read(dialog).includes(NEWER_LINE), `${dialog} lost its change`);
+      b.expectIncludes(b.read('Cargo.toml'), `tag = "v${NEWER}"`, 'Cargo.toml');
+      b.expectIncludes(b.read('src/components/ui/mod.rs'), 'mod button_extra;', 'mod.rs');
+      if (isWeb) {
+        b.expect(!b.read(sheet).includes('theme-ocean'), 'A theme that was removed is back');
+      }
+      const updated = b.files();
+      update();
+      update(['--yes']);
+      b.expectUnchanged(updated, 'A second update');
+      BUILDS[flavour](b, context, name);
+
+      // A project that its owner formats, in the older edition: nothing in it is theirs.
+      b.local(['add', 'dialog-01', '--overwrite']);
+      b.write({ 'Cargo.toml': b.read('Cargo.toml').replace('edition = "2024"', 'edition = "2021"') });
+      const ours = b.read(dialog);
+      b.format();
+      b.expect(b.read(dialog) !== ours, 'cargo fmt changed nothing, so this proves nothing');
+      b.expect(!b.local(['update']).includes(dialog), 'A formatted file is taken for a changed one');
+      b.expectIncludes(update(['dialog-01', '--dry-run']), `replace  ${dialog}`, 'An old copy that was formatted');
+      b.write({ [dialog]: `${ours}// mine\n` });
+
+      // Yes to the changed file, then to the whole.
+      const answered = ask('what\ny\n\n');
+      b.expectIncludes(answered, 'Type y or n', 'An answer that is neither');
+      b.expectIncludes(b.read(dialog), NEWER_LINE, dialog);
+      b.expect(!b.read(dialog).includes('// mine'), `${dialog} was not replaced`);
+      b.write({ [dialog]: `${b.read(dialog)}// mine\n` });
+      update(['dialog-01', '--overwrite']);
+      b.expect(!b.read(dialog).includes('// mine'), '--overwrite kept the change');
+      BUILDS[flavour](b, context, name);
+
+      // A crate that comes from elsewhere stays, and an older registry lowers nothing.
+      b.local(['update']);
+      const manifest = b.read('Cargo.toml');
+      b.write({ 'Cargo.toml': manifest.replace(/^(ndekoui-\w+) = .*$/m, '$1 = { path = "../mine" }') });
+      b.expectIncludes(update(), 'stays as it is', 'update with a crate of their own');
+      b.expectIncludes(b.read('Cargo.toml'), '"../mine"', 'Cargo.toml');
+    },
+  })),
+  {
+    name: 'commands that guide',
+    run: (b, context) => {
+      const help = b.ndekoui(['--help']);
+      for (const command of ['init', 'add', 'update', 'info', 'search', 'list', 'view', 'docs', 'mcp', 'build', 'check']) {
+        b.expectIncludes(help, `  ${command} `, '--help');
+        b.expectIncludes(b.ndekoui([command, '--help']), 'Examples:', `${command} --help`);
+        b.expectIncludes(b.ndekoui([command, '-h']), 'Examples:', `${command} -h`);
+      }
+      b.expectIncludes(b.ndekoui(['updat'], { fails: true }), "'update'", 'A command with a letter missing');
+      b.expectIncludes(b.ndekoui(['docs']), '/docs', 'docs');
+      b.expectIncludes(b.ndekoui(['info'], { fails: true }), 'Cargo.toml', 'info outside a project');
+      b.ndekoui(['init', '.', '--template', 'leptos']);
+      b.expectIncludes(b.ndekoui(['add'], { fails: true }), 'ndekoui add button', 'add with no item and no terminal');
+      b.expectIncludes(b.local(['update']), 'up to date', 'update with the theme alone');
+      const output = inTerminal(b, context, 'zzzzz\nbutton\n99\nbutton\n1\n', ['add', '--registry', context.REGISTRY]);
+      b.expectIncludes(output, 'Nothing matches', 'add that asks');
+      b.expect(b.has('src/components/ui/button.rs'), 'The item that was picked is not there');
+      const pages = { button: '/kit#button', 'dialog-01': '/components/dialog#dialog-01', 'motion-word-roll': '/components/text-effect/motion-word-roll', 'theme-ocean': '/themes' };
+      for (const [item, page] of Object.entries(pages)) {
+        b.expectIncludes(b.local(['docs', item]), page, `docs ${item}`);
+      }
+      b.expectIncludes(b.local(['docs', 'not-an-item'], { fails: true }), 'ndekoui search', 'docs of no item');
+    },
+  },
   {
     name: 'commands that change nothing when they fail',
     run: (b) => {

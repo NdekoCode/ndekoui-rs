@@ -168,6 +168,22 @@ pub fn check_inside(root: &Path, target: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// The text of a project's file, with the line ends of the registry. None when there is no file.
+pub fn read_text(path: &Path, shown: &str) -> Result<Option<String>, String> {
+    let bytes = match fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(format!("Cannot read {shown}: {error}")),
+    };
+    let text = String::from_utf8_lossy(&bytes);
+    Ok(Some(plain_ends(&text)))
+}
+
+/// Git on Windows may give a file other line ends.
+pub fn plain_ends(text: &str) -> String {
+    text.replace("\r\n", "\n")
+}
+
 fn action_for(path: &Path, file: &ItemFile, overwrite: bool) -> Result<Action, String> {
     let current = match fs::read(path) {
         Ok(bytes) => bytes,

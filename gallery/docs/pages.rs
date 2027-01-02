@@ -279,6 +279,29 @@ pub static PAGES: &[DocsPage] = &[
             ]),
             Block::Heading {
                 level: 2,
+                id: "update",
+                label: "Update",
+                children: &[Inline::Text("Update")],
+            },
+            Block::Command {
+                line: "ndekoui update",
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "This replaces the old copies of your items with the latest version, and raises the crate in ",
+                ),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(". A file you changed stays until you say yes. Add "),
+                Inline::Code("--diff"),
+                Inline::Text(" to read the changes first. "),
+                Inline::Link {
+                    href: "/docs/cli#update",
+                    children: &[Inline::Text("CLI")],
+                },
+                Inline::Text(" has the details."),
+            ]),
+            Block::Heading {
+                level: 2,
                 id: "supported-versions",
                 label: "Supported versions",
                 children: &[Inline::Text("Supported versions")],
@@ -730,7 +753,7 @@ pub static PAGES: &[DocsPage] = &[
                 ),
             ]),
             Block::Code {
-                code: "[dependencies]\nndekoui-leptos = { git = \"https://github.com/NdekoCode/ndekoui-rs\", tag = \"v0.2.2\" }",
+                code: "[dependencies]\nndekoui-leptos = { git = \"https://github.com/NdekoCode/ndekoui-rs\", tag = \"v0.2.3\" }",
                 language: "toml",
                 class: "",
             },
@@ -817,7 +840,7 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Text("The "),
                 Inline::Code("ndekoui"),
                 Inline::Text(
-                    " command makes a project or sets yours up, finds and adds items, builds registries and connects AI editors. It is the same for Leptos, Dioxus and GPUI. ",
+                    " command makes a project or sets yours up, finds, adds and updates items, builds registries and connects AI editors. It is the same for Leptos, Dioxus and GPUI. ",
                 ),
                 Inline::Link {
                     href: "/docs/installation",
@@ -942,6 +965,12 @@ pub static PAGES: &[DocsPage] = &[
                         )],
                     ],
                     &[
+                        &[Inline::Code("--diff")],
+                        &[Inline::Text(
+                            "Shows what differs from your files, line by line, and writes nothing",
+                        )],
+                    ],
+                    &[
                         &[Inline::Code("--dry-run")],
                         &[Inline::Text(
                             "Shows what would be written, and writes nothing",
@@ -955,6 +984,9 @@ pub static PAGES: &[DocsPage] = &[
                     ],
                 ],
             },
+            Block::Paragraph(&[Inline::Text(
+                "With no name, it asks what you need, lists what matches and adds the ones you pick.",
+            )]),
             Block::Paragraph(&[
                 Inline::Text("An item can also come from another registry: "),
                 Inline::Code("@acme/price-tag"),
@@ -990,6 +1022,125 @@ pub static PAGES: &[DocsPage] = &[
                     Inline::Text("."),
                 ],
             ]),
+            Block::Heading {
+                level: 2,
+                id: "update",
+                label: "update",
+                children: &[Inline::Text("update")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Brings the items you have to the latest version, and the crate in "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(" with them. "),
+                Inline::Code("upgrade"),
+                Inline::Text(" is the same command."),
+            ]),
+            Block::Command {
+                line: "ndekoui update",
+            },
+            Block::Paragraph(&[Inline::Text("See what would change first, line by line:")]),
+            Block::Command {
+                line: "ndekoui update --diff",
+            },
+            Block::Paragraph(&[Inline::Text(
+                "ndekoui keeps a list of every version of each file it published. That is how the command tells an old copy from a file you changed:",
+            )]),
+            Block::List(&[
+                &[Inline::Text("An old copy is replaced.")],
+                &[Inline::Text(
+                    "A file you changed is never replaced without a yes. In a terminal, the command shows the differences and asks, and Enter keeps your file. Without a terminal, as in a script, your file stays.",
+                )],
+                &[Inline::Text(
+                    "A file you changed that has no newer version is listed, and left alone.",
+                )],
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("The command sees through "),
+                Inline::Code("cargo fmt"),
+                Inline::Text(", in either edition, when "),
+                Inline::Code("rustfmt"),
+                Inline::Text(" is installed. A "),
+                Inline::Code("rustfmt.toml"),
+                Inline::Text(" of your own can still make a file look changed: compare it with "),
+                Inline::Code("--diff"),
+                Inline::Text("."),
+            ]),
+            Block::Table {
+                titles: &["Option", "What it does"],
+                rows: &[
+                    &[
+                        &[Inline::Code("[ITEM]...")],
+                        &[Inline::Text(
+                            "Updates these items only. The crate serves them all, so the command names those it leaves behind",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--diff")],
+                        &[Inline::Text(
+                            "Shows what would change, line by line, and writes nothing",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--dry-run")],
+                        &[Inline::Text(
+                            "Shows what would be written, and writes nothing",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--yes")],
+                        &[Inline::Text(
+                            "Asks nothing, and keeps the files you changed",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--overwrite")],
+                        &[Inline::Text(
+                            "Replaces the files you changed too, when a newer version exists",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--tailwind-input <PATH>")],
+                        &[Inline::Text(
+                            "Names the Tailwind input, from the project folder",
+                        )],
+                    ],
+                ],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Items of another registry are updated by name: "),
+                Inline::Code("ndekoui update @acme/price-tag"),
+                Inline::Text(
+                    ". That registry does not say what it published before, so every file that differs counts as yours.",
+                ),
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("A crate that "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(
+                    " takes from a path, a fork or a workspace stays as it is, and the command says which version the items need.",
+                ),
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("To get a newer "),
+                Inline::Code("ndekoui"),
+                Inline::Text(" command, run "),
+                Inline::Code("cargo install ndekoui"),
+                Inline::Text(" again. With npm, use "),
+                Inline::Code("npx ndekoui@latest"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "info",
+                label: "info",
+                children: &[Inline::Text("info")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Shows the framework, the version of ndekoui's crate, the items you have, and whether an update exists.",
+            )]),
+            Block::Command {
+                line: "ndekoui info",
+            },
             Block::Heading {
                 level: 2,
                 id: "list",
@@ -1033,6 +1184,18 @@ pub static PAGES: &[DocsPage] = &[
             )]),
             Block::Command {
                 line: "ndekoui view button",
+            },
+            Block::Heading {
+                level: 2,
+                id: "docs",
+                label: "docs",
+                children: &[Inline::Text("docs")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Gives the address of an item's page. With no name, it gives the address of these guides.",
+            )]),
+            Block::Command {
+                line: "ndekoui docs button",
             },
             Block::Heading {
                 level: 2,
@@ -1197,8 +1360,14 @@ pub static PAGES: &[DocsPage] = &[
                         ],
                     ],
                     &[
-                        &[Inline::Code("--help")],
-                        &[Inline::Text("Lists the options of a command")],
+                        &[
+                            Inline::Code("--help"),
+                            Inline::Text(", "),
+                            Inline::Code("-h"),
+                        ],
+                        &[Inline::Text(
+                            "Lists the options of a command, with examples",
+                        )],
                     ],
                 ],
             },
@@ -1222,9 +1391,19 @@ pub static PAGES: &[DocsPage] = &[
                     Inline::Code("npx ndekoui init"),
                     Inline::Text(", "),
                     Inline::Code("add"),
-                    Inline::Text(" and "),
+                    Inline::Text(", "),
                     Inline::Code("list"),
+                    Inline::Text(" and "),
+                    Inline::Code("info"),
                     Inline::Text(" run shadcn's CLI on the React edition of ndekoui."),
+                ],
+                &[
+                    Inline::Code("npx ndekoui add button --diff"),
+                    Inline::Text(" compares your file with the latest one, and "),
+                    Inline::Code("--overwrite"),
+                    Inline::Text(" takes it. There is no "),
+                    Inline::Code("update"),
+                    Inline::Text(" in React."),
                 ],
                 &[
                     Inline::Code("npx ndekoui mcp init"),
@@ -4266,6 +4445,59 @@ pub static PAGES: &[DocsPage] = &[
                 ),
                 Inline::Code("ndekoui --version"),
                 Inline::Text(" prints."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "023",
+                label: "0.2.3",
+                children: &[Inline::Text("0.2.3")],
+            },
+            Block::Paragraph(&[Inline::Text("2 January 2027")]),
+            Block::Heading {
+                level: 3,
+                id: "new-in-023",
+                label: "New in 0.2.3",
+                children: &[Inline::Text("New in 0.2.3")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Strong(&[Inline::Code("ndekoui update")]),
+                    Inline::Text(" brings your items and the crate in "),
+                    Inline::Code("Cargo.toml"),
+                    Inline::Text(
+                        " to the latest version. A file you changed is replaced only when you say yes. See ",
+                    ),
+                    Inline::Link {
+                        href: "/docs/cli#update",
+                        children: &[Inline::Text("CLI")],
+                    },
+                    Inline::Text("."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Code("--diff")]),
+                    Inline::Text(", for "),
+                    Inline::Code("add"),
+                    Inline::Text(" and "),
+                    Inline::Code("update"),
+                    Inline::Text(", shows what would change, line by line."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Code("ndekoui info")]),
+                    Inline::Text(
+                        " shows the framework, the versions and the items of a project, and whether an update exists.",
+                    ),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Code("ndekoui docs button")]),
+                    Inline::Text(" gives the address of an item's page."),
+                ],
+                &[
+                    Inline::Code("ndekoui add"),
+                    Inline::Text(" with no name asks what you need, and lists what matches."),
+                ],
+                &[Inline::Text(
+                    "The help of each command has examples, and colours in a terminal.",
+                )],
             ]),
             Block::Heading {
                 level: 2,
