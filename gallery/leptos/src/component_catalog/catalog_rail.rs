@@ -9,7 +9,7 @@ const RAIL_LINK: &str = "flex h-7 shrink-0 items-center gap-2 rounded-full px-3 
 fn link_of(category: Category, current_slug: &str) -> impl IntoView + use<> {
     let is_current = category.slug == current_slug;
     let href = category_path_of(category.slug);
-    let count = category.pages.len();
+    let count = category.count();
     view! {
         <a href=href aria-current=aria_current_of(is_current) class=RAIL_LINK>
             <span class="truncate">{category.name}</span>

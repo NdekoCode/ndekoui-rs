@@ -1726,7 +1726,7 @@ pub static PAGES: &[DocsPage] = &[
                     "A modern Android phone, unbranded, drawn in SVG and CSS around a picture, a video or live UI: an aluminium frame with its side buttons, a punch-hole camera, thin even bezels, a drawn status bar and the gesture bar. It scales with its width and shares its API with the ",
                 ),
                 Inline::Link {
-                    href: "/docs/iphone",
+                    href: "/components/device/motion-iphone",
                     children: &[Inline::Text("iPhone")],
                 },
                 Inline::Text("."),
@@ -1797,7 +1797,7 @@ pub static PAGES: &[DocsPage] = &[
                 Block::Paragraph(&[
                     Inline::Text("The "),
                     Inline::Link {
-                        href: "/docs/safari#hero-arrangement",
+                        href: "/components/device/motion-safari#hero-arrangement",
                         children: &[Inline::Text("Safari")],
                     },
                     Inline::Text(
@@ -3198,7 +3198,7 @@ pub static PAGES: &[DocsPage] = &[
             )]),
             Block::Paragraph(&[
                 Inline::Link {
-                    href: "/docs/border-trail",
+                    href: "/components/border/motion-border-trail",
                     children: &[Inline::Text("Border Trail")],
                 },
                 Inline::Text(
@@ -3919,7 +3919,7 @@ pub static PAGES: &[DocsPage] = &[
                 Block::Paragraph(&[
                     Inline::Text("For a strip that keeps moving, use "),
                     Inline::Link {
-                        href: "/docs/infinite-slider",
+                        href: "/components/marquee/motion-infinite-slider",
                         children: &[Inline::Text("Infinite Slider")],
                     },
                     Inline::Text(": it loops without an end and slows down under the pointer."),
@@ -11513,7 +11513,7 @@ pub static PAGES: &[DocsPage] = &[
                 Block::Paragraph(&[
                     Inline::Text("The "),
                     Inline::Link {
-                        href: "/docs/safari#hero-arrangement",
+                        href: "/components/device/motion-safari#hero-arrangement",
                         children: &[Inline::Text("Safari")],
                     },
                     Inline::Text(
@@ -12249,7 +12249,7 @@ pub static PAGES: &[DocsPage] = &[
             },
             Block::Paragraph(&[
                 Inline::Link {
-                    href: "/docs/morphing-dialog",
+                    href: "/components/dialog/motion-morphing-dialog",
                     children: &[Inline::Text("Morphing Dialog")],
                 },
                 Inline::Text(
@@ -12297,14 +12297,14 @@ pub static PAGES: &[DocsPage] = &[
                     "The light belongs to one card and holds any content, buttons included. ",
                 ),
                 Inline::Link {
-                    href: "/docs/spotlight-cards",
+                    href: "/components/card/motion-spotlight-cards",
                     children: &[Inline::Text("Spotlight Cards")],
                 },
                 Inline::Text(
                     " shares one light across a grid of link cards and lights only the edges near the pointer once it is over the grid; ",
                 ),
                 Inline::Link {
-                    href: "/docs/spotlight",
+                    href: "/components/cursor/motion-spotlight",
                     children: &[Inline::Text("Spotlight")],
                 },
                 Inline::Text(" is a soft blob that follows the pointer inside any element."),
@@ -15932,12 +15932,12 @@ pub static PAGES: &[DocsPage] = &[
                 Block::Paragraph(&[
                     Inline::Text("The browser, the "),
                     Inline::Link {
-                        href: "/docs/iphone",
+                        href: "/components/device/motion-iphone",
                         children: &[Inline::Text("iPhone")],
                     },
                     Inline::Text(" and the "),
                     Inline::Link {
-                        href: "/docs/android",
+                        href: "/components/device/motion-android",
                         children: &[Inline::Text("Android")],
                     },
                     Inline::Text(" phone composed for a landing page."),
@@ -17132,7 +17132,7 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[
                 Inline::Text("For one large line of text, "),
                 Inline::Link {
-                    href: "/docs/scroll-text-marquee",
+                    href: "/components/marquee/motion-scroll-text-marquee",
                     children: &[Inline::Text("Scroll Text Marquee")],
                 },
                 Inline::Text(
@@ -17475,7 +17475,7 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[
                 Inline::Text("Where "),
                 Inline::Link {
-                    href: "/docs/border-beam",
+                    href: "/components/border/motion-border-beam",
                     children: &[Inline::Text("Border Beam")],
                 },
                 Inline::Text(
@@ -22225,7 +22225,7 @@ pub static PAGES: &[DocsPage] = &[
                 Block::Paragraph(&[
                     Inline::Text("Example of the "),
                     Inline::Link {
-                        href: "/docs/spotlight",
+                        href: "/components/cursor/motion-spotlight",
                         children: &[Inline::Text("Spotlight component")],
                     },
                     Inline::Text(" used with the Tilt component."),
@@ -23202,14 +23202,14 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[
                 Inline::Text("Two other text pieces change their wording. "),
                 Inline::Link {
-                    href: "/docs/word-roll",
+                    href: "/components/text-effect/motion-word-roll",
                     children: &[Inline::Text("Word Roll")],
                 },
                 Inline::Text(
                     " rolls only the words that changed when your state changes, such as a billing period. ",
                 ),
                 Inline::Link {
-                    href: "/docs/text-loop",
+                    href: "/components/text-effect/motion-text-loop",
                     children: &[Inline::Text("Text Loop")],
                 },
                 Inline::Text(

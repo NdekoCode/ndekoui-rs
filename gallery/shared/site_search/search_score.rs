@@ -75,7 +75,7 @@ fn kind_terms_of(kind: SearchKind) -> &'static str {
         SearchKind::Component => "component components",
         SearchKind::Block => "block blocks",
         SearchKind::Template => "template templates",
-        SearchKind::Motion => "motion animation",
+        SearchKind::Guide => "guide guides docs",
     }
 }
 

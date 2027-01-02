@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use super::content::{NavGroup, NavItem, docs_path_of, shown_groups, shown_items_of};
+use super::content::{NavGroup, NavItem, docs_path_of, guide_groups, shown_items_of};
 use crate::components::ui::scroll_area::ScrollArea;
 use crate::components::ui::select_native::SelectNative;
 
@@ -89,7 +89,7 @@ pub fn NavigationDesktop(slug: &'static str) -> Element {
         let script = document::eval(KEEP_PLACE);
         let _ = script.send(NAVIGATION_ID);
     });
-    let groups = shown_groups().into_iter();
+    let groups = guide_groups();
     let groups = groups.map(|group| group_view(group, slug));
     rsx! {
         aside { class: "sticky top-16 -ms-3 hidden h-[calc(100dvh-4rem)] w-[232px] shrink-0 pt-8 md:block lg:pt-12",
@@ -129,7 +129,7 @@ fn open_page(event: Event<FormData>) {
 
 #[component]
 pub fn NavigationMobile(slug: &'static str) -> Element {
-    let groups = shown_groups().into_iter();
+    let groups = guide_groups();
     let groups = groups.map(|group| option_group_view(group, slug));
     rsx! {
         div { class: "block w-full pt-8 md:hidden",

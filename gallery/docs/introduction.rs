@@ -57,41 +57,72 @@ pub static INTRODUCTION: DocsPage = DocsPage {
     blocks: &[
         Block::Heading {
             level: 1,
-            id: "motion-components",
-            label: "Motion components",
-            children: &[Inline::Text("Motion components")],
+            id: "documentation",
+            label: "Documentation",
+            children: &[Inline::Text("Documentation")],
+        },
+        Block::Paragraph(&[Inline::Text(
+            "How to install ndekoui, give it your colours and use it in a Leptos, a Dioxus or a GPUI app.",
+        )]),
+        Block::Heading {
+            level: 2,
+            id: "guides",
+            label: "Guides",
+            children: &[Inline::Text("Guides")],
+        },
+        Block::List(&[
+            &[
+                Inline::Link {
+                    href: "/docs/installation",
+                    children: &[Inline::Text("Installation")],
+                },
+                Inline::Text(": set a project up once, then add any item."),
+            ],
+            &[
+                Inline::Link {
+                    href: "/docs/cli",
+                    children: &[Inline::Text("CLI")],
+                },
+                Inline::Text(": every command and its options."),
+            ],
+            &[
+                Inline::Link {
+                    href: "/docs/theming",
+                    children: &[Inline::Text("Theming")],
+                },
+                Inline::Text(": the tokens, the presets and your own colours."),
+            ],
+            &[
+                Inline::Link {
+                    href: "/docs/gpui",
+                    children: &[Inline::Text("GPUI")],
+                },
+                Inline::Text(": the same items in a native desktop app."),
+            ],
+            &[
+                Inline::Link {
+                    href: "/docs/why-rust",
+                    children: &[Inline::Text("Why Rust")],
+                },
+                Inline::Text(": when to pick this edition, and when to pick React."),
+            ],
+        ]),
+        Block::Heading {
+            level: 2,
+            id: "find-a-component",
+            label: "Find a component",
+            children: &[Inline::Text("Find a component")],
         },
         Block::Paragraph(&[
-            Inline::Strong(&[
-                Inline::MotionCount,
-                Inline::Text(" components that move text, numbers, images and whole sections."),
-            ]),
+            Inline::Text("Every component is under "),
+            Inline::Link {
+                href: "/components",
+                children: &[Inline::Text("Components")],
+            },
             Inline::Text(
-                " Each one exists for Leptos and for Dioxus: its page plays the examples, shows their code and gives the command that installs it.",
+                ", in the category of what it does. The animated ones have a page of their own there, with their examples, their props and the command that installs them.",
             ),
         ]),
-        Block::Paragraph(&[
-            Inline::Text("New here? "),
-            Inline::Link {
-                href: "/docs/installation",
-                children: &[Inline::Text("Set up the theme once")],
-            },
-            Inline::Text(", then add any of them to your project."),
-        ]),
-        Block::Heading {
-            level: 2,
-            id: "see-them-move",
-            label: "See them move",
-            children: &[Inline::Text("See them move")],
-        },
-        Block::MotionHighlights,
-        Block::Heading {
-            level: 2,
-            id: "every-family",
-            label: "Every family",
-            children: &[Inline::Text("Every family")],
-        },
-        Block::MotionIndex,
         Block::Heading {
             level: 2,
             id: "how-they-are-made",

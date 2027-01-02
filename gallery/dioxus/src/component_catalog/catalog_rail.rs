@@ -10,7 +10,7 @@ const RAIL_LINK: &str = "flex h-7 shrink-0 items-center gap-2 rounded-full px-3 
 fn RailLink(category: Category, current_slug: &'static str) -> Element {
     let is_current = category.slug == current_slug;
     let href = category_path_of(category.slug);
-    let count = category.pages.len();
+    let count = category.count();
     rsx! {
         a { href, "aria-current": aria_current_of(is_current), class: RAIL_LINK,
             span { class: "truncate", "{category.name}" }

@@ -2,10 +2,8 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
 use super::code::{CodeBlock, CommandTabs, FileCode, InstallationCli};
-use super::content::{Block, Inline, is_link_ready, is_section_shown, motion_count};
+use super::content::{Block, Inline, is_link_ready, is_section_shown};
 use super::example::ExamplePreview;
-use super::motion_highlights::MotionHighlights;
-use super::motion_index::MotionIndex;
 use super::of_this_gallery;
 use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
 use crate::site::tray_style::{TRAY, TRAY_CELL};
@@ -44,7 +42,6 @@ fn inline_view(inline: &'static Inline) -> Element {
         Inline::Break => rsx! {
             br {}
         },
-        Inline::MotionCount => rsx! { "{motion_count()}" },
     }
 }
 
@@ -190,12 +187,6 @@ fn block_view(context: PageContext, block: &'static Block) -> Element {
         }
         Block::Preview(example) => rsx! {
             ExamplePreview { slug: context.slug, example }
-        },
-        Block::MotionHighlights => rsx! {
-            MotionHighlights {}
-        },
-        Block::MotionIndex => rsx! {
-            MotionIndex {}
         },
         Block::ByFlavour(sides) => blocks_view(context, of_this_gallery(sides)),
     }

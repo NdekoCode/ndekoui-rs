@@ -2,10 +2,8 @@ use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
 use super::code::{CodeBlock, CommandTabs, FileCode, InstallationCli};
-use super::content::{Block, Inline, is_link_ready, is_section_shown, motion_count};
+use super::content::{Block, Inline, is_link_ready, is_section_shown};
 use super::example::ExamplePreview;
-use super::motion_highlights::MotionHighlights;
-use super::motion_index::MotionIndex;
 use super::of_this_gallery;
 use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
 use crate::site::tray_style::{TRAY, TRAY_CELL};
@@ -36,7 +34,6 @@ fn inline_view(inline: &'static Inline) -> AnyView {
         Inline::Strong(children) => view! { <strong>{inlines_view(children)}</strong> }.into_any(),
         Inline::Link { href, children } => link_view(href, children),
         Inline::Break => view! { <br /> }.into_any(),
-        Inline::MotionCount => motion_count().into_any(),
     }
 }
 
@@ -164,8 +161,6 @@ fn block_view(context: PageContext, block: &'static Block) -> AnyView {
         Block::Preview(example) => {
             view! { <ExamplePreview slug=context.slug example /> }.into_any()
         }
-        Block::MotionHighlights => view! { <MotionHighlights /> }.into_any(),
-        Block::MotionIndex => view! { <MotionIndex /> }.into_any(),
         Block::ByFlavour(sides) => blocks_view(context, of_this_gallery(sides)),
     }
 }

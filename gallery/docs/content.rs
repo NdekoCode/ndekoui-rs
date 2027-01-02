@@ -1,4 +1,5 @@
 use crate::docs::docs_example_at;
+use crate::docs::motion::{motion_example_path_of, motion_path_of};
 
 use super::gpui::{GPUI, GPUI_ITEM};
 use super::introduction::INTRODUCTION;
@@ -34,7 +35,6 @@ pub enum Inline {
         children: &'static [Inline],
     },
     Break,
-    MotionCount,
 }
 
 #[derive(PartialEq)]
@@ -86,8 +86,6 @@ pub enum Block {
     },
     Section(&'static [Block]),
     Preview(Example),
-    MotionHighlights,
-    MotionIndex,
     ByFlavour(ByFlavour<&'static [Block]>),
 }
 
@@ -118,16 +116,18 @@ pub struct Heading {
     pub label: &'static str,
 }
 
+/// An animated component has its page among the components, a guide among the docs.
 pub fn docs_path_of(slug: &str) -> String {
     if slug.is_empty() {
         return DOCS_ROUTE.to_string();
     }
-    format!("{DOCS_ROUTE}/{slug}")
+    let motion_path = motion_path_of(slug);
+    motion_path.unwrap_or_else(|| format!("{DOCS_ROUTE}/{slug}"))
 }
 
 pub fn example_path_of(slug: &str, example: &Example) -> String {
-    let name = example.name;
-    format!("/view/docs/{slug}/{name}")
+    let path = motion_example_path_of(slug, example.name);
+    path.unwrap_or_default()
 }
 
 pub fn is_example_shown(slug: &str, example: &Example) -> bool {
@@ -172,10 +172,6 @@ pub fn docs_page_at(path: &str) -> Option<&'static DocsPage> {
     if path == docs_path_of(GPUI.slug) {
         return Some(&GPUI);
     }
-    let is_docs_path = path.starts_with(DOCS_ROUTE);
-    if !is_docs_path {
-        return None;
-    }
     let page = PAGES.iter().find(|page| docs_path_of(page.slug) == path)?;
     if !is_page_shown(page) {
         return None;
@@ -207,21 +203,23 @@ pub fn shown_items_of(group: &'static NavGroup) -> Vec<&'static NavItem> {
     items
 }
 
-pub fn shown_groups() -> Vec<&'static NavGroup> {
-    let groups = NAVIGATION.iter();
-    groups
-        .filter(|group| !shown_items_of(group).is_empty())
-        .collect()
+// NOTE: the first group of the navigation holds the guides, the others name the animated components.
+pub fn guide_groups() -> impl Iterator<Item = &'static NavGroup> {
+    NAVIGATION.iter().take(1)
 }
 
-// NOTE: the first group holds the guides, the others the motion components.
-pub fn motion_groups() -> Vec<&'static NavGroup> {
-    shown_groups().into_iter().skip(1).collect()
+fn first_shown_in(slug: &str, blocks: &'static [Block]) -> Option<&'static Example> {
+    blocks.iter().find_map(|block| match block {
+        Block::Preview(example) => is_example_shown(slug, example).then_some(example),
+        Block::Section(blocks) => first_shown_in(slug, blocks),
+        _ => None,
+    })
 }
 
-pub fn motion_count() -> usize {
-    let groups = motion_groups().into_iter();
-    groups.map(|group| shown_items_of(group).len()).sum()
+/// The example an animated component shows on its tile: the first one of its page.
+pub fn first_example_of(slug: &str) -> Option<&'static Example> {
+    let page = PAGES.iter().find(|page| page.slug == slug)?;
+    first_shown_in(slug, page.blocks)
 }
 
 pub fn headings_of(page: &DocsPage, shows_manual: bool) -> Vec<Heading> {
@@ -280,9 +278,7 @@ fn collect_headings(
             | Block::Source { .. }
             | Block::Command { .. }
             | Block::Install { .. }
-            | Block::Preview(_)
-            | Block::MotionHighlights
-            | Block::MotionIndex => {}
+            | Block::Preview(_) => {}
         }
     }
 }

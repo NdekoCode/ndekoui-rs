@@ -3,6 +3,7 @@ use std::cmp::Reverse;
 use super::catalogue::{BLOCKS, CatalogueGroup, TEMPLATES, bundle_groups_of, component_categories};
 use crate::bundle_pages::BUNDLE_PAGES;
 use crate::component_pages::COMPONENT_PAGES;
+use crate::docs::motion::motion_count;
 use crate::registry::PRIMITIVE_COUNT;
 
 pub const REPOSITORY_URL: &str = "https://github.com/NdekoCode/ndekoui-rs";
@@ -25,7 +26,7 @@ fn bundle_count_of(kind: &str) -> usize {
 impl LibraryKind {
     pub fn count(self) -> usize {
         match self {
-            Self::Components => COMPONENT_PAGES.len(),
+            Self::Components => COMPONENT_PAGES.len() + motion_count(),
             Self::Blocks => bundle_count_of(BLOCKS),
             Self::Templates => bundle_count_of(TEMPLATES),
             Self::Primitives => PRIMITIVE_COUNT,
@@ -81,7 +82,7 @@ pub const GUIDE_SECTIONS: &[SectionLink] = &[
     },
     SectionLink {
         href: "/docs",
-        label: "Motion",
+        label: "Docs",
     },
     SectionLink {
         href: "/mcp/connect",
@@ -179,7 +180,7 @@ pub fn footer_columns() -> Vec<FooterColumn> {
         footer_link("/components", "Components"),
         footer_link("/blocks", "Blocks"),
         footer_link("/templates", "Templates"),
-        footer_link("/docs", "Motion"),
+        footer_link("/docs", "Docs"),
     ];
     let resources = vec![
         footer_link("/docs/installation", "Installation"),
