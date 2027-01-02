@@ -69,3 +69,4 @@ pub mod slider;
 pub mod sortable;
 pub mod stepper;
 pub mod subtask;
+pub mod switch;
