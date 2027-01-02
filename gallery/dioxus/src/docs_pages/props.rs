@@ -6,7 +6,7 @@ use super::content::{Block, props_of};
 use super::of_this_gallery;
 use crate::docs::motion::motion_path_of;
 
-const PAGE_LINK: &str = "text-muted-foreground hover:text-foreground focus-visible:ring-ring/25 ms-auto inline-flex items-center gap-1 rounded-md px-1 text-[13px] outline-none transition-colors focus-visible:ring-[3px]";
+const PAGE_LINK: &str = "text-muted-foreground hover:text-foreground focus-visible:ring-ring/25 ms-auto inline-flex shrink-0 items-center gap-1 rounded-md px-1 text-[13px] outline-none transition-colors focus-visible:ring-[3px]";
 
 fn block_view(block: &'static Block) -> Element {
     match block {
@@ -40,8 +40,8 @@ pub fn MotionDocs(slug: &'static str) -> Element {
     rsx! {
         section {
             "data-slot": "component-docs",
-            class: "flex min-w-0 flex-col gap-3 [&_table]:min-w-lg",
-            div { class: "flex items-center gap-3",
+            class: "flex min-w-0 flex-col gap-3 [&_table]:min-w-2xl [&_td:last-child]:min-w-48",
+            div { class: "flex flex-wrap items-center gap-x-3 gap-y-1",
                 if has_props {
                     h3 { class: "text-sm font-semibold", "Component API in Dioxus" }
                 }
