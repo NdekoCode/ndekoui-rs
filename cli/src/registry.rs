@@ -15,6 +15,7 @@ use crate::flavour::Flavour;
 use crate::github::{self, Repository};
 use crate::settings::NamedRegistry;
 
+pub const PUBLIC_SITE: &str = "https://rs.ndekocode.dev";
 pub const PUBLIC_ADDRESS: &str = "https://rs.ndekocode.dev/r/rs/";
 pub const SECURE_SCHEME: &str = "https://";
 const PLAIN_SCHEME: &str = "http://";

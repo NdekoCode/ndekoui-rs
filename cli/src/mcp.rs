@@ -27,7 +27,7 @@ use crate::registries;
 use crate::registry::{Index, Registry};
 use crate::{ProjectOptions, RegistryOptions};
 use catalogue::Catalogue;
-pub use catalogue::Entry;
+pub use catalogue::{Entry, ItemKind};
 use server::Server;
 
 const EDITOR_PROJECT_VARIABLE: &str = "CLAUDE_PROJECT_DIR";

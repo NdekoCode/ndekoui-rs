@@ -7,6 +7,7 @@ mod crates;
 mod create;
 mod diff;
 mod directory;
+mod docs;
 mod flavour;
 mod github;
 mod gpui;
@@ -63,6 +64,8 @@ enum Command {
     Build(build::BuildArgs),
     /// Check that every item of a registry can be installed
     Check(check::CheckArgs),
+    /// Give the address of an item's page, or of the guides
+    Docs(docs::DocsArgs),
     /// Serve the registry to AI editors over MCP, on stdin and stdout
     Mcp(mcp::McpArgs),
 }
@@ -98,6 +101,7 @@ fn main() -> ExitCode {
         Command::Add(options) => add::run(&options),
         Command::Build(options) => build::run(&options),
         Command::Check(options) => check::run(&options),
+        Command::Docs(options) => docs::run(&options),
         Command::Init(options) => init::run(&options),
         Command::List(options) => list::run(&options),
         Command::Mcp(options) => mcp::run(&options),

@@ -163,6 +163,104 @@ pub const FAMILIES: &[Family] = &[
     },
 ];
 
+const MOTION_PREFIX: &str = "motion-";
+/// The registry gives motion items one category, and the site shows them by group.
+const MOTION_GROUPS: [(&str, &[&str]); 21] = [
+    ("accordion", &["accordion", "disclosure"]),
+    (
+        "border",
+        &["border-beam", "border-trail", "glow-effect", "shine-border"],
+    ),
+    (
+        "card",
+        &[
+            "hover-cards",
+            "magic-card",
+            "post-card",
+            "spotlight-cards",
+            "swap-grid",
+        ],
+    ),
+    ("carousel", &["carousel"]),
+    ("cursor", &["cursor", "magnetic", "spotlight", "tilt"]),
+    ("device", &["android", "iphone", "safari", "terminal"]),
+    ("dialog", &["dialog", "morphing-dialog"]),
+    ("dock", &["dock", "magnified-doc"]),
+    ("drawer", &["directional-drawer"]),
+    ("effect", &["confetti", "progressive-blur"]),
+    (
+        "illustration",
+        &["animated-beam", "dotted-map", "globe", "orbiting-circles"],
+    ),
+    (
+        "image",
+        &[
+            "image-accordion",
+            "image-comparison",
+            "image-reveal",
+            "image-tabs",
+            "image-trail",
+            "lens",
+            "masonry-grid",
+        ],
+    ),
+    (
+        "marquee",
+        &[
+            "infinite-slider",
+            "marquee",
+            "scroll-text-marquee",
+            "scroll-velocity",
+        ],
+    ),
+    ("modal", &["linear-modal"]),
+    ("number", &["animated-number", "number", "sliding-number"]),
+    ("popover", &["morphing-popover"]),
+    (
+        "scroll",
+        &[
+            "horizontal-scroll",
+            "in-view",
+            "scroll-animation",
+            "scroll-progress",
+            "smooth-scroll",
+            "stacking-cards",
+            "sticky-scroll",
+        ],
+    ),
+    ("sortable", &["reorder-list"]),
+    (
+        "text-effect",
+        &[
+            "highlighter",
+            "scroll-text",
+            "spinning-text",
+            "text-3d-flip",
+            "text-effect",
+            "text-loop",
+            "text-morph",
+            "text-roll",
+            "text-scramble",
+            "text-shimmer",
+            "text-shimmer-wave",
+            "word-roll",
+            "word-rotate",
+        ],
+    ),
+    (
+        "transition",
+        &[
+            "animated-background",
+            "animated-group",
+            "timeline-animation",
+            "toolbar-dynamic",
+            "toolbar-expandable",
+            "transition-panel",
+        ],
+    ),
+    ("tree", &["code-tree-viewer"]),
+];
+
 pub struct Catalogue {
     pub flavour: Flavour,
     pub entries: Vec<Entry>,
@@ -294,8 +392,20 @@ fn preview_url_of(site: &str, name: &str, kind: ItemKind, category: &str) -> Opt
         ItemKind::Component => Some(format!("{site}/components/{category}#{name}")),
         ItemKind::Block => Some(format!("{site}/blocks/{category}#{name}")),
         ItemKind::Template => Some(format!("{site}/templates/{category}#{name}")),
-        ItemKind::Motion | ItemKind::Lib => None,
+        ItemKind::Motion => {
+            let group = motion_group_of(name)?;
+            Some(format!("{site}/components/{group}/{name}"))
+        }
+        ItemKind::Lib => None,
     }
+}
+
+/// The group of the site that shows a motion item.
+fn motion_group_of(name: &str) -> Option<&'static str> {
+    let short = name.strip_prefix(MOTION_PREFIX)?;
+    let mut groups = MOTION_GROUPS.iter();
+    let (group, _) = groups.find(|(_, names)| names.contains(&short))?;
+    Some(group)
 }
 
 fn full_page_url_of(site: &str, name: &str, kind: ItemKind, category: &str) -> Option<String> {
@@ -324,4 +434,49 @@ pub fn words_joined(lowered: &str, separator: char) -> String {
         joined.push(character);
     }
     joined
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+    use std::fs;
+    use std::path::Path;
+
+    use serde_json::Value;
+
+    use super::*;
+    use crate::registry::{PUBLIC_SITE, Registry};
+
+    /// The addresses given to people and to editors are pages that the site has.
+    #[test]
+    fn names_pages_of_the_site() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let text = fs::read_to_string(root.join("gallery/pages.json")).unwrap();
+        let pages: Value = serde_json::from_str(&text).unwrap();
+        let list = pages.as_array().unwrap();
+        let known: BTreeSet<&str> = list
+            .iter()
+            .map(|page| page["path"].as_str().unwrap())
+            .collect();
+        let registry = Registry::open(root.join("dist/r/rs").to_str().unwrap()).unwrap();
+        for flavour in Flavour::ALL {
+            let index = registry.index(flavour).unwrap();
+            for entry in Catalogue::of(flavour, index).entries {
+                let has_page = entry.kind != ItemKind::Lib;
+                assert_eq!(entry.preview_url.is_some(), has_page, "{}", entry.name);
+                for url in [entry.preview_url, entry.full_page_url]
+                    .into_iter()
+                    .flatten()
+                {
+                    let path = url.strip_prefix(PUBLIC_SITE).unwrap();
+                    let page = path.split('#').next().unwrap();
+                    assert!(
+                        known.contains(page),
+                        "{flavour:?}: {url}",
+                        flavour = flavour.name()
+                    );
+                }
+            }
+        }
+    }
 }
