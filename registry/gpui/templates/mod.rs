@@ -8,3 +8,4 @@ pub mod chat;
 pub mod contact;
 pub mod dashboards;
 pub mod docs;
+pub mod inbox;
