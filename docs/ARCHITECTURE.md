@@ -27,7 +27,7 @@ Stable Rust only: no nightly toolchain and no nightly-only syntax. Each upgrade 
 | Piece | Version | Note |
 | --- | --- | --- |
 | Rust | stable, 1.100.0 on 2026-11-19 | the library crates need 1.88, the Tauri starter 1.90 |
-| Leptos | 0.8.23 | with leptos_router 0.8.17, leptos_meta 0.8.7, leptos_axum 0.8.10 |
+| Leptos | 0.8.24 | with leptos_router 0.8.17, leptos_meta 0.8.7, leptos_axum 0.8.10 |
 | Dioxus and its CLI (`dx`) | 0.7.10 | |
 | Tauri and its CLI | 2.12.7 and 2.12.6 | |
 | cargo-leptos | 0.3.12 | |
