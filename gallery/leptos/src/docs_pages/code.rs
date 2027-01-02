@@ -123,6 +123,7 @@ pub fn CommandTabs(
     let triggers = RUNNERS.iter().map(|runner| {
         view! {
             <TabsTrigger value=runner.id>
+                <img src=runner.mark alt="" width="14" height="14" class="me-1.5 size-3.5 shrink-0" />
                 {runner.id}
             </TabsTrigger>
         }

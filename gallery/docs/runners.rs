@@ -2,28 +2,34 @@ pub const STORAGE_KEY: &str = "ndeko-ui:runner";
 
 pub struct Runner {
     pub id: &'static str,
+    pub mark: &'static str,
     prefix: &'static str,
 }
 
 pub const RUNNERS: &[Runner] = &[
     Runner {
         id: "ndekoui",
+        mark: "/icon.svg",
         prefix: "",
     },
     Runner {
         id: "npx",
+        mark: "/images/runners/npm.svg",
         prefix: "npx ",
     },
     Runner {
         id: "pnpm",
+        mark: "/images/runners/pnpm.svg",
         prefix: "pnpm dlx ",
     },
     Runner {
         id: "yarn",
+        mark: "/images/runners/yarn.svg",
         prefix: "yarn dlx ",
     },
     Runner {
         id: "bun",
+        mark: "/images/runners/bun.svg",
         prefix: "bunx ",
     },
 ];

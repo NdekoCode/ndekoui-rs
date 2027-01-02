@@ -141,7 +141,16 @@ pub fn CommandTabs(
         Tabs { value: runner(), on_value_change: choose, class: tray_class,
             TabsList { class: "p-0.5 pb-2",
                 for choice in RUNNERS {
-                    TabsTrigger { key: "{choice.id}", value: choice.id, "{choice.id}" }
+                    TabsTrigger { key: "{choice.id}", value: choice.id,
+                        img {
+                            src: choice.mark,
+                            alt: "",
+                            width: "14",
+                            height: "14",
+                            class: "me-1.5 size-3.5 shrink-0",
+                        }
+                        "{choice.id}"
+                    }
                 }
             }
             for choice in RUNNERS {
