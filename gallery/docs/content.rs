@@ -1,5 +1,6 @@
 use crate::docs::docs_example_at;
 
+use super::gpui::{GPUI, GPUI_ITEM};
 use super::introduction::INTRODUCTION;
 use super::of_this_gallery;
 use super::pages::{NAVIGATION, PAGES};
@@ -9,6 +10,8 @@ const DOCS_ROUTE: &str = "/docs";
 const TITLE_LEVEL: u8 = 1;
 
 const STEP_LEVEL: u8 = 3;
+
+const INSTALLATION_SLUG: &str = "installation";
 
 #[allow(dead_code, reason = "each gallery reads its own side")]
 #[derive(PartialEq)]
@@ -161,10 +164,13 @@ fn is_page_shown(page: &DocsPage) -> bool {
     is_section_shown(page.slug, page.blocks)
 }
 
-// NOTE: the introduction is written by hand, so it stands in for the one the converter writes in `PAGES`.
+// NOTE: two pages are written by hand: the introduction, which stands in for the one the converter writes in `PAGES`, and the GPUI page.
 pub fn docs_page_at(path: &str) -> Option<&'static DocsPage> {
     if path == DOCS_ROUTE {
         return Some(&INTRODUCTION);
+    }
+    if path == docs_path_of(GPUI.slug) {
+        return Some(&GPUI);
     }
     let is_docs_path = path.starts_with(DOCS_ROUTE);
     if !is_docs_path {
@@ -193,7 +199,12 @@ fn is_item_shown(item: &NavItem) -> bool {
 
 pub fn shown_items_of(group: &'static NavGroup) -> Vec<&'static NavItem> {
     let items = group.items.iter();
-    items.filter(|item| is_item_shown(item)).collect()
+    let mut items: Vec<_> = items.filter(|item| is_item_shown(item)).collect();
+    let installation = items.iter().position(|item| item.slug == INSTALLATION_SLUG);
+    if let Some(place) = installation {
+        items.insert(place + 1, &GPUI_ITEM);
+    }
+    items
 }
 
 pub fn shown_groups() -> Vec<&'static NavGroup> {

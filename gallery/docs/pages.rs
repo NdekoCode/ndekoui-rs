@@ -11062,7 +11062,7 @@ pub static PAGES: &[DocsPage] = &[
                     line: "ndekoui init",
                 },
                 Block::Paragraph(&[
-                    Inline::Text("It tells Leptos from Dioxus by your "),
+                    Inline::Text("It tells Leptos, Dioxus and GPUI apart by your "),
                     Inline::Code("Cargo.toml"),
                     Inline::Text("."),
                 ]),
