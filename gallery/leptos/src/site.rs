@@ -9,6 +9,8 @@ pub mod code_files;
 pub mod code_preview;
 pub mod copy_button;
 pub mod copy_field;
+#[path = "../../shared/framework_choice.rs"]
+mod framework_choice;
 pub mod framework_code;
 pub mod framework_switch;
 #[path = "../../shared/frameworks.rs"]
@@ -25,6 +27,9 @@ pub mod not_found;
 pub mod offscreen_pause;
 pub mod page_heading;
 pub mod palette;
+#[path = "../../shared/preview.rs"]
+pub mod preview;
+pub mod preview_note;
 pub mod preview_stage;
 pub mod question_cards;
 mod reflect;

@@ -28,7 +28,7 @@ use crate::site::tray_style::{TRAY, TRAY_CELL, TRAY_CELL_LINK};
 use ndekoui_leptos::icons::ArrowRightIcon;
 use ndekoui_leptos::{Orientation, cn, use_prefers_reduced_motion};
 
-const PAGE_TITLE: &str = "MCP server for Leptos and Dioxus components - ndekoui";
+const PAGE_TITLE: &str = "MCP server for Leptos, Dioxus and GPUI components - ndekoui";
 
 const HERO_CELLS: &str = "grid grid-cols-2 gap-1.5 lg:grid-cols-4";
 

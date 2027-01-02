@@ -3,6 +3,8 @@ mod code;
 #[path = "../../docs/content.rs"]
 mod content;
 mod example;
+#[path = "../../docs/gpui.rs"]
+mod gpui;
 #[path = "../../docs/introduction.rs"]
 mod introduction;
 mod layout;

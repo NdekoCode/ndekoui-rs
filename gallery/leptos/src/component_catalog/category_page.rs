@@ -9,8 +9,8 @@ use super::{aria_current_of, category_path_of};
 use crate::component_pages::ComponentPage;
 use crate::components::ui::button::{Button, ButtonVariant};
 use crate::kit::page::count_label_of;
-use crate::site::framework_switch::FrameworkSupport;
 use crate::site::page_heading::PageHeading;
+use crate::site::preview_note::ListSupport;
 use crate::site::scroll::scroll_to_named_target;
 use crate::site::tile_rows::without_holes;
 use crate::site::tray::Tray;
@@ -60,7 +60,7 @@ fn SuggestComponent(category_name: &'static str) -> impl IntoView {
 #[component]
 pub fn CategoryPage(category: Category) -> impl IntoView {
     let page_title = format!(
-        "{} components for Leptos, Dioxus and Tailwind CSS - ndekoui",
+        "{} components for Leptos, Dioxus, GPUI and Tailwind CSS - ndekoui",
         category.name
     );
     document().set_title(&page_title);
@@ -68,7 +68,7 @@ pub fn CategoryPage(category: Category) -> impl IntoView {
     let links = categories().into_iter();
     let links = links.map(|item| link_of(item, category.slug));
     let links = links.collect_view();
-    let support = || view! { <FrameworkSupport /> };
+    let support = || view! { <ListSupport /> };
     Effect::new(move |_| scroll_to_named_target());
     view! {
         <div class="grid gap-10 lg:grid-cols-[12.5rem_minmax(0,1fr)]">

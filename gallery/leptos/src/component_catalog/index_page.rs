@@ -11,7 +11,7 @@ use crate::site::framework_switch::FrameworkSupport;
 use crate::site::page_heading::{GroupHeading, PageHeading};
 use crate::site::scroll::scroll_to_named_target;
 
-const PAGE_TITLE: &str = "Leptos and Dioxus components for Tailwind CSS - ndekoui";
+const PAGE_TITLE: &str = "Leptos, Dioxus, GPUI and Tailwind CSS components - ndekoui";
 
 const CELLS_PER_ROW: usize = 4;
 
