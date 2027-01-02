@@ -14,7 +14,7 @@ ndekoui add button
 
 The first command runs once per machine. The other two run in your Leptos, Dioxus or GPUI project. Leptos and Dioxus need Tailwind CSS 4; GPUI needs no stylesheet.
 
-It works with Leptos 0.8.14 or later in 0.8, Dioxus 0.7.2 or later in 0.7, and GPUI 0.3.0, in the 2021 and 2024 editions. Leptos and Dioxus need Rust 1.88, GPUI needs 1.95.
+It works with Leptos 0.8.14 or later in 0.8, Dioxus 0.7.2 or later in 0.7, and GPUI 0.3.0, in the 2021 and 2024 editions. Leptos and Dioxus need Rust 1.88, GPUI needs 1.100.
 
 ## Status
 
