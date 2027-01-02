@@ -500,8 +500,14 @@ pub fn ComboboxRoot(
             elements.collect()
         })
     });
+    // While the list is open, a pick leaves the highlight where it is: only the items move it.
     let selected = Memo::new(move |_| {
-        let chosen = values.get();
+        let is_open = open.get();
+        let chosen = if is_open {
+            values.get_untracked()
+        } else {
+            values.get()
+        };
         items_drawn.with(|held| held.iter().position(|entry| chosen.contains(&entry.value)))
     });
     let combobox = Combobox {
