@@ -3599,6 +3599,9 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Questions",
                 children: &[Inline::Text("Questions")],
             },
+            Block::Paragraph(&[Inline::Text(
+                "Short answers for people who install from a registry, and for people who make one.",
+            )]),
             Block::Heading {
                 level: 2,
                 id: "do-i-have-to-use-ndekouis-components",
