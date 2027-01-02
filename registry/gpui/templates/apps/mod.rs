@@ -9,3 +9,4 @@ pub mod app_08;
 pub mod app_09;
 pub mod app_10;
 pub mod app_11;
+pub mod app_12;
