@@ -352,8 +352,10 @@ pub fn Cropper(
         let caller_classes = caller_class.unwrap_or_default();
         cn(&[ROOT, &caller_classes])
     };
-    let zoom_value = move || effective_zoom.get().to_string();
-    let zoom_text = move || zoom_text_of(effective_zoom.get());
+    let label = move || {
+        let zoom_text = zoom_text_of(effective_zoom.get());
+        format!("Interactive image cropper, {zoom_text}")
+    };
     let context = CropperContext {
         image,
         layout,
@@ -377,12 +379,8 @@ pub fn Cropper(
             on:touchcancel=touch_end
             tabindex="0"
             role="application"
-            aria-label="Interactive image cropper"
+            aria-label=label
             aria-describedby=description_id.get_value()
-            aria-valuemin=min_zoom.to_string()
-            aria-valuemax=max_zoom.to_string()
-            aria-valuenow=zoom_value
-            aria-valuetext=zoom_text
             data-slot="cropper"
         >
             {children()}
