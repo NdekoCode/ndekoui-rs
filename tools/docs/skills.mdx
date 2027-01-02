@@ -1,0 +1,20 @@
+# Skills
+
+A skill is a short guide an AI editor reads when it needs it. ndekoui's teaches it to install items, to compose them, and to keep the colours of your theme.
+
+## Install it
+
+<CodeBlock code={`npx skills add NdekoCode/ndekoui-rs`} lang='bash' className='h-[52px]' />
+
+The tool asks which editor it is for, and copies the skill into your project. You can also copy [the file](https://github.com/NdekoCode/ndekoui-rs/blob/main/skills/ndekoui/SKILL.md) by hand, into the folder where your editor looks for skills.
+
+## What it holds
+
+- How to tell the framework of the project, and which command to run.
+- How to find an item before writing one.
+- Which tokens to use in place of fixed colours.
+- What to do after an install: `cargo check`, then the screen in light and dark.
+
+## With the MCP server
+
+The skill says how to work, and the [MCP server](/docs/mcp) gives the catalogue. They go well together, and each works alone.
