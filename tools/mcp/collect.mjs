@@ -10,6 +10,8 @@ import { startProgram } from './program.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const REGISTRY = `${ROOT}dist/r/rs`;
 const ANSWERS = `${ROOT}host/mcp/answers.json`;
+const PAGES = `${ROOT}gallery/pages.json`;
+const MOTION_PAGE = /^\/components\/[^/]+\/(motion-[^/]+)$/;
 const FRAMEWORKS = ['leptos', 'dioxus', 'gpui'];
 const KINDS = ['primitive', 'component', 'block', 'template', 'motion', 'lib'];
 const PAGE_SIZE = 200;
@@ -89,6 +91,18 @@ async function guidelines() {
   };
 }
 
+// The registry does not name the group of a motion item, and its page does.
+function motionPages() {
+  const pages = {};
+  for (const { path } of JSON.parse(readFileSync(PAGES, 'utf8'))) {
+    const found = MOTION_PAGE.exec(path);
+    if (found) {
+      pages[found[1]] = path;
+    }
+  }
+  return pages;
+}
+
 async function promptsWithTexts() {
   const { prompts } = await result('prompts/list');
   for (const prompt of prompts) {
@@ -113,6 +127,7 @@ const answers = {
   prompts: await promptsWithTexts(),
   installNote: JSON.parse(install).note,
   guidelines: await guidelines(),
+  motionPages: motionPages(),
   frameworks,
 };
 program.stop();

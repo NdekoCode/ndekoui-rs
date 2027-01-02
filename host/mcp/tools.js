@@ -142,6 +142,8 @@ function previewUrlsOf({ name, kind, category }, homepage) {
         previewUrl: `${homepage}/${kind}s/${category}#${name}`,
         fullPageUrl: `${homepage}/view/${kind}s/${category}/${name}`,
       };
+    case 'motion':
+      return { previewUrl: `${homepage}${answers.motionPages[name]}`, fullPageUrl: null };
     default:
       return { previewUrl: null, fullPageUrl: null };
   }
