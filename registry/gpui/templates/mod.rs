@@ -11,3 +11,4 @@ pub mod docs;
 pub mod inbox;
 pub mod landing_pages;
 pub mod pricing;
+pub mod settings;
