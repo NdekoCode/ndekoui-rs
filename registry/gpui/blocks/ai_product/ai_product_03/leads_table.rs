@@ -618,7 +618,7 @@ impl RenderOnce for LeadsTable {
             .child(
                 TableBody::new()
                     .children(rows.iter().map(|lead| {
-                        LeadRow::new(*lead, state.clone())
+                        LeadRow::new(lead, state.clone())
                             .key(lead.id)
                             .is_active(is_active)
                             .on_action({

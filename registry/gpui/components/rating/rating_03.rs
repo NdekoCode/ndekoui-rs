@@ -143,7 +143,7 @@ impl RenderOnce for Rating03 {
                                     .label("Lowest rating shown")
                                     .size(RatingSize::Sm)
                                     .value(least())
-                                    .on_value_change({ move |next: f64| least.set(next) }),
+                                    .on_value_change(move |next: f64| least.set(next)),
                             ),
                     ),
             )

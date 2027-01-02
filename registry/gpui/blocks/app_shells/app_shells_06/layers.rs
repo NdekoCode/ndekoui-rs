@@ -91,7 +91,7 @@ impl RenderOnce for LayerItem {
             .child(
                 SidebarMenuButton::new()
                     .is_active(editor.read().selected == Some(id))
-                    .on_click({ move |_| editor.write().select(id) })
+                    .on_click(move |_| editor.write().select(id))
                     .child(KindIcon::new(layer.kind))
                     .child(
                         div()
@@ -149,7 +149,7 @@ impl RenderOnce for AddMenu {
                     .children(KINDS.into_iter().map(|kind| {
                         DropdownMenuItem::new()
                             .key(kind.label())
-                            .on_click({ move |_| editor.write().add(kind) })
+                            .on_click(move |_| editor.write().add(kind))
                             .child(KindIcon::new(kind))
                             .child(kind.label())
                     })),

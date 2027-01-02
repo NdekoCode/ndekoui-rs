@@ -175,7 +175,7 @@ impl RenderOnce for Input51 {
                                     .when_some(payment.card_number(), |parent, value| {
                                         parent.value(value)
                                     })
-                                    .on_input({ move |event| payment.change_card_number(event) })
+                                    .on_input(move |event| payment.change_card_number(event))
                                     .placeholder(payment.card_number_placeholder())
                                     .attributes(number_attributes),
                             )
@@ -198,8 +198,8 @@ impl RenderOnce for Input51 {
                                     .when_some(payment.expiry_date(), |parent, value| {
                                         parent.value(value)
                                     })
-                                    .on_input({ move |event| payment.change_expiry_date(event) })
-                                    .on_key_down({ move |event| payment.leave_expiry_date(event) })
+                                    .on_input(move |event| payment.change_expiry_date(event))
+                                    .on_key_down(move |event| payment.leave_expiry_date(event))
                                     .placeholder(payment.expiry_date_placeholder())
                                     .attributes(expiry_attributes),
                             )
@@ -209,7 +209,7 @@ impl RenderOnce for Input51 {
                                     .look(bare_input_look())
                                     .id(cvc_id)
                                     .when_some(payment.cvc(), |parent, value| parent.value(value))
-                                    .on_input({ move |event| payment.change_cvc(event) })
+                                    .on_input(move |event| payment.change_cvc(event))
                                     .on_key_down(move |event| payment.leave_cvc(event))
                                     .placeholder(payment.cvc_placeholder())
                                     .attributes(cvc_attributes),

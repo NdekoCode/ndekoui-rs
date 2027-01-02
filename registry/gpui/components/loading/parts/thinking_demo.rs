@@ -108,10 +108,10 @@ impl RenderOnce for ThinkingDemo {
         let is_done = use_signal(window, cx, || false);
         let mut autoplay_steps = Vec::new();
         for index in 1..steps.len() {
-            let next_label = AutoplayStep::new(LABEL_HOLD_MS, { move || step_index.set(index) });
+            let next_label = AutoplayStep::new(LABEL_HOLD_MS, move || step_index.set(index));
             autoplay_steps.push(next_label);
         }
-        let finish = AutoplayStep::new(LABEL_HOLD_MS, { move || is_done.set(true) });
+        let finish = AutoplayStep::new(LABEL_HOLD_MS, move || is_done.set(true));
         autoplay_steps.push(finish);
         let autoplay = use_autoplay(
             window,

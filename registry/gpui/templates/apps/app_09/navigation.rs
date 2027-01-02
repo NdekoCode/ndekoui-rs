@@ -141,7 +141,7 @@ impl RenderOnce for Rail {
                     .when_some(current_of(page == current), |parent, text| {
                         parent.aria_current(text)
                     })
-                    .on_click({ move |_| wallet.write().go_to(page) })
+                    .on_click(move |_| wallet.write().go_to(page))
                     .child(icon_of(page).draw().into_any_element())
                     .child(page.label())
             }))
@@ -193,7 +193,7 @@ impl RenderOnce for BottomBar {
                     .when_some(current_of(page == current), |parent, text| {
                         parent.aria_current(text)
                     })
-                    .on_click({ move |_| wallet.write().go_to(page) })
+                    .on_click(move |_| wallet.write().go_to(page))
                     .child(icon_of(page).draw().into_any_element())
                     .child(page.label())
             }))

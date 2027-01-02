@@ -93,7 +93,7 @@ impl RenderOnce for App07 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let store: Store = use_signal(window, cx, first_cabinet);
         let narrow = use_is_narrow(window, cx, SHEETS_BELOW_REM);
-        let is_uploading = use_memo(window, cx, { move || !store.read().uploads.is_empty() });
+        let is_uploading = use_memo(window, cx, move || !store.read().uploads.is_empty());
         let is_narrow = narrow.is_narrow();
         let is_nav_shown = is_narrow && store.read().is_nav_open;
         let is_preview_shown = is_narrow && store.read().is_preview_open;

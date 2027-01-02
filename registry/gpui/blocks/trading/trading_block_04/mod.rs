@@ -549,7 +549,7 @@ impl RenderOnce for TradingBlock04 {
                                     .key(label)
                                     .look(part_look())
                                     .disabled(most == 0)
-                                    .on_click({ move |_| text.set(part_text_of(most, share)) })
+                                    .on_click(move |_| text.set(part_text_of(most, share)))
                                     .child(label)
                             }),
                         ))

@@ -484,44 +484,49 @@ impl RenderOnce for AuthKit41 {
                         ),
                 )
             })
-            .child(div().look(Look::new().flex().flex_col().pb_2()).children(
-                DAYS.into_iter().filter_map(|day| {
-                    (!events_on(&shown, day).is_empty()).then(|| {
-                        div()
-                            .id(day)
-                            .child(
-                                div()
-                                    .look(
-                                        Look::new()
-                                            .text_color(theme().muted_foreground)
-                                            .px_4()
-                                            .pt_3()
-                                            .pb_1()
-                                            .text_xs()
-                                            .line_height(rems(1.0))
-                                            .font_weight(FontWeight::MEDIUM)
-                                            .sm(|look| look.px_5()),
-                                    )
-                                    .child(day),
-                            )
-                            .child(
-                                div()
-                                    .look(Look::new().flex().flex_col())
-                                    .role(Role::List)
-                                    .children(events_on(&shown, day).into_iter().map(|event| {
-                                        EventRow::new(event)
-                                            .key(event.id)
-                                            .is_open(open() == Some(event.id))
-                                            .on_toggle({
-                                                move |_: ()| {
-                                                    let next = toggled(*open.peek(), event.id);
-                                                    open.set(next);
-                                                }
-                                            })
-                                    })),
-                            )
-                    })
-                }),
-            ))
+            .child(
+                div().look(Look::new().flex().flex_col().pb_2()).children(
+                    DAYS.into_iter()
+                        .filter(|&day| !events_on(&shown, day).is_empty())
+                        .map(|day| {
+                            div()
+                                .id(day)
+                                .child(
+                                    div()
+                                        .look(
+                                            Look::new()
+                                                .text_color(theme().muted_foreground)
+                                                .px_4()
+                                                .pt_3()
+                                                .pb_1()
+                                                .text_xs()
+                                                .line_height(rems(1.0))
+                                                .font_weight(FontWeight::MEDIUM)
+                                                .sm(|look| look.px_5()),
+                                        )
+                                        .child(day),
+                                )
+                                .child(
+                                    div()
+                                        .look(Look::new().flex().flex_col())
+                                        .role(Role::List)
+                                        .children(events_on(&shown, day).into_iter().map(
+                                            |event| {
+                                                EventRow::new(event)
+                                                    .key(event.id)
+                                                    .is_open(open() == Some(event.id))
+                                                    .on_toggle({
+                                                        move |_: ()| {
+                                                            let next =
+                                                                toggled(*open.peek(), event.id);
+                                                            open.set(next);
+                                                        }
+                                                    })
+                                            },
+                                        )),
+                                )
+                        }),
+                ),
+            )
     }
 }

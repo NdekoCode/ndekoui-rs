@@ -363,7 +363,7 @@ impl RenderOnce for PageButton {
                 SidebarMenuButton::new()
                     .is_active(is_active)
                     .tooltip(page.label)
-                    .on_click({ move |_| active.set(page.id.to_string()) })
+                    .on_click(move |_| active.set(page.id.to_string()))
                     .child(glyph(page.icon))
                     .child(
                         div()

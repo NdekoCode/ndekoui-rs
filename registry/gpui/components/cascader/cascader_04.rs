@@ -231,7 +231,7 @@ impl RenderOnce for Level {
                 div().id(index).child(
                     html::button()
                         .look(row_look())
-                        .on_click({ move |_| browser.write().step(index) })
+                        .on_click(move |_| browser.write().step(index))
                         .child(
                             div()
                                 .look(Look::new().min_w_0().flex_1().truncate())
@@ -337,7 +337,7 @@ impl RenderOnce for Cascader04 {
                             .size(ButtonSize::IconSm)
                             .aria_label("Go up one level")
                             .disabled(browser.read().path.is_empty())
-                            .on_click({ move |_| browser.write().go_up() })
+                            .on_click(move |_| browser.write().go_up())
                             .child(ArrowLeftIcon::new()),
                     )
                     .child(
@@ -387,7 +387,7 @@ impl RenderOnce for Cascader04 {
                                 html::button()
                                     .look(crumb_look())
                                     .disabled(browser.read().path.len() == depth)
-                                    .on_click({ move |_| browser.write().cut_to(depth) })
+                                    .on_click(move |_| browser.write().cut_to(depth))
                                     .child(browser.read().crumb_name(depth)),
                             )
                     })),
@@ -447,7 +447,7 @@ impl RenderOnce for Cascader04 {
                         .child(
                             Button::new()
                                 .variant(ButtonVariant::Outline)
-                                .on_click({ move |_| browser.write().load = Load::Waiting })
+                                .on_click(move |_| browser.write().load = Load::Waiting)
                                 .child(RotateCcwIcon::new())
                                 .child("Try again"),
                         ),

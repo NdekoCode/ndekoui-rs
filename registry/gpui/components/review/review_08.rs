@@ -607,7 +607,7 @@ impl RenderOnce for ConflictPanel {
                                 .r#type("button")
                                 .variant(ButtonVariant::Ghost)
                                 .size(ButtonSize::Sm)
-                                .on_click({ move |_| is_combining.set(true) })
+                                .on_click(move |_| is_combining.set(true))
                                 .child(GitMergeIcon::new())
                                 .child("Combine"),
                         )

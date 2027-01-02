@@ -113,7 +113,7 @@ impl RenderOnce for PageRow {
             .child(
                 SidebarMenuButton::new()
                     .is_active(active() == page.id)
-                    .on_click({ move |_| active.set(page.id.to_string()) })
+                    .on_click(move |_| active.set(page.id.to_string()))
                     .child(glyph(page.icon))
                     .child(
                         div()

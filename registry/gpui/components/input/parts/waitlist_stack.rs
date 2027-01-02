@@ -114,7 +114,7 @@ fn slot_style_of(slot: i32) -> Look {
             look.var("at", vars.px("step") * slot as f32)
                 .var("born", vars.px("step") * LEAVER_SLOT as f32)
         })
-        .z(layer as i32)
+        .z(layer)
 }
 
 fn arrival_look_of(entry: &StackEntry) -> Look {

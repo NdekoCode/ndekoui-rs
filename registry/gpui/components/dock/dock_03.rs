@@ -307,7 +307,7 @@ impl RenderOnce for PlaceTab {
             .when_some(current_of(phone.read().place == index), |parent, text| {
                 parent.aria_current(text)
             })
-            .on_click({ move |_| phone.write().visit(index) })
+            .on_click(move |_| phone.write().visit(index))
             .child((PLACES[index].icon).draw().into_any_element())
             .when(phone.read().place == index, |parent| {
                 parent.child(div().look(mark_look()).data("aria-hidden", true))
@@ -415,7 +415,7 @@ impl RenderOnce for Dock03 {
                     .child(
                         html::tag()
                             .look(veil_look())
-                            .on_click({ move |_| phone.write().is_creating = false }),
+                            .on_click(move |_| phone.write().is_creating = false),
                     )
                     .child(
                         div()
@@ -437,7 +437,7 @@ impl RenderOnce for Dock03 {
                                 html::button()
                                     .key(index)
                                     .look(cn([choice_look(), delay_style_of(index)]))
-                                    .on_click({ move |_| phone.write().create(index) })
+                                    .on_click(move |_| phone.write().create(index))
                                     .child((CREATIONS[index].icon).draw().into_any_element())
                                     .child(CREATIONS[index].name)
                             })),

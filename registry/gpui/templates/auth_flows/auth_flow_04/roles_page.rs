@@ -110,7 +110,7 @@ impl RenderRoots for RolesPage {
                         Segments::new()
                             .value(role())
                             .segments(segments_of())
-                            .on_value_change({ move |next: String| role.set(next) })
+                            .on_value_change(move |next: String| role.set(next))
                             .label("Role"),
                     )
                     .child(

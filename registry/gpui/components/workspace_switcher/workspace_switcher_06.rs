@@ -167,7 +167,7 @@ impl RenderOnce for InvitationRow {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
                     .aria_label(format!("Decline {}", invitation.name))
-                    .on_click({ move |_| on_decline.call(invitation) })
+                    .on_click(move |_| on_decline.call(invitation))
                     .child("Decline"),
             )
             .child(

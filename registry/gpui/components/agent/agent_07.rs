@@ -593,7 +593,7 @@ impl RenderOnce for Agent07 {
         let deny = EventHandler::new({
             move |approval_id: String| session.act(MonitorAction::Deny(approval_id))
         });
-        let stop = EventHandler::new({ move |()| session.act(MonitorAction::Stop) });
+        let stop = EventHandler::new(move |()| session.act(MonitorAction::Stop));
         div()
             .look(cn([
                 Look::new().min_h(kept.min_height()),
@@ -641,7 +641,7 @@ impl RenderOnce for Agent07 {
                     .child(
                         ReplayButton::new()
                             .is_shown(can_replay)
-                            .on_replay({ move |_| session.restart() }),
+                            .on_replay(move |_| session.restart()),
                     ),
             )
             .child(LiveRegion::new().message(spoken))
@@ -755,8 +755,7 @@ impl RenderOnce for AgentMonitor {
         let expanded = expanded_of(folded);
         let folded_key = folded.to_string();
         let toggle_folded = { move |_: ClickEvent| is_folded.set(!folded) };
-        let toggle_pause =
-            EventHandler::new({ move |_: ClickEvent| on_pause_change.call(!is_paused) });
+        let toggle_pause = EventHandler::new(move |_: ClickEvent| on_pause_change.call(!is_paused));
         let stop = EventHandler::new(move |_: ClickEvent| {
             on_stop.call(());
             focus_later(TOGGLE_SELECTOR.to_string());
@@ -976,7 +975,7 @@ impl RenderOnce for MonitorLook {
 
         let presence = use_row_presence(window, cx, presence, motion);
         let is_card = look == Appearance::Card;
-        let own_card_look = is_card.then(|| card_look());
+        let own_card_look = is_card.then(card_look);
         div()
             .look(cn([own_card_look.unwrap_or_default(), presence.look()]))
             .map(|parent| {

@@ -166,9 +166,9 @@ impl RenderOnce for DarkSection {
             vec![AutoplayStep::new(f64::from(ARRIVES_AFTER_MS), {
                 move || has_arrived.set(true)
             })],
-            AutoplayOptions::new().on_reset({ move || has_arrived.set(false) }),
+            AutoplayOptions::new().on_reset(move || has_arrived.set(false)),
         );
-        let is_autoplaying = use_memo(window, cx, { move || autoplay.is_autoplaying() });
+        let is_autoplaying = use_memo(window, cx, move || autoplay.is_autoplaying());
         let restart = { move || autoplay.restart() };
         let is_taken_over = !is_autoplaying();
         let is_rolled = has_arrived() || is_taken_over;

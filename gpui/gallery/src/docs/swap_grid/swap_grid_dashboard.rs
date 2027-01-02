@@ -103,7 +103,7 @@ fn item_of(metric: &Metric) -> SwapGridItem {
     SwapGridItem {
         id: metric.id.to_string(),
         label: metric.label.to_string(),
-        content: metric_tile(&metric),
+        content: metric_tile(metric),
     }
 }
 

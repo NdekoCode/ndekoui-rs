@@ -283,7 +283,7 @@ impl RenderOnce for Assistant05 {
                                     .value(text())
                                     .aria_label("Your sentence")
                                     .placeholder("Table for 2 on Monday at 20:00, under Berg")
-                                    .on_value_change({ move |next: String| text.set(next) }),
+                                    .on_value_change(move |next: String| text.set(next)),
                             )
                             .child(
                                 div()

@@ -65,21 +65,15 @@ impl RenderOnce for Drawing {
         paint::vector_in(&view_box_of(picture.recipe.ratio))
             .look(look.unwrap_or_default())
             .data("aria-hidden", true)
-            .shapes(
-                shapes
-                    .into_iter()
-                    .take(ready)
-                    .enumerate()
-                    .map(|(_, shape)| {
-                        paint::path(&shape.path).look(cn([
-                            shape.fill.clone(),
-                            Look::new()
-                                .transition(Moves::OPACITY, 200, Curve::Default)
-                                .motion_reduce(|look| look.no_transition())
-                                .starting(|look| look.opacity(0.0)),
-                        ]))
-                    }),
-            )
+            .shapes(shapes.into_iter().take(ready).map(|shape| {
+                paint::path(&shape.path).look(cn([
+                    shape.fill.clone(),
+                    Look::new()
+                        .transition(Moves::OPACITY, 200, Curve::Default)
+                        .motion_reduce(|look| look.no_transition())
+                        .starting(|look| look.opacity(0.0)),
+                ]))
+            }))
     }
 }
 

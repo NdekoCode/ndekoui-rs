@@ -203,7 +203,7 @@ impl RenderOnce for Application02 {
                                         let open_search = open_search.clone();
                                         move |event| open_search.call(event)
                                     })
-                                    .on_hide({ move |()| is_sidebar_hidden.set(true) }),
+                                    .on_hide(move |()| is_sidebar_hidden.set(true)),
                                 ),
                             ),
                     ),
@@ -211,7 +211,7 @@ impl RenderOnce for Application02 {
             .child(
                 Sheet::new()
                     .open(is_navigation_open())
-                    .on_open_change({ move |next: bool| is_navigation_open.set(next) })
+                    .on_open_change(move |next: bool| is_navigation_open.set(next))
                     .child(
                         SheetContent::new()
                             .look(Look::new().bg(theme().sidebar).w_72().gap_0().p_2())

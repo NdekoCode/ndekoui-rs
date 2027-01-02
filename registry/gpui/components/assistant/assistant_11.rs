@@ -317,70 +317,77 @@ impl RenderOnce for Assistant11 {
                             .is_mine(true)
                             .child("Find a moment for lunch with Jonas this week and invite him."),
                     )
-                    .children((0..TOOLS.len()).filter_map(|index| {
-                        (is_reached(index, current)).then(|| {
-                            div()
-                                .id(index)
-                                .look(Look::new().flex().flex_col().gap_3())
-                                .when(current[index] == Answer::Asking, |parent| {
-                                    parent.child(
-                                        Ask::new()
-                                            .index(index)
-                                            .on_allow({
-                                                move |answer: Answer| {
-                                                    let next = with_answer(
-                                                        answers(),
-                                                        index,
-                                                        Answer::Running,
-                                                    );
-                                                    chosen.set(answer);
-                                                    answers.set(next);
-                                                    is_running.set(true);
-                                                }
-                                            })
-                                            .on_refuse({
-                                                move |_| {
-                                                    let next = with_answer(
-                                                        answers(),
-                                                        index,
-                                                        Answer::Refused,
-                                                    );
-                                                    answers.set(next);
-                                                }
-                                            }),
-                                    )
-                                })
-                                .when(current[index] == Answer::Running, |parent| {
-                                    parent.child(Thinking::new().label(TOOLS[index].running))
-                                })
-                                .when(is_settled(current[index]), |parent| {
-                                    parent
-                                        .child(
-                                            div()
-                                                .look(cn([
-                                                    hint_look(),
-                                                    enter_look(),
-                                                    Look::new()
-                                                        .flex()
-                                                        .items_center()
-                                                        .gap_1p5()
-                                                        .svg_look(|look| look.size_3p5()),
-                                                ]))
-                                                .map(|parent| {
-                                                    if current[index] == Answer::Refused {
-                                                        return parent.child(XIcon::new());
+                    .children(
+                        (0..TOOLS.len())
+                            .filter(|&index| is_reached(index, current))
+                            .map(|index| {
+                                div()
+                                    .id(index)
+                                    .look(Look::new().flex().flex_col().gap_3())
+                                    .when(current[index] == Answer::Asking, |parent| {
+                                        parent.child(
+                                            Ask::new()
+                                                .index(index)
+                                                .on_allow({
+                                                    move |answer: Answer| {
+                                                        let next = with_answer(
+                                                            answers(),
+                                                            index,
+                                                            Answer::Running,
+                                                        );
+                                                        chosen.set(answer);
+                                                        answers.set(next);
+                                                        is_running.set(true);
                                                     }
-                                                    parent.child(CheckIcon::new())
                                                 })
-                                                .child(receipt_of(&TOOLS[index], current[index])),
+                                                .on_refuse({
+                                                    move |_| {
+                                                        let next = with_answer(
+                                                            answers(),
+                                                            index,
+                                                            Answer::Refused,
+                                                        );
+                                                        answers.set(next);
+                                                    }
+                                                }),
                                         )
-                                        .child(
-                                            Bubble::new()
-                                                .child(outcome_of(&TOOLS[index], current[index])),
-                                        )
-                                })
-                        })
-                    })),
+                                    })
+                                    .when(current[index] == Answer::Running, |parent| {
+                                        parent.child(Thinking::new().label(TOOLS[index].running))
+                                    })
+                                    .when(is_settled(current[index]), |parent| {
+                                        parent
+                                            .child(
+                                                div()
+                                                    .look(cn([
+                                                        hint_look(),
+                                                        enter_look(),
+                                                        Look::new()
+                                                            .flex()
+                                                            .items_center()
+                                                            .gap_1p5()
+                                                            .svg_look(|look| look.size_3p5()),
+                                                    ]))
+                                                    .map(|parent| {
+                                                        if current[index] == Answer::Refused {
+                                                            return parent.child(XIcon::new());
+                                                        }
+                                                        parent.child(CheckIcon::new())
+                                                    })
+                                                    .child(receipt_of(
+                                                        &TOOLS[index],
+                                                        current[index],
+                                                    )),
+                                            )
+                                            .child(
+                                                Bubble::new().child(outcome_of(
+                                                    &TOOLS[index],
+                                                    current[index],
+                                                )),
+                                            )
+                                    })
+                            }),
+                    ),
             )
             .child(
                 div()

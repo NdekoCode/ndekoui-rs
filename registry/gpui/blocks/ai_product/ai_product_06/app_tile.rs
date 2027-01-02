@@ -193,7 +193,7 @@ fn connect_view_of(
         .look(pressed_solid_of(is_pressed))
         .r#type("button")
         .size(ButtonSize::Sm)
-        .on_click({ move |_| on_connect.call(app.id) })
+        .on_click(move |_| on_connect.call(app.id))
         .child(format!("Connect {}", app.name))
         .into_any_element()
 }
@@ -247,7 +247,7 @@ impl RenderRoots for TileCard {
         } = self;
 
         let has_rendered = use_hook(window, cx, || CopyValue::new(false));
-        use_effect(window, cx, { move || has_rendered.set(true) });
+        use_effect(window, cx, move || has_rendered.set(true));
         let starts_at_rest = !has_rendered.cloned();
         let swap_key = state_word_of(is_connected);
         let action = Drawing::new({
@@ -432,7 +432,7 @@ impl RenderOnce for AppTile {
                         let on_activate = on_activate.clone();
                         move |_| on_activate.call(app.id)
                     })
-                    .on_click({ move |_| on_activate.call(app.id) })
+                    .on_click(move |_| on_activate.call(app.id))
                     .on_key_down(handle_keys)
                     .child(BrandTile::new().brand(app.brand).size(BrandTileSize::Xxl))
                     .when(is_connected, |parent| {

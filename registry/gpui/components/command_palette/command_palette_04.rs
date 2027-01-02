@@ -171,7 +171,7 @@ impl RenderOnce for CommandPalette04 {
                     CommandRoot::new()
                         .look(inner_look())
                         .label("Find a product")
-                        .on_value_change({ move |next: String| lit.set(index_of(&next)) })
+                        .on_value_change(move |next: String| lit.set(index_of(&next)))
                         .child(
                             CommandInput::new()
                                 .placeholder("Find a product")
@@ -202,7 +202,7 @@ impl RenderOnce for CommandPalette04 {
                                                 .key(index)
                                                 .value(PRODUCTS[index].name)
                                                 .disabled(PRODUCTS[index].left == 0)
-                                                .on_select({ move |_: String| add(index) })
+                                                .on_select(move |_: String| add(index))
                                                 .child(
                                                     div()
                                                         .look(Look::new().flex_1().truncate())

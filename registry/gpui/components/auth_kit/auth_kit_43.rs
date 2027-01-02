@@ -195,7 +195,7 @@ impl RenderOnce for AuthKit43 {
                 Switch::new()
                     .aria_label("Require two-factor sign in")
                     .checked(is_required())
-                    .on_checked_change({ move |is_on: bool| is_required.set(is_on) })
+                    .on_checked_change(move |is_on: bool| is_required.set(is_on))
                     .into_any_element(),
             )
             .child(
@@ -309,7 +309,7 @@ impl RenderOnce for AuthKit43 {
                         MissingRow::new(person)
                             .key(person.name)
                             .is_reminded(current[index])
-                            .on_remind({ move |_: ()| reminded.write()[index] = true })
+                            .on_remind(move |_: ()| reminded.write()[index] = true)
                     })),
             )
             .child(

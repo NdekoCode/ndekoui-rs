@@ -86,7 +86,7 @@ impl RenderOnce for MobileSheet {
         let trigger_look = cn([trigger_variant, Look::new().md(|look| look.hidden())]);
         Sheet::new()
             .open(is_open())
-            .on_open_change({ move |value: bool| is_open.set(value) })
+            .on_open_change(move |value: bool| is_open.set(value))
             .child(
                 SheetTrigger::new()
                     .look(trigger_look)

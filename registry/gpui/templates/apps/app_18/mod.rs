@@ -31,7 +31,7 @@ fn first_media() -> MediaOptions {
 
 fn act_on_key(event: &KeyDownEvent, course: Signal<Course>, player: MediaPlayer) {
     let current = course.peek().current;
-    let key = html::key_of(&event).to_string();
+    let key = html::key_of(event).to_string();
     let lesson = match key.as_str() {
         "[" => current.checked_sub(1),
         "]" => course.peek().next(),

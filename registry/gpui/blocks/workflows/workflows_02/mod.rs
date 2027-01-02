@@ -180,7 +180,7 @@ impl RenderOnce for Workflows02 {
                 state.refused.map(|refused| refused.id)
             }
         });
-        let is_on_screen = use_memo(window, cx, { move || session.is_in_view() && is_visible() });
+        let is_on_screen = use_memo(window, cx, move || session.is_in_view() && is_visible());
         let state = session.state();
         let is_autoplaying = session.is_autoplaying();
         let pressed = session.pressed();
@@ -383,7 +383,7 @@ impl RenderOnce for Workflows02 {
                                         .on_action({
                                             move |action: GraphAction| session.act(action)
                                         })
-                                        .on_run({ move |_| session.act(GraphAction::Ran) })
+                                        .on_run(move |_| session.act(GraphAction::Ran))
                                         .roots(window, cx)
                                 }))
                                 .child(div().look(Look::new().sr_only()).child(CANVAS_HINT))

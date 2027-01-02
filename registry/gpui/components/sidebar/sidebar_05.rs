@@ -356,7 +356,7 @@ impl RenderOnce for AccountRail {
                             .plain(true)
                             .aria_label(option.label)
                             .aria_pressed(account() == option.id)
-                            .on_click({ move |_| account.set(option.id) })
+                            .on_click(move |_| account.set(option.id))
                             .child(glyph(option.icon))
                             .when(unread_in(&mails.read(), option.id) > 0, |parent| {
                                 parent.child(div().look(rail_dot_look()))
@@ -398,7 +398,7 @@ impl RenderOnce for MailRow {
             .child(
                 html::button()
                     .look(mail_face_look())
-                    .on_click({ move |_| change_mail(&mut mails.write(), id, read) })
+                    .on_click(move |_| change_mail(&mut mails.write(), id, read))
                     .child(div().look(dot_look))
                     .child(
                         div()
@@ -439,7 +439,7 @@ impl RenderOnce for MailRow {
                     .size(ButtonSize::IconSm)
                     .aria_label(star_label)
                     .aria_pressed(mail.is_starred)
-                    .on_click({ move |_| change_mail(&mut mails.write(), id, flip_star) })
+                    .on_click(move |_| change_mail(&mut mails.write(), id, flip_star))
                     .child(StarIcon::new().look(star_look_of(mail.is_starred))),
             )
             .child(
@@ -530,7 +530,7 @@ impl RenderOnce for Sidebar05 {
                                             .child(
                                                 SidebarMenuButton::new()
                                                     .is_active(folder() == option)
-                                                    .on_click({ move |_| folder.set(option) })
+                                                    .on_click(move |_| folder.set(option))
                                                     .child(glyph(option.icon()))
                                                     .child(
                                                         div()

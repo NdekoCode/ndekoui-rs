@@ -14,7 +14,7 @@ use super::task_model::current_user;
 fn is_send_key(event: &KeyDownEvent) -> bool {
     let modifiers = event.keystroke.modifiers;
     let is_command = modifiers.platform || modifiers.control;
-    let is_enter = html::key_of(&event) == WebKey::Enter;
+    let is_enter = html::key_of(event) == WebKey::Enter;
     is_command && is_enter
 }
 

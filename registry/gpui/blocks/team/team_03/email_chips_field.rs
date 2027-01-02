@@ -390,7 +390,7 @@ impl RenderOnce for EmailChipsField {
         let own_field_look = cn([control_recipe(), field_look(), field_focus_look()]);
         html::tag()
             .look(own_field_look)
-            .on_click({ move |_| focus_input() })
+            .on_click(move |_| focus_input())
             .data("invalid", invalid_mark.is_some())
             .children(rows.into_iter().map(|row| {
                 EmailChip::new(row.item, row.presence, motion, slide)

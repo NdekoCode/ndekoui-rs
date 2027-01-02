@@ -124,7 +124,7 @@ impl RenderOnce for ApprovalCard {
             .on_pointer_down(|_| stop_propagation())
             .child(probe.probe())
             .on_key_down(decide_from_keys)
-            .on_focus({ move |_| is_card_focused.set(true) })
+            .on_focus(move |_| is_card_focused.set(true))
             .on_blur(move |_| is_card_focused.set(false))
             .child(Wash::new().color(theme().warning))
             .child(

@@ -445,7 +445,7 @@ impl RenderOnce for TaskLists01 {
             let start_draft = start_draft.clone();
             move |()| start_draft.call(NEW_TASK_STATUS)
         });
-        let show_active = EventHandler::new({ move |()| scope.set(Scope::Active) });
+        let show_active = EventHandler::new(move |()| scope.set(Scope::Active));
 
         let mut pane_view = {
             let clear_filters = clear_filters.clone();

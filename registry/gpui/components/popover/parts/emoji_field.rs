@@ -676,7 +676,7 @@ impl RenderOnce for EmojiField {
                         let move_focus = move_focus.clone();
                         move |event| move_focus(event, index)
                     })
-                    .on_focus({ move |_| active_glyph.set(item.glyph) })
+                    .on_focus(move |_| active_glyph.set(item.glyph))
                     .child(item.glyph)
             }))
             .when(is_empty, |parent| {

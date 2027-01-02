@@ -421,7 +421,7 @@ impl RenderOnce for Notification28 {
         let is_focus_within = use_signal(window, cx, || false);
         let is_pinned_open = use_signal(window, cx, || false);
         let is_live = use_signal(window, cx, || false);
-        use_effect(window, cx, { move || is_live.set(true) });
+        use_effect(window, cx, move || is_live.set(true));
         let is_held = is_hovered() || is_focus_within();
         let is_expanded = is_held || is_pinned_open();
         let count = toasts.read().len();
@@ -475,7 +475,7 @@ impl RenderOnce for Notification28 {
                     .aria_label("Notifications")
                     .on_pointer_enter(hover_starts)
                     .on_pointer_leave(move |_| is_hovered.set(false))
-                    .on_focus_in({ move |_| is_focus_within.set(true) })
+                    .on_focus_in(move |_| is_focus_within.set(true))
                     .on_focus_out(move |_| is_focus_within.set(false))
                     .children(rows.into_iter().map(|row| {
                         ToastRow::new(row.item, row.presence, stack)

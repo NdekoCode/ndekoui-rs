@@ -37,7 +37,7 @@ fn paragraphs_of(text: &str) -> Vec<String> {
 fn is_save_key(event: &KeyDownEvent) -> bool {
     let modifiers = event.keystroke.modifiers;
     let is_command = modifiers.platform || modifiers.control;
-    let is_enter = html::key_of(&event) == WebKey::Enter;
+    let is_enter = html::key_of(event) == WebKey::Enter;
     is_command && is_enter
 }
 
@@ -149,7 +149,7 @@ impl RenderOnce for DescriptionBlock {
                                 .look(Look::new().text_color(theme().muted_foreground))
                                 .variant(ButtonVariant::Ghost)
                                 .size(ButtonSize::Sm)
-                                .on_click({ move |_| start_editing(edit_text.clone()) })
+                                .on_click(move |_| start_editing(edit_text.clone()))
                                 .child(PencilIcon::new())
                                 .child("Edit"),
                         )

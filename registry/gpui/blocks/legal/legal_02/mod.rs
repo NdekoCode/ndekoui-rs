@@ -133,7 +133,7 @@ impl RenderOnce for Legal02 {
                                     SitePage::new().aside(
                                         ReplayButton::new()
                                             .is_shown(can_replay)
-                                            .on_replay({ move |_| session.restart() })
+                                            .on_replay(move |_| session.restart())
                                             .label("Replay")
                                             .into_any_element(),
                                     ),
@@ -192,8 +192,8 @@ impl RenderOnce for Legal02 {
                         .is_open(state.is_dialog_open)
                         .when_some(pressed, |parent, pressed| parent.pressed(pressed))
                         .on_switch(switch_category)
-                        .on_accept_all({ move |()| decide(ConsentAction::AcceptedAll) })
-                        .on_reject_all({ move |()| decide(ConsentAction::RejectedAll) })
+                        .on_accept_all(move |()| decide(ConsentAction::AcceptedAll))
+                        .on_reject_all(move |()| decide(ConsentAction::RejectedAll))
                         .on_save(move |()| decide(ConsentAction::ChoicesSaved))
                         .on_close(close_dialog),
                 )

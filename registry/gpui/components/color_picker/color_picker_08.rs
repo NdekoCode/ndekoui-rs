@@ -294,7 +294,7 @@ impl RenderOnce for ColorPicker08 {
                         div().look(Look::new().min_w_0().flex_1()).child(
                             ColorInput::new(ink())
                                 .label("Text")
-                                .on_change({ move |next| ink.set(next) }),
+                                .on_change(move |next| ink.set(next)),
                         ),
                     )
                     .child(

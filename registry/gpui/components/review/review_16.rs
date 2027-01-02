@@ -1484,15 +1484,15 @@ impl RenderOnce for RewindDemo {
                 let press = press.clone();
                 move || press.call(CheckpointRewindPress::Row("rounding"))
             }),
-            AutoplayStep::new(PRESS_LEAD, { move || card.select("rounding") }),
-            AutoplayStep::new(2000.0, { move || card.set_mode(RewindMode::Both) }),
+            AutoplayStep::new(PRESS_LEAD, move || card.select("rounding")),
+            AutoplayStep::new(2000.0, move || card.set_mode(RewindMode::Both)),
             AutoplayStep::new(1600.0, {
                 let press = press.clone();
                 move || press.call(CheckpointRewindPress::Rewind)
             }),
-            AutoplayStep::new(PRESS_LEAD, { move || card.rewind() }),
+            AutoplayStep::new(PRESS_LEAD, move || card.rewind()),
             AutoplayStep::new(2800.0, move || press.call(CheckpointRewindPress::Redo)),
-            AutoplayStep::new(PRESS_LEAD, { move || card.redo() }),
+            AutoplayStep::new(PRESS_LEAD, move || card.redo()),
             AutoplayStep::new(2400.0, hold),
         ];
         let options = AutoplayOptions::new()

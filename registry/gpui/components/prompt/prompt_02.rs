@@ -1141,7 +1141,7 @@ impl Composer {
     }
 
     fn handle_escape(self, event: &KeyDownEvent) {
-        if html::key_of(&event) != WebKey::Escape {
+        if html::key_of(event) != WebKey::Escape {
             return;
         }
         let phase = *self.phase.peek();
@@ -1213,7 +1213,7 @@ impl RenderOnce for PermissionModeMenu {
                     .child(
                         Swap::new()
                             .swap_key(mode_key_of(current))
-                            .content({ move || mode_icon_of(current, Look::new().size_3p5()) }),
+                            .content(move || mode_icon_of(current, Look::new().size_3p5())),
                     )
                     .child(WordRoll::new().text(label).labels(mode_labels()))
                     .child(ChevronDownIcon::new().look(Look::new().size_3p5().opacity(0.6))),
@@ -2003,7 +2003,7 @@ impl RenderOnce for RecordingStrip {
                     .look(Look::new().text_color(theme().muted_foreground))
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
-                    .on_click({ move |_| composer.cancel_recording() })
+                    .on_click(move |_| composer.cancel_recording())
                     .child("Cancel"),
             )
             .child(
@@ -2077,7 +2077,7 @@ impl RenderOnce for FooterBar {
                     .size(ButtonSize::Icon)
                     .aria_label("Attach files")
                     .disabled(is_busy)
-                    .on_click({ move |_| composer.open_picker() })
+                    .on_click(move |_| composer.open_picker())
                     .child(PaperclipIcon::new()),
             )
             .child(PermissionModeMenu::new(composer.mode).disabled(is_busy))
@@ -2095,7 +2095,7 @@ impl RenderOnce for FooterBar {
                             .size(ButtonSize::Icon)
                             .aria_label("Dictate")
                             .disabled(is_busy)
-                            .on_click({ move |_| composer.start_recording() })
+                            .on_click(move |_| composer.start_recording())
                             .child(MicIcon::new()),
                     )
                     .child(
@@ -2317,7 +2317,7 @@ fn demo_steps(composer: Composer, press: Callback<PressKey>) -> Vec<AutoplayStep
             let press = press.clone();
             move || press.call(PressKey::Attach)
         }),
-        AutoplayStep::new(lead, { move || composer.attach(vec![demo_file()]) }),
+        AutoplayStep::new(lead, move || composer.attach(vec![demo_file()])),
         AutoplayStep::new(upload_settle as f64, {
             move || mode.set(PermissionMode::Accept)
         }),
@@ -2327,12 +2327,12 @@ fn demo_steps(composer: Composer, press: Callback<PressKey>) -> Vec<AutoplayStep
             let press = press.clone();
             move || press.call(PressKey::Mic)
         }),
-        AutoplayStep::new(lead, { move || composer.start_recording() }),
+        AutoplayStep::new(lead, move || composer.start_recording()),
         AutoplayStep::new(2400.0, {
             let press = press.clone();
             move || press.call(PressKey::Done)
         }),
-        AutoplayStep::new(lead, { move || composer.finish_recording() }),
+        AutoplayStep::new(lead, move || composer.finish_recording()),
         AutoplayStep::new(send_after as f64, move || press.call(PressKey::Send)),
         AutoplayStep::new(lead, move || composer.press_send_key()),
         AutoplayStep::new(answer_hold as f64, hold),
@@ -2365,7 +2365,7 @@ impl RenderOnce for Prompt02 {
             demo_steps(composer, press),
             AutoplayOptions::new()
                 .loop_after(2600.0)
-                .on_reset({ move || composer.reset() }),
+                .on_reset(move || composer.reset()),
         );
         let kept = use_kept_height(window, cx);
         let is_autoplaying = autoplay.is_autoplaying();
@@ -2383,7 +2383,7 @@ impl RenderOnce for Prompt02 {
                     .gap_2(),
                 Look::new().min_h(kept.min_height()),
             ]))
-            .on_key_down({ move |event: KeyDownEvent| composer.handle_escape(&event) })
+            .on_key_down(move |event: KeyDownEvent| composer.handle_escape(&event))
             .child(
                 ClockGate::new()
                     .is_active(autoplay.is_in_view())

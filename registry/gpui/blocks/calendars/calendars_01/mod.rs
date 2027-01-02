@@ -144,7 +144,7 @@ impl RenderOnce for Calendars01 {
             .variant(ButtonVariant::Ghost)
             .size(ButtonSize::Icon)
             .aria_label("Open calendars")
-            .on_click({ move |_| is_sidebar_open.set(true) })
+            .on_click(move |_| is_sidebar_open.set(true))
             .child(MenuIcon::new())
             .into_any_element();
         div()

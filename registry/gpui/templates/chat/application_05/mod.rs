@@ -161,7 +161,7 @@ impl RenderOnce for Application05 {
                     .with_mut(|current| name_conversation_in(current, &conversation_id, &title));
             },
         );
-        let open_navigation = use_callback(window, cx, { move |()| is_navigation_open.set(true) });
+        let open_navigation = use_callback(window, cx, move |()| is_navigation_open.set(true));
 
         div()
             .look(

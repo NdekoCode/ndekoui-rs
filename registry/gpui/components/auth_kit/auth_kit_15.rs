@@ -180,7 +180,7 @@ impl RenderOnce for ChoiceRow {
         div().child(
             html::button()
                 .look(cn([choice_look(), focus_ring()]))
-                .on_click({ move |_| on_pick.call(way) })
+                .on_click(move |_| on_pick.call(way))
                 .child(
                     div()
                         .look(choice_tile_look())
@@ -272,13 +272,13 @@ impl RenderOnce for AuthKit15 {
         let has_moved = use_signal(window, cx, || false);
         let backup = use_signal(window, cx, String::new);
         let backup_error = use_signal(window, cx, || None::<String>);
-        let check = use_code_check(window, cx, PREVIEW_CODE, { move || step.set(Step::Done) });
+        let check = use_code_check(window, cx, PREVIEW_CODE, move || step.set(Step::Done));
         use_after(
             window,
             cx,
-            { move || step() == Step::Challenge(Way::SecurityKey) },
+            move || step() == Step::Challenge(Way::SecurityKey),
             KEY_MS,
-            { move || step.set(Step::Done) },
+            move || step.set(Step::Done),
         );
 
         let pick = {

@@ -906,7 +906,7 @@ impl RenderOnce for NamedPointer {
         let transition = pointer_transition_of(reduce);
         let travel = use_travel(window, cx, pointer, transition);
         let is_live = use_signal(window, cx, || false);
-        use_effect(window, cx, { move || is_live.set(true) });
+        use_effect(window, cx, move || is_live.set(true));
         let style = pointer_style_of(is_shown, is_live(), reduce);
         let color = series_color_of(AGENT_SERIES);
         div()

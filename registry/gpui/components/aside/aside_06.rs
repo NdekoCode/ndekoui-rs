@@ -452,7 +452,7 @@ impl RenderOnce for WorkspaceSwitcher {
                     .child(
                         Swap::new()
                             .swap_key(workspace.id)
-                            .content({ move || WorkspaceTile::new(workspace) }),
+                            .content(move || WorkspaceTile::new(workspace)),
                     )
                     .child(
                         div()

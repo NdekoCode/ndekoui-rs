@@ -80,7 +80,7 @@ impl RenderOnce for Kept {
                 html::button()
                     .look(picture_look())
                     .aria_label(format!("Go back to {name}"))
-                    .on_click({ move |_| studio.write().take(id) })
+                    .on_click(move |_| studio.write().take(id))
                     .child(
                         AvatarArt::new()
                             .look(Look::new().size_12())

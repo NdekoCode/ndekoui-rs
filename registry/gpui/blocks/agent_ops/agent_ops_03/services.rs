@@ -445,8 +445,8 @@ impl RenderOnce for UptimeBar {
                             .look(look)
                             .data("day", true)
                             .data(format!("day={day}"), true)
-                            .on_pointer_move({ move |_| pointer_day.set(Some(day)) })
-                            .on_pointer_down({ move |_| pointer_day.set(Some(day)) })
+                            .on_pointer_move(move |_| pointer_day.set(Some(day)))
+                            .on_pointer_down(move |_| pointer_day.set(Some(day)))
                     })),
             )
             .child(

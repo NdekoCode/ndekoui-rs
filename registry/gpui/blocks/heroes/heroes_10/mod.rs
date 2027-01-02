@@ -155,11 +155,7 @@ impl RenderOnce for Heroes10 {
             AutoplayStep::new(NEW_MEMBER_EVERY_MS, add_demo_member),
             AutoplayStep::new(NEW_MEMBER_EVERY_MS, add_demo_member),
         ];
-        let typing = typing_steps(
-            DEMO_EMAIL,
-            { move |text: String| email.set(text) },
-            DEMO_TYPING,
-        );
+        let typing = typing_steps(DEMO_EMAIL, move |text: String| email.set(text), DEMO_TYPING);
         steps.extend(typing);
         steps.push(AutoplayStep::new(500.0, move || press.call(JOIN_KEY)));
         steps.push(AutoplayStep::new(PRESS_LEAD_MS as f64, submit));

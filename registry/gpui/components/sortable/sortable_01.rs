@@ -167,7 +167,7 @@ impl RenderOnce for Sortable01 {
                         .child(
                             Button::new()
                                 .variant(ButtonVariant::Outline)
-                                .on_click({ move |_| songs.set(SONGS.to_vec()) })
+                                .on_click(move |_| songs.set(SONGS.to_vec()))
                                 .child("Bring the songs back"),
                         ),
                 )

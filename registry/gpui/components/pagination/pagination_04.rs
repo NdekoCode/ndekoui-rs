@@ -64,7 +64,7 @@ impl RenderOnce for Pagination04 {
                             .href(href)
                             .aria_label("Go to previous page")
                             .is_disabled(is_first_page)
-                            .on_click({ move |event: ClickEvent| go_to_page(event, previous_page) })
+                            .on_click(move |event: ClickEvent| go_to_page(event, previous_page))
                             .child(ChevronLeftIcon::new()),
                     ),
                 )

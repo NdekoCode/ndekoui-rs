@@ -284,7 +284,7 @@ impl RenderOnce for CaseRow {
                         .look(cn([pick_look(), row_look()]))
                         .disabled(!is_done)
                         .aria_expanded(is_unfolded)
-                        .on_click({ move |_| on_toggle.call(index) })
+                        .on_click(move |_| on_toggle.call(index))
                         .child(
                             StatusOrb::new()
                                 .tone(tone_of(outcome))
@@ -432,7 +432,7 @@ impl RenderOnce for AiStudio05 {
                     .value(view())
                     .segments(segments())
                     .label("Cases shown")
-                    .on_value_change({ move |next: String| view.set(next) }),
+                    .on_value_change(move |next: String| view.set(next)),
             )
             .child(
                 div()

@@ -106,7 +106,7 @@ impl RenderOnce for BottomBar {
                     .when_some(current_of(page == current), |parent, text| {
                         parent.aria_current(text)
                     })
-                    .on_click({ move |_| shell.write().open(page) })
+                    .on_click(move |_| shell.write().open(page))
                     .child(icon_of(page).draw().into_any_element())
                     .child(page.label())
                     .when(page == Page::Today && left > 0, |parent| {

@@ -177,7 +177,7 @@ impl RenderOnce for Signature01 {
                                         .label("Pen")
                                         .value(weight())
                                         .segments(weight_segments())
-                                        .on_value_change({ move |next| weight.set(next) }),
+                                        .on_value_change(move |next| weight.set(next)),
                                 ),
                         )
                         .child(

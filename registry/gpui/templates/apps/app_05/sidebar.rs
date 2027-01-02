@@ -167,7 +167,7 @@ impl RenderOnce for MiniMonth {
                             ]))
                             .aria_label(long_date_of(day))
                             .aria_pressed(day == agenda.day)
-                            .on_click({ move |_| show_day(store, day) })
+                            .on_click(move |_| show_day(store, day))
                             .child(date_of(day).day.to_string())
                             .when(agenda.has_events_on(day), |parent| {
                                 parent.child(
@@ -423,7 +423,7 @@ impl RenderOnce for Sidebar {
             .child(
                 Button::new()
                     .look(Look::new().w_full().flex_shrink_0())
-                    .on_click({ move |_| start_event(store) })
+                    .on_click(move |_| start_event(store))
                     .child(PlusIcon::new())
                     .child("New event"),
             )

@@ -282,7 +282,7 @@ impl RenderOnce for FileUpload07 {
                                     Button::new()
                                         .look(Look::new().mt_4())
                                         .variant(ButtonVariant::Outline)
-                                        .on_click({ move |_| actions.open_file_dialog() })
+                                        .on_click(move |_| actions.open_file_dialog())
                                         .child(
                                             UploadIcon::new()
                                                 .look(Look::new().ml_neg_1().opacity(0.6)),
@@ -315,7 +315,7 @@ impl RenderOnce for FileUpload07 {
                     .children(list_rows.into_iter().map(|row| {
                         FileItem::new(row.item, row.presence, item_motion)
                             .key(row.key.clone())
-                            .on_remove({ move |id: String| actions.remove_file(&id) })
+                            .on_remove(move |id: String| actions.remove_file(&id))
                     })),
             )
             .when(has_several_files, |parent| {

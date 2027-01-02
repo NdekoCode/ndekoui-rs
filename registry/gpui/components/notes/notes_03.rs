@@ -176,7 +176,7 @@ impl RenderOnce for Toolbar {
                     .disabled(is_idle)
                     .pressed(active_kind == Some(kind))
                     .on_mouse_down(move |_: ClickEvent| prevent_default())
-                    .on_pressed_change({ move |_| editor.pick_kind(kind) })
+                    .on_pressed_change(move |_| editor.pick_kind(kind))
                     .child(kind_icon_of(kind))
             }))
     }

@@ -121,7 +121,7 @@ impl RenderOnce for ResizeEdge {
         let latest = use_hook(window, cx, || CopyValue::new(width));
         latest.set(width);
         let start = use_hook(window, cx, || CopyValue::new(width));
-        let on_start = use_callback(window, cx, { move |_: PanInfo| start.set(latest()) });
+        let on_start = use_callback(window, cx, move |_: PanInfo| start.set(latest()));
         let on_drag = use_callback(window, cx, {
             let on_resize = on_resize.clone();
             move |info: PanInfo| {

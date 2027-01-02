@@ -258,7 +258,7 @@ fn pin_control(control: &str, column: EmployeeColumn, pinning: Signal<Pinning>) 
                 .align(Align::End)
                 .child(
                     DropdownMenuItem::new()
-                        .on_click({ move |_| pin_to(Some(PinSide::Left)) })
+                        .on_click(move |_| pin_to(Some(PinSide::Left)))
                         .child(ArrowLeftToLineIcon::new())
                         .child("Stick to left"),
                 )

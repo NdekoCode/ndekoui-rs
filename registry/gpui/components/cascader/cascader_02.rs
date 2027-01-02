@@ -244,7 +244,7 @@ impl RenderOnce for ResultOption {
             .aria_selected(finder.read().lit == index)
             .data("on", present_if(finder.read().lit == index).is_some())
             .on_pointer_down(move |_: PointerEvent| prevent_default())
-            .on_pointer_enter({ move |_| finder.write().lit = index })
+            .on_pointer_enter(move |_| finder.write().lit = index)
             .on_click(choose)
             .child(MapPinIcon::new().look(Look::new().text_color(theme().muted_foreground)))
             .child(
@@ -355,8 +355,8 @@ impl RenderOnce for Cascader02 {
                                             finder.write().type_text(event.value())
                                         }
                                     })
-                                    .on_focus({ move |_| finder.write().open() })
-                                    .on_blur({ move |_| finder.write().leave() })
+                                    .on_focus(move |_| finder.write().open())
+                                    .on_blur(move |_| finder.write().leave())
                                     .on_key_down(press_key),
                             )
                             .when(finder.read().chosen.is_some(), |parent| {
@@ -365,7 +365,7 @@ impl RenderOnce for Cascader02 {
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::IconSm)
                                         .aria_label("Clear the place")
-                                        .on_click({ move |_| finder.write().clear() })
+                                        .on_click(move |_| finder.write().clear())
                                         .child(XIcon::new()),
                                 )
                             }),

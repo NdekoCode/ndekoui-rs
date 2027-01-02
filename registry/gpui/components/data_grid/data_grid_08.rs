@@ -300,7 +300,7 @@ impl RenderOnce for DataGrid08 {
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::IconSm)
                                     .aria_label("First row")
-                                    .on_click({ move |_| go_to(0) })
+                                    .on_click(move |_| go_to(0))
                                     .child(ArrowUpIcon::new()),
                             )
                             .child(

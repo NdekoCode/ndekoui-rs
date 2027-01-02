@@ -63,7 +63,7 @@ impl RenderOnce for RefundDialog {
         };
         Dialog::new()
             .open(is_open)
-            .on_open_change({ move |next: bool| desk.write().is_refunding = next })
+            .on_open_change(move |next: bool| desk.write().is_refunding = next)
             .child(
                 DialogContent::new()
                     .look(Look::new().max_w_96())

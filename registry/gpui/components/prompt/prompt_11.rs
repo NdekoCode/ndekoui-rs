@@ -522,7 +522,7 @@ impl RenderOnce for DeckCard {
         let was_dragged = use_hook(window, cx, || CopyValue::new(false));
         let is_front = rank == 0;
         let pose = pose_of(rank, side);
-        let start_drag = use_callback(window, cx, { move |_: PanInfo| was_dragged.set(true) });
+        let start_drag = use_callback(window, cx, move |_: PanInfo| was_dragged.set(true));
         let end_drag = use_callback(window, cx, {
             move |info: PanInfo| {
                 let forgotten = was_dragged;
@@ -719,7 +719,7 @@ impl RenderOnce for PromptDeck {
         let empty = use_presence(window, cx, is_empty, fade_presence());
         let empty_text = empty_text_of(count);
         let has_prompts = count > 0;
-        use_effect(window, cx, { move || is_live.set(true) });
+        use_effect(window, cx, move || is_live.set(true));
         use_reactive_effect(window, cx, (reset_token,), {
             move |(token,)| {
                 let is_seen = *seen_token.peek() == token;
@@ -1120,10 +1120,10 @@ impl RenderOnce for Prompt11 {
             }
         });
         let steps = vec![
-            AutoplayStep::new(1800.0, { move || deck.next() }),
-            AutoplayStep::new(1600.0, { move || deck.next() }),
+            AutoplayStep::new(1800.0, move || deck.next()),
+            AutoplayStep::new(1600.0, move || deck.next()),
             AutoplayStep::new(1500.0, move || press.call(DemoPress::Front)),
-            AutoplayStep::new(PRESS_LEAD, { move || deck.pick() }),
+            AutoplayStep::new(PRESS_LEAD, move || deck.pick()),
             AutoplayStep::new(3600.0, hold),
         ];
         let options = AutoplayOptions::new().loop_after(1600.0).on_reset({

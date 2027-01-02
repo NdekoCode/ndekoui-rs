@@ -125,7 +125,7 @@ impl RenderRoots for Ticket {
                                     .r#type("button")
                                     .variant(ButtonVariant::Secondary)
                                     .size(ButtonSize::Sm)
-                                    .on_click({ move |_| desk.write().use_share(percent) })
+                                    .on_click(move |_| desk.write().use_share(percent))
                                     .child(format!("{percent}%"))
                             })),
                     )

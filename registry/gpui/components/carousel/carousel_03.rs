@@ -179,7 +179,7 @@ impl RenderOnce for Carousel03 {
                                         html::button()
                                             .look(cn([day_look(), tone_of(picked() == index)]))
                                             .aria_pressed(picked() == index)
-                                            .on_click({ move |_| picked.set(index) })
+                                            .on_click(move |_| picked.set(index))
                                             .child(
                                                 div()
                                                     .look(

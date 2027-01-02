@@ -950,7 +950,7 @@ impl RenderOnce for PostDeck {
                 show_previous();
             }
         };
-        let show_next_callback = use_callback(window, cx, { move |_: ()| show_next() });
+        let show_next_callback = use_callback(window, cx, move |_: ()| show_next());
         let toggle_front_like = use_callback(window, cx, {
             let on_liked_change = on_liked_change.clone();
             move |_: ()| {
@@ -1109,7 +1109,7 @@ impl RenderOnce for PostDeck {
                                 let place = place.clone();
                                 move |_| toggle_replies(place.id)
                             })
-                            .on_share({ move |_| share(place.id, place.link.clone()) })
+                            .on_share(move |_| share(place.id, place.link.clone()))
                             .on_swipe(turn)
                     })),
             )
@@ -1498,9 +1498,9 @@ impl RenderOnce for Card04 {
                     let press = press.clone();
                     move || press.call(PostDeckPress::Like)
                 }),
-                AutoplayStep::new(PRESS_LEAD, { move || deck.toggle_like() }),
+                AutoplayStep::new(PRESS_LEAD, move || deck.toggle_like()),
                 AutoplayStep::new(1400.0, move || press.call(PostDeckPress::Next)),
-                AutoplayStep::new(PRESS_LEAD, { move || deck.next() }),
+                AutoplayStep::new(PRESS_LEAD, move || deck.next()),
             ],
             AutoplayOptions::new().loop_after(800.0),
         );

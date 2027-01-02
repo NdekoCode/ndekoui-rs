@@ -181,7 +181,7 @@ impl RenderOnce for VideoPlayer03 {
                                             .aria_label("Caption settings")
                                             .aria_expanded(is_open())
                                             .title("Caption settings")
-                                            .on_click({ move |_| is_open.toggle() })
+                                            .on_click(move |_| is_open.toggle())
                                             .child(SettingsIcon::new()),
                                     ),
                             ),

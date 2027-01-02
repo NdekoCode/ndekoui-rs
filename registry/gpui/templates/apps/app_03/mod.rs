@@ -285,7 +285,7 @@ impl RenderOnce for App03 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let store: Store = use_signal(window, cx, first_recorder);
         let narrow = use_is_narrow(window, cx, SHEETS_BELOW_REM);
-        let phase = use_memo(window, cx, { move || store.read().phase });
+        let phase = use_memo(window, cx, move || store.read().phase);
         let is_narrow = narrow.is_narrow();
         let is_list_shown = is_narrow && store.read().is_list_open;
         let tab = store.read().tab;

@@ -129,7 +129,7 @@ impl RenderOnce for Pagination06 {
                             .look(link_look())
                             .href(href_of(previous_page))
                             .is_disabled(is_first_page)
-                            .on_click({ move |event| go_to_page(event, previous_page) }),
+                            .on_click(move |event| go_to_page(event, previous_page)),
                     ),
                 )
                 .when(page_window.show_left_ellipsis, |parent| {
@@ -143,7 +143,7 @@ impl RenderOnce for Pagination06 {
                             .when_some(aria_current_of(page == current), |parent, text| {
                                 parent.aria_current(text)
                             })
-                            .on_click({ move |event| go_to_page(event, page) })
+                            .on_click(move |event| go_to_page(event, page))
                             .when(page == current, |parent| {
                                 parent.child(CurrentPill::new(current_pill, travel_transition))
                             })

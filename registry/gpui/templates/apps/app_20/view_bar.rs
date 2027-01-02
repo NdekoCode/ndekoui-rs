@@ -67,7 +67,7 @@ impl RenderOnce for ViewTab {
             .when_some(current_of(is_active), |parent, text| {
                 parent.aria_current(text)
             })
-            .on_click({ move |_| journal.write().view = view })
+            .on_click(move |_| journal.write().view = view)
             .child(match view {
                 View::Today => SunIcon::new().into_any_element(),
                 View::Trends => ChartBarIcon::new().into_any_element(),

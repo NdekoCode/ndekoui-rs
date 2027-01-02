@@ -144,7 +144,7 @@ fn dragging_look_of(is_dragging: bool) -> Look {
 #[track_caller]
 fn use_shown_after_mount(window: &mut Window, cx: &mut App, enters: bool) -> bool {
     let is_shown = use_signal(window, cx, move || !enters);
-    use_effect(window, cx, { move || is_shown.set(true) });
+    use_effect(window, cx, move || is_shown.set(true));
     is_shown()
 }
 

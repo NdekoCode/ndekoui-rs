@@ -601,10 +601,10 @@ impl RenderOnce for Notes02 {
                             .on_grab({
                                 let id = note.id;
                                 let place = inside(note.place);
-                                { move |point| grab(point, id, place) }
+                                move |point| grab(point, id, place)
                             })
                             .on_follow(follow)
-                            .on_release({ move |_| hold.set(None) })
+                            .on_release(move |_| hold.set(None))
                             .on_nudge({
                                 let id = note.id;
                                 let place = inside(note.place);
@@ -614,10 +614,10 @@ impl RenderOnce for Notes02 {
                                     }
                                 }
                             })
-                            .on_change({ move |next: StickyNote| change(next.id, next) })
+                            .on_change(move |next: StickyNote| change(next.id, next))
                             .on_remove({
                                 let note = note.clone();
-                                { move |_| remove(note.clone()) }
+                                move |_| remove(note.clone())
                             })
                     }))
                     .child(board.probe()),

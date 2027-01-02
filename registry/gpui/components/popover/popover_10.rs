@@ -200,18 +200,14 @@ impl RenderOnce for Popover10 {
             character_ms: 110.0,
         };
         let mut steps = vec![
-            AutoplayStep::new(2600.0, { move || field.glide_to(PARTY) }),
-            AutoplayStep::new(1100.0, { move || field.pick(PARTY) }),
-            AutoplayStep::new(1900.0, { move || field.glide_to(ROCKET) }),
-            AutoplayStep::new(1100.0, { move || field.pick(ROCKET) }),
+            AutoplayStep::new(2600.0, move || field.glide_to(PARTY)),
+            AutoplayStep::new(1100.0, move || field.pick(PARTY)),
+            AutoplayStep::new(1900.0, move || field.glide_to(ROCKET)),
+            AutoplayStep::new(1100.0, move || field.pick(ROCKET)),
             AutoplayStep::new(1700.0, hold),
         ];
-        steps.extend(typing_steps(
-            "heart",
-            { move |typed| query.set(typed) },
-            typing,
-        ));
-        steps.push(AutoplayStep::new(1100.0, { move || field.pick(HEART) }));
+        steps.extend(typing_steps("heart", move |typed| query.set(typed), typing));
+        steps.push(AutoplayStep::new(1100.0, move || field.pick(HEART)));
         steps.push(AutoplayStep::new(1600.0, {
             move || query.set(String::new())
         }));

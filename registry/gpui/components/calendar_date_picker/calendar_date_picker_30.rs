@@ -584,7 +584,7 @@ impl RenderOnce for PeriodsStep {
                 .label(preset.label)
                 .dates(dates)
                 .is_selected(is_selected)
-                .on_select({ move |_: ()| picker.select_phrase(phrase) })
+                .on_select(move |_: ()| picker.select_phrase(phrase))
                 .into_any_element()
         });
 
@@ -600,7 +600,7 @@ impl RenderOnce for PeriodsStep {
                 Input::new()
                     .aria_label("Period")
                     .value(text)
-                    .on_value_change({ move |next: String| picker.change_text(next) })
+                    .on_value_change(move |next: String| picker.change_text(next))
                     .on_key_down(select_on_enter)
                     .placeholder("Type a period"),
             )
@@ -857,7 +857,7 @@ impl RenderOnce for PanelFooter {
                         Switch::new()
                             .id(compare_id)
                             .checked(compare)
-                            .on_checked_change({ move |next: bool| picker.change_compare(next) }),
+                            .on_checked_change(move |next: bool| picker.change_compare(next)),
                     ),
             )
             .child(
@@ -886,7 +886,7 @@ impl RenderOnce for PanelFooter {
                         Button::new()
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
-                            .on_click({ move |_| picker.cancel() })
+                            .on_click(move |_| picker.cancel())
                             .child("Cancel"),
                     )
                     .child(
@@ -1059,7 +1059,7 @@ impl RenderOnce for PeriodPicker {
                                                         .look(days_look)
                                                         .variant(ButtonVariant::Ghost)
                                                         .size(ButtonSize::Sm)
-                                                        .on_click({ move |_| picker.show_days() })
+                                                        .on_click(move |_| picker.show_days())
                                                         .child("Pick exact days")
                                                         .child(ChevronRightIcon::new().look(
                                                             Look::new().size_3p5().opacity(0.6),
@@ -1123,22 +1123,22 @@ impl RenderOnce for CalendarDatePicker30 {
                 let press = press.clone();
                 move || press.call(PressKey::Typed)
             }),
-            AutoplayStep::new(lead, { move || picker.select_typed() }),
-            AutoplayStep::new(1500.0, { move || picker.change_compare(true) }),
+            AutoplayStep::new(lead, move || picker.select_typed()),
+            AutoplayStep::new(1500.0, move || picker.change_compare(true)),
             AutoplayStep::new(1800.0, {
                 let press = press.clone();
                 move || press.call(PressKey::Days)
             }),
-            AutoplayStep::new(lead, { move || picker.show_days() }),
-            AutoplayStep::new(1400.0, { move || choose_demo_days(false) }),
+            AutoplayStep::new(lead, move || picker.show_days()),
+            AutoplayStep::new(1400.0, move || choose_demo_days(false)),
             AutoplayStep::new(700.0, move || choose_demo_days(true)),
             AutoplayStep::new(1600.0, move || press.call(PressKey::Apply)),
-            AutoplayStep::new(lead, { move || picker.apply() }),
+            AutoplayStep::new(lead, move || picker.apply()),
             AutoplayStep::new(3000.0, hold),
         ]);
         let options = AutoplayOptions::new()
             .loop_after(1800.0)
-            .on_reset({ move || picker.reset() });
+            .on_reset(move || picker.reset());
         let autoplay = use_autoplay(window, cx, steps, options);
         let narrow = use_is_narrow(window, cx, NARROW_REM);
         let kept = use_kept_height(window, cx);

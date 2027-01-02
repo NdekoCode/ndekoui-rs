@@ -395,7 +395,7 @@ impl RenderOnce for NoteList {
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::Icon)
                                         .aria_label("New note")
-                                        .on_click({ move |_| write_note(store) })
+                                        .on_click(move |_| write_note(store))
                                         .child(PenIcon::new()),
                                 )
                             }),

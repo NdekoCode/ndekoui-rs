@@ -220,7 +220,7 @@ impl RenderOnce for ProgressRing {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { ms, .. } = self;
 
-        let ring_style = Look::new().transition_duration(ms as u64);
+        let ring_style = Look::new().transition_duration(ms);
         paint::vector(16.0, 16.0)
             .look(Look::new().size_4().rotate(-90.0))
             .shape(
@@ -297,7 +297,7 @@ impl RenderOnce for StatusMark {
             .child(
                 Swap::new()
                     .swap_key(status.key().to_string())
-                    .content({ move || status_glyph_of(status, ms) }),
+                    .content(move || status_glyph_of(status, ms)),
             )
             .child(
                 div()
@@ -1136,7 +1136,7 @@ impl RenderOnce for NodeCard {
             ]))
             .role(Role::Group)
             .aria_label(label)
-            .on_focus_in({ move |_| on_reveal.call(id) })
+            .on_focus_in(move |_| on_reveal.call(id))
             .child(
                 div()
                     .look(own_card_look)

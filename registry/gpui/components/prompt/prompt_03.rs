@@ -859,14 +859,14 @@ impl RenderOnce for ModelRow {
 
         let model_id = model.id;
         let has_rendered = use_hook(window, cx, || CopyValue::new(false));
-        use_effect(window, cx, { move || has_rendered.set(true) });
+        use_effect(window, cx, move || has_rendered.set(true));
         let starts_at_rest = !has_rendered.cloned();
         html::tag()
             .look(row_look())
             .id(option_id)
             .role(Role::ListBoxOption)
             .aria_selected(is_active)
-            .on_pointer_move({ move |_| on_activate.call(model_id) })
+            .on_pointer_move(move |_| on_activate.call(model_id))
             .on_mouse_down(move |_: ClickEvent| prevent_default())
             .on_click(move |_| on_pick.call(model_id))
             .when(is_active, |parent| {
@@ -1154,10 +1154,9 @@ impl RenderOnce for ModelPanel {
             }
         });
         let highlight_callback =
-            use_callback(window, cx, { move |id: &'static str| active_id.set(id) });
+            use_callback(window, cx, move |id: &'static str| active_id.set(id));
         let search_callback = use_callback(window, cx, move |next: String| change_query(next));
-        let compare_callback =
-            use_callback(window, cx, { move |is_on: bool| is_comparing.set(is_on) });
+        let compare_callback = use_callback(window, cx, move |is_on: bool| is_comparing.set(is_on));
         let kept = handle.actions;
         kept.set(Some(PanelActions {
             move_by: move_callback.clone(),

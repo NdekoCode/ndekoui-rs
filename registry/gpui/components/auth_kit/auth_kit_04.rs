@@ -54,7 +54,7 @@ impl RenderOnce for AuthKit04 {
         let email = use_signal(window, cx, || "ravi.osei@halden.example".to_string());
         let draft = use_signal(window, cx, String::new);
         let draft_error = use_signal(window, cx, || None::<String>);
-        let check = use_code_check(window, cx, PREVIEW_CODE, { move || step.set(Step::Done) });
+        let check = use_code_check(window, cx, PREVIEW_CODE, move || step.set(Step::Done));
 
         let open_code = {
             move |_: ()| {

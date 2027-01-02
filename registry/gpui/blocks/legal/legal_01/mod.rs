@@ -318,7 +318,7 @@ impl RenderOnce for DocumentBody {
                                     .text_sm()
                                     .line_height(relative(1.625)),
                             )
-                            .children(legal_section.blocks.iter().map(|block| block_of(block))),
+                            .children(legal_section.blocks.iter().map(block_of)),
                     )
             }))
             .child(

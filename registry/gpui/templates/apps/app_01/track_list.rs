@@ -169,7 +169,7 @@ impl RenderOnce for TrackMenu {
                                             .key(id.to_string())
                                             .on_click({
                                                 let name = name.clone();
-                                                { move |_| add_to(store, id, &name, track) }
+                                                move |_| add_to(store, id, &name, track)
                                             })
                                             .child(name)
                                     }),
@@ -369,7 +369,7 @@ impl RenderOnce for TrackList {
                             .look(play_look())
                             .on_click({
                                 let ids = ids.clone();
-                                { move |_| press(&ids, index) }
+                                move |_| press(&ids, index)
                             })
                             .child(
                                 TrackMark::new()

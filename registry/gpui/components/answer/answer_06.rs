@@ -1165,7 +1165,7 @@ impl RenderOnce for TurnRow {
                             html::button()
                                 .look(own_chip_look)
                                 .aria_pressed(pressed == "true")
-                                .on_click({ move |_| on_open_version.call(version.id) })
+                                .on_click(move |_| on_open_version.call(version.id))
                                 .child(
                                     FileTextIcon::new()
                                         .look(Look::new().size_3p5().flex_shrink_0()),

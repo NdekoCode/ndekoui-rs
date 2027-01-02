@@ -199,7 +199,7 @@ impl RenderOnce for Application10 {
                                         .cost_usd(state.cost_usd)
                                         .is_memo_being_written(is_memo_being_written)
                                         .can_replay(can_replay)
-                                        .on_replay({ move |()| session.restart() })
+                                        .on_replay(move |()| session.restart())
                                         .on_open_memo(open_sheet),
                                 )
                                 .child(

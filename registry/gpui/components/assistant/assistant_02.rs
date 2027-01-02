@@ -353,9 +353,14 @@ impl RenderOnce for Assistant02 {
                         .child(
                             div()
                                 .look(Look::new().flex().flex_wrap().gap_1p5())
-                                .children(page.suggestions.iter().enumerate().filter_map(
-                                    |(index, option)| {
-                                        (step == Phase::Idle || index != asked()).then(|| {
+                                .children(
+                                    page.suggestions
+                                        .iter()
+                                        .enumerate()
+                                        .filter(|&(index, _option)| {
+                                            step == Phase::Idle || index != asked()
+                                        })
+                                        .map(|(index, option)| {
                                             html::button()
                                                 .key(option.ask)
                                                 .look(cn([chip_look(), enter_look()]))
@@ -367,9 +372,8 @@ impl RenderOnce for Assistant02 {
                                                     }
                                                 })
                                                 .child(option.ask)
-                                        })
-                                    },
-                                )),
+                                        }),
+                                ),
                         ),
                 )
             })

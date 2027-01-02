@@ -63,9 +63,7 @@ impl RenderOnce for StoryQuote {
                                 look.text_size(rems(1.75)).line_height(relative(1.3))
                             }),
                     )
-                    .child(
-                        html::inline().children(story.parts.iter().map(|part| part_view_of(part))),
-                    ),
+                    .child(html::inline().children(story.parts.iter().map(part_view_of))),
             )
             .child(
                 div()

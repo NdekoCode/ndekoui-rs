@@ -112,7 +112,7 @@ impl RenderOnce for UserMenu10 {
                         .child(
                             Button::new()
                                 .variant(ButtonVariant::Outline)
-                                .on_click({ move |_| is_signed_in.set(true) })
+                                .on_click(move |_| is_signed_in.set(true))
                                 .child(LogInIcon::new())
                                 .child("Sign back in"),
                         ),
@@ -121,7 +121,7 @@ impl RenderOnce for UserMenu10 {
             .child(
                 AlertDialog::new()
                     .open(is_asking())
-                    .on_open_change({ move |next: bool| is_asking.set(next) })
+                    .on_open_change(move |next: bool| is_asking.set(next))
                     .child(
                         AlertDialogContent::new()
                             .child(

@@ -523,14 +523,14 @@ impl RenderOnce for TeamGeneralPage {
                             .label("Name")
                             .line("Shown in the sidebar and in every switcher")
                             .value(team_name)
-                            .on_save({ move |next: String| settings.write().team_name = next }),
+                            .on_save(move |next: String| settings.write().team_name = next),
                     )
                     .child(
                         InlineTextRow::new(validate_team_key)
                             .label("Key")
                             .line("The prefix of task numbers, such as LAT-142")
                             .value(team_key)
-                            .on_save({ move |next: String| settings.write().team_key = next }),
+                            .on_save(move |next: String| settings.write().team_key = next),
                     ),
             )
             .child(

@@ -720,7 +720,7 @@ impl RenderOnce for Chart06 {
         steps.push(AutoplayStep::new(1200.0, hold));
         let options = AutoplayOptions::new()
             .loop_after(1800.0)
-            .on_reset({ move || period_index.set(SEPTEMBER) });
+            .on_reset(move || period_index.set(SEPTEMBER));
         let (demo, kept) = use_chart_demo(window, cx, steps, options);
         let change_period = use_callback(window, cx, set_period);
         div()

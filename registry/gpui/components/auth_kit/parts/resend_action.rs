@@ -51,7 +51,7 @@ impl RenderOnce for ResendAction {
         } = self;
 
         let seconds = use_countdown(window, cx);
-        use_effect(window, cx, { move || seconds.set(WAIT_SECONDS) });
+        use_effect(window, cx, move || seconds.set(WAIT_SECONDS));
         let left = seconds();
         let shown_label = resend_label_of(&label, left);
         let resend = move |_: ()| {

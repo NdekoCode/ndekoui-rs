@@ -91,7 +91,7 @@ impl InlineListboxState {
     }
 
     pub fn handle_key(&self, event: &KeyDownEvent) {
-        let key = html::key_of(&event).to_string();
+        let key = html::key_of(event).to_string();
         let is_activation = is_activation_key(&key);
         let is_arrow = is_vertical_arrow(&key);
         if !self.control.open {

@@ -512,8 +512,8 @@ impl RenderOnce for FieldRow {
                             .on_value_change({
                                 move |text: String| on_value_change.call((field.id, text))
                             })
-                            .on_focus({ move |_| on_activate.call(field.id) })
-                            .on_blur({ move |_| on_deactivate.call(field.id) })
+                            .on_focus(move |_| on_activate.call(field.id))
+                            .on_blur(move |_| on_deactivate.call(field.id))
                             .on_key_down(reset_from_key),
                     )
                     .when_some(field.suffix, |parent, unit| {
@@ -1211,8 +1211,8 @@ impl RenderOnce for StagedDemo {
         steps.extend(typing_steps(EDITED_AMOUNT, type_amount, typing));
         steps.extend([
             AutoplayStep::new(1500.0, move || press.call(StagedActionPress::Approve)),
-            AutoplayStep::new(PRESS_LEAD, { move || pointed_id.set(None) }),
-            AutoplayStep::new(0.0, { move || card.approve() }),
+            AutoplayStep::new(PRESS_LEAD, move || pointed_id.set(None)),
+            AutoplayStep::new(0.0, move || card.approve()),
             AutoplayStep::new(3600.0, hold),
         ]);
         let options = AutoplayOptions::new()

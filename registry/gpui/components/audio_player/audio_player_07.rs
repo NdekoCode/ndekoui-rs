@@ -144,7 +144,7 @@ impl RenderOnce for AudioPlayer07 {
                                                 .when(index == current, |parent| {
                                                     parent.aria_current("true")
                                                 })
-                                                .on_click({ move |_| sing_from(start) })
+                                                .on_click(move |_| sing_from(start))
                                                 .child(
                                                     div().look(Look::new().truncate()).child(text),
                                                 ),

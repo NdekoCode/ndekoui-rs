@@ -361,15 +361,15 @@ impl RenderOnce for Kanban06 {
                                     return parent.child(
                                         StoryForm::new()
                                             .stage(title)
-                                            .on_add({ move |text: String| add(id, text) })
-                                            .on_close({ move |_: ()| writing_in.set(None) }),
+                                            .on_add(move |text: String| add(id, text))
+                                            .on_close(move |_: ()| writing_in.set(None)),
                                     );
                                 }
                                 parent.child(
                                     html::button()
                                         .look(add_row_look())
                                         .aria_label(format!("Add a story to {title}"))
-                                        .on_click({ move |_| writing_in.set(Some(id)) })
+                                        .on_click(move |_| writing_in.set(Some(id)))
                                         .child(PlusIcon::new().look(Look::new().size_4()))
                                         .child("Add a story"),
                                 )

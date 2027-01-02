@@ -241,7 +241,7 @@ impl RenderRoots for SignInStep {
                                     )
                                     .r#type("button")
                                     .variant(ButtonVariant::Link)
-                                    .on_click({ move |_| session.go_to(Step::Forgot) })
+                                    .on_click(move |_| session.go_to(Step::Forgot))
                                     .child("Forgot password?")
                                     .into_any_element(),
                             ),
@@ -260,7 +260,7 @@ impl RenderRoots for SignInStep {
                     .variant(ButtonVariant::Outline)
                     .size(ButtonSize::Lg)
                     .disabled(is_working)
-                    .on_click({ move |_| session.go_to(Step::Home) })
+                    .on_click(move |_| session.go_to(Step::Home))
                     .child(BrandLogo::new().brand(BrandSlug::Google))
                     .child("Continue with Google"),
             )
@@ -625,7 +625,7 @@ impl RenderRoots for ResetSentStep {
                         Button::new()
                             .look(Look::new().w_full())
                             .size(ButtonSize::Lg)
-                            .on_click({ move |_| session.go_to(Step::NewPassword) })
+                            .on_click(move |_| session.go_to(Step::NewPassword))
                             .child("Open the link"),
                     )
                     .child(ResendButton::new(session))

@@ -1239,10 +1239,10 @@ impl RenderOnce for Review03 {
             }
         };
         let steps = vec![
-            AutoplayStep::new(1600.0, { move || dial.move_to(AutonomyLevel::Auto) }),
-            AutoplayStep::new(2400.0, { move || dial.move_to(AutonomyLevel::Risky) }),
-            AutoplayStep::new(800.0, { move || dial.move_to(AutonomyLevel::Ask) }),
-            AutoplayStep::new(2400.0, { move || dial.move_to(AutonomyLevel::Risky) }),
+            AutoplayStep::new(1600.0, move || dial.move_to(AutonomyLevel::Auto)),
+            AutoplayStep::new(2400.0, move || dial.move_to(AutonomyLevel::Risky)),
+            AutoplayStep::new(800.0, move || dial.move_to(AutonomyLevel::Ask)),
+            AutoplayStep::new(2400.0, move || dial.move_to(AutonomyLevel::Risky)),
             AutoplayStep::new(1200.0, hold),
         ];
         let options = AutoplayOptions::new()

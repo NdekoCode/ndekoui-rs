@@ -363,7 +363,7 @@ impl RenderOnce for Settings08 {
                                             .r#type("button")
                                             .variant(ButtonVariant::Ghost)
                                             .disabled(!is_changed)
-                                            .on_click({ move |_| editor.write().discard() })
+                                            .on_click(move |_| editor.write().discard())
                                             .child("Discard"),
                                     )
                                     .child(

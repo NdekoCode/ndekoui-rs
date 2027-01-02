@@ -386,7 +386,7 @@ impl RenderOnce for AiStudio12 {
                             .tabindex(0)
                             .role(Role::Group)
                             .aria_label("Tokens")
-                            .on_mouse_leave({ move |_| picked.set(None) })
+                            .on_mouse_leave(move |_| picked.set(None))
                             .on_key_down({
                                 move |event: KeyDownEvent| {
                                     let key = html::key_of(&event).to_string();
@@ -415,8 +415,8 @@ impl RenderOnce for AiStudio12 {
                                             token_look_of(picked() == Some(index)),
                                             style_of(index, is_tinted()),
                                         ]))
-                                        .on_mouse_enter({ move |_| picked.set(Some(index)) })
-                                        .on_click({ move |_| picked.set(Some(index)) })
+                                        .on_mouse_enter(move |_| picked.set(Some(index)))
+                                        .on_click(move |_| picked.set(Some(index)))
                                         .child(piece.replace('\n', ""))
                                 });
                                 Roots::new()

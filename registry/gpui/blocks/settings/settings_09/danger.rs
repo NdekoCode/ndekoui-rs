@@ -103,7 +103,7 @@ impl RenderOnce for TransferDialog {
                                     .key(name)
                                     .look(cn([heir_look(), heir_look_of(heir == Some(name))]))
                                     .aria_pressed(heir == Some(name))
-                                    .on_click({ move |_| organization.write().heir = Some(name) })
+                                    .on_click(move |_| organization.write().heir = Some(name))
                                     .child(Avatar::new().look(Look::new().size_8()).seed(name))
                                     .child(
                                         div()
@@ -143,7 +143,7 @@ impl RenderOnce for TransferDialog {
                             .child(
                                 Button::new()
                                     .variant(ButtonVariant::Ghost)
-                                    .on_click({ move |_| organization.write().stop_asking() })
+                                    .on_click(move |_| organization.write().stop_asking())
                                     .child("Cancel"),
                             )
                             .child(
@@ -301,7 +301,7 @@ impl RenderOnce for DangerZone {
                             .look(Look::new().flex_shrink_0())
                             .variant(ButtonVariant::Outline)
                             .disabled(is_deleting)
-                            .on_click({ move |_| organization.write().ask(Danger::Transfer) })
+                            .on_click(move |_| organization.write().ask(Danger::Transfer))
                             .child(ArrowLeftRightIcon::new())
                             .child("Transfer ownership"),
                     ),
@@ -341,7 +341,7 @@ impl RenderOnce for DangerZone {
                             )
                             .variant(ButtonVariant::Outline)
                             .disabled(is_deleting)
-                            .on_click({ move |_| organization.write().ask(Danger::Delete) })
+                            .on_click(move |_| organization.write().ask(Danger::Delete))
                             .child(Trash2Icon::new())
                             .child("Delete organization"),
                     ),

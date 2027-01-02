@@ -249,7 +249,7 @@ impl RenderOnce for OrderForm {
                                     .size(ButtonSize::IconSm)
                                     .disabled(!can_remove)
                                     .aria_label("Remove a seat")
-                                    .on_click({ move |_| billing.write().remove_seat() })
+                                    .on_click(move |_| billing.write().remove_seat())
                                     .child(MinusIcon::new()),
                             )
                             .child(

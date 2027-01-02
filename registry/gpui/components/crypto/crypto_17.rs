@@ -297,7 +297,7 @@ impl RenderOnce for Crypto17 {
                                     .look(Look::new().flex_1())
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::Lg)
-                                    .on_click({ move |_| mine.set(Some(false)) })
+                                    .on_click(move |_| mine.set(Some(false)))
                                     .child("Refuse"),
                             )
                             .child(

@@ -114,20 +114,20 @@ impl RenderOnce for Loading07 {
                 move || press.call(Control::Reload)
             }),
             AutoplayStep::new(press_lead_ms, load),
-            AutoplayStep::new(2200.0, { move || is_slow.set(true) }),
+            AutoplayStep::new(2200.0, move || is_slow.set(true)),
             AutoplayStep::new(800.0, {
                 let press = press.clone();
                 move || press.call(Control::Reload)
             }),
             AutoplayStep::new(press_lead_ms, load),
-            AutoplayStep::new(4600.0, { move || is_slow.set(false) }),
-            AutoplayStep::new(600.0, { move || should_fail.set(true) }),
+            AutoplayStep::new(4600.0, move || is_slow.set(false)),
+            AutoplayStep::new(600.0, move || should_fail.set(true)),
             AutoplayStep::new(800.0, {
                 let press = press.clone();
                 move || press.call(Control::Reload)
             }),
             AutoplayStep::new(press_lead_ms, load),
-            AutoplayStep::new(2600.0, { move || should_fail.set(false) }),
+            AutoplayStep::new(2600.0, move || should_fail.set(false)),
             AutoplayStep::new(900.0, move || press.call(Control::Retry)),
             AutoplayStep::new(press_lead_ms, load),
         ];
@@ -170,7 +170,7 @@ impl RenderOnce for Loading07 {
                     LoadingGate::new(shown_status)
                         .look(Look::new().min_h(rems(12.25)))
                         .skeleton(InvoiceSkeleton::new().into_any_element())
-                        .on_retry({ move |()| load() })
+                        .on_retry(move |()| load())
                         .error_title("Could not load the invoice")
                         .error_hint("The connection dropped. Nothing was lost.")
                         .retry_look(retry_look)

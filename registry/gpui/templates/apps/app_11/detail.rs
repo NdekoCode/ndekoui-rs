@@ -125,7 +125,7 @@ impl RenderOnce for Detail {
                         Button::new()
                             .look(Look::new().ml_neg_2().mr_auto())
                             .variant(ButtonVariant::Ghost)
-                            .on_click({ move |_| studio.write().close() })
+                            .on_click(move |_| studio.write().close())
                             .child(ArrowLeftIcon::new())
                             .child("Back"),
                     )
@@ -134,7 +134,7 @@ impl RenderOnce for Detail {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Icon)
                             .aria_label("Previous picture")
-                            .on_click({ move |_| studio.write().step(-1) })
+                            .on_click(move |_| studio.write().step(-1))
                             .child(ChevronLeftIcon::new()),
                     )
                     .child(
@@ -142,7 +142,7 @@ impl RenderOnce for Detail {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Icon)
                             .aria_label("Next picture")
-                            .on_click({ move |_| studio.write().step(1) })
+                            .on_click(move |_| studio.write().step(1))
                             .child(ChevronRightIcon::new()),
                     ),
             )
@@ -218,21 +218,21 @@ impl RenderOnce for Detail {
                                     .child(
                                         Button::new()
                                             .disabled(!can_vary)
-                                            .on_click({ move |_| studio.write().make_variations() })
+                                            .on_click(move |_| studio.write().make_variations())
                                             .child("Make 4 variations"),
                                     )
                                     .child(
                                         Button::new()
                                             .variant(ButtonVariant::Outline)
                                             .aria_pressed(is_saved)
-                                            .on_click({ move |_| studio.write().toggle_saved(id) })
+                                            .on_click(move |_| studio.write().toggle_saved(id))
                                             .child(BookmarkIcon::new())
                                             .child(save_label_of(is_saved)),
                                     )
                                     .child(
                                         Button::new()
                                             .variant(ButtonVariant::Outline)
-                                            .on_click({ move |_| studio.write().reuse() })
+                                            .on_click(move |_| studio.write().reuse())
                                             .child("Reuse prompt and settings"),
                                     )
                                     .child(

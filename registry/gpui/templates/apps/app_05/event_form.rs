@@ -149,7 +149,7 @@ impl RenderOnce for DayField {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("One day earlier")
-                            .on_click({ move |_| step(-1) })
+                            .on_click(move |_| step(-1))
                             .child(ChevronLeftIcon::new()),
                     )
                     .child(

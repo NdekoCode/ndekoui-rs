@@ -1027,25 +1027,25 @@ impl RenderOnce for Prompt05 {
         };
         let mut steps = typing_steps(
             EMAIL_TYPED,
-            { move |typed: String| email.set(format!("{EMAIL_START}{typed}")) },
+            move |typed: String| email.set(format!("{EMAIL_START}{typed}")),
             email_typing,
         );
         steps.extend([
-            AutoplayStep::new(80.0, { move || email_handle.suggest() }),
-            AutoplayStep::new(SUGGESTION_WAIT_MS, { move || email_handle.accept_word() }),
-            AutoplayStep::new(520.0, { move || email_handle.accept_word() }),
-            AutoplayStep::new(700.0, { move || email_handle.accept() }),
-            AutoplayStep::new(SUGGESTION_WAIT_MS, { move || email_handle.accept() }),
-            AutoplayStep::new(300.0, { move || email_handle.dismiss() }),
+            AutoplayStep::new(80.0, move || email_handle.suggest()),
+            AutoplayStep::new(SUGGESTION_WAIT_MS, move || email_handle.accept_word()),
+            AutoplayStep::new(520.0, move || email_handle.accept_word()),
+            AutoplayStep::new(700.0, move || email_handle.accept()),
+            AutoplayStep::new(SUGGESTION_WAIT_MS, move || email_handle.accept()),
+            AutoplayStep::new(300.0, move || email_handle.dismiss()),
         ]);
         steps.extend(typing_steps(
             CODE_TYPED,
-            { move |typed: String| code.set(format!("{CODE_START}{typed}")) },
+            move |typed: String| code.set(format!("{CODE_START}{typed}")),
             code_typing,
         ));
         steps.extend([
-            AutoplayStep::new(80.0, { move || code_handle.suggest() }),
-            AutoplayStep::new(SUGGESTION_WAIT_MS, { move || code_handle.accept() }),
+            AutoplayStep::new(80.0, move || code_handle.suggest()),
+            AutoplayStep::new(SUGGESTION_WAIT_MS, move || code_handle.accept()),
         ]);
         let options = AutoplayOptions::new().loop_after(2600.0).on_reset({
             move || {

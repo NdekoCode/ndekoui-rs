@@ -37,7 +37,7 @@ impl RenderOnce for CalendarDatePicker01 {
 
         Calendar::new()
             .look(look)
-            .value(date.into())
+            .value(date)
             .on_change(move |next| date.set(Some(next)))
             .today(today)
     }

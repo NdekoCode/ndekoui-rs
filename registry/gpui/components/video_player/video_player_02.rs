@@ -188,7 +188,7 @@ impl RenderOnce for VideoPlayer02 {
                                     card_look_of(current == Some(index)),
                                 ]))
                                 .when(current == Some(index), |parent| parent.aria_current("true"))
-                                .on_click({ move |_| jump_to(part.start) })
+                                .on_click(move |_| jump_to(part.start))
                                 .child(
                                     div()
                                         .look(thumb_look())

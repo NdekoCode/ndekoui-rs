@@ -543,7 +543,7 @@ impl RenderOnce for Comment02 {
             move |event: &KeyDownEvent| -> bool {
                 let count = suggestions.len();
                 let current = highlighted as isize;
-                let key = html::key_of(&event);
+                let key = html::key_of(event);
                 if key == WebKey::ArrowDown {
                     prevent_default();
                     active_index.set(wrapped_index(current + 1, count));

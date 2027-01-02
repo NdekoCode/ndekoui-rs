@@ -440,7 +440,7 @@ impl RenderOnce for EmptyStates01 {
                             .when(has_projects, |parent| {
                                 parent.child(
                                     Button::new()
-                                        .on_click({ move |_| is_creating.set(true) })
+                                        .on_click(move |_| is_creating.set(true))
                                         .disabled(is_creating())
                                         .child(PlusIcon::new())
                                         .child("New project"),

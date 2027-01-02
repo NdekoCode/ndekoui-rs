@@ -77,7 +77,7 @@ impl RenderRoots for FormStep {
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Lg)
                             .disabled(is_checking)
-                            .on_click({ move |_| session.open_provider("Google") })
+                            .on_click(move |_| session.open_provider("Google"))
                             .child(BrandLogo::new().brand(BrandSlug::Google))
                             .child("Google"),
                     )
@@ -86,7 +86,7 @@ impl RenderRoots for FormStep {
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Lg)
                             .disabled(is_checking)
-                            .on_click({ move |_| session.open_provider("GitHub") })
+                            .on_click(move |_| session.open_provider("GitHub"))
                             .child(BrandLogo::new().brand(BrandSlug::GitHub))
                             .child("GitHub"),
                     ),

@@ -370,7 +370,7 @@ impl RenderOnce for PaymentList {
                                 .look(Look::new().w(rems(7.0)))
                                 .label("Status")
                                 .value(filter)
-                                .on_change({ move |filter: String| desk.write().filter = filter }),
+                                .on_change(move |filter: String| desk.write().filter = filter),
                         )
                     }),
             )

@@ -216,7 +216,7 @@ impl RenderOnce for Crypto10 {
                                     .key(network.id)
                                     .is_current(network.id == current())
                                     .is_joining(is_joining() && network.id == wanted())
-                                    .on_pick({ move |id: &'static str| join(id) })
+                                    .on_pick(move |id: &'static str| join(id))
                             })),
                     )
                     .child(

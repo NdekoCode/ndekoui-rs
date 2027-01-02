@@ -375,7 +375,7 @@ impl RenderOnce for Dock01 {
                             .role(Role::Toolbar)
                             .aria_label("Dock")
                             .on_key_down(press_key)
-                            .on_pointer_leave({ move |_| near.set(None) })
+                            .on_pointer_leave(move |_| near.set(None))
                             .children((0..APPS.len()).map(|index| {
                                 html::button()
                                     .key(index)
@@ -386,10 +386,10 @@ impl RenderOnce for Dock01 {
                                     )
                                     .aria_label(APPS[index].name)
                                     .aria_pressed(desk.read().is_open(index))
-                                    .on_pointer_enter({ move |_| near.set(Some(index)) })
-                                    .on_focus({ move |_| focus_tile(index) })
-                                    .on_blur({ move |_| near.set(None) })
-                                    .on_click({ move |_| desk.write().bring_up(index) })
+                                    .on_pointer_enter(move |_| near.set(Some(index)))
+                                    .on_focus(move |_| focus_tile(index))
+                                    .on_blur(move |_| near.set(None))
+                                    .on_click(move |_| desk.write().bring_up(index))
                                     .child(
                                         div()
                                             .look(name_look())

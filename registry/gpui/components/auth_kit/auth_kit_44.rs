@@ -187,7 +187,7 @@ impl RenderOnce for AuthKit44 {
                             Button::new()
                                 .look(Look::new().rounded(theme().radius_md))
                                 .size(ButtonSize::Sm)
-                                .on_click({ move |_| phase.set(Phase::Verified) })
+                                .on_click(move |_| phase.set(Phase::Verified))
                                 .child("I opened it"),
                         ),
                 )
@@ -230,7 +230,7 @@ impl RenderOnce for AuthKit44 {
                         Button::new()
                             .r#type("button")
                             .variant(ButtonVariant::Ghost)
-                            .on_click({ move |_| phase.set(Phase::Waiting) })
+                            .on_click(move |_| phase.set(Phase::Waiting))
                             .child("Cancel"),
                     ),
             )
@@ -264,7 +264,7 @@ impl RenderOnce for AuthKit44 {
                         .variant(ButtonVariant::Ghost)
                         .size(ButtonSize::IconSm)
                         .aria_label("Close")
-                        .on_click({ move |_| phase.set(Phase::Closed) })
+                        .on_click(move |_| phase.set(Phase::Closed))
                         .child(XIcon::new().look(Look::new().size_4())),
                 )
                 .into_any_element(),
@@ -284,7 +284,7 @@ impl RenderOnce for AuthKit44 {
                     Button::new()
                         .variant(ButtonVariant::Ghost)
                         .size(ButtonSize::Sm)
-                        .on_click({ move |_| phase.set(Phase::Waiting) })
+                        .on_click(move |_| phase.set(Phase::Waiting))
                         .child("Show it again"),
                 )
                 .into_any_element(),

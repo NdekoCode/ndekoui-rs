@@ -186,7 +186,7 @@ impl RenderOnce for Assistant08 {
                     .child(
                         Switch::new()
                             .checked(is_on())
-                            .on_checked_change({ move |next: bool| is_on.set(next) }),
+                            .on_checked_change(move |next: bool| is_on.set(next)),
                     )
                     .into_any_element(),
             )
@@ -288,7 +288,7 @@ impl RenderOnce for Assistant08 {
                                                 .size(ButtonSize::IconSm)
                                                 .variant(ButtonVariant::Ghost)
                                                 .aria_label("Cancel the edit")
-                                                .on_click({ move |_| stop_edit(memory.id) })
+                                                .on_click(move |_| stop_edit(memory.id))
                                                 .child(XIcon::new()),
                                         ),
                                 ));
@@ -329,7 +329,7 @@ impl RenderOnce for Assistant08 {
                                         .size(ButtonSize::IconSm)
                                         .variant(ButtonVariant::Ghost)
                                         .aria_label(format!("Forget: {}", memory.text))
-                                        .on_click({ move |_| forget(place) })
+                                        .on_click(move |_| forget(place))
                                         .child(Trash2Icon::new()),
                                 )
                         })

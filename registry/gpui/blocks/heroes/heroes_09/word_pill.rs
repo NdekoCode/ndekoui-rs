@@ -12,8 +12,8 @@ fn agent_of(id: AgentId) -> &'static Agent {
 
 fn chip_style_of(id: AgentId) -> Look {
     let agent = agent_of(id);
-    let style = Look::new().var("chip", series_color_of(agent.series));
-    style
+
+    Look::new().var("chip", series_color_of(agent.series))
 }
 
 fn wipe_look_of(has_changed: bool) -> Option<Look> {

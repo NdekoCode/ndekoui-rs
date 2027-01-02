@@ -326,7 +326,7 @@ impl RenderOnce for ThreadCard {
                 let on_focus = on_focus.clone();
                 move |_| on_focus.call(passage)
             })
-            .on_focus_in({ move |_| on_focus.call(passage) })
+            .on_focus_in(move |_| on_focus.call(passage))
             .child(
                 div()
                     .look(
@@ -561,7 +561,7 @@ impl RenderOnce for Editor05 {
                             .label("Comments shown")
                             .value(tab())
                             .segments(thread_segments(open.len(), resolved.len()))
-                            .on_value_change({ move |next| tab.set(next) }),
+                            .on_value_change(move |next| tab.set(next)),
                     )
                     .when_some(new_passage, |parent, passage| {
                         parent.child(
@@ -625,7 +625,7 @@ impl RenderOnce for Editor05 {
                                 ThreadCard::new(thread.clone())
                                     .key(thread.passage)
                                     .is_active(active() == Some(thread.passage))
-                                    .on_focus({ move |passage| active.set(Some(passage)) })
+                                    .on_focus(move |passage| active.set(Some(passage)))
                                     .on_reply({
                                         let thread = thread.clone();
                                         move |text: String| {

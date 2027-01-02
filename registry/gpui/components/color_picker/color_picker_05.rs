@@ -179,7 +179,7 @@ impl RenderOnce for ColorPicker05 {
                                 PopoverContent::new().look(Look::new().w_72().p_3()).child(
                                     ColorPicker::new()
                                         .value(base())
-                                        .on_value_change({ move |next| base.set(next) })
+                                        .on_value_change(move |next| base.set(next))
                                         .show_alpha(false),
                                 ),
                             ),
@@ -217,7 +217,7 @@ impl RenderOnce for ColorPicker05 {
                             .look(cn([step_look(), step_style_of(shade)]))
                             .aria_pressed(shade.step == step())
                             .aria_label(format!("Step {}, {}", shade.step, shade.color.hex()))
-                            .on_click({ move |_| step.set(shade.step) })
+                            .on_click(move |_| step.set(shade.step))
                             .child(div().child(shade.step.to_string()))
                             .child(
                                 div()

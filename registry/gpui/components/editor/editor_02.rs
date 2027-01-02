@@ -114,7 +114,7 @@ impl SlashMenu {
         };
         let index = self.index;
         let current = index().min(kinds.len().saturating_sub(1));
-        match html::key_of(&event) {
+        match html::key_of(event) {
             WebKey::ArrowDown => index.set(stepped(current, kinds.len(), true)),
             WebKey::ArrowUp => index.set(stepped(current, kinds.len(), false)),
             WebKey::Escape => self.dismiss(),
@@ -198,7 +198,7 @@ impl RenderOnce for MenuLayer {
                             .role(Role::ListBoxOption)
                             .aria_selected(position == current)
                             .data("highlighted", position == current)
-                            .on_mouse_enter({ move |_| index.set(position) })
+                            .on_mouse_enter(move |_| index.set(position))
                             .on_mouse_down({
                                 move |_| {
                                     prevent_default();
@@ -274,7 +274,7 @@ impl RenderOnce for Editor02 {
             .child(
                 BlockRows::new(editor)
                     .label("Page text")
-                    .on_key({ move |event: KeyDownEvent| menu.press_key(&event) })
+                    .on_key(move |event: KeyDownEvent| menu.press_key(&event))
                     .layer(move || MenuLayer::new(menu).into_any_element()),
             )
             .child(

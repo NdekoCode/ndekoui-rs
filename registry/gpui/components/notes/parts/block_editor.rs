@@ -281,7 +281,7 @@ impl BlockEditor {
     fn press_key(&self, id: u32, event: &KeyDownEvent) {
         let modifiers = event.keystroke.modifiers;
         let has_command = modifiers.control || modifiers.platform;
-        let key = html::key_of(&event).to_string();
+        let key = html::key_of(event).to_string();
         let is_plain_enter = key == "Enter" && !modifiers.shift;
         if is_plain_enter {
             prevent_default();
@@ -521,9 +521,9 @@ impl RenderOnce for BlockRow {
                                 .aria_label(block.kind.label())
                                 .placeholder(placeholder_of(block.kind))
                                 .value(block.text.clone())
-                                .on_input({ move |event| editor.write(id, &event.value()) })
-                                .on_select({ move |_| editor.read_selection(id) })
-                                .on_key_up({ move |_| editor.read_selection(id) })
+                                .on_input(move |event| editor.write(id, &event.value()))
+                                .on_select(move |_| editor.read_selection(id))
+                                .on_key_up(move |_| editor.read_selection(id))
                                 .on_click(move |_| editor.read_selection(id))
                                 .on_key_down(press_key)
                                 .on_blur(leave),

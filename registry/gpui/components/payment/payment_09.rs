@@ -169,7 +169,7 @@ impl RenderOnce for Payment09 {
                     .aria_label("Plan")
                     .value(picked())
                     .disabled(is_changing())
-                    .on_value_change({ move |next: String| picked.set(next) })
+                    .on_value_change(move |next: String| picked.set(next))
                     .children(PLANS.iter().map(|plan| {
                         html::label()
                             .key(plan.id)

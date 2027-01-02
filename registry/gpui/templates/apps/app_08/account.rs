@@ -61,7 +61,7 @@ impl RenderOnce for LotLine {
                                     look.ring(px(3.0), theme().ring.opacity(0.25))
                                 }),
                         )
-                        .on_click({ move |_| desk.write().open_listing(index) })
+                        .on_click(move |_| desk.write().open_listing(index))
                         .child(row.symbol),
                 ),
             )
@@ -299,7 +299,7 @@ impl RenderRoots for Orders {
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::IconSm)
                                     .aria_label(format!("Cancel the {} order", order.symbol))
-                                    .on_click({ move |_| desk.write().cancel(order.id) })
+                                    .on_click(move |_| desk.write().cancel(order.id))
                                     .child(XIcon::new()),
                             )
                     })),

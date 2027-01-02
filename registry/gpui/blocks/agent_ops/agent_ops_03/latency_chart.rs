@@ -456,8 +456,8 @@ impl RenderOnce for LatencyChart {
                                     .stretched()
                                     .shapes(TICKS.iter().map(|(_, _, y)| {
                                         paint::line(
-                                            (0.0, paint::number(*y)),
-                                            (1000.0, paint::number(*y)),
+                                            (0.0, paint::number(y)),
+                                            (1000.0, paint::number(y)),
                                         )
                                         .look(cn([
                                             Look::new().stroke_width(px(1.0)),

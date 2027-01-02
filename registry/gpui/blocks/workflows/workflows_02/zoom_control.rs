@@ -75,7 +75,7 @@ impl RenderOnce for ZoomControl {
                     .aria_label("Zoom out")
                     .disabled(is_smallest)
                     .focusable_when_disabled(true)
-                    .on_click({ move |_| view.zoom_step(1.0 / ZOOM_STEP) })
+                    .on_click(move |_| view.zoom_step(1.0 / ZOOM_STEP))
                     .child(MinusIcon::new()),
             )
             .child(
@@ -85,7 +85,7 @@ impl RenderOnce for ZoomControl {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
                     .aria_label(reset_label)
-                    .on_click({ move |_| view.zoom_to(1.0) })
+                    .on_click(move |_| view.zoom_to(1.0))
                     .child(format!("{percent}%")),
             )
             .child(
@@ -97,7 +97,7 @@ impl RenderOnce for ZoomControl {
                     .aria_label("Zoom in")
                     .disabled(is_largest)
                     .focusable_when_disabled(true)
-                    .on_click({ move |_| view.zoom_step(ZOOM_STEP) })
+                    .on_click(move |_| view.zoom_step(ZOOM_STEP))
                     .child(PlusIcon::new()),
             )
             .child(

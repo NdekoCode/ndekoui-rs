@@ -114,7 +114,7 @@ impl RenderOnce for VoiceRecorder {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::IconSm)
                     .aria_label("Delete this voice message")
-                    .on_click({ move |_| drop_voice(store) })
+                    .on_click(move |_| drop_voice(store))
                     .child(TrashIcon::new()),
             )
             .child(

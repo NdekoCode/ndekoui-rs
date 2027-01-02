@@ -218,7 +218,7 @@ impl RenderOnce for RuleList {
                             .child(
                                 Swap::new()
                                     .swap_key(rule.is_met.to_string())
-                                    .content({ move || rule_glyph_of(rule.is_met) }),
+                                    .content(move || rule_glyph_of(rule.is_met)),
                             )
                             .child(rule.label)
                     })),

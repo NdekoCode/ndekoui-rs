@@ -413,7 +413,7 @@ impl RenderOnce for AiStudio06 {
                                     .key(epoch)
                                     .look(checkpoint_look_of(selected == Some(epoch)))
                                     .aria_pressed(selected == Some(epoch))
-                                    .on_click({ move |_| picked.set(Some(epoch)) })
+                                    .on_click(move |_| picked.set(Some(epoch)))
                                     .child(
                                         div()
                                             .look(Look::new().font_weight(FontWeight::MEDIUM))

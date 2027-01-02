@@ -311,7 +311,7 @@ impl RenderOnce for SettingsNav {
                                     .aria_label("Find a setting")
                                     .placeholder("Find a setting")
                                     .value(query())
-                                    .on_value_change({ move |text: String| query.set(text) }),
+                                    .on_value_change(move |text: String| query.set(text)),
                             ),
                     ),
             )
@@ -324,36 +324,39 @@ impl RenderOnce for SettingsNav {
                                 .child("No setting has that name"),
                         )
                     })
-                    .children(SETTING_GROUPS.iter().filter_map(|group| {
-                        (!settings_matching(group, &query.read()).is_empty()).then(|| {
-                            SidebarGroup::new()
-                                .key(group.label)
-                                .look(Look::new().py_1())
-                                .child(SidebarGroupLabel::new().child(group.label))
-                                .child(SidebarMenu::new().children(
-                                    settings_matching(group, &query.read()).into_iter().map(
-                                        |setting| {
-                                            SidebarMenuItem::new().key(setting.id).child(
-                                                SidebarMenuButton::new()
-                                                    .is_active(chosen() == setting.id)
-                                                    .on_click({ move |_| chosen.set(setting.id) })
-                                                    .child(glyph(setting.icon))
-                                                    .child(
-                                                        div()
-                                                            .look(
-                                                                Look::new()
-                                                                    .min_w_0()
-                                                                    .flex_1()
-                                                                    .truncate(),
-                                                            )
-                                                            .child(setting.label),
-                                                    ),
-                                            )
-                                        },
-                                    ),
-                                ))
-                        })
-                    })),
+                    .children(
+                        SETTING_GROUPS
+                            .iter()
+                            .filter(|&group| !settings_matching(group, &query.read()).is_empty())
+                            .map(|group| {
+                                SidebarGroup::new()
+                                    .key(group.label)
+                                    .look(Look::new().py_1())
+                                    .child(SidebarGroupLabel::new().child(group.label))
+                                    .child(SidebarMenu::new().children(
+                                        settings_matching(group, &query.read()).into_iter().map(
+                                            |setting| {
+                                                SidebarMenuItem::new().key(setting.id).child(
+                                                    SidebarMenuButton::new()
+                                                        .is_active(chosen() == setting.id)
+                                                        .on_click(move |_| chosen.set(setting.id))
+                                                        .child(glyph(setting.icon))
+                                                        .child(
+                                                            div()
+                                                                .look(
+                                                                    Look::new()
+                                                                        .min_w_0()
+                                                                        .flex_1()
+                                                                        .truncate(),
+                                                                )
+                                                                .child(setting.label),
+                                                        ),
+                                                )
+                                            },
+                                        ),
+                                    ))
+                            }),
+                    ),
             )
     }
 }

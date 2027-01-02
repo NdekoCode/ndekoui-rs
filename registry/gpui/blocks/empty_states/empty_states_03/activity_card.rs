@@ -348,7 +348,7 @@ impl RenderOnce for ActivityCard {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::IconSm)
                     .aria_label("Reload activity")
-                    .on_click({ move |_| load(()) })
+                    .on_click(move |_| load(()))
                     .child(RefreshCwIcon::new())
                     .into_any_element()
             } else {

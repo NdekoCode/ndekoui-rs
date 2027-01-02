@@ -67,7 +67,7 @@ impl RenderOnce for RoomHeader {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::IconSm)
                     .aria_label("Back to the channels")
-                    .on_click({ move |_| leave_room(store) })
+                    .on_click(move |_| leave_room(store))
                     .child(ChevronLeftIcon::new()),
             )
             .map(|parent| {

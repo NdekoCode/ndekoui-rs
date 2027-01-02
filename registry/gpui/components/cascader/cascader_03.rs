@@ -337,7 +337,7 @@ impl RenderOnce for Cascader03 {
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::Sm)
                                     .disabled(zones.read().chosen.is_empty())
-                                    .on_click({ move |_| zones.write().chosen.clear() })
+                                    .on_click(move |_| zones.write().chosen.clear())
                                     .child("Clear"),
                             ),
                     )

@@ -228,7 +228,7 @@ impl RenderOnce for AudioPlayer09 {
                                             .samples(samples_of(mix, is_matched()))
                                             .position(player.position())
                                             .duration(player.duration())
-                                            .on_seek({ move |target| player.seek(target) })
+                                            .on_seek(move |target| player.seek(target))
                                             .label(format!("Seek in the {} mix", mix.id())),
                                     )
                             })),

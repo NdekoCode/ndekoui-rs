@@ -533,7 +533,7 @@ impl RenderOnce for Team03 {
                             )
                             .child(
                                 Button::new()
-                                    .on_click({ move |_| open_invite() })
+                                    .on_click(move |_| open_invite())
                                     .child(UserRoundPlusIcon::new())
                                     .child("Invite people"),
                             ),

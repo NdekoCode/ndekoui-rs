@@ -283,7 +283,7 @@ impl RenderOnce for Trading01 {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::IconSm)
                     .aria_label(pause_label_of(is_running()))
-                    .on_click({ move |_| is_running.toggle() })
+                    .on_click(move |_| is_running.toggle())
                     .map(|parent| {
                         if is_running() {
                             return parent.child(PauseIcon::new());

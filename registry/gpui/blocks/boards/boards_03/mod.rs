@@ -371,7 +371,7 @@ impl RenderOnce for Boards03 {
                                 .child(
                                     ReplayButton::new()
                                         .is_shown(can_replay)
-                                        .on_replay({ move |_| session.restart() })
+                                        .on_replay(move |_| session.restart())
                                         .label("Replay"),
                                 )
                                 .child(

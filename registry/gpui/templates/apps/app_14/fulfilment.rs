@@ -223,7 +223,7 @@ impl RenderRoots for PackStep {
                     .child(
                         Button::new()
                             .disabled(!can_pack)
-                            .on_click({ move |_| shop.write().pack() })
+                            .on_click(move |_| shop.write().pack())
                             .child("Mark as packed"),
                     )
                     .child(

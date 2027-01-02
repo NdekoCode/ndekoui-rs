@@ -442,7 +442,7 @@ impl RenderOnce for Payment01 {
                                             .look(Look::new().tabular())
                                             .placeholder("123")
                                             .value(current.code.clone())
-                                            .on_focus({ move |_| is_turned.set(true) })
+                                            .on_focus(move |_| is_turned.set(true))
                                             .on_blur(move |_| is_turned.set(false))
                                             .on_value_change(move |typed: String| {
                                                 let code = code_after(&typed, &draft().number);

@@ -207,7 +207,7 @@ impl RenderOnce for Application12 {
                                 .child(
                                     AppHeader::new(state.clone())
                                         .can_replay(can_replay)
-                                        .on_replay({ move |_| session.restart() })
+                                        .on_replay(move |_| session.restart())
                                         .on_open_work(open_sheet),
                                 )
                                 .child(

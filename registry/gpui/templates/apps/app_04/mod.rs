@@ -94,7 +94,7 @@ impl RenderOnce for App04 {
                 chat.is_playing || chat.recording.is_some()
             }
         });
-        let awaited = use_memo(window, cx, { move || store.read().awaited });
+        let awaited = use_memo(window, cx, move || store.read().awaited);
         let is_narrow = narrow.is_narrow();
         let is_chatting = store.read().is_chatting;
         let thread = store.read().thread;
@@ -222,7 +222,7 @@ impl RenderOnce for App04 {
                                                         .variant(ButtonVariant::Ghost)
                                                         .size(ButtonSize::IconSm)
                                                         .aria_label("Close the thread")
-                                                        .on_click({ move |_| close_thread(store) })
+                                                        .on_click(move |_| close_thread(store))
                                                         .child(XIcon::new()),
                                                 ),
                                         )
@@ -243,7 +243,7 @@ impl RenderOnce for App04 {
                             .side(InlineSheetSide::Bottom)
                             .is_open(is_sheet_shown)
                             .panel_look(Look::new().bg(theme().background).h(relative(0.85)).p_1())
-                            .on_close({ move |()| close_thread(store) })
+                            .on_close(move |()| close_thread(store))
                             .when_some(thread.filter(|_| is_sheet_shown), |element, parent| {
                                 element.children(
                                     ThreadPanel::new(store).parent(parent).roots(window, cx),

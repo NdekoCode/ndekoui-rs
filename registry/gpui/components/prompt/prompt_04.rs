@@ -1027,7 +1027,7 @@ impl RenderOnce for ModelRows {
         let spring = spring_of(should_reduce_motion());
         let highlight = use_travel_group(window, cx);
         let has_rendered = use_hook(window, cx, || CopyValue::new(false));
-        use_effect(window, cx, { move || has_rendered.set(true) });
+        use_effect(window, cx, move || has_rendered.set(true));
         let starts_at_rest = !has_rendered.cloned();
         let row_buttons = use_hook(window, cx, || {
             CopyValue::new(HashMap::<&'static str, FocusHandle>::new())
@@ -1160,7 +1160,7 @@ impl RenderOnce for ModelRows {
                     .look(Look::new().flex().flex_col())
                     .role(Role::RadioGroup)
                     .aria_label("Model")
-                    .children(rows.into_iter()),
+                    .children(rows),
             )
     }
 }
@@ -1423,17 +1423,17 @@ impl RenderOnce for Prompt04 {
         let model_id = use_signal(window, cx, || START_MODEL);
         let effort = use_signal(window, cx, || START_EFFORT);
         let control = use_effort_handle(window, cx);
-        let change_model = use_callback(window, cx, { move |id: &'static str| model_id.set(id) });
-        let change_effort = use_callback(window, cx, { move |next: Effort| effort.set(next) });
+        let change_model = use_callback(window, cx, move |id: &'static str| model_id.set(id));
+        let change_effort = use_callback(window, cx, move |next: Effort| effort.set(next));
         let steps = vec![
-            AutoplayStep::new(1500.0, { move || control.move_to(Effort::Medium) }),
-            AutoplayStep::new(620.0, { move || control.move_to(Effort::Low) }),
-            AutoplayStep::new(1100.0, { move || control.move_to(Effort::Medium) }),
-            AutoplayStep::new(620.0, { move || control.move_to(Effort::High) }),
-            AutoplayStep::new(620.0, { move || control.move_to(Effort::Max) }),
-            AutoplayStep::new(1200.0, { move || control.move_to(Effort::High) }),
-            AutoplayStep::new(1200.0, { move || model_id.set(OPUS) }),
-            AutoplayStep::new(1500.0, { move || model_id.set(START_MODEL) }),
+            AutoplayStep::new(1500.0, move || control.move_to(Effort::Medium)),
+            AutoplayStep::new(620.0, move || control.move_to(Effort::Low)),
+            AutoplayStep::new(1100.0, move || control.move_to(Effort::Medium)),
+            AutoplayStep::new(620.0, move || control.move_to(Effort::High)),
+            AutoplayStep::new(620.0, move || control.move_to(Effort::Max)),
+            AutoplayStep::new(1200.0, move || control.move_to(Effort::High)),
+            AutoplayStep::new(1200.0, move || model_id.set(OPUS)),
+            AutoplayStep::new(1500.0, move || model_id.set(START_MODEL)),
             AutoplayStep::new(500.0, hold),
         ];
         let options = AutoplayOptions::new().loop_after(2400.0).on_reset({

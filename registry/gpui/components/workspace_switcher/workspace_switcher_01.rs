@@ -75,7 +75,7 @@ impl RenderOnce for WorkspaceSwitcher01 {
                             .child(
                                 DropdownMenuRadioGroup::new()
                                     .value(chosen())
-                                    .on_value_change({ move |next: String| chosen.set(next) })
+                                    .on_value_change(move |next: String| chosen.set(next))
                                     .children(WORKSPACES.iter().map(|option| {
                                         DropdownMenuRadioItem::new()
                                             .key(option.name)

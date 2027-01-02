@@ -91,7 +91,7 @@ impl RenderOnce for ConsentDialog {
                                 Button::new()
                                     .variant(ButtonVariant::Ghost)
                                     .disabled(is_working)
-                                    .on_click({ move |_| hub.write().stop_asking() })
+                                    .on_click(move |_| hub.write().stop_asking())
                                     .child("Not now"),
                             )
                             .child(

@@ -49,7 +49,7 @@ fn body_look() -> Look {
 }
 
 fn decide_from_keys(event: &KeyDownEvent, on_decide: EventHandler<Decision>) {
-    let key = html::key_of(&event);
+    let key = html::key_of(event);
     if key == WebKey::Escape {
         prevent_default();
         on_decide.call(Decision::Denied);
@@ -62,7 +62,7 @@ fn decide_from_keys(event: &KeyDownEvent, on_decide: EventHandler<Decision>) {
 }
 
 fn keep_enter_on_button(event: &KeyDownEvent) {
-    if html::key_of(&event) == WebKey::Enter {
+    if html::key_of(event) == WebKey::Enter {
         stop_propagation();
     }
 }
@@ -347,7 +347,7 @@ impl RenderOnce for ResultLine {
                 Swap::new()
                     .look(Look::new().mt_px())
                     .swap_key(view.key())
-                    .content({ move || glyph_of(view) }),
+                    .content(move || glyph_of(view)),
             )
             .children([view].into_iter().map(|shown| {
                 div()

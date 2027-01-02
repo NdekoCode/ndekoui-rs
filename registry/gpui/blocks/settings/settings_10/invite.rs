@@ -238,7 +238,7 @@ impl RenderOnce for InvitationRow {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::IconSm)
                     .aria_label(format!("Send again to {shown}"))
-                    .on_click({ move |_| team.write().resend(&email) })
+                    .on_click(move |_| team.write().resend(&email))
                     .child(RefreshCwIcon::new()),
             )
             .child(

@@ -86,7 +86,7 @@ fn label_of(is_filling: bool, label: &'static str) -> &'static str {
 }
 
 fn is_hold_key(event: &KeyDownEvent) -> bool {
-    let key = html::key_of(&event).to_string();
+    let key = html::key_of(event).to_string();
     HOLD_KEYS.contains(&key.as_str())
 }
 
@@ -223,9 +223,9 @@ impl RenderRoots for HoldButton {
                     .variant(ButtonVariant::Outline)
                     .size(ButtonSize::Sm)
                     .on_pointer_down(press_pointer)
-                    .on_pointer_up({ move |_| stop_hold(is_holding) })
-                    .on_pointer_leave({ move |_| stop_hold(is_holding) })
-                    .on_pointer_cancel({ move |_| stop_hold(is_holding) })
+                    .on_pointer_up(move |_| stop_hold(is_holding))
+                    .on_pointer_leave(move |_| stop_hold(is_holding))
+                    .on_pointer_cancel(move |_| stop_hold(is_holding))
                     .on_key_down(press_key)
                     .on_key_up(release_key)
                     .on_blur(move |_| stop_hold(is_holding))

@@ -135,7 +135,7 @@ impl RenderOnce for EventDetails {
                             Button::new()
                                 .variant(ButtonVariant::Ghost)
                                 .size(ButtonSize::Sm)
-                                .on_click({ move |_| delete_event(store, id) })
+                                .on_click(move |_| delete_event(store, id))
                                 .child(TrashIcon::new())
                                 .child("Delete"),
                         )

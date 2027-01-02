@@ -117,11 +117,11 @@ impl RenderOnce for AgentChat04 {
                                         .on_toggle_mute({
                                             move |_| session.act(VoiceAction::Muted)
                                         })
-                                        .on_end({ move |_| session.act(VoiceAction::Ended) })
+                                        .on_end(move |_| session.act(VoiceAction::Ended))
                                         .footer(
                                             ReplayButton::new()
                                                 .is_shown(can_call_again)
-                                                .on_replay({ move |_| session.restart() })
+                                                .on_replay(move |_| session.restart())
                                                 .label("Call again")
                                                 .into_any_element(),
                                         ),
@@ -131,7 +131,7 @@ impl RenderOnce for AgentChat04 {
                             NotesPage::new(notes, todos, state.share)
                                 .done_by(state.done_by.clone())
                                 .is_ended(is_ended)
-                                .on_toggle_todo({ move |id| session.act(VoiceAction::Toggled(id)) })
+                                .on_toggle_todo(move |id| session.act(VoiceAction::Toggled(id)))
                                 .on_share(share),
                         ),
                 )

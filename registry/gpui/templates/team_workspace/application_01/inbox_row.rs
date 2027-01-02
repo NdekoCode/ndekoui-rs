@@ -260,7 +260,7 @@ impl RenderOnce for InboxRow {
                                     }),
                             )
                             .aria_haspopup("dialog")
-                            .on_click({ move |_| on_open.call(item_id) })
+                            .on_click(move |_| on_open.call(item_id))
                             .child(
                                 div()
                                     .look(Look::new().flex().min_w_0().items_center().gap_1p5())
@@ -352,7 +352,7 @@ impl RenderOnce for InboxRow {
                                             .payload(TooltipPayload::new(RowAction::ReadToggle))
                                             .close_delay(TOOLTIP_GLIDE_CLOSE_DELAY)
                                             .aria_label(read_label)
-                                            .on_click({ move |_| on_toggle_read.call(item_id) })
+                                            .on_click(move |_| on_toggle_read.call(item_id))
                                             .when(is_unread, |parent| {
                                                 parent.child(
                                                     CheckIcon::new().look(Look::new().size_3p5()),

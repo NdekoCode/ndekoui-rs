@@ -192,7 +192,7 @@ impl RenderOnce for Tools {
                         .variant(ButtonVariant::Ghost)
                         .size(ButtonSize::IconSm)
                         .aria_label("Reply in a thread")
-                        .on_click({ move |_| open_thread(store, id) })
+                        .on_click(move |_| open_thread(store, id))
                         .child(MessageSquareIcon::new()),
                 )
             })
@@ -261,7 +261,7 @@ impl RenderOnce for Reactions {
                         names_of(&people)
                     ))
                     .title(names_of(&people))
-                    .on_click({ move |_| act(store, |chat| chat.react(id, reaction)) })
+                    .on_click(move |_| act(store, |chat| chat.react(id, reaction)))
                     .child((reaction_icon_of(reaction)).draw().into_any_element())
                     .child(people.len().to_string())
             }))
@@ -443,7 +443,7 @@ impl RenderOnce for MessageRow {
                                             look.ring(px(3.0), theme().ring.opacity(0.25))
                                         }),
                                 )
-                                .on_click({ move |_| open_thread(store, id) })
+                                .on_click(move |_| open_thread(store, id))
                                 .child(MessageSquareIcon::new().look(Look::new().size_3p5()))
                                 .child(count_of(replies, "reply", Some("replies"))),
                         )

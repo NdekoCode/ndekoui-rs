@@ -511,7 +511,7 @@ impl RenderOnce for CityRow {
             html::button()
                 .look(own_row_look)
                 .aria_pressed(is_picked)
-                .on_click({ move |_| on_pick.call(city.id) })
+                .on_click(move |_| on_pick.call(city.id))
                 .child(div().look(dot_look).data("aria-hidden", true))
                 .child(
                     div()
@@ -904,19 +904,19 @@ impl RenderOnce for Card12 {
                     let press = press.clone();
                     move || press.call("lagos")
                 }),
-                AutoplayStep::new(PRESS_LEAD, { move || selected_id.set("lagos") }),
+                AutoplayStep::new(PRESS_LEAD, move || selected_id.set("lagos")),
                 AutoplayStep::new(3400.0, {
                     let press = press.clone();
                     move || press.call("dubai")
                 }),
-                AutoplayStep::new(PRESS_LEAD, { move || selected_id.set("dubai") }),
+                AutoplayStep::new(PRESS_LEAD, move || selected_id.set("dubai")),
                 AutoplayStep::new(3400.0, {
                     let press = press.clone();
                     move || press.call("new-york")
                 }),
-                AutoplayStep::new(PRESS_LEAD, { move || selected_id.set("new-york") }),
+                AutoplayStep::new(PRESS_LEAD, move || selected_id.set("new-york")),
                 AutoplayStep::new(3400.0, move || press.call(FIRST_CITY_ID)),
-                AutoplayStep::new(PRESS_LEAD, { move || selected_id.set(FIRST_CITY_ID) }),
+                AutoplayStep::new(PRESS_LEAD, move || selected_id.set(FIRST_CITY_ID)),
             ],
             AutoplayOptions::new().loop_after(800.0),
         );

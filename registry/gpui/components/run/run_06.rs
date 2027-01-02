@@ -764,7 +764,7 @@ impl RenderOnce for Run06 {
                             parent.compaction(compaction)
                         })
                         .can_compact(demo.can_compact())
-                        .on_compact({ move |_: ()| demo.compact() })
+                        .on_compact(move |_: ()| demo.compact())
                         .when_some(
                             spotlight_of(is_autoplaying, state.spotlight),
                             |parent, spotlight| parent.spotlight(spotlight),

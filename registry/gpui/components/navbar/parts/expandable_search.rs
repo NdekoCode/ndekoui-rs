@@ -279,7 +279,7 @@ impl RenderOnce for ExpandableSearch {
                 }
                 ClosedSearch::new(row.presence, should_restore_focus)
                     .key(row.key.to_string())
-                    .on_open({ move |()| is_open.set(true) })
+                    .on_open(move |()| is_open.set(true))
                     .into_any_element()
             }))
     }

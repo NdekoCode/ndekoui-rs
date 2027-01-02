@@ -67,7 +67,7 @@ impl RenderOnce for PaneTab {
             .when_some(current_of(is_active), |parent, text| {
                 parent.aria_current(text)
             })
-            .on_click({ move |_| desk.write().pane = pane })
+            .on_click(move |_| desk.write().pane = pane)
             .child(match pane {
                 Pane::Tasks => ListChecksIcon::new().into_any_element(),
                 Pane::Run => WorkflowIcon::new().into_any_element(),

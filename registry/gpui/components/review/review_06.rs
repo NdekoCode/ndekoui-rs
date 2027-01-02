@@ -650,7 +650,7 @@ impl RenderOnce for FileDiff {
             .child(
                 div()
                     .look(Look::new().flex().w_fit().min_w_full().flex_col())
-                    .children(blocks.into_iter().map(|block| block_view_of(block))),
+                    .children(blocks.into_iter().map(block_view_of)),
             )
     }
 }
@@ -1051,7 +1051,7 @@ impl RenderOnce for ChangeSummary {
                         FileItem::new(row.item, row.presence)
                             .key(row.key)
                             .is_open(open.contains(&row.key))
-                            .on_toggle({ move |path| toggle_path(open_paths, notice, path) })
+                            .on_toggle(move |path| toggle_path(open_paths, notice, path))
                     })),
             )
             .when(!has_shown, |parent| {

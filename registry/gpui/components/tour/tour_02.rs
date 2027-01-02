@@ -218,7 +218,7 @@ impl RenderOnce for TaskRow {
                 html::button()
                     .look(head_look())
                     .aria_expanded(list.read().open == Some(index))
-                    .on_click({ move |_| list.write().toggle_open(index) })
+                    .on_click(move |_| list.write().toggle_open(index))
                     .child(
                         div()
                             .look(mark_look())
@@ -280,7 +280,7 @@ impl RenderOnce for TaskRow {
                             parent.child(
                                 Button::new()
                                     .size(ButtonSize::Sm)
-                                    .on_click({ move |_| list.write().finish(index) })
+                                    .on_click(move |_| list.write().finish(index))
                                     .child(TASKS[index].action),
                             )
                         }),
@@ -410,7 +410,7 @@ impl RenderOnce for Tour02 {
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::IconSm)
                                         .aria_label("Hide the checklist")
-                                        .on_click({ move |_| list.write().is_hidden = true })
+                                        .on_click(move |_| list.write().is_hidden = true)
                                         .child(XIcon::new()),
                                 ),
                         )

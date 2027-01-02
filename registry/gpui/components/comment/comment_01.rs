@@ -179,7 +179,7 @@ impl RenderOnce for ThreadView {
                         html::button()
                             .look(text_action_look())
                             .aria_expanded(is_replying())
-                            .on_click({ move |_| is_replying.set(true) })
+                            .on_click(move |_| is_replying.set(true))
                             .child("Reply"),
                     )
                     .when(has_replies, |parent| {
@@ -187,7 +187,7 @@ impl RenderOnce for ThreadView {
                             html::button()
                                 .look(text_action_look())
                                 .aria_expanded(shows_replies())
-                                .on_click({ move |_| shows_replies.toggle() })
+                                .on_click(move |_| shows_replies.toggle())
                                 .child(
                                     ChevronDownIcon::new().look(chevron_look_of(shows_replies())),
                                 )

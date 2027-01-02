@@ -199,7 +199,7 @@ impl RenderOnce for AudioPlayer04 {
                                             .on_mounted(move |event: FocusHandle| {
                                                 opener.set(Some(event))
                                             })
-                                            .on_click({ move |_| is_open.set(true) })
+                                            .on_click(move |_| is_open.set(true))
                                             .child(
                                                 CoverArt::new(track.cover)
                                                     .look(Look::new().size_9()),

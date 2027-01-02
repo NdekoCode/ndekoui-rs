@@ -351,7 +351,7 @@ impl RenderOnce for StoryQuotes {
         let is_in_view = use_in_view(window, cx, card_selector.clone(), IN_VIEW_AMOUNT);
         let is_visible = use_document_visible(window, cx);
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
-        let hold = use_callback(window, cx, { move |_: ()| is_paused.set(true) });
+        let hold = use_callback(window, cx, move |_: ()| is_paused.set(true));
         use_keyboard_arrival(window, cx, card_selector, hold);
         let count = quotes.len();
         let active_index = wrap_index(index(), count);

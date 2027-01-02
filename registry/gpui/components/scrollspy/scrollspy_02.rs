@@ -221,7 +221,7 @@ impl RenderOnce for Scrollspy02 {
                     .tabindex(0)
                     .role(Role::Region)
                     .aria_label("Story")
-                    .on_scroll({ move |_| follow(&base.peek(), reading) })
+                    .on_scroll(move |_| follow(&base.peek(), reading))
                     .child(
                         div()
                             .look(Look::new().flex().flex_col().gap_8().pb_12())

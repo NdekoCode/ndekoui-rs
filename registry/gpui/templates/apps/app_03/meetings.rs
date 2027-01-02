@@ -226,7 +226,7 @@ impl RenderOnce for Meetings {
                 Button::new()
                     .look(Look::new().w_full())
                     .disabled(is_busy)
-                    .on_click({ move |_| start_recording(store) })
+                    .on_click(move |_| start_recording(store))
                     .child(MicIcon::new())
                     .child("Record a meeting"),
             )

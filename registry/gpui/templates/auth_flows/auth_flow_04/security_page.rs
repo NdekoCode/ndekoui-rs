@@ -202,7 +202,7 @@ impl RenderRoots for SecurityPage {
                                 Button::new()
                                     .variant(ButtonVariant::Outline)
                                     .disabled(is_changing())
-                                    .on_click({ move |_| is_changing.set(true) })
+                                    .on_click(move |_| is_changing.set(true))
                                     .child("Change password"),
                             ),
                     )

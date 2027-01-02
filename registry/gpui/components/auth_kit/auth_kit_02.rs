@@ -94,7 +94,7 @@ impl RenderOnce for AuthKit02 {
                 password_error.set(Some(WRONG.to_string()));
             }
         };
-        use_after(window, cx, { move || *is_checking.read() }, WORK_MS, check);
+        use_after(window, cx, move || *is_checking.read(), WORK_MS, check);
 
         let open_password = {
             move || {

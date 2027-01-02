@@ -140,7 +140,7 @@ impl RenderOnce for Navigation {
                                         current_mark_of(section == current),
                                         |parent, text| parent.aria_current(text),
                                     )
-                                    .on_click({ move |_| console.go_to(section) })
+                                    .on_click(move |_| console.go_to(section))
                                     .child(glyph(
                                         icon_of(section),
                                         Look::new().size_4().flex_shrink_0(),

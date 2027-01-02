@@ -165,7 +165,7 @@ fn filled_mark_of(is_filled: bool) -> Option<&'static str> {
 }
 
 fn is_hold_key(event: &KeyDownEvent) -> bool {
-    let key = html::key_of(&event).to_string();
+    let key = html::key_of(event).to_string();
     HOLD_KEYS.contains(&key.as_str())
 }
 
@@ -374,9 +374,9 @@ impl RenderOnce for Button58 {
                     .variant(ButtonVariant::Outline)
                     .data("filled", filled_mark_of(is_filled).is_some())
                     .on_pointer_down(press_pointer)
-                    .on_pointer_up({ move |_| cancel_hold(status) })
-                    .on_pointer_leave({ move |_| cancel_hold(status) })
-                    .on_pointer_cancel({ move |_| cancel_hold(status) })
+                    .on_pointer_up(move |_| cancel_hold(status))
+                    .on_pointer_leave(move |_| cancel_hold(status))
+                    .on_pointer_cancel(move |_| cancel_hold(status))
                     .on_key_down(press_key)
                     .on_key_up(release_key)
                     .on_blur(move |_| cancel_hold(status))

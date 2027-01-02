@@ -129,14 +129,14 @@ impl RenderOnce for SettingsPage {
                     .title("Hide amounts")
                     .line("Covers balances on every page until you show them again.")
                     .is_on(is_hidden)
-                    .on_change({ move |next: bool| wallet.write().is_hidden = next }),
+                    .on_change(move |next: bool| wallet.write().is_hidden = next),
             )
             .child(
                 SettingRow::new()
                     .title("Review before sending")
                     .line("Shows the address and the fee once more.")
                     .is_on(asks_first)
-                    .on_change({ move |next: bool| wallet.write().asks_first = next }),
+                    .on_change(move |next: bool| wallet.write().asks_first = next),
             )
             .child(
                 div()

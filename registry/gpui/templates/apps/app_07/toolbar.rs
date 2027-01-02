@@ -325,7 +325,7 @@ impl RenderRoots for Selection {
                 Button::new()
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
-                    .on_click({ move |_| act(store, |cabinet| cabinet.start_moving()) })
+                    .on_click(move |_| act(store, |cabinet| cabinet.start_moving()))
                     .child(FoldersIcon::new())
                     .child("Move"),
             )
@@ -333,7 +333,7 @@ impl RenderRoots for Selection {
                 Button::new()
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
-                    .on_click({ move |_| delete_selected(store) })
+                    .on_click(move |_| delete_selected(store))
                     .child(TrashIcon::new())
                     .child("Delete"),
             )
@@ -409,7 +409,7 @@ impl RenderOnce for Toolbar {
                             .size(ButtonSize::IconSm)
                             .aria_label("Open the folders")
                             .data("sheet-open=folders", true)
-                            .on_click({ move |_| open_nav(store) })
+                            .on_click(move |_| open_nav(store))
                             .child(MenuIcon::new()),
                     )
                     .child(Trail::new(store))
@@ -417,14 +417,14 @@ impl RenderOnce for Toolbar {
                         Button::new()
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Sm)
-                            .on_click({ move |_| add_folder(store) })
+                            .on_click(move |_| add_folder(store))
                             .child(FolderPlusIcon::new())
                             .child("New folder"),
                     )
                     .child(
                         Button::new()
                             .size(ButtonSize::Sm)
-                            .on_click({ move |_| act(store, |cabinet| cabinet.start_upload()) })
+                            .on_click(move |_| act(store, |cabinet| cabinet.start_upload()))
                             .child(UploadIcon::new())
                             .child("Upload"),
                     )

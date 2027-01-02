@@ -193,7 +193,7 @@ impl RenderOnce for TaskRow {
                 Checkbox::new()
                     .checked(task.is_done)
                     .aria_label(format!("Done: {}", task.text))
-                    .on_checked_change({ move |_| on_toggle.call(id) }),
+                    .on_checked_change(move |_| on_toggle.call(id)),
             )
             .child(
                 div()
@@ -204,7 +204,7 @@ impl RenderOnce for TaskRow {
                             .data("done", task.is_done)
                             .aria_label("Item text")
                             .value(task.text.clone())
-                            .on_input({ move |event| on_rename.call((id, event.value())) }),
+                            .on_input(move |event| on_rename.call((id, event.value()))),
                     )
                     .when(task.is_done, |field| {
                         field.child(div().look(strike_look()).child(task.text.clone()))

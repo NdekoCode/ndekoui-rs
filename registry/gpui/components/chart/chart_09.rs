@@ -937,7 +937,7 @@ impl RenderOnce for Chart09 {
                 select("webhooks", Some(WEBHOOKS_OUTAGE));
             }
         }));
-        steps.push(AutoplayStep::new(2400.0, { move || guide.set(None) }));
+        steps.push(AutoplayStep::new(2400.0, move || guide.set(None)));
         steps.push(AutoplayStep::new(800.0, hold));
         let options = AutoplayOptions::new().loop_after(1600.0).on_reset({
             move || {

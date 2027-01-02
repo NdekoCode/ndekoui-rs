@@ -82,7 +82,7 @@ impl RenderOnce for TeamSections01 {
                 let press = press.clone();
                 move || press.call(SHOWN_ID)
             }),
-            AutoplayStep::new(press_lead, { move || set_open(SHOWN_ID, true) }),
+            AutoplayStep::new(press_lead, move || set_open(SHOWN_ID, true)),
             AutoplayStep::new(4200.0, move || press.call(SHOWN_ID)),
             AutoplayStep::new(press_lead, move || set_open(SHOWN_ID, false)),
         ];
@@ -171,7 +171,7 @@ impl RenderOnce for TeamSections01 {
                                     MemberCard::new(member)
                                         .is_open(shown_ids.contains(&member.id))
                                         .is_pressed(pressed_id == Some(member.id))
-                                        .on_toggle({ move |id: &'static str| toggle(id) }),
+                                        .on_toggle(move |id: &'static str| toggle(id)),
                                 )
                             }))
                             .child(div().child(OpeningCard::new())),

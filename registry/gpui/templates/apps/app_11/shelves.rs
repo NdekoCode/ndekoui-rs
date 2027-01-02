@@ -131,7 +131,7 @@ impl RenderOnce for Generations {
             .children(rows.into_iter().map(|row| {
                 BatchSection::new(row.clone())
                     .key(row.id.to_string())
-                    .on_open({ move |id: u32| studio.write().show(id) })
+                    .on_open(move |id: u32| studio.write().show(id))
             }))
     }
 }
@@ -205,7 +205,7 @@ impl RenderOnce for Collection {
             .children(pictures.into_iter().map(|picture| {
                 PictureTile::new(picture.clone())
                     .key(picture.id.to_string())
-                    .on_open({ move |id: u32| studio.write().show(id) })
+                    .on_open(move |id: u32| studio.write().show(id))
             }))
             .into_any_element()
     }

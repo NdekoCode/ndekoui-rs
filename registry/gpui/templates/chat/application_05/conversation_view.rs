@@ -435,7 +435,7 @@ impl RenderRoots for ConversationView {
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let row_motion = row_presence_of(should_reduce_motion());
         let is_busy = active_id.read().is_some();
-        let finish_reply = use_callback(window, cx, { move |()| state.finish_reply() });
+        let finish_reply = use_callback(window, cx, move |()| state.finish_reply());
         let text_source = active_text();
         let stream = use_text_stream(
             window,

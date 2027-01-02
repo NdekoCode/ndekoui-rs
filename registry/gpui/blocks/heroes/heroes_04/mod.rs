@@ -87,7 +87,7 @@ impl RenderOnce for Heroes04 {
                             let press = press.clone();
                             move || press.call(fact)
                         }),
-                        AutoplayStep::new(PRESS_LEAD_MS as f64, { move || picked.set(fact) }),
+                        AutoplayStep::new(PRESS_LEAD_MS as f64, move || picked.set(fact)),
                     ]
                 })
                 .collect::<Vec<_>>(),

@@ -904,7 +904,7 @@ impl RenderOnce for Bridge {
             .actions(
                 ReplayButton::new()
                     .is_shown(true)
-                    .on_replay({ move |_| pour.pour_again() })
+                    .on_replay(move |_| pour.pour_again())
                     .label("Pour again")
                     .into_any_element(),
             )
@@ -959,7 +959,7 @@ impl RenderOnce for Bridge {
                             .captures_pointer(true)
                             .on_pointer_down(start_drag)
                             .on_pointer_move(drag)
-                            .on_pointer_up({ move |_| is_dragging.set(false) })
+                            .on_pointer_up(move |_| is_dragging.set(false))
                             .on_pointer_cancel(move |_| is_dragging.set(false))
                             .on_key_down(press_key)
                             .child(GridLines::new(scale.clone()).height(PLOT_HEIGHT))
@@ -1018,7 +1018,7 @@ impl RenderOnce for Chart14 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let pour = use_pour(window, cx);
         let steps = vec![
-            AutoplayStep::new(1800.0, { move || pour.pour_again() }),
+            AutoplayStep::new(1800.0, move || pour.pour_again()),
             AutoplayStep::new(READ_AFTER_MS, hold),
         ];
         let options = AutoplayOptions::new().loop_after(1200.0);

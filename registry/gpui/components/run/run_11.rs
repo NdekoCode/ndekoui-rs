@@ -877,8 +877,8 @@ impl RenderOnce for Run11 {
         let announcement = announcement_of(&state);
         let spoken = spoken_unless(is_autoplaying, &announcement).to_string();
         let pressed = session.pressed();
-        let tick = use_callback(window, cx, { move |()| session.act(RetryAction::Tick) });
-        let settle = use_callback(window, cx, { move |()| session.act(RetryAction::Settle) });
+        let tick = use_callback(window, cx, move |()| session.act(RetryAction::Tick));
+        let settle = use_callback(window, cx, move |()| session.act(RetryAction::Settle));
         use_interval(window, cx, tick, TICK_MS, is_ticking);
         use_timeout(window, cx, settle, RETRY_MS as u64, is_settling);
         let kept = use_kept_height(window, cx);
@@ -896,8 +896,8 @@ impl RenderOnce for Run11 {
             .child(
                 ClockGate::new().is_active(session.is_in_view()).child(
                     RetryCard::new(state)
-                        .on_retry_now({ move |()| session.act(RetryAction::RetryNow) })
-                        .on_stop({ move |()| session.act(RetryAction::Stop) })
+                        .on_retry_now(move |()| session.act(RetryAction::RetryNow))
+                        .on_stop(move |()| session.act(RetryAction::Stop))
                         .on_details_open_change({
                             move |is_open: bool| session.act(RetryAction::Details(is_open))
                         })
@@ -911,7 +911,7 @@ impl RenderOnce for Run11 {
                     .child(
                         ReplayButton::new()
                             .is_shown(can_replay)
-                            .on_replay({ move |()| session.restart() }),
+                            .on_replay(move |()| session.restart()),
                     ),
             )
             .child(LiveRegion::new().message(spoken))

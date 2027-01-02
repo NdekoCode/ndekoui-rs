@@ -368,7 +368,7 @@ impl RenderOnce for ReactionChip {
                             .plain(true)
                             .aria_pressed(mine)
                             .aria_label(format!("{name}, {count}. {who}"))
-                            .on_click({ move |_| on_toggle.call(id) })
+                            .on_click(move |_| on_toggle.call(id))
                             .child(glyph_of(id, Look::new().size_3p5()))
                             .child(RollingCount::new().value(count)),
                     )
@@ -427,7 +427,7 @@ impl RenderOnce for PickerButton {
                         .plain(true)
                         .aria_pressed(is_mine)
                         .aria_label(kind.label)
-                        .on_click({ move |_| on_pick.call(id) })
+                        .on_click(move |_| on_pick.call(id))
                         .child(glyph_of(id, Look::new().size_4())),
                 )
                 .child(TooltipContent::new().child(kind.label)),

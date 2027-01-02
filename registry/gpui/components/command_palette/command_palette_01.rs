@@ -175,7 +175,7 @@ impl RenderOnce for CommandPalette01 {
                     .look(Look::new().w_full().max_w_72().justify_start())
                     .variant(ButtonVariant::Outline)
                     .aria_haspopup("dialog")
-                    .on_click({ move |_| is_open.set(true) })
+                    .on_click(move |_| is_open.set(true))
                     .child(SearchIcon::new())
                     .child(
                         div()
@@ -236,7 +236,7 @@ impl RenderOnce for CommandPalette01 {
                                         CommandItem::new()
                                             .key(index)
                                             .value(ACTIONS[index].name)
-                                            .on_select({ move |_: String| run(index) })
+                                            .on_select(move |_: String| run(index))
                                             .child((ACTIONS[index].icon).draw().into_any_element())
                                             .child(
                                                 div()

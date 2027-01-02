@@ -126,7 +126,7 @@ impl RenderOnce for Gantt02 {
         let plans = use_signal(window, cx, || PLANS.to_vec());
         let pushes = use_signal(window, cx, || true);
         let selected = use_signal(window, cx, || "cast");
-        let on_select = use_callback(window, cx, { move |id: &'static str| selected.set(id) });
+        let on_select = use_callback(window, cx, move |id: &'static str| selected.set(id));
         let on_change = use_callback(window, cx, {
             move |changed: Plan| {
                 let next = applied(&plans.peek(), changed, *pushes.peek());
@@ -228,7 +228,7 @@ impl RenderOnce for Gantt02 {
                         Button::new()
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Sm)
-                            .on_click({ move |_| shift(-1) })
+                            .on_click(move |_| shift(-1))
                             .child("One day earlier"),
                     )
                     .child(

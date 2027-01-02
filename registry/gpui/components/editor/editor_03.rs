@@ -278,7 +278,7 @@ impl RenderOnce for Editor03 {
                                     .on_mouse_down(move |_: ClickEvent| prevent_default())
                                     .on_click({
                                         let id = field_id.clone();
-                                        { move |_| use_tool(id.clone(), tool) }
+                                        move |_| use_tool(id.clone(), tool)
                                     })
                                     .child(tool_icon_of(tool))
                             })),
@@ -289,7 +289,7 @@ impl RenderOnce for Editor03 {
                             .label("View")
                             .value(view())
                             .segments(view_segments())
-                            .on_value_change({ move |next| view.set(next) }),
+                            .on_value_change(move |next| view.set(next)),
                     ),
             )
             .child(
@@ -305,7 +305,7 @@ impl RenderOnce for Editor03 {
                                 .aria_label("Markdown source")
                                 .placeholder("Write in Markdown")
                                 .value(text())
-                                .on_input({ move |event| text.set(event.value()) })
+                                .on_input(move |event| text.set(event.value()))
                                 .on_key_down(press_key),
                         ),
                     )

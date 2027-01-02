@@ -170,7 +170,7 @@ fn use_sleep_timer(window: &mut Window, cx: &mut App, player: MediaPlayer) -> Sl
         is_asleep,
     };
     use_hook(window, cx, || player.set_looping(true));
-    let is_counting = use_memo(window, cx, { move || timer.is_counting() });
+    let is_counting = use_memo(window, cx, move || timer.is_counting());
     use_cleanup_effect(window, cx, {
         move || {
             if !is_counting() {

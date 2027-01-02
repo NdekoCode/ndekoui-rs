@@ -314,7 +314,7 @@ impl RenderOnce for Tour03 {
                                             .look(day_look())
                                             .aria_pressed(*day.read() == index)
                                             .disabled(!DAYS[index].1)
-                                            .on_click({ move |_| day.set(index) })
+                                            .on_click(move |_| day.set(index))
                                             .child(DAYS[index].0)
                                     })),
                             ),

@@ -119,7 +119,7 @@ fn block_view_of(
         Block::Text { text } => div()
             .id(index)
             .look(Look::new().text_size(px(15.0)).line_height(rems(1.75)))
-            .children(InlineText::new().text(*text).roots(window, cx))
+            .children(InlineText::new().text(text).roots(window, cx))
             .into_any_element(),
         Block::List { items } => div()
             .id(index)
@@ -144,10 +144,10 @@ fn block_view_of(
                     )
             }))
             .into_any_element(),
-        Block::Code { code } => CodeBlock::new().key(index).code(*code).into_any_element(),
+        Block::Code { code } => CodeBlock::new().key(index).code(code).into_any_element(),
         Block::Callout { tone, text } => Callout::new(*tone)
             .key(index)
-            .children(InlineText::new().text(*text).roots(window, cx))
+            .children(InlineText::new().text(text).roots(window, cx))
             .into_any_element(),
         Block::Install => Install::new(install).key(index).into_any_element(),
         Block::Table { head, rows } => div()
@@ -163,7 +163,7 @@ fn block_view_of(
                             ),
                         ),
                     )
-                    .child(TableBody::new().children(rows.iter().map(|row| table_row_of(row)))),
+                    .child(TableBody::new().children(rows.iter().map(table_row_of))),
             )
             .into_any_element(),
         Block::Links { links } => div()

@@ -785,7 +785,7 @@ impl RenderOnce for Run08 {
                             parent.compaction(compaction)
                         })
                         .can_compact(demo.can_compact())
-                        .on_compact({ move |_: ()| demo.compact() })
+                        .on_compact(move |_: ()| demo.compact())
                         .is_compact_pressed(is_compact_pressed),
                 ),
             )

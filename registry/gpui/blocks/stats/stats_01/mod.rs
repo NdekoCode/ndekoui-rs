@@ -82,13 +82,13 @@ impl RenderOnce for Stats01 {
                 let press = press.clone();
                 move || press.call(PeriodId::Months12)
             }),
-            AutoplayStep::new(lead, { move || period.set(PeriodId::Months12) }),
-            AutoplayStep::new(2600.0, { move || lit_id.set(Some(FigureId::Handoff)) }),
-            AutoplayStep::new(2600.0, { move || lit_id.set(None) }),
+            AutoplayStep::new(lead, move || period.set(PeriodId::Months12)),
+            AutoplayStep::new(2600.0, move || lit_id.set(Some(FigureId::Handoff))),
+            AutoplayStep::new(2600.0, move || lit_id.set(None)),
             AutoplayStep::new(1400.0, move || press.call(PeriodId::Days90)),
-            AutoplayStep::new(lead, { move || period.set(PeriodId::Days90) }),
-            AutoplayStep::new(2600.0, { move || lit_id.set(Some(FigureId::Reply)) }),
-            AutoplayStep::new(2600.0, { move || lit_id.set(None) }),
+            AutoplayStep::new(lead, move || period.set(PeriodId::Days90)),
+            AutoplayStep::new(2600.0, move || lit_id.set(Some(FigureId::Reply))),
+            AutoplayStep::new(2600.0, move || lit_id.set(None)),
         ];
         let options = AutoplayOptions::new().loop_after(LOOP_AFTER_MS).on_reset({
             move || {

@@ -548,7 +548,7 @@ impl RenderOnce for SandboxPreview {
                         html::button()
                             .look(toggle_look)
                             .aria_expanded(is_console_open)
-                            .on_click({ move |_| on_console_open_change.call(!is_console_open) })
+                            .on_click(move |_| on_console_open_change.call(!is_console_open))
                             .child(TerminalIcon::new().look(Look::new().size_3p5()))
                             .child("Console")
                             .child(

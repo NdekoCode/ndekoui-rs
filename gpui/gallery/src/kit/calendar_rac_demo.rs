@@ -47,13 +47,13 @@ impl RenderOnce for AriaCalendarPair {
             .child(
                 Calendar::new()
                     .aria_label("Due date")
-                    .value(date.into())
+                    .value(date)
                     .on_change(move |next| date.set(Some(next))),
             )
             .child(
                 RangeCalendar::new()
                     .aria_label("Sprint dates")
-                    .value(range.into())
+                    .value(range)
                     .on_change(move |next| range.set(Some(next))),
             )
     }

@@ -681,7 +681,7 @@ impl RenderOnce for Chart01 {
             move || change_period(String::from("90"))
         }));
         steps.extend(walk_steps(&WALK_QUARTER, set_guide, quarter_walk));
-        steps.push(AutoplayStep::new(900.0, { move || guide.set(None) }));
+        steps.push(AutoplayStep::new(900.0, move || guide.set(None)));
         steps.push(AutoplayStep::new(500.0, {
             let press = press.clone();
             move || press.call(REFERRAL)

@@ -394,7 +394,7 @@ impl RenderOnce for Crypto13 {
                     .value(view())
                     .segments(segments())
                     .label("Pieces shown")
-                    .on_value_change({ move |next: String| view.set(next) })
+                    .on_value_change(move |next: String| view.set(next))
                     .into_any_element(),
             )
             .map(|parent| {

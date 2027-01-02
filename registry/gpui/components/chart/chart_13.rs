@@ -966,7 +966,7 @@ impl RenderOnce for Chart13 {
         };
         let mut steps = vec![
             AutoplayStep::new(2000.0, move || press.call(PressKey::Reset)),
-            AutoplayStep::new(PRESS_LEAD, { move || trial.set(FunnelTrial::new()) }),
+            AutoplayStep::new(PRESS_LEAD, move || trial.set(FunnelTrial::new())),
         ];
         steps.extend(walk_steps(
             &positions_to(65, 74),
@@ -981,7 +981,7 @@ impl RenderOnce for Chart13 {
         steps.push(AutoplayStep::new(2400.0, hold));
         let options = AutoplayOptions::new()
             .loop_after(1200.0)
-            .on_reset({ move || trial.set(resting_trial()) });
+            .on_reset(move || trial.set(resting_trial()));
         let (demo, kept) = use_chart_demo(window, cx, steps, options);
         let is_reset_pressed = pressed() == Some(PressKey::Reset);
         div()

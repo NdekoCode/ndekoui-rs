@@ -477,7 +477,7 @@ impl RenderOnce for Chat02 {
                 .child(
                     PromptSuggestion::new()
                         .text(text)
-                        .on_click({ move |_| composer.apply_suggestion(text, focus_id.clone()) }),
+                        .on_click(move |_| composer.apply_suggestion(text, focus_id.clone())),
                 )
                 .into_any_element()
         });

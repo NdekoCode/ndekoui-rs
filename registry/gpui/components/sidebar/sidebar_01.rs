@@ -269,7 +269,7 @@ impl RenderOnce for Sidebar01 {
         let active = use_signal(window, cx, || "tasks".to_string());
         let projects = use_signal(window, cx, || FIRST_PROJECTS.map(String::from).to_vec());
         let message = use_signal(window, cx, String::new);
-        let has_read_inbox = use_memo(window, cx, { move || active() == "inbox" });
+        let has_read_inbox = use_memo(window, cx, move || active() == "inbox");
         let unread = use_signal(window, cx, || UNREAD);
         use_effect(window, cx, {
             move || {

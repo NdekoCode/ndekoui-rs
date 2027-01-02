@@ -97,7 +97,7 @@ impl RenderOnce for Testimonials05 {
                             let press = press.clone();
                             move || press.call(CUSTOMERS[index].id.to_string())
                         }),
-                        AutoplayStep::new(PRESS_LEAD_MS as f64, { move || feature(index) }),
+                        AutoplayStep::new(PRESS_LEAD_MS as f64, move || feature(index)),
                     ]
                 })
                 .collect::<Vec<_>>(),

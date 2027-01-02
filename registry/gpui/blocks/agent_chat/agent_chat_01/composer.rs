@@ -108,9 +108,9 @@ fn morph_of(should_reduce_motion: bool) -> PresenceMotion {
 }
 
 fn is_send_key(event: &KeyDownEvent) -> bool {
-    let is_enter = html::key_of(&event) == WebKey::Enter;
+    let is_enter = html::key_of(event) == WebKey::Enter;
     let is_new_line = event.keystroke.modifiers.shift;
-    let is_composing = html::is_composing(&event);
+    let is_composing = html::is_composing(event);
     let is_plain_enter = is_enter && !is_new_line;
     is_plain_enter && !is_composing
 }

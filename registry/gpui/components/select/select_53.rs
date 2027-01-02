@@ -693,24 +693,24 @@ impl RenderOnce for Select53 {
             }
         };
         let mut steps = vec![
-            AutoplayStep::new(2400.0, { move || open_list(WordId::Frequency) }),
+            AutoplayStep::new(2400.0, move || open_list(WordId::Frequency)),
             AutoplayStep::new(900.0, {
                 move || highlight_for(WordId::Frequency, Some("week"))
             }),
-            AutoplayStep::new(700.0, { move || pick_from_demo(WordId::Frequency, "week") }),
-            AutoplayStep::new(1500.0, { move || dialing.set(Some(DialId::Copies)) }),
+            AutoplayStep::new(700.0, move || pick_from_demo(WordId::Frequency, "week")),
+            AutoplayStep::new(1500.0, move || dialing.set(Some(DialId::Copies))),
         ];
         for copies in [33, 36, 39, 42, 45, 48] {
-            steps.push(AutoplayStep::new(130.0, { move || set_copies(copies) }));
+            steps.push(AutoplayStep::new(130.0, move || set_copies(copies)));
         }
-        steps.push(AutoplayStep::new(500.0, { move || dialing.set(None) }));
+        steps.push(AutoplayStep::new(500.0, move || dialing.set(None)));
         steps.push(AutoplayStep::new(1300.0, {
             move || dialing.set(Some(DialId::Hour))
         }));
         for hour in [3, 4, 5] {
-            steps.push(AutoplayStep::new(130.0, { move || set_hour(hour) }));
+            steps.push(AutoplayStep::new(130.0, move || set_hour(hour)));
         }
-        steps.push(AutoplayStep::new(500.0, { move || dialing.set(None) }));
+        steps.push(AutoplayStep::new(500.0, move || dialing.set(None)));
         steps.push(AutoplayStep::new(1300.0, move || open_list(WordId::Scope)));
         steps.push(AutoplayStep::new(900.0, {
             move || {

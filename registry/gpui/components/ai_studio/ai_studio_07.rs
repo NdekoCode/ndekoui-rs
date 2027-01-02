@@ -230,7 +230,7 @@ impl RenderOnce for AiStudio07 {
                                     .size(ButtonSize::Icon)
                                     .aria_label(lock_label_of(locked))
                                     .aria_pressed(locked)
-                                    .on_click({ move |_| is_locked.set(!locked) })
+                                    .on_click(move |_| is_locked.set(!locked))
                                     .map(|parent| {
                                         if locked {
                                             return parent.child(LockIcon::new());
@@ -266,7 +266,7 @@ impl RenderOnce for AiStudio07 {
                                 .key(tile)
                                 .look(tile_look_of(picked() == Some(tile)))
                                 .aria_pressed(picked() == Some(tile))
-                                .on_click({ move |_| picked.set(Some(tile)) })
+                                .on_click(move |_| picked.set(Some(tile)))
                                 .child(
                                     Picture::new()
                                         .look(picture_in_look())

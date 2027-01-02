@@ -590,7 +590,7 @@ impl RenderOnce for FileUpload11 {
                                     Button::new()
                                         .look(Look::new().mt_4())
                                         .variant(ButtonVariant::Outline)
-                                        .on_click({ move |_| actions.open_file_dialog() })
+                                        .on_click(move |_| actions.open_file_dialog())
                                         .child(
                                             UploadIcon::new()
                                                 .look(Look::new().ml_neg_1().opacity(0.6)),
@@ -625,7 +625,7 @@ impl RenderOnce for FileUpload11 {
                                         Button::new()
                                             .variant(ButtonVariant::Outline)
                                             .size(ButtonSize::Sm)
-                                            .on_click({ move |_| actions.open_file_dialog() })
+                                            .on_click(move |_| actions.open_file_dialog())
                                             .child(UploadCloudIcon::new().look(
                                                 Look::new().ml_neg_0p5().size_3p5().opacity(0.6),
                                             ))
@@ -635,7 +635,7 @@ impl RenderOnce for FileUpload11 {
                                         Button::new()
                                             .variant(ButtonVariant::Outline)
                                             .size(ButtonSize::Sm)
-                                            .on_click({ move |_| actions.clear_files() })
+                                            .on_click(move |_| actions.clear_files())
                                             .child(Trash2Icon::new().look(
                                                 Look::new().ml_neg_0p5().size_3p5().opacity(0.6),
                                             ))

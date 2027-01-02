@@ -32,7 +32,7 @@ pub fn has_command(event: &KeyDownEvent) -> bool {
 }
 
 pub fn hold_typing(event: &KeyDownEvent) {
-    let is_escape = html::key_of(&event) == WebKey::Escape;
+    let is_escape = html::key_of(event) == WebKey::Escape;
     if !is_escape {
         stop_propagation();
     }

@@ -214,7 +214,7 @@ impl RenderOnce for Step {
                             .look(choice_look())
                             .role(Role::RadioButton)
                             .aria_checked(survey.read().answers[place] == Some(choice))
-                            .on_click({ move |_| survey.write().choose(choice) })
+                            .on_click(move |_| survey.write().choose(choice))
                             .child(
                                 div()
                                     .look(letter_look())

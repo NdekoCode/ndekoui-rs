@@ -470,7 +470,7 @@ impl RenderOnce for Trace05 {
                             .aria_label("What happened?")
                             .placeholder("What happened?")
                             .value(incident.read().draft.clone())
-                            .on_value_change({ move |next: String| incident.write().draft = next }),
+                            .on_value_change(move |next: String| incident.write().draft = next),
                     )
                     .child(
                         div()

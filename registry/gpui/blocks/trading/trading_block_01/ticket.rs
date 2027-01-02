@@ -403,7 +403,7 @@ impl RenderOnce for OrderTicket {
                         .value(side().id())
                         .segments(side_segments())
                         .label("Side")
-                        .on_value_change({ move |id: String| side.set(Side::from_id(&id)) }),
+                        .on_value_change(move |id: String| side.set(Side::from_id(&id))),
                 )
                 .child(
                     div()

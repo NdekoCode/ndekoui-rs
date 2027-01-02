@@ -101,7 +101,7 @@ fn item_of(scene: &Scene) -> SwapGridItem {
     SwapGridItem {
         id: scene.id.to_string(),
         label: scene.name.to_string(),
-        content: scene_tile(&scene),
+        content: scene_tile(scene),
     }
 }
 

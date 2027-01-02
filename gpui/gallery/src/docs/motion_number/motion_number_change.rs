@@ -142,7 +142,7 @@ impl RenderOnce for MotionNumberChange {
                         TabsList::new()
                             .variant(TabsListVariant::Segmented)
                             .aria_label("Period")
-                            .children(tabs.into_iter()),
+                            .children(tabs),
                     ),
             )
             .child(

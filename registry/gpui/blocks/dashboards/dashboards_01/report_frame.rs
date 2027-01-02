@@ -158,7 +158,7 @@ where
 {
     let requested = use_signal(window, cx, || initial_query);
     let loaded = use_signal(window, cx, || None::<Query>);
-    let is_first_load = use_memo(window, cx, { move || loaded.read().is_none() });
+    let is_first_load = use_memo(window, cx, move || loaded.read().is_none());
     use_cleanup_effect(window, cx, {
         move || {
             let query = requested.cloned();

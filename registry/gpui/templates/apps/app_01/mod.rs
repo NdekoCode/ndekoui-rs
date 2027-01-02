@@ -238,7 +238,7 @@ impl RenderOnce for App01 {
         let store: Store = use_signal(window, cx, first_player);
         let narrow = use_is_narrow(window, cx, SHEETS_BELOW_REM);
         let is_queue_open = use_signal(window, cx, || false);
-        let is_playing = use_memo(window, cx, { move || store.read().is_playing });
+        let is_playing = use_memo(window, cx, move || store.read().is_playing);
         let is_narrow = narrow.is_narrow();
         let is_nav_shown = is_narrow && store.read().is_nav_open;
         let is_queue_shown = is_narrow && is_queue_open();

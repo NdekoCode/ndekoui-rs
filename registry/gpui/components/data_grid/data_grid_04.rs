@@ -367,8 +367,8 @@ fn cell_view(place: Place, base: &str, sheet: Signal<Sheet>) -> AnyElement {
         .id(cell_id_of(base, place))
         .role(Role::GridCell)
         .aria_selected(is_active)
-        .on_click({ move |_| sheet.write().select(place) })
-        .on_double_click({ move |_| sheet.write().edit() })
+        .on_click(move |_| sheet.write().select(place))
+        .on_double_click(move |_| sheet.write().edit())
         .child(text)
         .when(is_editing, |parent| {
             parent.child(
@@ -481,7 +481,7 @@ impl RenderOnce for DataGrid04 {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
                             .disabled(!has_changes)
-                            .on_click({ move |_| sheet.write().undo() })
+                            .on_click(move |_| sheet.write().undo())
                             .child(UndoIcon::new())
                             .child("Undo change"),
                     ),

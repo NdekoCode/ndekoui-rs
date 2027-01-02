@@ -862,7 +862,7 @@ impl RenderOnce for FeedbackForm {
                         .when_some(attachment(), |parent, attachment| {
                             parent.attachment(attachment)
                         })
-                        .on_attach({ move |picked: Attachment| attachment.set(Some(picked)) })
+                        .on_attach(move |picked: Attachment| attachment.set(Some(picked)))
                         .on_remove(move |_| attachment.set(None)),
                 )
                 .child(
@@ -1052,8 +1052,8 @@ impl RenderOnce for FeedbackContent {
             .children(rows.into_iter().map(|row| {
                 StepRow::new(row.item, row.presence, step_variants, kind())
                     .key(row.key.clone())
-                    .on_kind_change({ move |next_kind: FeedbackKind| kind.set(next_kind) })
-                    .on_sent({ move |_| is_sent.set(true) })
+                    .on_kind_change(move |next_kind: FeedbackKind| kind.set(next_kind))
+                    .on_sent(move |_| is_sent.set(true))
                     .on_send_more(send_more)
             }))
     }

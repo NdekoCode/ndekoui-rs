@@ -534,7 +534,7 @@ impl RenderOnce for Input65 {
                                     .size(ButtonSize::IconSm)
                                     .aria_label(reveal_label_of(revealed))
                                     .aria_pressed(revealed)
-                                    .on_click({ move |_| is_revealed.set(!revealed) })
+                                    .on_click(move |_| is_revealed.set(!revealed))
                                     .child(Swap::new().swap_key(revealed.to_string()).content(
                                         move || {
                                             Roots::new()

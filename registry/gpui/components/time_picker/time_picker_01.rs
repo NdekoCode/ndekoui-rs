@@ -171,7 +171,7 @@ impl RenderOnce for TimePicker01 {
                         Button::new()
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Sm)
-                            .on_click({ move |_| copy_first_open(&mut week.write()) })
+                            .on_click(move |_| copy_first_open(&mut week.write()))
                             .child("Same hours every open day"),
                     ),
             )
@@ -278,7 +278,7 @@ impl RenderOnce for TimePicker01 {
                         Button::new()
                             .variant(ButtonVariant::Ghost)
                             .disabled(!is_changed)
-                            .on_click({ move |_| week.set(saved.cloned()) })
+                            .on_click(move |_| week.set(saved.cloned()))
                             .child("Discard"),
                     )
                     .child(

@@ -75,7 +75,7 @@ impl RenderOnce for Auth16 {
         let code_error = use_signal(window, cx, || None::<String>);
         let is_approving = use_signal(window, cx, || false);
 
-        use_hook(window, cx, { move || seconds.set(CODE_SECONDS) });
+        use_hook(window, cx, move || seconds.set(CODE_SECONDS));
 
         use_effect(window, cx, {
             move || {

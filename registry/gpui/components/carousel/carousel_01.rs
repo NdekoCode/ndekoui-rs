@@ -185,7 +185,7 @@ impl RenderOnce for Carousel01 {
                                     .size(ButtonSize::Icon)
                                     .aria_pressed(is_saved())
                                     .aria_label(save_label_of(is_saved()))
-                                    .on_click({ move |_| is_saved.toggle() })
+                                    .on_click(move |_| is_saved.toggle())
                                     .child(HeartIcon::new().look(heart_look_of(is_saved()))),
                             ),
                     )
@@ -209,7 +209,7 @@ impl RenderOnce for Carousel01 {
                                         Button::new()
                                             .variant(ButtonVariant::Outline)
                                             .disabled(nights() == 1)
-                                            .on_click({ move |_| *nights.write() -= 1 })
+                                            .on_click(move |_| *nights.write() -= 1)
                                             .child("One night less"),
                                     )
                                     .child(

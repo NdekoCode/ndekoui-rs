@@ -136,7 +136,7 @@ impl RenderOnce for QueueRow {
                     .child(
                         Swap::new()
                             .swap_key(status_key_of(status))
-                            .content({ move || status_glyph(status) }),
+                            .content(move || status_glyph(status)),
                     ),
             )
             .child(

@@ -751,14 +751,14 @@ impl RenderOnce for Card02 {
                     let press_line = press_line.clone();
                     move || press_line.call("motion")
                 }),
-                AutoplayStep::new(PRESS_LEAD, { move || change_selected("motion", true) }),
+                AutoplayStep::new(PRESS_LEAD, move || change_selected("motion", true)),
                 AutoplayStep::new(1200.0, {
                     let press_line = press_line.clone();
                     move || press_line.call("copy")
                 }),
-                AutoplayStep::new(PRESS_LEAD, { move || change_selected("copy", true) }),
+                AutoplayStep::new(PRESS_LEAD, move || change_selected("copy", true)),
                 AutoplayStep::new(1300.0, move || press_line.call("design")),
-                AutoplayStep::new(PRESS_LEAD, { move || change_selected("design", false) }),
+                AutoplayStep::new(PRESS_LEAD, move || change_selected("design", false)),
                 AutoplayStep::new(1400.0, move || press_start.call(START)),
                 AutoplayStep::new(PRESS_LEAD, start_project),
                 AutoplayStep::new(CONFIRMED_HOLD_MS, hold),

@@ -114,7 +114,7 @@ impl RenderOnce for RailItem {
                     .when_some(current_of(is_active), |parent, text| {
                         parent.aria_current(text)
                     })
-                    .on_click({ move |_| desk.write().open_area(area) })
+                    .on_click(move |_| desk.write().open_area(area))
                     .child(icon_of_area(area).draw().into_any_element()),
             )
             .child(TooltipContent::new().side(Side::Right).child(area.label()))
@@ -209,7 +209,7 @@ impl RenderOnce for AreaTabs {
                     .when_some(current_of(area == current), |parent, text| {
                         parent.aria_current(text)
                     })
-                    .on_click({ move |_| desk.write().open_area(area) })
+                    .on_click(move |_| desk.write().open_area(area))
                     .child(icon_of_area(area).draw().into_any_element())
                     .child(area.label())
             }))

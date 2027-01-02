@@ -48,7 +48,7 @@ fn with_recent(recent: &[&'static str], id: &'static str) -> Vec<&'static str> {
 }
 
 fn is_search_shortcut(event: &KeyDownEvent) -> bool {
-    let key = html::key_of(&event).to_string();
+    let key = html::key_of(event).to_string();
     let is_key = key.to_lowercase() == "k";
     let modifiers = event.keystroke.modifiers;
     let has_command = modifiers.platform || modifiers.control;
@@ -113,7 +113,7 @@ impl RenderOnce for Sidebar07 {
                                                 html::button()
                                                     .look(search_button_look())
                                                     .aria_haspopup("dialog")
-                                                    .on_click({ move |_| is_searching.set(true) })
+                                                    .on_click(move |_| is_searching.set(true))
                                                     .child(
                                                         SearchIcon::new().look(
                                                             Look::new().size_4().flex_shrink_0(),
@@ -189,7 +189,7 @@ impl RenderOnce for Sidebar07 {
                                     CommandItem::new()
                                         .key(page.id)
                                         .value(page.label)
-                                        .on_select({ move |_: String| open_page(page.id) })
+                                        .on_select(move |_: String| open_page(page.id))
                                         .child(glyph(page.icon))
                                         .child(page.label)
                                 }),

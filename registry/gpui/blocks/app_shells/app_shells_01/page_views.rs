@@ -521,7 +521,7 @@ impl RenderOnce for TaskRow {
                 html::button()
                     .look(toggle_button_look())
                     .aria_label(toggle_label)
-                    .on_click({ move |_| on_toggle.call(task.number) })
+                    .on_click(move |_| on_toggle.call(task.number))
                     .child(StatusGlyph::new().is_done(task.is_done)),
             )
             .child(
@@ -762,7 +762,7 @@ impl RenderRoots for TaskListPage {
                             "Every task on this list is done",
                             Button::new()
                                 .variant(ButtonVariant::Outline)
-                                .on_click({ move |_| scope.set(Scope::Done) })
+                                .on_click(move |_| scope.set(Scope::Done))
                                 .child("Show done tasks")
                                 .into_any_element(),
                         ))
@@ -855,7 +855,7 @@ impl RenderOnce for NotificationRow {
         let actor = person_of(notification.actor_id);
         html::button()
             .look(notification_button_look())
-            .on_click({ move |_| on_read.call(notification.id) })
+            .on_click(move |_| on_read.call(notification.id))
             .child(
                 div()
                     .look(Look::new().flex().w_1p5().flex_shrink_0().justify_center())

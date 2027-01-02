@@ -461,7 +461,7 @@ impl RenderOnce for CalendarDatePicker18 {
             .selected(date())
             .on_select(move |next| date.set(next))
             .month(month())
-            .on_month_change({ move |next| month.set(next) })
+            .on_month_change(move |next| month.set(next))
             .start_month(start_month())
             .end_month(end_month())
             .class_names(navigation_on_the_right())

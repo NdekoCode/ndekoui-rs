@@ -59,7 +59,7 @@ impl RenderOnce for ClockGate {
         if self.is_active.is_none() {
             return content;
         }
-        provide(ClockGateContext(is_open.into()), content).into_any_element()
+        provide(ClockGateContext(is_open), content).into_any_element()
     }
 }
 

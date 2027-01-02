@@ -320,7 +320,7 @@ impl RenderOnce for Payment03 {
                         .look(Look::new().grid_cols(1))
                         .aria_label("Default payment method")
                         .value(picked())
-                        .on_value_change({ move |next: String| picked.set(next) })
+                        .on_value_change(move |next: String| picked.set(next))
                         .child(
                             div()
                                 .look(Look::new().flex().flex_col().gap_1p5())

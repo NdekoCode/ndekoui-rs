@@ -116,13 +116,7 @@ impl RenderOnce for AuthKit22 {
                 }
             }
         };
-        use_after(
-            window,
-            cx,
-            { move || proof.read().is_some() },
-            WORK_MS,
-            check,
-        );
+        use_after(window, cx, move || proof.read().is_some(), WORK_MS, check);
 
         let toggle_key = {
             move |_: ClickEvent| {

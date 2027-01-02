@@ -151,14 +151,14 @@ fn cross_edge(store: Store, id: u32, is_down: bool) {
 
 fn press_key(store: Store, block: &Block, event: &KeyDownEvent) {
     hold_typing(event);
-    if html::is_composing(&event) {
+    if html::is_composing(event) {
         return;
     }
     let id = block.id;
     let modifiers = event.keystroke.modifiers;
     let is_moving = modifiers.alt;
     let is_marking = has_command(event);
-    match html::key_of(&event) {
+    match html::key_of(event) {
         WebKey::Enter if is_marking => act(store, |notebook| notebook.toggle_done(id)),
         WebKey::Enter if !modifiers.shift => split_at_caret(store, id),
         WebKey::Backspace if block.text.is_empty() => {

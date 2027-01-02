@@ -147,7 +147,7 @@ impl RenderOnce for WayOutRow {
         div().child(
             html::button()
                 .look(cn([way_out_look(), focus_ring()]))
-                .on_click({ move |_| on_pick.call(way) })
+                .on_click(move |_| on_pick.call(way))
                 .child(glyph)
                 .child(
                     div()
@@ -251,7 +251,7 @@ impl RenderOnce for AuthKit21 {
                 error.set(Some(tries_line_of(left)));
             }
         };
-        use_after(window, cx, { move || *is_checking.read() }, WORK_MS, check);
+        use_after(window, cx, move || *is_checking.read(), WORK_MS, check);
 
         let change_password = {
             move |text: String| {

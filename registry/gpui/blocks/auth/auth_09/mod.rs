@@ -399,7 +399,7 @@ impl RenderOnce for Auth09 {
                                     .look(topic_look())
                                     .aria_pressed(chosen.contains(&topic))
                                     .disabled(is_full && !chosen.contains(&topic))
-                                    .on_click({ move |_| toggle_topic(topic) })
+                                    .on_click(move |_| toggle_topic(topic))
                                     .when(chosen.contains(&topic), |parent| {
                                         parent.child(CheckIcon::new().look(Look::new().size_3p5()))
                                     })

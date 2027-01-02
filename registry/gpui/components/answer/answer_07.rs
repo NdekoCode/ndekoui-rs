@@ -888,7 +888,7 @@ impl RenderOnce for Answer07 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
         let session = use_session(window, cx, config);
-        let is_in_view = use_memo(window, cx, { move || session.is_in_view() });
+        let is_in_view = use_memo(window, cx, move || session.is_in_view());
         let kept = use_kept_height(window, cx);
         let state = session.state();
         let is_autoplaying = session.is_autoplaying();
@@ -924,7 +924,7 @@ impl RenderOnce for Answer07 {
                     .child(
                         ReplayButton::new()
                             .is_shown(can_replay)
-                            .on_replay({ move |()| session.restart() }),
+                            .on_replay(move |()| session.restart()),
                     ),
             )
             .child(LiveRegion::new().message(announcement))

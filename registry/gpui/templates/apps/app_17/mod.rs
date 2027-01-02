@@ -70,12 +70,12 @@ fn act_on_key(event: &KeyDownEvent, desk: Signal<Console>) {
     if is_command {
         return;
     }
-    let is_escape = html::key_of(&event) == WebKey::Escape;
+    let is_escape = html::key_of(event) == WebKey::Escape;
     if is_escape {
         close_payment(desk);
         return;
     }
-    desk.write().press_key(&html::key_of(&event).to_string());
+    desk.write().press_key(&html::key_of(event).to_string());
 }
 
 pub struct App17 {
@@ -122,7 +122,7 @@ impl RenderOnce for App17 {
                     .at_container(px(768.0), |look| look.p_4()),
             )
             .tabindex(-1)
-            .on_key_down({ move |event: KeyDownEvent| act_on_key(&event, desk) })
+            .on_key_down(move |event: KeyDownEvent| act_on_key(&event, desk))
             .child(
                 div()
                     .look(

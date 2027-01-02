@@ -246,7 +246,7 @@ impl RenderOnce for Carousel02 {
                         .look(part_look())
                         .aria_label(format!("Go to {}", step.title))
                         .when(position == index(), |parent| parent.aria_current("step"))
-                        .on_click({ move |_| index.set(position) })
+                        .on_click(move |_| index.set(position))
                         .child(div().look(cn([part_fill_look(), fill_style_of(position, index())])))
                 }),
             ))
@@ -255,7 +255,7 @@ impl RenderOnce for Carousel02 {
                     .look(Look::new().mt_5())
                     .aria_label("Steps")
                     .index(index())
-                    .on_index_change({ move |next: usize| index.set(next) })
+                    .on_index_change(move |next: usize| index.set(next))
                     .child(
                         CarouselContent::new().children(STEPS.into_iter().map(|step| {
                             CarouselItem::new()

@@ -140,8 +140,7 @@ impl RenderOnce for Picture {
                 scene
                     .hills
                     .iter()
-                    .enumerate()
-                    .map(|(_, (d, fill))| paint::path(d).look(Look::new().fill(css_color(&fill)))),
+                    .map(|(d, fill)| paint::path(d).look(Look::new().fill(css_color(fill)))),
             )
     }
 }

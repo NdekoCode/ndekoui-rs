@@ -128,7 +128,7 @@ impl RenderOnce for UserMenu06 {
                                         aria_current_of(current() == row.label),
                                         |parent, text| parent.aria_current(text),
                                     )
-                                    .on_click({ move |_| current.set(row.label) })
+                                    .on_click(move |_| current.set(row.label))
                                     .child((row.icon).draw().into_any_element())
                                     .child(row.label)
                             })),

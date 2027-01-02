@@ -83,7 +83,7 @@ impl RenderOnce for SaveBar {
             .child(
                 Button::new()
                     .variant(ButtonVariant::Ghost)
-                    .on_click({ move |_| matrix.write().discard() })
+                    .on_click(move |_| matrix.write().discard())
                     .child("Discard"),
             )
             .child(

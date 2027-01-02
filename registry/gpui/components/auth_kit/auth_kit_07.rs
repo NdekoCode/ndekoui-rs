@@ -163,16 +163,16 @@ impl RenderOnce for AuthKit07 {
         use_after(
             window,
             cx,
-            { move || state() == PromptState::Working },
+            move || state() == PromptState::Working,
             WORK_MS,
-            { move || state.set(PromptState::SignedIn) },
+            move || state.set(PromptState::SignedIn),
         );
         use_after(
             window,
             cx,
-            { move || state() == PromptState::SignedIn },
+            move || state() == PromptState::SignedIn,
             LEAVE_MS,
-            { move || is_settled.set(true) },
+            move || is_settled.set(true),
         );
 
         let submit = {

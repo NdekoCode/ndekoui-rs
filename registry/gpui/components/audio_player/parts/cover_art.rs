@@ -216,8 +216,7 @@ impl RenderOnce for CoverArt {
                         cover
                             .layers()
                             .iter()
-                            .enumerate()
-                            .map(|(_, layer)| paint::path(layer.d).look((layer.fill)())),
+                            .map(|layer| paint::path(layer.d).look((layer.fill)())),
                     ),
             )
     }

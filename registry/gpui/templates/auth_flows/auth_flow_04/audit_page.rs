@@ -48,7 +48,7 @@ impl RenderRoots for AuditPage {
                             ChoiceSelect::new(&AREA_FILTERS)
                                 .label("Filter by area")
                                 .value(area())
-                                .on_change({ move |next: String| area.set(next) }),
+                                .on_change(move |next: String| area.set(next)),
                         ),
                     ),
             )

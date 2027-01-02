@@ -78,7 +78,7 @@ impl RenderOnce for Headers02 {
                             .child(
                                 NavLinks::new(NAV_LINKS)
                                     .current_id(current)
-                                    .on_navigate({ move |id: &'static str| current_id.set(id) }),
+                                    .on_navigate(move |id: &'static str| current_id.set(id)),
                             ),
                     )
                     .child(

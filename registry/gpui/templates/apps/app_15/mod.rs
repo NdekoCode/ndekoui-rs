@@ -85,7 +85,7 @@ fn act_on_key(event: &KeyDownEvent, office: Signal<Office>) {
     if event.keystroke.modifiers.control || event.keystroke.modifiers.platform {
         return;
     }
-    let key = html::key_of(&event).to_string();
+    let key = html::key_of(event).to_string();
     match key.as_str() {
         "m" | "M" => office.write().toggle_mic(),
         "v" | "V" => office.write().toggle_camera(),
@@ -148,7 +148,7 @@ impl RenderOnce for App15 {
                     .overflow_hidden(),
             )
             .tabindex(-1)
-            .on_key_down({ move |event: KeyDownEvent| act_on_key(&event, office) })
+            .on_key_down(move |event: KeyDownEvent| act_on_key(&event, office))
             .child(
                 div()
                     .look(Look::new().relative().flex().h_full())

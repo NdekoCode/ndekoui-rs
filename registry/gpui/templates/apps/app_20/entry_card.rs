@@ -212,7 +212,7 @@ impl RenderOnce for EntryForm {
                         .placeholder("A line about the day")
                         .rows(3)
                         .value(draft.note.clone())
-                        .on_value_change({ move |text: String| journal.write().draft.note = text }),
+                        .on_value_change(move |text: String| journal.write().draft.note = text),
                 )
                 .child(
                     div()
@@ -394,7 +394,7 @@ impl RenderOnce for EntryCard {
                             Button::new()
                                 .variant(ButtonVariant::Ghost)
                                 .size(ButtonSize::Sm)
-                                .on_click({ move |_| journal.write().is_editing = true })
+                                .on_click(move |_| journal.write().is_editing = true)
                                 .child(PencilIcon::new())
                                 .child("Edit"),
                         )

@@ -247,7 +247,7 @@ impl Settings13 {
 impl RenderOnce for Settings13 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let hub = use_signal(window, cx, Hub::new);
-        let is_working = use_memo(window, cx, { move || hub.read().working.is_some() });
+        let is_working = use_memo(window, cx, move || hub.read().working.is_some());
         use_cleanup_effect(window, cx, {
             move || {
                 if !is_working() {

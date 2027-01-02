@@ -172,7 +172,7 @@ impl RenderOnce for FailingCase {
                             .py_2p5(),
                     ]))
                     .aria_expanded(is_open)
-                    .on_click({ move |_| on_toggle.call(case) })
+                    .on_click(move |_| on_toggle.call(case))
                     .child(
                         div()
                             .look(Look::new().min_w_0().flex_1())
@@ -329,7 +329,7 @@ impl RenderOnce for AiStudioBlock02 {
                                         Trend::new()
                                             .topic(name.clone())
                                             .open(current)
-                                            .on_open({ move |next: usize| run.set(next) }),
+                                            .on_open(move |next: usize| run.set(next)),
                                     ),
                             )
                             .child(

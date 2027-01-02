@@ -303,7 +303,7 @@ impl RenderOnce for NoteView {
                                 Button::new()
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::Sm)
-                                    .on_click({ move |_| review.write().toggle_solved(id) })
+                                    .on_click(move |_| review.write().toggle_solved(id))
                                     .child(solve_text_of(review.read().is_solved(id))),
                             ),
                     )
@@ -381,7 +381,7 @@ impl RenderOnce for NoteForm {
                         .aria_label("Your comment")
                         .placeholder("Your comment")
                         .value(review.read().draft.clone())
-                        .on_value_change({ move |next: String| review.write().draft = next }),
+                        .on_value_change(move |next: String| review.write().draft = next),
                 )
                 .child(
                     div()
@@ -532,7 +532,7 @@ impl RenderOnce for FileRow {
                 Checkbox::new()
                     .aria_label(format!("Read {}", FILES[file].path))
                     .checked(review.read().seen.contains(&file))
-                    .on_checked_change({ move |_: bool| review.write().toggle_seen(file) }),
+                    .on_checked_change(move |_: bool| review.write().toggle_seen(file)),
             )
             .child(
                 html::button()
@@ -540,7 +540,7 @@ impl RenderOnce for FileRow {
                     .when_some(current_of(review.read().file == file), |parent, text| {
                         parent.aria_current(text)
                     })
-                    .on_click({ move |_| review.write().open(file) })
+                    .on_click(move |_| review.write().open(file))
                     .child(
                         div()
                             .look(Look::new().min_w_0().flex_1().truncate())

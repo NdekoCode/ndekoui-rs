@@ -50,7 +50,7 @@ fn scrub_steps(
         let volume = volume_at(position);
         let delay = key_delay_of(index, start_after, SCRUB_STEP_MS);
         let after = delay as f64;
-        let step = AutoplayStep::new(after, { move || write(volume) });
+        let step = AutoplayStep::new(after, move || write(volume));
         steps.push(step);
     }
     steps
@@ -133,8 +133,8 @@ impl RenderOnce for Pricing04 {
         })];
         steps.extend(scrub_steps(START_VOLUME, DEMO_SCRUB_TO, scrub_to, 180));
         steps.extend([
-            AutoplayStep::new(260.0, { move || is_demo_scrubbing.set(false) }),
-            AutoplayStep::new(1800.0, { move || type_text(String::new()) }),
+            AutoplayStep::new(260.0, move || is_demo_scrubbing.set(false)),
+            AutoplayStep::new(1800.0, move || type_text(String::new())),
         ]);
         steps.extend(typing_steps(DEMO_TYPED, type_text, typing));
         steps.push(AutoplayStep::new(600.0, commit));
@@ -204,7 +204,7 @@ impl RenderOnce for Pricing04 {
                                     .hint_id(hint_id)
                                     .on_type(move |text: String| type_text(text))
                                     .on_commit(move |()| commit())
-                                    .on_scrub({ move |next: f64| scrub_to(next) }),
+                                    .on_scrub(move |next: f64| scrub_to(next)),
                             )
                             .child(
                                 VolumeTrack::new(cheapest)

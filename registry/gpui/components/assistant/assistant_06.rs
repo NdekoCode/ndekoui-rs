@@ -349,7 +349,7 @@ impl RenderOnce for Assistant06 {
                                 .key(example)
                                 .size(ButtonSize::Sm)
                                 .variant(ButtonVariant::Outline)
-                                .on_click({ move |_| ask(example.to_string()) })
+                                .on_click(move |_| ask(example.to_string()))
                                 .child(example)
                         }))
                     })

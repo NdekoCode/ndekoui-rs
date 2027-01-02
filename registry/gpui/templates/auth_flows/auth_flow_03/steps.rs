@@ -126,7 +126,7 @@ impl RenderRoots for ChoiceStep {
                     .child(
                         html::button()
                             .look(way_look())
-                            .on_click({ move |_| session.start(Way::Create) })
+                            .on_click(move |_| session.start(Way::Create))
                             .child(
                                 div()
                                     .look(way_mark_look())

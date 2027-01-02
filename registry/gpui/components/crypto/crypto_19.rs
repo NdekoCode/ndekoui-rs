@@ -151,7 +151,7 @@ impl RenderOnce for NetworkGroup {
                 html::button()
                     .look(link_row_look())
                     .aria_expanded(is_open)
-                    .on_click({ move |_| on_toggle.call(index) })
+                    .on_click(move |_| on_toggle.call(index))
                     .child(
                         div()
                             .look(cn([dot_look(), (SERIES[index])()]))
@@ -312,7 +312,7 @@ impl RenderOnce for Crypto19 {
                             .aria_label(segment_label_of(index))
                             .aria_pressed(opened() == Some(index))
                             .data("dimmed", dimmed_of(opened(), index).is_some())
-                            .on_click({ move |_| toggle(index) })
+                            .on_click(move |_| toggle(index))
                     })),
             )
             .child(
@@ -324,7 +324,7 @@ impl RenderOnce for Crypto19 {
                             .key(index)
                             .index(index)
                             .is_open(opened() == Some(index))
-                            .on_toggle({ move |index: usize| toggle(index) })
+                            .on_toggle(move |index: usize| toggle(index))
                     })),
             )
             .child(Illustrative::new())

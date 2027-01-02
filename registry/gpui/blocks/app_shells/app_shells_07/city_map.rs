@@ -256,8 +256,8 @@ impl RenderOnce for CityMap {
             .aria_label("City map. Arrow keys move it, plus and minus zoom, zero shows everything.")
             .on_pointer_down(grab)
             .on_pointer_move(drag)
-            .on_pointer_up({ move |_| city.write().release() })
-            .on_pointer_leave({ move |_| city.write().release() })
+            .on_pointer_up(move |_| city.write().release())
+            .on_pointer_leave(move |_| city.write().release())
             .on_key_down(press)
             .child(
                 canvas(

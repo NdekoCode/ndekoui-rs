@@ -160,9 +160,9 @@ impl RenderOnce for AuthKit06 {
         use_after(
             window,
             cx,
-            { move || step() == Step::Waiting },
+            move || step() == Step::Waiting,
             DEVICE_MS,
-            { move || step.set(Step::Created) },
+            move || step.set(Step::Created),
         );
         let ask_device = { move |_: ClickEvent| step.set(Step::Waiting) };
         let cancel = { move |_: ()| step.set(Step::Failed) };

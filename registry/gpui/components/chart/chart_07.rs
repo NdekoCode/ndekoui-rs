@@ -948,7 +948,7 @@ impl RenderOnce for MetricExplainer {
                                     DriverRow::new(entry, reach)
                                         .is_pinned(pinned == Some(entry.driver.id))
                                         .is_lit(active_id == Some(entry.driver.id))
-                                        .on_preview({ move |id| preview_id.set(id) })
+                                        .on_preview(move |id| preview_id.set(id))
                                         .on_toggle_pin(toggle_pin),
                                 )
                             })),
@@ -1072,7 +1072,7 @@ impl RenderOnce for Chart07 {
         let press_lead = PRESS_LEAD_MS as f64;
         let read_after = read_after_ms() as f64;
         let mut steps = walk_steps(&driver_ids, set_spotlight, walk);
-        steps.push(AutoplayStep::new(900.0, { move || spotlight.set(None) }));
+        steps.push(AutoplayStep::new(900.0, move || spotlight.set(None)));
         steps.push(AutoplayStep::new(600.0, move || press.call(EXPLAIN)));
         steps.push(AutoplayStep::new(press_lead, explain.clone()));
         steps.push(AutoplayStep::new(read_after, hold));

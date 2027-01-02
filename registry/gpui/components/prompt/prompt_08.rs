@@ -1705,7 +1705,7 @@ impl RenderOnce for AskFilter {
         let no_match_line = kept_no_match.cloned();
 
         let has_rendered = use_hook(window, cx, || CopyValue::new(false));
-        use_effect(window, cx, { move || has_rendered.set(true) });
+        use_effect(window, cx, move || has_rendered.set(true));
         let starts_drawn = !has_rendered.cloned();
 
         let slide = use_layout_slide(window, cx);

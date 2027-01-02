@@ -70,7 +70,7 @@ impl RenderOnce for SearchTest {
                             .value(draft())
                             .aria_label("Question")
                             .placeholder("Ask as a customer would")
-                            .on_value_change({ move |next: String| draft.set(next) }),
+                            .on_value_change(move |next: String| draft.set(next)),
                     )
                     .child(
                         Button::new()

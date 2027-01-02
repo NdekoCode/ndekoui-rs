@@ -71,14 +71,14 @@ impl RenderOnce for ArrangeMenu {
                     .children(EDGES.into_iter().map(|(edge, name)| {
                         DropdownMenuItem::new()
                             .key(name)
-                            .on_click({ move |_| act(store, |studio| studio.align(edge)) })
+                            .on_click(move |_| act(store, |studio| studio.align(edge)))
                             .child(name)
                     }))
                     .child(DropdownMenuSeparator::new())
                     .child(
                         DropdownMenuItem::new()
                             .disabled(!can_restack)
-                            .on_click({ move |_| act(store, |studio| studio.restack(true)) })
+                            .on_click(move |_| act(store, |studio| studio.restack(true)))
                             .child("Bring forward"),
                     )
                     .child(
@@ -129,7 +129,7 @@ impl RenderOnce for Actions {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::IconSm)
                     .aria_label("Duplicate")
-                    .on_click({ move |_| act(store, |studio| studio.duplicate()) })
+                    .on_click(move |_| act(store, |studio| studio.duplicate()))
                     .child(CopyPlusIcon::new()),
             )
             .child(

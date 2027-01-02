@@ -66,7 +66,7 @@ impl RenderOnce for AuthKit03 {
                 is_done.set(true);
             }
         };
-        use_after(window, cx, { move || *is_creating.read() }, WORK_MS, finish);
+        use_after(window, cx, move || *is_creating.read(), WORK_MS, finish);
 
         let change_email = {
             move |text: String| {

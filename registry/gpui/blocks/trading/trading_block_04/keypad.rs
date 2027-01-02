@@ -113,7 +113,7 @@ impl RenderOnce for PadKey {
 
         html::button()
             .look(pad_key_look())
-            .on_click({ move |_| on_change.call(with_digit(&value, digit)) })
+            .on_click(move |_| on_change.call(with_digit(&value, digit)))
             .child(digit)
     }
 }

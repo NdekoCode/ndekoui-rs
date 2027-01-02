@@ -97,7 +97,7 @@ fn drag_steps(
         let value = from + offset;
         let delay = key_delay_of(index, start_after, DRAG_STEP_MS);
         let after = delay as f64;
-        let step = AutoplayStep::new(after, { move || write(value) });
+        let step = AutoplayStep::new(after, move || write(value));
         steps.push(step);
     }
     steps

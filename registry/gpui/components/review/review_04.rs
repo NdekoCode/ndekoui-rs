@@ -1118,8 +1118,8 @@ impl RenderOnce for HunkView {
             .role(Role::Region)
             .tabindex(0)
             .aria_label(label)
-            .on_focus_in({ move |_| on_focus_hunk.call(id) })
-            .on_mounted({ move |event: FocusHandle| register_hunk(hunk_nodes, id, event) })
+            .on_focus_in(move |_| on_focus_hunk.call(id))
+            .on_mounted(move |event: FocusHandle| register_hunk(hunk_nodes, id, event))
             .child(
                 div()
                     .look(
@@ -1365,8 +1365,7 @@ impl RenderOnce for Review04 {
                 focus_hunk(hunk_nodes, hunk_id);
             }
         });
-        let focus_on =
-            Callback::new({ move |hunk_id: &'static str| current_id.set(Some(hunk_id)) });
+        let focus_on = Callback::new(move |hunk_id: &'static str| current_id.set(Some(hunk_id)));
         let key_ids = ids.clone();
         let key_streamed = streamed.clone();
         let key_verdicts = current_verdicts.clone();

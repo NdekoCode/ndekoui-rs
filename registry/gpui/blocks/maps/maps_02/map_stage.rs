@@ -426,7 +426,7 @@ impl RenderOnce for RegionMarker {
                     .aria_pressed(is_pinned)
                     .aria_label(label)
                     .data("pinned=true", is_pinned)
-                    .on_click({ move |_| on_toggle.call(region.id) })
+                    .on_click(move |_| on_toggle.call(region.id))
                     .child(
                         div()
                             .look(

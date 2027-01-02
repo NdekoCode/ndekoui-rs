@@ -399,7 +399,7 @@ impl RenderOnce for Kanban07 {
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::Sm)
                                     .disabled(is_idle)
-                                    .on_click({ move |_| send(id) })
+                                    .on_click(move |_| send(id))
                                     .child(format!("To {title}"))
                             }))
                             .child(

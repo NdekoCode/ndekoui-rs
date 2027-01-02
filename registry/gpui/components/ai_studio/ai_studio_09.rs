@@ -407,7 +407,7 @@ impl RenderOnce for AiStudio09 {
                                             .look(Look::new().rounded_full())
                                             .size(ButtonSize::Icon)
                                             .aria_label(play_label_of(playing))
-                                            .on_click({ move |_| is_playing.set(!playing) })
+                                            .on_click(move |_| is_playing.set(!playing))
                                             .map(|parent| {
                                                 if playing {
                                                     return parent.child(PauseIcon::new());

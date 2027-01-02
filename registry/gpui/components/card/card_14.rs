@@ -644,8 +644,8 @@ impl RenderOnce for Card14 {
             window,
             cx,
             vec![
-                AutoplayStep::new(2400.0, { move || period_id.set("afternoon".to_string()) }),
-                AutoplayStep::new(2600.0, { move || period_id.set("evening".to_string()) }),
+                AutoplayStep::new(2400.0, move || period_id.set("afternoon".to_string())),
+                AutoplayStep::new(2600.0, move || period_id.set("evening".to_string())),
                 AutoplayStep::new(2600.0, {
                     move || period_id.set(FIRST_PERIOD_ID.to_string())
                 }),

@@ -269,7 +269,7 @@ impl RenderOnce for Slider26 {
                                                     slider.handle_input_change(&event, 0)
                                                 }
                                             })
-                                            .on_blur({ move |_| commit_input(0) })
+                                            .on_blur(move |_| commit_input(0))
                                             .on_key_down({
                                                 move |event: KeyDownEvent| commit_on_enter(event, 0)
                                             }),

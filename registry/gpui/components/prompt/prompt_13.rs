@@ -468,8 +468,8 @@ impl RenderOnce for CommandRow {
             .look(looks)
             .role(Role::ListBoxOption)
             .aria_selected(is_active)
-            .on_mouse_move({ move |_| on_hover.call(command.id) })
-            .on_click({ move |_| on_pick.call(command) })
+            .on_mouse_move(move |_| on_hover.call(command.id))
+            .on_click(move |_| on_pick.call(command))
             .child(div().look(tile_looks).child(icon_of(command.icon)))
             .child(
                 div()
@@ -995,7 +995,7 @@ impl RenderOnce for SlashComposer {
                 notice.set("Sent".to_string());
             }
         };
-        let pick_callback = use_callback(window, cx, { move |()| pick_highlighted() });
+        let pick_callback = use_callback(window, cx, move |()| pick_highlighted());
         let send_callback = use_callback(window, cx, {
             let send = send.clone();
             move |()| send()
@@ -1121,7 +1121,7 @@ impl RenderOnce for SlashComposer {
                                             .value(current_value)
                                             .on_input(change_value)
                                             .on_key_down(handle_keys)
-                                            .on_focus({ move |_| is_focused.set(true) })
+                                            .on_focus(move |_| is_focused.set(true))
                                             .on_blur(move |_| is_focused.set(false))
                                             .aria_label("Message")
                                             .aria_expanded(is_open)
@@ -1395,7 +1395,7 @@ impl RenderOnce for Prompt13 {
         };
         let mut steps = typing_steps(
             "te",
-            { move |typed: String| value.set(format!("/{typed}")) },
+            move |typed: String| value.set(format!("/{typed}")),
             first_typing,
         );
         steps.extend([
@@ -1403,11 +1403,11 @@ impl RenderOnce for Prompt13 {
                 let press = press.clone();
                 move || press.call(DemoPress::Key(ListKey::Enter))
             }),
-            AutoplayStep::new(PRESS_LEAD, { move || composer.pick_highlighted() }),
+            AutoplayStep::new(PRESS_LEAD, move || composer.pick_highlighted()),
         ]);
         steps.extend(typing_steps(
             "checkout flow",
-            { move |typed: String| value.set(typed) },
+            move |typed: String| value.set(typed),
             argument_typing,
         ));
         steps.extend([
@@ -1415,11 +1415,11 @@ impl RenderOnce for Prompt13 {
                 let press = press.clone();
                 move || press.call(DemoPress::Send)
             }),
-            AutoplayStep::new(PRESS_LEAD, { move || composer.send() }),
+            AutoplayStep::new(PRESS_LEAD, move || composer.send()),
         ]);
         steps.extend(typing_steps(
             "/com",
-            { move |typed: String| value.set(typed) },
+            move |typed: String| value.set(typed),
             second_typing,
         ));
         steps.extend([
@@ -1427,9 +1427,9 @@ impl RenderOnce for Prompt13 {
                 let press = press.clone();
                 move || press.call(DemoPress::Key(ListKey::Enter))
             }),
-            AutoplayStep::new(PRESS_LEAD, { move || composer.pick_highlighted() }),
+            AutoplayStep::new(PRESS_LEAD, move || composer.pick_highlighted()),
             AutoplayStep::new(1400.0, move || press.call(DemoPress::Send)),
-            AutoplayStep::new(PRESS_LEAD, { move || composer.send() }),
+            AutoplayStep::new(PRESS_LEAD, move || composer.send()),
             AutoplayStep::new(2600.0, hold),
         ]);
         let options = AutoplayOptions::new().loop_after(1600.0).on_reset({

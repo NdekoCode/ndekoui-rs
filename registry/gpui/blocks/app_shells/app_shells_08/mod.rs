@@ -178,7 +178,7 @@ impl RenderOnce for Rooms {
                             SidebarMenuItem::new().key(room).child(
                                 SidebarMenuButton::new()
                                     .is_active(current == Some(room))
-                                    .on_click({ move |_| shell.write().open_room(room) })
+                                    .on_click(move |_| shell.write().open_room(room))
                                     .child(FolderIcon::new())
                                     .child(
                                         div()

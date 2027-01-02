@@ -220,7 +220,7 @@ impl RenderOnce for NavLinks {
                 html::tag()
                     .look(Look::new().flex().items_center())
                     .role(Role::List)
-                    .on_pointer_leave({ move |_| hovered.set(None) })
+                    .on_pointer_leave(move |_| hovered.set(None))
                     .children(links.iter().map(|link| {
                         div().id(link.id).child(
                             html::anchor()
@@ -238,7 +238,7 @@ impl RenderOnce for NavLinks {
                                     let link = link.clone();
                                     move |_| highlight(link.id)
                                 })
-                                .on_blur({ move |_| hovered.set(None) })
+                                .on_blur(move |_| hovered.set(None))
                                 .on_click({
                                     let link = link.clone();
                                     let on_navigate = on_navigate.clone();

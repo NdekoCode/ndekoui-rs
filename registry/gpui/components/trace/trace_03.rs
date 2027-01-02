@@ -292,7 +292,7 @@ impl RenderOnce for Trace03 {
         let journal = use_signal(window, cx, Journal::new);
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
-        let is_live = use_memo(window, cx, { move || journal.read().is_live });
+        let is_live = use_memo(window, cx, move || journal.read().is_live);
         use_cleanup_effect(window, cx, {
             move || {
                 if !*is_live.read() {
@@ -336,7 +336,7 @@ impl RenderOnce for Trace03 {
                                     .key(format!("{level:?}"))
                                     .look(chip_look())
                                     .aria_pressed(!journal.read().hidden.contains(&level))
-                                    .on_click({ move |_| journal.write().toggle_level(level) })
+                                    .on_click(move |_| journal.write().toggle_level(level))
                                     .child(div().look(level.dot()).data("aria-hidden", true))
                                     .child(level.name())
                                     .child(
@@ -365,7 +365,7 @@ impl RenderOnce for Trace03 {
                                 Button::new()
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::Sm)
-                                    .on_click({ move |_| journal.write().clear() })
+                                    .on_click(move |_| journal.write().clear())
                                     .child("Clear"),
                             )
                             .child(
@@ -412,7 +412,7 @@ impl RenderOnce for Trace03 {
                                 html::button()
                                     .look(line_look())
                                     .aria_expanded(journal.read().open == Some(line))
-                                    .on_click({ move |_| journal.write().toggle_line(line) })
+                                    .on_click(move |_| journal.write().toggle_line(line))
                                     .child(
                                         div()
                                             .look(

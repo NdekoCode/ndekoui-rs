@@ -158,11 +158,11 @@ impl RenderOnce for PlanRow {
         let Self { step, .. } = self;
 
         let has_rendered = use_hook(window, cx, || CopyValue::new(false));
-        use_effect(window, cx, { move || has_rendered.set(true) });
+        use_effect(window, cx, move || has_rendered.set(true));
         let starts_at_rest = !has_rendered.cloned();
         let status = step.status;
         let swap_key = status.name();
-        let glyph = Drawing::new({ move || glyph_view_of(status, starts_at_rest) });
+        let glyph = Drawing::new(move || glyph_view_of(status, starts_at_rest));
         let ink = step_ink_of(status);
         let title_look = cn([
             Look::new().min_w_0().flex_1().truncate().transition(
@@ -564,7 +564,7 @@ impl RenderOnce for FirstRun {
                             .look(Look::new().flex().flex_col().gap_2())
                             .role(Role::List)
                             .aria_label("Tool calls")
-                            .children(call_rows.into_iter()),
+                            .children(call_rows),
                     ),
             )
             .child(

@@ -308,7 +308,7 @@ impl RenderOnce for DayAgenda {
                             ]))
                             .aria_label(long_date_of(day))
                             .aria_pressed(day == first)
-                            .on_click({ move |_| act(store, |agenda| agenda.go_to(day)) })
+                            .on_click(move |_| act(store, |agenda| agenda.go_to(day)))
                             .child(div().child(short_weekday_of(day)))
                             .child(
                                 div()

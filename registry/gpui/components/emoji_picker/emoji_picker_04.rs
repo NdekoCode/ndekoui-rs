@@ -255,7 +255,7 @@ impl RenderOnce for IconShelf {
                             .role(Role::RadioButton)
                             .aria_label(format!("{label} colour"))
                             .aria_checked(ink() == index)
-                            .on_click({ move |_| ink.set(index) })
+                            .on_click(move |_| ink.set(index))
                             .child(div().look(cn([
                                 Look::new().size_4().rounded_full(),
                                 swatch_style_of(color),

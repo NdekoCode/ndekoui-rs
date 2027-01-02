@@ -383,7 +383,7 @@ impl RenderOnce for DataGrid02 {
                             .child(
                                 Switch::new()
                                     .checked(is_kept())
-                                    .on_checked_change({ move |next| is_kept.set(next) }),
+                                    .on_checked_change(move |next| is_kept.set(next)),
                             )
                             .child("Keep the average in view"),
                     ),

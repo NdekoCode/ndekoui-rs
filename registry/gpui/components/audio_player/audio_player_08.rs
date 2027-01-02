@@ -180,7 +180,7 @@ impl RenderOnce for VoiceBubble {
                                             .samples(samples)
                                             .position(player.position())
                                             .duration(player.duration())
-                                            .on_seek({ move |target| player.seek(target) })
+                                            .on_seek(move |target| player.seek(target))
                                             .label("Seek in the message"),
                                     )
                                     .child(SpeedButton::new().player(player)),
@@ -209,7 +209,7 @@ impl RenderOnce for VoiceBubble {
                                             .variant(ButtonVariant::Ghost)
                                             .size(ButtonSize::Sm)
                                             .aria_expanded(is_open())
-                                            .on_click({ move |_| is_open.toggle() })
+                                            .on_click(move |_| is_open.toggle())
                                             .child(transcript_label_of(is_open()))
                                             .child(ChevronDownIcon::new().look(cn([
                                                 chevron_look(),

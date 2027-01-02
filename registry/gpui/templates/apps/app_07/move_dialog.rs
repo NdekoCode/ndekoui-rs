@@ -96,7 +96,7 @@ impl RenderOnce for MoveDialog {
                                                 html::button()
                                                     .look(cn([choice_look(), indent_of(depth)]))
                                                     .disabled(!cabinet.can_move_to(id))
-                                                    .on_click({ move |_| move_selected(store, id) })
+                                                    .on_click(move |_| move_selected(store, id))
                                                     .child(
                                                         FolderIcon::new().look(
                                                             Look::new()

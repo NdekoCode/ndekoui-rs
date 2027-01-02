@@ -761,7 +761,7 @@ impl RenderOnce for AgentReview02 {
                                 .child(
                                     ReplayButton::new()
                                         .is_shown(can_replay)
-                                        .on_replay({ move |_| session.restart() })
+                                        .on_replay(move |_| session.restart())
                                         .label("Replay the review"),
                                 ),
                         )
@@ -850,7 +850,7 @@ impl RenderOnce for AgentReview02 {
                                                 parent.pressed(pressed)
                                             })
                                             .should_focus(should_focus)
-                                            .on_act({ move |action| session.act(action) })
+                                            .on_act(move |action| session.act(action))
                                             .on_post(post)
                                             .on_apply(apply)
                                     }),

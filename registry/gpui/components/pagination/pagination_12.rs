@@ -181,7 +181,7 @@ impl RenderOnce for Pagination12 {
                                     .href(href_of(previous_page))
                                     .aria_label("Go to previous page")
                                     .is_disabled(is_first_page)
-                                    .on_click({ move |event| go_to_page(event, previous_page) })
+                                    .on_click(move |event| go_to_page(event, previous_page))
                                     .child(ChevronLeftIcon::new()),
                             ),
                         )
@@ -196,7 +196,7 @@ impl RenderOnce for Pagination12 {
                                     .when_some(aria_current_of(page == current), |parent, text| {
                                         parent.aria_current(text)
                                     })
-                                    .on_click({ move |event| go_to_page(event, page) })
+                                    .on_click(move |event| go_to_page(event, page))
                                     .when(page == current, |parent| {
                                         parent.child(CurrentPill::new(
                                             current_pill,

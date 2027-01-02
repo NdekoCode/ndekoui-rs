@@ -1092,7 +1092,7 @@ impl RenderOnce for LassoScatter {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
                     .disabled(!has_selection)
-                    .on_click({ move |_| lasso.clear() })
+                    .on_click(move |_| lasso.clear())
                     .child("Clear selection")
                     .into_any_element(),
             )
@@ -1263,15 +1263,15 @@ impl RenderOnce for Chart11 {
         let max_loop: &'static [PlotPoint] = &MAX_LOOP;
         let swift_loop: &'static [PlotPoint] = &SWIFT_LOOP;
         let steps = vec![
-            AutoplayStep::new(2200.0, { move || lasso.clear() }),
-            AutoplayStep::new(900.0, { move || lasso.trace(swift_loop, TRACE_MS) }),
-            AutoplayStep::new(READ_SWIFT_MS, { move || lasso.clear() }),
-            AutoplayStep::new(900.0, { move || lasso.trace(max_loop, TRACE_MS) }),
+            AutoplayStep::new(2200.0, move || lasso.clear()),
+            AutoplayStep::new(900.0, move || lasso.trace(swift_loop, TRACE_MS)),
+            AutoplayStep::new(READ_SWIFT_MS, move || lasso.clear()),
+            AutoplayStep::new(900.0, move || lasso.trace(max_loop, TRACE_MS)),
             AutoplayStep::new(READ_MAX_MS, hold),
         ];
         let options = AutoplayOptions::new()
             .loop_after(1200.0)
-            .on_reset({ move || lasso.select_lasso(max_loop) });
+            .on_reset(move || lasso.select_lasso(max_loop));
         let (demo, kept) = use_chart_demo(window, cx, steps, options);
         div()
             .look(cn([

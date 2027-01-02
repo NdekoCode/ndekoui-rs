@@ -159,10 +159,10 @@ impl RenderOnce for WorkSplit {
                 .collect::<Vec<_>>(),
             AutoplayOptions::new()
                 .loop_after(f64::from(LOOP_AFTER_MS))
-                .on_reset({ move || tick.set(0) })
+                .on_reset(move || tick.set(0))
                 .enabled(!is_controlled),
         );
-        let is_autoplaying = use_memo(window, cx, { move || autoplay.is_autoplaying() });
+        let is_autoplaying = use_memo(window, cx, move || autoplay.is_autoplaying());
         let restart = { move || autoplay.restart() };
         let shown = shown_of(progress, is_autoplaying(), tick());
         let lit_words = lit_words_of(shown);

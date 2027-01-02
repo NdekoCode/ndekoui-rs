@@ -1428,14 +1428,14 @@ impl RenderOnce for Run09 {
         let raise_time = RAISE_BUSY_MS + RAISE_DONE_MS;
         let regroup_after = raise_time + 1400;
         let steps = vec![
-            AutoplayStep::new(1600.0, { move || is_month_starting.set(true) }),
-            AutoplayStep::new(1000.0, { move || is_month_starting.set(false) }),
+            AutoplayStep::new(1600.0, move || is_month_starting.set(true)),
+            AutoplayStep::new(1000.0, move || is_month_starting.set(false)),
             AutoplayStep::new(RAISE_AFTER_MS, move || press.call(RAISE)),
             AutoplayStep::new(PRESS_LEAD, raise_limit),
             AutoplayStep::new(regroup_after as f64, {
                 move || change_group_by(GroupBy::Agent)
             }),
-            AutoplayStep::new(2200.0, { move || change_group_by(GroupBy::Model) }),
+            AutoplayStep::new(2200.0, move || change_group_by(GroupBy::Model)),
             AutoplayStep::new(1200.0, hold),
         ];
         let options = AutoplayOptions::new()

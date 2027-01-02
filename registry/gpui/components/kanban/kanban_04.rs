@@ -537,7 +537,7 @@ impl RenderOnce for Kanban04 {
             .child(
                 Sheet::new()
                     .open(is_open())
-                    .on_open_change({ move |next: bool| is_open.set(next) })
+                    .on_open_change(move |next: bool| is_open.set(next))
                     .child(SheetContent::new().when_some(shown, |parent, task| {
                         parent.children(
                             TaskSheet::new(task)

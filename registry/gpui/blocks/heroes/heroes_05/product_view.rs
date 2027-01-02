@@ -478,7 +478,7 @@ impl RenderOnce for ProductView {
         let presence = row_presence_of(should_reduce_motion());
         let start_over = { move || requests.set(REQUESTS.to_vec()) };
         let steps = vec![
-            AutoplayStep::new(1800.0, { move || requests.with_mut(add_arrival) }),
+            AutoplayStep::new(1800.0, move || requests.with_mut(add_arrival)),
             AutoplayStep::new(1500.0, {
                 move || {
                     requests.with_mut(|current| add_vote(current, VOTED_ID));

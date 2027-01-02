@@ -216,7 +216,7 @@ impl RenderOnce for DomainRow {
                                 .variant(ButtonVariant::Outline)
                                 .disabled(is_checking())
                                 .focusable_when_disabled(true)
-                                .on_click({ move |_| is_checking.set(true) })
+                                .on_click(move |_| is_checking.set(true))
                                 .child(SwapLabel::new().text(check_label_of(is_checking()))),
                         ),
                 )

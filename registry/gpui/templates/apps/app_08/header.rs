@@ -294,7 +294,7 @@ impl RenderOnce for PaneTabs {
                     .key(pane.label())
                     .look(cn([tab_look(), tab_look_of(pane == shown)]))
                     .aria_pressed(pane == shown)
-                    .on_click({ move |_| desk.write().show_pane(pane) })
+                    .on_click(move |_| desk.write().show_pane(pane))
                     .child(icon_of(pane).draw().into_any_element())
                     .child(pane.label())
             }))

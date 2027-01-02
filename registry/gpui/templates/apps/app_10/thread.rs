@@ -138,7 +138,7 @@ impl RenderOnce for ModelTurn {
                     Button::new()
                         .variant(ButtonVariant::Outline)
                         .size(ButtonSize::Sm)
-                        .on_click({ move |_| on_open.call(version) })
+                        .on_click(move |_| on_open.call(version))
                         .child(FileTextIcon::new())
                         .child(format!("Open version {version}")),
                 )
@@ -215,7 +215,7 @@ impl RenderOnce for EmptyThread {
                         Button::new()
                             .key(suggestion)
                             .variant(ButtonVariant::Outline)
-                            .on_click({ move |_| studio.write().use_suggestion(suggestion) })
+                            .on_click(move |_| studio.write().use_suggestion(suggestion))
                             .child(suggestion)
                     })),
             )
@@ -269,7 +269,7 @@ impl RenderRoots for Thread {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Open projects and files")
-                            .on_click({ move |_| studio.write().is_side_open = true })
+                            .on_click(move |_| studio.write().is_side_open = true)
                             .child(PanelLeftIcon::new()),
                     )
                     .child(
@@ -310,7 +310,7 @@ impl RenderRoots for Thread {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Open the canvas")
-                            .on_click({ move |_| studio.write().is_canvas_open = true })
+                            .on_click(move |_| studio.write().is_canvas_open = true)
                             .child(PanelRightIcon::new()),
                     ),
             )

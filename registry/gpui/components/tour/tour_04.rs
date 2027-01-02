@@ -406,7 +406,7 @@ impl RenderOnce for NewsPage {
                         }
                         parent.child(
                             Button::new()
-                                .on_click({ move |_| board.write().tried.push(index) })
+                                .on_click(move |_| board.write().tried.push(index))
                                 .child(NEWS[index].action),
                         )
                     }),

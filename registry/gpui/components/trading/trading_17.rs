@@ -420,7 +420,7 @@ impl RenderOnce for ReleaseRow {
                         html::button()
                             .look(row_button_look())
                             .aria_expanded(is_open)
-                            .on_click({ move |_| on_toggle.call(release.id) })
+                            .on_click(move |_| on_toggle.call(release.id))
                             .child(
                                 div()
                                     .look(
@@ -481,7 +481,7 @@ impl RenderOnce for ReleaseRow {
                             .disabled(is_out)
                             .aria_pressed(is_reminded)
                             .aria_label(reminder_label_of(is_reminded, &release))
-                            .on_click({ move |_| on_remind.call(release.id) })
+                            .on_click(move |_| on_remind.call(release.id))
                             .map(|parent| {
                                 if is_reminded {
                                     return parent.child(
@@ -569,7 +569,7 @@ impl RenderOnce for Trading17 {
                         .value(least())
                         .segments(impact_segments())
                         .label("Smallest impact shown")
-                        .on_value_change({ move |id: String| least.set(id) }),
+                        .on_value_change(move |id: String| least.set(id)),
                 ),
             )
             .children(DAYS.into_iter().map(|day| {

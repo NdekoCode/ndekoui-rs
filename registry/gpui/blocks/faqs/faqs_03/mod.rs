@@ -155,7 +155,7 @@ impl RenderOnce for Faqs03 {
         let question_word = noun_of(visible.len(), "question", None);
         let is_clear_pressed = pressed == Some("clear");
         let is_clear_search_pressed = pressed == Some("clear-search");
-        let copied_memo = use_memo(window, cx, { move || session.state().copied_id });
+        let copied_memo = use_memo(window, cx, move || session.state().copied_id);
         use_reactive_effect(window, cx, (linked_from_address,), {
             move |(linked,)| {
                 let Some(id) = linked else {
@@ -278,7 +278,7 @@ impl RenderOnce for Faqs03 {
                                                     session.act(FaqAction::Typed { value })
                                                 }
                                             })
-                                            .on_clear({ move |_| session.act(FaqAction::Cleared) }),
+                                            .on_clear(move |_| session.act(FaqAction::Cleared)),
                                     )
                                     .child(
                                         TopicChips::new(counts)
@@ -390,7 +390,7 @@ impl RenderOnce for Faqs03 {
                                             .child(
                                                 ReplayButton::new()
                                                     .is_shown(can_replay)
-                                                    .on_replay({ move |_| session.restart() })
+                                                    .on_replay(move |_| session.restart())
                                                     .label("Replay"),
                                             ),
                                     ),

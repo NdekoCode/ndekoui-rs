@@ -274,7 +274,7 @@ impl RenderRoots for PriceChart {
                                 quote.symbol
                             ))
                             .on_key_down(walk)
-                            .on_pointer_leave({ move |_| desk.write().point_at(None) })
+                            .on_pointer_leave(move |_| desk.write().point_at(None))
                             .child(
                                 div()
                                     .look(

@@ -260,7 +260,7 @@ impl RenderOnce for ItemMenu {
                     .align(Align::End)
                     .child(
                         DropdownMenuItem::new()
-                            .on_click({ move |_| open_item(store, id) })
+                            .on_click(move |_| open_item(store, id))
                             .child(FolderOpenIcon::new())
                             .child("Open"),
                     )
@@ -288,7 +288,7 @@ impl RenderOnce for ItemMenu {
                     )
                     .child(
                         DropdownMenuItem::new()
-                            .on_click({ move |_| act(store, |cabinet| cabinet.toggle_star(id)) })
+                            .on_click(move |_| act(store, |cabinet| cabinet.toggle_star(id)))
                             .child(StarIcon::new())
                             .child(star_name_of(item.is_starred)),
                     )
@@ -434,7 +434,7 @@ impl RenderOnce for FileItem {
             .aria_label(format!("{}, {}, {weight}", item.name, item.kind.name()))
             .aria_pressed(is_chosen)
             .on_click(press)
-            .on_double_click({ move |_| open_item(store, id) })
+            .on_double_click(move |_| open_item(store, id))
             .on_key_down(press_key)
             .into_any_element();
         match look {

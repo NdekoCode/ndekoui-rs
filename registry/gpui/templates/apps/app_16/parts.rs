@@ -117,7 +117,7 @@ impl RenderOnce for PartTabs {
                     .when_some(current_of(tab == current), |parent, text| {
                         parent.aria_current(text)
                     })
-                    .on_click({ move |_| studio.write().tab = tab })
+                    .on_click(move |_| studio.write().tab = tab)
                     .child(tab.label())
             }))
     }

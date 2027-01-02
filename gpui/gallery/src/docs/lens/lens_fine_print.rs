@@ -111,7 +111,7 @@ impl RenderOnce for LensFinePrint {
                             div()
                                 .look(Look::new().mt_3().flex().flex_col().gap_1p5())
                                 .role(Role::List)
-                                .children(LINES.into_iter().map(|item| line_row_of(item))),
+                                .children(LINES.into_iter().map(line_row_of)),
                         )
                         .child(
                             div()

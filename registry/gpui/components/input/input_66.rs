@@ -721,7 +721,7 @@ impl RenderOnce for Input66Demo {
                 Look::new().w_full().max_w_96(),
                 Look::new().min_h(kept.min_height()),
             ]))
-            .on_pointer_enter({ move |event| hover.starts(event) })
+            .on_pointer_enter(move |event| hover.starts(event))
             .on_pointer_leave(move |_| hover.ends())
             .child(
                 WaitlistField::new(people(), field)

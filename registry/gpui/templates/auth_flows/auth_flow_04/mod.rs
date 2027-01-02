@@ -243,7 +243,7 @@ impl RenderOnce for AuthFlow04 {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Icon)
                             .aria_label("Open the settings menu")
-                            .on_click({ move |_| is_menu_open.set(true) })
+                            .on_click(move |_| is_menu_open.set(true))
                             .child(MenuIcon::new()),
                     )
                     .child(

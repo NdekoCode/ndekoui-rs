@@ -125,7 +125,7 @@ impl RenderOnce for LayerRow {
                     .size(ButtonSize::IconSm)
                     .aria_label(format!("Lock {}", shape.name))
                     .aria_pressed(shape.is_locked)
-                    .on_click({ move |_| act(store, |studio| studio.toggle_locked(id)) })
+                    .on_click(move |_| act(store, |studio| studio.toggle_locked(id)))
                     .map(|parent| {
                         if shape.is_locked {
                             return parent.child(LockIcon::new());

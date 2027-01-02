@@ -195,7 +195,7 @@ impl RenderOnce for Attachments {
                             html::button()
                                 .look(tag_close_look())
                                 .aria_label("Remove the passage")
-                                .on_click({ move |_| studio.write().quote = None })
+                                .on_click(move |_| studio.write().quote = None)
                                 .child(XIcon::new()),
                         ),
                 )
@@ -210,7 +210,7 @@ impl RenderOnce for Attachments {
                         html::button()
                             .look(tag_close_look())
                             .aria_label(format!("Remove {}", file.name))
-                            .on_click({ move |_| studio.write().toggle_file(file.id) })
+                            .on_click(move |_| studio.write().toggle_file(file.id))
                             .child(XIcon::new()),
                     )
             }))
@@ -256,8 +256,8 @@ impl RenderOnce for Composer {
             .child(
                 PromptInput::new()
                     .value(draft)
-                    .on_value_change({ move |text: String| studio.write().draft = text })
-                    .on_submit({ move |()| studio.write().send() })
+                    .on_value_change(move |text: String| studio.write().draft = text)
+                    .on_submit(move |()| studio.write().send())
                     .is_loading(is_streaming)
                     .child(Attachments::new(studio))
                     .child(

@@ -414,8 +414,8 @@ impl RenderOnce for ErrorPages02 {
         let is_retrying = use_memo(window, cx, {
             move || session.state().status == LoadStatus::Retrying
         });
-        let attempts = use_memo(window, cx, { move || session.state().attempts });
-        let is_copied = use_memo(window, cx, { move || session.state().is_copied });
+        let attempts = use_memo(window, cx, move || session.state().attempts);
+        let is_copied = use_memo(window, cx, move || session.state().is_copied);
         use_nudge_on_failure(window, cx, state.failures, &actions_name);
         let title = title_of(&state);
         let has_title_changed = use_has_changed(window, cx, title);

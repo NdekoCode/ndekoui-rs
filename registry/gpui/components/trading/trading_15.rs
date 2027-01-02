@@ -238,7 +238,7 @@ impl RenderOnce for Trading15 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let range = use_signal(window, cx, || Range::Quarter);
         let active = use_signal(window, cx, || None::<usize>);
-        let returns = use_memo(window, cx, { move || returns_of(range()) });
+        let returns = use_memo(window, cx, move || returns_of(range()));
         let shown = returns();
         let count = shown.portfolio.len();
         let bounds = bounds_of(&shown);
@@ -320,7 +320,7 @@ impl RenderOnce for Trading15 {
                         .count(count)
                         .height(HEIGHT)
                         .when_some(active(), |parent, active| parent.active(active))
-                        .on_active({ move |index: Option<usize>| active.set(index) })
+                        .on_active(move |index: Option<usize>| active.set(index))
                         .child(
                             div()
                                 .look(cn([

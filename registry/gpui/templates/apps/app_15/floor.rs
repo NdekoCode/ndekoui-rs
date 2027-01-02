@@ -118,7 +118,7 @@ impl RenderOnce for RoomTile {
             ]))
             .data(format!("room={}", room.name), true)
             .aria_pressed(is_selected)
-            .on_click({ move |_| office.write().select(room.id) })
+            .on_click(move |_| office.write().select(room.id))
             .child(
                 div()
                     .look(

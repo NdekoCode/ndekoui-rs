@@ -1174,7 +1174,7 @@ impl RenderOnce for GuardrailDemo {
                     .child(
                         ReplayButton::new()
                             .is_shown(can_replay)
-                            .on_replay({ move |_| demo.restart() })
+                            .on_replay(move |_| demo.restart())
                             .label("Run the checks again"),
                     ),
             )

@@ -220,7 +220,7 @@ impl RenderOnce for Canvas {
         let Self { store, .. } = self;
 
         let measured = use_measured_size(window, cx);
-        let is_fitted = use_memo(window, cx, { move || store.read().is_fitted });
+        let is_fitted = use_memo(window, cx, move || store.read().is_fitted);
         use_effect(window, cx, {
             move || {
                 let size = measured.size();

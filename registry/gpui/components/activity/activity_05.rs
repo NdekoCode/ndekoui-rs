@@ -435,7 +435,7 @@ impl RenderOnce for Activity05 {
         let row_motion = slide_presence_of(should_reduce_motion());
         let feed = use_signal(window, cx, || FIRST_EVENTS.to_vec());
         let inbox = use_signal(window, cx, Inbox::default);
-        let is_exhausted = use_memo(window, cx, { move || is_exhausted_of(&inbox.read()) });
+        let is_exhausted = use_memo(window, cx, move || is_exhausted_of(&inbox.read()));
         use_cleanup_effect(window, cx, {
             move || {
                 if is_exhausted() {

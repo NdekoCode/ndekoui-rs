@@ -165,7 +165,7 @@ impl RenderOnce for MobileNav {
 
         let is_open = use_signal(window, cx, || false);
         let change_open = { move |(open, _reason): (bool, OpenChangeReason)| is_open.set(open) };
-        let close_menu = use_callback(window, cx, { move |()| is_open.set(false) });
+        let close_menu = use_callback(window, cx, move |()| is_open.set(false));
 
         let menu_label = menu_label_of(is_open());
         let trigger_look = cn([

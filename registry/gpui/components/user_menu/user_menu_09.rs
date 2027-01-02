@@ -173,7 +173,7 @@ impl RenderOnce for UserMenu09 {
                                     ACTIONS.iter().map(|action| {
                                         DropdownMenuItem::new()
                                             .key(action.label)
-                                            .on_click({ move |_| run(action) })
+                                            .on_click(move |_| run(action))
                                             .child((action.icon).draw().into_any_element())
                                             .child(action.label)
                                             .child(

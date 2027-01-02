@@ -215,7 +215,7 @@ impl RenderOnce for Signature04 {
                             .size(ButtonSize::Sm)
                             .disabled(is_done())
                             .aria_expanded(is_editing())
-                            .on_click({ move |_| is_editing.toggle() })
+                            .on_click(move |_| is_editing.toggle())
                             .child(PencilIcon::new())
                             .child("Change"),
                     ),
@@ -230,7 +230,7 @@ impl RenderOnce for Signature04 {
                                 .hint("Draw your initials")
                                 .weight(2.5)
                                 .strokes(initials())
-                                .on_strokes_change({ move |next| initials.set(next) }),
+                                .on_strokes_change(move |next| initials.set(next)),
                         )
                         .child(
                             Button::new()
@@ -304,7 +304,7 @@ impl RenderOnce for Signature04 {
                                             .disabled(is_done() || !has_initials)
                                             .on_click({
                                                 let toggle = toggle.clone();
-                                                { move |_| toggle(index) }
+                                                move |_| toggle(index)
                                             })
                                             .map(|parent| {
                                                 if placed()[index] {

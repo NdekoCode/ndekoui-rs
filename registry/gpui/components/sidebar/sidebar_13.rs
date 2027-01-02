@@ -213,7 +213,7 @@ impl RenderOnce for Sidebar13 {
                                                     )
                                                     .size(SidebarMenuButtonSize::Sm)
                                                     .is_active(current() == index)
-                                                    .on_click({ move |_| open_chapter(index) })
+                                                    .on_click(move |_| open_chapter(index))
                                                     .child(
                                                         div()
                                                             .look(

@@ -77,8 +77,8 @@ impl RenderOnce for Slider19 {
                             .on_input({
                                 move |event: FormEvent| slider.handle_input_change(&event, 0)
                             })
-                            .on_blur({ move |_| commit_input(0) })
-                            .on_key_down({ move |event: KeyDownEvent| commit_on_enter(event, 0) })
+                            .on_blur(move |_| commit_input(0))
+                            .on_key_down(move |event: KeyDownEvent| commit_on_enter(event, 0))
                             .aria_label("Minimum distance"),
                     )
                     .child(

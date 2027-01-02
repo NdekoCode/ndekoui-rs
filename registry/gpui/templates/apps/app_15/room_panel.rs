@@ -69,7 +69,7 @@ impl RenderOnce for RoomAction {
         if !is_mine {
             return Button::new()
                 .disabled(is_full)
-                .on_click({ move |_| office.write().enter(room.id) })
+                .on_click(move |_| office.write().enter(room.id))
                 .child(LogInIcon::new())
                 .map(|parent| {
                     if is_full {
@@ -344,7 +344,7 @@ impl RenderOnce for RoomPanel {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Close the room details")
-                            .on_click({ move |_| close_room(office) })
+                            .on_click(move |_| close_room(office))
                             .child(XIcon::new()),
                     ),
             )

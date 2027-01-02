@@ -174,7 +174,7 @@ impl RenderOnce for Sortable03 {
                     .items(order())
                     .aria_label("People to call, in order")
                     .item_look(item_look())
-                    .on_reorder({ move |next: Vec<Responder>| order.set(next) })
+                    .on_reorder(move |next: Vec<Responder>| order.set(next))
                     .get_key(move |responder: Responder| responder.name.to_string())
                     .get_label(move |responder: Responder| responder.name.to_string())
                     .render_item({
@@ -259,7 +259,7 @@ impl RenderOnce for Sortable03 {
                     .child(
                         Button::new()
                             .disabled(is_still)
-                            .on_click({ move |_| state.set(SaveState::Saving) })
+                            .on_click(move |_| state.set(SaveState::Saving))
                             .child(save_label_of(state())),
                     ),
             )

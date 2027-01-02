@@ -304,7 +304,7 @@ impl RenderOnce for Kanban03 {
                 refusal.set(Some(text));
             }
         });
-        let on_drop = use_callback(window, cx, { move |_: Landing| refusal.set(None) });
+        let on_drop = use_callback(window, cx, move |_: Landing| refusal.set(None));
         let news = refusal().unwrap_or_else(|| CALM_LINE.to_string());
         let is_refusal = refusal.read().is_some();
         div()

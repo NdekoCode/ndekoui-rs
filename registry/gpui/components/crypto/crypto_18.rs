@@ -237,7 +237,7 @@ impl RenderOnce for Crypto18 {
                     .look(Look::new().rounded(theme().radius_md))
                     .variant(ButtonVariant::Outline)
                     .size(ButtonSize::Sm)
-                    .on_click({ move |_| is_adding.set(true) })
+                    .on_click(move |_| is_adding.set(true))
                     .child(PlusIcon::new().look(Look::new().size_3p5()))
                     .child("Add")
                     .into_any_element()

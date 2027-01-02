@@ -289,7 +289,7 @@ impl RenderOnce for AiStudio03 {
                                         .aria_pressed(version.number == shown)
                                         .on_click({
                                             let number = version.number;
-                                            { move |_| picked.set(number) }
+                                            move |_| picked.set(number)
                                         })
                                         .child(
                                             Avatar::new()

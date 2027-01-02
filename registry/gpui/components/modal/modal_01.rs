@@ -948,7 +948,7 @@ impl RenderOnce for PendingList {
                             html::button()
                                 .look(more_button_look())
                                 .aria_expanded(expanded)
-                                .on_click({ move |_| is_expanded.set(!expanded) })
+                                .on_click(move |_| is_expanded.set(!expanded))
                                 .child(ChevronDownIcon::new().look(chevron_look_of(expanded)))
                                 .child(
                                     Swap::new()

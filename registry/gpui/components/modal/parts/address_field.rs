@@ -459,7 +459,7 @@ impl RenderOnce for AddressField {
         });
         html::tag()
             .look(own_field_look)
-            .on_click({ move |_| focus_input() })
+            .on_click(move |_| focus_input())
             .data("invalid", invalid_mark.is_some())
             .child(
                 div()

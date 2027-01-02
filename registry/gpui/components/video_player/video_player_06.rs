@@ -362,7 +362,7 @@ impl RenderOnce for VideoPlayer06 {
                                             .when(index == current(), |parent| {
                                                 parent.aria_current("true")
                                             })
-                                            .on_click({ move |_| open_lesson(index) })
+                                            .on_click(move |_| open_lesson(index))
                                             .child(row_glyph_of(row_state_of(index, done())))
                                             .child(
                                                 div()

@@ -305,7 +305,7 @@ impl RenderOnce for EstimateField {
                                         .r#type("button")
                                         .variant(ButtonVariant::Secondary)
                                         .size(ButtonSize::Sm)
-                                        .on_click({ move |_| draft.set(draft_of(preset)) })
+                                        .on_click(move |_| draft.set(draft_of(preset)))
                                         .child(preset_label_of(preset))
                                 }),
                             ))

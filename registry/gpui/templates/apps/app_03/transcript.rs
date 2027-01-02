@@ -273,7 +273,7 @@ impl RenderOnce for Transcript {
                 last.filter(|_| is_followed)
             }
         });
-        let focused = use_memo(window, cx, { move || store.read().focused });
+        let focused = use_memo(window, cx, move || store.read().focused);
         use_effect(window, cx, move || {
             let target = focused().or(last_at());
             if let Some(at) = target {

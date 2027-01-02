@@ -1080,7 +1080,7 @@ impl RenderOnce for AgentTree {
                     let handle_key = handle_key.clone();
                     move |event| handle_key.call(event)
                 })
-                .on_focus({ move |agent_id: String| focused_id.set(Some(agent_id)) })
+                .on_focus(move |agent_id: String| focused_id.set(Some(agent_id)))
                 .on_toggle({
                     let toggle_row = toggle_row.clone();
                     move |event| toggle_row.call(event)

@@ -504,7 +504,7 @@ impl RenderOnce for AiStudio01 {
                                     reset();
                                 }
                             })
-                            .on_keep({ move |_| kept.set(Some(side)) })
+                            .on_keep(move |_| kept.set(Some(side)))
                             .into_any_element()
                     })),
             )

@@ -136,7 +136,7 @@ impl RenderOnce for Teams02 {
                     .child(
                         MorphLabel::new()
                             .value(current.id)
-                            .content({ move || current.name }),
+                            .content(move || current.name),
                     )
                     .child(
                         SlidingCount::new(count_of)

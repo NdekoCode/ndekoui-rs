@@ -151,7 +151,7 @@ impl RenderOnce for UserMenu02 {
                             .child(
                                 DropdownMenuRadioGroup::new()
                                     .value(status())
-                                    .on_value_change({ move |next: String| status.set(next) })
+                                    .on_value_change(move |next: String| status.set(next))
                                     .children(STATUSES.iter().map(|option| {
                                         DropdownMenuRadioItem::new()
                                             .key(option.id)

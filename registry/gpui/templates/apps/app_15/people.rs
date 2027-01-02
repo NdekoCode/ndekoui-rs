@@ -52,7 +52,7 @@ impl RenderOnce for PersonRow {
         div().child(
             html::button()
                 .look(row_look())
-                .on_click({ move |_| office.write().select(person.room) })
+                .on_click(move |_| office.write().select(person.room))
                 .child(Face::new(person.status).name(person.name))
                 .child(
                     div()
@@ -139,7 +139,7 @@ impl RenderOnce for People {
                             .aria_label("Find someone")
                             .placeholder("Find someone")
                             .value(query)
-                            .on_value_change({ move |text: String| office.write().query = text }),
+                            .on_value_change(move |text: String| office.write().query = text),
                     ),
             )
             .when(people.is_empty(), |parent| {

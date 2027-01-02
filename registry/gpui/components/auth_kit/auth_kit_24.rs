@@ -93,7 +93,7 @@ fn filled_mark_of(is_filled: bool) -> Option<&'static str> {
 }
 
 fn is_hold_key(event: &KeyDownEvent) -> bool {
-    let key = html::key_of(&event).to_string();
+    let key = html::key_of(event).to_string();
     HOLD_KEYS.contains(&key.as_str())
 }
 
@@ -140,7 +140,7 @@ impl RenderOnce for HoldButton {
                 on_held.call(());
             }
         };
-        use_after(window, cx, { move || *is_holding.read() }, HOLD_MS, finish);
+        use_after(window, cx, move || *is_holding.read(), HOLD_MS, finish);
 
         let release = {
             move || {

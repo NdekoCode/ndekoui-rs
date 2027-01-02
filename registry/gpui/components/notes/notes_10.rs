@@ -476,11 +476,11 @@ impl RenderOnce for Notes10 {
                                     .label(format!("Role of {}", member.name))
                                     .on_change({
                                         let email = member.email.clone();
-                                        { move |role| set_role(&mut members.write(), &email, role) }
+                                        move |role| set_role(&mut members.write(), &email, role)
                                     })
                                     .on_remove({
                                         let member = member.clone();
-                                        { move |_| remove(member.clone()) }
+                                        move |_| remove(member.clone())
                                     }),
                             )
                     })),
@@ -531,7 +531,7 @@ impl RenderOnce for Notes10 {
                             .child(
                                 Switch::new()
                                     .checked(is_public())
-                                    .on_checked_change({ move |next| is_public.set(next) }),
+                                    .on_checked_change(move |next| is_public.set(next)),
                             ),
                     )
                     .when(is_public(), |parent| {

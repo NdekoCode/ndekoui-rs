@@ -173,7 +173,7 @@ impl RenderOnce for SortHead {
         TableHead::new().look(head_look_of(is_figure)).child(
             html::button()
                 .look(button_look)
-                .on_click({ move |_| on_action.call(AccountsAction::Sorted(column)) })
+                .on_click(move |_| on_action.call(AccountsAction::Sorted(column)))
                 .child(column.label())
                 .child(ArrowUpIcon::new().look(own_arrow_look)),
         )
@@ -713,7 +713,7 @@ impl RenderOnce for AccountsTable {
             .child(
                 TableBody::new()
                     .children(rows.iter().enumerate().flat_map(|(index, account)| {
-                        AccountRow::new(*account, owner_id_of(&state.owners, account))
+                        AccountRow::new(account, owner_id_of(&state.owners, account))
                             .key(account.id)
                             .is_selected(state.selected.contains(&account.id))
                             .is_summary_open(state.open_summaries.contains(&account.id))

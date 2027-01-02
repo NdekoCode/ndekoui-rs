@@ -48,7 +48,7 @@ fn history_key_of(event: &KeyDownEvent, is_typing: bool) -> Option<HistoryKey> {
     if !has_modifier {
         return None;
     }
-    let key_name = html::key_of(&event).to_string();
+    let key_name = html::key_of(event).to_string();
     let key = key_name.to_lowercase();
     if key == "y" {
         return Some(HistoryKey::Redo);

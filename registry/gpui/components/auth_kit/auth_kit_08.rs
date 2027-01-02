@@ -425,7 +425,7 @@ impl RenderOnce for AuthKit08 {
                                 parent.child(
                                     StepAction::new()
                                         .is_quiet(true)
-                                        .on_action({ move |_| is_managing.toggle() })
+                                        .on_action(move |_| is_managing.toggle())
                                         .child(manage_label_of(managing)),
                                 )
                             }),

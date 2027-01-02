@@ -53,7 +53,7 @@ impl RenderOnce for ArticleItem {
                 .look(Look::new().font_weight(FontWeight::NORMAL))
                 .size(SidebarMenuButtonSize::Sm)
                 .is_active(is_active)
-                .on_click({ move |_| reader.write().open(article.id) })
+                .on_click(move |_| reader.write().open(article.id))
                 .child(
                     div()
                         .look(Look::new().min_w_0().flex_1().truncate())

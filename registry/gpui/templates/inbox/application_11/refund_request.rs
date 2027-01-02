@@ -134,7 +134,7 @@ impl RenderOnce for RequestBody {
             .role(Role::Group)
             .tabindex(0)
             .on_key_down(decide_from_keys)
-            .on_focus({ move |_| is_card_focused.set(true) })
+            .on_focus(move |_| is_card_focused.set(true))
             .on_blur(move |_| is_card_focused.set(false))
             .when(is_compact, |parent| {
                 parent.child(div().look(Look::new().sr_only()).child("Issue this refund"))

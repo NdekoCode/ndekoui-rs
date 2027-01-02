@@ -408,7 +408,7 @@ fn piece_view(piece: TextPiece) -> AnyElement {
 
 fn marked_view(text: &str, query: &str) -> Roots {
     let pieces = pieces_of(text, query);
-    Roots::new().children(pieces.into_iter().map(|piece| piece_view(piece)))
+    Roots::new().children(pieces.into_iter().map(piece_view))
 }
 
 fn matches_query(memory: &AgentMemoryItem, query: &str) -> bool {
@@ -671,7 +671,7 @@ fn empty_line_of(query: &str, has_scopes: bool) -> String {
 fn is_save_key(event: &KeyDownEvent) -> bool {
     let modifiers = event.keystroke.modifiers;
     let has_command_key = modifiers.platform || modifiers.control;
-    let is_enter = html::key_of(&event) == WebKey::Enter;
+    let is_enter = html::key_of(event) == WebKey::Enter;
     is_enter && has_command_key
 }
 
@@ -1063,7 +1063,7 @@ impl RenderOnce for AgentMemory {
                                         .look(Look::new().pl_8().pr_8())
                                         .id(search_id.clone())
                                         .value(searched.clone())
-                                        .on_value_change({ move |text: String| query.set(text) })
+                                        .on_value_change(move |text: String| query.set(text))
                                         .r#type("search")
                                         .placeholder("Search what it remembers"),
                                 )

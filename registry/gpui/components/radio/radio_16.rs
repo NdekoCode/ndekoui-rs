@@ -92,7 +92,7 @@ impl RenderOnce for Radio16 {
                         html::label()
                             .key(star)
                             .look(star_option_look())
-                            .on_mouse_enter({ move |_| hover_rating.set(star as i32) })
+                            .on_mouse_enter(move |_| hover_rating.set(star as i32))
                             .child(
                                 RadioGroupItem::new()
                                     .look(Look::new().sr_only())

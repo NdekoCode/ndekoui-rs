@@ -124,7 +124,7 @@ impl App11 {
 impl RenderOnce for App11 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let studio = use_signal(window, cx, Studio::new);
-        let is_running = use_memo(window, cx, { move || studio.read().is_running() });
+        let is_running = use_memo(window, cx, move || studio.read().is_running());
         let shelf = studio.read().shelf;
         let is_settings_open = studio.read().is_settings_open;
         let is_detail_open = studio.read().open.is_some();
@@ -303,7 +303,7 @@ impl RenderOnce for App11 {
                             .side(InlineSheetSide::Bottom)
                             .is_open(is_settings_open)
                             .panel_look(Look::new().max_h_calc(1.0, px(-16.0)).overflow_y_scroll())
-                            .on_close({ move |()| studio.write().is_settings_open = false })
+                            .on_close(move |()| studio.write().is_settings_open = false)
                             .child(SettingsPanel::new(studio)),
                     )
                     .child(LiveRegion::new().message(message)),

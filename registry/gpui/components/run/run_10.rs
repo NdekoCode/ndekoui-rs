@@ -1593,8 +1593,8 @@ impl RenderOnce for Run10 {
         let retry_after = APPLY_MS + ANSWER_AFTER_MS;
         let rest_after = APPLY_MS + 1600;
         let steps = vec![
-            AutoplayStep::new(1500.0, { move || change_period(PeriodId::Month) }),
-            AutoplayStep::new(2400.0, { move || change_period(PeriodId::Week) }),
+            AutoplayStep::new(1500.0, move || change_period(PeriodId::Month)),
+            AutoplayStep::new(2400.0, move || change_period(PeriodId::Week)),
             AutoplayStep::new(1500.0, {
                 let press = press.clone();
                 move || press.call(PressKey::Generate)

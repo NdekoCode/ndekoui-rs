@@ -766,7 +766,7 @@ impl RenderOnce for Docs01 {
                                                         div()
                                                             .look(Look::new().flex().flex_col())
                                                             .role(Role::List)
-                                                            .children(NEXT_STEPS.iter().map(|step| next_step_of(step))),
+                                                            .children(NEXT_STEPS.iter().map(next_step_of)),
                                                     ),
                                             )
                                             .child(

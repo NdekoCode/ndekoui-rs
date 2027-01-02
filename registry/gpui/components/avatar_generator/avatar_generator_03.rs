@@ -154,7 +154,7 @@ impl RenderOnce for AvatarGenerator03 {
                             .aria_label("Names, one per line")
                             .placeholder("One name per line")
                             .value(text())
-                            .on_value_change({ move |next: String| text.set(next) }),
+                            .on_value_change(move |next: String| text.set(next)),
                     )
                     .child(
                         div()
@@ -263,7 +263,7 @@ impl RenderOnce for AvatarGenerator03 {
                                             .aria_label(format!("Draw another one for {name}"))
                                             .on_click({
                                                 let name = name.clone();
-                                                { move |_| rounds.write().push(name.clone()) }
+                                                move |_| rounds.write().push(name.clone())
                                             })
                                             .child(RefreshCwIcon::new().look(Look::new().size_3())),
                                     )

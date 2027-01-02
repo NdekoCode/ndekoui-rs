@@ -363,7 +363,7 @@ impl RenderOnce for AppShells02 {
             .child(
                 Sheet::new()
                     .open(is_navigation_open())
-                    .on_open_change({ move |next: bool| is_navigation_open.set(next) })
+                    .on_open_change(move |next: bool| is_navigation_open.set(next))
                     .child(
                         SheetContent::new()
                             .look(Look::new().bg(theme().sidebar).w_72().gap_0().p_2())

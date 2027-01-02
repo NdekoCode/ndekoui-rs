@@ -428,7 +428,7 @@ impl RenderOnce for AiProduct01 {
                                             .child(
                                                 Swap::new()
                                                     .swap_key(shown.chart_title)
-                                                    .content({ move || shown.chart_title }),
+                                                    .content(move || shown.chart_title),
                                             ),
                                     )
                                     .child(

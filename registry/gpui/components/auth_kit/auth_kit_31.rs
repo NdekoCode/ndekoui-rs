@@ -465,11 +465,11 @@ impl RenderRoots for EmailSection {
                             .key(address.email.clone())
                             .on_verify({
                                 let email = address.email.clone();
-                                { move |_: ()| verify(&email) }
+                                move |_: ()| verify(&email)
                             })
                             .on_primary({
                                 let email = address.email.clone();
-                                { move |_: ()| make_primary(&email) }
+                                move |_: ()| make_primary(&email)
                             })
                             .on_remove({
                                 let email = address.email.clone();

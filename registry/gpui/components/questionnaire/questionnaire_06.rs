@@ -412,7 +412,7 @@ impl RenderOnce for Questionnaire06 {
                                 Button::new()
                                     .look(Look::new().w_full())
                                     .disabled(!review.read().can_send())
-                                    .on_click({ move |_| review.write().stage = Stage::Sending })
+                                    .on_click(move |_| review.write().stage = Stage::Sending)
                                     .when(review.read().stage == Stage::Sending, |parent| {
                                         parent.child(
                                             Spinner::new()

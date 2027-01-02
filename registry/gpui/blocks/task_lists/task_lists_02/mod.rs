@@ -641,7 +641,7 @@ impl RenderOnce for TaskLists02 {
             let start_draft = start_draft.clone();
             move |()| start_draft.call(NEW_TASK_STATUS)
         });
-        let show_active = EventHandler::new({ move |()| scope.set(Scope::Active) });
+        let show_active = EventHandler::new(move |()| scope.set(Scope::Active));
 
         let shown_selected_ids = shown_selected;
         let mut pane_view = {

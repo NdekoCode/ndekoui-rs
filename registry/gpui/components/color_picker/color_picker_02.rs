@@ -188,7 +188,7 @@ impl RenderOnce for ColorPicker02 {
                                     .label(family.name)
                                     .colors(owned(&family.colors))
                                     .value(color())
-                                    .on_pick({ move |next| color.set(next) }),
+                                    .on_pick(move |next| color.set(next)),
                             )
                     })),
             )

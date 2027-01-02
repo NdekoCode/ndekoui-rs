@@ -425,7 +425,7 @@ impl RenderOnce for ToolBar {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Zoom out")
-                            .on_click({ move |_| viewport.zoom_by(-1) })
+                            .on_click(move |_| viewport.zoom_by(-1))
                             .child(ZoomOutIcon::new()),
                     )
                     .child(ZoomValue::new(store))
@@ -436,7 +436,7 @@ impl RenderOnce for ToolBar {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Zoom in")
-                            .on_click({ move |_| viewport.zoom_by(1) })
+                            .on_click(move |_| viewport.zoom_by(1))
                             .child(ZoomInIcon::new()),
                     )
                     .child(

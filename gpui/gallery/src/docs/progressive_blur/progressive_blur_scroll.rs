@@ -115,7 +115,7 @@ impl RenderOnce for ProgressiveBlurScroll {
                     .role(Role::List)
                     .tabindex(0)
                     .aria_label("Change log")
-                    .children(RELEASES.into_iter().map(|item| row_of(item))),
+                    .children(RELEASES.into_iter().map(row_of)),
             )
             .child(
                 ProgressiveBlur::new()

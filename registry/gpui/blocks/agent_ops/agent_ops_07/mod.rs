@@ -343,7 +343,7 @@ impl RenderOnce for AgentOps07 {
                                                 .child(
                                                     ReplayButton::new()
                                                         .is_shown(can_replay)
-                                                        .on_replay({ move |_| session.restart() })
+                                                        .on_replay(move |_| session.restart())
                                                         .label("Replay the setup"),
                                                 )
                                                 .child(

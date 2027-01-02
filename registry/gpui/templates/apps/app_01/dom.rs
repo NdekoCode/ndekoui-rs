@@ -8,7 +8,7 @@ pub fn focus_later(selector: &'static str) {
 }
 
 pub fn key_of(event: &KeyDownEvent) -> String {
-    html::key_of(&event).to_string()
+    html::key_of(event).to_string()
 }
 
 pub fn has_command(event: &KeyDownEvent) -> bool {
@@ -17,7 +17,7 @@ pub fn has_command(event: &KeyDownEvent) -> bool {
 }
 
 pub fn hold_typing(event: &KeyDownEvent) {
-    let is_escape = html::key_of(&event) == WebKey::Escape;
+    let is_escape = html::key_of(event) == WebKey::Escape;
     if !is_escape {
         stop_propagation();
     }

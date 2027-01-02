@@ -175,9 +175,9 @@ impl RenderOnce for AuthKit10 {
         use_after(
             window,
             cx,
-            { move || step() == Step::Redirecting },
+            move || step() == Step::Redirecting,
             REDIRECT_MS,
-            { move || step.set(Step::Done) },
+            move || step.set(Step::Done),
         );
         let submit = {
             move |_: FormEvent| {

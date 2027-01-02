@@ -895,7 +895,7 @@ impl RenderOnce for Subtask08 {
                         );
                     }
                 }),
-                AutoplayStep::new(1800.0, { move || set_ticked("prep-notes", "sana") }),
+                AutoplayStep::new(1800.0, move || set_ticked("prep-notes", "sana")),
                 AutoplayStep::new(1600.0, {
                     move || {
                         let shown = Typing {
@@ -908,7 +908,7 @@ impl RenderOnce for Subtask08 {
                 AutoplayStep::new(1000.0, move || {
                     add_item("Book the launch call".to_string(), OpenGroup::Prep, "mei");
                 }),
-                AutoplayStep::new(1800.0, { move || set_ticked("launch-email", "tomas") }),
+                AutoplayStep::new(1800.0, move || set_ticked("launch-email", "tomas")),
                 AutoplayStep::new(1800.0, move || set_ticked("prep-pricing", "sana")),
                 AutoplayStep::new(1600.0, || {}),
             ],

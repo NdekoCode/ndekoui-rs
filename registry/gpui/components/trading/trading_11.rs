@@ -154,7 +154,7 @@ impl RenderOnce for TapeItem {
             .look(item_look())
             .tabindex(tab_stop)
             .aria_pressed(is_picked)
-            .on_click({ move |_| on_pick.call(symbol) })
+            .on_click(move |_| on_pick.call(symbol))
             .child(CompanyMark::new().seed(quote.listing.name))
             .child(
                 div()
@@ -228,7 +228,7 @@ impl RenderOnce for Trading11 {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label(pause_label_of(is_held()))
-                            .on_click({ move |_| is_held.toggle() })
+                            .on_click(move |_| is_held.toggle())
                             .map(|parent| {
                                 if is_held() {
                                     return parent.child(PlayIcon::new());

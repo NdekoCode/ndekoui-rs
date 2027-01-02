@@ -198,7 +198,7 @@ impl RenderOnce for FanStack {
             .role(Role::Group)
             .aria_label(label)
             .tabindex(0)
-            .on_pointer_down({ move |event: PointerEvent| last_pointer.set(event.pointer_type()) })
+            .on_pointer_down(move |event: PointerEvent| last_pointer.set(event.pointer_type()))
             .on_click({
                 move |_| {
                     let is_touch = last_pointer() == TOUCH;
@@ -222,7 +222,7 @@ impl RenderOnce for FanStack {
                 is_focused.set(false);
                 is_tapped.set(false);
             })
-            .on_pointer_enter({ move |event| hover.starts(event) })
+            .on_pointer_enter(move |event| hover.starts(event))
             .on_pointer_leave(move |_| hover.ends())
             .children(cards.into_iter().enumerate().map(|(index, card)| {
                 div()
@@ -362,12 +362,12 @@ impl RenderOnce for Effect01 {
         let is_fanned = use_signal(window, cx, || false);
         let hover = use_hover(window, cx);
         let steps = vec![
-            AutoplayStep::new(1200.0, { move || is_fanned.set(true) }),
-            AutoplayStep::new(2400.0, { move || is_fanned.set(false) }),
+            AutoplayStep::new(1200.0, move || is_fanned.set(true)),
+            AutoplayStep::new(2400.0, move || is_fanned.set(false)),
         ];
         let options = AutoplayOptions::new()
             .loop_after(1500.0)
-            .on_reset({ move || is_fanned.set(false) })
+            .on_reset(move || is_fanned.set(false))
             .enabled(!hover.is_hovered());
         let autoplay = use_autoplay(window, cx, steps, options);
         use_effect(window, cx, {
@@ -388,7 +388,7 @@ impl RenderOnce for Effect01 {
 
         html::tag()
             .look(Look::new().flex().w_full().justify_center().py_2())
-            .on_pointer_enter({ move |event| hover.starts(event) })
+            .on_pointer_enter(move |event| hover.starts(event))
             .on_pointer_leave(move |_| hover.ends())
             .child(
                 FanStack::new(cards)

@@ -123,7 +123,7 @@ impl RenderOnce for DirectionalDrawerShare {
                     .child(
                         div()
                             .look(Look::new().flex().flex_col())
-                            .children(TARGETS.into_iter().map(|target| share_row(target))),
+                            .children(TARGETS.into_iter().map(share_row)),
                     ),
             )
     }

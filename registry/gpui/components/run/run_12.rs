@@ -290,8 +290,8 @@ impl RenderOnce for LiveAmount {
         let Self { step, figure, .. } = self;
 
         let now = use_live_now(window, cx, LIVE_TICK_MS, true);
-        let text = live_text_of(&step, figure, now());
-        text
+
+        live_text_of(&step, figure, now())
     }
 }
 
@@ -1205,7 +1205,7 @@ impl RenderOnce for Run12 {
                     .child(
                         ReplayButton::new()
                             .is_shown(can_replay)
-                            .on_replay({ move |()| session.restart() }),
+                            .on_replay(move |()| session.restart()),
                     ),
             )
             .child(LiveRegion::new().message(spoken))

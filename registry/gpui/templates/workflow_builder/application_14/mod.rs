@@ -119,7 +119,7 @@ impl RenderOnce for Application14 {
         let deselect = use_callback(window, cx, {
             move |_: ()| session.act(BuilderAction::Selected { id: None })
         });
-        let take_over = use_callback(window, cx, { move |_: ()| session.take_over() });
+        let take_over = use_callback(window, cx, move |_: ()| session.take_over());
         let viewport = use_viewport(window, cx, &layout, deselect, take_over);
         let advance_run = use_callback(window, cx, {
             move |(token, beat): (u32, u32)| {
@@ -171,7 +171,7 @@ impl RenderOnce for Application14 {
                                         .is_running(is_running)
                                         .pressed(pressed)
                                         .can_replay(can_replay)
-                                        .on_replay({ move |_: ()| session.restart() })
+                                        .on_replay(move |_: ()| session.restart())
                                         .on_rename({
                                             let callback = handlers.rename_workflow.clone();
                                             move |event| callback.call(event)

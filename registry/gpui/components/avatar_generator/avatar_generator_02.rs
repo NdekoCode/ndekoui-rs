@@ -235,7 +235,7 @@ impl RenderOnce for AvatarGenerator02 {
                                     .look(tab_look())
                                     .role(Role::Tab)
                                     .aria_selected(feature() == choice)
-                                    .on_click({ move |_| feature.set(choice) })
+                                    .on_click(move |_| feature.set(choice))
                                     .child(choice.label())
                             })),
                     )

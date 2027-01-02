@@ -129,7 +129,7 @@ impl RenderOnce for MagicCardUsage {
                     .p_6()
                     .sm(|look| look.grid_cols(2)),
             )
-            .children(USAGE.into_iter().map(|item| usage_card_of(item)))
+            .children(USAGE.into_iter().map(usage_card_of))
             .child(
                 div()
                     .look(

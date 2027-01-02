@@ -133,7 +133,7 @@ impl RenderOnce for TradingBlock02 {
                         Button::new()
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Sm)
-                            .on_click({ move |_| is_running.toggle() })
+                            .on_click(move |_| is_running.toggle())
                             .map(|parent| {
                                 if is_running() {
                                     return parent

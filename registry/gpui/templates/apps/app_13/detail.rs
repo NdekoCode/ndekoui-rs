@@ -157,7 +157,7 @@ impl RenderOnce for Offers {
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::Sm)
                                     .aria_label(format!("Send for {}", row.cargo))
-                                    .on_click({ move |_| fleet.write().send(id, row.id) })
+                                    .on_click(move |_| fleet.write().send(id, row.id))
                                     .child("Send"),
                             )
                     })),
@@ -228,7 +228,7 @@ impl RenderOnce for Detail {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Close the vehicle")
-                            .on_click({ move |_| fleet.write().selected = None })
+                            .on_click(move |_| fleet.write().selected = None)
                             .child(XIcon::new()),
                     ),
             )
@@ -284,7 +284,7 @@ impl RenderOnce for Detail {
                                 .variant(ButtonVariant::Outline)
                                 .size(ButtonSize::Sm)
                                 .disabled(!vehicle.can_hold)
-                                .on_click({ move |_| fleet.write().hold(id) })
+                                .on_click(move |_| fleet.write().hold(id))
                                 .child("Hold"),
                         )
                     })
@@ -293,7 +293,7 @@ impl RenderOnce for Detail {
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Sm)
                             .disabled(!vehicle.can_return)
-                            .on_click({ move |_| fleet.write().recall(id) })
+                            .on_click(move |_| fleet.write().recall(id))
                             .child("Return to dock"),
                     ),
             )

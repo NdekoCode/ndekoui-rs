@@ -257,7 +257,7 @@ impl RenderOnce for HomeCard {
                             .variant(ButtonVariant::Ghost)
                             .aria_pressed(is_saved)
                             .aria_label(save_label_of(home.name, is_saved))
-                            .on_click({ move |_| on_save.call(index) })
+                            .on_click(move |_| on_save.call(index))
                             .child(BookmarkIcon::new()),
                     ),
             )
@@ -482,20 +482,23 @@ impl RenderOnce for Assistant10 {
                             Button::new()
                                 .size(ButtonSize::Sm)
                                 .variant(ButtonVariant::Ghost)
-                                .on_click({ move |_| refine.set(None) })
+                                .on_click(move |_| refine.set(None))
                                 .child("Show all three"),
                         )
                     })
-                    .children(REFINES.into_iter().filter_map(|(value, label)| {
-                        (current != Some(value)).then(|| {
-                            Button::new()
-                                .key(value)
-                                .size(ButtonSize::Sm)
-                                .variant(ButtonVariant::Outline)
-                                .on_click({ move |_| refine.set(Some(value)) })
-                                .child(label)
-                        })
-                    })),
+                    .children(
+                        REFINES
+                            .into_iter()
+                            .filter(|&(value, _label)| current != Some(value))
+                            .map(|(value, label)| {
+                                Button::new()
+                                    .key(value)
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Outline)
+                                    .on_click(move |_| refine.set(Some(value)))
+                                    .child(label)
+                            }),
+                    ),
             )
             .child(div().look(hint_look()).child(format!(
                 "{} saved. {}.",

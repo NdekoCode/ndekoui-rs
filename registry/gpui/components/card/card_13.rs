@@ -801,17 +801,17 @@ impl RenderOnce for Card13 {
                     let press = press.clone();
                     move || press.call("wed".to_string())
                 }),
-                AutoplayStep::new(PRESS_LEAD, { move || selected_id.set("wed".to_string()) }),
+                AutoplayStep::new(PRESS_LEAD, move || selected_id.set("wed".to_string())),
                 AutoplayStep::new(2200.0, {
                     let press = press.clone();
                     move || press.call("thu".to_string())
                 }),
-                AutoplayStep::new(PRESS_LEAD, { move || selected_id.set("thu".to_string()) }),
+                AutoplayStep::new(PRESS_LEAD, move || selected_id.set("thu".to_string())),
                 AutoplayStep::new(2200.0, {
                     let press = press.clone();
                     move || press.call("sat".to_string())
                 }),
-                AutoplayStep::new(PRESS_LEAD, { move || selected_id.set("sat".to_string()) }),
+                AutoplayStep::new(PRESS_LEAD, move || selected_id.set("sat".to_string())),
                 AutoplayStep::new(2200.0, move || press.call(LAST_NIGHT_ID.to_string())),
                 AutoplayStep::new(PRESS_LEAD, {
                     move || selected_id.set(LAST_NIGHT_ID.to_string())

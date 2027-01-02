@@ -843,7 +843,7 @@ impl RenderOnce for JobRow {
                             .child(
                                 Swap::new()
                                     .swap_key(job.status.key())
-                                    .content({ move || JobStatusLine::new(job) }),
+                                    .content(move || JobStatusLine::new(job)),
                             )
                             .when(is_failed, |parent| {
                                 parent.child(
@@ -853,7 +853,7 @@ impl RenderOnce for JobRow {
                                         .variant(ButtonVariant::Outline)
                                         .size(ButtonSize::Sm)
                                         .aria_label(format!("Retry {}", job.title))
-                                        .on_click({ move |_: ClickEvent| on_retry.call(id) })
+                                        .on_click(move |_: ClickEvent| on_retry.call(id))
                                         .child(RotateCcwIcon::new())
                                         .child("Retry"),
                                 )
@@ -1089,7 +1089,7 @@ impl RenderOnce for Run14 {
         let can_replay = is_over && is_done_playing;
         let announcement = announcement_of(&state);
         let spoken = spoken_unless(is_autoplaying, &announcement).to_string();
-        let tick = use_callback(window, cx, { move |()| session.act(QueueAction::Tick) });
+        let tick = use_callback(window, cx, move |()| session.act(QueueAction::Tick));
         use_interval(window, cx, tick, TICK_MS, is_ticking);
         let kept = use_kept_height(window, cx);
         div()
@@ -1107,8 +1107,8 @@ impl RenderOnce for Run14 {
                 ClockGate::new().is_active(session.is_in_view()).child(
                     BackgroundTasks::new(state.jobs.clone())
                         .finished_count(state.finished_count)
-                        .on_cancel({ move |id: &'static str| session.act(QueueAction::Cancel(id)) })
-                        .on_retry({ move |id: &'static str| session.act(QueueAction::Retry(id)) })
+                        .on_cancel(move |id: &'static str| session.act(QueueAction::Cancel(id)))
+                        .on_retry(move |id: &'static str| session.act(QueueAction::Retry(id)))
                         .when_some(
                             pressed_id_of(session.pressed()),
                             |parent, pressed_retry_id| parent.pressed_retry_id(pressed_retry_id),
@@ -1121,7 +1121,7 @@ impl RenderOnce for Run14 {
                     .child(
                         ReplayButton::new()
                             .is_shown(can_replay)
-                            .on_replay({ move |()| session.restart() }),
+                            .on_replay(move |()| session.restart()),
                     ),
             )
             .child(LiveRegion::new().message(spoken))

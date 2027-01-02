@@ -273,7 +273,7 @@ impl RenderOnce for Application06 {
                                                 .cost_usd(state.cost_usd)
                                                 .has_sheet(has_sheet)
                                                 .can_replay(can_replay)
-                                                .on_replay({ move |()| session.restart() })
+                                                .on_replay(move |()| session.restart())
                                                 .on_open_sessions(open_sessions),
                                         )
                                         .child(

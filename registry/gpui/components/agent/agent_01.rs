@@ -3106,7 +3106,7 @@ impl RenderOnce for Agent01 {
             }
         });
         let autoplay = use_autoplay(window, cx, steps, options);
-        let is_in_view = use_memo(window, cx, { move || autoplay.is_in_view() });
+        let is_in_view = use_memo(window, cx, move || autoplay.is_in_view());
         let is_autoplaying = autoplay.is_autoplaying();
         let kept = use_kept_height(window, cx);
         let shown_steps = visible_steps_of(&snapshot.plan);
@@ -3158,7 +3158,7 @@ impl RenderOnce for Agent01 {
                     .child(
                         ReplayButton::new()
                             .is_shown(can_replay)
-                            .on_replay({ move |_| autoplay.restart() })
+                            .on_replay(move |_| autoplay.restart())
                             .label("Replay the plan"),
                     ),
             )

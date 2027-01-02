@@ -210,7 +210,7 @@ impl RenderOnce for AuthKit23 {
                 step.set(Step::Done);
             }
         };
-        use_after(window, cx, { move || *is_signing.read() }, SIGN_MS, finish);
+        use_after(window, cx, move || *is_signing.read(), SIGN_MS, finish);
 
         let pick = { move |index: usize| step.set(first_step_of(index)) };
         let open_wallets = { move |_: ()| step.set(Step::Wallets) };

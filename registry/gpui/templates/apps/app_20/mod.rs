@@ -41,7 +41,7 @@ fn act_on_key(event: &KeyDownEvent, journal: Signal<Journal>) {
     if is_command {
         return;
     }
-    journal.write().press_key(&html::key_of(&event).to_string());
+    journal.write().press_key(&html::key_of(event).to_string());
 }
 
 pub struct App20 {
@@ -79,7 +79,7 @@ impl RenderOnce for App20 {
                     .overflow_hidden(),
             )
             .tabindex(-1)
-            .on_key_down({ move |event: KeyDownEvent| act_on_key(&event, journal) })
+            .on_key_down(move |event: KeyDownEvent| act_on_key(&event, journal))
             .child(
                 div()
                     .look(Look::new().min_h_0().flex_1().overflow_y_scroll())

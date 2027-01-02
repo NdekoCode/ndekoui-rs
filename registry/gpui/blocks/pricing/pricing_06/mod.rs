@@ -58,9 +58,9 @@ impl RenderOnce for Pricing06 {
             }
         };
         let steps = vec![
-            AutoplayStep::new(2200.0, { move || is_only_differences.set(true) }),
-            AutoplayStep::new(1700.0, { move || open_plans.set(vec![PlanId::Agency]) }),
-            AutoplayStep::new(2600.0, { move || is_only_differences.set(false) }),
+            AutoplayStep::new(2200.0, move || is_only_differences.set(true)),
+            AutoplayStep::new(1700.0, move || open_plans.set(vec![PlanId::Agency])),
+            AutoplayStep::new(2600.0, move || is_only_differences.set(false)),
         ];
         let options = AutoplayOptions::new()
             .loop_after(LOOP_AFTER_MS)

@@ -346,7 +346,7 @@ impl RenderOnce for AuthKit16 {
         let country = use_signal(window, cx, || FIRST_COUNTRY);
         let number = use_signal(window, cx, String::new);
         let error = use_signal(window, cx, || None::<String>);
-        let check = use_code_check(window, cx, PREVIEW_CODE, { move || step.set(Step::Done) });
+        let check = use_code_check(window, cx, PREVIEW_CODE, move || step.set(Step::Done));
         let finish_sending = {
             move || {
                 is_sending.set(false);
@@ -356,7 +356,7 @@ impl RenderOnce for AuthKit16 {
         use_after(
             window,
             cx,
-            { move || *is_sending.read() },
+            move || *is_sending.read(),
             WORK_MS,
             finish_sending,
         );

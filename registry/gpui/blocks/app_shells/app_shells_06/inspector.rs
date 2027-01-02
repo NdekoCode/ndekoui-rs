@@ -151,7 +151,7 @@ impl RenderOnce for LayerForm {
                             .size(ButtonSize::IconSm)
                             .disabled(!editor.read().can_move_up())
                             .aria_label("Move the layer up")
-                            .on_click({ move |_| editor.write().move_up() })
+                            .on_click(move |_| editor.write().move_up())
                             .child(ArrowUpIcon::new()),
                     )
                     .child(
@@ -160,7 +160,7 @@ impl RenderOnce for LayerForm {
                             .size(ButtonSize::IconSm)
                             .disabled(!editor.read().can_move_down())
                             .aria_label("Move the layer down")
-                            .on_click({ move |_| editor.write().move_down() })
+                            .on_click(move |_| editor.write().move_down())
                             .child(ArrowDownIcon::new()),
                     )
                     .child(

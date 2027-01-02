@@ -173,7 +173,7 @@ impl RenderOnce for Notes {
                             .placeholder("What do you want to remember")
                             .rows(2)
                             .value(draft)
-                            .on_value_change({ move |text: String| course.write().draft = text }),
+                            .on_value_change(move |text: String| course.write().draft = text),
                     )
                     .child(
                         Button::new()

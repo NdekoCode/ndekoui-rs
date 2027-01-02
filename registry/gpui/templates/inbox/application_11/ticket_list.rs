@@ -314,7 +314,7 @@ impl RenderOnce for TicketRow {
                     .when_some(current_of(is_open), |parent, text| {
                         parent.aria_current(text)
                     })
-                    .on_click({ move |_| on_open.call(ticket.id) })
+                    .on_click(move |_| on_open.call(ticket.id))
                     .child(
                         div()
                             .look(Look::new().flex().items_center().gap_2())

@@ -261,7 +261,7 @@ impl RenderRoots for CodesStage {
                     .child(
                         Checkbox::new()
                             .checked(is_saved())
-                            .on_checked_change({ move |next: bool| is_saved.set(next) }),
+                            .on_checked_change(move |next: bool| is_saved.set(next)),
                     )
                     .child("I keep these codes somewhere safe"),
             )

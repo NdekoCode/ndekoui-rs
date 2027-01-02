@@ -58,7 +58,7 @@ impl RenderOnce for AuthKit11 {
                 is_sent.set(true);
             }
         };
-        use_after(window, cx, { move || *is_sending.read() }, WORK_MS, finish);
+        use_after(window, cx, move || *is_sending.read(), WORK_MS, finish);
 
         let change_email = {
             move |text: String| {

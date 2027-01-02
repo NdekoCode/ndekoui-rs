@@ -2209,8 +2209,8 @@ impl RenderOnce for Chart16 {
         };
         let press_lead = PRESS_LEAD_MS as f64;
         let mut steps = vec![
-            AutoplayStep::new(1600.0, { move || forecast_view.set(ForecastView::Range) }),
-            AutoplayStep::new(3000.0, { move || forecast_view.set(ForecastView::Line) }),
+            AutoplayStep::new(1600.0, move || forecast_view.set(ForecastView::Range)),
+            AutoplayStep::new(3000.0, move || forecast_view.set(ForecastView::Line)),
         ];
         steps.extend(typing_steps(DEMO_TEXT, write_question, typing));
         steps.push(AutoplayStep::new(420.0, {

@@ -252,7 +252,7 @@ impl RenderOnce for AvatarGenerator06 {
                                         html::button()
                                             .look(drop_zone_look())
                                             .data("dragging", *upload.is_dragging.read())
-                                            .on_click({ move |_| actions.open_file_dialog() })
+                                            .on_click(move |_| actions.open_file_dialog())
                                             .child(
                                                 ImageUpIcon::new().look(
                                                     Look::new()
@@ -336,7 +336,7 @@ impl RenderOnce for AvatarGenerator06 {
                                             .label(format!("Avatar {}", index + 1))
                                             .shows_label(false)
                                             .is_selected(chosen() == art_at(page(), index))
-                                            .on_pick({ move |_| chosen.set(art_at(page(), index)) })
+                                            .on_pick(move |_| chosen.set(art_at(page(), index)))
                                     })),
                             )
                             .child(

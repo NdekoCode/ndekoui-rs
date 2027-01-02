@@ -536,7 +536,7 @@ impl RenderOnce for Chart04 {
         steps.push(AutoplayStep::new(500.0, {
             move || baseline_index.set(FIRST_LEVEL)
         }));
-        steps.push(AutoplayStep::new(1200.0, { move || guide.set(None) }));
+        steps.push(AutoplayStep::new(1200.0, move || guide.set(None)));
         steps.push(AutoplayStep::new(800.0, hold));
         let options = AutoplayOptions::new().loop_after(1800.0).on_reset({
             move || {

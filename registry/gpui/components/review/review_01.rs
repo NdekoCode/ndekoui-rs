@@ -1499,7 +1499,7 @@ impl RenderOnce for Review01 {
         });
         let demo = use_autoplay(window, cx, steps, options);
         let kept = use_kept_height(window, cx);
-        let is_in_view = use_memo(window, cx, { move || demo.is_in_view() });
+        let is_in_view = use_memo(window, cx, move || demo.is_in_view());
         let is_approve_pressed = pressed() == Some(PressKey::Approve);
         let current_message = message();
         let spoken = spoken_unless(demo.is_autoplaying(), &current_message).to_string();

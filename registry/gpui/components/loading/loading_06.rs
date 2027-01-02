@@ -135,13 +135,13 @@ impl RenderOnce for Loading06 {
             window,
             cx,
             vec![
-                AutoplayStep::new(KIND_HOLD_MS, { move || kind.set(SkeletonKind::Profile) }),
-                AutoplayStep::new(KIND_HOLD_MS, { move || kind.set(SkeletonKind::List) }),
-                AutoplayStep::new(KIND_HOLD_MS, { move || kind.set(SkeletonKind::Media) }),
+                AutoplayStep::new(KIND_HOLD_MS, move || kind.set(SkeletonKind::Profile)),
+                AutoplayStep::new(KIND_HOLD_MS, move || kind.set(SkeletonKind::List)),
+                AutoplayStep::new(KIND_HOLD_MS, move || kind.set(SkeletonKind::Media)),
             ],
             AutoplayOptions::new()
                 .loop_after(LOOP_AFTER_MS)
-                .on_reset({ move || kind.set(SkeletonKind::Text) }),
+                .on_reset(move || kind.set(SkeletonKind::Text)),
         );
         let kept = use_kept_height(window, cx);
         let choose_kind = {

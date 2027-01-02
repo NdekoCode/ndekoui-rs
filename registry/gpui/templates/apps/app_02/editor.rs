@@ -199,7 +199,7 @@ impl RenderRoots for LiveTools {
                     .size(ButtonSize::IconSm)
                     .aria_label(pin_label_of(is_pinned))
                     .aria_pressed(is_pinned)
-                    .on_click({ move |_| act(store, |notebook| notebook.toggle_pin(id)) })
+                    .on_click(move |_| act(store, |notebook| notebook.toggle_pin(id)))
                     .map(|parent| {
                         if is_pinned {
                             return parent.child(PinOffIcon::new());
@@ -373,7 +373,7 @@ impl RenderOnce for Tags {
                                 .aria_label(format!("Remove the tag {tag}"))
                                 .on_click({
                                     let tag = tag.clone();
-                                    { move |_| act(store, |notebook| notebook.remove_tag(&tag)) }
+                                    move |_| act(store, |notebook| notebook.remove_tag(&tag))
                                 })
                                 .child(XIcon::new().look(Look::new().size_3())),
                         )
@@ -429,7 +429,7 @@ impl RenderOnce for AddBlocks {
                     .look(Look::new().text_color(theme().muted_foreground))
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
-                    .on_click({ move |_| append_block(store, kind) })
+                    .on_click(move |_| append_block(store, kind))
                     .child((kind_icon_of(kind)).draw().into_any_element())
                     .child(kind_name_of(kind))
             }))
@@ -489,7 +489,7 @@ impl RenderRoots for NoteEditor {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Back to the list")
-                            .on_click({ move |_| leave_note(store) })
+                            .on_click(move |_| leave_note(store))
                             .child(ChevronLeftIcon::new()),
                     )
                     .map(|parent| {

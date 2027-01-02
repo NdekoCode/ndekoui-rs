@@ -52,7 +52,7 @@ impl RenderOnce for App09 {
         let wallet = use_signal(window, cx, Wallet::new);
         let page = wallet.read().page;
         let message = wallet.read().spoken.clone();
-        let pending = use_memo(window, cx, { move || wallet.read().pending_count() });
+        let pending = use_memo(window, cx, move || wallet.read().pending_count());
 
         use_cleanup_effect(window, cx, {
             move || {

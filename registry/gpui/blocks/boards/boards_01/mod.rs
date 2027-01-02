@@ -278,7 +278,7 @@ impl RenderOnce for Boards01 {
         let open_composer = use_callback(window, cx, {
             move |lane: LaneId| composer_lane_id.set(Some(lane))
         });
-        let close_composer = use_callback(window, cx, { move |_: ()| composer_lane_id.set(None) });
+        let close_composer = use_callback(window, cx, move |_: ()| composer_lane_id.set(None));
         let create_task = use_callback(window, cx, {
             move |(lane, title): (LaneId, String)| {
                 let task_number = next_number.cloned();

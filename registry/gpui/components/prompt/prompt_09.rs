@@ -415,7 +415,7 @@ fn move_step_of(event: &KeyDownEvent) -> isize {
     if !modifiers.alt {
         return 0;
     }
-    match html::key_of(&event) {
+    match html::key_of(event) {
         WebKey::ArrowUp => -1,
         WebKey::ArrowDown => 1,
         _ => 0,
@@ -834,7 +834,7 @@ impl RenderOnce for QueuedCard {
                 row.set(Some(event));
             })
             .on_key_down(handle_row_key_down)
-            .on_focus({ move |_| is_row_focused.set(true) })
+            .on_focus(move |_| is_row_focused.set(true))
             .on_blur(move |_| is_row_focused.set(false))
             .on_focus_in(move |_| active.set(Some(focus_id.clone())))
             .on_focus_out(move |_| {
@@ -1653,7 +1653,7 @@ impl RenderOnce for Prompt09 {
                     .gap_2(),
                 Look::new().min_h(kept.min_height()),
             ]))
-            .on_pointer_down({ move |_| has_acted.set(true) })
+            .on_pointer_down(move |_| has_acted.set(true))
             .on_key_down(move |_| has_acted.set(true))
             .child(
                 div()

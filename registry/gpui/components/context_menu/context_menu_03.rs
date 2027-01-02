@@ -416,7 +416,7 @@ impl RenderOnce for ContextMenu03 {
                             })
                             .on_quote({
                                 let text = message.text.clone();
-                                { move |_: ()| quote.set(Some(text.clone())) }
+                                move |_: ()| quote.set(Some(text.clone()))
                             })
                             .on_pin({
                                 let message = message.clone();

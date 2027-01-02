@@ -339,7 +339,7 @@ impl RenderOnce for TaskDetail02 {
                     .total(total)
                     .is_favourite(is_favourite)
                     .on_toggle_favourite(toggle_favourite)
-                    .on_previous({ move |_| step(-1) })
+                    .on_previous(move |_| step(-1))
                     .on_next(move |_| step(1)),
             )
             .children([number].into_iter().map(|shown_key| {
@@ -378,7 +378,7 @@ impl RenderOnce for TaskDetail02 {
                     )
                     .child(
                         TaskFeed::new(task.feed.clone(), feed_filter())
-                            .on_filter_change({ move |filter: FeedFilter| feed_filter.set(filter) })
+                            .on_filter_change(move |filter: FeedFilter| feed_filter.set(filter))
                             .when_some(fresh_item_id(), |parent, fresh_item_id| {
                                 parent.fresh_item_id(fresh_item_id)
                             })

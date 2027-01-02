@@ -214,7 +214,7 @@ fn news_panel_of(
                         .variant(ButtonVariant::Ghost)
                         .size(ButtonSize::Sm)
                         .disabled(!has_unread)
-                        .on_click({ move |_| session.act(NewsAction::AllRead) })
+                        .on_click(move |_| session.act(NewsAction::AllRead))
                         .child("Mark all read"),
                 ),
         )
@@ -227,7 +227,7 @@ fn news_panel_of(
                         .key(note.id)
                         .is_unread(!read_ids.contains(&note.id))
                         .is_pressed(is_note_pressed(pressed, note.id))
-                        .on_read({ move |id: &'static str| session.act(NewsAction::Read { id }) })
+                        .on_read(move |id: &'static str| session.act(NewsAction::Read { id }))
                 })),
         )
         .child(
@@ -399,7 +399,7 @@ impl RenderOnce for Changelog03 {
                                     .child(
                                         ReplayButton::new()
                                             .is_shown(can_replay)
-                                            .on_replay({ move |_| session.restart() })
+                                            .on_replay(move |_| session.restart())
                                             .label("Replay"),
                                     )
                                     .child(

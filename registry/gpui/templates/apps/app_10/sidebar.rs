@@ -278,7 +278,7 @@ impl RenderOnce for Sidebar {
                 Button::new()
                     .look(Look::new().w_full())
                     .variant(ButtonVariant::Outline)
-                    .on_click({ move |_| studio.write().start_chat() })
+                    .on_click(move |_| studio.write().start_chat())
                     .child(PlusIcon::new())
                     .child("New chat"),
             )

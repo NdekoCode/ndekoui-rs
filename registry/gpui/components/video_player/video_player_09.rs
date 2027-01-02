@@ -189,7 +189,7 @@ impl RenderOnce for VideoPlayer09 {
                                             .r#type("button")
                                             .variant(ButtonVariant::Secondary)
                                             .size(ButtonSize::Sm)
-                                            .on_click({ move |_| go_live(player) })
+                                            .on_click(move |_| go_live(player))
                                             .child("Go back to live"),
                                     )
                             })

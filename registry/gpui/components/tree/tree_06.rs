@@ -219,7 +219,7 @@ impl RenderOnce for RenameField {
         Input::new()
             .look(rename_field_look())
             .value(value)
-            .on_value_change({ move |value: String| tree.set_renaming_value(value) })
+            .on_value_change(move |value: String| tree.set_renaming_value(value))
             .on_blur(move |_| tree.abort_renaming())
             .on_click(move |_: ClickEvent| stop_propagation())
             .on_focus(move |_| {
@@ -326,7 +326,7 @@ impl RenderOnce for Tree06 {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
                             .aria_keyshortcuts("F2")
-                            .on_click({ move |_| rename_focused_row(tree) })
+                            .on_click(move |_| rename_focused_row(tree))
                             .child(PencilIcon::new())
                             .child("Rename")
                             .child(Kbd::new().child("F2")),

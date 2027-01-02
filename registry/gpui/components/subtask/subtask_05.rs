@@ -267,7 +267,7 @@ impl RenderOnce for PhaseBlock {
                             .look(toggle_look())
                             .aria_expanded(open)
                             .aria_label(open_label_of(phase.title))
-                            .on_click({ move |_| is_open.set(!open) })
+                            .on_click(move |_| is_open.set(!open))
                             .child(ChevronRightIcon::new().look(chevron_look_of(open))),
                     )
                     .child(

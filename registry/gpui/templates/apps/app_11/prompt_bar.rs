@@ -111,7 +111,7 @@ impl RenderOnce for PromptBar {
                                 .variant(ButtonVariant::Ghost)
                                 .size(ButtonSize::Icon)
                                 .aria_label("Settings")
-                                .on_click({ move |_| studio.write().is_settings_open = true })
+                                .on_click(move |_| studio.write().is_settings_open = true)
                                 .child(SlidersIcon::new()),
                         )
                         .child(
@@ -120,7 +120,7 @@ impl RenderOnce for PromptBar {
                                 .variant(ButtonVariant::Ghost)
                                 .size(ButtonSize::Icon)
                                 .aria_label("Fill in an idea")
-                                .on_click({ move |_| studio.write().take_idea() })
+                                .on_click(move |_| studio.write().take_idea())
                                 .child(DiceIcon::new()),
                         )
                         .child(

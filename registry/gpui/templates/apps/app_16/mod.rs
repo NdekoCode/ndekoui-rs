@@ -19,7 +19,7 @@ use self::stage::Stage;
 use self::top_bar::TopBar;
 
 fn act_on_key(event: &KeyDownEvent, studio: Signal<Studio>) {
-    let key = html::key_of(&event).to_string();
+    let key = html::key_of(event).to_string();
     let modifiers = event.keystroke.modifiers;
     let is_command = modifiers.control || modifiers.platform;
     if !is_command {
@@ -70,7 +70,7 @@ impl RenderOnce for App16 {
                     .overflow_hidden(),
             )
             .tabindex(-1)
-            .on_key_down({ move |event: KeyDownEvent| act_on_key(&event, studio) })
+            .on_key_down(move |event: KeyDownEvent| act_on_key(&event, studio))
             .child(TopBar::new(studio))
             .child(
                 div()

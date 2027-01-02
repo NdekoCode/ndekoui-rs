@@ -359,7 +359,7 @@ impl RenderOnce for Crypto11 {
                                     .label("From")
                                     .value(from())
                                     .disabled(is_moving)
-                                    .on_change({ move |next: String| from.set(next) }),
+                                    .on_change(move |next: String| from.set(next)),
                             )
                             .child(
                                 Button::new()
@@ -375,7 +375,7 @@ impl RenderOnce for Crypto11 {
                                     .label("To")
                                     .value(to())
                                     .disabled(is_moving)
-                                    .on_change({ move |next: String| to.set(next) }),
+                                    .on_change(move |next: String| to.set(next)),
                             ),
                     )
                     .map(|parent| {
@@ -433,7 +433,7 @@ impl RenderOnce for Crypto11 {
                             .look(Look::new().w_full())
                             .size(ButtonSize::Lg)
                             .disabled(problem.is_some() || is_moving)
-                            .on_click({ move |_| is_asking.set(true) })
+                            .on_click(move |_| is_asking.set(true))
                             .map(|parent| {
                                 if is_moving {
                                     return parent.child("Bridge in progress");

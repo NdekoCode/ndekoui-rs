@@ -714,9 +714,9 @@ impl RenderOnce for Card11 {
                     let press = press.clone();
                     move || press.call(())
                 }),
-                AutoplayStep::new(PRESS_LEAD, { move || is_used.set(true) }),
+                AutoplayStep::new(PRESS_LEAD, move || is_used.set(true)),
                 AutoplayStep::new(2200.0, move || press.call(())),
-                AutoplayStep::new(PRESS_LEAD, { move || is_used.set(false) }),
+                AutoplayStep::new(PRESS_LEAD, move || is_used.set(false)),
             ],
             AutoplayOptions::new()
                 .loop_after(1400.0)

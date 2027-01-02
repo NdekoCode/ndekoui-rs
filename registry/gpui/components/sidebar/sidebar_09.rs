@@ -226,7 +226,7 @@ impl RenderOnce for RenameField {
                     .look(Look::new().h_8().pr_8().pl_2())
                     .aria_label("Chat title")
                     .value(draft())
-                    .on_value_change({ move |text: String| draft.set(text) })
+                    .on_value_change(move |text: String| draft.set(text))
                     .on_key_down(follow_keys)
                     .on_mounted(move |event: FocusHandle| {
                         spawn(focus_field(event));
@@ -446,27 +446,32 @@ impl RenderOnce for Sidebar09 {
                                             .child("Your chats will be listed here"),
                                     )
                                 })
-                                .children(Group::ALL.into_iter().filter_map(|group| {
-                                    (!chats_in(&chats.read(), group).is_empty()).then(|| {
-                                        SidebarGroup::new()
-                                            .key(group.label())
-                                            .look(Look::new().py_1())
-                                            .child(SidebarGroupLabel::new().child(group.label()))
-                                            .child(SidebarMenu::new().children(
-                                                chats_in(&chats.read(), group).into_iter().map(
-                                                    |row| {
-                                                        ChatRow::new(
-                                                            row.clone(),
-                                                            chats,
-                                                            active,
-                                                            editing,
-                                                        )
-                                                        .key(row.id.to_string())
-                                                    },
-                                                ),
-                                            ))
-                                    })
-                                })),
+                                .children(
+                                    Group::ALL
+                                        .into_iter()
+                                        .filter(|&group| !chats_in(&chats.read(), group).is_empty())
+                                        .map(|group| {
+                                            SidebarGroup::new()
+                                                .key(group.label())
+                                                .look(Look::new().py_1())
+                                                .child(
+                                                    SidebarGroupLabel::new().child(group.label()),
+                                                )
+                                                .child(SidebarMenu::new().children(
+                                                    chats_in(&chats.read(), group).into_iter().map(
+                                                        |row| {
+                                                            ChatRow::new(
+                                                                row.clone(),
+                                                                chats,
+                                                                active,
+                                                                editing,
+                                                            )
+                                                            .key(row.id.to_string())
+                                                        },
+                                                    ),
+                                                ))
+                                        }),
+                                ),
                         ),
                 )
                 .child(

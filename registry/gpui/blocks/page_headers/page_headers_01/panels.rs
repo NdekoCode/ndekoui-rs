@@ -387,11 +387,10 @@ impl RenderOnce for OverviewPanel {
                     .look(Look::new().flex().flex_col().gap_2())
                     .child(div().look(section_title_look()).child("Milestones"))
                     .child(
-                        div().look(own_list_look.clone()).role(Role::List).children(
-                            MILESTONES
-                                .iter()
-                                .map(|milestone| milestone_row_of(milestone)),
-                        ),
+                        div()
+                            .look(own_list_look.clone())
+                            .role(Role::List)
+                            .children(MILESTONES.iter().map(milestone_row_of)),
                     ),
             )
             .child(
@@ -402,7 +401,7 @@ impl RenderOnce for OverviewPanel {
                         div()
                             .look(own_list_look)
                             .role(Role::List)
-                            .children(recent.iter().map(|item| activity_row_of(item))),
+                            .children(recent.iter().map(activity_row_of)),
                     ),
             )
             .child(
@@ -464,7 +463,7 @@ impl RenderOnce for TasksPanel {
                 div()
                     .look(own_list_look)
                     .role(Role::List)
-                    .children(TASKS.iter().map(|task| task_row_of(task))),
+                    .children(TASKS.iter().map(task_row_of)),
             )
     }
 }
@@ -490,7 +489,7 @@ impl RenderOnce for FilesPanel {
         div()
             .look(own_list_look)
             .role(Role::List)
-            .children(FILES.iter().map(|file| file_row_of(file)))
+            .children(FILES.iter().map(file_row_of))
     }
 }
 
@@ -515,6 +514,6 @@ impl RenderOnce for ActivityPanel {
         div()
             .look(own_list_look)
             .role(Role::List)
-            .children(ACTIVITY.iter().map(|item| activity_row_of(item)))
+            .children(ACTIVITY.iter().map(activity_row_of))
     }
 }

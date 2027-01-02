@@ -111,13 +111,7 @@ impl RenderOnce for AuthKit17 {
                 }
             }
         };
-        use_after(
-            window,
-            cx,
-            { move || *is_checking.read() },
-            CHECK_MS,
-            finish,
-        );
+        use_after(window, cx, move || *is_checking.read(), CHECK_MS, finish);
 
         let change_code = {
             move |text: String| {

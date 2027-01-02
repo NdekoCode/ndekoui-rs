@@ -105,8 +105,10 @@ fn section_read_in(frame: ScrollContainer, base_id: &str) -> &'static str {
         let heading = page::place_of(&heading_id_of(base_id, section.id));
         heading.is_some_and(|heading| heading.top() <= line)
     };
-    let passed = SECTIONS.iter().filter(is_passed);
-    passed.last().map_or(FIRST_SECTION, |section| section.id)
+    let mut passed = SECTIONS.iter().filter(is_passed);
+    passed
+        .next_back()
+        .map_or(FIRST_SECTION, |section| section.id)
 }
 
 fn related_row_of(post: &'static Related) -> AnyElement {
@@ -564,7 +566,7 @@ impl RenderOnce for Blog02 {
                                                                 div()
                                                                     .look(Look::new().flex().flex_col())
                                                                     .role(Role::List)
-                                                                    .children(RELATED.iter().map(|post| related_row_of(post))),
+                                                                    .children(RELATED.iter().map(related_row_of)),
                                                             ),
                                                     ),
                                             )

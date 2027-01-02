@@ -356,7 +356,7 @@ impl RenderOnce for AuthKit39 {
                         GroupRow::new(group)
                             .key(group.name)
                             .role(current_roles[index])
-                            .on_role({ move |role: &'static str| roles.write()[index] = role })
+                            .on_role(move |role: &'static str| roles.write()[index] = role)
                     })),
             )
             .child(
@@ -420,7 +420,7 @@ impl RenderOnce for AuthKit39 {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
                             .aria_expanded(shows_skipped())
-                            .on_click({ move |_| shows_skipped.toggle() })
+                            .on_click(move |_| shows_skipped.toggle())
                             .map(|parent| {
                                 if shows_skipped() {
                                     return parent.child("Hide the 2 people skipped");

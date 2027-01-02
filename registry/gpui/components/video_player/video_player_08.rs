@@ -158,7 +158,7 @@ impl RenderOnce for VideoPlayer08 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let player = use_media_player(window, cx, MediaOptions::simulated(DURATION));
         let share = use_signal(window, cx, || 0.5_f64);
-        let set_share = use_callback(window, cx, { move |next: f64| share.set(next) });
+        let set_share = use_callback(window, cx, move |next: f64| share.set(next));
         let scrub = use_scrub(window, cx, set_share);
         let press_key = {
             move |event: KeyDownEvent| {

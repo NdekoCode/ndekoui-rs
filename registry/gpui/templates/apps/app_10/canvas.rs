@@ -101,7 +101,7 @@ impl RenderOnce for BlockEditor {
                     .value(text)
                     .aria_label("Edit this passage")
                     .rows(4)
-                    .on_value_change({ move |text: String| studio.write().edit_text = text }),
+                    .on_value_change(move |text: String| studio.write().edit_text = text),
             )
             .child(
                 div()
@@ -110,7 +110,7 @@ impl RenderOnce for BlockEditor {
                         Button::new()
                             .size(ButtonSize::Sm)
                             .disabled(is_empty)
-                            .on_click({ move |_| studio.write().save_editing() })
+                            .on_click(move |_| studio.write().save_editing())
                             .child("Save version"),
                     )
                     .child(
@@ -172,7 +172,7 @@ impl RenderOnce for BlockView {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Ask about this passage")
-                            .on_click({ move |_| studio.write().ask_about(index) })
+                            .on_click(move |_| studio.write().ask_about(index))
                             .child(TextQuoteIcon::new()),
                     )
                     .child(
@@ -267,7 +267,7 @@ impl RenderRoots for Canvas {
                             .size(ButtonSize::IconSm)
                             .aria_label("Older version")
                             .disabled(!has_older)
-                            .on_click({ move |_| studio.write().show_older() })
+                            .on_click(move |_| studio.write().show_older())
                             .child(UndoIcon::new()),
                     )
                     .child(
@@ -276,7 +276,7 @@ impl RenderRoots for Canvas {
                             .size(ButtonSize::IconSm)
                             .aria_label("Newer version")
                             .disabled(!has_newer)
-                            .on_click({ move |_| studio.write().show_newer() })
+                            .on_click(move |_| studio.write().show_newer())
                             .child(RedoIcon::new()),
                     )
                     .child(CopyButton::new().text(text).label("Copy the page"))
@@ -286,7 +286,7 @@ impl RenderRoots for Canvas {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Close the canvas")
-                            .on_click({ move |_| studio.write().is_canvas_open = false })
+                            .on_click(move |_| studio.write().is_canvas_open = false)
                             .child(XIcon::new()),
                     ),
             )

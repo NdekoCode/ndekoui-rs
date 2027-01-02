@@ -537,7 +537,7 @@ impl RenderOnce for ArchiveTile {
                     .key(pane.key.to_string())
                     .is_archived(pane.item)
                     .on_archive(archive)
-                    .on_restore({ move |_| restore_task(is_archived) })
+                    .on_restore(move |_| restore_task(is_archived))
             })))
     }
 }

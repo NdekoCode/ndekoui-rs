@@ -562,8 +562,8 @@ impl RenderOnce for OptionRow {
             .id(option_id)
             .role(Role::ListBoxOption)
             .aria_selected(is_active)
-            .on_mouse_move({ move |_| on_hover.call(item.id) })
-            .on_click({ move |_| on_pick.call(item) })
+            .on_mouse_move(move |_| on_hover.call(item.id))
+            .on_click(move |_| on_pick.call(item))
             .child(
                 div()
                     .look(tile_looks)
@@ -1093,9 +1093,9 @@ impl RenderOnce for MentionComposer {
                 }
             }
         };
-        let move_callback = use_callback(window, cx, { move |step: isize| move_by(step) });
-        let jump_callback = use_callback(window, cx, { move |step: isize| jump_group(step) });
-        let pick_callback = use_callback(window, cx, { move |()| pick_highlighted() });
+        let move_callback = use_callback(window, cx, move |step: isize| move_by(step));
+        let jump_callback = use_callback(window, cx, move |step: isize| jump_group(step));
+        let pick_callback = use_callback(window, cx, move |()| pick_highlighted());
         let kept = handle.actions;
         kept.set(Some(ComposerActions {
             move_by: move_callback,
@@ -1225,7 +1225,7 @@ impl RenderOnce for MentionComposer {
             .child(
                 html::tag()
                     .look(shell_look())
-                    .on_mouse_up({ move |_| follow_selection() })
+                    .on_mouse_up(move |_| follow_selection())
                     .child(
                         AnimatedSize::new()
                             .child(
@@ -1253,7 +1253,7 @@ impl RenderOnce for MentionComposer {
                                     .on_input(change_value)
                                     .on_key_up(move |_| follow_selection())
                                     .on_key_down(handle_keys)
-                                    .on_focus({ move |_| is_focused.set(true) })
+                                    .on_focus(move |_| is_focused.set(true))
                                     .on_blur(move |_| is_focused.set(false)),
                             ),
                     )
@@ -1373,7 +1373,7 @@ impl RenderOnce for MentionDemo {
         };
         let mut steps = typing_steps(
             "@inv",
-            { move |typed: String| value.set(format!("{QUESTION} {typed}")) },
+            move |typed: String| value.set(format!("{QUESTION} {typed}")),
             typing,
         );
         steps.extend([
@@ -1381,21 +1381,21 @@ impl RenderOnce for MentionDemo {
                 let press = press.clone();
                 move || press.call(ListKey::Move)
             }),
-            AutoplayStep::new(PRESS_LEAD, { move || composer.move_by(1) }),
+            AutoplayStep::new(PRESS_LEAD, move || composer.move_by(1)),
             AutoplayStep::new(800.0, {
                 let press = press.clone();
                 move || press.call(ListKey::Move)
             }),
-            AutoplayStep::new(PRESS_LEAD, { move || composer.move_by(-1) }),
+            AutoplayStep::new(PRESS_LEAD, move || composer.move_by(-1)),
             AutoplayStep::new(900.0, {
                 let press = press.clone();
                 move || press.call(ListKey::Enter)
             }),
-            AutoplayStep::new(PRESS_LEAD, { move || composer.pick_highlighted() }),
+            AutoplayStep::new(PRESS_LEAD, move || composer.pick_highlighted()),
         ]);
         steps.extend(typing_steps(
             "@pol",
-            { move |typed: String| value.set(format!("{QUESTION} {typed}")) },
+            move |typed: String| value.set(format!("{QUESTION} {typed}")),
             typing,
         ));
         steps.extend([
@@ -1403,9 +1403,9 @@ impl RenderOnce for MentionDemo {
                 let press = press.clone();
                 move || press.call(ListKey::Tab)
             }),
-            AutoplayStep::new(PRESS_LEAD, { move || composer.jump_group(1) }),
+            AutoplayStep::new(PRESS_LEAD, move || composer.jump_group(1)),
             AutoplayStep::new(900.0, move || press.call(ListKey::Enter)),
-            AutoplayStep::new(PRESS_LEAD, { move || composer.pick_highlighted() }),
+            AutoplayStep::new(PRESS_LEAD, move || composer.pick_highlighted()),
             AutoplayStep::new(2800.0, hold),
         ]);
         let options = AutoplayOptions::new().loop_after(1600.0).on_reset({

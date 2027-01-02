@@ -47,7 +47,7 @@ fn tab_index_of(is_entry: bool) -> i32 {
 fn walk_paints(store: Store, index: usize, event: &KeyDownEvent) {
     hold_typing(event);
     let count = PAINTS.len();
-    let next = match html::key_of(&event) {
+    let next = match html::key_of(event) {
         WebKey::ArrowRight | WebKey::ArrowDown => (index + 1) % count,
         WebKey::ArrowLeft | WebKey::ArrowUp => (index + count - 1) % count,
         _ => return,
@@ -76,7 +76,7 @@ fn step_of(event: &KeyDownEvent) -> f64 {
     if event.keystroke.modifiers.shift {
         step = 10.0;
     }
-    match html::key_of(&event) {
+    match html::key_of(event) {
         WebKey::ArrowUp => step,
         WebKey::ArrowDown => -step,
         _ => 0.0,

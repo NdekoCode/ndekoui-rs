@@ -211,7 +211,7 @@ impl RenderOnce for CommandPalette03 {
                     CommandRoot::new()
                         .look(inner_look())
                         .label("Open a document")
-                        .on_value_change({ move |next: String| shelf.write().light(&next) })
+                        .on_value_change(move |next: String| shelf.write().light(&next))
                         .child(
                             CommandInput::new()
                                 .placeholder("Open a document")

@@ -159,7 +159,7 @@ impl RenderOnce for TagsInput02 {
                         .placeholder("Add an ingredient")
                         .value(have())
                         .suggestions(pantry())
-                        .on_value_change({ move |next: Vec<String>| have.set(next) }),
+                        .on_value_change(move |next: Vec<String>| have.set(next)),
                 ),
             )
             .child(
@@ -187,7 +187,7 @@ impl RenderOnce for TagsInput02 {
                                 .child(
                                     Button::new()
                                         .variant(ButtonVariant::Outline)
-                                        .on_click({ move |_| have.set(first_have()) })
+                                        .on_click(move |_| have.set(first_have()))
                                         .child("Start from the basics"),
                                 ),
                         )

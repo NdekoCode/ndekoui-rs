@@ -340,7 +340,7 @@ impl RenderOnce for ContextMenu01 {
                                                                 rename(file.id, name)
                                                             }
                                                         })
-                                                        .on_cancel({ move |_| renaming.set(None) }),
+                                                        .on_cancel(move |_| renaming.set(None)),
                                                 );
                                             }
                                             parent.child(
@@ -450,7 +450,7 @@ impl RenderOnce for ContextMenu01 {
                                             ContextMenuItem::new()
                                                 .key(folder)
                                                 .disabled(folder == current_folder)
-                                                .on_click({ move |_| move_to(folder) })
+                                                .on_click(move |_| move_to(folder))
                                                 .child(folder)
                                         }),
                                     )),

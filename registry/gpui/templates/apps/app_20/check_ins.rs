@@ -158,7 +158,7 @@ impl RenderOnce for CheckIn {
                                 habit.amount_text(habit.step),
                                 habit.name
                             ))
-                            .on_click({ move |_| journal.write().remove(index) })
+                            .on_click(move |_| journal.write().remove(index))
                             .child(MinusIcon::new()),
                     )
                     .child(

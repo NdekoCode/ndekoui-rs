@@ -576,7 +576,7 @@ impl RenderOnce for ToolBeam {
                     )
                     .role(Role::Group)
                     .aria_label(format!("{product_name} between the tools it connects"))
-                    .on_click({ move |_| toggle_pause() })
+                    .on_click(move |_| toggle_pause())
                     .child(
                         paint::vector_in(VIEW_BOX)
                             .look(Look::new().absolute().inset_0().size_full())
@@ -629,9 +629,9 @@ impl RenderOnce for ToolBeam {
                                     .is_dimmed(is_dimmed(focused_id, beam.tool.id))
                                     .on_pin({
                                         let id = beam.tool.id;
-                                        { move |()| pinned_id.set(toggled_pin(pinned_id(), id)) }
+                                        move |()| pinned_id.set(toggled_pin(pinned_id(), id))
                                     })
-                                    .on_point({ move |pointed| pointed_id.set(pointed) })
+                                    .on_point(move |pointed| pointed_id.set(pointed))
                             })),
                     ),
             )

@@ -581,7 +581,7 @@ impl RenderOnce for Notification26 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let state = use_signal(window, cx, || InviteState::Pending);
         let timer = use_hook(window, cx, || CopyValue::new(None::<Task>));
-        use_drop(window, cx, { move || stop(timer) });
+        use_drop(window, cx, move || stop(timer));
         let accept = {
             move |_: ()| {
                 let is_pending = *state.peek() == InviteState::Pending;

@@ -147,7 +147,7 @@ impl RenderOnce for App10 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let room = use_is_narrow(window, cx, BESIDE_FROM_REM);
         let studio = use_signal(window, cx, Studio::new);
-        let is_streaming = use_memo(window, cx, { move || studio.read().is_streaming() });
+        let is_streaming = use_memo(window, cx, move || studio.read().is_streaming());
         let is_side_open = studio.read().is_side_open;
         let is_canvas_open = studio.read().is_canvas_open;
         let message = studio.read().spoken.clone();
@@ -273,7 +273,7 @@ impl RenderOnce for App10 {
                             .side(InlineSheetSide::Start)
                             .is_open(is_side_open)
                             .panel_look(Look::new().bg(theme().sidebar))
-                            .on_close({ move |()| studio.write().is_side_open = false })
+                            .on_close(move |()| studio.write().is_side_open = false)
                             .child(Sidebar::new(studio)),
                     )
                     .child(LiveRegion::new().message(message)),

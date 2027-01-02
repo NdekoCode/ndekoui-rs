@@ -157,7 +157,7 @@ impl RenderOnce for Agent02 {
                     .child(
                         ReplayButton::new()
                             .is_shown(can_replay)
-                            .on_replay({ move |_| session.restart() }),
+                            .on_replay(move |_| session.restart()),
                     ),
             )
             .child(LiveRegion::new().message(spoken))

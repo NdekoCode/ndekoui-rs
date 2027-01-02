@@ -251,7 +251,7 @@ impl RenderOnce for Changelog02 {
         let message = spoken_unless(is_autoplaying, &line).to_string();
         let can_replay = session.is_finished() && !is_autoplaying;
         let is_empty = groups.is_empty();
-        let copied_memo = use_memo(window, cx, { move || session.state().copied_id });
+        let copied_memo = use_memo(window, cx, move || session.state().copied_id);
         use_reactive_effect(window, cx, (linked_from_address,), {
             move |(linked,)| {
                 let Some(id) = linked else {

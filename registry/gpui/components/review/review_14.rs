@@ -970,13 +970,13 @@ impl RenderOnce for SecretDemo {
             start_after: 500.0,
             character_ms: 85.0,
         };
-        let mut steps = typing_steps(WRONG_START, { move |text| value.set(text) }, wrong_typing);
+        let mut steps = typing_steps(WRONG_START, move |text| value.set(text), wrong_typing);
         steps.push(AutoplayStep::new(1700.0, {
             move || value.set(String::new())
         }));
         steps.extend(typing_steps(
             FAKE_KEY,
-            { move |text| value.set(text) },
+            move |text| value.set(text),
             key_typing,
         ));
         steps.extend([

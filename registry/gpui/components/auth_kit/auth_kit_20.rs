@@ -90,7 +90,7 @@ impl RenderOnce for AuthKit20 {
         use_after(
             window,
             cx,
-            { move || session() == Session::Working },
+            move || session() == Session::Working,
             WORK_MS,
             finish,
         );

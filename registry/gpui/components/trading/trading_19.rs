@@ -341,7 +341,7 @@ impl RenderOnce for MapTile {
             .look(cn([tile_look(), tile_style_of(&tile)]))
             .aria_pressed(is_picked)
             .aria_label(entry_words_of(&entry))
-            .on_click({ move |_| on_press.call(entry) })
+            .on_click(move |_| on_press.call(entry))
             .when(has_room_for_name(&tile), |parent| {
                 parent.child(
                     div()

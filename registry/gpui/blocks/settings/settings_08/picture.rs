@@ -160,7 +160,7 @@ impl RenderOnce for Picture {
                                 Button::new()
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::Sm)
-                                    .on_click({ move |_| editor.write().shuffle() })
+                                    .on_click(move |_| editor.write().shuffle())
                                     .child(ShuffleIcon::new())
                                     .child("Try another"),
                             ),
@@ -172,7 +172,7 @@ impl RenderOnce for Picture {
                     .label("Picture style")
                     .value(draft.style.label())
                     .segments(style_segments())
-                    .on_value_change({ move |label: String| editor.write().change_style(&label) }),
+                    .on_value_change(move |label: String| editor.write().change_style(&label)),
             )
             .child(
                 div()
@@ -198,7 +198,7 @@ impl RenderOnce for Picture {
                             html::button()
                                 .key(feature.label())
                                 .look(part_look())
-                                .on_click({ move |_| editor.write().next_choice(feature) })
+                                .on_click(move |_| editor.write().next_choice(feature))
                                 .child(
                                     div()
                                         .look(

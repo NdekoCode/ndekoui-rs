@@ -155,7 +155,7 @@ impl RenderOnce for SendForm {
                                                     look.ring(px(3.0), theme().ring.opacity(0.25))
                                                 }),
                                         )
-                                        .on_click({ move |_| wallet.write().use_all() })
+                                        .on_click(move |_| wallet.write().use_all())
                                         .child(format!("Use all, {holding}")),
                                 ),
                         ),
@@ -294,7 +294,7 @@ impl RenderOnce for SendReview {
                     .child(
                         Button::new()
                             .variant(ButtonVariant::Outline)
-                            .on_click({ move |_| wallet.write().back_to_form() })
+                            .on_click(move |_| wallet.write().back_to_form())
                             .child("Back"),
                     )
                     .child(
@@ -372,7 +372,7 @@ impl RenderOnce for SendDone {
                     .child(
                         Button::new()
                             .variant(ButtonVariant::Outline)
-                            .on_click({ move |_| wallet.write().start_sending() })
+                            .on_click(move |_| wallet.write().start_sending())
                             .child("Send again"),
                     )
                     .child(

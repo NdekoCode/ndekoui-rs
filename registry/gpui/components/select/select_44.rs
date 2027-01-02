@@ -191,23 +191,26 @@ impl RenderRoots for CountryGroups {
     fn render_roots(self, window: &mut Window, cx: &mut App) -> Roots {
         let kept = use_combobox_items(window, cx);
         let kept = kept();
-        Roots::new().children(CONTINENTS.iter().filter_map(|continent| {
-            (!kept_countries_of(continent, &kept).is_empty()).then(|| {
-                ComboboxGroup::new()
-                    .key(continent.continent)
-                    .child(ComboboxGroupLabel::new().child(continent.continent))
-                    .children(
-                        kept_countries_of(continent, &kept)
-                            .into_iter()
-                            .map(|country| {
-                                ComboboxItem::new()
-                                    .key(country.value)
-                                    .value(country.value)
-                                    .child(country_name(country))
-                            }),
-                    )
-            })
-        }))
+        Roots::new().children(
+            CONTINENTS
+                .iter()
+                .filter(|&continent| !kept_countries_of(continent, &kept).is_empty())
+                .map(|continent| {
+                    ComboboxGroup::new()
+                        .key(continent.continent)
+                        .child(ComboboxGroupLabel::new().child(continent.continent))
+                        .children(
+                            kept_countries_of(continent, &kept)
+                                .into_iter()
+                                .map(|country| {
+                                    ComboboxItem::new()
+                                        .key(country.value)
+                                        .value(country.value)
+                                        .child(country_name(country))
+                                }),
+                        )
+                }),
+        )
     }
 }
 

@@ -490,7 +490,7 @@ impl RenderOnce for Auth13 {
                                     .key(sample.domain)
                                     .look(sample_look())
                                     .disabled(current != Step::Domain || is_checking())
-                                    .on_click({ move |_| pick(sample) })
+                                    .on_click(move |_| pick(sample))
                                     .child(
                                         CompanyMark::new()
                                             .seed(sample.name)

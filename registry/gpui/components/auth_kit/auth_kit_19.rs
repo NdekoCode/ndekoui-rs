@@ -91,7 +91,7 @@ impl RenderOnce for AuthKit19 {
                 is_joined.set(true);
             }
         };
-        use_after(window, cx, { move || *is_joining.read() }, WORK_MS, finish);
+        use_after(window, cx, move || *is_joining.read(), WORK_MS, finish);
 
         let change_email = {
             move |text: String| {

@@ -640,7 +640,7 @@ impl RenderOnce for ContextRing {
                 TooltipTrigger::new()
                     .look(looks)
                     .plain(true)
-                    .on_click({ move |_| on_open_change.call(!is_open) })
+                    .on_click(move |_| on_open_change.call(!is_open))
                     .aria_label(trigger_label)
                     .aria_expanded(is_open)
                     .child(RingGlyph::new().share(share).is_warning(is_warning)),
@@ -755,7 +755,7 @@ impl RenderOnce for Run07 {
                                         .size(ButtonSize::Icon)
                                         .aria_label("Send this demo message")
                                         .disabled(!has_next)
-                                        .on_click({ move |_: ClickEvent| demo.send() })
+                                        .on_click(move |_: ClickEvent| demo.send())
                                         .child(ArrowUpIcon::new()),
                                 ),
                         )
@@ -776,7 +776,7 @@ impl RenderOnce for Run07 {
                                         .when_some(state.compaction, |parent, compaction| {
                                             parent.compaction(compaction)
                                         })
-                                        .on_compact({ move |_: ()| demo.compact() })
+                                        .on_compact(move |_: ()| demo.compact())
                                         .is_compact_pressed(pressed == Some("compact")),
                                 ),
                         ),

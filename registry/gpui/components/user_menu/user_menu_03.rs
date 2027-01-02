@@ -188,7 +188,7 @@ impl RenderOnce for ThemeTile {
             .aria_checked(is_chosen)
             .tabindex(tab_index_of(is_chosen))
             .on_mounted(move |event: FocusHandle| tile.set(Some(event)))
-            .on_click({ move |_| chosen.set(option.id) })
+            .on_click(move |_| chosen.set(option.id))
             .on_key_down(follow_keys)
             .child((option.icon).draw().into_any_element())
             .child(option.label)

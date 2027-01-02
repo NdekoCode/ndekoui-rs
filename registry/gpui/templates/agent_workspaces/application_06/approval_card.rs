@@ -160,7 +160,7 @@ impl RenderOnce for RequestBody {
             .role(Role::Group)
             .tabindex(0)
             .on_key_down(decide_from_keys)
-            .on_focus({ move |_| is_card_focused.set(true) })
+            .on_focus(move |_| is_card_focused.set(true))
             .on_blur(move |_| is_card_focused.set(false))
             .child(Wash::new().color(theme().warning))
             .child(

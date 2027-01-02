@@ -404,7 +404,7 @@ impl RenderOnce for BoardEntry {
         let presence = use_row_presence(window, cx, presence, LANE_PRESENCE);
         let own_look = presence.look();
         let has_look = !own_look.is_empty();
-        let style = has_look.then(|| own_look);
+        let style = has_look.then_some(own_look);
         div()
             .look(cn([look, style.unwrap_or_default()]))
             .children(children)
@@ -600,7 +600,7 @@ impl RenderOnce for Boards02 {
         let open_composer = use_callback(window, cx, {
             move |lane: LaneId| composer_lane_id.set(Some(lane))
         });
-        let close_composer = use_callback(window, cx, { move |_: ()| composer_lane_id.set(None) });
+        let close_composer = use_callback(window, cx, move |_: ()| composer_lane_id.set(None));
         let create_task = use_callback(window, cx, {
             move |(lane, title): (LaneId, String)| {
                 let task_number = next_number.cloned();
@@ -623,9 +623,8 @@ impl RenderOnce for Boards02 {
                 hidden_lane_ids.write().retain(|id| *id != lane);
             }
         });
-        let change_filters = use_callback(window, cx, { move |next: Filters| filters.set(next) });
-        let clear_filters =
-            use_callback(window, cx, { move |_: ()| filters.set(Filters::default()) });
+        let change_filters = use_callback(window, cx, move |next: Filters| filters.set(next));
+        let clear_filters = use_callback(window, cx, move |_: ()| filters.set(Filters::default()));
 
         let entry_view = {
             move |entry: Entry| -> AnyElement {

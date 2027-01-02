@@ -407,7 +407,7 @@ impl RenderOnce for Application08 {
                                                 .on_toggle_sidebar(toggle_sidebar)
                                                 .on_toggle_details(toggle_details)
                                                 .on_model_change(change_model)
-                                                .on_replay({ move |_| session.restart() }),
+                                                .on_replay(move |_| session.restart()),
                                         )
                                         .child(
                                             Thread::new(state.clone())

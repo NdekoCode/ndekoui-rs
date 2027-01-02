@@ -279,7 +279,7 @@ impl RenderOnce for MemberDetails {
                                     .child(
                                         Swap::new()
                                             .swap_key(copied.to_string())
-                                            .content({ move || copy_glyph_of(copied) }),
+                                            .content(move || copy_glyph_of(copied)),
                                     )
                                     .child(copy_label_of(copied)),
                             )

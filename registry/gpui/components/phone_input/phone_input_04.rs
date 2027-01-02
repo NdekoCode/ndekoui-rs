@@ -206,7 +206,7 @@ impl RenderOnce for PhoneInput04 {
                             PhoneInput::new()
                                 .label("Your number")
                                 .value(phone())
-                                .on_value_change({ move |next: PhoneNumber| phone.set(next) }),
+                                .on_value_change(move |next: PhoneNumber| phone.set(next)),
                         )
                         .child(
                             Button::new()

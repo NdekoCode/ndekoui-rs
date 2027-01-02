@@ -340,7 +340,7 @@ impl RenderOnce for Notes01 {
                                     .placeholder("Search notes")
                                     .aria_label("Search notes")
                                     .value(query())
-                                    .on_value_change({ move |text: String| query.set(text) })
+                                    .on_value_change(move |text: String| query.set(text))
                                     .on_key_down(press_key),
                             ),
                     )
@@ -373,7 +373,7 @@ impl RenderOnce for Notes01 {
                                     Button::new()
                                         .variant(ButtonVariant::Outline)
                                         .size(ButtonSize::Sm)
-                                        .on_click({ move |_| query.set(String::new()) })
+                                        .on_click(move |_| query.set(String::new()))
                                         .child("Clear the search"),
                                 ),
                         )

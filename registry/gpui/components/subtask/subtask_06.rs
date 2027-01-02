@@ -155,7 +155,7 @@ impl RenderOnce for Subtask06 {
                 html::button()
                     .look(header_button_look())
                     .aria_expanded(open)
-                    .on_click({ move |_| is_open.set(!open) })
+                    .on_click(move |_| is_open.set(!open))
                     .child(
                         div()
                             .look(Look::new().flex().w_full().items_center().gap_2())

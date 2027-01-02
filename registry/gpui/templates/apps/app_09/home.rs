@@ -212,7 +212,7 @@ impl RenderRoots for HomePage {
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::Icon)
                                     .aria_label(eye_label_of(is_hidden))
-                                    .on_click({ move |_| wallet.write().toggle_hidden() })
+                                    .on_click(move |_| wallet.write().toggle_hidden())
                                     .map(|parent| {
                                         if is_hidden {
                                             return parent.child(EyeOffIcon::new());
@@ -258,19 +258,19 @@ impl RenderRoots for HomePage {
                     .look(Look::new().grid().grid_cols(3).gap_2())
                     .child(
                         Button::new()
-                            .on_click({ move |_| wallet.write().go_to(Page::Send) })
+                            .on_click(move |_| wallet.write().go_to(Page::Send))
                             .child("Send"),
                     )
                     .child(
                         Button::new()
                             .variant(ButtonVariant::Secondary)
-                            .on_click({ move |_| wallet.write().go_to(Page::Receive) })
+                            .on_click(move |_| wallet.write().go_to(Page::Receive))
                             .child("Receive"),
                     )
                     .child(
                         Button::new()
                             .variant(ButtonVariant::Secondary)
-                            .on_click({ move |_| wallet.write().go_to(Page::Swap) })
+                            .on_click(move |_| wallet.write().go_to(Page::Swap))
                             .child("Swap"),
                     ),
             )
@@ -283,7 +283,7 @@ impl RenderRoots for HomePage {
                         rows.into_iter().map(|row| {
                             TokenButton::new(row.clone())
                                 .key(row.index)
-                                .on_pick({ move |index: usize| wallet.write().send_token(index) })
+                                .on_pick(move |index: usize| wallet.write().send_token(index))
                         }),
                     )),
             )

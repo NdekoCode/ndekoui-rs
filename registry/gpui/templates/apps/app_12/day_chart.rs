@@ -122,7 +122,7 @@ impl RenderOnce for DayChart {
                     .tabindex(0)
                     .aria_label("Spending by day, arrow keys read each day")
                     .on_key_down(walk)
-                    .on_pointer_leave({ move |_| ledger.write().point_at(None) })
+                    .on_pointer_leave(move |_| ledger.write().point_at(None))
                     .children(bars.into_iter().map(|bar| {
                         html::tag()
                             .key(bar.day.to_string())

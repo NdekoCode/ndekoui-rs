@@ -200,7 +200,7 @@ impl RenderRoots for TransactionsPage {
                             .aria_label("Search transactions")
                             .placeholder("Search a shop or a person")
                             .value(query)
-                            .on_value_change({ move |text: String| ledger.write().query = text }),
+                            .on_value_change(move |text: String| ledger.write().query = text),
                     )
                     .child(
                         ChoiceMenu::new(filter_choices())
@@ -211,7 +211,7 @@ impl RenderRoots for TransactionsPage {
                             )
                             .label("Category")
                             .value(filter)
-                            .on_change({ move |label: String| ledger.write().filter_by(&label) }),
+                            .on_change(move |label: String| ledger.write().filter_by(&label)),
                     ),
             )
             .map(|parent| {

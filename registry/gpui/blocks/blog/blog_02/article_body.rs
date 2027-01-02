@@ -144,7 +144,7 @@ fn section_of(part: &'static Section, base_id: &str) -> AnyElement {
                 .tabindex(-1)
                 .child(part.title),
         )
-        .children(part.blocks.iter().map(|block| block_of(block)))
+        .children(part.blocks.iter().map(block_of))
         .into_any_element()
 }
 

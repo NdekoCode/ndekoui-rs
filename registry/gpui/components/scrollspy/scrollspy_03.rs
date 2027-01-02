@@ -191,7 +191,7 @@ impl RenderOnce for Scrollspy03 {
                     .tabindex(0)
                     .role(Role::Region)
                     .aria_label("About the bakery")
-                    .on_scroll({ move |_| follow(&base.peek(), reading) })
+                    .on_scroll(move |_| follow(&base.peek(), reading))
                     .children((0..SCENES.len()).map(|index| {
                         div()
                             .id(index)
@@ -269,7 +269,7 @@ impl RenderOnce for Scrollspy03 {
                             .when_some(current_of(reading.read().index == index), |parent, text| {
                                 parent.aria_current(text)
                             })
-                            .on_click({ move |_| go_to(index) })
+                            .on_click(move |_| go_to(index))
                             .child(
                                 div()
                                     .look(dot_name_look())

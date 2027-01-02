@@ -266,7 +266,7 @@ impl RenderOnce for Scrollspy04 {
                                 .placeholder("Filter")
                                 .aria_label("Filter the sections")
                                 .value(query.read().clone())
-                                .on_value_change({ move |next: String| query.set(next) }),
+                                .on_value_change(move |next: String| query.set(next)),
                         ),
                     )
                     .child(
@@ -311,7 +311,7 @@ impl RenderOnce for Scrollspy04 {
                                                         current_of(reading.read().index == index),
                                                         |parent, text| parent.aria_current(text),
                                                     )
-                                                    .on_click({ move |_| go_to(index) })
+                                                    .on_click(move |_| go_to(index))
                                                     .child(TOPICS[index].name)
                                                     .child(named_place(link_id(index)))
                                             },

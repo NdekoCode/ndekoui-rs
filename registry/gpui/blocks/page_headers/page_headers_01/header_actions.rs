@@ -316,9 +316,12 @@ impl RenderRoots for HeaderActions {
             .child(
                 div()
                     .look(own_row_look)
-                    .children(ROW_ORDER.iter().filter_map(|id| {
-                        (is_in_row(*id, count)).then(|| row_button_of(*id, &actions))
-                    }))
+                    .children(
+                        ROW_ORDER
+                            .iter()
+                            .filter(|&id| is_in_row(*id, count))
+                            .map(|id| row_button_of(*id, &actions)),
+                    )
                     .child(
                         DropdownMenu::new()
                             .child(

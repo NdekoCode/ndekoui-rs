@@ -350,7 +350,7 @@ impl RenderOnce for AuthKit47 {
                                     .key(index)
                                     .index(index)
                                     .is_first(position == 0)
-                                    .on_start({ move |_: ()| start(index) })
+                                    .on_start(move |_: ()| start(index))
                             })),
                     )
             })
@@ -376,7 +376,7 @@ impl RenderOnce for AuthKit47 {
                                 ActiveRow::new()
                                     .key(index)
                                     .index(index)
-                                    .on_stop({ move |_: ()| powers.write()[index] = Power::Off })
+                                    .on_stop(move |_: ()| powers.write()[index] = Power::Off)
                             })),
                     )
             })

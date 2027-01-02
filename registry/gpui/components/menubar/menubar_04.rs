@@ -188,17 +188,17 @@ impl RenderOnce for Menubar04 {
                             .label("Playback")
                             .child(
                                 MenubarItem::new()
-                                    .on_click({ move |_| is_playing.toggle() })
+                                    .on_click(move |_| is_playing.toggle())
                                     .child(play_label),
                             )
                             .child(
                                 MenubarItem::new()
-                                    .on_click({ move |_| go_to(after(index())) })
+                                    .on_click(move |_| go_to(after(index())))
                                     .child("Next track"),
                             )
                             .child(
                                 MenubarItem::new()
-                                    .on_click({ move |_| go_to(before(index())) })
+                                    .on_click(move |_| go_to(before(index())))
                                     .child("Previous track"),
                             )
                             .child(MenubarSeparator::new())
@@ -235,7 +235,7 @@ impl RenderOnce for Menubar04 {
                             MenubarItem::new()
                                 .key(listed.title)
                                 .disabled(place == index())
-                                .on_click({ move |_| go_to(place) })
+                                .on_click(move |_| go_to(place))
                                 .child(
                                     div()
                                         .look(Look::new().min_w_0().flex_1().truncate())
@@ -339,14 +339,14 @@ impl RenderOnce for Menubar04 {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Icon)
                             .aria_label("Previous track")
-                            .on_click({ move |_| go_to(before(index())) })
+                            .on_click(move |_| go_to(before(index())))
                             .child(SkipBackIcon::new()),
                     )
                     .child(
                         Button::new()
                             .size(ButtonSize::IconLg)
                             .aria_label(play_label)
-                            .on_click({ move |_| is_playing.toggle() })
+                            .on_click(move |_| is_playing.toggle())
                             .map(|parent| {
                                 if is_playing() {
                                     return parent.child(PauseIcon::new());

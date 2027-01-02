@@ -153,7 +153,7 @@ impl RenderOnce for SideNavigation {
                             .when_some(current_of(page == current), |parent, text| {
                                 parent.aria_current(text)
                             })
-                            .on_click({ move |_| shop.write().go_to(page) })
+                            .on_click(move |_| shop.write().go_to(page))
                             .child(icon_of_page(page).draw().into_any_element())
                             .child(
                                 div()
@@ -260,7 +260,7 @@ impl RenderOnce for BottomNavigation {
                     .when_some(current_of(page == current), |parent, text| {
                         parent.aria_current(text)
                     })
-                    .on_click({ move |_| shop.write().go_to(page) })
+                    .on_click(move |_| shop.write().go_to(page))
                     .child(icon_of_page(page).draw().into_any_element())
                     .child(page.label())
             }))

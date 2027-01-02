@@ -287,7 +287,7 @@ impl RenderOnce for Trace02 {
                             .child(
                                 Switch::new()
                                     .checked(*only_tools.read())
-                                    .on_checked_change({ move |next: bool| only_tools.set(next) }),
+                                    .on_checked_change(move |next: bool| only_tools.set(next)),
                             ),
                     ),
             )
@@ -310,7 +310,7 @@ impl RenderOnce for Trace02 {
                                             current_of(*lit.read() == index),
                                             |parent, text| parent.aria_current(text),
                                         )
-                                        .on_click({ move |_| lit.set(index) })
+                                        .on_click(move |_| lit.set(index))
                                         .when(!*only_tools.read(), |parent| {
                                             parent.children(guides_of(index).map(|guide| {
                                                 div()

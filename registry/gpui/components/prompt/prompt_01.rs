@@ -817,7 +817,7 @@ impl RenderOnce for TrayKey {
             .look(looks)
             .size(ButtonSize::Icon)
             .aria_label(label)
-            .on_click({ move |_| on_press.call(mode) })
+            .on_click(move |_| on_press.call(mode))
             .child(
                 Swap::new()
                     .swap_key(glyph_key)
@@ -1639,7 +1639,7 @@ impl Tray {
     }
 
     fn handle_escape(self, event: &KeyDownEvent) {
-        if html::key_of(&event) != WebKey::Escape {
+        if html::key_of(event) != WebKey::Escape {
             return;
         }
         if self.is_listening() {
@@ -1727,19 +1727,19 @@ fn demo_steps(tray: Tray, press: Callback<PressKey>) -> Vec<AutoplayStep> {
             let press = press.clone();
             move || press.call(PressKey::Key)
         }),
-        AutoplayStep::new(lead, { move || tray.press_key(TrayKeyMode::Send) }),
+        AutoplayStep::new(lead, move || tray.press_key(TrayKeyMode::Send)),
         AutoplayStep::new(answer_hold, hold),
     ];
     let failing = vec![
-        AutoplayStep::new(450.0, { move || outcome.set(Outcome::Fails) }),
+        AutoplayStep::new(450.0, move || outcome.set(Outcome::Fails)),
         AutoplayStep::new(600.0, {
             let press = press.clone();
             move || press.call(PressKey::Key)
         }),
-        AutoplayStep::new(lead, { move || tray.press_key(TrayKeyMode::Send) }),
+        AutoplayStep::new(lead, move || tray.press_key(TrayKeyMode::Send)),
         AutoplayStep::new(failure_hold, move || outcome.set(Outcome::Answers)),
         AutoplayStep::new(700.0, move || press.call(PressKey::Retry)),
-        AutoplayStep::new(lead, { move || tray.retry() }),
+        AutoplayStep::new(lead, move || tray.retry()),
         AutoplayStep::new(answer_hold, hold),
     ];
     let mut ending = passing;
@@ -1777,7 +1777,7 @@ impl RenderOnce for Prompt01 {
             demo_steps(tray, press),
             AutoplayOptions::new()
                 .loop_after(2200.0)
-                .on_reset({ move || tray.reset_demo() }),
+                .on_reset(move || tray.reset_demo()),
         );
         let kept = use_kept_height(window, cx);
         let is_autoplaying = autoplay.is_autoplaying();
@@ -1813,7 +1813,7 @@ impl RenderOnce for Prompt01 {
                     .gap_3(),
                 Look::new().min_h(kept.min_height()),
             ]))
-            .on_key_down({ move |event: KeyDownEvent| tray.handle_escape(&event) })
+            .on_key_down(move |event: KeyDownEvent| tray.handle_escape(&event))
             .child(
                 ClockGate::new()
                     .is_active(autoplay.is_in_view())
@@ -1823,7 +1823,7 @@ impl RenderOnce for Prompt01 {
                                 parent.listening_since(listening_since)
                             })
                             .listening_intensity(listening_intensity)
-                            .on_retry({ move |_| tray.retry() })
+                            .on_retry(move |_| tray.retry())
                             .is_retry_pressed(is_retry_pressed)
                             .is_demonstrated(is_autoplaying)
                             .child(
@@ -1831,7 +1831,7 @@ impl RenderOnce for Prompt01 {
                                     .look(card_look())
                                     .child(
                                         FileChips::new(files)
-                                            .on_remove({ move |id: String| tray.remove_file(&id) }),
+                                            .on_remove(move |id: String| tray.remove_file(&id)),
                                     )
                                     .child(
                                         html::textarea()

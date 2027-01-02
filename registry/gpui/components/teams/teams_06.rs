@@ -389,7 +389,7 @@ impl RenderOnce for NameField {
                                 .child(
                                     Swap::new()
                                         .swap_key(save_key_of(state))
-                                        .content({ move || save_glyph_of(state) }),
+                                        .content(move || save_glyph_of(state)),
                                 )
                                 .child(div().child(save_label_of(state))),
                         ),
@@ -748,9 +748,9 @@ impl RenderRoots for HoldButton {
                     .data("filled", is_filled.is_some())
                     .data("filled=true", is_filled.is_some())
                     .on_pointer_down(press_pointer)
-                    .on_pointer_up({ move |_| cancel_hold() })
-                    .on_pointer_leave({ move |_| cancel_hold() })
-                    .on_pointer_cancel({ move |_| cancel_hold() })
+                    .on_pointer_up(move |_| cancel_hold())
+                    .on_pointer_leave(move |_| cancel_hold())
+                    .on_pointer_cancel(move |_| cancel_hold())
                     .on_key_down(press_key)
                     .on_key_up(release_key)
                     .on_blur(move |_| cancel_hold())

@@ -166,7 +166,7 @@ impl RenderOnce for QueueRow {
                 html::button()
                     .look(pick_look())
                     .when(is_current, |parent| parent.aria_current("true"))
-                    .on_click({ move |_| playlist.pick(track) })
+                    .on_click(move |_| playlist.pick(track))
                     .child(CoverArt::new(track.cover).look(Look::new().size_9()))
                     .child(TrackLabel::new(track).look(Look::new().flex_1()))
                     .child(

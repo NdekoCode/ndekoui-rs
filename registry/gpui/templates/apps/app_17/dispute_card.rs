@@ -50,7 +50,7 @@ impl RenderOnce for ProofRow {
             .child(
                 Checkbox::new()
                     .checked(is_checked)
-                    .on_checked_change({ move |_| desk.write().toggle_proof(proof) }),
+                    .on_checked_change(move |_| desk.write().toggle_proof(proof)),
             )
             .child(proof)
     }
@@ -178,7 +178,7 @@ impl RenderOnce for DisputeCard {
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::Sm)
                                     .disabled(count == 0)
-                                    .on_click({ move |_| desk.write().send_proofs() })
+                                    .on_click(move |_| desk.write().send_proofs())
                                     .child(SendIcon::new())
                                     .child("Send the answer"),
                             )

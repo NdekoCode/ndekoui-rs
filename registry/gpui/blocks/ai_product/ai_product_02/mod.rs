@@ -152,7 +152,7 @@ impl RenderOnce for AiProduct02 {
                                     .child(
                                         ReplayButton::new()
                                             .is_shown(can_replay)
-                                            .on_replay({ move |_| session.restart() })
+                                            .on_replay(move |_| session.restart())
                                             .label("Replay"),
                                     )
                                     .child(
@@ -183,8 +183,8 @@ impl RenderOnce for AiProduct02 {
                             .on_type({
                                 move |text: String| session.act(HomeAction::QuestionTyped(text))
                             })
-                            .on_ask({ move |_| session.act(HomeAction::Asked) })
-                            .on_pick({ move |id| session.act(HomeAction::SuggestionPicked(id)) }),
+                            .on_ask(move |_| session.act(HomeAction::Asked))
+                            .on_pick(move |id| session.act(HomeAction::SuggestionPicked(id))),
                     )
                     .child(QuickActions::new())
                     .child(
@@ -198,7 +198,7 @@ impl RenderOnce for AiProduct02 {
                                     .arrived(state.arrived)
                                     .waiting(waiting)
                                     .pressed(pressed)
-                                    .on_act({ move |id| session.act(HomeAction::Resolved(id)) }),
+                                    .on_act(move |id| session.act(HomeAction::Resolved(id))),
                             )
                             .child(
                                 div()

@@ -107,7 +107,7 @@ fn item_of(shortcut: &Shortcut) -> SwapGridItem {
     SwapGridItem {
         id: shortcut.id.to_string(),
         label: shortcut.name.to_string(),
-        content: shortcut_tile(&shortcut),
+        content: shortcut_tile(shortcut),
     }
 }
 

@@ -260,7 +260,7 @@ impl RenderOnce for Notes07 {
                                 .key(note.id)
                                 .is_pinned(true)
                                 .is_full(is_full)
-                                .on_toggle({ move |_| toggle(note) })
+                                .on_toggle(move |_| toggle(note))
                         }),
                     )),
             )
@@ -274,7 +274,7 @@ impl RenderOnce for Notes07 {
                                 .key(note.id)
                                 .is_pinned(false)
                                 .is_full(is_full)
-                                .on_toggle({ move |_| toggle(note) })
+                                .on_toggle(move |_| toggle(note))
                         }),
                     )),
             )

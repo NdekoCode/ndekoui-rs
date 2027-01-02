@@ -301,7 +301,7 @@ impl RenderOnce for CommandPalette06 {
                                                     "Stop searching only in {}",
                                                     SCOPES[scope]
                                                 ))
-                                                .on_click({ move |_| search.write().remove(scope) })
+                                                .on_click(move |_| search.write().remove(scope))
                                                 .child(SCOPES[scope])
                                                 .child(XIcon::new())
                                         },
@@ -312,7 +312,7 @@ impl RenderOnce for CommandPalette06 {
                                                 .key(scope)
                                                 .look(offer_look())
                                                 .aria_label(format!("Search in {}", SCOPES[scope]))
-                                                .on_click({ move |_| search.write().add(scope) })
+                                                .on_click(move |_| search.write().add(scope))
                                                 .child(SCOPES[scope])
                                         },
                                     )),

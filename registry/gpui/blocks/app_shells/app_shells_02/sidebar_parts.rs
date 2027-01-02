@@ -254,7 +254,7 @@ impl RenderOnce for NavRow {
                         .when_some(aria_current_of(is_active), |parent, text| {
                             parent.aria_current(text)
                         })
-                        .on_click({ move |_| on_select.call(item.id) })
+                        .on_click(move |_| on_select.call(item.id))
                         .when(is_active, |parent| {
                             parent.child(ActiveRowIndicator::new(indicator))
                         })

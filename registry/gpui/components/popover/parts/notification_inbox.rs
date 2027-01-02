@@ -345,7 +345,7 @@ impl RenderOnce for NotificationInbox {
                                     )
                                     .variant(ButtonVariant::Link)
                                     .size(ButtonSize::Sm)
-                                    .on_click({ move |_| unread_ids.write().clear() })
+                                    .on_click(move |_| unread_ids.write().clear())
                                     .disabled(!has_unread)
                                     .focusable_when_disabled(true)
                                     .child("Mark all as read"),

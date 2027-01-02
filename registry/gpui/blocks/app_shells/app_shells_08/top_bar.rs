@@ -225,7 +225,7 @@ impl RenderOnce for TopBar {
                             .when_some(current_of(page == current), |parent, text| {
                                 parent.aria_current(text)
                             })
-                            .on_click({ move |_| shell.write().open(page) })
+                            .on_click(move |_| shell.write().open(page))
                             .child(page.label())
                     })),
             )

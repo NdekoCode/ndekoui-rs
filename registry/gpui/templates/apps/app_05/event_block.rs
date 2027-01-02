@@ -84,7 +84,7 @@ fn press_key(store: Store, id: u32, event: &KeyDownEvent) {
         return;
     }
     let step = i32::from(SNAP);
-    let (minutes, days) = match html::key_of(&event) {
+    let (minutes, days) = match html::key_of(event) {
         WebKey::ArrowUp => (-step, 0),
         WebKey::ArrowDown => (step, 0),
         WebKey::ArrowLeft => (0, -1),
@@ -189,8 +189,8 @@ impl RenderOnce for EventBlock {
             .look(cn([block_look(), place_style_of(&placed)]))
             .data(format!("event={id}"), true)
             .data("held", is_held)
-            .on_pointer_down({ move |event| press(event, Grip::Move) })
-            .on_key_down({ move |event| press_key(store, id, &event) })
+            .on_pointer_down(move |event| press(event, Grip::Move))
+            .on_key_down(move |event| press_key(store, id, &event))
             .child(
                 Popover::new()
                     .open(is_open)

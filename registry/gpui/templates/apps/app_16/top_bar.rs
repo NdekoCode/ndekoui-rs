@@ -81,7 +81,7 @@ impl RenderOnce for TopBar {
                             .placeholder("Name")
                             .maxlength(40)
                             .value(art.seed.clone())
-                            .on_value_change({ move |name: String| studio.write().rename(name) }),
+                            .on_value_change(move |name: String| studio.write().rename(name)),
                     ),
             )
             .child(

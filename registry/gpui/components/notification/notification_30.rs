@@ -164,7 +164,7 @@ async fn finish_saving(state: Signal<SaveState>, timer: CopyValue<Option<Task>>)
 fn use_save_state(window: &mut Window, cx: &mut App) -> (SaveState, impl Fn() + Copy + use<>) {
     let state = use_signal(window, cx, || SaveState::Idle);
     let timer = use_hook(window, cx, || CopyValue::new(None::<Task>));
-    use_drop(window, cx, { move || stop(timer) });
+    use_drop(window, cx, move || stop(timer));
     let save = {
         move || {
             stop(timer);

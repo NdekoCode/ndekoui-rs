@@ -113,7 +113,7 @@ impl RenderOnce for AccountRow {
                             Button::new()
                                 .variant(ButtonVariant::Outline)
                                 .size(ButtonSize::Sm)
-                                .on_click({ move |_| hub.write().ask(name) })
+                                .on_click(move |_| hub.write().ask(name))
                                 .child("Renew access"),
                         )
                     })
@@ -123,7 +123,7 @@ impl RenderOnce for AccountRow {
                             .size(ButtonSize::IconSm)
                             .aria_expanded(is_open)
                             .aria_label(format!("{} {name}", detail_label_of(is_open)))
-                            .on_click({ move |_| hub.write().toggle_open(name) })
+                            .on_click(move |_| hub.write().toggle_open(name))
                             .child(
                                 ChevronDownIcon::new().look(cn([chevron_look(), turn_of(is_open)])),
                             ),

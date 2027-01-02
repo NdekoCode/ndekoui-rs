@@ -163,7 +163,7 @@ impl RenderOnce for Transport {
                     )
                     .label("Shuffle")
                     .is_on(is_shuffled)
-                    .on_press({ move |_| act(store, |player| player.toggle_shuffle()) })
+                    .on_press(move |_| act(store, |player| player.toggle_shuffle()))
                     .child(ShuffleIcon::new()),
             )
             .child(
@@ -177,14 +177,14 @@ impl RenderOnce for Transport {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Icon)
                     .aria_label("Previous song")
-                    .on_click({ move |_| act(store, |player| player.previous()) })
+                    .on_click(move |_| act(store, |player| player.previous()))
                     .child(SkipBackIcon::new()),
             )
             .child(
                 Button::new()
                     .size(ButtonSize::IconLg)
                     .aria_label(play_label_of(is_playing))
-                    .on_click({ move |_| act(store, |player| player.toggle()) })
+                    .on_click(move |_| act(store, |player| player.toggle()))
                     .child(
                         GlyphSwap::new()
                             .is_on(is_playing)
@@ -198,7 +198,7 @@ impl RenderOnce for Transport {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Icon)
                     .aria_label("Next song")
-                    .on_click({ move |_| act(store, |player| player.next()) })
+                    .on_click(move |_| act(store, |player| player.next()))
                     .child(SkipForwardIcon::new()),
             )
             .child(

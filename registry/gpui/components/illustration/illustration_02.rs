@@ -275,9 +275,9 @@ impl RenderOnce for ModelReel {
             .tabindex(0)
             .data("held", is_held)
             .children(
-                rows.iter().enumerate().map(|(row_index, row)| {
-                    ModelRow::new(*row).key(row_index).row_index(row_index)
-                }),
+                rows.iter()
+                    .enumerate()
+                    .map(|(row_index, row)| ModelRow::new(row).key(row_index).row_index(row_index)),
             )
             .child(play.probe())
     }

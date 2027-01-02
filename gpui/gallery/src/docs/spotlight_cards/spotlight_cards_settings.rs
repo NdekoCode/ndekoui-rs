@@ -92,6 +92,6 @@ impl RenderOnce for SpotlightCardsSettings {
                     .sm(|look| look.grid_cols(2)),
             )
             .tint(SpotlightTint::Neutral)
-            .children(SECTIONS.into_iter().map(|item| section_card_of(item)))
+            .children(SECTIONS.into_iter().map(section_card_of))
     }
 }

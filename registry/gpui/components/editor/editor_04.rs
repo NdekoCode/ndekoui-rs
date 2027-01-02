@@ -514,7 +514,7 @@ impl RenderOnce for Editor04 {
                                         }
                                     })
                                     .on_key_down(press_key)
-                                    .on_key_up({ move |_| read_caret() })
+                                    .on_key_up(move |_| read_caret())
                                     .on_click(move |_| read_caret()),
                             ),
                     ),

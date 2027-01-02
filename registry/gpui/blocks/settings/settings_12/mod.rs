@@ -41,8 +41,8 @@ impl Settings12 {
 impl RenderOnce for Settings12 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let billing = use_signal(window, cx, Billing::new);
-        let is_paying = use_memo(window, cx, { move || billing.read().is_paying });
-        let is_retrying = use_memo(window, cx, { move || billing.read().is_retrying() });
+        let is_paying = use_memo(window, cx, move || billing.read().is_paying);
+        let is_retrying = use_memo(window, cx, move || billing.read().is_retrying());
         use_cleanup_effect(window, cx, {
             move || {
                 if !is_paying() {

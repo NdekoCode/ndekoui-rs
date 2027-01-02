@@ -221,7 +221,7 @@ impl RenderOnce for ResizeHandle {
             .captures_pointer(true)
             .on_pointer_down(start_drag)
             .on_pointer_move(follow)
-            .on_pointer_up({ move |_| drag.set(None) })
+            .on_pointer_up(move |_| drag.set(None))
             .on_pointer_cancel(move |_| drag.set(None))
             .on_double_click(move |_| on_resize.call(room.first))
             .on_key_down(press_key)

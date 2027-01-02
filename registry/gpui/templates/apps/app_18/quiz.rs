@@ -299,7 +299,7 @@ impl RenderOnce for Quiz {
                                 parent.child(
                                     Button::new()
                                         .variant(ButtonVariant::Outline)
-                                        .on_click({ move |_| course.write().retry() })
+                                        .on_click(move |_| course.write().retry())
                                         .child(RotateCcwIcon::new())
                                         .child("Try again"),
                                 )

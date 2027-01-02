@@ -325,7 +325,7 @@ impl RenderOnce for Payment07 {
                     .items(reason_items())
                     .value(reason())
                     .disabled(is_refunding())
-                    .on_value_change({ move |next: Option<String>| reason.set(next) })
+                    .on_value_change(move |next: Option<String>| reason.set(next))
                     .child(
                         SelectTrigger::new()
                             .look(Look::new().w_full())
@@ -353,7 +353,7 @@ impl RenderOnce for Payment07 {
                     ))
                     .size(ButtonSize::Lg)
                     .disabled(is_blocked)
-                    .on_click({ move |_| is_asking.set(true) }),
+                    .on_click(move |_| is_asking.set(true)),
             )
             .child(
                 Confirm::new()

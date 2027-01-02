@@ -513,7 +513,7 @@ impl RenderOnce for AuthKit29 {
                         .child(TableBody::new().children(shown.into_iter().map(|member| {
                             MemberRow::new(member.clone())
                                 .key(member.email)
-                                .on_role({ move |role: OrgRole| change_role(member.email, role) })
+                                .on_role(move |role: OrgRole| change_role(member.email, role))
                                 .on_remove(ask)
                         }))),
                 )

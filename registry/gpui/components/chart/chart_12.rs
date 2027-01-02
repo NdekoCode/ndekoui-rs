@@ -958,7 +958,7 @@ impl RenderOnce for Chart12 {
             step_ms: 900,
         };
         let mut steps = walk_steps(&WALK, set_guide, walk);
-        steps.push(AutoplayStep::new(1100.0, { move || guide.set(None) }));
+        steps.push(AutoplayStep::new(1100.0, move || guide.set(None)));
         steps.push(AutoplayStep::new(500.0, {
             move || {
                 second_id.set(String::from("quarry-large"));

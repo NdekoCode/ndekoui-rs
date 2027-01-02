@@ -254,12 +254,12 @@ impl RenderOnce for Menubar02 {
                             .child(MenubarSeparator::new())
                             .child(
                                 MenubarItem::new()
-                                    .on_click({ move |_| change(|shape| shape.x -= STEP) })
+                                    .on_click(move |_| change(|shape| shape.x -= STEP))
                                     .child("Move left"),
                             )
                             .child(
                                 MenubarItem::new()
-                                    .on_click({ move |_| change(|shape| shape.x += STEP) })
+                                    .on_click(move |_| change(|shape| shape.x += STEP))
                                     .child("Move right"),
                             ),
                     )
@@ -269,13 +269,13 @@ impl RenderOnce for Menubar02 {
                             .label("Turn")
                             .child(
                                 MenubarItem::new()
-                                    .on_click({ move |_| change(|shape| shape.turn += 45) })
+                                    .on_click(move |_| change(|shape| shape.turn += 45))
                                     .child("Turn right")
                                     .child(MenubarShortcut::new().child("45 deg")),
                             )
                             .child(
                                 MenubarItem::new()
-                                    .on_click({ move |_| change(|shape| shape.turn -= 45) })
+                                    .on_click(move |_| change(|shape| shape.turn -= 45))
                                     .child("Turn left")
                                     .child(MenubarShortcut::new().child("45 deg")),
                             )

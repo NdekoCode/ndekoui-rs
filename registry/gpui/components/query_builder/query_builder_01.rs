@@ -156,7 +156,7 @@ impl RenderOnce for GroupFoot {
                 Button::new()
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
-                    .on_click({ move |_| query.write().add_rule(id, Rule::new(Field::Town)) })
+                    .on_click(move |_| query.write().add_rule(id, Rule::new(Field::Town)))
                     .child(PlusIcon::new())
                     .child("Rule"),
             )
@@ -371,14 +371,14 @@ impl RenderOnce for QueryBuilder01 {
                                             .variant(ButtonVariant::Ghost)
                                             .size(ButtonSize::Sm)
                                             .disabled(query.read().is_empty())
-                                            .on_click({ move |_| query.write().clear() })
+                                            .on_click(move |_| query.write().clear())
                                             .child("Clear"),
                                     )
                                     .child(
                                         Button::new()
                                             .variant(ButtonVariant::Ghost)
                                             .size(ButtonSize::Sm)
-                                            .on_click({ move |_| query.set(first_query()) })
+                                            .on_click(move |_| query.set(first_query()))
                                             .child("Start again"),
                                     ),
                             ),

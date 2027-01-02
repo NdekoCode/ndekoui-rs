@@ -341,7 +341,7 @@ fn day_number_of(
             parent.aria_current(text)
         })
         .on_click(open_day)
-        .on_focus({ move |_| roving.remember_day(day) })
+        .on_focus(move |_| roving.remember_day(day))
         .on_key_down(move |key_event| roving.handle_key_down(key_event))
         .child(number)
         .into_any_element()

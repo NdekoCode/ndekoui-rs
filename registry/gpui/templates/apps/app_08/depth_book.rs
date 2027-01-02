@@ -100,7 +100,7 @@ impl RenderOnce for BookLevel {
                     .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25))),
             )
             .aria_label(format!("{action}, {} shares", row.size))
-            .on_click({ move |_| on_take.call((cents, is_ask)) })
+            .on_click(move |_| on_take.call((cents, is_ask)))
             .child(
                 div()
                     .look(cn([

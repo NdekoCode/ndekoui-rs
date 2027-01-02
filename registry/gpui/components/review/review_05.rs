@@ -1424,7 +1424,7 @@ impl RenderOnce for InlineDiff {
                                     .decision(decisions.get(&block.key).copied())
                                     .is_open(open.contains(&block.key))
                                     .partners(partners.clone())
-                                    .on_toggle({ move |key: String| toggle_fold(open_folds, &key) })
+                                    .on_toggle(move |key: String| toggle_fold(open_folds, &key))
                                     .on_decide({
                                         let on_decide = on_decide.clone();
                                         move |event| on_decide.call(event)

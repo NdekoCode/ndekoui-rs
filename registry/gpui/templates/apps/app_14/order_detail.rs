@@ -221,7 +221,7 @@ impl RenderRoots for OrderDetail {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Back to the orders")
-                            .on_click({ move |_| shop.write().close_detail() })
+                            .on_click(move |_| shop.write().close_detail())
                             .child(ArrowLeftIcon::new()),
                     )
                     .child(

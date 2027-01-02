@@ -198,7 +198,7 @@ impl RenderOnce for Resizable03 {
                                                             tone_of(picked() == index),
                                                         ]))
                                                         .aria_pressed(picked() == index)
-                                                        .on_click({ move |_| picked.set(index) })
+                                                        .on_click(move |_| picked.set(index))
                                                         .child(passage.source),
                                                 )
                                             },
@@ -304,7 +304,7 @@ impl RenderOnce for Resizable03 {
                         Button::new()
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
-                            .on_click({ move |_| layout.toggle(SOURCE_PANEL) })
+                            .on_click(move |_| layout.toggle(SOURCE_PANEL))
                             .child(focus_label),
                     )
                     .child(

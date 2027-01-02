@@ -132,7 +132,7 @@ impl RenderOnce for QueueRow {
                             .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25))),
                     )
                     .aria_label(format!("Play {}", track.title))
-                    .on_click({ move |_| act(store, |player| player.play_entry(key)) })
+                    .on_click(move |_| act(store, |player| player.play_entry(key)))
                     .child(
                         MeshTile::new()
                             .look(Look::new().size_8().rounded(theme().radius_md))
@@ -280,7 +280,7 @@ impl RenderRoots for Queue {
                                 .look(Look::new().text_color(theme().muted_foreground))
                                 .variant(ButtonVariant::Ghost)
                                 .size(ButtonSize::Sm)
-                                .on_click({ move |_| act(store, |player| player.clear_upcoming()) })
+                                .on_click(move |_| act(store, |player| player.clear_upcoming()))
                                 .child("Clear queue"),
                         )
                     }),
@@ -361,7 +361,7 @@ impl RenderOnce for Lyrics {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Self { store, track, .. } = self;
 
-        let current = use_memo(window, cx, { move || store.read().lyric_index() });
+        let current = use_memo(window, cx, move || store.read().lyric_index());
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         use_effect(window, cx, move || {
             let Some(index) = current() else {

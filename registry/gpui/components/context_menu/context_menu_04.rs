@@ -340,8 +340,8 @@ impl RenderOnce for ContextMenu04 {
                             .key(index)
                             .index(index)
                             .value(value)
-                            .on_plan({ move |next: &'static str| days.write()[index] = next })
-                            .on_repeat({ move |_| repeat(index) })
+                            .on_plan(move |next: &'static str| days.write()[index] = next)
+                            .on_repeat(move |_| repeat(index))
                     })),
             )
             .child(

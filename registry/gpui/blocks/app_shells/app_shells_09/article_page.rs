@@ -154,7 +154,7 @@ impl RenderOnce for Verdicts {
                 Button::new()
                     .variant(ButtonVariant::Outline)
                     .size(ButtonSize::Sm)
-                    .on_click({ move |_| reader.write().judge(Verdict::Helpful) })
+                    .on_click(move |_| reader.write().judge(Verdict::Helpful))
                     .child(ThumbsUpIcon::new())
                     .child("It helped"),
             )
@@ -201,7 +201,7 @@ impl RenderOnce for Turns {
                 parent.child(
                     html::button()
                         .look(cn([turn_look(), Look::new().text_left()]))
-                        .on_click({ move |_| reader.write().open(article.id) })
+                        .on_click(move |_| reader.write().open(article.id))
                         .child(
                             div()
                                 .look(
@@ -235,7 +235,7 @@ impl RenderOnce for Turns {
                             turn_look(),
                             Look::new().col_start(2).items_end().text_right(),
                         ]))
-                        .on_click({ move |_| reader.write().open(article.id) })
+                        .on_click(move |_| reader.write().open(article.id))
                         .child(
                             div()
                                 .look(

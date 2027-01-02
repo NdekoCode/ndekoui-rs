@@ -602,7 +602,7 @@ impl RenderOnce for Thread {
                         ))
                     })
                     .when(is_past, |parent| {
-                        parent.children(past_lines.iter().map(|line| line_of(line)))
+                        parent.children(past_lines.iter().map(line_of))
                     }),
             )
             .child(follow.probe())

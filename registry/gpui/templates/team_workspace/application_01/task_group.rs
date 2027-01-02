@@ -277,7 +277,7 @@ impl RenderOnce for TaskGroup {
                                     .look(fold_button_look())
                                     .aria_expanded(is_open)
                                     .aria_label(fold_label)
-                                    .on_click({ move |_| on_toggle_collapsed.call(status) })
+                                    .on_click(move |_| on_toggle_collapsed.call(status))
                                     .child(
                                         ChevronDownIcon::new().look(chevron_look_of(is_collapsed)),
                                     ),
@@ -315,7 +315,7 @@ impl RenderOnce for TaskGroup {
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::IconSm)
                                     .aria_label(add_label)
-                                    .on_click({ move |_| on_start_draft.call(status) })
+                                    .on_click(move |_| on_start_draft.call(status))
                                     .child(PlusIcon::new()),
                             ),
                     ),

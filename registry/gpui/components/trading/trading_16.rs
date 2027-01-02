@@ -365,7 +365,7 @@ impl RenderOnce for Trading16 {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
                     .disabled(is_first)
-                    .on_click({ move |_| entries.set(first_entries()) })
+                    .on_click(move |_| entries.set(first_entries()))
                     .child("Reset")
                     .into_any_element(),
             )

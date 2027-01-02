@@ -112,7 +112,7 @@ impl RenderOnce for WallCard {
         html::button()
             .look(look)
             .aria_pressed(is_featured)
-            .on_click({ move |_| on_feature.call(customer.id) })
+            .on_click(move |_| on_feature.call(customer.id))
             .child(
                 div()
                     .look(Look::new().text_size(px(13.0)).line_height(rems(1.25)))

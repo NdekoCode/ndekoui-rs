@@ -244,7 +244,7 @@ impl RenderOnce for Voice04 {
         );
         let kept = use_kept_height(window, cx);
         let turn = use_hook(window, cx, || CopyValue::new(None::<Task>));
-        use_drop(window, cx, { move || stop(turn) });
+        use_drop(window, cx, move || stop(turn));
         use_effect(window, cx, move || {
             let current = state();
             let in_view = autoplay.is_in_view();

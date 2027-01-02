@@ -163,7 +163,7 @@ impl RenderOnce for RunTools {
                 parent.child(
                     Button::new()
                         .size(ButtonSize::Sm)
-                        .on_click({ move |_| desk.write().toggle_pause() })
+                        .on_click(move |_| desk.write().toggle_pause())
                         .child(PlayIcon::new())
                         .child("Start"),
                 )
@@ -175,7 +175,7 @@ impl RenderOnce for RunTools {
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Sm)
                             .aria_keyshortcuts("P")
-                            .on_click({ move |_| desk.write().toggle_pause() })
+                            .on_click(move |_| desk.write().toggle_pause())
                             .map(|parent| {
                                 if state == RunState::Running {
                                     return parent.child(PauseIcon::new()).child("Pause");
@@ -188,7 +188,7 @@ impl RenderOnce for RunTools {
                             .look(Look::new().text_color(theme().destructive_ink))
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
-                            .on_click({ move |_| desk.write().stop() })
+                            .on_click(move |_| desk.write().stop())
                             .child(StopIcon::new())
                             .child("Stop"),
                     )

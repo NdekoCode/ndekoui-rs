@@ -189,7 +189,7 @@ impl RenderRoots for InviteStep {
                                     .variant(ButtonVariant::Outline)
                                     .disabled(is_full)
                                     .focusable_when_disabled(true)
-                                    .on_click({ move |_| session.add_invite() })
+                                    .on_click(move |_| session.add_invite())
                                     .child(PlusIcon::new())
                                     .child("Add a person"),
                             )

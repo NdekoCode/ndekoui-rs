@@ -159,7 +159,7 @@ impl RenderOnce for PicturePicker {
                                     .r#type("button")
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::Sm)
-                                    .on_click({ move |_| actions.open_file_dialog() })
+                                    .on_click(move |_| actions.open_file_dialog())
                                     .aria_label(format!("{action} {label}"))
                                     .child(action),
                             )

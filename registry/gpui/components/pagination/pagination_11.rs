@@ -128,7 +128,7 @@ impl RenderOnce for Pagination11 {
                             .href(href)
                             .aria_label("Go to first page")
                             .is_disabled(is_first_page)
-                            .on_click({ move |event: ClickEvent| go_to_page(event, FIRST_PAGE) })
+                            .on_click(move |event: ClickEvent| go_to_page(event, FIRST_PAGE))
                             .child(ChevronFirstIcon::new()),
                     ),
                 )
@@ -139,7 +139,7 @@ impl RenderOnce for Pagination11 {
                             .href(href_2)
                             .aria_label("Go to previous page")
                             .is_disabled(is_first_page)
-                            .on_click({ move |event: ClickEvent| go_to_page(event, previous_page) })
+                            .on_click(move |event: ClickEvent| go_to_page(event, previous_page))
                             .child(ChevronLeftIcon::new()),
                     ),
                 )
@@ -180,7 +180,7 @@ impl RenderOnce for Pagination11 {
                             .href(href_3)
                             .aria_label("Go to next page")
                             .is_disabled(is_last_page)
-                            .on_click({ move |event: ClickEvent| go_to_page(event, next_page) })
+                            .on_click(move |event: ClickEvent| go_to_page(event, next_page))
                             .child(ChevronRightIcon::new()),
                     ),
                 )

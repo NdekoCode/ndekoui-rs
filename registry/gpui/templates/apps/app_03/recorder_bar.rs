@@ -171,7 +171,7 @@ impl RenderOnce for RecorderBar {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::IconSm)
                     .aria_label("Mark this moment")
-                    .on_click({ move |_| act(store, |recorder| recorder.mark()) })
+                    .on_click(move |_| act(store, |recorder| recorder.mark()))
                     .child(BookmarkIcon::new()),
             )
             .child(
@@ -179,7 +179,7 @@ impl RenderOnce for RecorderBar {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::IconSm)
                     .aria_label("Discard this recording")
-                    .on_click({ move |_| act(store, |recorder| recorder.is_discarding = true) })
+                    .on_click(move |_| act(store, |recorder| recorder.is_discarding = true))
                     .child(TrashIcon::new()),
             )
             .child(
@@ -187,7 +187,7 @@ impl RenderOnce for RecorderBar {
                     .variant(ButtonVariant::Secondary)
                     .size(ButtonSize::IconSm)
                     .aria_label(toggle_label_of(phase))
-                    .on_click({ move |_| act(store, |recorder| recorder.toggle()) })
+                    .on_click(move |_| act(store, |recorder| recorder.toggle()))
                     .map(|parent| {
                         if is_recording {
                             return parent.child(PauseIcon::new());

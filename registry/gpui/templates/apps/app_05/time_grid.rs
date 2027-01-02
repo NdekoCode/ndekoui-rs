@@ -149,7 +149,7 @@ impl RenderOnce for DayHeads {
                             .look(day_button_look())
                             .aria_label(format!("Show {}", long_date_of(day)))
                             .when(day == TODAY, |parent| parent.aria_current("date"))
-                            .on_click({ move |_| show_day(day) })
+                            .on_click(move |_| show_day(day))
                             .child(
                                 div()
                                     .look(Look::new().text_color(theme().muted_foreground))

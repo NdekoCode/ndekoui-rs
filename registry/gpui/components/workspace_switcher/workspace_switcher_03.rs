@@ -179,7 +179,7 @@ impl RenderOnce for WorkspaceSwitcher03 {
                                                     .key(option.name)
                                                     .look(row_look())
                                                     .aria_pressed(shown() == option.name)
-                                                    .on_click({ move |_| shown.set(option.name) })
+                                                    .on_click(move |_| shown.set(option.name))
                                                     .child(
                                                         CompanyMark::new()
                                                             .look(

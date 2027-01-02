@@ -174,8 +174,8 @@ impl RenderOnce for Alerts {
             .children(rows.into_iter().map(|row| {
                 AlertItem::new(row.clone())
                     .key(row.id.to_string())
-                    .on_locate({ move |id: u32| fleet.write().selected = Some(id) })
-                    .on_acknowledge({ move |id: u32| fleet.write().acknowledge(id) })
+                    .on_locate(move |id: u32| fleet.write().selected = Some(id))
+                    .on_acknowledge(move |id: u32| fleet.write().acknowledge(id))
             }))
             .into_any_element()
     }

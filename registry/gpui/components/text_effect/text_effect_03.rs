@@ -341,8 +341,8 @@ fn direction_of_enter(is_shift: bool) -> StepDirection {
 
 fn pressed_look_of(pressed: Option<FindControl>, control: FindControl) -> Look {
     let is_pressed = pressed == Some(control);
-    let looks = pressed_quiet_of(is_pressed);
-    looks
+
+    pressed_quiet_of(is_pressed)
 }
 
 async fn reads_apple() -> bool {
@@ -392,7 +392,7 @@ fn is_f_key(key: &WebKey) -> bool {
 fn is_find_shortcut(event: &KeyDownEvent) -> bool {
     let modifiers = event.keystroke.modifiers;
     let has_modifier = modifiers.platform || modifiers.control;
-    let is_f = is_f_key(&html::key_of(&event));
+    let is_f = is_f_key(&html::key_of(event));
     is_f && has_modifier
 }
 
@@ -718,7 +718,7 @@ impl RenderOnce for OpenerRow {
 }
 
 fn keys_in_field(event: &KeyDownEvent, finder: Finder) {
-    if html::key_of(&event) != WebKey::Enter {
+    if html::key_of(event) != WebKey::Enter {
         return;
     }
     prevent_default();
@@ -785,8 +785,8 @@ impl RenderOnce for BarRow {
                     .aria_label("Find in the article")
                     .placeholder("Find in article")
                     .value(query)
-                    .on_value_change({ move |typed: String| finder.type_from_person(typed) })
-                    .on_key_down({ move |event: KeyDownEvent| keys_in_field(&event, finder) })
+                    .on_value_change(move |typed: String| finder.type_from_person(typed))
+                    .on_key_down(move |event: KeyDownEvent| keys_in_field(&event, finder))
                     .on_mounted(take_focus),
             )
             .child(
@@ -812,7 +812,7 @@ impl RenderOnce for BarRow {
                     .size(ButtonSize::IconSm)
                     .aria_label("Previous match")
                     .disabled(!is_searching)
-                    .on_click({ move |_| finder.step_from_person(StepDirection::Back) })
+                    .on_click(move |_| finder.step_from_person(StepDirection::Back))
                     .child(ChevronUpIcon::new()),
             )
             .child(
@@ -823,7 +823,7 @@ impl RenderOnce for BarRow {
                     .size(ButtonSize::IconSm)
                     .aria_label("Next match")
                     .disabled(!is_searching)
-                    .on_click({ move |_| finder.step_from_person(StepDirection::Forward) })
+                    .on_click(move |_| finder.step_from_person(StepDirection::Forward))
                     .child(ChevronDownIcon::new()),
             )
             .child(
@@ -846,7 +846,7 @@ fn keys_on_piece(event: &KeyDownEvent, finder: Finder) {
         finder.open_from_person();
         return;
     }
-    let is_escape = html::key_of(&event) == WebKey::Escape;
+    let is_escape = html::key_of(event) == WebKey::Escape;
     let is_open = finder.is_open.cloned();
     if is_escape && is_open {
         prevent_default();
@@ -907,7 +907,7 @@ impl RenderOnce for LitFind {
         let kept_title_id = use_hook(window, cx, || CopyValue::new(title_id.clone()));
         let is_still = use_prefers_reduced_motion(window, cx);
         let modifier = use_find_modifier(window, cx);
-        let query = use_memo(window, cx, { move || search.read().query.clone() });
+        let query = use_memo(window, cx, move || search.read().query.clone());
         let layout = use_memo(window, cx, {
             move || article_layout_of(title, paragraphs, &query.read())
         });
@@ -953,7 +953,7 @@ impl RenderOnce for LitFind {
         let root =
             html::tag()
                 .look(Look::new().container().flex().w_full().flex_col().gap_2())
-                .on_key_down({ move |event: KeyDownEvent| keys_on_piece(&event, finder) })
+                .on_key_down(move |event: KeyDownEvent| keys_on_piece(&event, finder))
                 .child(div().look(Look::new().relative().h_8()).children(
                     swap_rows.into_iter().map(|row| {
                         if row.key {
@@ -1131,7 +1131,7 @@ impl RenderOnce for TextEffect03 {
             .collect();
         let options = AutoplayOptions::new()
             .loop_after(1500.0)
-            .on_reset({ move || find.close() })
+            .on_reset(move || find.close())
             .enabled(!hover.is_hovered());
         let autoplay = use_autoplay(window, cx, steps, options);
         use_effect(window, cx, {
@@ -1147,7 +1147,7 @@ impl RenderOnce for TextEffect03 {
         });
         html::tag()
             .look(Look::new().w_full().max_w(rems(32.0)))
-            .on_pointer_enter({ move |event| hover.starts(event) })
+            .on_pointer_enter(move |event| hover.starts(event))
             .on_pointer_leave(move |_| hover.ends())
             .child(
                 LitFind::new(&ARTICLE, find)

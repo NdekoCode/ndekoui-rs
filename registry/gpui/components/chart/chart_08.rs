@@ -617,14 +617,14 @@ impl RenderOnce for Chart08 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let view = use_signal(window, cx, || ShiftView::List);
         let steps = vec![
-            AutoplayStep::new(2200.0, { move || view.set(ShiftView::Bars) }),
-            AutoplayStep::new(2800.0, { move || view.set(ShiftView::Change) }),
-            AutoplayStep::new(2800.0, { move || view.set(ShiftView::List) }),
+            AutoplayStep::new(2200.0, move || view.set(ShiftView::Bars)),
+            AutoplayStep::new(2800.0, move || view.set(ShiftView::Change)),
+            AutoplayStep::new(2800.0, move || view.set(ShiftView::List)),
             AutoplayStep::new(1200.0, hold),
         ];
         let options = AutoplayOptions::new()
             .loop_after(1600.0)
-            .on_reset({ move || view.set(ShiftView::List) });
+            .on_reset(move || view.set(ShiftView::List));
         let (demo, kept) = use_chart_demo(window, cx, steps, options);
         div()
             .look(cn([

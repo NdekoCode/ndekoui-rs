@@ -506,7 +506,7 @@ impl RenderOnce for AuthKit26 {
                             .children(INVITATIONS.iter().enumerate().map(|(index, invitation)| {
                                 InvitationRow::new(invitation, current[index])
                                     .key(invitation.organisation.id)
-                                    .on_accept({ move |_| accept(index) })
+                                    .on_accept(move |_| accept(index))
                                     .on_decline({
                                         move |_| answers.write()[index] = Answer::Declined
                                     })
@@ -544,7 +544,7 @@ impl RenderOnce for AuthKit26 {
                                 Button::new()
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::Sm)
-                                    .on_click({ move |_| answers.write()[index] = Answer::Waiting })
+                                    .on_click(move |_| answers.write()[index] = Answer::Waiting)
                                     .child("Undo"),
                             )
                     }))

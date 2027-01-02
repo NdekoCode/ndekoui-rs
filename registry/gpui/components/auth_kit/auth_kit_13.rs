@@ -140,7 +140,7 @@ impl AuthKit13 {
 impl RenderOnce for AuthKit13 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_done = use_signal(window, cx, || false);
-        let check = use_code_check(window, cx, PREVIEW_CODE, { move || is_done.set(true) });
+        let check = use_code_check(window, cx, PREVIEW_CODE, move || is_done.set(true));
         let submit = {
             move |_: FormEvent| {
                 prevent_default();

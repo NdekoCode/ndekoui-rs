@@ -146,7 +146,7 @@ impl RenderOnce for Carousel04 {
                 Carousel::new()
                     .aria_label("Questions")
                     .index(index())
-                    .on_index_change({ move |next: usize| index.set(next) })
+                    .on_index_change(move |next: usize| index.set(next))
                     .child(
                         CarouselContent::new()
                             .children(QUESTIONS.into_iter().enumerate().map(

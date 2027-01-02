@@ -325,7 +325,7 @@ impl RenderOnce for Application11 {
                                             ConversationHeader::new()
                                                 .open(open.clone())
                                                 .can_replay(can_replay)
-                                                .on_replay({ move |()| session.restart() })
+                                                .on_replay(move |()| session.restart())
                                                 .on_open_list(open_list)
                                                 .on_open_copilot(open_copilot),
                                         )

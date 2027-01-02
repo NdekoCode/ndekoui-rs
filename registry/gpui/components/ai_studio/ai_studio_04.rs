@@ -312,7 +312,7 @@ impl RenderOnce for AiStudio04 {
                     .value(view())
                     .segments(segments())
                     .label("Rows shown")
-                    .on_value_change({ move |next: String| view.set(next) }),
+                    .on_value_change(move |next: String| view.set(next)),
             )
             .child(
                 html::tag()
@@ -329,7 +329,7 @@ impl RenderOnce for AiStudio04 {
                             .id(row_id_of(&base.peek(), index))
                             .tabindex(-1)
                             .aria_pressed(index == active())
-                            .on_click({ move |_| active.set(index) })
+                            .on_click(move |_| active.set(index))
                             .child(
                                 div()
                                     .look(Look::new().min_w_0().flex_1().text_size(px(13.0)))
@@ -393,7 +393,7 @@ impl RenderOnce for AiStudio04 {
                             .key(index)
                             .size(ButtonSize::Sm)
                             .variant(ButtonVariant::Outline)
-                            .on_click({ move |_| put(tag) })
+                            .on_click(move |_| put(tag))
                             .child(label_of(tag))
                             .child(Kbd::new().child((index + 1).to_string()))
                     }))

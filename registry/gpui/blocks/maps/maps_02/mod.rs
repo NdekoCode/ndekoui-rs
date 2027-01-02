@@ -252,7 +252,7 @@ impl RenderOnce for Maps02 {
                             .child(
                                 ReplayButton::new()
                                     .is_shown(can_replay)
-                                    .on_replay({ move |_| session.restart() })
+                                    .on_replay(move |_| session.restart())
                                     .label("Replay the map"),
                             )
                             .child(
@@ -301,7 +301,7 @@ impl RenderOnce for Maps02 {
                                     .on_toggle({
                                         move |id: RegionId| session.act(MapAction::Toggled { id })
                                     })
-                                    .on_clear({ move |_| session.act(MapAction::Cleared) }),
+                                    .on_clear(move |_| session.act(MapAction::Cleared)),
                             ),
                     )
                     .child(Legend::new()),

@@ -580,7 +580,7 @@ impl RenderOnce for Chart10 {
         steps.push(AutoplayStep::new(1400.0, hold));
         let options = AutoplayOptions::new()
             .loop_after(1600.0)
-            .on_reset({ move || target_edge.set(RESTING_EDGE) });
+            .on_reset(move || target_edge.set(RESTING_EDGE));
         let (demo, kept) = use_chart_demo(window, cx, steps, options);
         let change_edge = use_callback(window, cx, set_edge);
         div()

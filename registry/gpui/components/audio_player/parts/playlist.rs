@@ -133,7 +133,7 @@ impl RenderOnce for Transport {
                     .size(ButtonSize::Icon)
                     .aria_label("Previous track")
                     .title("Previous track")
-                    .on_click({ move |_| playlist.go_back() })
+                    .on_click(move |_| playlist.go_back())
                     .child(SkipBackIcon::new()),
             )
             .child(PlayButton::new().player(playlist.player))

@@ -133,7 +133,7 @@ impl RenderOnce for SwapPage {
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::IconSm)
                                     .aria_label("Swap the two tokens")
-                                    .on_click({ move |_| wallet.write().flip() })
+                                    .on_click(move |_| wallet.write().flip())
                                     .child(ArrowUpDownIcon::new()),
                             )
                             .child(

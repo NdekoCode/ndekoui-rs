@@ -77,7 +77,7 @@ impl RenderOnce for PageTile {
 
         html::button()
             .look(tile_look())
-            .on_click({ move |_| shell.write().open(page.id) })
+            .on_click(move |_| shell.write().open(page.id))
             .child(
                 div()
                     .look(icon_look())
@@ -296,7 +296,7 @@ impl RenderOnce for AppShells05 {
         let shell = use_signal(window, cx, Shell::new);
         let page = shell.read().page();
         let message = shell.read().spoken.clone();
-        let toggle_search = use_callback(window, cx, { move |()| shell.write().toggle_search() });
+        let toggle_search = use_callback(window, cx, move |()| shell.write().toggle_search());
         use_search_shortcut(window, cx, toggle_search);
         div()
             .look(

@@ -192,7 +192,7 @@ fn index_at(share: f64, count: usize) -> usize {
 fn is_undo_key(event: &KeyDownEvent) -> bool {
     let modifiers = event.keystroke.modifiers;
     let has_modifier = modifiers.platform || modifiers.control;
-    let key = html::key_of(&event).to_string().to_lowercase();
+    let key = html::key_of(event).to_string().to_lowercase();
     let is_z = key == "z";
     has_modifier && is_z
 }
@@ -265,7 +265,7 @@ impl RenderOnce for RewindView {
                     .look(
                         token
                             .is_returning
-                            .then(|| returning_word_look())
+                            .then(returning_word_look)
                             .unwrap_or_default(),
                     )
                     .child(token.text.clone())
@@ -686,13 +686,13 @@ impl RenderOnce for Textarea20 {
         let mut steps = vec![AutoplayStep::new(2600.0, start_writing)];
         steps.extend(typing_steps(
             FIRST_SENTENCE,
-            { move |typed| text.set(typed) },
+            move |typed| text.set(typed),
             first,
         ));
         steps.push(AutoplayStep::new(1100.0, hold));
         steps.extend(typing_steps(
             &second,
-            { move |typed| text.set(format!("{FIRST_SENTENCE}{typed}")) },
+            move |typed| text.set(format!("{FIRST_SENTENCE}{typed}")),
             later,
         ));
         steps.push(AutoplayStep::new(1100.0, hold));
@@ -704,14 +704,14 @@ impl RenderOnce for Textarea20 {
         steps.push(AutoplayStep::new(1100.0, hold));
         steps.extend(typing_steps(
             &third,
-            { move |typed| text.set(format!("{SECOND_SENTENCE}{typed}")) },
+            move |typed| text.set(format!("{SECOND_SENTENCE}{typed}")),
             later,
         ));
         steps.extend([
             AutoplayStep::new(1200.0, hold),
             AutoplayStep::new(400.0, move || press.call(Control::Rewind)),
-            AutoplayStep::new(lead, { move || set_back(2) }),
-            AutoplayStep::new(900.0, { move || set_back(3) }),
+            AutoplayStep::new(lead, move || set_back(2)),
+            AutoplayStep::new(900.0, move || set_back(3)),
             AutoplayStep::new(900.0, move || set_back(4)),
             AutoplayStep::new(2600.0, cancel_rewind),
         ]);

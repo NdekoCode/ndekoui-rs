@@ -386,7 +386,7 @@ impl RenderOnce for Dock02 {
                             .aria_label(TOOLS[shape.tool].name)
                             .aria_pressed(board.read().picked == Some(shape.id))
                             .on_pointer_down(move |_: PointerEvent| stop_propagation())
-                            .on_click({ move |_| board.write().pick(shape.id) })
+                            .on_click(move |_| board.write().pick(shape.id))
                             .child(
                                 div()
                                     .look(Look::new().pointer_events_none().text_center())
@@ -419,7 +419,7 @@ impl RenderOnce for Dock02 {
                                             .aria_label(TOOLS[index].name)
                                             .aria_keyshortcuts(TOOLS[index].key)
                                             .title(TOOLS[index].name)
-                                            .on_click({ move |_| board.write().tool = index })
+                                            .on_click(move |_| board.write().tool = index)
                                             .child((TOOLS[index].icon).draw().into_any_element())
                                     })),
                             )

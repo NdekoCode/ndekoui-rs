@@ -227,7 +227,7 @@ impl RenderOnce for Detail {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Close the payment")
-                            .on_click({ move |_| close_payment(desk) })
+                            .on_click(move |_| close_payment(desk))
                             .child(XIcon::new()),
                     ),
             )

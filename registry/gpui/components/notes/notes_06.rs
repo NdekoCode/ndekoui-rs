@@ -293,7 +293,7 @@ impl RenderOnce for Notes06 {
                             .placeholder("What is on your mind? Add #tags, or a day to be reminded")
                             .readonly(state() == MorphState::Busy)
                             .value(text())
-                            .on_input({ move |event| text.set(event.value()) })
+                            .on_input(move |event| text.set(event.value()))
                             .on_key_down(press_key),
                     )
                     .child(

@@ -167,7 +167,7 @@ fn decide_from_keys(
     on_approve: EventHandler<&'static str>,
     on_skip: EventHandler<&'static str>,
 ) {
-    let key = html::key_of(&event);
+    let key = html::key_of(event);
     if key == WebKey::Enter {
         prevent_default();
         on_approve.call(id);
@@ -180,7 +180,7 @@ fn decide_from_keys(
 }
 
 fn keep_enter_on_button(event: &KeyDownEvent) {
-    if html::key_of(&event) == WebKey::Enter {
+    if html::key_of(event) == WebKey::Enter {
         stop_propagation();
     }
 }
@@ -292,7 +292,7 @@ impl RenderOnce for ApprovalBar {
                                 .look(pressed_solid_of(is_approve_pressed))
                                 .r#type("button")
                                 .size(ButtonSize::Sm)
-                                .on_click({ move |_: ClickEvent| on_approve.call(id) })
+                                .on_click(move |_: ClickEvent| on_approve.call(id))
                                 .child("Run")
                                 .child(Kbd::new().look(Look::new().ml_0p5()).child("Enter")),
                         )
@@ -1303,7 +1303,7 @@ impl RenderOnce for Run04 {
                         .agent_name(CODER_NAME)
                         .cwd("~/work/brightmoor-review")
                         .on_approve(approve)
-                        .on_skip({ move |id: &'static str| session.act(ShellAction::Skip(id)) })
+                        .on_skip(move |id: &'static str| session.act(ShellAction::Skip(id)))
                         .on_rerun(rerun_command)
                         .is_approve_pressed(is_approve_pressed),
                 ),

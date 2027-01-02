@@ -93,7 +93,7 @@ fn inert_of(is_inert: bool) -> Option<bool> {
 fn is_search_shortcut(event: &KeyDownEvent) -> bool {
     let modifiers = event.keystroke.modifiers;
     let has_modifier = modifiers.platform || modifiers.control;
-    let key = html::key_of(&event);
+    let key = html::key_of(event);
     let key_text = key.to_string();
     let lower_key = key_text.to_lowercase();
     let is_k_key = lower_key == "k";
@@ -255,7 +255,7 @@ impl RenderOnce for Application09 {
                                         TopBar::new(page, notifications)
                                             .workspace_name(workspace.name)
                                             .on_open_navigation(open_navigation)
-                                            .on_open_search({ move |()| is_search_open.set(true) })
+                                            .on_open_search(move |()| is_search_open.set(true))
                                             .on_read_notifications({
                                                 move |()| session.act(DashboardAction::Read)
                                             }),

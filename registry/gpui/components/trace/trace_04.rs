@@ -286,7 +286,7 @@ impl RenderOnce for ServiceRow {
                     .role(Role::Group)
                     .aria_label(format!("{}, last 60 days", SERVICES[service].name))
                     .on_key_down(press_key)
-                    .on_pointer_leave({ move |_| day.set(DAYS - 1) })
+                    .on_pointer_leave(move |_| day.set(DAYS - 1))
                     .children((0..DAYS).map(|index| {
                         html::button()
                             .key(index)
@@ -298,9 +298,9 @@ impl RenderOnce for ServiceRow {
                             .id(day_id_of(&base.peek(), service, index))
                             .tabindex(tab_stop_of(*day.read() == index))
                             .aria_label(day_label_of(service, index))
-                            .on_pointer_enter({ move |_| day.set(index) })
-                            .on_focus({ move |_| day.set(index) })
-                            .on_click({ move |_| day.set(index) })
+                            .on_pointer_enter(move |_| day.set(index))
+                            .on_focus(move |_| day.set(index))
+                            .on_click(move |_| day.set(index))
                     })),
             )
             .child(

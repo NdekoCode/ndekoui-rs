@@ -229,13 +229,13 @@ impl RenderOnce for Loading05 {
             window,
             cx,
             vec![
-                AutoplayStep::new(PAGE_HOLD_MS, { move || kind.set(PageKind::Feed) }),
-                AutoplayStep::new(PAGE_HOLD_MS, { move || kind.set(PageKind::Gallery) }),
-                AutoplayStep::new(PAGE_HOLD_MS, { move || kind.set(PageKind::Profile) }),
+                AutoplayStep::new(PAGE_HOLD_MS, move || kind.set(PageKind::Feed)),
+                AutoplayStep::new(PAGE_HOLD_MS, move || kind.set(PageKind::Gallery)),
+                AutoplayStep::new(PAGE_HOLD_MS, move || kind.set(PageKind::Profile)),
             ],
             AutoplayOptions::new()
                 .loop_after(LOOP_AFTER_MS)
-                .on_reset({ move || kind.set(PageKind::Profile) }),
+                .on_reset(move || kind.set(PageKind::Profile)),
         );
         let kept = use_kept_height(window, cx);
         let choose_kind = {

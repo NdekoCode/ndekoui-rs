@@ -556,7 +556,7 @@ impl RenderOnce for ContactStack {
                                 let on_saved_change = on_saved_change.clone();
                                 move |event| on_saved_change.call(event)
                             })
-                            .on_turn({ move |_| deck.next() })
+                            .on_turn(move |_| deck.next())
                     })),
             )
             .child(
@@ -592,7 +592,7 @@ impl RenderOnce for ContactStack {
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::IconSm)
                                         .aria_label("Previous contact")
-                                        .on_click({ move |_| deck.previous() })
+                                        .on_click(move |_| deck.previous())
                                         .child(ChevronLeftIcon::new()),
                                 )
                                 .child(
@@ -652,9 +652,9 @@ impl RenderOnce for Card01 {
                     let press = press.clone();
                     move || press.call(ContactStackPress::Save)
                 }),
-                AutoplayStep::new(PRESS_LEAD, { move || stack.toggle_saved() }),
+                AutoplayStep::new(PRESS_LEAD, move || stack.toggle_saved()),
                 AutoplayStep::new(1200.0, move || press.call(ContactStackPress::Next)),
-                AutoplayStep::new(PRESS_LEAD, { move || stack.next() }),
+                AutoplayStep::new(PRESS_LEAD, move || stack.next()),
             ],
             AutoplayOptions::new().loop_after(700.0),
         );

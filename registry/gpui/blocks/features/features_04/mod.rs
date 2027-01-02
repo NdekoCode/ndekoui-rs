@@ -71,10 +71,10 @@ impl RenderOnce for Features04 {
                 f64::from(LOOP_AFTER_MS),
             ),
         );
-        let is_autoplaying = use_memo(window, cx, { move || session.is_autoplaying() });
-        let state = use_memo(window, cx, { move || session.state() });
-        let pressed = use_memo(window, cx, { move || session.pressed() });
-        let is_finished = use_memo(window, cx, { move || session.is_finished() });
+        let is_autoplaying = use_memo(window, cx, move || session.is_autoplaying());
+        let state = use_memo(window, cx, move || session.state());
+        let pressed = use_memo(window, cx, move || session.pressed());
+        let is_finished = use_memo(window, cx, move || session.is_finished());
         let restart = { move || session.restart() };
         let done_count = done_count_of(&state());
         let message = spoken_unless(is_autoplaying(), &spoken_line_of(&state())).to_string();

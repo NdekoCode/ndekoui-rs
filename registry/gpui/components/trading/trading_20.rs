@@ -276,7 +276,7 @@ impl RenderOnce for StoryRow {
                 html::button()
                     .look(story_button_look())
                     .aria_expanded(is_open)
-                    .on_click({ move |_| on_open.call(story.id) })
+                    .on_click(move |_| on_open.call(story.id))
                     .child(
                         div()
                             .look(
@@ -435,7 +435,7 @@ impl RenderOnce for Trading20 {
                         .value(filter())
                         .segments(filter_segments())
                         .label("Stories shown")
-                        .on_value_change({ move |id: String| filter.set(id) }),
+                        .on_value_change(move |id: String| filter.set(id)),
                 ),
             )
             .child(

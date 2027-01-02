@@ -317,7 +317,7 @@ impl RenderOnce for UploadPanel {
                             Button::new()
                                 .size(ButtonSize::Sm)
                                 .variant(ButtonVariant::Outline)
-                                .on_click({ move |_| desk.write().retry() })
+                                .on_click(move |_| desk.write().retry())
                                 .child(RotateCcwIcon::new())
                                 .child("Go on"),
                         ),

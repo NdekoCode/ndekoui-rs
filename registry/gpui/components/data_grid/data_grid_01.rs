@@ -211,7 +211,7 @@ fn head_view(
             ResizeEdge::new()
                 .width(width)
                 .label(format!("Width of {label}"))
-                .on_resize({ move |next: f64| widths.write()[index] = next })
+                .on_resize(move |next: f64| widths.write()[index] = next)
                 .on_fit(move |_| widths.write()[index] = fitted_width_of(column)),
         )
         .into_any_element()

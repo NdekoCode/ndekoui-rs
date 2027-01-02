@@ -414,7 +414,7 @@ impl RenderOnce for Trace06 {
                                 html::button()
                                     .look(row_look())
                                     .aria_expanded(*open.read() == Some(index))
-                                    .on_click({ move |_| toggle(index) })
+                                    .on_click(move |_| toggle(index))
                                     .child(
                                         div()
                                             .look(

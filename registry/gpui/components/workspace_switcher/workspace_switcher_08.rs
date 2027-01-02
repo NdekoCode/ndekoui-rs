@@ -268,7 +268,7 @@ impl RenderOnce for WorkspaceSwitcher08 {
                 Crumb::new(team_names())
                     .label("Organisation")
                     .value(current.team)
-                    .on_choose({ move |name: String| place.set(place_in(&name, "", "")) })
+                    .on_choose(move |name: String| place.set(place_in(&name, "", "")))
                     .child(
                         CompanyMark::new()
                             .look(Look::new().size(rems(1.125)).rounded(px(5.0)))

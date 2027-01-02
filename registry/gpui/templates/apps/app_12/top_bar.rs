@@ -142,7 +142,7 @@ impl RenderOnce for TopBar {
                                     .when_some(current_of(page == current), |parent, text| {
                                         parent.aria_current(text)
                                     })
-                                    .on_click({ move |_| ledger.write().go_to(page) })
+                                    .on_click(move |_| ledger.write().go_to(page))
                                     .child(page.label())
                             })),
                     )
@@ -212,7 +212,7 @@ impl RenderOnce for MonthSwitcher {
                     .size(ButtonSize::IconSm)
                     .aria_label("Earlier month")
                     .disabled(!has_earlier)
-                    .on_click({ move |_| ledger.write().show_earlier() })
+                    .on_click(move |_| ledger.write().show_earlier())
                     .child(ChevronLeftIcon::new()),
             )
             .child(

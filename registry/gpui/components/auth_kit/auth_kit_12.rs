@@ -102,7 +102,7 @@ impl RenderOnce for AuthKit12 {
                 is_done.set(true);
             }
         };
-        use_after(window, cx, { move || *is_saving.read() }, WORK_MS, finish);
+        use_after(window, cx, move || *is_saving.read(), WORK_MS, finish);
 
         let change_password = {
             move |text: String| {

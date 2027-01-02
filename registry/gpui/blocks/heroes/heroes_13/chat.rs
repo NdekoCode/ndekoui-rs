@@ -208,7 +208,7 @@ impl RenderOnce for Chat {
                 is_in_view && is_visible()
             }
         });
-        let tick_key = use_memo(window, cx, { move || tick_key_of(&session.state()) });
+        let tick_key = use_memo(window, cx, move || tick_key_of(&session.state()));
         use_cleanup_effect(window, cx, {
             move || {
                 let (_, _, delay) = tick_key();

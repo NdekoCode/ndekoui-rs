@@ -235,7 +235,7 @@ impl RenderOnce for Signature02 {
                                             .look(cn([hand_look(), (choice.style)()]))
                                             .aria_pressed(index == hand())
                                             .aria_label(format!("{} handwriting", choice.name))
-                                            .on_click({ move |_| hand.set(index) })
+                                            .on_click(move |_| hand.set(index))
                                             .child(
                                                 div()
                                                     .look(

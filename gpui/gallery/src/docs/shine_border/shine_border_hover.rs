@@ -131,6 +131,6 @@ impl RenderOnce for ShineBorderHover {
                     .p_4()
                     .sm(|look| look.grid_cols(2)),
             )
-            .children(GUIDES.into_iter().map(|item| guide_card_of(item)))
+            .children(GUIDES.into_iter().map(guide_card_of))
     }
 }

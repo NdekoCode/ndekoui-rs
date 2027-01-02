@@ -231,7 +231,7 @@ impl RenderOnce for AiStudio16 {
                                     .key(label)
                                     .size(ButtonSize::Sm)
                                     .variant(ButtonVariant::Outline)
-                                    .on_click({ move |_| request.set(sample.to_string()) })
+                                    .on_click(move |_| request.set(sample.to_string()))
                                     .child(label)
                             })),
                     )
@@ -240,7 +240,7 @@ impl RenderOnce for AiStudio16 {
                             .value(request())
                             .aria_label("Request to route")
                             .placeholder("Write a request")
-                            .on_value_change({ move |next: String| request.set(next) }),
+                            .on_value_change(move |next: String| request.set(next)),
                     ),
             )
             .child(

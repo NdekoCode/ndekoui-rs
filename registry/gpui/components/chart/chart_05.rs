@@ -579,7 +579,7 @@ impl RenderOnce for Chart05 {
                 confidence_id.set(String::from("80"));
             }
         }));
-        steps.push(AutoplayStep::new(1500.0, { move || guide.set(None) }));
+        steps.push(AutoplayStep::new(1500.0, move || guide.set(None)));
         steps.push(AutoplayStep::new(800.0, hold));
         let options = AutoplayOptions::new().loop_after(1800.0).on_reset({
             move || {

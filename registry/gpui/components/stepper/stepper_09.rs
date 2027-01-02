@@ -134,7 +134,7 @@ impl RenderOnce for Stepper09 {
                         Button::new()
                             .look(Look::new().w_32())
                             .variant(ButtonVariant::Outline)
-                            .on_click({ move |_| move_by(-1) })
+                            .on_click(move |_| move_by(-1))
                             .disabled(is_first_step)
                             .focusable_when_disabled(true)
                             .child("Previous step"),

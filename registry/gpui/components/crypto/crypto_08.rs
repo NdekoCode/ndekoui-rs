@@ -357,7 +357,7 @@ impl RenderOnce for Crypto08 {
                             .look(Look::new().flex_1())
                             .variant(ButtonVariant::Outline)
                             .disabled(is_running)
-                            .on_click({ move |_| tracking.set(start(false)) })
+                            .on_click(move |_| tracking.set(start(false)))
                             .child("Replay"),
                     )
                     .child(

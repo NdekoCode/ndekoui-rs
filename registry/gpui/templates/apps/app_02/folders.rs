@@ -405,7 +405,7 @@ impl RenderOnce for Folders {
                                     .aria_pressed(view == View::Tag(tag.clone()))
                                     .on_click({
                                         let tag = tag.clone();
-                                        { move |_| show_view(store, View::Tag(tag.clone())) }
+                                        move |_| show_view(store, View::Tag(tag.clone()))
                                     })
                                     .child(HashIcon::new())
                                     .child(div().look(Look::new().truncate()).child(tag))

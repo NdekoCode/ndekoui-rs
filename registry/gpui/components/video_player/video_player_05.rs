@@ -269,7 +269,7 @@ impl RenderOnce for VideoPlayer05 {
                                         .key(mark.id.to_string())
                                         .look(cn([mark_look(), mark_style_of(mark.at, DURATION)]))
                                         .aria_label(mark_label_of(mark))
-                                        .on_click({ move |_| player.seek(mark.at) })
+                                        .on_click(move |_| player.seek(mark.at))
                                         .child(glyph_of(mark.reaction))
                                 },
                             )))
@@ -312,7 +312,7 @@ impl RenderOnce for VideoPlayer05 {
                             .size(ButtonSize::Icon)
                             .aria_label(format!("{} at this moment", reaction.label()))
                             .title(reaction.label())
-                            .on_click({ move |_| react(reaction) })
+                            .on_click(move |_| react(reaction))
                             .child(glyph_of(reaction))
                     }))
                     .child(

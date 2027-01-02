@@ -214,7 +214,7 @@ impl RenderOnce for FlaggedBody {
                                 .look(confirm_look)
                                 .r#type("button")
                                 .size(ButtonSize::Sm)
-                                .on_click({ move |_| on_confirm.call(id) })
+                                .on_click(move |_| on_confirm.call(id))
                                 .child(format!("Confirm {value}")),
                         )
                         .child(

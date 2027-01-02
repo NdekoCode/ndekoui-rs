@@ -68,7 +68,7 @@ fn first_name_of(name: &'static str) -> &'static str {
 }
 
 fn is_send_key(event: &KeyDownEvent) -> bool {
-    let is_enter = html::key_of(&event) == WebKey::Enter;
+    let is_enter = html::key_of(event) == WebKey::Enter;
     let modifiers = event.keystroke.modifiers;
     let has_modifier = modifiers.platform || modifiers.control;
     is_enter && has_modifier
@@ -813,7 +813,7 @@ impl RenderOnce for NotificationDetail {
                                     .child(
                                         TooltipTrigger::new()
                                             .look(read_look)
-                                            .on_click({ move |_| on_toggle_read.call(item_id) })
+                                            .on_click(move |_| on_toggle_read.call(item_id))
                                             .aria_label(read_label)
                                             .children(
                                                 Swap::new()

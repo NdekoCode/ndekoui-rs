@@ -43,7 +43,7 @@ impl RenderOnce for CalendarDatePicker02 {
 
         RangeCalendar::new()
             .look(look)
-            .value(range.into())
+            .value(range)
             .on_change(move |next| range.set(Some(next)))
             .today(today)
     }

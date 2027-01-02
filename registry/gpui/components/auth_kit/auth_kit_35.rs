@@ -347,7 +347,7 @@ impl RenderOnce for AuthKit35 {
             .child(
                 OwnershipBlock::new()
                     .when_some(heir(), |parent, heir| parent.heir(heir))
-                    .on_transfer({ move |name: String| heir.set(Some(name)) }),
+                    .on_transfer(move |name: String| heir.set(Some(name))),
             )
             .child(
                 div()

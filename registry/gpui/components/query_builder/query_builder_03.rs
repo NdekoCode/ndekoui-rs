@@ -248,28 +248,28 @@ impl RenderOnce for QueryBuilder03 {
                         PhraseWord::new(PLANS.to_vec())
                             .label("Plan".to_string())
                             .value(phrase.read().plan.to_string())
-                            .on_choose({ move |next: &'static str| phrase.write().plan = next }),
+                            .on_choose(move |next: &'static str| phrase.write().plan = next),
                     )
                     .child(" from ")
                     .child(
                         PhraseWord::new(TOWNS.to_vec())
                             .label("Town".to_string())
                             .value(phrase.read().town.to_string())
-                            .on_choose({ move |next: &'static str| phrase.write().town = next }),
+                            .on_choose(move |next: &'static str| phrase.write().town = next),
                     )
                     .child(" who ordered ")
                     .child(
                         PhraseWord::new(labels_of(&ORDERS))
                             .label("Orders".to_string())
                             .value(phrase.read().orders.to_string())
-                            .on_choose({ move |next: &'static str| phrase.write().orders = next }),
+                            .on_choose(move |next: &'static str| phrase.write().orders = next),
                     )
                     .child(" and came by ")
                     .child(
                         PhraseWord::new(labels_of(&VISITS))
                             .label("Last visit".to_string())
                             .value(phrase.read().visit.to_string())
-                            .on_choose({ move |next: &'static str| phrase.write().visit = next }),
+                            .on_choose(move |next: &'static str| phrase.write().visit = next),
                     )
                     .child("."),
             )
@@ -292,7 +292,7 @@ impl RenderOnce for QueryBuilder03 {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
                             .disabled(*phrase.read() == Phrase::widest())
-                            .on_click({ move |_| phrase.set(Phrase::widest()) })
+                            .on_click(move |_| phrase.set(Phrase::widest()))
                             .child("Show everyone"),
                     ),
             )

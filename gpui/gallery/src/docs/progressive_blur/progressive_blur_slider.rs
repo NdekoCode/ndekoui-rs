@@ -49,7 +49,7 @@ impl RenderOnce for ProgressiveBlurSlider {
             .child(
                 InfiniteSlider::new()
                     .look(Look::new().flex().h_full().w_full().items_center())
-                    .children(FIGURES.into_iter().map(|item| figure_of(item))),
+                    .children(FIGURES.into_iter().map(figure_of)),
             )
             .child(
                 ProgressiveBlur::new()

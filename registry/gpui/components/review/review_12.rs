@@ -1143,26 +1143,26 @@ impl RenderOnce for QuestionDemo {
                 let press = press.clone();
                 move || press.call(AgentQuestionPress::Choice("staging"))
             }),
-            AutoplayStep::new(PRESS_LEAD, { move || card.pick("staging") }),
+            AutoplayStep::new(PRESS_LEAD, move || card.pick("staging")),
             AutoplayStep::new(1100.0, {
                 let press = press.clone();
                 move || press.call(AgentQuestionPress::Submit)
             }),
-            AutoplayStep::new(PRESS_LEAD, { move || card.submit() }),
+            AutoplayStep::new(PRESS_LEAD, move || card.submit()),
             AutoplayStep::new(2200.0, {
                 let press = press.clone();
                 move || press.call(AgentQuestionPress::Reopen)
             }),
-            AutoplayStep::new(PRESS_LEAD, { move || card.reopen() }),
+            AutoplayStep::new(PRESS_LEAD, move || card.reopen()),
         ];
         steps.extend(typing_steps(
             OTHER_ANSWER,
-            { move |text| other.set(text) },
+            move |text| other.set(text),
             typing,
         ));
         steps.extend([
             AutoplayStep::new(900.0, move || press.call(AgentQuestionPress::Submit)),
-            AutoplayStep::new(PRESS_LEAD, { move || card.submit() }),
+            AutoplayStep::new(PRESS_LEAD, move || card.submit()),
             AutoplayStep::new(2400.0, hold),
         ]);
         let options = AutoplayOptions::new()

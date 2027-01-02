@@ -435,7 +435,7 @@ impl RenderOnce for Kanban05 {
                                         .color(color)
                                         .count(cards_in(&zones.read(), id).len())
                                         .is_folded(holds(&folded.read(), id))
-                                        .on_fold({ move |wants_fold: bool| fold(id, wants_fold) })
+                                        .on_fold(move |wants_fold: bool| fold(id, wants_fold))
                                         .into_any_element(),
                                 )
                         })),

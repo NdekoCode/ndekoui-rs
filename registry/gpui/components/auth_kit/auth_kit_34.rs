@@ -195,7 +195,7 @@ impl RenderOnce for PasswordInput {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::IconSm)
                     .aria_label(reveal_label_of(is_shown()))
-                    .on_click({ move |_| is_shown.toggle() })
+                    .on_click(move |_| is_shown.toggle())
                     .map(|parent| {
                         if is_shown() {
                             return parent.child(EyeOffIcon::new().look(Look::new().size_4()));

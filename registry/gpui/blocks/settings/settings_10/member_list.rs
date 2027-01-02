@@ -260,7 +260,7 @@ impl RenderRoots for MemberList {
                             )
                             .label("Shown roles")
                             .value(filter)
-                            .on_change({ move |label: String| team.write().filter = label }),
+                            .on_change(move |label: String| team.write().filter = label),
                     ),
             )
             .map(|parent| {

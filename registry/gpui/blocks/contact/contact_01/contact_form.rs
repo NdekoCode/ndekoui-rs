@@ -190,7 +190,7 @@ fn selector_of(field: ContactField) -> &'static str {
 
 fn focus_field(message_id: &str, field: ContactField) {
     let selector = selector_of(field);
-    focus_field_script(&message_id.to_string(), &selector.to_string());
+    focus_field_script(message_id, selector);
 }
 
 fn mark_sent(status: Signal<Status>) {

@@ -49,6 +49,6 @@ impl RenderRoots for MarkedText {
         let Self { text, words, .. } = self;
 
         let parts = marked_parts_of(text, &words);
-        Roots::new().children(parts.into_iter().map(|part| part_of(part)))
+        Roots::new().children(parts.into_iter().map(part_of))
     }
 }

@@ -196,7 +196,7 @@ impl RenderOnce for EntryRow {
                                             .variant(ButtonVariant::Ghost)
                                             .size(ButtonSize::IconSm)
                                             .aria_label(format!("Copy the link to {}", entry.title))
-                                            .on_click({ move |_| on_copy.call(entry.id) })
+                                            .on_click(move |_| on_copy.call(entry.id))
                                             .child(Swap::new().swap_key(glyph_key).content(
                                                 move || {
                                                     Roots::new()

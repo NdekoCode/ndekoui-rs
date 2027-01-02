@@ -145,7 +145,7 @@ impl RenderOnce for WorkspaceSwitcher07 {
                                         |(index, name)| {
                                             DropdownMenuItem::new()
                                                 .key(format!("recent-{name}"))
-                                                .on_click({ move |_| open_workspace(name) })
+                                                .on_click(move |_| open_workspace(name))
                                                 .child(
                                                     CompanyMark::new()
                                                         .look(
@@ -180,7 +180,7 @@ impl RenderOnce for WorkspaceSwitcher07 {
                                     .children(rest.into_iter().map(|name| {
                                         DropdownMenuItem::new()
                                             .key(format!("rest-{name}"))
-                                            .on_click({ move |_| open_workspace(name) })
+                                            .on_click(move |_| open_workspace(name))
                                             .child(
                                                 CompanyMark::new()
                                                     .look(
@@ -208,7 +208,7 @@ impl RenderOnce for WorkspaceSwitcher07 {
                                 .self_start(),
                         )
                         .variant(ButtonVariant::Ghost)
-                        .on_click({ move |_| open_workspace(previous) })
+                        .on_click(move |_| open_workspace(previous))
                         .child(UndoIcon::new())
                         .child(format!("Back to {previous}")),
                 )

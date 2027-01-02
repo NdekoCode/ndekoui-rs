@@ -1399,7 +1399,7 @@ impl RenderOnce for TemplateList {
                             .id(search_id.clone())
                             .r#type("search")
                             .value(typed.clone())
-                            .on_value_change({ move |next: String| query.set(next) })
+                            .on_value_change(move |next: String| query.set(next))
                             .placeholder("Search templates"),
                     ),
             )
@@ -1418,7 +1418,7 @@ impl RenderOnce for TemplateList {
                             .is_active(template.id == active)
                             .tab_index(tab_index_of(template.id, tab_stop_id))
                             .query(typed.clone())
-                            .on_activate({ move |id: &'static str| active_id.set(id) })
+                            .on_activate(move |id: &'static str| active_id.set(id))
                             .on_keys(move_from_keys.clone())
                     })),
             )
@@ -1580,8 +1580,7 @@ impl RenderOnce for PromptTemplates {
                 });
             }
         };
-        let activate_callback =
-            use_callback(window, cx, { move |id: &'static str| active_id.set(id) });
+        let activate_callback = use_callback(window, cx, move |id: &'static str| active_id.set(id));
         let fill_callback = use_callback(window, cx, {
             move |change: (&'static str, String)| change_value(change)
         });
@@ -1674,7 +1673,7 @@ fn steps_of_round(round: usize, templates: PromptTemplatesHandle) -> Vec<Autopla
     }
     let finish = (MORPH_HOLD_MS + DONE_HOLD_MS + 300) as f64;
     steps.extend([
-        AutoplayStep::new(900.0, { move || templates.press() }),
+        AutoplayStep::new(900.0, move || templates.press()),
         AutoplayStep::new(PRESS_LEAD, move || templates.use_prompt()),
         AutoplayStep::new(finish, hold),
     ]);

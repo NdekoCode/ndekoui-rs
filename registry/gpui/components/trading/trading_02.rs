@@ -98,7 +98,7 @@ impl RenderOnce for Trading02 {
         let loaded = use_signal(window, cx, || Interval::Day);
         let periods = use_signal(window, cx, || vec![20_usize]);
         let shows_volume = use_signal(window, cx, || true);
-        let candles = use_memo(window, cx, { move || interval_candles(loaded()) });
+        let candles = use_memo(window, cx, move || interval_candles(loaded()));
         let is_loading = wanted() != loaded();
 
         use_cleanup_effect(window, cx, {

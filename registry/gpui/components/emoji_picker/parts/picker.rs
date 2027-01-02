@@ -203,7 +203,7 @@ fn cell_view(
         .data("active=true", present_if(is_active).is_some())
         .on_pointer_enter(move |_| active.set(spot))
         .on_pointer_down(move |_: PointerEvent| prevent_default())
-        .on_click({ move |_| pick.call(emoji) })
+        .on_click(move |_| pick.call(emoji))
         .child(toned(emoji, tone))
         .into_any_element()
 }

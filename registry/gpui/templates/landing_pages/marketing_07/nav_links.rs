@@ -192,8 +192,8 @@ impl RenderOnce for NavLinks {
                             .look(link_look())
                             .href(link.href)
                             .on_click(move |_| follow_section(link.href))
-                            .on_pointer_enter({ move |_| highlight(link.id) })
-                            .on_focus({ move |_| highlight(link.id) })
+                            .on_pointer_enter(move |_| highlight(link.id))
+                            .on_focus(move |_| highlight(link.id))
                             .on_blur(move |_| hovered.set(None))
                             .when(is_shown && is_drawn_in(drawn_id, link.id), |parent| {
                                 parent.child(

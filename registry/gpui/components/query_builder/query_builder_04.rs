@@ -316,7 +316,7 @@ impl RenderOnce for QueryBuilder04 {
                                 Button::new()
                                     .look(Look::new().w_full())
                                     .disabled(cannot_send())
-                                    .on_click({ move |_| letter.set(Letter::Sending) })
+                                    .on_click(move |_| letter.set(Letter::Sending))
                                     .when(*letter.read() == Letter::Sending, |parent| {
                                         parent.child(
                                             Spinner::new()

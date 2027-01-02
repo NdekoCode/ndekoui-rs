@@ -49,7 +49,7 @@ fn mine() -> CommentItem {
 fn is_save_key(event: &KeyDownEvent) -> bool {
     let modifiers = event.keystroke.modifiers;
     let is_command = modifiers.platform || modifiers.control;
-    let is_enter = html::key_of(&event) == WebKey::Enter;
+    let is_enter = html::key_of(event) == WebKey::Enter;
     is_command && is_enter
 }
 
@@ -370,7 +370,7 @@ impl RenderOnce for Comment04 {
                                 )
                                 .actions(
                                     CommentActions::new()
-                                        .on_edit({ move |_| mode.set(Mode::Editing) })
+                                        .on_edit(move |_| mode.set(Mode::Editing))
                                         .on_delete(move |_| mode.set(Mode::Deleted))
                                         .into_any_element(),
                                 )

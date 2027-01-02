@@ -339,7 +339,7 @@ impl RenderOnce for AuthKit18 {
                 step.set(Step::Allowed);
             }
         };
-        use_after(window, cx, { move || *is_working.read() }, WORK_MS, finish);
+        use_after(window, cx, move || *is_working.read(), WORK_MS, finish);
 
         let change_scope = {
             move |(index, is_on): (usize, bool)| {

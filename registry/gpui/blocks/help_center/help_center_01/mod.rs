@@ -411,7 +411,7 @@ impl RenderOnce for HelpCenter01 {
                                 .child(
                                     ReplayButton::new()
                                         .is_shown(can_replay)
-                                        .on_replay({ move |_| session.restart() })
+                                        .on_replay(move |_| session.restart())
                                         .label("Replay"),
                                 ),
                         )
@@ -459,12 +459,12 @@ impl RenderOnce for HelpCenter01 {
                                                 session.act(HelpAction::Typed { value })
                                             }
                                         })
-                                        .on_focus({ move |_| session.act(HelpAction::Focused) })
+                                        .on_focus(move |_| session.act(HelpAction::Focused))
                                         .on_move({
                                             move |by: i32| session.act(HelpAction::Moved { by })
                                         })
-                                        .on_escape({ move |_| session.act(HelpAction::Escaped) })
-                                        .on_close({ move |_| session.act(HelpAction::Closed) }),
+                                        .on_escape(move |_| session.act(HelpAction::Escaped))
+                                        .on_close(move |_| session.act(HelpAction::Closed)),
                                 ),
                         )
                         .child(
@@ -523,9 +523,12 @@ impl RenderOnce for HelpCenter01 {
                                                 .id(popular_id.clone())
                                                 .child("Popular articles"),
                                         )
-                                        .child(div().look(popular_look).role(Role::List).children(
-                                            popular.map(|article| popular_row_of(article)),
-                                        )),
+                                        .child(
+                                            div()
+                                                .look(popular_look)
+                                                .role(Role::List)
+                                                .children(popular.map(popular_row_of)),
+                                        ),
                                 )
                                 .child(
                                     div()

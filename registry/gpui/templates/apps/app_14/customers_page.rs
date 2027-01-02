@@ -195,7 +195,7 @@ impl RenderOnce for CustomersPage {
                         SearchField::new()
                             .label("Search name or town")
                             .value(query)
-                            .on_change({ move |text: String| shop.write().customer_query = text }),
+                            .on_change(move |text: String| shop.write().customer_query = text),
                     )
                     .child(
                         div()

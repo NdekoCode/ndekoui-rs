@@ -204,7 +204,7 @@ impl RenderOnce for TagsInput01 {
                     .child(
                         Button::new()
                             .disabled(count == 0 || is_sending())
-                            .on_click({ move |_| is_sending.set(true) })
+                            .on_click(move |_| is_sending.set(true))
                             .child(send_label_of(count, is_sending())),
                     ),
             )

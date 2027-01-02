@@ -583,7 +583,7 @@ impl RenderOnce for ServerRow {
                         html::button()
                             .look(button_look)
                             .aria_expanded(is_open)
-                            .on_click({ move |_| on_toggle.call(server_id) })
+                            .on_click(move |_| on_toggle.call(server_id))
                             .child(
                                 ServerMark::new()
                                     .when_some(server.brand, |parent, brand| parent.brand(brand))

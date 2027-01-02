@@ -866,21 +866,21 @@ impl RenderOnce for Review02 {
         };
         let next_after = (NEXT_REQUEST_MS + DECIDE_AFTER_MS) as f64;
         let steps = vec![
-            AutoplayStep::new(1400.0, { move || card.pick_scope(ApprovalScope::Session) }),
-            AutoplayStep::new(900.0, { move || card.pick_scope(ApprovalScope::Always) }),
-            AutoplayStep::new(1800.0, { move || card.pick_scope(ApprovalScope::Session) }),
+            AutoplayStep::new(1400.0, move || card.pick_scope(ApprovalScope::Session)),
+            AutoplayStep::new(900.0, move || card.pick_scope(ApprovalScope::Always)),
+            AutoplayStep::new(1800.0, move || card.pick_scope(ApprovalScope::Session)),
             AutoplayStep::new(800.0, {
                 let press = press.clone();
                 move || press.call(PermissionPress::Allow)
             }),
-            AutoplayStep::new(PRESS_LEAD, { move || card.allow() }),
+            AutoplayStep::new(PRESS_LEAD, move || card.allow()),
             AutoplayStep::new(next_after, {
                 let press = press.clone();
                 move || press.call(PermissionPress::Allow)
             }),
-            AutoplayStep::new(PRESS_LEAD, { move || card.allow() }),
+            AutoplayStep::new(PRESS_LEAD, move || card.allow()),
             AutoplayStep::new(next_after, move || press.call(PermissionPress::Deny)),
-            AutoplayStep::new(PRESS_LEAD, { move || card.deny() }),
+            AutoplayStep::new(PRESS_LEAD, move || card.deny()),
             AutoplayStep::new(1600.0, hold),
         ];
         let options = AutoplayOptions::new()

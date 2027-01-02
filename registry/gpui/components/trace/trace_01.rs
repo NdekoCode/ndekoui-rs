@@ -331,7 +331,7 @@ impl RenderOnce for SpanRow {
             .aria_selected(view.read().lit == index)
             .data("lit", present_if(view.read().lit == index).is_some())
             .data("lit=true", present_if(view.read().lit == index).is_some())
-            .on_click({ move |_| view.write().lit = index })
+            .on_click(move |_| view.write().lit = index)
             .child(
                 div()
                     .look(cn([

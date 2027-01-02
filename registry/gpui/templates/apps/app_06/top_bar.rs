@@ -58,7 +58,7 @@ impl RenderOnce for TopBar {
                     .size(ButtonSize::IconSm)
                     .aria_label("Open the layers")
                     .data("sheet-open=layers", true)
-                    .on_click({ move |_| open_layers(store) })
+                    .on_click(move |_| open_layers(store))
                     .child(LayersIcon::new()),
             )
             .child(
@@ -81,7 +81,7 @@ impl RenderOnce for TopBar {
                     .size(ButtonSize::IconSm)
                     .aria_label("Undo")
                     .disabled(!studio.can_undo())
-                    .on_click({ move |_| act(store, |studio| studio.undo()) })
+                    .on_click(move |_| act(store, |studio| studio.undo()))
                     .child(UndoIcon::new()),
             )
             .child(
@@ -90,7 +90,7 @@ impl RenderOnce for TopBar {
                     .size(ButtonSize::IconSm)
                     .aria_label("Redo")
                     .disabled(!studio.can_redo())
-                    .on_click({ move |_| act(store, |studio| studio.redo()) })
+                    .on_click(move |_| act(store, |studio| studio.redo()))
                     .child(RedoIcon::new()),
             )
             .child(

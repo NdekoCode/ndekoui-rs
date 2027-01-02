@@ -94,7 +94,7 @@ fn header_meta_of(tasks: &[TaskDetail]) -> String {
 fn row_look_of(is_open: bool, shown: u32, number: u32) -> Look {
     let is_shown = shown == number;
     let is_current = is_open && is_shown;
-    let current_look = is_current.then(|| current_row_look());
+    let current_look = is_current.then(current_row_look);
     let current_looks = current_look.unwrap_or_default();
     cn([task_row_look(), current_looks])
 }
@@ -384,7 +384,7 @@ impl RenderOnce for TaskDetail01 {
                                     .position(place)
                                     .total(total)
                                     .link(link)
-                                    .on_previous({ move |_| step(-1) })
+                                    .on_previous(move |_| step(-1))
                                     .on_next(move |_| step(1)),
                             )
                             .children([number].into_iter().map(|shown_key| {

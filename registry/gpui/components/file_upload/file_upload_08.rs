@@ -207,7 +207,7 @@ impl RenderOnce for FileUpload08 {
                     .look(drop_zone_look())
                     .role(Role::Button)
                     .disabled(has_file)
-                    .on_click({ move |_| actions.open_file_dialog() })
+                    .on_click(move |_| actions.open_file_dialog())
                     .data("dragging", presence_of(is_dragging()).is_some())
                     .data("dragging=true", presence_of(is_dragging()).is_some())
                     .child(
@@ -274,7 +274,7 @@ impl RenderOnce for FileUpload08 {
                     .children(list_rows.into_iter().map(|row| {
                         FileItem::new(row.item, row.presence, item_motion)
                             .key(row.key.clone())
-                            .on_remove({ move |id: String| actions.remove_file(&id) })
+                            .on_remove(move |id: String| actions.remove_file(&id))
                     })),
             )
     }

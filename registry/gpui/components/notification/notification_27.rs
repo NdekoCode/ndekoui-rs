@@ -476,7 +476,7 @@ impl RenderOnce for Notification27 {
                             .look(Look::new().text_color(theme().muted_foreground))
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
-                            .on_click({ move |_| is_unread.toggle() })
+                            .on_click(move |_| is_unread.toggle())
                             .child(Swap::new().swap_key(swap_key).content(move || {
                                 Roots::new()
                                     .when(is_unread(), |parent| {

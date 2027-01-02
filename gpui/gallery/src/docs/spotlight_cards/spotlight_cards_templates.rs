@@ -144,6 +144,6 @@ impl RenderOnce for SpotlightCardsTemplates {
                     .sm(|look| look.grid_cols(2))
                     .lg(|look| look.grid_cols(3)),
             )
-            .children(TEMPLATES.into_iter().map(|item| template_card_of(item)))
+            .children(TEMPLATES.into_iter().map(template_card_of))
     }
 }

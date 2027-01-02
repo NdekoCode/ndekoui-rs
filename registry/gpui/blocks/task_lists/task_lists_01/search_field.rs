@@ -123,7 +123,7 @@ impl RenderOnce for SearchField {
 
         let input = use_hook(window, cx, || CopyValue::new(None::<FocusHandle>));
         let script = use_hook(window, cx, || CopyValue::new(None::<Script>));
-        use_effect(window, cx, { move || follow_slash(script, input) });
+        use_effect(window, cx, move || follow_slash(script, input));
         use_drop(window, cx, move || stop_slash(script));
         let has_value = !value.is_empty();
         let handle_key_down = {

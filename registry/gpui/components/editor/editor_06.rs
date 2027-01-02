@@ -324,7 +324,7 @@ impl RenderOnce for Editor06 {
                                                         .variant(ButtonVariant::Ghost)
                                                         .size(ButtonSize::IconSm)
                                                         .aria_label("Previous suggestion")
-                                                        .on_click({ move |_| step(false) })
+                                                        .on_click(move |_| step(false))
                                                         .child(ChevronUpIcon::new()),
                                                 )
                                                 .child(
@@ -343,7 +343,7 @@ impl RenderOnce for Editor06 {
                                         .child(
                                             Button::new()
                                                 .size(ButtonSize::Sm)
-                                                .on_click({ move |_| settle(Verdict::Accepted) })
+                                                .on_click(move |_| settle(Verdict::Accepted))
                                                 .child(CheckIcon::new())
                                                 .child("Accept"),
                                         )

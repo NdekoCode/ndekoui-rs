@@ -313,8 +313,8 @@ impl RenderOnce for Onboarding03 {
             SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS),
         );
         let timeouts = use_timeouts(window, cx);
-        let run = use_memo(window, cx, { move || session.state().run });
-        let is_in_view = use_memo(window, cx, { move || session.is_in_view() });
+        let run = use_memo(window, cx, move || session.state().run);
+        let is_in_view = use_memo(window, cx, move || session.is_in_view());
         use_run_clock(window, cx, run, is_in_view, {
             move || {
                 session.act(WorkspaceAction::RunTicked);
@@ -557,7 +557,7 @@ impl RenderOnce for Onboarding03 {
                                         .look(Look::new().flex().flex_col())
                                         .role(Role::List)
                                         .aria_label("Setup steps")
-                                        .children(rows.into_iter()),
+                                        .children(rows),
                                 ),
                         ),
                 )

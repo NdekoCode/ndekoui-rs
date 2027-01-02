@@ -210,7 +210,7 @@ impl RenderOnce for Tasks {
                             .aria_label("Ask for something")
                             .placeholder("Ask for something")
                             .value(request)
-                            .on_value_change({ move |text: String| desk.write().request = text }),
+                            .on_value_change(move |text: String| desk.write().request = text),
                     )
                     .child(
                         Button::new()

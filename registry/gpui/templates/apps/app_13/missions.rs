@@ -108,7 +108,7 @@ impl RenderOnce for PlanForm {
                                 .look(Look::new().w_full())
                                 .label("To")
                                 .value(PLACES[plan.to].name)
-                                .on_change({ move |id: String| fleet.write().change_plan_to(&id) }),
+                                .on_change(move |id: String| fleet.write().change_plan_to(&id)),
                         ),
                 )
                 .child(ErrorPresence::new().error(plan.error))
@@ -271,7 +271,7 @@ impl RenderOnce for Missions {
                         .variant(ButtonVariant::Outline)
                         .size(ButtonSize::Sm)
                         .data("plan-open", true)
-                        .on_click({ move |_| fleet.write().start_plan() })
+                        .on_click(move |_| fleet.write().start_plan())
                         .child(PlusIcon::new())
                         .child("New mission"),
                 )
@@ -297,7 +297,7 @@ impl RenderOnce for Missions {
                         MissionItem::new(row.clone())
                             .key(row.id.to_string())
                             .can_send(can_send)
-                            .on_send({ move |id: u32| fleet.write().send_nearest(id) })
+                            .on_send(move |id: u32| fleet.write().send_nearest(id))
                     })),
             )
     }

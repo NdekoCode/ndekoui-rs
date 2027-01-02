@@ -126,8 +126,8 @@ impl RenderOnce for Pricing05 {
         };
         let start_over = { move || period.set(BillingPeriod::Monthly) };
         let steps = vec![
-            AutoplayStep::new(2600.0, { move || period.set(BillingPeriod::Yearly) }),
-            AutoplayStep::new(3400.0, { move || period.set(BillingPeriod::Monthly) }),
+            AutoplayStep::new(2600.0, move || period.set(BillingPeriod::Yearly)),
+            AutoplayStep::new(3400.0, move || period.set(BillingPeriod::Monthly)),
         ];
         let options = AutoplayOptions::new()
             .loop_after(LOOP_AFTER_MS)

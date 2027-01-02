@@ -170,7 +170,7 @@ impl RenderRoots for Watchlist {
                         .aria_label("Search the watchlist")
                         .placeholder("Symbol or company")
                         .value(query)
-                        .on_value_change({ move |text: String| desk.write().query = text }),
+                        .on_value_change(move |text: String| desk.write().query = text),
                 ),
             )
             .child(
@@ -192,7 +192,7 @@ impl RenderRoots for Watchlist {
                     .children(rows.into_iter().map(|row| {
                         WatchButton::new(row.clone())
                             .key(row.index)
-                            .on_open({ move |index: usize| desk.write().open_listing(index) })
+                            .on_open(move |index: usize| desk.write().open_listing(index))
                     }))
                     .when(is_empty, |parent| {
                         parent.child(

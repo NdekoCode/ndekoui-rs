@@ -47,7 +47,7 @@ impl RenderOnce for ViewItem {
             .child(
                 SidebarMenuButton::new()
                     .is_active(is_active)
-                    .on_click({ move |_| desk.write().open_view(view) })
+                    .on_click(move |_| desk.write().open_view(view))
                     .child(icon_of_view(view).draw().into_any_element())
                     .child(
                         div()

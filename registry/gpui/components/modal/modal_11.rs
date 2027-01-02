@@ -471,7 +471,7 @@ impl RenderOnce for ResultRow {
             .id(option_id)
             .role(Role::ListBoxOption)
             .aria_selected(is_active)
-            .on_pointer_move({ move |_| on_hover.call(result_id) })
+            .on_pointer_move(move |_| on_hover.call(result_id))
             .on_click(move |_| on_pick.call(result_id))
             .when(is_active, |parent| {
                 parent.child(TravelMark::new(travel, transition).look(tint_look()))

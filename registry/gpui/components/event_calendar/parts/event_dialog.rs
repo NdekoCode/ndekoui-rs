@@ -623,7 +623,7 @@ impl RenderOnce for ColorField {
                     .look(Look::new().flex().flex_wrap().gap_1p5())
                     .value(value)
                     .on_value_change(pick_color)
-                    .children(options.iter().map(|option| swatch_of(option))),
+                    .children(options.iter().map(swatch_of)),
             )
     }
 }

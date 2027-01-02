@@ -202,7 +202,7 @@ impl RenderOnce for PlanTile {
                                         .child(
                                             Swap::new()
                                                 .swap_key(plan_status_text(status))
-                                                .content({ move || StepGlyph::new(status) }),
+                                                .content(move || StepGlyph::new(status)),
                                         ),
                                 )
                                 .child(

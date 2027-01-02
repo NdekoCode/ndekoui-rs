@@ -214,7 +214,7 @@ impl RenderRoots for CallTools {
                     .aria_label(mic_label_of(has_mic))
                     .aria_pressed(has_mic)
                     .aria_keyshortcuts("M")
-                    .on_click({ move |_| office.write().toggle_mic() })
+                    .on_click(move |_| office.write().toggle_mic())
                     .map(|parent| {
                         if has_mic {
                             return parent.child(MicIcon::new());
@@ -229,7 +229,7 @@ impl RenderRoots for CallTools {
                     .aria_label(camera_label_of(has_camera))
                     .aria_pressed(has_camera)
                     .aria_keyshortcuts("V")
-                    .on_click({ move |_| office.write().toggle_camera() })
+                    .on_click(move |_| office.write().toggle_camera())
                     .child(VideoIcon::new()),
             )
             .child(

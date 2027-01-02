@@ -252,7 +252,7 @@ impl RenderOnce for ChildRow {
                             .child(
                                 Swap::new()
                                     .swap_key(status.value())
-                                    .content({ move || StatusGlyph::new(status) }),
+                                    .content(move || StatusGlyph::new(status)),
                             ),
                     )
                     .child(
@@ -518,7 +518,7 @@ impl RenderOnce for ChildIssues {
                         parent.child(
                             html::button()
                                 .look(add_button_look)
-                                .on_click({ move |_| is_adding.set(true) })
+                                .on_click(move |_| is_adding.set(true))
                                 .child(PlusIcon::new().look(Look::new().size_4()))
                                 .child("Add child issue"),
                         )

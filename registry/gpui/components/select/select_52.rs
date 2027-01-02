@@ -451,22 +451,22 @@ impl RenderOnce for Select52 {
             window,
             cx,
             vec![
-                AutoplayStep::new(2400.0, { move || open_list(SettingId::Repeat) }),
+                AutoplayStep::new(2400.0, move || open_list(SettingId::Repeat)),
                 AutoplayStep::new(900.0, {
                     move || highlight_for(SettingId::Repeat, Some("month"))
                 }),
                 AutoplayStep::new(700.0, {
                     move || highlight_for(SettingId::Repeat, Some("day"))
                 }),
-                AutoplayStep::new(900.0, { move || pick_from_demo(SettingId::Repeat, "day") }),
-                AutoplayStep::new(1800.0, { move || open_list(SettingId::Alert) }),
+                AutoplayStep::new(900.0, move || pick_from_demo(SettingId::Repeat, "day")),
+                AutoplayStep::new(1800.0, move || open_list(SettingId::Alert)),
                 AutoplayStep::new(900.0, {
                     move || highlight_for(SettingId::Alert, Some("5"))
                 }),
                 AutoplayStep::new(700.0, {
                     move || highlight_for(SettingId::Alert, Some("start"))
                 }),
-                AutoplayStep::new(900.0, { move || pick_from_demo(SettingId::Alert, "start") }),
+                AutoplayStep::new(900.0, move || pick_from_demo(SettingId::Alert, "start")),
                 AutoplayStep::new(1800.0, move || open_list(SettingId::Calendar)),
                 AutoplayStep::new(900.0, {
                     move || {

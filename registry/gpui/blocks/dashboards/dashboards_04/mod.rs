@@ -255,7 +255,7 @@ impl RenderOnce for Dashboards04 {
                             )
                             .child(
                                 CohortTable::new(mode(), selection())
-                                    .on_select({ move |next| selection.set(next) }),
+                                    .on_select(move |next| selection.set(next)),
                             )
                             .child(div().look(Look::new().px_1()).child(ShadeLegend::new())),
                     )

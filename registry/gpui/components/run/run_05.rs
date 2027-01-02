@@ -542,7 +542,7 @@ impl RenderOnce for FilesRow {
                 html::button()
                     .look(files_toggle_look())
                     .aria_expanded(open)
-                    .on_click({ move |_| is_open.set(!open) })
+                    .on_click(move |_| is_open.set(!open))
                     .child(PartDot::new().fill(ContextPartId::Files.fill()))
                     .child(
                         html::sentence()
@@ -873,8 +873,8 @@ impl RenderOnce for Run05 {
             .child(
                 ClockGate::new().is_active(session.is_in_view()).child(
                     ContextWindowBar::new(budget, state.compact_status)
-                        .on_remove_item({ move |file_id: String| demo.remove_file(file_id) })
-                        .on_compact({ move |_: ()| demo.compact() })
+                        .on_remove_item(move |file_id: String| demo.remove_file(file_id))
+                        .on_compact(move |_: ()| demo.compact())
                         .can_compact(demo.can_compact())
                         .when_some(state.compaction, |parent, compaction| {
                             parent.compaction(compaction)

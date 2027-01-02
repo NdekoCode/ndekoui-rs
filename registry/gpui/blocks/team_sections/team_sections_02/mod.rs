@@ -179,17 +179,17 @@ impl RenderOnce for TeamSections02 {
                 let press = press.clone();
                 move || press.call(FIRST_SHOWN_ID)
             }),
-            AutoplayStep::new(press_lead, { move || set_open(FIRST_SHOWN_ID, true) }),
+            AutoplayStep::new(press_lead, move || set_open(FIRST_SHOWN_ID, true)),
             AutoplayStep::new(READ_MS, {
                 let press = press.clone();
                 move || press.call(FIRST_SHOWN_ID)
             }),
-            AutoplayStep::new(press_lead, { move || set_open(FIRST_SHOWN_ID, false) }),
+            AutoplayStep::new(press_lead, move || set_open(FIRST_SHOWN_ID, false)),
             AutoplayStep::new(1200.0, {
                 let press = press.clone();
                 move || press.call(SECOND_SHOWN_ID)
             }),
-            AutoplayStep::new(press_lead, { move || set_open(SECOND_SHOWN_ID, true) }),
+            AutoplayStep::new(press_lead, move || set_open(SECOND_SHOWN_ID, true)),
             AutoplayStep::new(READ_MS, move || press.call(SECOND_SHOWN_ID)),
             AutoplayStep::new(press_lead, move || set_open(SECOND_SHOWN_ID, false)),
         ];
@@ -276,7 +276,7 @@ impl RenderOnce for TeamSections02 {
                             TeamGroup::new(group, shown_ids.clone())
                                 .key(group.id)
                                 .when_some(pressed_id, |parent, pressed| parent.pressed(pressed))
-                                .on_toggle({ move |id: &'static str| toggle(id) })
+                                .on_toggle(move |id: &'static str| toggle(id))
                         }),
                     )),
             )

@@ -106,7 +106,7 @@ impl RenderOnce for RoomRow {
                     row_tone_of(is_open, is_unread),
                 ]))
                 .when(is_open, |parent| parent.aria_current("page"))
-                .on_click({ move |_| show_room(store, id) })
+                .on_click(move |_| show_room(store, id))
                 .map(|parent| {
                     if let Some(person) = room.person {
                         return parent
@@ -225,7 +225,7 @@ impl RenderOnce for Profile {
                     .children(PRESENCES.into_iter().map(|choice| {
                         DropdownMenuItem::new()
                             .key(presence_name_of(choice))
-                            .on_click({ move |_| act(store, |chat| chat.presence = choice) })
+                            .on_click(move |_| act(store, |chat| chat.presence = choice))
                             .child(div().look(cn([
                                 Look::new().size_2().rounded_full(),
                                 presence_tone_of(choice),

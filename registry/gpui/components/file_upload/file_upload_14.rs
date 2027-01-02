@@ -337,7 +337,7 @@ impl RenderOnce for FileUpload14 {
             .child(
                 Dialog::new()
                     .open(is_dialog_open())
-                    .on_open_change({ move |open: bool| is_dialog_open.set(open) })
+                    .on_open_change(move |open: bool| is_dialog_open.set(open))
                     .child(
                         DialogContent::new()
                             .look(Look::new().gap_0().p_0().sm(|look| look.max_w(rems(35.0))))

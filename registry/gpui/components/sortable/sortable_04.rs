@@ -227,7 +227,7 @@ impl RenderOnce for Sortable04 {
                             .aria_label("Stops, in order")
                             .has_handle(true)
                             .item_look(Look::new().bg(theme().background).shadow_none())
-                            .on_reorder({ move |next: Vec<Stop>| stops.set(next) })
+                            .on_reorder(move |next: Vec<Stop>| stops.set(next))
                             .get_key(move |stop: Stop| stop.id.to_string())
                             .get_label(move |stop: Stop| stop.name)
                             .render_item({

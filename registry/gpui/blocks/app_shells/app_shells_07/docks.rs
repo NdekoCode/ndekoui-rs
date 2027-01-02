@@ -262,7 +262,7 @@ impl RenderOnce for DocksSidebar {
                                 .child(
                                     SidebarMenuButton::new()
                                         .is_active(city.read().selected == Some(dock.id))
-                                        .on_click({ move |_| city.write().select(dock.id) })
+                                        .on_click(move |_| city.write().select(dock.id))
                                         .child(MapPinIcon::new())
                                         .child(
                                             div()

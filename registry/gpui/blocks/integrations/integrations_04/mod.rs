@@ -111,7 +111,7 @@ impl RenderOnce for Integrations04 {
         );
         let glass = use_travel_group(window, cx);
         let is_hovering = use_signal(window, cx, || false);
-        let is_connecting = use_memo(window, cx, { move || session.state().is_connecting });
+        let is_connecting = use_memo(window, cx, move || session.state().is_connecting);
         let reel = use_box(window, cx);
         let reel_width = reel
             .get()
@@ -357,7 +357,7 @@ impl RenderOnce for Integrations04 {
                                     .child(
                                         ReplayButton::new()
                                             .is_shown(can_replay)
-                                            .on_replay({ move |_| session.restart() })
+                                            .on_replay(move |_| session.restart())
                                             .label("Replay"),
                                     ),
                             ),

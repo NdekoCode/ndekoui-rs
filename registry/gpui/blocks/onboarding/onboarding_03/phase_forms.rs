@@ -237,7 +237,7 @@ fn tool_row(
                 .state(morph_state_of(status))
                 .labels(connect_labels())
                 .idle_icon(move || PlugIcon::new().into_any_element())
-                .on_click({ move |_| on_connect.call(id) }),
+                .on_click(move |_| on_connect.call(id)),
         )
         .child(
             div()
@@ -349,7 +349,7 @@ impl RenderOnce for ToolsStep {
                     .look(Look::new().flex().flex_col().gap_1p5())
                     .role(Role::List)
                     .aria_label("Tools")
-                    .children(rows.into_iter()),
+                    .children(rows),
             )
             .when_some(tools_hint, |parent, message| {
                 parent.children([state.attempts].into_iter().map(|attempt| {
@@ -537,7 +537,7 @@ impl RenderOnce for TeamStep {
                                     .look(Look::new().flex().min_w_0().flex_wrap().gap_1p5())
                                     .role(Role::List)
                                     .aria_label("People to invite")
-                                    .children(chips.into_iter()),
+                                    .children(chips),
                             );
                         }
                         parent.child(

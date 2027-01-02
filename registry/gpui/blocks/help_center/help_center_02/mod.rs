@@ -183,7 +183,7 @@ fn section_of(section: &'static ArticleSection) -> AnyElement {
                 )
                 .child(section.title),
         )
-        .children(section.blocks.iter().map(|block| block_of(block)))
+        .children(section.blocks.iter().map(block_of))
         .into_any_element()
 }
 
@@ -411,7 +411,7 @@ impl RenderOnce for HelpCenter02 {
                                                             ),
                                                     )
                                                     .children(
-                                                        SECTIONS.iter().map(|section| section_of(section)),
+                                                        SECTIONS.iter().map(section_of),
                                                     ),
                                             )
                                             .child(
@@ -466,7 +466,7 @@ impl RenderOnce for HelpCenter02 {
                                                             .look(Look::new().flex().flex_col())
                                                             .role(Role::List)
                                                             .children(
-                                                                RELATED.iter().map(|related| related_row_of(related)),
+                                                                RELATED.iter().map(related_row_of),
                                                             ),
                                                     ),
                                             )

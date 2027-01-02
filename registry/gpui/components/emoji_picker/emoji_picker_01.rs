@@ -117,7 +117,7 @@ impl RenderOnce for EmojiPicker01 {
             .child(
                 div().look(cn([frame_look(), Look::new().w_full()])).child(
                     EmojiPicker::new(memory)
-                        .on_pick({ move |glyph: String| text.write().push_str(&glyph) }),
+                        .on_pick(move |glyph: String| text.write().push_str(&glyph)),
                 ),
             )
             .child(control::form(
@@ -131,7 +131,7 @@ impl RenderOnce for EmojiPicker01 {
                             .aria_label("Message")
                             .placeholder("Write a message")
                             .value(text())
-                            .on_input({ move |event: FormEvent| text.set(event.value()) }),
+                            .on_input(move |event: FormEvent| text.set(event.value())),
                     )
                     .child(
                         Button::new()

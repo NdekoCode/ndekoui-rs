@@ -164,7 +164,7 @@ impl RenderOnce for AgentOps06 {
                                     div().look(Look::new().flex().h_9().items_end()).child(
                                         ReplayButton::new()
                                             .is_shown(can_replay)
-                                            .on_replay({ move |_| session.restart() })
+                                            .on_replay(move |_| session.restart())
                                             .label("Replay the retry"),
                                     ),
                                 ),

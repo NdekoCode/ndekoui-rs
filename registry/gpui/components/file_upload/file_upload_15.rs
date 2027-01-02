@@ -756,14 +756,14 @@ impl RenderOnce for FileUpload15 {
             window,
             cx,
             vec![
-                AutoplayStep::new(2600.0, { move || entries.set(Vec::new()) }),
-                AutoplayStep::new(900.0, { move || is_demo_tipped.set(true) }),
+                AutoplayStep::new(2600.0, move || entries.set(Vec::new())),
+                AutoplayStep::new(900.0, move || is_demo_tipped.set(true)),
                 AutoplayStep::new(1000.0, {
                     move || {
                         add_demo_files(entries, is_demo_tipped, &[DEMO_REPORT]);
                     }
                 }),
-                AutoplayStep::new(1500.0, { move || is_demo_tipped.set(true) }),
+                AutoplayStep::new(1500.0, move || is_demo_tipped.set(true)),
                 AutoplayStep::new(1000.0, {
                     move || {
                         add_demo_files(entries, is_demo_tipped, &[DEMO_PHOTO, DEMO_BUDGET]);

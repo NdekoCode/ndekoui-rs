@@ -1249,9 +1249,9 @@ fn questions_of(ids: &[AnswerId]) -> Vec<&'static str> {
 }
 
 fn is_send_key(event: &KeyDownEvent) -> bool {
-    let is_enter = html::key_of(&event) == WebKey::Enter;
+    let is_enter = html::key_of(event) == WebKey::Enter;
     let is_new_line = event.keystroke.modifiers.shift;
-    let is_composing = html::is_composing(&event);
+    let is_composing = html::is_composing(event);
     let is_plain_enter = is_enter && !is_new_line;
     is_plain_enter && !is_composing
 }
@@ -1528,9 +1528,9 @@ impl RenderOnce for PillRow {
                 html::anchor()
                     .look(pill_link_look())
                     .href(source.href.clone())
-                    .on_pointer_enter({ move |_| lit.set(Some(number)) })
-                    .on_pointer_leave({ move |_| lit.set(None) })
-                    .on_focus({ move |_| lit.set(Some(number)) })
+                    .on_pointer_enter(move |_| lit.set(Some(number)))
+                    .on_pointer_leave(move |_| lit.set(None))
+                    .on_focus(move |_| lit.set(Some(number)))
                     .on_blur(move |_| lit.set(None))
                     .child(div().look(overlay).data("aria-hidden", true))
                     .child(

@@ -290,7 +290,7 @@ impl RenderOnce for InboxRow {
             .child(
                 html::button()
                     .look(open_look())
-                    .on_click({ move |_| on_open.call(entry_id) })
+                    .on_click(move |_| on_open.call(entry_id))
                     .child(
                         html::inline()
                             .look(

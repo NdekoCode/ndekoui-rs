@@ -348,7 +348,7 @@ impl RenderOnce for SortableTaskCard {
             sort_transition_of(reduces_motion),
         );
         let is_shown = use_signal(window, cx, || !is_new);
-        use_effect(window, cx, { move || is_shown.set(true) });
+        use_effect(window, cx, move || is_shown.set(true));
         let presence = use_presence(window, cx, is_shown(), card_variants_of(reduces_motion));
         let tracked = tracked_look_of(task.is_tracked);
         let dragging = dragging_look_of(sortable.is_dragging());

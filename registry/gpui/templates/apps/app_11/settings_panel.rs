@@ -107,7 +107,7 @@ impl RenderOnce for StyleChoices {
                         Look::new().flex().flex_col(),
                     ]))
                     .aria_pressed(style == current)
-                    .on_click({ move |_| studio.write().change_style(style.label()) })
+                    .on_click(move |_| studio.write().change_style(style.label()))
                     .child(
                         Drawing::new(sample_of(&studio.read(), style))
                             .look(Look::new().block().w_full().rounded(theme().radius_md)),
@@ -164,7 +164,7 @@ impl RenderOnce for PaletteChoices {
                         Look::new().flex().items_center().gap_2().px_2().py_1p5(),
                     ]))
                     .aria_pressed(index == current)
-                    .on_click({ move |_| studio.write().change_palette(index) })
+                    .on_click(move |_| studio.write().change_palette(index))
                     .child(
                         div()
                             .look(Look::new().flex().overflow_hidden().rounded_full())
@@ -239,7 +239,7 @@ impl RenderOnce for SettingsPanel {
                             .label("Shape")
                             .value(ratio.id())
                             .segments(ratio_segments())
-                            .on_value_change({ move |id: String| studio.write().change_ratio(&id) })
+                            .on_value_change(move |id: String| studio.write().change_ratio(&id))
                             .item_look(Look::new().flex_1()),
                     ),
             )

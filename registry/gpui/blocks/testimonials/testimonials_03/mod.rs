@@ -106,7 +106,7 @@ impl RenderOnce for Testimonials03 {
             ],
             AutoplayOptions::new()
                 .loop_after(f64::from(LOOP_AFTER_MS))
-                .on_reset({ move || note_state.set(NoteState::Rest) }),
+                .on_reset(move || note_state.set(NoteState::Rest)),
         );
         let kept = use_kept_height(window, cx);
         let look = cn([

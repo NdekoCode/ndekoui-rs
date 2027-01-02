@@ -234,7 +234,7 @@ impl RenderOnce for Crypto03 {
                     .size(ButtonSize::IconSm)
                     .aria_label("Refresh the balances")
                     .disabled(is_loading())
-                    .on_click({ move |_| is_loading.set(true) })
+                    .on_click(move |_| is_loading.set(true))
                     .child(RefreshCwIcon::new().look(Look::new().size_4()))
                     .into_any_element(),
             )

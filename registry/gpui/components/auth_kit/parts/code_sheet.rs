@@ -5,7 +5,7 @@ pub fn download_sheet(file_name: &str, text: &str) {
 }
 
 pub fn print_sheet(text: &str) {
-    print_script_script(&text.to_string());
+    print_script_script(text);
 }
 
 pub(super) fn print_script_script(text: &str) {

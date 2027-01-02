@@ -230,14 +230,14 @@ impl RenderOnce for Teams09 {
                             .child(
                                 MorphLabel::new()
                                     .value(current.id)
-                                    .content({ move || current.name }),
+                                    .content(move || current.name),
                             ),
                     ),
             )
             .child(
                 CommandInput::new()
                     .value(typed.clone())
-                    .on_value_change({ move |next: String| query.set(next) })
+                    .on_value_change(move |next: String| query.set(next))
                     .placeholder("Move to a team")
                     .aria_label("Find a team"),
             )

@@ -68,12 +68,12 @@ impl RenderOnce for Badge14 {
             window,
             cx,
             vec![
-                AutoplayStep::new(READY_HOLD_MS, { move || is_scanned.set(true) }),
-                AutoplayStep::new(SCANNED_HOLD_MS, { move || is_scanned.set(false) }),
+                AutoplayStep::new(READY_HOLD_MS, move || is_scanned.set(true)),
+                AutoplayStep::new(SCANNED_HOLD_MS, move || is_scanned.set(false)),
             ],
             AutoplayOptions::new()
                 .loop_after(REGROW_HOLD_MS)
-                .on_reset({ move || is_scanned.set(false) })
+                .on_reset(move || is_scanned.set(false))
                 .enabled(!hover.is_hovered()),
         );
         let kept = use_kept_height(window, cx);
@@ -97,7 +97,7 @@ impl RenderOnce for Badge14 {
                     .gap_5(),
                 Look::new().min_h(kept.min_height()),
             ]))
-            .on_pointer_enter({ move |event| hover.starts(event) })
+            .on_pointer_enter(move |event| hover.starts(event))
             .on_pointer_leave(move |_| hover.ends())
             .child(ScanBadge::new().value(SAMPLE_CODE).is_scanned(scanned))
             .child(

@@ -484,7 +484,7 @@ impl RenderOnce for FlagRow {
                     .when_some(flag, |parent, flag| {
                         let size = Look::new().w_full().h(flag_height(flag.view_box));
                         parent.child(div().look(size).child(paint::markup(
-                            &flag.view_box,
+                            flag.view_box,
                             &flag_markup.clone().unwrap_or_default(),
                         )))
                     })

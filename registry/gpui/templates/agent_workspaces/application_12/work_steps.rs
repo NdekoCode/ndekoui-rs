@@ -576,7 +576,7 @@ impl RenderOnce for StepRow {
                                         .r#type("button")
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::Sm)
-                                        .on_click({ move |_| on_show.call(tab) })
+                                        .on_click(move |_| on_show.call(tab))
                                         .child(show_label_of(tab)),
                                 )
                             }),

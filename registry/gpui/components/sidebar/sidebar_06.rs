@@ -290,7 +290,7 @@ impl RenderOnce for FoundFiles {
                 SidebarMenuItem::new().key(file.path).child(
                     SidebarMenuButton::new()
                         .is_active(active() == file.path)
-                        .on_click({ move |_| active.set(file.path) })
+                        .on_click(move |_| active.set(file.path))
                         .child(FileIcon::new())
                         .child(
                             div()
@@ -388,7 +388,7 @@ impl RenderOnce for Sidebar06 {
                                             .child(
                                                 SidebarGroupAction::new()
                                                     .label("Close every folder")
-                                                    .on_click({ move |_| tree.collapse_all() })
+                                                    .on_click(move |_| tree.collapse_all())
                                                     .child(ListCollapseIcon::new()),
                                             )
                                             .child(

@@ -173,13 +173,13 @@ impl RenderOnce for Ctas03 {
                                             .on_submit({
                                                 move |_| session.act(CtaAction::Submitted)
                                             })
-                                            .on_reset({ move |_| session.act(CtaAction::Reset) }),
+                                            .on_reset(move |_| session.act(CtaAction::Reset)),
                                     )
                                     .child(
                                         div().look(Look::new().flex()).child(
                                             ReplayButton::new()
                                                 .is_shown(can_replay)
-                                                .on_replay({ move |_| session.restart() })
+                                                .on_replay(move |_| session.restart())
                                                 .label("Replay"),
                                         ),
                                     ),

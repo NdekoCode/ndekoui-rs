@@ -386,7 +386,7 @@ impl RenderOnce for TypedDateField {
                             .look(Look::new().pr_10())
                             .id(id.clone())
                             .value(text)
-                            .on_value_change({ move |next: String| picker.change_text(next) })
+                            .on_value_change(move |next: String| picker.change_text(next))
                             .on_key_down(commit_on_enter)
                             .on_blur({
                                 move |_| commit_from_person(picker, announcement, label, today)
@@ -501,7 +501,7 @@ impl RenderOnce for CalendarDatePicker29 {
         steps.extend(typing_steps(REST_TEXT, write_text, typing()));
         let options = AutoplayOptions::new()
             .loop_after(3200.0)
-            .on_reset({ move || picker.reset(REST_TEXT) });
+            .on_reset(move || picker.reset(REST_TEXT));
         let autoplay = use_autoplay(window, cx, steps, options);
         let kept = use_kept_height(window, cx);
         let pressed_pick = pressed();

@@ -534,7 +534,7 @@ impl RenderOnce for Onboarding02 {
                                     Stepper::new()
                                         .value(active_number)
                                         .on_value_change(jump_to_number)
-                                        .children(steps.into_iter()),
+                                        .children(steps),
                                 ),
                         )
                         .child(

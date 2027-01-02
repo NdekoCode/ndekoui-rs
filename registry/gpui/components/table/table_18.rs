@@ -199,7 +199,7 @@ impl RenderOnce for Table18 {
                                         Button::new()
                                             .size(ButtonSize::Icon)
                                             .variant(ButtonVariant::Outline)
-                                            .on_click({ move |_| page_index.set(0) })
+                                            .on_click(move |_| page_index.set(0))
                                             .disabled(cannot_go_back)
                                             .aria_label("Go to first page")
                                             .child(ChevronFirstIcon::new()),
@@ -223,7 +223,7 @@ impl RenderOnce for Table18 {
                                         Button::new()
                                             .size(ButtonSize::Icon)
                                             .variant(ButtonVariant::Outline)
-                                            .on_click({ move |_| page_index.set(index + 1) })
+                                            .on_click(move |_| page_index.set(index + 1))
                                             .disabled(cannot_go_forward)
                                             .aria_label("Go to next page")
                                             .child(ChevronRightIcon::new()),

@@ -726,7 +726,7 @@ impl RenderOnce for Integrations01 {
                                         parent.child(
                                             html::button()
                                                 .look(clear_button_look())
-                                                .on_click({ move |_| query.set(String::new()) })
+                                                .on_click(move |_| query.set(String::new()))
                                                 .aria_label("Clear search")
                                                 .child(XIcon::new().look(Look::new().size_3p5())),
                                         )

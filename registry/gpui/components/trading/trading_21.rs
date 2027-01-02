@@ -199,7 +199,7 @@ impl RenderOnce for Trading21 {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
                     .disabled(is_first)
-                    .on_click({ move |_| plan.set(first_plan()) })
+                    .on_click(move |_| plan.set(first_plan()))
                     .child("Reset")
                     .into_any_element(),
             )

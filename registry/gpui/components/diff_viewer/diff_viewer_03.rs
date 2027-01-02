@@ -325,8 +325,8 @@ impl RenderRoots for ChunkView {
                             "lit",
                             present_if(review.read().lit == Some(index)).is_some(),
                         )
-                        .on_click({ move |_| review.write().lit = Some(index) })
-                        .on_focus({ move |_| review.write().lit = Some(index) })
+                        .on_click(move |_| review.write().lit = Some(index))
+                        .on_focus(move |_| review.write().lit = Some(index))
                         .child(
                             div()
                                 .look(cn([Look::new().line_through(), removed_look()]))
@@ -481,7 +481,7 @@ impl RenderOnce for DiffViewer03 {
                             .child(
                                 Button::new()
                                     .size(ButtonSize::Sm)
-                                    .on_click({ move |_| answer(Answer::Taken) })
+                                    .on_click(move |_| answer(Answer::Taken))
                                     .child(CheckIcon::new())
                                     .child("Accept")
                                     .child(Kbd::new().look(Look::new().ml_1()).child("Y")),

@@ -308,7 +308,7 @@ impl RenderOnce for NotificationsPage {
                             move || {
                                 Roots::new()
                                     .child(
-                                        ChannelEvents::new(&email, draft.clone())
+                                        ChannelEvents::new(email, draft.clone())
                                             .on_switch(switch_value),
                                     )
                                     .child(
@@ -340,7 +340,7 @@ impl RenderOnce for NotificationsPage {
                             move || {
                                 Roots::new()
                                     .child(
-                                        ChannelEvents::new(&push, draft.clone())
+                                        ChannelEvents::new(push, draft.clone())
                                             .on_switch(switch_value),
                                     )
                                     .child(
@@ -431,7 +431,7 @@ impl RenderOnce for NotificationsPage {
                         move || {
                             Roots::new()
                                 .child(
-                                    ChannelEvents::new(&desktop, draft.clone())
+                                    ChannelEvents::new(desktop, draft.clone())
                                         .on_switch(switch_value),
                                 )
                                 .child(

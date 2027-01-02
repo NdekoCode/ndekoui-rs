@@ -594,7 +594,7 @@ impl RenderOnce for RenameField {
         html::input()
             .look(rename_field_look())
             .value(draft())
-            .on_input({ move |event: FormEvent| draft.set(event.value()) })
+            .on_input(move |event: FormEvent| draft.set(event.value()))
             .on_key_down(handle_keys)
             .on_pointer_down(move |_: PointerEvent| stop_propagation())
             .on_blur(move |_| end(Some(draft.cloned())))
@@ -1214,9 +1214,8 @@ impl RenderOnce for ConversationList {
             use_callback(window, cx, move |pressed: (KeyDownEvent, &'static str)| {
                 handle_row_keys(pressed)
             });
-        let draft_callback =
-            use_callback(window, cx, { move |title: String| rename_draft.set(title) });
-        let search_callback = use_callback(window, cx, { move |typed: String| query.set(typed) });
+        let draft_callback = use_callback(window, cx, move |title: String| rename_draft.set(title));
+        let search_callback = use_callback(window, cx, move |typed: String| query.set(typed));
         let kept = handle.actions;
         kept.set(Some(ListActions {
             select: select_callback.clone(),
@@ -1253,7 +1252,7 @@ impl RenderOnce for ConversationList {
             .look(Look::new().flex().flex_col().gap_2())
             .role(Role::Navigation)
             .aria_label("Chat history")
-            .on_pointer_down({ move |_| end_scripted_rename() })
+            .on_pointer_down(move |_| end_scripted_rename())
             .on_key_down(move |_| end_scripted_rename())
             .child(
                 div()
@@ -1283,7 +1282,7 @@ impl RenderOnce for ConversationList {
                             .r#type("search")
                             .size(ControlSize::Sm)
                             .value(typed)
-                            .on_value_change({ move |next: String| query.set(next) })
+                            .on_value_change(move |next: String| query.set(next))
                             .placeholder("Search chats"),
                     )
                     .when(clear_presence.is_mounted(), |parent| {
@@ -1309,7 +1308,7 @@ impl RenderOnce for ConversationList {
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::IconSm)
                                         .aria_label("Clear the search")
-                                        .on_click({ move |_| query.set(String::new()) })
+                                        .on_click(move |_| query.set(String::new()))
                                         .child(XIcon::new().look(Look::new().size_3p5())),
                                 )
                                 .carried(clear_presence),
@@ -1481,7 +1480,7 @@ fn typing_of(
     let typed = prefixes.into_iter().enumerate();
     let steps = typed.map(|(index, prefix)| {
         let after = key_delay_of(index, start_after, character_ms) as f64;
-        AutoplayStep::new(after, { move || type_into(list, search, prefix.clone()) })
+        AutoplayStep::new(after, move || type_into(list, search, prefix.clone()))
     });
     steps.collect()
 }
@@ -1536,7 +1535,7 @@ impl RenderOnce for Prompt10 {
         }));
         steps.extend(typing_of(DEMO_SEARCH, 1200, 95, list, true));
         steps.extend([
-            AutoplayStep::new(1800.0, { move || type_into(list, true, String::new()) }),
+            AutoplayStep::new(1800.0, move || type_into(list, true, String::new())),
             AutoplayStep::new(900.0, hold),
         ]);
         let options = AutoplayOptions::new().loop_after(2400.0).on_reset({

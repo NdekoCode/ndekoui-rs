@@ -288,7 +288,7 @@ impl RenderOnce for Gantt04 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let plans = use_signal(window, cx, || PLANS.to_vec());
         let selected = use_signal(window, cx, || "tests");
-        let on_select = use_callback(window, cx, { move |id: &'static str| selected.set(id) });
+        let on_select = use_callback(window, cx, move |id: &'static str| selected.set(id));
         let shown = plan_named(&plans.read(), selected());
         let shown = shown.filter(|plan| !plan.is_milestone);
         div()

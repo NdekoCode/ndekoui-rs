@@ -238,7 +238,7 @@ impl RenderOnce for AddReaction {
         let is_open = use_signal(window, cx, || false);
         Popover::new()
             .open(is_open())
-            .on_open_change({ move |(open, _): (bool, OpenChangeReason)| is_open.set(open) })
+            .on_open_change(move |(open, _): (bool, OpenChangeReason)| is_open.set(open))
             .child(
                 PopoverTrigger::new()
                     .look(tools_look())

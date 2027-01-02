@@ -325,7 +325,7 @@ impl RenderOnce for Kanban08 {
                                     Button::new()
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::Sm)
-                                        .on_click({ move |_| filter.set(Filter::default()) })
+                                        .on_click(move |_| filter.set(Filter::default()))
                                         .child("Show all"),
                                 )
                             }),
