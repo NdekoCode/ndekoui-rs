@@ -15,7 +15,19 @@ jiff = "1"
 ndekoui-core.workspace = true
 
 [target.'cfg(target_family = "wasm")'.dependencies]
+image = { version = "0.25", default-features = false }
 jiff = { version = "1", features = ["js"] }
+web-sys = { version = "0.3", features = [
+  "CanvasRenderingContext2d",
+  "Document",
+  "Element",
+  "HtmlCanvasElement",
+  "HtmlMediaElement",
+  "HtmlVideoElement",
+  "ImageData",
+  "MediaError",
+  "Window",
+] }
 
 [dev-dependencies]
 gpui = { workspace = true, features = ["test-support"] }

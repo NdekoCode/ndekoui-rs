@@ -10,6 +10,7 @@ pub mod css;
 pub mod date;
 pub mod drawing;
 pub mod effect;
+pub mod footage;
 pub mod frames;
 pub mod html;
 pub mod icons;
