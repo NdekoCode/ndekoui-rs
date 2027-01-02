@@ -1,0 +1,16 @@
+#[path = "../../../../../registry/gpui/components/breadcrumb/breadcrumb_01.rs"]
+pub mod breadcrumb_01;
+#[path = "../../../../../registry/gpui/components/breadcrumb/breadcrumb_02.rs"]
+pub mod breadcrumb_02;
+#[path = "../../../../../registry/gpui/components/breadcrumb/breadcrumb_03.rs"]
+pub mod breadcrumb_03;
+#[path = "../../../../../registry/gpui/components/breadcrumb/breadcrumb_04.rs"]
+pub mod breadcrumb_04;
+#[path = "../../../../../registry/gpui/components/breadcrumb/breadcrumb_05.rs"]
+pub mod breadcrumb_05;
+#[path = "../../../../../registry/gpui/components/breadcrumb/breadcrumb_06.rs"]
+pub mod breadcrumb_06;
+#[path = "../../../../../registry/gpui/components/breadcrumb/breadcrumb_07.rs"]
+pub mod breadcrumb_07;
+#[path = "../../../../../registry/gpui/components/breadcrumb/breadcrumb_08.rs"]
+pub mod breadcrumb_08;

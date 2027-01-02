@@ -23,10 +23,10 @@ debug = "line-tables-only"
 opt-level = 2
 debug = false
 
+# One library for every web program: each program keeps only what its items use.
 [profile.web]
 inherits = "release"
 opt-level = "z"
-lto = "fat"
-codegen-units = 1
+codegen-units = 64
 panic = "abort"
 strip = true

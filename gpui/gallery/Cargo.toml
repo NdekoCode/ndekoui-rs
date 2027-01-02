@@ -26,4 +26,4 @@ gpui_platform = { workspace = true, features = ["font-kit", "runtime_shaders"] }
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 gpui_platform.workspace = true
-web-sys = { version = "0.3", features = ["Location", "Window"] }
+web-sys = { version = "0.3", features = ["Location", "Window", "XmlHttpRequest"] }

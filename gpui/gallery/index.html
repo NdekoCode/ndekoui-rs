@@ -3,15 +3,95 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
     <title>ndekoui on GPUI</title>
-    <link data-trunk rel="rust" data-bin="ndekoui-gpui-gallery" data-cargo-profile="web" data-wasm-opt="z" />
     <style>
       html,
       body {
         margin: 0;
         height: 100%;
+        background: Canvas;
+      }
+
+      p {
+        margin: 0;
+        padding: 24px;
+        color: CanvasText;
+        font: 14px/20px system-ui, sans-serif;
+        text-align: center;
       }
     </style>
+    <script type="module">
+      // Shows `?item=<item>` with the theme chosen on the site. The items are cut in several
+      // programs: only the one that holds this item is loaded.
+      const FOLDER = "/gpui/GPUI_VERSION";
+
+      const storedValue = (key) => {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (error) {
+          return null;
+        }
+      };
+
+      const modeOf = (stored) => {
+        const isChosen = stored === "light" || stored === "dark";
+        if (isChosen) {
+          return stored;
+        }
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (prefersDark) {
+          return "dark";
+        }
+        return "light";
+      };
+
+      const followSite = (event) => {
+        const isLook = event.key === "theme" || event.key === "palette";
+        if (isLook) {
+          window.location.reload();
+        }
+      };
+
+      const address = new URL(window.location.href);
+      const item = address.searchParams.get("item");
+      const mode = modeOf(storedValue("theme"));
+      const palette = storedValue("palette");
+      address.searchParams.set("mode", mode);
+      const isCustom = palette?.startsWith("?") ?? false;
+      if (isCustom) {
+        for (const [name, value] of new URLSearchParams(palette)) {
+          address.searchParams.set(name, value);
+        }
+      } else {
+        address.searchParams.set("theme", palette || "rust");
+      }
+      window.history.replaceState(null, "", address);
+      document.documentElement.style.colorScheme = mode;
+      window.addEventListener("storage", followSite);
+
+      const say = (message) => {
+        const line = document.createElement("p");
+        line.textContent = message;
+        document.body.replaceChildren(line);
+      };
+
+      const show = async () => {
+        const response = await fetch(`${FOLDER}/pages.json`);
+        const programs = await response.json();
+        const program = programs[item];
+        const isKnown = program !== undefined;
+        if (!isKnown) {
+          say("This item has no GPUI page.");
+          return;
+        }
+        const name = `pages_${String(program).padStart(2, "0")}`;
+        const { default: start } = await import(`${FOLDER}/${name}.js`);
+        await start();
+      };
+
+      show().catch(() => say("The GPUI page did not load. Reload to try again."));
+    </script>
   </head>
   <body></body>
 </html>

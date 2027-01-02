@@ -1,0 +1,33 @@
+#[path = "../../../../../registry/gpui/components/image_cropper/image_cropper_01.rs"]
+pub mod image_cropper_01;
+#[path = "../../../../../registry/gpui/components/image_cropper/image_cropper_02.rs"]
+pub mod image_cropper_02;
+#[path = "../../../../../registry/gpui/components/image_cropper/image_cropper_03.rs"]
+pub mod image_cropper_03;
+#[path = "../../../../../registry/gpui/components/image_cropper/image_cropper_04.rs"]
+pub mod image_cropper_04;
+#[path = "../../../../../registry/gpui/components/image_cropper/image_cropper_05.rs"]
+pub mod image_cropper_05;
+#[path = "../../../../../registry/gpui/components/image_cropper/image_cropper_06.rs"]
+pub mod image_cropper_06;
+#[path = "../../../../../registry/gpui/components/image_cropper/image_cropper_07.rs"]
+pub mod image_cropper_07;
+#[path = "../../../../../registry/gpui/components/image_cropper/image_cropper_08.rs"]
+pub mod image_cropper_08;
+#[path = "../../../../../registry/gpui/components/image_cropper/image_cropper_09.rs"]
+pub mod image_cropper_09;
+#[path = "../../../../../registry/gpui/components/image_cropper/image_cropper_10.rs"]
+pub mod image_cropper_10;
+#[path = "../../../../../registry/gpui/components/image_cropper/image_cropper_11.rs"]
+pub mod image_cropper_11;
+
+#[allow(dead_code)]
+#[path = "../../../../../registry/gpui/components/image_cropper/parts"]
+pub mod parts {
+    #[path = "cropped_image.rs"]
+    pub mod cropped_image;
+    #[path = "placeholder_image.rs"]
+    pub mod placeholder_image;
+    #[path = "zoom_spring.rs"]
+    pub mod zoom_spring;
+}

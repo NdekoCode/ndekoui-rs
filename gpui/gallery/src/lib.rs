@@ -1,4 +1,9 @@
+pub mod assets;
 pub mod catalogue;
 pub mod components;
-pub mod scenes;
+pub mod docs;
+pub mod kit;
+pub mod palette;
 pub mod stage;
+#[path = "../../../gallery/shared/themes/mod.rs"]
+pub mod themes;
