@@ -6,4 +6,5 @@ pub mod ai_product;
 pub mod ai_studio;
 pub mod app_shells;
 pub mod auth;
+pub mod automations;
 pub mod pricing;
