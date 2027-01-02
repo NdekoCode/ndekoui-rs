@@ -35,3 +35,4 @@ pub mod notifications;
 pub mod onboarding;
 pub mod page_headers;
 pub mod pricing;
+pub mod search;
