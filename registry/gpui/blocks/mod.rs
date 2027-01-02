@@ -22,4 +22,5 @@ pub mod empty_states;
 pub mod error_pages;
 pub mod faqs;
 pub mod features;
+pub mod filters;
 pub mod pricing;
