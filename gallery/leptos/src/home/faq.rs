@@ -28,6 +28,16 @@ const GROUPS: [QuestionGroup; 2] = [
                 question: "Where do the components come from?",
                 answer: "They are the Rust port of ndekoui's React components, on the same data and design language.",
             },
+            Question {
+                id: "react",
+                question: "Should I use this edition or the React one?",
+                answer: "Use Rust when your server is in Rust already, or when you ship a desktop or mobile app from the same code. Choose React instead when your app is in React today, when you count on npm packages, or when your team writes TypeScript. The Why Rust page of the docs compares the two.",
+            },
+            Question {
+                id: "versions",
+                question: "Which versions does it support?",
+                answer: "Leptos 0.8, Dioxus 0.7 and GPUI 0.3, with Tailwind CSS 4 for the first two. Leptos 0.9 and Dioxus 0.8 are still pre-releases: the components will follow once they are stable.",
+            },
         ],
     },
     QuestionGroup {
