@@ -28,8 +28,12 @@ Without a project, `ndekoui init <name> --template leptos|leptos-ssr|leptos-taur
 | `ndekoui view <item>` | Print its source, its crates and the items it needs |
 | `ndekoui add <items> --dry-run` | Show what an install would write |
 | `ndekoui add <items>` | Install, with what they need |
+| `ndekoui info` | Show the versions, the installed items and whether an update exists |
+| `ndekoui update --diff` | Show what an update would change, and write nothing |
+| `ndekoui update` | Update the items and the crate. Files the project changed stay |
+| `ndekoui docs <item>` | Give the address of the item's page |
 
-- A file the project has changed is kept. Never pass `--overwrite` without asking: it replaces the user's work.
+- A file the project has changed is kept. Never pass `--overwrite` without asking: it replaces the user's work. This holds for `add` and `update`.
 - The command writes the `mod` lines and the crates. Do not write them by hand.
 - `@acme/price-tag` is an item of a registry named in `Cargo.toml`, or in ndekoui's directory. The command says when an item does not come from ndekoui: show that to the user, and read the source first.
 
