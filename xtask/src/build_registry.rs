@@ -201,6 +201,8 @@ pub fn run(options: &[String]) -> Result<(), String> {
     let mut ndekoui = UpstreamRegistry::new(settings.workspace.clone(), settings.ndekoui);
     let infos = theme_infos(&mut ndekoui, theme_commit)?;
     let sources = theme_sources(&settings.workspace, &infos)?;
+    let native_infos = native_theme_infos(&mut ndekoui)?;
+    let native_sources = theme_sources(&settings.workspace, &native_infos)?;
     let crates = code_items::workspace_crates(&settings.workspace)?;
     let inputs = code_items::Inputs {
         workspace: &settings.workspace,
@@ -224,6 +226,8 @@ pub fn run(options: &[String]) -> Result<(), String> {
         } else {
             let code = code_items::items(&inputs, &mut ndekoui, flavour)?;
             items.extend(code);
+            let native_themes = theme_items(&native_infos, &native_sources, flavour)?;
+            items.extend(native_themes);
         }
         items.sort_by(by_place);
         imported_needs::add(&mut items);
@@ -320,6 +324,15 @@ fn theme_infos(registry: &mut UpstreamRegistry, commit: &str) -> Result<Vec<Item
         }
         let info = item_info(entry, position)?;
         infos.push(info);
+    }
+    Ok(infos)
+}
+
+/// The stylesheets written for this library, listed after the items of ndekoui.
+fn native_theme_infos(registry: &mut UpstreamRegistry) -> Result<Vec<ItemInfo>, String> {
+    let mut infos = theme_infos(registry, NATIVE)?;
+    for info in &mut infos {
+        info.position += NATIVE_START;
     }
     Ok(infos)
 }

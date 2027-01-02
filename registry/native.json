@@ -9032,6 +9032,18 @@
       ]
     },
     {
+      "name": "typeset",
+      "type": "registry:theme",
+      "title": "Typeset",
+      "description": "A text style for rendered Markdown and HTML, on the colours, lines and corners of the theme.",
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/theme.json"
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "video-player",
       "type": "registry:ui",
       "title": "Video player",

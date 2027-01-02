@@ -74125,6 +74125,27 @@
       ]
     },
     {
+      "name": "typeset",
+      "type": "registry:theme",
+      "title": "Typeset",
+      "description": "A text style for rendered Markdown and HTML, on the colours, lines and corners of the theme.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://rs.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/theme/typeset.css",
+          "type": "registry:theme",
+          "target": "typeset.css",
+          "sha256": "c6594fa7b068d735435ccd0363c926b1ddccf30226244c85a279556dee0fff33"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "video-player",
       "type": "registry:ui",
       "title": "Video player",
