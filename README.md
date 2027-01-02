@@ -16,9 +16,9 @@ The first command runs once per machine. The other two run in your Leptos, Dioxu
 
 ## Status
 
-Every item of ndekoui at commit `02233b0` is written for Leptos and for Dioxus: 842 components, 150 blocks and 21 templates, with the primitives and the 67 animated components they stand on. On top of them come 422 items written for this library first: 334 components, 35 blocks, 24 templates and 29 primitives. `navbar-21` and the timer ring came from ndekoui later. The registry holds 1,640 items for Leptos and as many for Dioxus.
+Every item of ndekoui at commit `02233b0` is written for Leptos and for Dioxus: 842 components, 150 blocks and 21 templates, with the primitives and the 67 animated components they stand on. On top of them come 422 items written for this library first: 334 components, 35 blocks, 24 templates and 29 primitives. `navbar-21` and the timer ring came from ndekoui later. The registry holds 1,640 items for Leptos, and as many for Dioxus and for GPUI.
 
-The current version is 0.2.0. The site and the registry are at [rs.ndekocode.dev](https://rs.ndekocode.dev). The crates the items need come from this repository through git, at the tag of their version.
+The current version is 0.2.1. The site and the registry are at [rs.ndekocode.dev](https://rs.ndekocode.dev). The crates the items need come from this repository through git, at the tag of their version.
 
 - `ndekoui init` sets a Leptos, Dioxus or GPUI project up, `add` copies an item with everything it needs, and `list` shows the items.
 - `ndekoui mcp` lets AI editors search the items, read one and get the command that installs it. `ndekoui mcp init` sets Claude Code, Cursor, VS Code or Codex up to start it. The same tools are online at `https://rs.ndekocode.dev/mcp`, for an editor that connects to an address.

@@ -5,47 +5,47 @@
     {
       "name": "theme",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     },
     {
       "name": "words",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     },
     {
       "name": "badge",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     },
     {
       "name": "button",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     },
     {
       "name": "input",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     },
     {
       "name": "progress",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     },
     {
       "name": "slider",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     },
     {
       "name": "switch",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     },
     {
       "name": "textarea",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     }
   ],
   "cargoDependencies": [
@@ -53,7 +53,7 @@
       "name": "ndekoui-dioxus",
       "default_features": true,
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     }
   ],
   "exclude": [

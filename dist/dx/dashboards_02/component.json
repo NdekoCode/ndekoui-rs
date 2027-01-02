@@ -5,37 +5,37 @@
     {
       "name": "avatar",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     },
     {
       "name": "button",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     },
     {
       "name": "motion_number",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     },
     {
       "name": "select",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     },
     {
       "name": "skeleton",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     },
     {
       "name": "tabs",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     },
     {
       "name": "theme",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     }
   ],
   "cargoDependencies": [
@@ -43,7 +43,7 @@
       "name": "ndekoui-dioxus",
       "default_features": true,
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.0"
+      "rev": "v0.2.1"
     }
   ],
   "exclude": [
