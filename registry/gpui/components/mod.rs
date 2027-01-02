@@ -39,3 +39,4 @@ pub mod event_calendar;
 pub mod file_upload;
 pub mod gantt;
 pub mod illustration;
+pub mod image_cropper;
