@@ -1,0 +1,66 @@
+# Dark mode
+
+Every item has its dark colours already. Your app only says which side is on.
+
+Leptos and Dioxus read a class on the `html` element: `dark` turns the dark values on. GPUI has no stylesheet, so you apply the dark theme instead. The [starters](https://github.com/NdekoCode/ndekoui-rs/tree/main/starters) hold each of the setups below.
+
+## Follow the system
+
+This script puts the class on before the page is drawn, and again when the person changes their system setting. It is the one the starters use.
+
+<CodeBlock code={`{
+  const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const applyScheme = () => {
+    const isDark = darkQuery.matches;
+    const root = document.documentElement;
+    root.classList.toggle("dark", isDark);
+    let scheme = "light";
+    if (isDark) {
+      scheme = "dark";
+    }
+    root.style.colorScheme = scheme;
+  };
+  applyScheme();
+  darkQuery.addEventListener("change", applyScheme);
+}`} lang='js' />
+
+`colorScheme` covers what the browser draws itself, such as scrollbars.
+
+### Leptos with Trunk or Tauri
+
+Put the script in a `script` tag in the `head` of `index.html`, before the stylesheet.
+
+### Leptos with cargo-leptos
+
+Keep the script in a constant, and write it in the `head` of the page the server sends:
+
+<CodeBlock code={`<script inner_html=THEME_SCRIPT></script>`} lang='rust' className='h-[52px]' />
+
+### Dioxus
+
+Keep the script in a constant too, and add it at the root of the app:
+
+<CodeBlock code={`document::Script { "{THEME_SCRIPT}" }`} lang='rust' className='h-[52px]' />
+
+### GPUI
+
+Read the appearance of the window, then apply the preset for that side:
+
+<CodeBlock code={`fn follow_system(cx: &mut App) {
+    let appearance = cx.window_appearance();
+    let is_dark = matches!(
+        appearance,
+        WindowAppearance::Dark | WindowAppearance::VibrantDark
+    );
+    Theme::apply(cx, Theme::preset("rust", is_dark));
+}`} lang='rust' />
+
+Call it when the app starts, and again from `window.observe_window_appearance`.
+
+## Let the person choose
+
+Save the choice in `localStorage`, and read it first in the script: the system setting then only counts when nothing is saved. A button that changes the theme toggles the `dark` class and saves the new value.
+
+## Colours of your own
+
+Give each colour a value for both sides, as [Theming](/docs/theming) shows. In a view, Tailwind's `dark:` variant follows the same class.
