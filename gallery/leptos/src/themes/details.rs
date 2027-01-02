@@ -4,7 +4,7 @@ use super::SHORT_CODE;
 use super::contrast_table::ContrastTable;
 use super::css_lines::CssLines;
 use super::model::presets::Preset;
-use super::model::written::preset_code_of;
+use super::written::preset_code_of;
 use crate::site::code_preview::CodePreview;
 use crate::site::copy_field::CopyField;
 use crate::site::framework_switch::use_chosen_framework;

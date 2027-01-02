@@ -8,7 +8,7 @@ use super::miniature::ThemeMiniature;
 use super::model::css::CUSTOM_SCOPE;
 use super::model::generator::{GeneratedTheme, GeneratorChoice, RADII};
 use super::model::neutrals::{NEUTRAL_FAMILIES, NeutralFamily};
-use super::model::written::{code_note_of, code_title_of};
+use super::written::{code_note_of, code_title_of};
 use crate::components::ui::segments::{Segment, Segments};
 use crate::site::code_preview::CodePreview;
 use crate::site::copy_field::CopyField;

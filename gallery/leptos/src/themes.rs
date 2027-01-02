@@ -11,6 +11,8 @@ mod preview;
 mod preview_chart;
 mod preview_parts;
 mod workbench;
+#[path = "../../shared/themes/written.rs"]
+mod written;
 
 use leptos::prelude::*;
 

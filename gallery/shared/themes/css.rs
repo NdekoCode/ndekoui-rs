@@ -3,7 +3,7 @@ use super::generator::{GeneratedTheme, GeneratorChoice};
 
 pub const CUSTOM_SCOPE: &str = "custom";
 
-pub(super) const TOKEN_ORDER: [&str; 31] = [
+pub const TOKEN_ORDER: [&str; 31] = [
     "background",
     "foreground",
     "card",

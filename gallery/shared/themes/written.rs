@@ -1,7 +1,7 @@
-use super::colours::Tokens;
-use super::css::{TOKEN_ORDER, stylesheet_of};
-use super::generator::{GeneratedTheme, GeneratorChoice};
-use super::presets::Preset;
+use super::model::colours::Tokens;
+use super::model::css::{TOKEN_ORDER, stylesheet_of};
+use super::model::generator::{GeneratedTheme, GeneratorChoice};
+use super::model::presets::Preset;
 use crate::site::frameworks::Framework;
 
 const PIXELS_IN_REM: f64 = 16.0;
