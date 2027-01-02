@@ -74,7 +74,10 @@ jobs:
           rustup toolchain install ${{ matrix.rust }} --profile minimal --target wasm32-unknown-unknown
           echo "RUSTUP_TOOLCHAIN=${{ matrix.rust }}" >> "$GITHUB_ENV"
 
+      # A fifth of the items takes over 3 GB to compile, and the machine has 16.
       - name: Run the blueprints
+        env:
+          CARGO_BUILD_JOBS: ${{ matrix.rust && 2 || 4 }}
         run: |
           export PATH=~/build-tools/bin:$PATH
           cargo build --release --locked -p ndekoui
