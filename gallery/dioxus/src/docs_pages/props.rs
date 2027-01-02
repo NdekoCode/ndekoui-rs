@@ -40,7 +40,7 @@ pub fn MotionDocs(slug: &'static str) -> Element {
     rsx! {
         section {
             "data-slot": "component-docs",
-            class: "flex min-w-0 flex-col gap-3 [&_table]:min-w-2xl [&_td:last-child]:min-w-48",
+            class: "flex min-w-0 flex-col gap-3 [&_table]:min-w-2xl [&_td:last-child]:min-w-32",
             div { class: "flex flex-wrap items-center gap-x-3 gap-y-1",
                 if has_props {
                     h3 { class: "text-sm font-semibold", "Component API in Dioxus" }
