@@ -1,5 +1,6 @@
 mod add;
 mod build;
+mod check;
 mod crates;
 mod flavour;
 mod github;
@@ -49,6 +50,8 @@ enum Command {
     View(view::ViewArgs),
     /// Build a registry of your own from a registry.json
     Build(build::BuildArgs),
+    /// Check that every item of a registry can be installed
+    Check(check::CheckArgs),
     /// Serve the registry to AI editors over MCP, on stdin and stdout
     Mcp(mcp::McpArgs),
 }
@@ -83,6 +86,7 @@ fn main() -> ExitCode {
     let outcome = match cli.command {
         Command::Add(options) => add::run(&options),
         Command::Build(options) => build::run(&options),
+        Command::Check(options) => check::run(&options),
         Command::Init(options) => init::run(&options),
         Command::List(options) => list::run(&options),
         Command::Mcp(options) => mcp::run(&options),
