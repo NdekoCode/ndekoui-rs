@@ -52,3 +52,4 @@ pub mod number_field;
 pub mod pagination;
 pub mod payment;
 pub mod phone_input;
+pub mod popover;
