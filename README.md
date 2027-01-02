@@ -18,7 +18,7 @@ The first command runs once per machine. The other two run in your Leptos, Dioxu
 
 Every item of ndekoui at commit `02233b0` is written for Leptos and for Dioxus: 842 components, 150 blocks and 21 templates, with the primitives and the 67 animated components they stand on. On top of them come 422 items written for this library first: 334 components, 35 blocks, 24 templates and 29 primitives. `navbar-21` and the timer ring came from ndekoui later. A text style for Markdown, `typeset`, comes beside them for Leptos and Dioxus. The registry holds 1,641 items for Leptos, as many for Dioxus, and 1,640 for GPUI.
 
-The current version is 0.2.1. The site and the registry are at [rs.ndekocode.dev](https://rs.ndekocode.dev). The crates the items need come from this repository through git, at the tag of their version.
+The current version is 0.2.2. The site and the registry are at [rs.ndekocode.dev](https://rs.ndekocode.dev). The crates the items need come from this repository through git, at the tag of their version.
 
 - `ndekoui init` sets a Leptos, Dioxus or GPUI project up, `add` copies an item with everything it needs, `list` shows the items, `search` finds one by what it does and `view` prints its source.
 - `ndekoui build` makes a registry of your own, `check` verifies it, and a project installs from it by name: `ndekoui add @acme/price-tag`. A GitHub repository can be a registry too. The [registry guides](https://rs.ndekocode.dev/docs/registry) go through it.

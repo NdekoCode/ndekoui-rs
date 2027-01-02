@@ -5,67 +5,67 @@
     {
       "name": "theme",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "auth_card",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "avatar",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "badge",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "button",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "company_mark",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "dialog",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "dropdown_menu",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "field",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "input",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "live_region",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "segments",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "switch",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     }
   ],
   "cargoDependencies": [
@@ -73,7 +73,7 @@
       "name": "ndekoui-dioxus",
       "default_features": true,
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     }
   ],
   "exclude": [

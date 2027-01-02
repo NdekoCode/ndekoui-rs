@@ -5,132 +5,132 @@
     {
       "name": "animated_size",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "badge",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "brand_logos",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "brand_tile",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "button",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "chat_motion",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "chip",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "demonstration",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "inline_sheet",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "input",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "label",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "live_duration",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "live_region",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "morph_button",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "motion_number",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "motion_presets",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "motion_word_roll",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "replay_button",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "segments",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "streamed_text",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "switch",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "textarea",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "theme",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "toggle_group",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "use_session",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "use_timeouts",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     }
   ],
   "cargoDependencies": [
@@ -138,7 +138,7 @@
       "name": "ndekoui-dioxus",
       "default_features": true,
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     }
   ],
   "exclude": [

@@ -5,32 +5,32 @@
     {
       "name": "theme",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "recipes",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "button",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "textarea",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "tooltip",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     },
     {
       "name": "chat_motion",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     }
   ],
   "cargoDependencies": [
@@ -38,7 +38,7 @@
       "name": "ndekoui-dioxus",
       "default_features": true,
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.1"
+      "rev": "v0.2.2"
     }
   ],
   "exclude": [

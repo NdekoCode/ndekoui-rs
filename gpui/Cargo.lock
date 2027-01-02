@@ -3186,11 +3186,11 @@ dependencies = [
 
 [[package]]
 name = "ndekoui-core"
-version = "0.2.1"
+version = "0.2.2"
 
 [[package]]
 name = "ndekoui-gpui"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "futures-channel",
  "gpui",
@@ -3203,7 +3203,7 @@ dependencies = [
 
 [[package]]
 name = "ndekoui-gpui-gallery"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "gpui",
  "gpui-base",
@@ -3214,7 +3214,7 @@ dependencies = [
 
 [[package]]
 name = "ndekoui-gpui-translate"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "dioxus-rsx",
  "prettyplease",
