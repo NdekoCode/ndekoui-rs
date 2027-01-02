@@ -2017,7 +2017,7 @@
           "path": "registry/dioxus/ui/tree.rs",
           "type": "registry:ui",
           "target": "src/components/ui/tree.rs",
-          "sha256": "050f5747748be26b78f81a6d5bcbd52ecdd581a6fc806389fb0adcfde77221e2"
+          "sha256": "86f592c1c72082399a8b8f2709f8611f97ac84932f608e46694ea34edcaff2ba"
         }
       ],
       "categories": [
@@ -45316,7 +45316,7 @@
           "path": "registry/dioxus/blocks/changelog/changelog_02/groups.rs",
           "type": "registry:component",
           "target": "src/components/blocks/changelog_02/groups.rs",
-          "sha256": "313a935e0d109eff3daf9dd3d24d969a5118be9cdf7922aac56d2dd3eb3f5797"
+          "sha256": "377c30b5428e6ca60bcfb65a80c0671b14d16c82f559ccba5725d34addd7cc47"
         },
         {
           "path": "registry/dioxus/blocks/changelog/changelog_02/hash.rs",
@@ -45715,7 +45715,7 @@
           "path": "registry/dioxus/blocks/ctas/ctas_02/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/ctas_02/mod.rs",
-          "sha256": "8fccdd706d413d6194fad2547c958ce754abd99a9dc734e6e9c619db1dcb58b7"
+          "sha256": "83aff9d943fb638cced6775c6d88a7acf47a2a3f5bf5a9f9ea61f6c087af393e"
         },
         {
           "path": "registry/dioxus/blocks/ctas/ctas_02/command_row.rs",
@@ -46886,7 +46886,7 @@
           "path": "registry/dioxus/blocks/features/features_03/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/features_03/mod.rs",
-          "sha256": "a4752a2209e8bae38b03ac7718ba94880034f8a41ebc56040a183c546d0c96e6"
+          "sha256": "51bc99d8fc0b87051d1d8854278c1143eab2c22f883f7b5ff9ea680a0d6e382c"
         },
         {
           "path": "registry/dioxus/blocks/features/features_03/feature_previews.rs",
@@ -47804,7 +47804,7 @@
           "path": "registry/dioxus/blocks/heroes/heroes_04/fact_picker.rs",
           "type": "registry:component",
           "target": "src/components/blocks/heroes_04/fact_picker.rs",
-          "sha256": "ca1008b29fbc8205c8e2f694aa51811de6f773710b2f3142d658677be9c6b4ac"
+          "sha256": "6959303f189dcc9b40cf5fe1f75265c1f2e613ce1672de26412edd483d49ac25"
         },
         {
           "path": "registry/dioxus/blocks/heroes/heroes_04/data.rs",
@@ -48089,7 +48089,7 @@
           "path": "registry/dioxus/blocks/heroes/heroes_09/agent_row.rs",
           "type": "registry:component",
           "target": "src/components/blocks/heroes_09/agent_row.rs",
-          "sha256": "ae445d30e9518a34218f6412c07e61776968081b7fbd92c1d6db498d6c661e5f"
+          "sha256": "bdd5d263cd785d616a58efbd22b73792abfedef0591500e7b5b26408bdb815d5"
         },
         {
           "path": "registry/dioxus/blocks/heroes/heroes_09/word_pill.rs",
@@ -49570,7 +49570,7 @@
           "path": "registry/dioxus/blocks/pricing/pricing_01/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/pricing_01/mod.rs",
-          "sha256": "b35c91e45d6480554960f2633796efb09bdc86bb90cd9f648434eec379e80815"
+          "sha256": "f702d3ac16a42a5c58dd863f8f2b5ec3bf375aa07b01a601c7284ff396be0655"
         },
         {
           "path": "registry/dioxus/blocks/pricing/pricing_01/data.rs",

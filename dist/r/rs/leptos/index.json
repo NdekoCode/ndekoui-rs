@@ -45290,7 +45290,7 @@
           "path": "registry/leptos/blocks/changelog/changelog_02/groups.rs",
           "type": "registry:component",
           "target": "src/components/blocks/changelog_02/groups.rs",
-          "sha256": "313a935e0d109eff3daf9dd3d24d969a5118be9cdf7922aac56d2dd3eb3f5797"
+          "sha256": "377c30b5428e6ca60bcfb65a80c0671b14d16c82f559ccba5725d34addd7cc47"
         },
         {
           "path": "registry/leptos/blocks/changelog/changelog_02/hash.rs",
@@ -45689,7 +45689,7 @@
           "path": "registry/leptos/blocks/ctas/ctas_02/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/ctas_02/mod.rs",
-          "sha256": "7d50d8006cd33d3dd71e905a18b8b584faeccfd460f86b31b058e21e989a314b"
+          "sha256": "37fddcdb73385fd145446039bccf11812c11fb39b18a894e2220f91a24ac98a2"
         },
         {
           "path": "registry/leptos/blocks/ctas/ctas_02/command_row.rs",
@@ -46860,7 +46860,7 @@
           "path": "registry/leptos/blocks/features/features_03/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/features_03/mod.rs",
-          "sha256": "36dddba8e7f5eeb5071306ae0b657a8b670e4eb729b61bae77f13b781dea76d5"
+          "sha256": "e6e4d0ec5bb5deeaa2e92c30459196960f2edaeed0b57e7d2f527ce59a852a0b"
         },
         {
           "path": "registry/leptos/blocks/features/features_03/feature_previews.rs",
@@ -47778,7 +47778,7 @@
           "path": "registry/leptos/blocks/heroes/heroes_04/fact_picker.rs",
           "type": "registry:component",
           "target": "src/components/blocks/heroes_04/fact_picker.rs",
-          "sha256": "16ffe221a12b3e5c9c8fb94825cf92d8361900cd816b3247650995ebffafbfbd"
+          "sha256": "52a263d2daaf5b58cf09ff88968e9b48a648387da82c1afbac53e6dd6df47b8f"
         },
         {
           "path": "registry/leptos/blocks/heroes/heroes_04/data.rs",
@@ -48063,7 +48063,7 @@
           "path": "registry/leptos/blocks/heroes/heroes_09/agent_row.rs",
           "type": "registry:component",
           "target": "src/components/blocks/heroes_09/agent_row.rs",
-          "sha256": "1f358da8e23d12d5ce1b170d358178b1b6aa4f10f90130c9265a4175c2a0e2fd"
+          "sha256": "08ac1e4f815ad414c1ca9b2f2918f8205dbae840ebc962eb41583f92984cff71"
         },
         {
           "path": "registry/leptos/blocks/heroes/heroes_09/word_pill.rs",
@@ -49544,7 +49544,7 @@
           "path": "registry/leptos/blocks/pricing/pricing_01/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/pricing_01/mod.rs",
-          "sha256": "137b40dbaf5c864ef2d6a312931f6c6e29884f265e08cd22b94610f927b81cb1"
+          "sha256": "ac02f75bbccc90b25e78743c2924faa103b84ae2ce1741a17d43e240f1af1f98"
         },
         {
           "path": "registry/leptos/blocks/pricing/pricing_01/data.rs",

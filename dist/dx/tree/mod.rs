@@ -39,7 +39,8 @@ fn indent_of(around: Option<Memo<TreeContext>>) -> f64 {
     let Some(context) = around else {
         return DEFAULT_INDENT;
     };
-    context.read().indent
+    let indent = context.read().indent;
+    indent
 }
 
 fn current_item_of(around: Option<Memo<TreeContext>>) -> Option<TreeItemInstance> {

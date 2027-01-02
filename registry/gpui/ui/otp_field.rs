@@ -201,16 +201,14 @@ impl OtpScope {
         }
         let next_focus = self.next_focus.peek().clone();
         self.next_focus.set(None);
-        if let Some((index, waited)) = next_focus
-            && waited == code
-        {
+        let ready_focus = next_focus.filter(|(_, waited)| *waited == code);
+        if let Some((index, _)) = ready_focus {
             self.focus_slot(index);
         }
         let completed = self.completed.peek().clone();
         self.completed.set(None);
-        if let Some(waited) = completed
-            && waited == code
-        {
+        let ready_code = completed.filter(|waited| *waited == code);
+        if let Some(waited) = ready_code {
             self.complete(waited);
         }
     }

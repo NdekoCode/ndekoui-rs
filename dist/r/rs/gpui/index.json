@@ -2389,7 +2389,7 @@
           "path": "registry/gpui/ui/otp_field.rs",
           "type": "registry:ui",
           "target": "src/components/ui/otp_field.rs",
-          "sha256": "a4ec2b5a2e7e1698989f981711abed5dbb1799bda3e90e44ebe922ea1a817ab7"
+          "sha256": "d36b12d16a2212cba45c0fc38348ab4e33e07dedfd9e1c8737eb2b017600c906"
         }
       ],
       "categories": [
@@ -22040,7 +22040,7 @@
           "path": "registry/gpui/components/effect/effect_03.rs",
           "type": "registry:component",
           "target": "src/components/effect/effect_03.rs",
-          "sha256": "48aedbbefed6c55e7374831b17c1090a6949ae0b1cd891edf4f986896259da71"
+          "sha256": "cdbaa191000e0f60ef09f2020418d49eab3d3de3c649b7e00ff3d896ee6147f4"
         },
         {
           "path": "registry/gpui/components/effect/parts/follower.rs",
@@ -49130,7 +49130,7 @@
           "path": "registry/gpui/blocks/changelog/changelog_02/groups.rs",
           "type": "registry:component",
           "target": "src/components/blocks/changelog_02/groups.rs",
-          "sha256": "313a935e0d109eff3daf9dd3d24d969a5118be9cdf7922aac56d2dd3eb3f5797"
+          "sha256": "377c30b5428e6ca60bcfb65a80c0671b14d16c82f559ccba5725d34addd7cc47"
         },
         {
           "path": "registry/gpui/blocks/changelog/changelog_02/hash.rs",
@@ -49549,7 +49549,7 @@
           "path": "registry/gpui/blocks/ctas/ctas_02/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/ctas_02/mod.rs",
-          "sha256": "dbaaaa3a89f140332953136d7706de3e408749c2f8c0405c17da25debc64295f"
+          "sha256": "562481e45a3e8f719907444cfebf275cad8fa45efcb2a38075642fa150517770"
         },
         {
           "path": "registry/gpui/blocks/ctas/ctas_02/command_row.rs",
@@ -50822,7 +50822,7 @@
           "path": "registry/gpui/blocks/features/features_03/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/features_03/mod.rs",
-          "sha256": "3f52a45f0e2b43db530eea0c17646a496fb142153a7b85d2922018a324486c4b"
+          "sha256": "148f4634691170735763fc8a77d438bacb1005eb486d5f421f86de74785f162b"
         },
         {
           "path": "registry/gpui/blocks/features/features_03/feature_previews.rs",
@@ -51810,7 +51810,7 @@
           "path": "registry/gpui/blocks/heroes/heroes_04/fact_picker.rs",
           "type": "registry:component",
           "target": "src/components/blocks/heroes_04/fact_picker.rs",
-          "sha256": "efba362db7f86f6a9537ab2a5986dc825e51bbfc1c07d4a41999d43844d12a5c"
+          "sha256": "bf96f2b49e48bca8fb208c6149286673e95009ff2c48b338c668493125aaad9a"
         },
         {
           "path": "registry/gpui/blocks/heroes/heroes_04/data.rs",
@@ -52110,7 +52110,7 @@
           "path": "registry/gpui/blocks/heroes/heroes_09/agent_row.rs",
           "type": "registry:component",
           "target": "src/components/blocks/heroes_09/agent_row.rs",
-          "sha256": "dc027800b73efa4e9db84b764f3835de2f4ae0594bb3b9e9f12d8fa38e559329"
+          "sha256": "a5ff2f342aebc366e83296debcaa6e530cdfc212e3ea7694656e89ddffe93464"
         },
         {
           "path": "registry/gpui/blocks/heroes/heroes_09/word_pill.rs",
@@ -53696,7 +53696,7 @@
           "path": "registry/gpui/blocks/pricing/pricing_01/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/pricing_01/mod.rs",
-          "sha256": "6d5aa659dcd059186ece9f9ed79b56fa7cd03113e3699ac90597fb417dc8828f"
+          "sha256": "c11fce73c6a48d498b758a4be8ccbcb95d61a9bc687d0179abf7688146d0e763"
         },
         {
           "path": "registry/gpui/blocks/pricing/pricing_01/data.rs",
@@ -58543,7 +58543,7 @@
           "path": "registry/gpui/templates/docs/marketing_06/mod.rs",
           "type": "registry:component",
           "target": "src/components/templates/marketing_06/mod.rs",
-          "sha256": "4986bb3b0552df059378986299cb52c910e6e57d132f3ae286d76b28b2845b61"
+          "sha256": "bae757a983169a5e7ac0d57d35940032292d33f2f3fe15981cb5bfe3155b0081"
         },
         {
           "path": "registry/gpui/templates/docs/marketing_06/callout.rs",

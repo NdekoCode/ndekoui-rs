@@ -72,9 +72,9 @@ pub fn Ctas02() -> impl IntoView {
     let value = Signal::derive(move || package_manager_id_text(manager.get()).to_string());
     let command_2 = Signal::derive(command);
     let change_manager = move |value: String| {
-        if let Some(value) = package_manager_id_from_text(&value)
-            && is_package_manager_id(value)
-        {
+        let value =
+            package_manager_id_from_text(&value).filter(|value| is_package_manager_id(*value));
+        if let Some(value) = value {
             manager.set(value);
         }
     };

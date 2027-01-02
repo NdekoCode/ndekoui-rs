@@ -73,9 +73,8 @@ pub fn AgentRow(
     let value = Signal::derive(lit_values);
     let change = move |values: Vec<String>| {
         let next = values.first().cloned().unwrap_or_default();
-        if let Some(next) = agent_id_from_text(&next)
-            && is_agent_id(next)
-        {
+        let next = agent_id_from_text(&next).filter(|next| is_agent_id(*next));
+        if let Some(next) = next {
             on_pick.run(next);
         }
     };

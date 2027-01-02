@@ -61,9 +61,9 @@ impl RenderOnce for Ctas02 {
         let command = command_of(manager());
         let value = package_manager_id_text(manager());
         let change_manager = move |value: String| {
-            if let Some(value) = package_manager_id_from_text(&value)
-                && is_package_manager_id(value)
-            {
+            let value =
+                package_manager_id_from_text(&value).filter(|value| is_package_manager_id(*value));
+            if let Some(value) = value {
                 manager.set(value);
             }
         };

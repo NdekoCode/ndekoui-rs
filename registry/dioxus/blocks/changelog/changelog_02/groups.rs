@@ -71,9 +71,8 @@ pub fn groups_of(filter: TypeFilter) -> Vec<MonthGroup> {
         }
         let id = month_id_of(entry.date);
         let last = groups.last_mut();
-        if let Some(last) = last
-            && last.id == id
-        {
+        let same_month = last.filter(|last| last.id == id);
+        if let Some(last) = same_month {
             last.entries.push(*entry);
             continue;
         }

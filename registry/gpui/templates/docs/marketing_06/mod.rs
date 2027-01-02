@@ -429,9 +429,9 @@ fn follow_reading_script() -> Script {
         while !item.has_heard() {
             let index = page::read_index("[data-heading]", READING_LINE_PX);
             let headings = page::places_of("[data-heading]");
-            if let Some(heading) = headings.get(index)
-                && last.as_ref() != Some(&heading.value)
-            {
+            let heading = headings.get(index);
+            let new_heading = heading.filter(|heading| last.as_ref() != Some(&heading.value));
+            if let Some(heading) = new_heading {
                 last = Some(heading.value.clone());
                 let _ = item.send(heading.value.clone());
             }

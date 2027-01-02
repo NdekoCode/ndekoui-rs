@@ -170,9 +170,8 @@ pub fn Pricing01() -> impl IntoView {
     let plans = plans.collect_view();
     let value = Signal::derive(move || billing_period_text(period.get()).to_string());
     let change_period = move |value: String| {
-        if let Some(value) = billing_period_from_text(&value)
-            && is_billing_period(value)
-        {
+        let value = billing_period_from_text(&value).filter(|value| is_billing_period(*value));
+        if let Some(value) = value {
             period.set(value);
         }
     };
