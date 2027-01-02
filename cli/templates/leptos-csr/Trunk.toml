@@ -1,0 +1,3 @@
+# Tailwind at the version ndekoui locks.
+[tools]
+tailwindcss = "4.3.4"
