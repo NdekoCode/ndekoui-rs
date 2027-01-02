@@ -306,7 +306,6 @@ impl RenderOnce for FileUpload09 {
                             .look(drop_zone_look())
                             .role(Role::Button)
                             .on_click({
-                                let actions = actions;
                                 move |_| actions.open_file_dialog()
                             })
                             .data("dragging", presence_of(is_dragging()).is_some())
@@ -400,7 +399,6 @@ impl RenderOnce for FileUpload09 {
                                 FileItem::new(row.item, row.presence, item_motion)
                                     .key(row.key.clone())
                                     .on_remove({
-                                        let actions = actions;
                                         move |id: String| actions.remove_file(&id)
                                     })
                             }),

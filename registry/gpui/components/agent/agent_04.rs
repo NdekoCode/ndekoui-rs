@@ -616,8 +616,6 @@ impl RenderOnce for NextStation {
         };
         let dropped_station_id = station.id.clone();
         let start_drag = use_callback(window, cx, {
-            let has_dragged = has_dragged;
-            let is_dragging = is_dragging;
             let tell_interaction = tell_interaction.clone();
             move |_: PanInfo| {
                 is_dragging.set(true);
@@ -626,8 +624,6 @@ impl RenderOnce for NextStation {
             }
         });
         let track_drag = use_callback(window, cx, {
-            let is_dragging = is_dragging;
-            let over_id = over_id;
             move |info: PanInfo| {
                 spawn({
                     let is_dragging = is_dragging;
@@ -643,9 +639,7 @@ impl RenderOnce for NextStation {
             }
         });
         let end_drag = use_callback(window, cx, {
-            let is_dragging = is_dragging;
             let on_reassign = on_reassign.clone();
-            let over_id = over_id;
             let tell_interaction = tell_interaction.clone();
             move |info: PanInfo| {
                 is_dragging.set(false);
@@ -1067,8 +1061,6 @@ impl RenderOnce for Agent04 {
                                 })
                                 .is_live(is_live)
                                 .on_reassign({
-                                    let message = message;
-                                    let session = session;
                                     move |(station_id, agent_id): (String, String)| {
                                         let Some(agent) = crew_member_of(&agent_id) else {
                                             return;
@@ -1084,7 +1076,6 @@ impl RenderOnce for Agent04 {
                                     }
                                 })
                                 .on_interaction_change({
-                                    let session = session;
                                     move |is_interacting: bool| {
                                         session.act(RelayAction::Interact(is_interacting))
                                     }
@@ -1097,8 +1088,6 @@ impl RenderOnce for Agent04 {
                 div()
                     .look(Look::new().flex().h_7().items_center().justify_end())
                     .child(ReplayButton::new().is_shown(can_replay).on_replay({
-                        let message = message;
-                        let session = session;
                         move |_| {
                             message.set(String::new());
                             session.restart();

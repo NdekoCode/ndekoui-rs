@@ -295,7 +295,6 @@ impl RenderOnce for EmptyChat {
                                             .look(suggestion_look())
                                             .on_click({
                                                 let on_suggest = on_suggest.clone();
-                                                let text = text;
                                                 move |_| on_suggest.call(text)
                                             })
                                             .child(text),

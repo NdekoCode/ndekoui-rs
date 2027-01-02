@@ -37,7 +37,6 @@ impl RenderOnce for ProofRow {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { proof, desk, .. } = self;
 
-        let desk = desk;
         let is_checked = desk.read().has_proof(proof);
         html::label()
             .look(
@@ -48,10 +47,11 @@ impl RenderOnce for ProofRow {
                     .gap_2p5()
                     .text_size(px(13.0)),
             )
-            .child(Checkbox::new().checked(is_checked).on_checked_change({
-                let proof = proof;
-                move |_| desk.write().toggle_proof(proof)
-            }))
+            .child(
+                Checkbox::new()
+                    .checked(is_checked)
+                    .on_checked_change({ move |_| desk.write().toggle_proof(proof) }),
+            )
             .child(proof)
     }
 }
@@ -80,7 +80,6 @@ impl RenderOnce for DisputeCard {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { dispute, desk, .. } = self;
 
-        let desk = desk;
         let count = desk.read().proof_count();
         let is_open = dispute.stage == Stage::Open;
         let is_sent = dispute.stage == Stage::Sent;
@@ -179,10 +178,7 @@ impl RenderOnce for DisputeCard {
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::Sm)
                                     .disabled(count == 0)
-                                    .on_click({
-                                        let desk = desk;
-                                        move |_| desk.write().send_proofs()
-                                    })
+                                    .on_click({ move |_| desk.write().send_proofs() })
                                     .child(SendIcon::new())
                                     .child("Send the answer"),
                             )

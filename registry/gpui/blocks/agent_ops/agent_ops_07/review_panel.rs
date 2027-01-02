@@ -286,8 +286,6 @@ impl RenderOnce for LiveMark {
         let element = use_signal(window, cx, || None::<FocusHandle>);
         let timeouts = use_timeouts(window, cx);
         use_effect(window, cx, {
-            let element = element;
-            let phase = phase;
             move || {
                 let Some(mounted) = element() else {
                     return;

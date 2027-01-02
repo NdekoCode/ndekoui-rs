@@ -394,10 +394,7 @@ impl RenderOnce for Crypto13 {
                     .value(view())
                     .segments(segments())
                     .label("Pieces shown")
-                    .on_value_change({
-                        let view = view;
-                        move |next: String| view.set(next)
-                    })
+                    .on_value_change({ move |next: String| view.set(next) })
                     .into_any_element(),
             )
             .map(|parent| {
@@ -430,15 +427,12 @@ impl RenderOnce for Crypto13 {
                                 .key(piece.id)
                                 .is_loved(loved().contains(&piece.id))
                                 .on_open({
-                                    let is_open = is_open;
-                                    let opened = opened;
                                     move |id: &'static str| {
                                         opened.set(id);
                                         is_open.set(true);
                                     }
                                 })
                                 .on_love({
-                                    let loved = loved;
                                     move |id: &'static str| {
                                         let next = toggled(&loved(), id);
                                         loved.set(next);

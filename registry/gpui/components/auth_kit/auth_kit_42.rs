@@ -185,18 +185,13 @@ impl AuthKit42 {
 impl RenderOnce for AuthKit42 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let seconds = use_countdown(window, cx);
-        use_hook(window, cx, {
-            let seconds = seconds;
-            move || seconds.set(SESSION_SECONDS)
-        });
+        use_hook(window, cx, { move || seconds.set(SESSION_SECONDS) });
         let is_starting = use_signal(window, cx, || false);
         let timeouts = use_timeouts(window, cx);
         let left = seconds();
         let is_viewing = left > 0;
         let is_longest = left > LONGEST_SECONDS - EXTENSION_SECONDS;
         let start = {
-            let is_starting = is_starting;
-            let seconds = seconds;
             move |_: ClickEvent| {
                 is_starting.set(true);
                 let finish = {
@@ -211,7 +206,6 @@ impl RenderOnce for AuthKit42 {
             }
         };
         let extend = {
-            let seconds = seconds;
             move |_: ClickEvent| {
                 let current = *seconds.peek();
                 seconds.set(extended(current));

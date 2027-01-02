@@ -129,8 +129,6 @@ impl RenderOnce for InviteTile {
         let email = use_signal(window, cx, || INVITE_EMAIL.to_string());
         let is_invalid = use_signal(window, cx, || false);
         let send = {
-            let email = email;
-            let is_invalid = is_invalid;
             move |_: FormEvent| {
                 prevent_default();
                 let typed = email.peek().clone();
@@ -304,7 +302,6 @@ impl RenderOnce for ExportTile {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_exporting = use_signal(window, cx, || false);
         let start_export = {
-            let is_exporting = is_exporting;
             move |_: ClickEvent| {
                 is_exporting.set(true);
                 let loading = ToastContent::view(preparing_title);
@@ -518,7 +515,6 @@ impl RenderOnce for ArchiveTile {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_archived = use_signal(window, cx, || false);
         let archive = {
-            let is_archived = is_archived;
             move |_: ClickEvent| {
                 is_archived.set(true);
                 let description = format!("{} {}", ARCHIVABLE_TASK.key, ARCHIVABLE_TASK.title);
@@ -541,10 +537,7 @@ impl RenderOnce for ArchiveTile {
                     .key(pane.key.to_string())
                     .is_archived(pane.item)
                     .on_archive(archive)
-                    .on_restore({
-                        let is_archived = is_archived;
-                        move |_| restore_task(is_archived)
-                    })
+                    .on_restore({ move |_| restore_task(is_archived) })
             })))
     }
 }

@@ -73,7 +73,6 @@ pub fn use_builder_handlers(
 
     let pick_entry = use_callback(window, cx, {
         let mint_id = mint_id.clone();
-        let session = session;
         move |entry: PaletteEntry| {
             let id = mint_id.call(());
             let state = session.state();
@@ -92,8 +91,6 @@ pub fn use_builder_handlers(
     });
 
     let select = use_callback(window, cx, {
-        let has_inspector_sheet = has_inspector_sheet;
-        let session = session;
         move |(id, is_from_keyboard): (String, bool)| {
             session.act(BuilderAction::Selected { id: Some(id) });
             if !is_from_keyboard {
@@ -107,7 +104,6 @@ pub fn use_builder_handlers(
     });
 
     let leave_inspector = use_callback(window, cx, {
-        let session = session;
         move |_: ()| {
             let selected_id = session.state().selected_id;
             if has_inspector_sheet {
@@ -122,7 +118,6 @@ pub fn use_builder_handlers(
     });
 
     let open_inspector = use_callback(window, cx, {
-        let session = session;
         move |_: ()| {
             session.act(BuilderAction::InspectorSheet { is_open: true });
             focus_later(INSPECTOR_HEADING);
@@ -130,14 +125,12 @@ pub fn use_builder_handlers(
     });
 
     let open_palette = use_callback(window, cx, {
-        let session = session;
         move |_: ()| {
             session.act(BuilderAction::PaletteSheet { is_open: true });
         }
     });
 
     let close_palette = use_callback(window, cx, {
-        let session = session;
         move |_: ()| {
             session.act(BuilderAction::PaletteSheet { is_open: false });
             focus_later("[data-sheet-open=\"palette\"]");
@@ -145,8 +138,6 @@ pub fn use_builder_handlers(
     });
 
     let forget_notice_later = use_callback(window, cx, {
-        let session = session;
-        let timeouts = timeouts;
         move |_: ()| {
             let token = session.state().notice_count + 1;
             let forget = {
@@ -159,7 +150,6 @@ pub fn use_builder_handlers(
 
     let remove = use_callback(window, cx, {
         let forget_notice_later = forget_notice_later.clone();
-        let session = session;
         move |id: String| {
             let state = session.state();
             let previous = previous_of(&state.workflow, &id);
@@ -175,7 +165,6 @@ pub fn use_builder_handlers(
 
     let duplicate = use_callback(window, cx, {
         let mint_id = mint_id.clone();
-        let session = session;
         move |id: String| {
             let copy_id = mint_id.call(());
             session.act(BuilderAction::StepDuplicated {
@@ -188,7 +177,6 @@ pub fn use_builder_handlers(
 
     let insert = use_callback(window, cx, {
         let mint_id = mint_id.clone();
-        let session = session;
         move |(at, entry): (InsertAt, PaletteEntry)| {
             let id = mint_id.call(());
             session.act(BuilderAction::StepAdded {
@@ -202,31 +190,26 @@ pub fn use_builder_handlers(
     });
 
     let rename_step = use_callback(window, cx, {
-        let session = session;
         move |(id, name): (String, String)| {
             session.act(BuilderAction::StepRenamed { id, name });
         }
     });
 
     let rename_workflow = use_callback(window, cx, {
-        let session = session;
         move |name: String| {
             session.act(BuilderAction::WorkflowRenamed { name });
         }
     });
 
     let undo = use_callback(window, cx, {
-        let session = session;
         move |_: ()| session.act(BuilderAction::Undone)
     });
 
     let redo = use_callback(window, cx, {
-        let session = session;
         move |_: ()| session.act(BuilderAction::Redone)
     });
 
     let undo_from_notice = use_callback(window, cx, {
-        let session = session;
         let undo = undo.clone();
         move |_: ()| {
             let notice = session.state().notice;
@@ -258,7 +241,6 @@ pub fn use_builder_handlers(
     });
 
     let save = use_callback(window, cx, {
-        let session = session;
         move |_: ()| {
             session.act(BuilderAction::SaveStarted);
             let saved = {
@@ -270,7 +252,6 @@ pub fn use_builder_handlers(
     });
 
     let publish = use_callback(window, cx, {
-        let session = session;
         move |is_live: bool| {
             session.act(BuilderAction::Published { is_live });
             forget_notice_later.call(());
@@ -278,14 +259,12 @@ pub fn use_builder_handlers(
     });
 
     let start_run = use_callback(window, cx, {
-        let session = session;
         move |sample_id: SampleId| {
             session.act(BuilderAction::RunStarted { sample_id });
         }
     });
 
     let run_again = use_callback(window, cx, {
-        let session = session;
         let start_run = start_run.clone();
         move |_: ()| {
             let sample_id = session.state().run.sample_id;
@@ -294,7 +273,6 @@ pub fn use_builder_handlers(
     });
 
     let clear_run = use_callback(window, cx, {
-        let session = session;
         move |_: ()| session.act(BuilderAction::RunCleared)
     });
 

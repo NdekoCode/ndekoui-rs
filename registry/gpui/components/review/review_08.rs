@@ -419,7 +419,6 @@ impl RenderOnce for EditCell {
                     .look(Look::new().size_3p5().justify_center())
                     .swap_key(mark_key)
                     .content({
-                        let is_kept = is_kept;
                         move || {
                             if is_kept {
                                 KeptMark::new().color(color).into_any_element()
@@ -608,10 +607,7 @@ impl RenderOnce for ConflictPanel {
                                 .r#type("button")
                                 .variant(ButtonVariant::Ghost)
                                 .size(ButtonSize::Sm)
-                                .on_click({
-                                    let is_combining = is_combining;
-                                    move |_| is_combining.set(true)
-                                })
+                                .on_click({ move |_| is_combining.set(true) })
                                 .child(GitMergeIcon::new())
                                 .child("Combine"),
                         )
@@ -1126,7 +1122,6 @@ impl RenderOnce for ConflictMatrix {
                     .on_toggle({
                         let file_id = file.id;
                         {
-                            let open_file_id = open_file_id;
                             move |()| {
                                 let is_this = open_file_id() == Some(file_id);
                                 if is_this {
@@ -1141,7 +1136,6 @@ impl RenderOnce for ConflictMatrix {
                         let file_id = file.id;
                         {
                             let on_settle = on_settle.clone();
-                            let open_file_id = open_file_id;
                             move |choice: &'static str| {
                                 on_settle.call((file_id, choice));
                                 open_file_id.set(None);
@@ -1389,8 +1383,6 @@ impl RenderOnce for Review08 {
         let labels = merge_labels_of(writing_count, open_count, branch_count);
         let merged_presence = use_presence(window, cx, is_merged, rise);
         let settle = {
-            let notice = notice;
-            let settlements = settlements;
             move |(file_id, choice): (&'static str, &'static str)| {
                 let settlement = Settlement { choice };
                 let mut current = settlements.write();
@@ -1400,10 +1392,6 @@ impl RenderOnce for Review08 {
             }
         };
         let merge = {
-            let can_merge = can_merge;
-            let merge_state = merge_state;
-            let notice = notice;
-            let timeouts = timeouts;
             move |_: ClickEvent| {
                 if !can_merge {
                     return;
@@ -1423,8 +1411,6 @@ impl RenderOnce for Review08 {
             }
         };
         let replay = {
-            let merge_state = merge_state;
-            let notice = notice;
             move |()| {
                 timeouts.clear_all();
                 settlements.set(Settlements::new());

@@ -85,18 +85,13 @@ impl RenderOnce for LayerItem {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { layer, editor, .. } = self;
 
-        let editor = editor;
         let id = layer.id;
         let is_visible = layer.is_visible;
         SidebarMenuItem::new()
             .child(
                 SidebarMenuButton::new()
                     .is_active(editor.read().selected == Some(id))
-                    .on_click({
-                        let editor = editor;
-                        let id = id;
-                        move |_| editor.write().select(id)
-                    })
+                    .on_click({ move |_| editor.write().select(id) })
                     .child(KindIcon::new(layer.kind))
                     .child(
                         div()
@@ -140,7 +135,6 @@ impl RenderOnce for AddMenu {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { editor, .. } = self;
 
-        let editor = editor;
         DropdownMenu::new()
             .child(
                 DropdownMenuTrigger::new()
@@ -155,11 +149,7 @@ impl RenderOnce for AddMenu {
                     .children(KINDS.into_iter().map(|kind| {
                         DropdownMenuItem::new()
                             .key(kind.label())
-                            .on_click({
-                                let editor = editor;
-                                let kind = kind;
-                                move |_| editor.write().add(kind)
-                            })
+                            .on_click({ move |_| editor.write().add(kind) })
                             .child(KindIcon::new(kind))
                             .child(kind.label())
                     })),
@@ -189,7 +179,6 @@ impl RenderOnce for LayersSidebar {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { editor, .. } = self;
 
-        let editor = editor;
         let screens = editor.read().screens.clone();
         let layers = editor.read().screen().layers;
         Sidebar::new()
@@ -225,7 +214,6 @@ impl RenderOnce for LayersSidebar {
                                                 .is_active(editor.read().is_open(screen.id))
                                                 .keeps_sheet(true)
                                                 .on_click({
-                                                    let editor = editor;
                                                     let screen = screen.clone();
                                                     move |_| editor.write().open(screen.id)
                                                 })

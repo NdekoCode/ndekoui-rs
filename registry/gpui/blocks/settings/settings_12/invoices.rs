@@ -43,7 +43,6 @@ impl RenderOnce for FailedNotice {
             invoice, billing, ..
         } = self;
 
-        let billing = billing;
         let is_retrying = invoice.standing == Standing::Retrying;
         div()
             .look(

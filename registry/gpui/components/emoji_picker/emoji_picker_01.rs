@@ -85,8 +85,6 @@ impl RenderOnce for EmojiPicker01 {
         let text = use_signal(window, cx, || FIRST_TEXT.to_string());
         let sent = use_signal(window, cx, || None::<String>);
         let submit = {
-            let sent = sent;
-            let text = text;
             move |_: FormEvent| {
                 prevent_default();
                 let current = text.peek().clone();
@@ -116,12 +114,12 @@ impl RenderOnce for EmojiPicker01 {
                         parent.child(div().look(sent_look()).child(sent))
                     }),
             )
-            .child(div().look(cn([frame_look(), Look::new().w_full()])).child(
-                EmojiPicker::new(memory).on_pick({
-                    let text = text;
-                    move |glyph: String| text.write().push_str(&glyph)
-                }),
-            ))
+            .child(
+                div().look(cn([frame_look(), Look::new().w_full()])).child(
+                    EmojiPicker::new(memory)
+                        .on_pick({ move |glyph: String| text.write().push_str(&glyph) }),
+                ),
+            )
             .child(control::form(
                 submit,
                 div()
@@ -133,10 +131,7 @@ impl RenderOnce for EmojiPicker01 {
                             .aria_label("Message")
                             .placeholder("Write a message")
                             .value(text())
-                            .on_input({
-                                let text = text;
-                                move |event: FormEvent| text.set(event.value())
-                            }),
+                            .on_input({ move |event: FormEvent| text.set(event.value()) }),
                     )
                     .child(
                         Button::new()

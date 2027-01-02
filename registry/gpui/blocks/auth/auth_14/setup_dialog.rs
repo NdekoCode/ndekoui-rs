@@ -53,9 +53,6 @@ impl RenderRoots for ScanStage {
         let is_checking = use_signal(window, cx, || false);
 
         use_delay(window, cx, is_checking, CHECK_MS, {
-            let code = code;
-            let code_error = code_error;
-            let is_checking = is_checking;
             move || {
                 is_checking.set(false);
                 let problem = code_problem_of(&code.peek(), PREVIEW_CODE);
@@ -68,7 +65,6 @@ impl RenderRoots for ScanStage {
         });
 
         let check = {
-            let is_checking = is_checking;
             move || {
                 if is_checking() {
                     return;
@@ -150,7 +146,6 @@ impl RenderRoots for ScanStage {
             )
             .child(control::form(
                 {
-                    let check = check;
                     move |_: FormEvent| {
                         prevent_default();
                         check();
@@ -263,10 +258,11 @@ impl RenderRoots for CodesStage {
                             .gap_2()
                             .text_size(px(13.0)),
                     )
-                    .child(Checkbox::new().checked(is_saved()).on_checked_change({
-                        let is_saved = is_saved;
-                        move |next: bool| is_saved.set(next)
-                    }))
+                    .child(
+                        Checkbox::new()
+                            .checked(is_saved())
+                            .on_checked_change({ move |next: bool| is_saved.set(next) }),
+                    )
                     .child("I keep these codes somewhere safe"),
             )
             .child(
@@ -322,8 +318,6 @@ impl RenderOnce for SetupDialog {
             stage.set(Stage::Codes);
         };
         let shown_stage = Drawing::new({
-            let current = current;
-            let is_open = is_open;
             move || match current {
                 Stage::Scan => ScanStage::new()
                     .on_confirmed(confirm.clone())

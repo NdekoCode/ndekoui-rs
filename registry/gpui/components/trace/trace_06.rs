@@ -265,7 +265,6 @@ impl RenderOnce for Trace06 {
         let only_changes = use_signal(window, cx, || true);
         let open = use_signal(window, cx, || Some(4_usize));
         let toggle = {
-            let open = open;
             move |index: usize| {
                 let current = *open.peek();
                 open.set(toggled(current, index));
@@ -330,7 +329,6 @@ impl RenderOnce for Trace06 {
                                 Switch::new()
                                     .checked(*only_changes.read())
                                     .on_checked_change({
-                                        let only_changes = only_changes;
                                         move |next: bool| only_changes.set(next)
                                     }),
                             ),
@@ -416,11 +414,7 @@ impl RenderOnce for Trace06 {
                                 html::button()
                                     .look(row_look())
                                     .aria_expanded(*open.read() == Some(index))
-                                    .on_click({
-                                        let index = index;
-                                        let toggle = toggle;
-                                        move |_| toggle(index)
-                                    })
+                                    .on_click({ move |_| toggle(index) })
                                     .child(
                                         div()
                                             .look(

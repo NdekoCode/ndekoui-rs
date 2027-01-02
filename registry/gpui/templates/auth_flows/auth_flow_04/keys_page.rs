@@ -56,10 +56,6 @@ impl RenderRoots for KeyForm {
         let secret = use_signal(window, cx, || None::<String>);
 
         let create = {
-            let error = error;
-            let name = name;
-            let scope = scope;
-            let secret = secret;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = required_problem_of(&name.peek(), "Name the key");
@@ -231,10 +227,7 @@ impl RenderRoots for KeysPage {
             .child(
                 div().look(Look::new().flex().justify_end()).child(
                     Button::new()
-                        .on_click({
-                            let is_creating = is_creating;
-                            move |_| is_creating.set(true)
-                        })
+                        .on_click({ move |_| is_creating.set(true) })
                         .child(PlusIcon::new())
                         .child("Create a key"),
                 ),
@@ -258,10 +251,7 @@ impl RenderRoots for KeysPage {
             .child(
                 Dialog::new()
                     .open(is_creating())
-                    .on_open_change({
-                        let is_creating = is_creating;
-                        move |next: bool| is_creating.set(next)
-                    })
+                    .on_open_change({ move |next: bool| is_creating.set(next) })
                     .child(
                         DialogContent::new().look(Look::new().max_w_96()).children(
                             KeyForm::new(console)

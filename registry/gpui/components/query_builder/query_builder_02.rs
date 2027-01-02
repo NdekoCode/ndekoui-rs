@@ -199,8 +199,6 @@ impl RenderOnce for QueryBuilder02 {
         let id = use_id(window, cx);
         let field_id = use_signal(window, cx, || id);
         let open = {
-            let library = library;
-            let query = query;
             move |id: usize| {
                 let next = library.peek().query_of(id);
                 library.write().current = id;
@@ -209,25 +207,18 @@ impl RenderOnce for QueryBuilder02 {
             }
         };
         let save = {
-            let library = library;
-            let query = query;
             move |_: ClickEvent| {
                 let next = query.peek().clone();
                 library.write().update(next);
             }
         };
         let start_naming = {
-            let field_id = field_id;
-            let library = library;
             move |_: ClickEvent| {
                 library.write().is_naming = true;
                 focus_on(&field_id.peek());
             }
         };
         let submit = {
-            let field_id = field_id;
-            let library = library;
-            let query = query;
             move |_: FormEvent| {
                 prevent_default();
                 let next = query.peek().clone();
@@ -238,15 +229,12 @@ impl RenderOnce for QueryBuilder02 {
             }
         };
         let cancel = {
-            let field_id = field_id;
-            let library = library;
             move || {
                 library.write().stop_naming();
                 focus_on(&opener_id_of(&field_id.peek()));
             }
         };
         let press_key = {
-            let cancel = cancel;
             move |event: KeyDownEvent| {
                 if html::key_of(&event) == WebKey::Escape {
                     cancel();
@@ -254,8 +242,6 @@ impl RenderOnce for QueryBuilder02 {
             }
         };
         let remove = {
-            let library = library;
-            let query = query;
             move |_: ClickEvent| {
                 let next = library.write().remove_current();
                 let query_left = library.peek().query_of(next);
@@ -263,8 +249,6 @@ impl RenderOnce for QueryBuilder02 {
             }
         };
         let undo_changes = {
-            let library = library;
-            let query = query;
             move |_: ClickEvent| {
                 let current = library.peek().current;
                 let before = library.peek().query_of(current);
@@ -297,7 +281,6 @@ impl RenderOnce for QueryBuilder02 {
                                 |parent, text| parent.aria_current(text),
                             )
                             .on_click({
-                                let open = open;
                                 let tab = tab.clone();
                                 move |_| open(tab.0)
                             })
@@ -344,7 +327,6 @@ impl RenderOnce for QueryBuilder02 {
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::Sm)
                                     .on_click({
-                                        let query = query;
                                         move |_| {
                                             query.write().add_rule(ROOT, Rule::new(Field::Town))
                                         }
@@ -420,7 +402,6 @@ impl RenderOnce for QueryBuilder02 {
                                         .aria_invalid(library.read().shown_problem().is_some())
                                         .value(library.read().name.clone())
                                         .on_value_change({
-                                            let library = library;
                                             move |next: String| library.write().name = next
                                         }),
                                 ),

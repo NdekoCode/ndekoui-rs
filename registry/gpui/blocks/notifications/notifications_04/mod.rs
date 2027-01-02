@@ -346,9 +346,6 @@ impl RenderOnce for Notifications04 {
         let detail_pane = detail_pane_of(is_detail_open_on_phone());
         let detail_look = cn([detail_pane_look(), detail_pane]);
         let select = {
-            let is_detail_open_on_phone = is_detail_open_on_phone;
-            let items = items;
-            let selected_id = selected_id;
             move |item_id: &'static str| {
                 selected_id.set(Some(item_id));
                 is_detail_open_on_phone.set(true);
@@ -357,17 +354,12 @@ impl RenderOnce for Notifications04 {
             }
         };
         let toggle_read = {
-            let items = items;
             move |item_id: &'static str| {
                 let mut all = items.write();
                 flip_read(&mut all, item_id);
             }
         };
         let archive = {
-            let archived = archived;
-            let filter = filter;
-            let items = items;
-            let selected_id = selected_id;
             move |item_id: &'static str| {
                 let Some(index) = index_of(&items.peek(), item_id) else {
                     return;
@@ -395,7 +387,6 @@ impl RenderOnce for Notifications04 {
             }
         };
         let undo_archive = {
-            let items = items;
             move |_| {
                 let Some(restored) = *archived.peek() else {
                     return;
@@ -411,7 +402,6 @@ impl RenderOnce for Notifications04 {
             mark_all_read(&mut all);
         };
         let reply = {
-            let replies = replies;
             move |(item_id, text): (&'static str, String)| {
                 let mut all = replies.write();
                 add_reply(&mut all, item_id, text);

@@ -210,27 +210,18 @@ impl RenderOnce for AiStudio10 {
         let unsure = unsure_count(&current, &checked.read());
 
         let start_edit = {
-            let draft = draft;
-            let editing = editing;
-            let snapshot = snapshot;
             move |speaker: usize| {
                 draft.set(snapshot.peek().names[speaker].clone());
                 editing.set(Some(speaker));
             }
         };
         let stop_edit = {
-            let base = base;
-            let editing = editing;
             move |speaker: usize| {
                 editing.set(None);
                 focus_on(&rename_id_of(&base.peek(), speaker));
             }
         };
         let save = {
-            let draft = draft;
-            let editing = editing;
-            let snapshot = snapshot;
-            let stop_edit = stop_edit;
             move |_: FormEvent| {
                 prevent_default();
                 let speaker = *editing.peek();
@@ -271,11 +262,9 @@ impl RenderOnce for AiStudio10 {
                                                         .aria_label("Name of the speaker")
                                                         .on_mounted(focus_on_mount)
                                                         .on_value_change({
-                                                            let draft = draft;
                                                             move |next: String| draft.set(next)
                                                         })
                                                         .on_key_down({
-                                                            let stop_edit = stop_edit;
                                                             move |event: KeyDownEvent| {
                                                                 if html::key_of(&event) == WebKey::Escape {
                                                                     stop_edit(speaker);
@@ -299,8 +288,6 @@ impl RenderOnce for AiStudio10 {
                                     .id(rename_id_of(&base.peek(), speaker))
                                     .aria_label(format!("Rename {}", current.names[speaker]))
                                     .on_click({
-                                        let speaker = speaker;
-                                        let start_edit = start_edit;
                                         move |_| start_edit(speaker)
                                     })
                                     .child(
@@ -384,10 +371,6 @@ impl RenderOnce for AiStudio10 {
                                                                                         DropdownMenuItem::new()
                                                                                             .key(option)
                                                                                             .on_click({
-                                                                                                let checked = checked;
-                                                                                                let index = index;
-                                                                                                let option = option;
-                                                                                                let snapshot = snapshot;
                                                                                                 move |_| {
                                                                                                     let next = reassigned(&snapshot.peek(), index, option);
                                                                                                     snapshot.set(next);
@@ -407,8 +390,6 @@ impl RenderOnce for AiStudio10 {
                                                                     .child(
                                                                         DropdownMenuItem::new()
                                                                             .on_click({
-                                                                                let speaker = speaker;
-                                                                                let start_edit = start_edit;
                                                                                 move |_| start_edit(speaker)
                                                                             })
                                                                             .child(PencilIcon::new())
@@ -464,7 +445,6 @@ impl RenderOnce for AiStudio10 {
                                                                 .size(ButtonSize::Sm)
                                                                 .variant(ButtonVariant::Link)
                                                                 .on_click({
-                                                                    let checked = checked;
                                                                     move |_| checked.write().push(index)
                                                                 })
                                                                 .child(format!("Yes, this is {}", current.names[speaker])),

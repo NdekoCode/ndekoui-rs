@@ -68,27 +68,16 @@ impl RenderOnce for Badge14 {
             window,
             cx,
             vec![
-                AutoplayStep::new(READY_HOLD_MS, {
-                    let is_scanned = is_scanned;
-                    move || is_scanned.set(true)
-                }),
-                AutoplayStep::new(SCANNED_HOLD_MS, {
-                    let is_scanned = is_scanned;
-                    move || is_scanned.set(false)
-                }),
+                AutoplayStep::new(READY_HOLD_MS, { move || is_scanned.set(true) }),
+                AutoplayStep::new(SCANNED_HOLD_MS, { move || is_scanned.set(false) }),
             ],
             AutoplayOptions::new()
                 .loop_after(REGROW_HOLD_MS)
-                .on_reset({
-                    let is_scanned = is_scanned;
-                    move || is_scanned.set(false)
-                })
+                .on_reset({ move || is_scanned.set(false) })
                 .enabled(!hover.is_hovered()),
         );
         let kept = use_kept_height(window, cx);
         let choose = {
-            let announcement = announcement;
-            let is_scanned = is_scanned;
             move |phase: String| {
                 let is_scanned_now = phase == "scanned";
                 is_scanned.set(is_scanned_now);
@@ -108,10 +97,7 @@ impl RenderOnce for Badge14 {
                     .gap_5(),
                 Look::new().min_h(kept.min_height()),
             ]))
-            .on_pointer_enter({
-                let hover = hover;
-                move |event| hover.starts(event)
-            })
+            .on_pointer_enter({ move |event| hover.starts(event) })
             .on_pointer_leave(move |_| hover.ends())
             .child(ScanBadge::new().value(SAMPLE_CODE).is_scanned(scanned))
             .child(
@@ -229,7 +215,6 @@ fn fill_style_of(is_filled: bool, is_still: bool) -> Look {
 fn use_landed(window: &mut Window, cx: &mut App, is_scanned: bool, landing_ms: u64) -> bool {
     let has_landed = use_signal(window, cx, || is_scanned);
     use_reactive_cleanup_effect(window, cx, (is_scanned, landing_ms), {
-        let has_landed = has_landed;
         move |(is_scanned, landing_ms)| {
             let landed = has_landed();
             if !is_scanned {

@@ -456,7 +456,6 @@ impl RenderOnce for NightsCard {
         let night_ids: Vec<&'static str> = nights.iter().map(|night| night.id).collect();
         let pressed = pressed_id.unwrap_or_default();
         let pick_with_arrows = {
-            let columns = columns;
             let on_select = on_select.clone();
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
@@ -614,7 +613,6 @@ impl RenderOnce for NightsCard {
                                         move |event| on_select.call(event)
                                     })
                                     .on_mounted({
-                                        let columns = columns;
                                         move |element: FocusHandle| {
                                             let mut kept = columns.write();
                                             keep_column(&mut kept, index, element);
@@ -803,29 +801,19 @@ impl RenderOnce for Card13 {
                     let press = press.clone();
                     move || press.call("wed".to_string())
                 }),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let selected_id = selected_id;
-                    move || selected_id.set("wed".to_string())
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || selected_id.set("wed".to_string()) }),
                 AutoplayStep::new(2200.0, {
                     let press = press.clone();
                     move || press.call("thu".to_string())
                 }),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let selected_id = selected_id;
-                    move || selected_id.set("thu".to_string())
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || selected_id.set("thu".to_string()) }),
                 AutoplayStep::new(2200.0, {
                     let press = press.clone();
                     move || press.call("sat".to_string())
                 }),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let selected_id = selected_id;
-                    move || selected_id.set("sat".to_string())
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || selected_id.set("sat".to_string()) }),
                 AutoplayStep::new(2200.0, move || press.call(LAST_NIGHT_ID.to_string())),
                 AutoplayStep::new(PRESS_LEAD, {
-                    let selected_id = selected_id;
                     move || selected_id.set(LAST_NIGHT_ID.to_string())
                 }),
             ],

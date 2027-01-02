@@ -87,19 +87,14 @@ impl RenderOnce for AgentOps06 {
             detail_visibility_of(state.is_detail_open),
         ]);
         let selected_id = state.selected_id.clone();
-        let act = {
-            let session = session;
-            move |action: WebhookAction| session.act(action)
-        };
+        let act = { move |action: WebhookAction| session.act(action) };
         let select = {
-            let session = session;
             move |id: String| {
                 session.act(WebhookAction::Selected(id));
                 focus_later("[data-back]");
             }
         };
         let back = {
-            let session = session;
             move |_: ()| {
                 session.act(WebhookAction::Back);
                 let selector = format!("[data-endpoint=\"{selected_id}\"]");
@@ -107,7 +102,6 @@ impl RenderOnce for AgentOps06 {
             }
         };
         let retry = {
-            let session = session;
             move |id: &'static str| {
                 session.act(WebhookAction::Retry(id));
                 let retried = {
@@ -118,14 +112,12 @@ impl RenderOnce for AgentOps06 {
             }
         };
         let open_form = {
-            let session = session;
             move |_: ()| {
                 session.act(WebhookAction::FormOpened);
                 focus_later("[data-form-first]");
             }
         };
         let close_form = {
-            let session = session;
             move |_: ()| {
                 session.act(WebhookAction::FormClosed);
                 focus_later("[data-add-endpoint]");
@@ -172,10 +164,7 @@ impl RenderOnce for AgentOps06 {
                                     div().look(Look::new().flex().h_9().items_end()).child(
                                         ReplayButton::new()
                                             .is_shown(can_replay)
-                                            .on_replay({
-                                                let session = session;
-                                                move |_| session.restart()
-                                            })
+                                            .on_replay({ move |_| session.restart() })
                                             .label("Replay the retry"),
                                     ),
                                 ),

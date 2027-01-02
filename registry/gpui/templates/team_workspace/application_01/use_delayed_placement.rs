@@ -34,13 +34,7 @@ impl DelayedPlacement {
         if !is_held {
             self.held.write().insert(number, previous_status);
         }
-        let timer = start_timeout(
-            {
-                let number = number;
-                move || self.release(number)
-            },
-            MOVE_DELAY_MS,
-        );
+        let timer = start_timeout({ move || self.release(number) }, MOVE_DELAY_MS);
         self.timers.write().insert(number, timer);
     }
 

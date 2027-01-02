@@ -521,10 +521,7 @@ impl RenderOnce for Card07 {
         let demo = use_card_demo(
             window,
             cx,
-            vec![AutoplayStep::new(2200.0, {
-                let wheel = wheel;
-                move || wheel.next()
-            })],
+            vec![AutoplayStep::new(2200.0, { move || wheel.next() })],
             AutoplayOptions::new().loop_after(0.0),
         );
         div()

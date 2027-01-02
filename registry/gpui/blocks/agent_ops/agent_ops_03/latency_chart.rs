@@ -201,7 +201,6 @@ fn use_moved_ys(window: &mut Window, cx: &mut App, target: Vec<f64>) -> Vec<f64>
     let shown = use_signal(window, cx, || first);
     let running = use_signal(window, cx, || None::<Task>);
     use_reactive_effect(window, cx, (target.clone(), reduces_motion), {
-        let shown = shown;
         move |(target, reduces_motion)| {
             let current = shown.peek().clone();
             if current == target {

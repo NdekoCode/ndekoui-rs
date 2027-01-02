@@ -172,10 +172,7 @@ impl RenderOnce for TokenList {
                             .aria_label("Search a token")
                             .placeholder("Search a token")
                             .value(search())
-                            .on_value_change({
-                                let search = search;
-                                move |next: String| search.set(next)
-                            }),
+                            .on_value_change({ move |next: String| search.set(next) }),
                     ),
             )
             .map(|parent| {

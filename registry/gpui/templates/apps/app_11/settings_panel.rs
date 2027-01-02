@@ -93,7 +93,6 @@ impl RenderOnce for StyleChoices {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let current = studio.read().recipe.style;
         div()
             .look(Look::new().grid().grid_cols(2).gap_1())
@@ -108,11 +107,7 @@ impl RenderOnce for StyleChoices {
                         Look::new().flex().flex_col(),
                     ]))
                     .aria_pressed(style == current)
-                    .on_click({
-                        let studio = studio;
-                        let style = style;
-                        move |_| studio.write().change_style(style.label())
-                    })
+                    .on_click({ move |_| studio.write().change_style(style.label()) })
                     .child(
                         Drawing::new(sample_of(&studio.read(), style))
                             .look(Look::new().block().w_full().rounded(theme().radius_md)),
@@ -155,7 +150,6 @@ impl RenderOnce for PaletteChoices {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let current = studio.read().recipe.palette;
         div()
             .look(Look::new().grid().grid_cols(2).gap_1())
@@ -170,10 +164,7 @@ impl RenderOnce for PaletteChoices {
                         Look::new().flex().items_center().gap_2().px_2().py_1p5(),
                     ]))
                     .aria_pressed(index == current)
-                    .on_click({
-                        let studio = studio;
-                        move |_| studio.write().change_palette(index)
-                    })
+                    .on_click({ move |_| studio.write().change_palette(index) })
                     .child(
                         div()
                             .look(Look::new().flex().overflow_hidden().rounded_full())
@@ -221,7 +212,6 @@ impl RenderOnce for SettingsPanel {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let ratio = studio.read().recipe.ratio;
         let detail = studio.read().recipe.detail;
         let count = studio.read().count;
@@ -249,10 +239,7 @@ impl RenderOnce for SettingsPanel {
                             .label("Shape")
                             .value(ratio.id())
                             .segments(ratio_segments())
-                            .on_value_change({
-                                let studio = studio;
-                                move |id: String| studio.write().change_ratio(&id)
-                            })
+                            .on_value_change({ move |id: String| studio.write().change_ratio(&id) })
                             .item_look(Look::new().flex_1()),
                     ),
             )
@@ -283,7 +270,6 @@ impl RenderOnce for SettingsPanel {
                             .step(1.0)
                             .thumb_labels(vec!["Detail".to_string()])
                             .on_value_change({
-                                let studio = studio;
                                 move |values: Vec<f64>| {
                                     if let Some(value) = values.first() {
                                         studio.write().change_detail(*value);

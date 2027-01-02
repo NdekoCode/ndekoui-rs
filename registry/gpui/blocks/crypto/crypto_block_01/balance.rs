@@ -54,7 +54,6 @@ impl RenderOnce for Balance {
             ..
         } = self;
 
-        let is_hidden = is_hidden;
         let hidden = is_hidden();
         div()
             .look(cn([
@@ -92,7 +91,6 @@ impl RenderOnce for Balance {
                                     )
                                     .swap_key(hidden.to_string())
                                     .content({
-                                        let hidden = hidden;
                                         move || {
                                             if hidden {
                                                 div()

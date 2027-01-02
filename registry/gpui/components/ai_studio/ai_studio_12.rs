@@ -271,8 +271,6 @@ impl RenderOnce for AiStudio12 {
                     .variant(ButtonVariant::Ghost)
                     .disabled(tokens == 0)
                     .on_click({
-                        let picked = picked;
-                        let text = text;
                         move |_| {
                             text.set(String::new());
                             picked.set(None);
@@ -289,7 +287,6 @@ impl RenderOnce for AiStudio12 {
                     .aria_label("Text to count")
                     .placeholder("Type or paste a text")
                     .on_value_change({
-                        let picked = picked;
                         move |next: String| {
                             text.set(next);
                             picked.set(None);
@@ -378,7 +375,6 @@ impl RenderOnce for AiStudio12 {
                                 Label::new()
                                     .look(Look::new().font_weight(FontWeight::NORMAL))
                                     .child(Switch::new().checked(is_tinted()).on_checked_change({
-                                        let is_tinted = is_tinted;
                                         move |next: bool| is_tinted.set(next)
                                     }))
                                     .child("Show the cuts"),
@@ -390,13 +386,8 @@ impl RenderOnce for AiStudio12 {
                             .tabindex(0)
                             .role(Role::Group)
                             .aria_label("Tokens")
-                            .on_mouse_leave({
-                                let picked = picked;
-                                move |_| picked.set(None)
-                            })
+                            .on_mouse_leave({ move |_| picked.set(None) })
                             .on_key_down({
-                                let picked = picked;
-                                let tokens = tokens;
                                 move |event: KeyDownEvent| {
                                     let key = html::key_of(&event).to_string();
                                     if is_moving(&key) {
@@ -424,14 +415,8 @@ impl RenderOnce for AiStudio12 {
                                             token_look_of(picked() == Some(index)),
                                             style_of(index, is_tinted()),
                                         ]))
-                                        .on_mouse_enter({
-                                            let picked = picked;
-                                            move |_| picked.set(Some(index))
-                                        })
-                                        .on_click({
-                                            let picked = picked;
-                                            move |_| picked.set(Some(index))
-                                        })
+                                        .on_mouse_enter({ move |_| picked.set(Some(index)) })
+                                        .on_click({ move |_| picked.set(Some(index)) })
                                         .child(piece.replace('\n', ""))
                                 });
                                 Roots::new()

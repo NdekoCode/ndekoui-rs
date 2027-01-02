@@ -357,22 +357,10 @@ impl RenderOnce for PaperStack {
             .aria_pressed(is_pinned)
             .aria_label(label)
             .data("fanned=true", shows_fan)
-            .on_click({
-                let is_pinned = is_pinned;
-                move |_| on_pinned_change.call(!is_pinned)
-            })
-            .on_pointer_enter({
-                let peek = peek;
-                move |event| peek.hover.starts(&event)
-            })
-            .on_pointer_leave({
-                let peek = peek;
-                move |_| peek.hover.ends()
-            })
-            .on_focus({
-                let peek = peek;
-                move |_| peek.focus_enters()
-            })
+            .on_click({ move |_| on_pinned_change.call(!is_pinned) })
+            .on_pointer_enter({ move |event| peek.hover.starts(&event) })
+            .on_pointer_leave({ move |_| peek.hover.ends() })
+            .on_focus({ move |_| peek.focus_enters() })
             .on_blur(move |_| peek.focus_leaves())
             .children(
                 SHEETS
@@ -553,33 +541,19 @@ impl RenderOnce for Card10 {
             window,
             cx,
             vec![
-                AutoplayStep::new(1500.0, {
-                    let is_fanned = is_fanned;
-                    move || is_fanned.set(true)
-                }),
+                AutoplayStep::new(1500.0, { move || is_fanned.set(true) }),
                 AutoplayStep::new(1700.0, {
                     let press = press.clone();
                     move || press.call(())
                 }),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let is_pinned = is_pinned;
-                    move || is_pinned.set(true)
-                }),
-                AutoplayStep::new(500.0, {
-                    let is_fanned = is_fanned;
-                    move || is_fanned.set(false)
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || is_pinned.set(true) }),
+                AutoplayStep::new(500.0, { move || is_fanned.set(false) }),
                 AutoplayStep::new(1900.0, move || press.call(())),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let is_pinned = is_pinned;
-                    move || is_pinned.set(false)
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || is_pinned.set(false) }),
             ],
             AutoplayOptions::new()
                 .loop_after(1400.0)
                 .on_reset({
-                    let is_fanned = is_fanned;
-                    let is_pinned = is_pinned;
                     move || {
                         is_pinned.set(false);
                         is_fanned.set(false);
@@ -588,8 +562,6 @@ impl RenderOnce for Card10 {
                 .enabled(!is_hovered),
         );
         let pin_from_stack = {
-            let announcement = announcement;
-            let is_pinned = is_pinned;
             move |next_is_pinned: bool| {
                 is_pinned.set(next_is_pinned);
                 let message = announcement_of(next_is_pinned);
@@ -604,10 +576,7 @@ impl RenderOnce for Card10 {
                 Look::new().min_h(rems(15.0)).w_full().max_w_80(),
                 Look::new().min_h(demo.kept.min_height()),
             ]))
-            .on_pointer_enter({
-                let hover = hover;
-                move |event| hover.starts(&event)
-            })
+            .on_pointer_enter({ move |event| hover.starts(&event) })
             .on_pointer_leave(move |_| hover.ends())
             .child(
                 PaperStack::new(FILE, vec![AMARA, JONAS])

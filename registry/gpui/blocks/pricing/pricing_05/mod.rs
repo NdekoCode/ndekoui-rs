@@ -116,8 +116,6 @@ impl RenderOnce for Pricing05 {
         let period = use_signal(window, cx, || BillingPeriod::Monthly);
         let announcement = use_signal(window, cx, String::new);
         let change_period = {
-            let announcement = announcement;
-            let period = period;
             move |value: String| {
                 let Some(next) = period_of_value(&value) else {
                     return;
@@ -126,19 +124,10 @@ impl RenderOnce for Pricing05 {
                 announcement.set(announcement_of(next));
             }
         };
-        let start_over = {
-            let period = period;
-            move || period.set(BillingPeriod::Monthly)
-        };
+        let start_over = { move || period.set(BillingPeriod::Monthly) };
         let steps = vec![
-            AutoplayStep::new(2600.0, {
-                let period = period;
-                move || period.set(BillingPeriod::Yearly)
-            }),
-            AutoplayStep::new(3400.0, {
-                let period = period;
-                move || period.set(BillingPeriod::Monthly)
-            }),
+            AutoplayStep::new(2600.0, { move || period.set(BillingPeriod::Yearly) }),
+            AutoplayStep::new(3400.0, { move || period.set(BillingPeriod::Monthly) }),
         ];
         let options = AutoplayOptions::new()
             .loop_after(LOOP_AFTER_MS)

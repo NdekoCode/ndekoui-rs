@@ -48,7 +48,6 @@ impl RenderOnce for LayerForm {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Self { layer, editor, .. } = self;
 
-        let editor = editor;
         let id = layer.id;
         let switch_id = use_id(window, cx);
         let words_id = use_id(window, cx);
@@ -69,7 +68,6 @@ impl RenderOnce for LayerForm {
                             .id(words_id)
                             .rows(3)
                             .on_value_change({
-                                let editor = editor;
                                 move |text: String| editor.write().change_text(text)
                             }),
                     ),
@@ -92,7 +90,6 @@ impl RenderOnce for LayerForm {
                             .value(layer.scale.label())
                             .segments(scale_segments())
                             .on_value_change({
-                                let editor = editor;
                                 move |label: String| {
                                     editor.write().change_scale(scale_named(&label))
                                 }
@@ -117,7 +114,6 @@ impl RenderOnce for LayerForm {
                             .value(layer.align.label())
                             .segments(align_segments())
                             .on_value_change({
-                                let editor = editor;
                                 move |label: String| {
                                     editor.write().change_align(align_named(&label))
                                 }
@@ -142,7 +138,6 @@ impl RenderOnce for LayerForm {
                             .id(switch_id)
                             .checked(layer.is_visible)
                             .on_checked_change({
-                                let editor = editor;
                                 move |_: bool| editor.write().toggle_visible(id)
                             }),
                     ),
@@ -156,10 +151,7 @@ impl RenderOnce for LayerForm {
                             .size(ButtonSize::IconSm)
                             .disabled(!editor.read().can_move_up())
                             .aria_label("Move the layer up")
-                            .on_click({
-                                let editor = editor;
-                                move |_| editor.write().move_up()
-                            })
+                            .on_click({ move |_| editor.write().move_up() })
                             .child(ArrowUpIcon::new()),
                     )
                     .child(
@@ -168,10 +160,7 @@ impl RenderOnce for LayerForm {
                             .size(ButtonSize::IconSm)
                             .disabled(!editor.read().can_move_down())
                             .aria_label("Move the layer down")
-                            .on_click({
-                                let editor = editor;
-                                move |_| editor.write().move_down()
-                            })
+                            .on_click({ move |_| editor.write().move_down() })
                             .child(ArrowDownIcon::new()),
                     )
                     .child(

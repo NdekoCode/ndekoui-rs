@@ -181,7 +181,6 @@ impl RenderOnce for AuthKit43 {
         let waiting = MISSING.len() - reminded_count_of(&current);
         let protected = protected_count();
         let remind_all = {
-            let reminded = reminded;
             move |_: ClickEvent| {
                 reminded.set([true; MISSING.len()]);
                 toast::success("Reminders sent", ToastOptions::new());
@@ -196,10 +195,7 @@ impl RenderOnce for AuthKit43 {
                 Switch::new()
                     .aria_label("Require two-factor sign in")
                     .checked(is_required())
-                    .on_checked_change({
-                        let is_required = is_required;
-                        move |is_on: bool| is_required.set(is_on)
-                    })
+                    .on_checked_change({ move |is_on: bool| is_required.set(is_on) })
                     .into_any_element(),
             )
             .child(
@@ -313,10 +309,7 @@ impl RenderOnce for AuthKit43 {
                         MissingRow::new(person)
                             .key(person.name)
                             .is_reminded(current[index])
-                            .on_remind({
-                                let reminded = reminded;
-                                move |_: ()| reminded.write()[index] = true
-                            })
+                            .on_remind({ move |_: ()| reminded.write()[index] = true })
                     })),
             )
             .child(

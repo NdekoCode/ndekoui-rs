@@ -533,15 +533,12 @@ impl RenderOnce for EmptyStates02 {
         let swap_rows = swap.rows();
         let swap_motion = fade_presence();
         let clear_all = {
-            let query = query;
-            let role_ids = role_ids;
             move |()| {
                 query.set(String::new());
                 role_ids.set(Vec::new());
             }
         };
         let clear_on_escape = {
-            let query = query;
             move |event: KeyDownEvent| {
                 if html::key_of(&event) != WebKey::Escape {
                     return;
@@ -612,7 +609,6 @@ impl RenderOnce for EmptyStates02 {
                                             .r#type("search")
                                             .value(query.to_string())
                                             .on_value_change({
-                                                let query = query;
                                                 move |text: String| query.set(text)
                                             })
                                             .on_key_down(clear_on_escape)
@@ -623,10 +619,7 @@ impl RenderOnce for EmptyStates02 {
                                         parent.child(
                                             html::button()
                                                 .look(clear_search_look())
-                                                .on_click({
-                                                    let query = query;
-                                                    move |_| query.set(String::new())
-                                                })
+                                                .on_click({ move |_| query.set(String::new()) })
                                                 .aria_label("Clear search")
                                                 .child(XIcon::new().look(Look::new().size_3p5())),
                                         )
@@ -665,7 +658,6 @@ impl RenderOnce for EmptyStates02 {
                                                     .checked(chosen_roles.contains(&role.id))
                                                     .on_checked_change({
                                                         let role = role.clone();
-                                                        let role_ids = role_ids;
                                                         move |checked: bool| {
                                                             role_ids.with_mut(|current| {
                                                                 *current = toggled_roles(
@@ -680,10 +672,7 @@ impl RenderOnce for EmptyStates02 {
                                             .child(
                                                 DropdownMenuItem::new()
                                                     .disabled(!has_roles)
-                                                    .on_click({
-                                                        let role_ids = role_ids;
-                                                        move |_| role_ids.set(Vec::new())
-                                                    })
+                                                    .on_click({ move |_| role_ids.set(Vec::new()) })
                                                     .child(XIcon::new())
                                                     .child("Clear filter"),
                                             ),

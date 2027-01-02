@@ -663,7 +663,6 @@ impl RenderOnce for Agent11 {
                         .title(TITLE)
                         .is_open(state.is_open)
                         .on_open_change({
-                            let session = session;
                             move |is_open: bool| session.act(ChecklistAction::Open(is_open))
                         })
                         .is_toggle_pressed(is_toggle_pressed),
@@ -672,10 +671,11 @@ impl RenderOnce for Agent11 {
             .child(
                 div()
                     .look(Look::new().flex().h_7().items_center().justify_end())
-                    .child(ReplayButton::new().is_shown(can_replay).on_replay({
-                        let session = session;
-                        move |_| session.restart()
-                    })),
+                    .child(
+                        ReplayButton::new()
+                            .is_shown(can_replay)
+                            .on_replay({ move |_| session.restart() }),
+                    ),
             )
             .child(LiveRegion::new().message(spoken))
             .child(session.probe())

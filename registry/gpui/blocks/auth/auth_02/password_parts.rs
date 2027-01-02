@@ -446,7 +446,6 @@ impl RenderOnce for PasswordField {
         } = self;
 
         let is_revealed = use_signal(window, cx, || false);
-        let input_node = input_node;
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let variants = swap_variants_of(should_reduce_motion());
         let revealed = is_revealed();

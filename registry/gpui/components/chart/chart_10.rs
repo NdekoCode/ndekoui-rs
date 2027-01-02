@@ -558,10 +558,7 @@ impl Chart10 {
 impl RenderOnce for Chart10 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let target_edge = use_signal(window, cx, || RESTING_EDGE);
-        let set_edge = {
-            let target_edge = target_edge;
-            move |edge: usize| target_edge.set(edge)
-        };
+        let set_edge = { move |edge: usize| target_edge.set(edge) };
         let to_strict = positions_to(RESTING_EDGE, STRICT_EDGE);
         let to_loose = positions_to(STRICT_EDGE, LOOSE_EDGE);
         let to_resting = positions_to(LOOSE_EDGE, RESTING_EDGE);
@@ -581,10 +578,9 @@ impl RenderOnce for Chart10 {
         steps.extend(walk_steps(&to_loose, set_edge, fast));
         steps.extend(walk_steps(&to_resting, set_edge, back));
         steps.push(AutoplayStep::new(1400.0, hold));
-        let options = AutoplayOptions::new().loop_after(1600.0).on_reset({
-            let target_edge = target_edge;
-            move || target_edge.set(RESTING_EDGE)
-        });
+        let options = AutoplayOptions::new()
+            .loop_after(1600.0)
+            .on_reset({ move || target_edge.set(RESTING_EDGE) });
         let (demo, kept) = use_chart_demo(window, cx, steps, options);
         let change_edge = use_callback(window, cx, set_edge);
         div()

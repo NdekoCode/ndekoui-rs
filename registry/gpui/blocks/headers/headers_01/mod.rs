@@ -33,10 +33,7 @@ impl RenderOnce for Headers01 {
         let is_open = use_signal(window, cx, || false);
         let open = is_open();
         let is_open_2 = is_open();
-        let close_menu = {
-            let is_open = is_open;
-            move |_| is_open.set(false)
-        };
+        let close_menu = { move |_| is_open.set(false) };
         div()
             .look(
                 Look::new()

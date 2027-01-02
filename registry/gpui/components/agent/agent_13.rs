@@ -397,7 +397,6 @@ impl RenderOnce for ToolRows {
                                 let tool_id = tool.id.clone();
                                 {
                                     let on_tool_change = on_tool_change.clone();
-                                    let server_id = server_id;
                                     move |is_on: bool| {
                                         on_tool_change.call((server_id, tool_id.clone(), is_on))
                                     }
@@ -584,10 +583,7 @@ impl RenderOnce for ServerRow {
                         html::button()
                             .look(button_look)
                             .aria_expanded(is_open)
-                            .on_click({
-                                let server_id = server_id;
-                                move |_| on_toggle.call(server_id)
-                            })
+                            .on_click({ move |_| on_toggle.call(server_id) })
                             .child(
                                 ServerMark::new()
                                     .when_some(server.brand, |parent, brand| parent.brand(brand))
@@ -910,8 +906,6 @@ impl RenderOnce for Agent13 {
         let announcement = announcement_of(&state);
         let spoken = spoken_unless(is_autoplaying, &announcement).to_string();
         let reconnect = {
-            let session = session;
-            let timeouts = timeouts;
             move |server_id: &'static str| {
                 session.act(ServersAction::Reconnect(server_id));
                 timeouts.schedule(
@@ -924,7 +918,6 @@ impl RenderOnce for Agent13 {
             }
         };
         let replay = {
-            let session = session;
             move |_: ()| {
                 timeouts.clear_all();
                 session.restart();
@@ -947,13 +940,11 @@ impl RenderOnce for Agent13 {
                     ToolServers::new(state.servers)
                         .when_some(state.open_id, |parent, open_id| parent.open_id(open_id))
                         .on_open_change({
-                            let session = session;
                             move |server_id: Option<&'static str>| {
                                 session.act(ServersAction::Open(server_id))
                             }
                         })
                         .on_tool_change({
-                            let session = session;
                             move |(server_id, tool_id, is_on): (&'static str, String, bool)| {
                                 session.act(ServersAction::Tool {
                                     server_id,
@@ -1058,7 +1049,6 @@ impl RenderOnce for ToolServers {
         } = self;
 
         let toggle = {
-            let open_id = open_id;
             move |server_id: &'static str| {
                 let is_open = open_id == Some(server_id);
                 if is_open {

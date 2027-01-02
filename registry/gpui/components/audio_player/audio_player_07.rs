@@ -115,7 +115,6 @@ impl RenderOnce for AudioPlayer07 {
         let player = use_media_player(window, cx, MediaOptions::source(SOUND).or_silent(DURATION));
         let current = line_index_at(player.position());
         let sing_from = {
-            let player = player;
             move |start: f64| {
                 player.seek(start);
                 player.play();
@@ -145,10 +144,7 @@ impl RenderOnce for AudioPlayer07 {
                                                 .when(index == current, |parent| {
                                                     parent.aria_current("true")
                                                 })
-                                                .on_click({
-                                                    let sing_from = sing_from;
-                                                    move |_| sing_from(start)
-                                                })
+                                                .on_click({ move |_| sing_from(start) })
                                                 .child(
                                                     div().look(Look::new().truncate()).child(text),
                                                 ),

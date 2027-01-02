@@ -157,7 +157,6 @@ impl RenderOnce for ChoiceWord {
         let is_popup_mounted = presence.is_mounted();
         let list_id = listbox.list_id();
         use_reactive_effect(window, cx, (is_open, is_popup_mounted), {
-            let popup_left = popup_left;
             move |(_is_open, is_popup_mounted)| {
                 if !is_popup_mounted {
                     return;
@@ -171,7 +170,6 @@ impl RenderOnce for ChoiceWord {
             }
         });
         let toggle = {
-            let is_open = is_open;
             let listbox = listbox.clone();
             move |_| {
                 if is_open {
@@ -362,9 +360,6 @@ impl RenderOnce for ScrubWord {
         let is_dragging = use_signal(window, cx, || false);
         let is_held = is_dragging() || is_dialing;
         let change = {
-            let max = max;
-            let min = min;
-            let value = value;
             move |next: i32| {
                 let bounded = next.clamp(min, max);
                 if bounded != value {
@@ -374,9 +369,6 @@ impl RenderOnce for ScrubWord {
         };
         let area = use_pointer_area(window, cx);
         let start_dial = {
-            let dial = dial;
-            let is_dragging = is_dragging;
-            let value = value;
             move |x: f64| {
                 dial.set(Some(Dial {
                     start_x: x,
@@ -388,7 +380,6 @@ impl RenderOnce for ScrubWord {
         };
         let move_dial = {
             let change = change.clone();
-            let dial = dial;
             move |x: f64| {
                 let Some(mut start) = dial.cloned() else {
                     return;
@@ -410,9 +401,6 @@ impl RenderOnce for ScrubWord {
             is_dragging.set(false);
         };
         let step_with_keys = {
-            let max = max;
-            let min = min;
-            let value = value;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 if is_decrease_key(&key) {
@@ -653,15 +641,11 @@ impl RenderOnce for Select53 {
         let dialing = use_signal(window, cx, || None::<DialId>);
         let announcement = use_signal(window, cx, String::new);
         let highlight_for = {
-            let highlights = highlights;
             move |id: WordId, value: Option<&'static str>| {
                 highlights.write().put(id, value);
             }
         };
         let open_list = {
-            let highlight_for = highlight_for;
-            let open_id = open_id;
-            let rule = rule;
             move |id: WordId| {
                 open_id.set(Some(id));
                 let value = word_value_of(*rule.peek(), id);
@@ -669,7 +653,6 @@ impl RenderOnce for Select53 {
             }
         };
         let change_open = {
-            let open_id = open_id;
             move |id: WordId, is_open: bool| {
                 if is_open {
                     open_id.set(Some(id));
@@ -682,7 +665,6 @@ impl RenderOnce for Select53 {
             }
         };
         let set_frequency = {
-            let rule = rule;
             move |value: &'static str| {
                 if is_frequency(value) {
                     rule.write().frequency = value;
@@ -690,26 +672,15 @@ impl RenderOnce for Select53 {
             }
         };
         let set_scope = {
-            let rule = rule;
             move |value: &'static str| {
                 if is_scope(value) {
                     rule.write().scope = value;
                 }
             }
         };
-        let set_hour = {
-            let rule = rule;
-            move |hour: i32| rule.write().hour = hour
-        };
-        let set_copies = {
-            let rule = rule;
-            move |copies: i32| rule.write().copies = copies
-        };
+        let set_hour = { move |hour: i32| rule.write().hour = hour };
+        let set_copies = { move |copies: i32| rule.write().copies = copies };
         let pick_from_demo = {
-            let highlight_for = highlight_for;
-            let open_id = open_id;
-            let set_frequency = set_frequency;
-            let set_scope = set_scope;
             move |id: WordId, value: &'static str| {
                 if id == WordId::Frequency {
                     set_frequency(value);
@@ -722,50 +693,26 @@ impl RenderOnce for Select53 {
             }
         };
         let mut steps = vec![
-            AutoplayStep::new(2400.0, {
-                let open_list = open_list;
-                move || open_list(WordId::Frequency)
-            }),
+            AutoplayStep::new(2400.0, { move || open_list(WordId::Frequency) }),
             AutoplayStep::new(900.0, {
-                let highlight_for = highlight_for;
                 move || highlight_for(WordId::Frequency, Some("week"))
             }),
-            AutoplayStep::new(700.0, {
-                let pick_from_demo = pick_from_demo;
-                move || pick_from_demo(WordId::Frequency, "week")
-            }),
-            AutoplayStep::new(1500.0, {
-                let dialing = dialing;
-                move || dialing.set(Some(DialId::Copies))
-            }),
+            AutoplayStep::new(700.0, { move || pick_from_demo(WordId::Frequency, "week") }),
+            AutoplayStep::new(1500.0, { move || dialing.set(Some(DialId::Copies)) }),
         ];
         for copies in [33, 36, 39, 42, 45, 48] {
-            steps.push(AutoplayStep::new(130.0, {
-                let set_copies = set_copies;
-                move || set_copies(copies)
-            }));
+            steps.push(AutoplayStep::new(130.0, { move || set_copies(copies) }));
         }
-        steps.push(AutoplayStep::new(500.0, {
-            let dialing = dialing;
-            move || dialing.set(None)
-        }));
+        steps.push(AutoplayStep::new(500.0, { move || dialing.set(None) }));
         steps.push(AutoplayStep::new(1300.0, {
-            let dialing = dialing;
             move || dialing.set(Some(DialId::Hour))
         }));
         for hour in [3, 4, 5] {
-            steps.push(AutoplayStep::new(130.0, {
-                let set_hour = set_hour;
-                move || set_hour(hour)
-            }));
+            steps.push(AutoplayStep::new(130.0, { move || set_hour(hour) }));
         }
-        steps.push(AutoplayStep::new(500.0, {
-            let dialing = dialing;
-            move || dialing.set(None)
-        }));
+        steps.push(AutoplayStep::new(500.0, { move || dialing.set(None) }));
         steps.push(AutoplayStep::new(1300.0, move || open_list(WordId::Scope)));
         steps.push(AutoplayStep::new(900.0, {
-            let highlight_for = highlight_for;
             move || {
                 highlight_for(WordId::Scope, Some("active"));
             }
@@ -779,10 +726,6 @@ impl RenderOnce for Select53 {
             cx,
             steps,
             AutoplayOptions::new().loop_after(2400.0).on_reset({
-                let dialing = dialing;
-                let highlights = highlights;
-                let open_id = open_id;
-                let rule = rule;
                 move || {
                     rule.set(RESTING_RULE);
                     open_id.set(None);
@@ -793,8 +736,6 @@ impl RenderOnce for Select53 {
         );
         let kept = use_kept_height(window, cx);
         let choose_frequency = {
-            let announcement = announcement;
-            let rule = rule;
             move |value: &'static str| {
                 if !is_frequency(value) {
                     return;
@@ -805,8 +746,6 @@ impl RenderOnce for Select53 {
             }
         };
         let choose_scope = {
-            let announcement = announcement;
-            let rule = rule;
             move |value: &'static str| {
                 if !is_scope(value) {
                     return;
@@ -826,12 +765,10 @@ impl RenderOnce for Select53 {
             on_value_change: Callback::new(choose_frequency),
             open: shown_open_id == Some(WordId::Frequency),
             on_open_change: Callback::new({
-                let change_open = change_open;
                 move |is_open: bool| change_open(WordId::Frequency, is_open)
             }),
             highlighted: shown_highlights.of(WordId::Frequency),
             on_highlighted_change: Callback::new({
-                let highlight_for = highlight_for;
                 move |value: Option<&'static str>| {
                     highlight_for(WordId::Frequency, value);
                 }

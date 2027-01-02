@@ -231,11 +231,7 @@ impl RenderOnce for Level {
                 div().id(index).child(
                     html::button()
                         .look(row_look())
-                        .on_click({
-                            let browser = browser;
-                            let index = index;
-                            move |_| browser.write().step(index)
-                        })
+                        .on_click({ move |_| browser.write().step(index) })
                         .child(
                             div()
                                 .look(Look::new().min_w_0().flex_1().truncate())
@@ -290,7 +286,6 @@ impl RenderOnce for Cascader04 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let browser = use_signal(window, cx, Browser::new);
         use_cleanup_effect(window, cx, {
-            let browser = browser;
             move || {
                 if browser.read().load != Load::Waiting {
                     return;
@@ -306,7 +301,6 @@ impl RenderOnce for Cascader04 {
             }
         });
         let press_key = {
-            let browser = browser;
             move |event: KeyDownEvent| {
                 let is_leaving = matches!(
                     html::key_of(&event).to_string().as_str(),
@@ -343,10 +337,7 @@ impl RenderOnce for Cascader04 {
                             .size(ButtonSize::IconSm)
                             .aria_label("Go up one level")
                             .disabled(browser.read().path.is_empty())
-                            .on_click({
-                                let browser = browser;
-                                move |_| browser.write().go_up()
-                            })
+                            .on_click({ move |_| browser.write().go_up() })
                             .child(ArrowLeftIcon::new()),
                     )
                     .child(
@@ -396,11 +387,7 @@ impl RenderOnce for Cascader04 {
                                 html::button()
                                     .look(crumb_look())
                                     .disabled(browser.read().path.len() == depth)
-                                    .on_click({
-                                        let browser = browser;
-                                        let depth = depth;
-                                        move |_| browser.write().cut_to(depth)
-                                    })
+                                    .on_click({ move |_| browser.write().cut_to(depth) })
                                     .child(browser.read().crumb_name(depth)),
                             )
                     })),
@@ -460,10 +447,7 @@ impl RenderOnce for Cascader04 {
                         .child(
                             Button::new()
                                 .variant(ButtonVariant::Outline)
-                                .on_click({
-                                    let browser = browser;
-                                    move |_| browser.write().load = Load::Waiting
-                                })
+                                .on_click({ move |_| browser.write().load = Load::Waiting })
                                 .child(RotateCcwIcon::new())
                                 .child("Try again"),
                         ),

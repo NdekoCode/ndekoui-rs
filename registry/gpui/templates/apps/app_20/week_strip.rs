@@ -89,7 +89,6 @@ impl RenderOnce for StripDay {
             ..
         } = self;
 
-        let journal = journal;
         let is_selected = journal.read().selected == index;
         let met = journal.read().met_count(index);
         let total = journal.read().habits.len();

@@ -59,23 +59,18 @@ impl RenderOnce for TeamSections01 {
         let (pressed, press) = use_press::<&'static str>(window, cx);
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let open_ids = use_memo(window, cx, {
-            let state = state;
             move || {
                 let is_still = should_reduce_motion();
                 state.with(|state| open_ids_of(state, is_still))
             }
         });
         let set_open = {
-            let open_ids = open_ids;
-            let state = state;
             move |id: &'static str, is_open: bool| {
                 let next = with_toggled(&open_ids.peek(), id, is_open);
                 state.set(Some(next));
             }
         };
         let toggle = {
-            let open_ids = open_ids;
-            let set_open = set_open;
             move |id: &'static str| {
                 let is_open = open_ids.peek().contains(&id);
                 set_open(id, !is_open);
@@ -87,10 +82,7 @@ impl RenderOnce for TeamSections01 {
                 let press = press.clone();
                 move || press.call(SHOWN_ID)
             }),
-            AutoplayStep::new(press_lead, {
-                let set_open = set_open;
-                move || set_open(SHOWN_ID, true)
-            }),
+            AutoplayStep::new(press_lead, { move || set_open(SHOWN_ID, true) }),
             AutoplayStep::new(4200.0, move || press.call(SHOWN_ID)),
             AutoplayStep::new(press_lead, move || set_open(SHOWN_ID, false)),
         ];
@@ -179,10 +171,7 @@ impl RenderOnce for TeamSections01 {
                                     MemberCard::new(member)
                                         .is_open(shown_ids.contains(&member.id))
                                         .is_pressed(pressed_id == Some(member.id))
-                                        .on_toggle({
-                                            let toggle = toggle;
-                                            move |id: &'static str| toggle(id)
-                                        }),
+                                        .on_toggle({ move |id: &'static str| toggle(id) }),
                                 )
                             }))
                             .child(div().child(OpeningCard::new())),

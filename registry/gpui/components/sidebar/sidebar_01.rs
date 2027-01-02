@@ -149,7 +149,6 @@ impl RenderOnce for ProjectButton {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { name, active, .. } = self;
 
-        let active = active;
         let id = project_id_of(&name);
         let is_active = active() == id;
         SidebarMenuItem::new().child(
@@ -270,13 +269,9 @@ impl RenderOnce for Sidebar01 {
         let active = use_signal(window, cx, || "tasks".to_string());
         let projects = use_signal(window, cx, || FIRST_PROJECTS.map(String::from).to_vec());
         let message = use_signal(window, cx, String::new);
-        let has_read_inbox = use_memo(window, cx, {
-            let active = active;
-            move || active() == "inbox"
-        });
+        let has_read_inbox = use_memo(window, cx, { move || active() == "inbox" });
         let unread = use_signal(window, cx, || UNREAD);
         use_effect(window, cx, {
-            let unread = unread;
             move || {
                 if has_read_inbox() {
                     unread.set(0);
@@ -286,9 +281,6 @@ impl RenderOnce for Sidebar01 {
         let is_full = projects.read().len() >= MAX_PROJECTS;
         let open_project = project_of(&active());
         let add_project = {
-            let active = active;
-            let message = message;
-            let projects = projects;
             move |_: ClickEvent| {
                 if is_full {
                     message.set("Six projects is the limit of this list".to_string());
@@ -301,9 +293,6 @@ impl RenderOnce for Sidebar01 {
             }
         };
         let remove_project = {
-            let active = active;
-            let message = message;
-            let projects = projects;
             move |name: String| {
                 projects.write().retain(|project| *project != name);
                 active.set("tasks".to_string());

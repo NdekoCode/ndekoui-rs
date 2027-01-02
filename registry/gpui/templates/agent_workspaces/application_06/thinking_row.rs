@@ -147,8 +147,6 @@ impl RenderOnce for ThinkingRow {
         let is_open = is_open_of(choice(), is_thinking);
         let own_chevron_look = cn([chevron_look(), chevron_turn_of(is_open)]);
         let toggle = {
-            let is_open = is_open;
-            let is_thinking = is_thinking;
             move |_| {
                 let next = OpenChoice {
                     made_while_thinking: is_thinking,

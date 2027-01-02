@@ -334,44 +334,26 @@ impl RenderOnce for AuthKit18 {
         let account = use_signal(window, cx, || ACCOUNTS[0].to_string());
         let choices = use_signal(window, cx, || FIRST_CHOICES);
         let finish = {
-            let is_working = is_working;
-            let step = step;
             move || {
                 is_working.set(false);
                 step.set(Step::Allowed);
             }
         };
-        use_after(
-            window,
-            cx,
-            {
-                let is_working = is_working;
-                move || *is_working.read()
-            },
-            WORK_MS,
-            finish,
-        );
+        use_after(window, cx, { move || *is_working.read() }, WORK_MS, finish);
 
         let change_scope = {
-            let choices = choices;
             move |(index, is_on): (usize, bool)| {
                 choices.write()[index] = is_on;
             }
         };
         let allow = {
-            let is_working = is_working;
             move |_: FormEvent| {
                 prevent_default();
                 is_working.set(true);
             }
         };
-        let refuse = {
-            let step = step;
-            move |_: ()| step.set(Step::Refused)
-        };
+        let refuse = { move |_: ()| step.set(Step::Refused) };
         let start_over = {
-            let choices = choices;
-            let step = step;
             move |_: ()| {
                 choices.set(FIRST_CHOICES);
                 step.set(Step::Consent);
@@ -380,7 +362,6 @@ impl RenderOnce for AuthKit18 {
 
         let current = step();
         let shown_step = Drawing::new({
-            let current = current;
             move || {
                 match current {
                 Step::Consent => {

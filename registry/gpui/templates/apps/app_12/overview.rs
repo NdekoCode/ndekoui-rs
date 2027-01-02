@@ -194,7 +194,6 @@ impl RenderOnce for UpcomingCard {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { ledger, .. } = self;
 
-        let ledger = ledger;
         let upcoming = ledger.read().upcoming();
         let is_empty = upcoming.is_empty();
         let short = ledger.read().month().short;
@@ -298,7 +297,6 @@ impl RenderRoots for OverviewPage {
     fn render_roots(self, _: &mut Window, _: &mut App) -> Roots {
         let Self { ledger, .. } = self;
 
-        let ledger = ledger;
         let left = money_of(ledger.read().left_to_spend());
         let income = money_of(ledger.read().income());
         let spent = money_of(ledger.read().spent());
@@ -409,7 +407,6 @@ impl RenderRoots for OverviewPage {
                                                                             }),
                                                                     )
                                                                     .on_click({
-                                                                        let ledger = ledger;
                                                                         let row = row.clone();
                                                                         move |_| ledger.write().show_category(row.category)
                                                                     })

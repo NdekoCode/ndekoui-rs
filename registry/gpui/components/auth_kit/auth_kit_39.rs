@@ -237,8 +237,6 @@ impl RenderOnce for AuthKit39 {
         let is_paused = current == SyncState::Paused;
         let is_running = current == SyncState::Running;
         let run = {
-            let sync = sync;
-            let timeouts = timeouts;
             move |_: ClickEvent| {
                 sync.set(SyncState::Running);
                 timeouts.schedule(
@@ -251,7 +249,6 @@ impl RenderOnce for AuthKit39 {
             }
         };
         let toggle_pause = {
-            let is_paused = is_paused;
             move |_: ClickEvent| {
                 if is_paused {
                     sync.set(SyncState::Running);
@@ -359,10 +356,7 @@ impl RenderOnce for AuthKit39 {
                         GroupRow::new(group)
                             .key(group.name)
                             .role(current_roles[index])
-                            .on_role({
-                                let roles = roles;
-                                move |role: &'static str| roles.write()[index] = role
-                            })
+                            .on_role({ move |role: &'static str| roles.write()[index] = role })
                     })),
             )
             .child(
@@ -426,10 +420,7 @@ impl RenderOnce for AuthKit39 {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
                             .aria_expanded(shows_skipped())
-                            .on_click({
-                                let shows_skipped = shows_skipped;
-                                move |_| shows_skipped.toggle()
-                            })
+                            .on_click({ move |_| shows_skipped.toggle() })
                             .map(|parent| {
                                 if shows_skipped() {
                                     return parent.child("Hide the 2 people skipped");

@@ -32,8 +32,6 @@ impl RenderOnce for Radio05 {
         let is_pickup = delivery() == "pickup";
         let input_ref = use_signal(window, cx, || None::<FocusHandle>);
         use_effect(window, cx, {
-            let delivery = delivery;
-            let input_ref = input_ref;
             move || {
                 let is_pickup = delivery() == "pickup";
                 if is_pickup && let Some(element) = input_ref() {

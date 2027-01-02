@@ -164,14 +164,8 @@ impl RenderOnce for MobileNav {
         let Self { look, children, .. } = self;
 
         let is_open = use_signal(window, cx, || false);
-        let change_open = {
-            let is_open = is_open;
-            move |(open, _reason): (bool, OpenChangeReason)| is_open.set(open)
-        };
-        let close_menu = use_callback(window, cx, {
-            let is_open = is_open;
-            move |()| is_open.set(false)
-        });
+        let change_open = { move |(open, _reason): (bool, OpenChangeReason)| is_open.set(open) };
+        let close_menu = use_callback(window, cx, { move |()| is_open.set(false) });
 
         let menu_label = menu_label_of(is_open());
         let trigger_look = cn([
@@ -266,7 +260,6 @@ impl RenderOnce for MobileNavLink {
 
         let close_menu = try_use_context::<CloseMenu>(window, cx);
         let follow = {
-            let href = href;
             move |_: ClickEvent| {
                 if is_placeholder_href(href) {
                     prevent_default();
@@ -352,7 +345,6 @@ impl RenderOnce for MobileNavLinks {
                         .href(link.href)
                         .is_active(link.label == active_label)
                         .on_click({
-                            let link = link;
                             let on_navigate = on_navigate.clone();
                             move |()| on_navigate.call(link.label.to_string())
                         })

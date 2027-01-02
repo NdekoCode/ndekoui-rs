@@ -106,7 +106,6 @@ impl RenderOnce for VideoPlayer09 {
         let options = MediaOptions::simulated(RECORDED).starting_at(start);
         let player = use_media_player(window, cx, options);
         use_effect(window, cx, {
-            let player = player;
             move || {
                 start_interval(
                     {
@@ -190,10 +189,7 @@ impl RenderOnce for VideoPlayer09 {
                                             .r#type("button")
                                             .variant(ButtonVariant::Secondary)
                                             .size(ButtonSize::Sm)
-                                            .on_click({
-                                                let player = player;
-                                                move |_| go_live(player)
-                                            })
+                                            .on_click({ move |_| go_live(player) })
                                             .child("Go back to live"),
                                     )
                             })

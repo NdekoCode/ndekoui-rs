@@ -76,9 +76,6 @@ impl RenderOnce for Sidebar07 {
         let is_searching = use_signal(window, cx, || false);
         let recent = use_signal(window, cx, || vec!["reports", "files"]);
         let open_page = {
-            let active = active;
-            let is_searching = is_searching;
-            let recent = recent;
             move |id: &'static str| {
                 let next = with_recent(&recent.peek(), id);
                 recent.set(next);
@@ -87,7 +84,6 @@ impl RenderOnce for Sidebar07 {
             }
         };
         let follow_shortcut = {
-            let is_searching = is_searching;
             move |event: KeyDownEvent| {
                 if !is_search_shortcut(&event) {
                     return;
@@ -117,10 +113,7 @@ impl RenderOnce for Sidebar07 {
                                                 html::button()
                                                     .look(search_button_look())
                                                     .aria_haspopup("dialog")
-                                                    .on_click({
-                                                        let is_searching = is_searching;
-                                                        move |_| is_searching.set(true)
-                                                    })
+                                                    .on_click({ move |_| is_searching.set(true) })
                                                     .child(
                                                         SearchIcon::new().look(
                                                             Look::new().size_4().flex_shrink_0(),
@@ -196,11 +189,7 @@ impl RenderOnce for Sidebar07 {
                                     CommandItem::new()
                                         .key(page.id)
                                         .value(page.label)
-                                        .on_select({
-                                            let open_page = open_page;
-                                            let page = page;
-                                            move |_: String| open_page(page.id)
-                                        })
+                                        .on_select({ move |_: String| open_page(page.id) })
                                         .child(glyph(page.icon))
                                         .child(page.label)
                                 }),

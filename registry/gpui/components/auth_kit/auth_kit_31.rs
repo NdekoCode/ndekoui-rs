@@ -180,9 +180,6 @@ impl RenderOnce for ProfileSection {
         let has_changes = saved() != (name(), title());
         let is_nameless = name.read().trim().is_empty();
         let save = {
-            let name = name;
-            let saved = saved;
-            let title = title;
             move |_: FormEvent| {
                 prevent_default();
                 let is_blocked = name.peek().trim().is_empty();
@@ -196,8 +193,6 @@ impl RenderOnce for ProfileSection {
             }
         };
         let discard = {
-            let name = name;
-            let title = title;
             move |_: ClickEvent| {
                 let (first_name, first_title) = saved.peek().clone();
                 name.set(first_name);
@@ -410,10 +405,6 @@ impl RenderRoots for EmailSection {
         let error = use_signal(window, cx, || None::<String>);
         let has_error = error.read().is_some();
         let add = {
-            let addresses = addresses;
-            let draft = draft;
-            let error = error;
-            let is_adding = is_adding;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = new_email_problem_of(&draft.peek(), &addresses.peek());
@@ -434,9 +425,6 @@ impl RenderRoots for EmailSection {
             }
         };
         let toggle = {
-            let draft = draft;
-            let error = error;
-            let is_adding = is_adding;
             move |_: ClickEvent| {
                 draft.set(String::new());
                 error.set(None);
@@ -444,7 +432,6 @@ impl RenderRoots for EmailSection {
             }
         };
         let verify = {
-            let addresses = addresses;
             move |email: &str| {
                 for address in addresses.write().iter_mut() {
                     if address.email == email {
@@ -454,7 +441,6 @@ impl RenderRoots for EmailSection {
             }
         };
         let make_primary = {
-            let addresses = addresses;
             move |email: &str| {
                 let next = with_primary(&addresses.peek(), email);
                 addresses.set(next);
@@ -479,22 +465,15 @@ impl RenderRoots for EmailSection {
                             .key(address.email.clone())
                             .on_verify({
                                 let email = address.email.clone();
-                                {
-                                    let verify = verify;
-                                    move |_: ()| verify(&email)
-                                }
+                                { move |_: ()| verify(&email) }
                             })
                             .on_primary({
                                 let email = address.email.clone();
-                                {
-                                    let make_primary = make_primary;
-                                    move |_: ()| make_primary(&email)
-                                }
+                                { move |_: ()| make_primary(&email) }
                             })
                             .on_remove({
                                 let email = address.email.clone();
                                 {
-                                    let addresses = addresses;
                                     move |_: ()| {
                                         addresses.write().retain(|listed| listed.email != email)
                                     }
@@ -526,7 +505,6 @@ impl RenderRoots for EmailSection {
                                         .placeholder("name@company.com")
                                         .value(draft())
                                         .on_value_change({
-                                            let error = error;
                                             move |value: String| {
                                                 draft.set(value);
                                                 error.set(None);
@@ -609,9 +587,6 @@ impl RenderRoots for AccountSection {
                                         account.name
                                     ))
                                     .on_click({
-                                        let connected = connected;
-                                        let index = index;
-                                        let states = states;
                                         move |_| connected.write()[index] = !states[index]
                                     })
                                     .child(connect_action_of(states[index])),

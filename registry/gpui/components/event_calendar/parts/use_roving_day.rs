@@ -107,8 +107,6 @@ pub fn use_roving_day(
     let stored_day = use_signal(window, cx, || None);
     let should_focus = use_signal(window, cx, || false);
     use_effect(window, cx, {
-        let should_focus = should_focus;
-        let stored_day = stored_day;
         move || {
             let Some(day) = stored_day() else {
                 return;

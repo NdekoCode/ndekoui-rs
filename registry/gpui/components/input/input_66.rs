@@ -351,8 +351,6 @@ impl RenderOnce for WaitlistField {
 
         let focused_id = field_id.clone();
         use_effect(window, cx, {
-            let focus_after = focus_after;
-            let status = status;
             move || {
                 let current = status();
                 let should_focus = *focus_after.peek();
@@ -375,8 +373,6 @@ impl RenderOnce for WaitlistField {
         });
 
         let refuse = use_callback(window, cx, {
-            let announcement = announcement;
-            let status = status;
             move |(message, announces): (&'static str, bool)| {
                 status.set(Status::Invalid);
                 problem.set(message.to_string());
@@ -388,9 +384,6 @@ impl RenderOnce for WaitlistField {
         });
 
         let finish_join = use_callback(window, cx, {
-            let announcement = announcement;
-            let joiner = joiner;
-            let status = status;
             move |(name, is_saved, announces): (String, bool, bool)| {
                 if !is_saved {
                     status.set(Status::Failed);
@@ -417,7 +410,6 @@ impl RenderOnce for WaitlistField {
         });
 
         let attempt = use_callback(window, cx, {
-            let status = status;
             move |(address, announces): (String, bool)| {
                 let current = *status.peek();
                 let is_busy = current == Status::Busy;
@@ -444,8 +436,6 @@ impl RenderOnce for WaitlistField {
         });
 
         let type_text = use_callback(window, cx, {
-            let email = email;
-            let status = status;
             move |text: String| {
                 email.set(text);
                 let current = *status.peek();
@@ -471,7 +461,6 @@ impl RenderOnce for WaitlistField {
 
         let submit = use_callback(window, cx, {
             let attempt = attempt.clone();
-            let email = email;
             move |_: ()| {
                 let address = email.peek().clone();
                 attempt.call((address, false));
@@ -479,7 +468,6 @@ impl RenderOnce for WaitlistField {
         });
 
         let submit_from_person = {
-            let email = email;
             move |_: FormEvent| {
                 prevent_default();
                 let address = email.peek().clone();
@@ -702,7 +690,6 @@ impl RenderOnce for Input66Demo {
         let hover = use_hover(window, cx);
         let timeouts = use_timeouts(window, cx);
         let play_beat = {
-            let field = field;
             move |kind: &BeatKind| match kind {
                 BeatKind::Type(text) => field.type_text(text.clone()),
                 BeatKind::Press => press.call(JOIN),
@@ -734,10 +721,7 @@ impl RenderOnce for Input66Demo {
                 Look::new().w_full().max_w_96(),
                 Look::new().min_h(kept.min_height()),
             ]))
-            .on_pointer_enter({
-                let hover = hover;
-                move |event| hover.starts(event)
-            })
+            .on_pointer_enter({ move |event| hover.starts(event) })
             .on_pointer_leave(move |_| hover.ends())
             .child(
                 WaitlistField::new(people(), field)

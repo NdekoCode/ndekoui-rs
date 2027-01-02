@@ -371,7 +371,6 @@ impl RenderOnce for Figures {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { period, .. } = self;
 
-        let period = period;
         let current = period();
         let figures = figures_of(current);
         let tracking_count = tracking_count_of();
@@ -535,7 +534,6 @@ impl RenderOnce for ClearRow {
         } = self;
 
         let presence = use_row_presence(window, cx, presence, motion);
-        let selected_id = selected_id;
         div()
             .look(presence.look())
             .child(
@@ -659,7 +657,6 @@ impl RenderOnce for Team04 {
         let period = use_signal(window, cx, || Period::This);
         let selected_id = use_signal(window, cx, || None::<&'static str>);
         let toggle_member = {
-            let selected_id = selected_id;
             move |member_id: &'static str| {
                 let current = selected_id();
                 selected_id.set(toggled_of(current, member_id));

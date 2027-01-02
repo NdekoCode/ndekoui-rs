@@ -420,10 +420,7 @@ impl RenderOnce for ReleaseRow {
                         html::button()
                             .look(row_button_look())
                             .aria_expanded(is_open)
-                            .on_click({
-                                let release = release;
-                                move |_| on_toggle.call(release.id)
-                            })
+                            .on_click({ move |_| on_toggle.call(release.id) })
                             .child(
                                 div()
                                     .look(
@@ -484,10 +481,7 @@ impl RenderOnce for ReleaseRow {
                             .disabled(is_out)
                             .aria_pressed(is_reminded)
                             .aria_label(reminder_label_of(is_reminded, &release))
-                            .on_click({
-                                let release = release;
-                                move |_| on_remind.call(release.id)
-                            })
+                            .on_click({ move |_| on_remind.call(release.id) })
                             .map(|parent| {
                                 if is_reminded {
                                     return parent.child(
@@ -548,8 +542,6 @@ impl RenderOnce for Trading17 {
         let reminders = use_signal(window, cx, || vec![4_u32]);
         let spoken = use_signal(window, cx, String::new);
         let remind = {
-            let reminders = reminders;
-            let spoken = spoken;
             move |id: u32| {
                 let next = toggled(&reminders.peek(), id);
                 let is_on = next.contains(&id);
@@ -561,7 +553,6 @@ impl RenderOnce for Trading17 {
             }
         };
         let toggle = {
-            let open = open;
             move |id: u32| {
                 let next = toggled(&open.peek(), id);
                 open.set(next);
@@ -578,10 +569,7 @@ impl RenderOnce for Trading17 {
                         .value(least())
                         .segments(impact_segments())
                         .label("Smallest impact shown")
-                        .on_value_change({
-                            let least = least;
-                            move |id: String| least.set(id)
-                        }),
+                        .on_value_change({ move |id: String| least.set(id) }),
                 ),
             )
             .children(DAYS.into_iter().map(|day| {

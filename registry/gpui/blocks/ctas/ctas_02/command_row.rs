@@ -177,7 +177,6 @@ impl RenderOnce for CommandRow {
             "Copying is blocked in this window, select the command and copy it by hand",
         );
         let copy_command = {
-            let copy_state = copy_state;
             move |_| {
                 spawn({
                     let command = command;

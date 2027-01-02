@@ -207,8 +207,6 @@ impl RenderOnce for Trading04 {
         let account = use_signal(window, cx, || START);
         let placed = use_signal(window, cx, || None::<Order>);
         let place = {
-            let account = account;
-            let placed = placed;
             move |order: Order| {
                 let next = account_after(account(), &order);
                 account.set(next);
@@ -216,8 +214,6 @@ impl RenderOnce for Trading04 {
             }
         };
         let reset = {
-            let account = account;
-            let placed = placed;
             move |_: ClickEvent| {
                 account.set(START);
                 placed.set(None);

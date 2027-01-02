@@ -257,8 +257,6 @@ impl RenderOnce for AiStudio03 {
         let lines = diff_at(&current, shown);
         let summary = summary_of(&lines);
         let restore = {
-            let notice = notice;
-            let picked = picked;
             move |_| {
                 let restored = restored_from(&versions.peek(), *picked.peek());
                 let number = restored.number;
@@ -291,10 +289,7 @@ impl RenderOnce for AiStudio03 {
                                         .aria_pressed(version.number == shown)
                                         .on_click({
                                             let number = version.number;
-                                            {
-                                                let picked = picked;
-                                                move |_| picked.set(number)
-                                            }
+                                            { move |_| picked.set(number) }
                                         })
                                         .child(
                                             Avatar::new()

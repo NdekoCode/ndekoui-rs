@@ -259,15 +259,12 @@ impl RenderOnce for Comment05 {
         let is_peeking = current == ThreadState::Peeking;
         let is_open = current == ThreadState::Open;
         let move_to = {
-            let has_acted = has_acted;
             move |next: ThreadState| {
                 has_acted.set(true);
                 state.set(next);
             }
         };
         let toggle_resolved = {
-            let is_open = is_open;
-            let move_to = move_to;
             move |_| {
                 if is_open {
                     move_to(ThreadState::Resolved);

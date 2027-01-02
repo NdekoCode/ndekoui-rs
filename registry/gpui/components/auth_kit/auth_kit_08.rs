@@ -293,10 +293,6 @@ impl RenderOnce for AuthKit08 {
         let password_error = use_signal(window, cx, || None::<String>);
 
         let pick = {
-            let password = password;
-            let password_error = password_error;
-            let picked = picked;
-            let step = step;
             move |account: Account| {
                 let has_session = account.has_session;
                 picked.set(Some(account));
@@ -310,8 +306,6 @@ impl RenderOnce for AuthKit08 {
             }
         };
         let remove = {
-            let accounts = accounts;
-            let is_managing = is_managing;
             move |email: String| {
                 accounts.write().retain(|account| account.email != email);
                 let is_empty = accounts.peek().is_empty();
@@ -320,15 +314,8 @@ impl RenderOnce for AuthKit08 {
                 }
             }
         };
-        let open_list = {
-            let step = step;
-            move |_: ()| step.set(Step::List)
-        };
+        let open_list = { move |_: ()| step.set(Step::List) };
         let open_add = {
-            let draft = draft;
-            let draft_error = draft_error;
-            let is_managing = is_managing;
-            let step = step;
             move |_: ()| {
                 draft.set(String::new());
                 draft_error.set(None);
@@ -337,18 +324,12 @@ impl RenderOnce for AuthKit08 {
             }
         };
         let change_draft = {
-            let draft = draft;
-            let draft_error = draft_error;
             move |text: String| {
                 draft.set(text);
                 draft_error.set(None);
             }
         };
         let add_account = {
-            let accounts = accounts;
-            let draft = draft;
-            let draft_error = draft_error;
-            let step = step;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = add_problem_of(&draft.peek(), &accounts.peek());
@@ -363,19 +344,12 @@ impl RenderOnce for AuthKit08 {
             }
         };
         let change_password = {
-            let password = password;
-            let password_error = password_error;
             move |text: String| {
                 password.set(text);
                 password_error.set(None);
             }
         };
         let sign_in = {
-            let accounts = accounts;
-            let password = password;
-            let password_error = password_error;
-            let picked = picked;
-            let step = step;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = password_problem_of(&password.peek());
@@ -401,7 +375,6 @@ impl RenderOnce for AuthKit08 {
             .unwrap_or_default();
         let chosen_email = chosen.map(|account| account.email).unwrap_or_default();
         let shown_step = Drawing::new({
-            let current = current;
             move || match current {
                 Step::List => Roots::new()
                     .child(
@@ -452,10 +425,7 @@ impl RenderOnce for AuthKit08 {
                                 parent.child(
                                     StepAction::new()
                                         .is_quiet(true)
-                                        .on_action({
-                                            let is_managing = is_managing;
-                                            move |_| is_managing.toggle()
-                                        })
+                                        .on_action({ move |_| is_managing.toggle() })
                                         .child(manage_label_of(managing)),
                                 )
                             }),

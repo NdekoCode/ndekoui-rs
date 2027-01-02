@@ -363,10 +363,7 @@ impl RenderRoots for ShareProject {
                 access.set(next);
             }
         };
-        let change_link_level = {
-            let link_level = link_level;
-            move |level: &'static str| link_level.set(level)
-        };
+        let change_link_level = { move |level: &'static str| link_level.set(level) };
         let title = format!("Share {PROJECT_NAME}");
         let link_text = format!("https://{PROJECT_LINK}");
         Roots::new()

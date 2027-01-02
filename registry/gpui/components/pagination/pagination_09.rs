@@ -164,7 +164,6 @@ impl RenderOnce for Pagination09 {
         let page_value = current as f64;
         let total_value = total_pages as f64;
         let show_page = {
-            let total_pages = total_pages;
             move |target: i64| {
                 let at_least_first = target.max(FIRST_PAGE);
                 let next_current = at_least_first.min(total_pages);
@@ -172,14 +171,12 @@ impl RenderOnce for Pagination09 {
             }
         };
         let go_to_page = {
-            let show_page = show_page;
             move |_: ClickEvent, target: i64| {
                 prevent_default();
                 show_page(target);
             }
         };
         let change_page_size = {
-            let page_size = page_size;
             move |value: Option<String>| {
                 let Some(value) = value else {
                     return;
@@ -253,7 +250,6 @@ impl RenderOnce for Pagination09 {
                                             .aria_label("Go to previous page")
                                             .is_disabled(is_first_page)
                                             .on_click({
-                                                let go_to_page = go_to_page;
                                                 move |event| go_to_page(event, previous_page)
                                             })
                                             .child(ChevronLeftIcon::new()),
@@ -274,8 +270,6 @@ impl RenderOnce for Pagination09 {
                                                 |parent, text| parent.aria_current(text),
                                             )
                                             .on_click({
-                                                let go_to_page = go_to_page;
-                                                let page_number = page_number;
                                                 move |event| go_to_page(event, page_number)
                                             })
                                             .when(page_number == current, |parent| {

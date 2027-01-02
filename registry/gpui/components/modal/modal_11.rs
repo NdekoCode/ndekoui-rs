@@ -471,10 +471,7 @@ impl RenderOnce for ResultRow {
             .id(option_id)
             .role(Role::ListBoxOption)
             .aria_selected(is_active)
-            .on_pointer_move({
-                let result_id = result_id;
-                move |_| on_hover.call(result_id)
-            })
+            .on_pointer_move({ move |_| on_hover.call(result_id) })
             .on_click(move |_| on_pick.call(result_id))
             .when(is_active, |parent| {
                 parent.child(TravelMark::new(travel, transition).look(tint_look()))
@@ -631,7 +628,6 @@ impl RenderRoots for SearchPeopleContent {
         );
         let token_rows = token.rows();
         let focus_input = {
-            let input_ref = input_ref;
             move |_| {
                 if let Some(element) = input_ref() {
                     spawn(async move {
@@ -641,8 +637,6 @@ impl RenderRoots for SearchPeopleContent {
             }
         };
         let change_query = {
-            let has_token = has_token;
-            let query = query;
             move |event: FormEvent| {
                 let value = event.value();
                 let types_the_token = !*has_token.peek() && value.starts_with('@');
@@ -657,8 +651,6 @@ impl RenderRoots for SearchPeopleContent {
         let moving_results = results.clone();
         let moving_base = base_id.clone();
         let move_active = {
-            let active_id = active_id;
-            let shown_active_id = shown_active_id;
             move |step: i64| {
                 if moving_results.is_empty() {
                     return;
@@ -672,7 +664,6 @@ impl RenderRoots for SearchPeopleContent {
             }
         };
         let handle_key_down = {
-            let picked_id = picked_id;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
                 if key == WebKey::ArrowDown {
@@ -785,13 +776,11 @@ impl RenderRoots for SearchPeopleContent {
                                                     .is_active(shown_active_id == Some(result.id))
                                                     .is_picked(current_pick == Some(result.id))
                                                     .on_hover({
-                                                        let active_id = active_id;
                                                         move |result_id: &'static str| {
                                                             active_id.set(Some(result_id))
                                                         }
                                                     })
                                                     .on_pick({
-                                                        let picked_id = picked_id;
                                                         move |result_id: &'static str| {
                                                             picked_id.set(Some(result_id))
                                                         }

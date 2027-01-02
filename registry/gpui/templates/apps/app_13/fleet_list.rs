@@ -80,10 +80,7 @@ impl RenderOnce for VehicleButton {
             .look(cn([row_look(), row_look_of(row.is_selected)]))
             .aria_pressed(row.is_selected)
             .data(format!("vehicle={id}"), true)
-            .on_click({
-                let id = id;
-                move |_| on_select.call(id)
-            })
+            .on_click({ move |_| on_select.call(id) })
             .child(
                 div()
                     .look(
@@ -163,13 +160,11 @@ impl RenderOnce for FleetList {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { fleet, .. } = self;
 
-        let fleet = fleet;
         let rows = fleet.read().vehicle_rows();
         let is_empty = rows.is_empty();
         let query = fleet.read().query.clone();
         let filter = fleet.read().filter.label();
         let walk = {
-            let fleet = fleet;
             move |event: KeyDownEvent| {
                 let step = step_of(&html::key_of(&event).to_string());
                 if step == 0 {
@@ -186,10 +181,7 @@ impl RenderOnce for FleetList {
                 SearchField::new()
                     .label("Search a vehicle")
                     .value(query)
-                    .on_change({
-                        let fleet = fleet;
-                        move |text: String| fleet.write().query = text
-                    }),
+                    .on_change({ move |text: String| fleet.write().query = text }),
             )
             .child(
                 Segments::new()
@@ -197,10 +189,7 @@ impl RenderOnce for FleetList {
                     .label("Status")
                     .value(filter)
                     .segments(filter_segments())
-                    .on_value_change({
-                        let fleet = fleet;
-                        move |label: String| fleet.write().show_filter(&label)
-                    })
+                    .on_value_change({ move |label: String| fleet.write().show_filter(&label) })
                     .item_look(Look::new().flex_1()),
             )
             .when(is_empty, |parent| {
@@ -209,10 +198,7 @@ impl RenderOnce for FleetList {
                         .title("No vehicle here")
                         .line("Try another name, or look at the whole fleet again.")
                         .action("Show all vehicles")
-                        .on_action({
-                            let fleet = fleet;
-                            move |()| fleet.write().clear_filters()
-                        }),
+                        .on_action({ move |()| fleet.write().clear_filters() }),
                 )
             })
             .child(
@@ -224,10 +210,7 @@ impl RenderOnce for FleetList {
                     .children(rows.into_iter().map(|row| {
                         VehicleButton::new(row.clone())
                             .key(row.id.to_string())
-                            .on_select({
-                                let fleet = fleet;
-                                move |id: u32| fleet.write().selected = Some(id)
-                            })
+                            .on_select({ move |id: u32| fleet.write().selected = Some(id) })
                     })),
             )
     }

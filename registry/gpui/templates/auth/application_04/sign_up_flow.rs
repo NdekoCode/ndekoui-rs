@@ -128,10 +128,6 @@ impl RenderRoots for SignUpFlow {
         let creating = is_creating();
 
         use_cleanup_effect(window, cx, {
-            let has_moved = has_moved;
-            let is_creating = is_creating;
-            let password = password;
-            let step = step;
             move || {
                 if !is_creating() {
                     return;
@@ -154,31 +150,24 @@ impl RenderRoots for SignUpFlow {
         });
 
         let change_name = {
-            let name = name;
-            let name_error = name_error;
             move |value: String| {
                 name.set(value);
                 name_error.set(None);
             }
         };
         let change_email = {
-            let email = email;
-            let email_error = email_error;
             move |value: String| {
                 email.set(value);
                 email_error.set(None);
             }
         };
         let change_password = {
-            let password_error = password_error;
             move |value: String| {
                 password.set(value);
                 password_error.set(None);
             }
         };
         let mount_name = {
-            let has_moved = has_moved;
-            let name_node = name_node;
             move |event: FocusHandle| {
                 let node = event;
                 name_node.set(Some(node.clone()));
@@ -187,15 +176,8 @@ impl RenderRoots for SignUpFlow {
                 }
             }
         };
-        let mount_email = {
-            let email_node = email_node;
-            move |event: FocusHandle| email_node.set(Some(event))
-        };
+        let mount_email = { move |event: FocusHandle| email_node.set(Some(event)) };
         let submit = {
-            let email_error = email_error;
-            let name_error = name_error;
-            let password_error = password_error;
-            let password_node = password_node;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_creating.peek() {
@@ -231,7 +213,6 @@ impl RenderRoots for SignUpFlow {
         };
 
         let shown_step = Drawing::new({
-            let current_step = current_step;
             move || {
                 match current_step {
                 Step::Form => {

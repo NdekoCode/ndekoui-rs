@@ -97,10 +97,7 @@ fn drag_steps(
         let value = from + offset;
         let delay = key_delay_of(index, start_after, DRAG_STEP_MS);
         let after = delay as f64;
-        let step = AutoplayStep::new(after, {
-            let write = write;
-            move || write(value)
-        });
+        let step = AutoplayStep::new(after, { move || write(value) });
         steps.push(step);
     }
     steps
@@ -174,8 +171,6 @@ impl RenderOnce for Pricing03 {
         let period_value = period_value_of(usage.period);
         let is_fix_pressed = pressed() == Some(FIX);
         let fix_seats = {
-            let notice = notice;
-            let seats = seats;
             move || {
                 let Some(notice) = notice else {
                     return;
@@ -184,9 +179,6 @@ impl RenderOnce for Pricing03 {
             }
         };
         let start_over = {
-            let hours_per_person = hours_per_person;
-            let period = period;
-            let seats = seats;
             move || {
                 seats.set(START.seats);
                 hours_per_person.set(START.hours_per_person);
@@ -194,7 +186,6 @@ impl RenderOnce for Pricing03 {
             }
         };
         let seats_text_of = use_callback(window, cx, {
-            let usage = usage;
             move |value: f64| {
                 let value_usage = Usage {
                     seats: value,
@@ -206,7 +197,6 @@ impl RenderOnce for Pricing03 {
             }
         });
         let hours_text_of = use_callback(window, cx, {
-            let usage = usage;
             move |value: f64| {
                 let value_usage = Usage {
                     hours_per_person: value,
@@ -220,7 +210,6 @@ impl RenderOnce for Pricing03 {
         let write_seats = move |value: f64| seats.set(value);
         let write_hours = move |value: f64| hours_per_person.set(value);
         let change_period = {
-            let period = period;
             move |value: String| {
                 let Some(next) = period_of_value(&value) else {
                     return;

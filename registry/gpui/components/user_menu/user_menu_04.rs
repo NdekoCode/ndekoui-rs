@@ -162,7 +162,6 @@ impl RenderOnce for UserMenu04 {
         let current = use_signal(window, cx, || ACCOUNTS[0].mail.to_string());
         let is_switching = use_signal(window, cx, || false);
         use_cleanup_effect(window, cx, {
-            let is_switching = is_switching;
             move || {
                 if !is_switching() {
                     return;
@@ -179,8 +178,6 @@ impl RenderOnce for UserMenu04 {
         });
         let account = account_of(&current());
         let choose = {
-            let current = current;
-            let is_switching = is_switching;
             move |mail: String| {
                 current.set(mail);
                 is_switching.set(true);

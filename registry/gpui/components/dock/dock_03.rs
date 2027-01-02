@@ -307,11 +307,7 @@ impl RenderOnce for PlaceTab {
             .when_some(current_of(phone.read().place == index), |parent, text| {
                 parent.aria_current(text)
             })
-            .on_click({
-                let index = index;
-                let phone = phone;
-                move |_| phone.write().visit(index)
-            })
+            .on_click({ move |_| phone.write().visit(index) })
             .child((PLACES[index].icon).draw().into_any_element())
             .when(phone.read().place == index, |parent| {
                 parent.child(div().look(mark_look()).data("aria-hidden", true))
@@ -348,8 +344,6 @@ impl RenderOnce for Dock03 {
         let id = use_id(window, cx);
         let create_id = use_signal(window, cx, || id);
         let press_key = {
-            let create_id = create_id;
-            let phone = phone;
             move |event: KeyDownEvent| {
                 let is_closing =
                     html::key_of(&event).to_string() == "Escape" && phone.peek().is_creating;
@@ -361,7 +355,6 @@ impl RenderOnce for Dock03 {
             }
         };
         let toggle = {
-            let phone = phone;
             move |_: ClickEvent| {
                 let is_creating = phone.peek().is_creating;
                 phone.write().is_creating = !is_creating;
@@ -419,10 +412,11 @@ impl RenderOnce for Dock03 {
             }))
             .when(phone.read().is_creating, |parent| {
                 parent
-                    .child(html::tag().look(veil_look()).on_click({
-                        let phone = phone;
-                        move |_| phone.write().is_creating = false
-                    }))
+                    .child(
+                        html::tag()
+                            .look(veil_look())
+                            .on_click({ move |_| phone.write().is_creating = false }),
+                    )
                     .child(
                         div()
                             .look(
@@ -443,11 +437,7 @@ impl RenderOnce for Dock03 {
                                 html::button()
                                     .key(index)
                                     .look(cn([choice_look(), delay_style_of(index)]))
-                                    .on_click({
-                                        let index = index;
-                                        let phone = phone;
-                                        move |_| phone.write().create(index)
-                                    })
+                                    .on_click({ move |_| phone.write().create(index) })
                                     .child((CREATIONS[index].icon).draw().into_any_element())
                                     .child(CREATIONS[index].name)
                             })),

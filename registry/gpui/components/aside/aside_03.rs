@@ -571,7 +571,6 @@ impl RenderOnce for FilterChip {
             ..
         } = self;
 
-        let filters = filters;
         let presence = use_row_presence(window, cx, presence, motion);
         let filter = shown.filter;
         let remove = move |_| {
@@ -716,14 +715,12 @@ impl RenderOnce for TaskFilters {
         let due_value = preset_of(current.due).key;
         let own_footer_look = cn([footer_look(), aside_surface_look()]);
         let change_priorities = {
-            let filters = filters;
             move |values: Vec<String>| {
                 let priorities = priorities_of(&values);
                 filters.write().priorities = priorities;
             }
         };
         let change_due = {
-            let filters = filters;
             move |value: String| {
                 let preset = preset_of_key(&value);
                 if let Some(preset) = preset {
@@ -765,8 +762,6 @@ impl RenderOnce for TaskFilters {
                                 .is_checked(current.statuses.contains(&status))
                                 .count(count_where(|task| task.status == status))
                                 .on_toggle({
-                                    let filters = filters;
-                                    let status = status;
                                     move |()| {
                                         let next = toggled(&filters.read().statuses, status);
                                         filters.write().statuses = next;
@@ -785,7 +780,6 @@ impl RenderOnce for TaskFilters {
                                     .is_checked(current.assignees.contains(&person.id))
                                     .count(count_where(|task| task.assignee == person.id))
                                     .on_toggle({
-                                        let filters = filters;
                                         let person = *person;
                                         move |()| {
                                             let next =

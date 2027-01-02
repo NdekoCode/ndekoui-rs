@@ -130,8 +130,6 @@ impl RenderOnce for Application10 {
         let is_send_pressed = pressed == Some("send");
         let step_in_progress = step_in_progress_of(&state);
         let send = {
-            let can_send = can_send;
-            let session = session;
             move |()| {
                 if !can_send {
                     return;
@@ -139,12 +137,8 @@ impl RenderOnce for Application10 {
                 session.act(ResearchAction::Sent);
             }
         };
-        let type_draft = {
-            let session = session;
-            move |text: String| session.act(ResearchAction::Typed(text))
-        };
+        let type_draft = { move |text: String| session.act(ResearchAction::Typed(text)) };
         let decide = {
-            let session = session;
             move |decision: Decision| {
                 session.act(ResearchAction::Decided(decision));
                 focus_later("[data-request]");
@@ -161,23 +155,19 @@ impl RenderOnce for Application10 {
             }
         };
         let open_sheet = {
-            let session = session;
             move |()| {
                 session.act(ResearchAction::Sheet(true));
                 focus_later("[data-sheet-close=\"memo\"]");
             }
         };
         let close_sheet = {
-            let session = session;
             move |()| {
                 session.act(ResearchAction::Sheet(false));
                 focus_later("[data-memo-open]");
             }
         };
-        let toggle_section = {
-            let session = session;
-            move |id: &'static str| session.act(ResearchAction::SectionToggled(id))
-        };
+        let toggle_section =
+            { move |id: &'static str| session.act(ResearchAction::SectionToggled(id)) };
 
         ClockGate::new().is_active(is_in_view).child(
             html::tag()
@@ -209,10 +199,7 @@ impl RenderOnce for Application10 {
                                         .cost_usd(state.cost_usd)
                                         .is_memo_being_written(is_memo_being_written)
                                         .can_replay(can_replay)
-                                        .on_replay({
-                                            let session = session;
-                                            move |()| session.restart()
-                                        })
+                                        .on_replay({ move |()| session.restart() })
                                         .on_open_memo(open_sheet),
                                 )
                                 .child(

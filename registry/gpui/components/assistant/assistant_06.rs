@@ -230,9 +230,6 @@ impl RenderOnce for Assistant06 {
         let has_past = !past.read().is_empty();
         let has_parts = !parts.read().is_empty();
         let apply = {
-            let is_lost = is_lost;
-            let parts = parts;
-            let past = past;
             move |next: Vec<Part>| {
                 let before = parts();
                 past.write().push(before);
@@ -241,9 +238,6 @@ impl RenderOnce for Assistant06 {
             }
         };
         let ask = {
-            let apply = apply;
-            let draft = draft;
-            let is_lost = is_lost;
             move |question: String| {
                 let next = parts_of(&question);
                 if next.is_empty() {
@@ -255,7 +249,6 @@ impl RenderOnce for Assistant06 {
             }
         };
         let undo = {
-            let parts = parts;
             move |_| {
                 let before = past.write().pop();
                 if let Some(before) = before {
@@ -271,8 +264,6 @@ impl RenderOnce for Assistant06 {
             .note("Fictional invoices.")
             .child(control::form(
                 {
-                    let ask = ask;
-                    let draft = draft;
                     move |_: FormEvent| {
                         prevent_default();
                         ask(draft());
@@ -286,7 +277,6 @@ impl RenderOnce for Assistant06 {
                             .aria_label("Ask the table")
                             .placeholder("Which ones are unpaid in Bergen?")
                             .on_value_change({
-                                let is_lost = is_lost;
                                 move |next: String| {
                                     draft.set(next);
                                     is_lost.set(false);
@@ -344,8 +334,6 @@ impl RenderOnce for Assistant06 {
                                                 .variant(ButtonVariant::Ghost)
                                                 .aria_label(format!("Remove {}", label_of(part)))
                                                 .on_click({
-                                                    let apply = apply;
-                                                    let parts = parts;
                                                     move |_| {
                                                         let mut next = parts();
                                                         next.retain(|kept| *kept != part);
@@ -361,11 +349,7 @@ impl RenderOnce for Assistant06 {
                                 .key(example)
                                 .size(ButtonSize::Sm)
                                 .variant(ButtonVariant::Outline)
-                                .on_click({
-                                    let ask = ask;
-                                    let example = example;
-                                    move |_| ask(example.to_string())
-                                })
+                                .on_click({ move |_| ask(example.to_string()) })
                                 .child(example)
                         }))
                     })

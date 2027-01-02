@@ -317,10 +317,7 @@ impl RenderOnce for UploadPanel {
                             Button::new()
                                 .size(ButtonSize::Sm)
                                 .variant(ButtonVariant::Outline)
-                                .on_click({
-                                    let desk = desk;
-                                    move |_| desk.write().retry()
-                                })
+                                .on_click({ move |_| desk.write().retry() })
                                 .child(RotateCcwIcon::new())
                                 .child("Go on"),
                         ),
@@ -386,7 +383,6 @@ impl RenderOnce for FocusPanel {
         let Self { desk, .. } = self;
 
         let toggle_pause = {
-            let desk = desk;
             move |_: ClickEvent| {
                 let is_paused = desk.peek().is_focus_paused;
                 desk.write().is_focus_paused = !is_paused;
@@ -476,7 +472,6 @@ impl RenderOnce for CallPanel {
         let Self { desk, .. } = self;
 
         let toggle_mute = {
-            let desk = desk;
             move |_: ClickEvent| {
                 let is_muted = desk.peek().is_muted;
                 desk.write().is_muted = !is_muted;
@@ -571,7 +566,6 @@ impl RenderOnce for Dock04 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let desk = use_signal(window, cx, Desk::new);
         use_cleanup_effect(window, cx, {
-            let desk = desk;
             move || {
                 let timer = start_interval(
                     {
@@ -584,7 +578,6 @@ impl RenderOnce for Dock04 {
             }
         });
         let press_key = {
-            let desk = desk;
             move |event: KeyDownEvent| {
                 if html::key_of(&event).to_string() == "Escape" {
                     desk.write().open = None;
@@ -636,8 +629,6 @@ impl RenderOnce for Dock04 {
                                                 .aria_label(name_of(activity))
                                                 .aria_expanded(desk.read().open == Some(activity))
                                                 .on_click({
-                                                    let activity = activity;
-                                                    let desk = desk;
                                                     move |_| desk.write().toggle(activity)
                                                 })
                                                 .child(

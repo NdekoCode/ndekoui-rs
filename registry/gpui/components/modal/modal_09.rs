@@ -751,7 +751,6 @@ impl RenderOnce for FeedbackForm {
             }
         };
         let send = {
-            let action = action;
             move |_: FormEvent| {
                 prevent_default();
                 if !has_message {
@@ -863,10 +862,7 @@ impl RenderOnce for FeedbackForm {
                         .when_some(attachment(), |parent, attachment| {
                             parent.attachment(attachment)
                         })
-                        .on_attach({
-                            let attachment = attachment;
-                            move |picked: Attachment| attachment.set(Some(picked))
-                        })
+                        .on_attach({ move |picked: Attachment| attachment.set(Some(picked)) })
                         .on_remove(move |_| attachment.set(None)),
                 )
                 .child(
@@ -1046,7 +1042,6 @@ impl RenderOnce for FeedbackContent {
         let list = use_presence_list(window, cx, &steps, step_key_of, PresenceMode::PopLayout);
         let rows = list.rows();
         let send_more = {
-            let is_sent = is_sent;
             move |_| {
                 *form_key.write() += 1;
                 is_sent.set(false);
@@ -1057,14 +1052,8 @@ impl RenderOnce for FeedbackContent {
             .children(rows.into_iter().map(|row| {
                 StepRow::new(row.item, row.presence, step_variants, kind())
                     .key(row.key.clone())
-                    .on_kind_change({
-                        let kind = kind;
-                        move |next_kind: FeedbackKind| kind.set(next_kind)
-                    })
-                    .on_sent({
-                        let is_sent = is_sent;
-                        move |_| is_sent.set(true)
-                    })
+                    .on_kind_change({ move |next_kind: FeedbackKind| kind.set(next_kind) })
+                    .on_sent({ move |_| is_sent.set(true) })
                     .on_send_more(send_more)
             }))
     }

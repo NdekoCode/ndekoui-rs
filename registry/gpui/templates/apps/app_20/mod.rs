@@ -79,10 +79,7 @@ impl RenderOnce for App20 {
                     .overflow_hidden(),
             )
             .tabindex(-1)
-            .on_key_down({
-                let journal = journal;
-                move |event: KeyDownEvent| act_on_key(&event, journal)
-            })
+            .on_key_down({ move |event: KeyDownEvent| act_on_key(&event, journal) })
             .child(
                 div()
                     .look(Look::new().min_h_0().flex_1().overflow_y_scroll())
@@ -145,7 +142,6 @@ impl RenderOnce for App20 {
                                             .value(view.label())
                                             .segments(view_segments())
                                             .on_value_change({
-                                                let journal = journal;
                                                 move |label: String| {
                                                     journal.write().view = view_named(&label);
                                                 }

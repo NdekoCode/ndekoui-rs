@@ -88,17 +88,12 @@ impl RenderOnce for Table18 {
         let cannot_go_forward = index + 1 >= page_count;
         let last_index = page_count.saturating_sub(1);
         let sort = {
-            let page_index = page_index;
-            let sorting = sorting;
             move |column: AccountColumn| {
                 sorting.with_mut(|current| *current = next_sorting(*current, column));
                 page_index.set(0);
             }
         };
         let change_page_size = {
-            let index = index;
-            let page_index = page_index;
-            let size = size;
             move |value: Option<String>| {
                 let Some(value) = value else {
                     return;
@@ -204,10 +199,7 @@ impl RenderOnce for Table18 {
                                         Button::new()
                                             .size(ButtonSize::Icon)
                                             .variant(ButtonVariant::Outline)
-                                            .on_click({
-                                                let page_index = page_index;
-                                                move |_| page_index.set(0)
-                                            })
+                                            .on_click({ move |_| page_index.set(0) })
                                             .disabled(cannot_go_back)
                                             .aria_label("Go to first page")
                                             .child(ChevronFirstIcon::new()),
@@ -219,8 +211,6 @@ impl RenderOnce for Table18 {
                                             .size(ButtonSize::Icon)
                                             .variant(ButtonVariant::Outline)
                                             .on_click({
-                                                let index = index;
-                                                let page_index = page_index;
                                                 move |_| page_index.set(index.saturating_sub(1))
                                             })
                                             .disabled(cannot_go_back)
@@ -233,10 +223,7 @@ impl RenderOnce for Table18 {
                                         Button::new()
                                             .size(ButtonSize::Icon)
                                             .variant(ButtonVariant::Outline)
-                                            .on_click({
-                                                let page_index = page_index;
-                                                move |_| page_index.set(index + 1)
-                                            })
+                                            .on_click({ move |_| page_index.set(index + 1) })
                                             .disabled(cannot_go_forward)
                                             .aria_label("Go to next page")
                                             .child(ChevronRightIcon::new()),

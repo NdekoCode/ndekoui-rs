@@ -141,7 +141,6 @@ fn use_glided_ys(window: &mut Window, cx: &mut App, values: &'static [f64], max:
     let shown = use_signal(window, cx, || ys_of(values, max));
     let running = use_signal(window, cx, || None::<Task>);
     use_reactive_effect(window, cx, (values, reduces_motion), {
-        let shown = shown;
         move |(values, reduces_motion)| {
             let target = ys_of(values, max);
             let current = shown.peek().clone();

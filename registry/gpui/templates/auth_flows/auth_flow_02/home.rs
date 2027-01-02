@@ -145,10 +145,7 @@ impl RenderRoots for HomeStep {
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::Icon)
                                         .aria_label(format!("Remove {}", passkey.device))
-                                        .on_click({
-                                            let session = session;
-                                            move |_| session.remove_passkey(passkey.id)
-                                        })
+                                        .on_click({ move |_| session.remove_passkey(passkey.id) })
                                         .child(Trash2Icon::new()),
                                 )
                         })),
@@ -161,10 +158,7 @@ impl RenderRoots for HomeStep {
                         Button::new()
                             .look(Look::new().w_full())
                             .size(ButtonSize::Lg)
-                            .on_click({
-                                let session = session;
-                                move |_| session.open_prompt()
-                            })
+                            .on_click({ move |_| session.open_prompt() })
                             .child(PlusIcon::new())
                             .child("Add a passkey"),
                     )

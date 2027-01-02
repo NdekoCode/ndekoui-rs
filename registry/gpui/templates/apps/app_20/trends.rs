@@ -86,7 +86,6 @@ impl RenderOnce for MetricButton {
             ..
         } = self;
 
-        let journal = journal;
         let is_shown = journal.read().metric == metric;
         html::button()
             .look(cn([metric_look(), metric_look_of(is_shown)]))

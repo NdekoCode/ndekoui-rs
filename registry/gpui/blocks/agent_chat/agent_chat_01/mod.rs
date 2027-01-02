@@ -490,7 +490,6 @@ impl RenderOnce for AgentChat01 {
         let message = spoken_unless(is_autoplaying, announcement);
         let sheet_expanded = is_sheet_open().to_string();
         use_reactive_effect(window, cx, (phase, sources_shown, follow_count), {
-            let follow = follow;
             move |_| {
                 follow.follow();
             }
@@ -577,7 +576,6 @@ impl RenderOnce for AgentChat01 {
                                                 ReplayButton::new()
                                                     .is_shown(can_replay)
                                                     .on_replay({
-                                                        let session = session;
                                                         move |_| session.restart()
                                                     }),
                                             )
@@ -591,7 +589,6 @@ impl RenderOnce for AgentChat01 {
                                                     .size(ButtonSize::Sm)
                                                     .aria_expanded(sheet_expanded == "true")
                                                     .on_click({
-                                                        let is_sheet_open = is_sheet_open;
                                                         move |_| is_sheet_open.set(true)
                                                     })
                                                     .child(ListChecksIcon::new())
@@ -651,7 +648,6 @@ impl RenderOnce for AgentChat01 {
                                                                         .r#type("button")
                                                                         .variant(ButtonVariant::Outline)
                                                                         .on_click({
-                                                                            let session = session;
                                                                             move |_| {
                                                                                 let text = PROMPT.to_string();
                                                                                 session.act(ChatAction::Typed(text));
@@ -711,15 +707,12 @@ impl RenderOnce for AgentChat01 {
                                                 |parent, pressed| parent.pressed(pressed),
                                             )
                                             .on_draft_change({
-                                                let session = session;
                                                 move |text: String| session.act(ChatAction::Typed(text))
                                             })
                                             .on_send({
-                                                let session = session;
                                                 move |_| session.act(ChatAction::Sent)
                                             })
                                             .on_decide({
-                                                let session = session;
                                                 move |decision| session.act(ChatAction::Decided(decision))
                                             }),
                                     ),
@@ -747,7 +740,6 @@ impl RenderOnce for AgentChat01 {
                                     .is_modal(false)
                                     .is_open(is_sheet_open())
                                     .on_close({
-                                        let is_sheet_open = is_sheet_open;
                                         move |_| is_sheet_open.set(false)
                                     })
                                     .panel_look(

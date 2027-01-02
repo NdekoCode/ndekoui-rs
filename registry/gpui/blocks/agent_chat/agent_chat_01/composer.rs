@@ -366,7 +366,6 @@ impl RenderOnce for Field {
         let looks = cn([shell_look(), field_shell_look()]);
         let shown_value = is_mounted().then_some(draft);
         let handle_keys = {
-            let can_send = can_send;
             let on_send = on_send.clone();
             move |event: KeyDownEvent| {
                 if !is_send_key(&event) {

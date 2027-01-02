@@ -153,15 +153,9 @@ impl RenderOnce for ActivityRow {
         let line_list = use_presence_list(window, cx, &lines, text_of, PresenceMode::PopLayout);
         let line_rows = line_list.rows();
         let has_rendered = use_hook(window, cx, || CopyValue::new(false));
-        use_effect(window, cx, {
-            let has_rendered = has_rendered;
-            move || has_rendered.set(true)
-        });
+        use_effect(window, cx, { move || has_rendered.set(true) });
         let starts_at_rest = !has_rendered.cloned();
-        let mark_glyph = Drawing::new({
-            let mark = mark;
-            move || mark_glyph_of(mark, starts_at_rest)
-        });
+        let mark_glyph = Drawing::new({ move || mark_glyph_of(mark, starts_at_rest) });
         div()
             .look(Look::new().flex().items_start().gap_3().px_4().py_2p5())
             .child(who)

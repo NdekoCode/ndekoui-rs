@@ -116,20 +116,17 @@ impl RenderOnce for EntryForm {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { journal, .. } = self;
 
-        let journal = journal;
         let draft = journal.read().draft.clone();
         let error = journal.read().error.clone();
         let has_saved = journal.read().day().mood.is_some();
         let picked = draft.mood.map_or("", Mood::label);
         let save = {
-            let journal = journal;
             move |_: FormEvent| {
                 prevent_default();
                 journal.write().save();
             }
         };
         let change_sleep = {
-            let journal = journal;
             move |values: Vec<f64>| {
                 if let Some(hours) = values.first() {
                     journal.write().draft.sleep = *hours;
@@ -149,7 +146,6 @@ impl RenderOnce for EntryForm {
                                 .value(picked)
                                 .aria_label("How the day felt")
                                 .on_value_change({
-                                    let journal = journal;
                                     move |label: String| journal.write().pick_mood(&label)
                                 })
                                 .children(MOODS.into_iter().map(|mood| {
@@ -204,7 +200,6 @@ impl RenderOnce for EntryForm {
                                 .value(draft.energy.label())
                                 .segments(energy_segments())
                                 .on_value_change({
-                                    let journal = journal;
                                     move |label: String| {
                                         journal.write().draft.energy = Energy::named(&label);
                                     }
@@ -217,10 +212,7 @@ impl RenderOnce for EntryForm {
                         .placeholder("A line about the day")
                         .rows(3)
                         .value(draft.note.clone())
-                        .on_value_change({
-                            let journal = journal;
-                            move |text: String| journal.write().draft.note = text
-                        }),
+                        .on_value_change({ move |text: String| journal.write().draft.note = text }),
                 )
                 .child(
                     div()
@@ -363,7 +355,6 @@ impl RenderOnce for EntryCard {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { journal, .. } = self;
 
-        let journal = journal;
         let is_editing = journal.read().is_editing;
         div()
             .look(
@@ -403,10 +394,7 @@ impl RenderOnce for EntryCard {
                             Button::new()
                                 .variant(ButtonVariant::Ghost)
                                 .size(ButtonSize::Sm)
-                                .on_click({
-                                    let journal = journal;
-                                    move |_| journal.write().is_editing = true
-                                })
+                                .on_click({ move |_| journal.write().is_editing = true })
                                 .child(PencilIcon::new())
                                 .child("Edit"),
                         )

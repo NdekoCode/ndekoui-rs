@@ -92,7 +92,6 @@ pub fn use_playlist(
         current,
     };
     use_effect(window, cx, {
-        let playlist = playlist;
         move || {
             if player.has_ended() {
                 playlist.step(1);
@@ -134,10 +133,7 @@ impl RenderOnce for Transport {
                     .size(ButtonSize::Icon)
                     .aria_label("Previous track")
                     .title("Previous track")
-                    .on_click({
-                        let playlist = playlist;
-                        move |_| playlist.go_back()
-                    })
+                    .on_click({ move |_| playlist.go_back() })
                     .child(SkipBackIcon::new()),
             )
             .child(PlayButton::new().player(playlist.player))

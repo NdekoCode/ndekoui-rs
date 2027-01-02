@@ -27,10 +27,7 @@ impl RenderOnce for Button44 {
         let own_star = i32::from(is_starred());
         let star_count = BASE_STARS + own_star;
         let star_count_value = f64::from(star_count);
-        let toggle_star = {
-            let is_starred = is_starred;
-            move |_| is_starred.toggle()
-        };
+        let toggle_star = { move |_| is_starred.toggle() };
         Button::new()
             .aria_pressed(is_starred())
             .on_click(toggle_star)

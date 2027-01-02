@@ -379,8 +379,6 @@ impl RenderOnce for FormPanel {
         );
         let spinner_rows = spinners.rows();
         let submit = {
-            let form = form;
-            let input_ref = input_ref;
             move |_: FormEvent| {
                 prevent_default();
                 let is_sending = form.submit();

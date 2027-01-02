@@ -105,7 +105,6 @@ impl RenderOnce for Dialog11 {
         let readonly = !is_idle;
         let disabled = !is_idle;
         let reset_on_open = {
-            let submit_state = submit_state;
             move |open: bool| {
                 if open {
                     submit_state.set(SubmitState::Idle);
@@ -113,7 +112,6 @@ impl RenderOnce for Dialog11 {
             }
         };
         let send_feedback = {
-            let submit_state = submit_state;
             move |_: FormEvent| {
                 prevent_default();
                 if !is_idle {

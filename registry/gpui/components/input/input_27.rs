@@ -138,8 +138,6 @@ impl RenderOnce for Input27 {
         let swap_rows = swap.rows();
         let text = text_when(is_searching(), "Searching");
         let change_query = {
-            let is_searching = is_searching;
-            let query = query;
             move |value: String| {
                 let next_query = value.clone();
                 query.set(next_query.clone());
@@ -147,7 +145,6 @@ impl RenderOnce for Input27 {
             }
         };
         use_cleanup_effect(window, cx, {
-            let query = query;
             move || {
                 let _ = query.read();
                 if !is_searching() {

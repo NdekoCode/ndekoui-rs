@@ -64,10 +64,7 @@ impl RenderOnce for Radio16 {
         let rating = use_signal(window, cx, || 0);
         let hover_rating = use_signal(window, cx, || 0);
         let shown_rating = shown_rating_of(hover_rating(), rating());
-        let clear_hover_rating = {
-            let hover_rating = hover_rating;
-            move |_| hover_rating.set(0)
-        };
+        let clear_hover_rating = { move |_| hover_rating.set(0) };
         div()
             .look(Look::new().flex().flex_col().gap_3())
             .child(
@@ -95,11 +92,7 @@ impl RenderOnce for Radio16 {
                         html::label()
                             .key(star)
                             .look(star_option_look())
-                            .on_mouse_enter({
-                                let hover_rating = hover_rating;
-                                let star = star;
-                                move |_| hover_rating.set(star as i32)
-                            })
+                            .on_mouse_enter({ move |_| hover_rating.set(star as i32) })
                             .child(
                                 RadioGroupItem::new()
                                     .look(Look::new().sr_only())

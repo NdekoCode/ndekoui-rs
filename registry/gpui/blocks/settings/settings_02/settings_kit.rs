@@ -493,9 +493,6 @@ pub fn use_settings_draft<V: SettingsValues>(
     let pending = use_signal(window, cx, || None::<V>);
     let status = use_signal(window, cx, || SaveStatus::Idle);
     use_cleanup_effect(window, cx, {
-        let pending = pending;
-        let saved = saved;
-        let status = status;
         move || {
             let is_saving = status() == SaveStatus::Saving;
             if !is_saving {
@@ -514,7 +511,6 @@ pub fn use_settings_draft<V: SettingsValues>(
         }
     });
     use_cleanup_effect(window, cx, {
-        let status = status;
         move || {
             let is_saved = status() == SaveStatus::Saved;
             if !is_saved {
@@ -1521,7 +1517,6 @@ impl RenderOnce for SegmentedChoice {
         let travel = thumb_travel_of(should_reduce_motion());
         let thumb = use_travel_group(window, cx);
         let change_value = {
-            let options = options;
             move |next: String| {
                 let found = options.iter().find(|option| option.value == next);
                 if let Some(option) = found {

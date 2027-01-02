@@ -111,7 +111,6 @@ impl RenderOnce for Generations {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let rows = studio.read().batch_rows();
         let is_empty = rows.is_empty();
         div()
@@ -132,10 +131,7 @@ impl RenderOnce for Generations {
             .children(rows.into_iter().map(|row| {
                 BatchSection::new(row.clone())
                     .key(row.id.to_string())
-                    .on_open({
-                        let studio = studio;
-                        move |id: u32| studio.write().show(id)
-                    })
+                    .on_open({ move |id: u32| studio.write().show(id) })
             }))
     }
 }
@@ -162,7 +158,6 @@ impl RenderOnce for Collection {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let pictures = studio.read().saved_pictures();
         if pictures.is_empty() {
             return div()
@@ -210,10 +205,7 @@ impl RenderOnce for Collection {
             .children(pictures.into_iter().map(|picture| {
                 PictureTile::new(picture.clone())
                     .key(picture.id.to_string())
-                    .on_open({
-                        let studio = studio;
-                        move |id: u32| studio.write().show(id)
-                    })
+                    .on_open({ move |id: u32| studio.write().show(id) })
             }))
             .into_any_element()
     }

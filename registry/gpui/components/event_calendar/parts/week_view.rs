@@ -160,10 +160,7 @@ fn day_heading(day: Moment, on_day_select: Option<EventHandler<Moment>>) -> AnyE
                 .when_some(aria_current_date_of(is_today_column), |parent, text| {
                     parent.aria_current(text)
                 })
-                .on_click({
-                    let day = day;
-                    move |_| on_day_select.call(day)
-                })
+                .on_click({ move |_| on_day_select.call(day) })
                 .children(day_heading_content(day)),
         )
         .into_any_element()

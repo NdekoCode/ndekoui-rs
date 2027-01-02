@@ -155,7 +155,6 @@ impl RenderOnce for RunTools {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { state, desk, .. } = self;
 
-        let desk = desk;
         let is_live = matches!(state, RunState::Running | RunState::Paused);
         let is_over = matches!(state, RunState::Done | RunState::Stopped);
         div()
@@ -164,10 +163,7 @@ impl RenderOnce for RunTools {
                 parent.child(
                     Button::new()
                         .size(ButtonSize::Sm)
-                        .on_click({
-                            let desk = desk;
-                            move |_| desk.write().toggle_pause()
-                        })
+                        .on_click({ move |_| desk.write().toggle_pause() })
                         .child(PlayIcon::new())
                         .child("Start"),
                 )
@@ -179,10 +175,7 @@ impl RenderOnce for RunTools {
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Sm)
                             .aria_keyshortcuts("P")
-                            .on_click({
-                                let desk = desk;
-                                move |_| desk.write().toggle_pause()
-                            })
+                            .on_click({ move |_| desk.write().toggle_pause() })
                             .map(|parent| {
                                 if state == RunState::Running {
                                     return parent.child(PauseIcon::new()).child("Pause");
@@ -195,10 +188,7 @@ impl RenderOnce for RunTools {
                             .look(Look::new().text_color(theme().destructive_ink))
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
-                            .on_click({
-                                let desk = desk;
-                                move |_| desk.write().stop()
-                            })
+                            .on_click({ move |_| desk.write().stop() })
                             .child(StopIcon::new())
                             .child("Stop"),
                     )
@@ -237,12 +227,10 @@ impl RenderOnce for NoteForm {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { desk, .. } = self;
 
-        let desk = desk;
         let note = desk.read().note.clone();
         let can_note = desk.read().can_note();
         let cannot_send = !can_note || note.trim().is_empty();
         let send = {
-            let desk = desk;
             move |_: FormEvent| {
                 prevent_default();
                 desk.write().send_note();

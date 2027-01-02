@@ -286,10 +286,7 @@ impl RenderOnce for VersionCard {
         html::button()
             .look(looks)
             .aria_pressed(is_current)
-            .on_click({
-                let version = version;
-                move |_| on_open.call(version)
-            })
+            .on_click({ move |_| on_open.call(version) })
             .child(
                 div()
                     .look(
@@ -493,7 +490,6 @@ impl RenderOnce for AgentChat02 {
         let send_look = pressed_solid_of(is_send_pressed);
         let shown_draft = is_field_mounted().then_some(state.draft.clone());
         let handle_keys = {
-            let session = session;
             move |event: KeyDownEvent| {
                 if !is_send_key(&event) {
                     return;
@@ -503,14 +499,12 @@ impl RenderOnce for AgentChat02 {
             }
         };
         let open_version = {
-            let session = session;
             move |version: u8| {
                 session.act(ArtifactAction::Version(version));
                 session.act(ArtifactAction::Sheet(true));
             }
         };
         let apply = {
-            let session = session;
             move |_: ()| {
                 session.act(ArtifactAction::Applying);
                 let applied = {
@@ -521,16 +515,12 @@ impl RenderOnce for AgentChat02 {
             }
         };
         let change_split = {
-            let dragged_split = dragged_split;
             move |next: f64| {
                 dragged_split.set(None);
                 split.set(next);
             }
         };
-        let act = {
-            let session = session;
-            move |action: ArtifactAction| session.act(action)
-        };
+        let act = { move |action: ArtifactAction| session.act(action) };
 
         ClockGate::new()
             .is_active(is_in_view)
@@ -562,7 +552,6 @@ impl RenderOnce for AgentChat02 {
                                 ]),
                             )
                             .on_mounted({
-                                let layout = layout;
                                 move |event| layout.set(Some(event))
                             })
                             .child(
@@ -629,7 +618,6 @@ impl RenderOnce for AgentChat02 {
                                                 ReplayButton::new()
                                                     .is_shown(can_replay)
                                                     .on_replay({
-                                                        let session = session;
                                                         move |_| session.restart()
                                                     }),
                                             ),
@@ -716,7 +704,6 @@ impl RenderOnce for AgentChat02 {
                                                     .aria_label("Message to the assistant")
                                                     .placeholder(placeholder_of(stage))
                                                     .on_input({
-                                                        let session = session;
                                                         move |event| {
                                                             session.act(ArtifactAction::Typed(event.value()))
                                                         }
@@ -732,7 +719,6 @@ impl RenderOnce for AgentChat02 {
                                                     .aria_label("Send the message")
                                                     .disabled(!can_send)
                                                     .on_click({
-                                                        let session = session;
                                                         move |_| session.act(ArtifactAction::Sent)
                                                     })
                                                     .child(ArrowUpIcon::new()),
@@ -777,7 +763,6 @@ impl RenderOnce for AgentChat02 {
                             .is_modal(false)
                             .is_open(state.is_sheet_open)
                             .on_close({
-                                let session = session;
                                 move |_| session.act(ArtifactAction::Sheet(false))
                             })
                             .panel_look(Look::new().h(relative(0.78)).px_4().pb_4())

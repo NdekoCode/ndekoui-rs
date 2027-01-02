@@ -423,15 +423,12 @@ impl RenderOnce for AmountPanel {
         let is_reset = is_full_range(current);
         let draft_label = range_label_of(current);
         let follow_pointer = {
-            let draft = draft;
-            let is_gliding = is_gliding;
             move |range: AmountRange| {
                 is_gliding.set(false);
                 draft.set(range);
             }
         };
         let jump_to = use_callback(window, cx, {
-            let is_gliding = is_gliding;
             let on_value_change = on_value_change.clone();
             move |range: AmountRange| {
                 is_gliding.set(true);

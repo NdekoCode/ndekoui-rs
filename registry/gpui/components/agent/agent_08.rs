@@ -80,16 +80,12 @@ impl RenderOnce for Agent08 {
         let chosen = variant();
         let rounds = [round()];
         let edit = {
-            let message = message;
-            let session = session;
             move |(memory_id, text): (&'static str, String)| {
                 session.act(MemoryAction::Edit { memory_id, text });
                 message.set("Memory saved".to_string());
             }
         };
         let change_pin = {
-            let message = message;
-            let session = session;
             move |(memory_id, is_pinned): (&'static str, bool)| {
                 session.act(MemoryAction::Pin {
                     memory_id,
@@ -99,8 +95,6 @@ impl RenderOnce for Agent08 {
             }
         };
         let forget = {
-            let message = message;
-            let session = session;
             move |memory_ids: Vec<&'static str>| {
                 let word = count_of(memory_ids.len(), "memory", Some("memories"));
                 session.act(MemoryAction::Forget(memory_ids));
@@ -108,8 +102,6 @@ impl RenderOnce for Agent08 {
             }
         };
         let start_over = {
-            let message = message;
-            let session = session;
             move |_: ClickEvent| {
                 message.set("Every memory is back".to_string());
                 round.with_mut(|current| *current += 1);
@@ -878,8 +870,6 @@ impl RenderOnce for AgentMemory {
         let list = use_presence_list(window, cx, &entries, ListEntry::key, PresenceMode::Sync);
         let rows = list.rows();
         let commit = {
-            let pending = pending;
-            let undone_keys = undone_keys;
             move |forget: PendingForget| {
                 let was_undone = undone_keys.read().contains(&forget.key);
                 if was_undone {
@@ -892,8 +882,6 @@ impl RenderOnce for AgentMemory {
             }
         };
         let hold_forget = {
-            let confirming_id = confirming_id;
-            let pending = pending;
             move |forget: PendingForget| {
                 let selector = format!("[data-undo=\"{}\"]", forget.key);
                 pending.write().push(forget.clone());
@@ -949,7 +937,6 @@ impl RenderOnce for AgentMemory {
             focus_later(selector);
         };
         let ask_forget_source = {
-            let confirming_id = confirming_id;
             move |memory_id: &'static str| {
                 confirming_id.set(Some(memory_id));
                 let selector = memory_selector_of(memory_id, "confirm");
@@ -957,7 +944,6 @@ impl RenderOnce for AgentMemory {
             }
         };
         let cancel_forget_source = {
-            let confirming_id = confirming_id;
             move |memory_id: &'static str| {
                 confirming_id.set(None);
                 let selector = memory_selector_of(memory_id, "source");
@@ -965,15 +951,12 @@ impl RenderOnce for AgentMemory {
             }
         };
         let start_edit = {
-            let confirming_id = confirming_id;
-            let editing_id = editing_id;
             move |memory_id: &'static str| {
                 editing_id.set(Some(memory_id));
                 confirming_id.set(None);
             }
         };
         let end_edit = {
-            let editing_id = editing_id;
             move |(memory_id, text): (&'static str, Option<String>)| {
                 editing_id.set(None);
                 if let Some(text) = text {
@@ -989,8 +972,6 @@ impl RenderOnce for AgentMemory {
             focus_later(selector);
         };
         let clear_search = {
-            let query = query;
-            let scopes = scopes;
             move |_: ClickEvent| {
                 query.set(String::new());
                 scopes.set(SCOPES.to_vec());
@@ -1082,10 +1063,7 @@ impl RenderOnce for AgentMemory {
                                         .look(Look::new().pl_8().pr_8())
                                         .id(search_id.clone())
                                         .value(searched.clone())
-                                        .on_value_change({
-                                            let query = query;
-                                            move |text: String| query.set(text)
-                                        })
+                                        .on_value_change({ move |text: String| query.set(text) })
                                         .r#type("search")
                                         .placeholder("Search what it remembers"),
                                 )
@@ -1478,17 +1456,12 @@ impl RenderOnce for MemoryRow {
         let source_label = format!("Source: {}, more actions", source.title);
         let shown_text = memory.text.clone();
         let start_edit = {
-            let draft = draft;
-            let memory_id = memory_id;
             move |_: ClickEvent| {
                 draft.set(shown_text.clone());
                 on_start_edit.call(memory_id);
             }
         };
         let save = {
-            let draft = draft;
-            let is_blank = is_blank;
-            let memory_id = memory_id;
             let on_end_edit = on_end_edit.clone();
             move || {
                 if is_blank {
@@ -1498,10 +1471,7 @@ impl RenderOnce for MemoryRow {
                 on_end_edit.call((memory_id, Some(trimmed)));
             }
         };
-        let cancel = {
-            let memory_id = memory_id;
-            move || on_end_edit.call((memory_id, None))
-        };
+        let cancel = { move || on_end_edit.call((memory_id, None)) };
         let field_keys = {
             let cancel = cancel.clone();
             let save = save.clone();
@@ -1629,7 +1599,6 @@ impl RenderOnce for MemoryRow {
                                     DropdownMenuItem::new()
                                         .variant(DropdownMenuItemVariant::Destructive)
                                         .on_click({
-                                            let memory_id = memory_id;
                                             move |_: ClickEvent| {
                                                 on_ask_forget_source.call(memory_id)
                                             }
@@ -1664,8 +1633,6 @@ impl RenderOnce for MemoryRow {
                                         .size(ButtonSize::IconSm)
                                         .aria_label(pin_label_of(is_pinned))
                                         .on_click({
-                                            let is_pinned = is_pinned;
-                                            let memory_id = memory_id;
                                             move |_: ClickEvent| {
                                                 on_pin.call((memory_id, !is_pinned))
                                             }

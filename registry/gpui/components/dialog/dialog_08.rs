@@ -43,17 +43,13 @@ impl RenderOnce for Dialog08 {
             Look::new().flex_1(),
         ]);
         let clear_on_open = {
-            let typed_name = typed_name;
             move |open: bool| {
                 if open {
                     typed_name.set("".to_string());
                 }
             }
         };
-        let update_typed_name = {
-            let typed_name = typed_name;
-            move |value: String| typed_name.set(value.clone())
-        };
+        let update_typed_name = { move |value: String| typed_name.set(value.clone()) };
         Dialog::new()
             .on_open_change(clear_on_open)
             .child(DialogTrigger::new().look(look).child("Delete project"))

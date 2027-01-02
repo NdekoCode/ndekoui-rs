@@ -192,10 +192,6 @@ impl RenderOnce for AiStudio09 {
         let spoken = spoken_index(elapsed(), voice(), speed());
 
         use_delay(window, cx, is_making, MAKE_MS, {
-            let elapsed = elapsed;
-            let is_making = is_making;
-            let is_playing = is_playing;
-            let stage = stage;
             move || {
                 is_making.set(false);
                 stage.set(Stage::Ready);
@@ -204,11 +200,6 @@ impl RenderOnce for AiStudio09 {
             }
         });
         use_steps(window, cx, is_playing, TICK_MS, {
-            let elapsed = elapsed;
-            let is_playing = is_playing;
-            let speed = speed;
-            let text = text;
-            let voice = voice;
             move || {
                 let next = *elapsed.peek() + TICK_MS as f64;
                 let end = length_ms_of(&text.peek(), *voice.peek(), *speed.peek());
@@ -222,10 +213,6 @@ impl RenderOnce for AiStudio09 {
         });
 
         let forget = {
-            let elapsed = elapsed;
-            let is_making = is_making;
-            let is_playing = is_playing;
-            let stage = stage;
             move || {
                 stage.set(Stage::Empty);
                 is_making.set(false);
@@ -234,8 +221,6 @@ impl RenderOnce for AiStudio09 {
             }
         };
         let make = {
-            let is_playing = is_playing;
-            let stage = stage;
             move |_| {
                 stage.set(Stage::Making);
                 is_playing.set(false);
@@ -272,8 +257,6 @@ impl RenderOnce for AiStudio09 {
                                             .value(text())
                                             .placeholder("Write what the voice should say")
                                             .on_value_change({
-                                                let forget = forget;
-                                                let text = text;
                                                 move |next: String| {
                                                     text.set(next);
                                                     forget();
@@ -312,7 +295,6 @@ impl RenderOnce for AiStudio09 {
                                             .step(0.1)
                                             .thumb_labels(vec!["Reading speed".to_string()])
                                             .on_value_change({
-                                                let forget = forget;
                                                 move |next: Vec<f64>| {
                                                     speed.set(next[0]);
                                                     forget();
@@ -332,8 +314,6 @@ impl RenderOnce for AiStudio09 {
                                     .look(voice_look_of(voice() == index))
                                     .aria_pressed(voice() == index)
                                     .on_click({
-                                        let forget = forget;
-                                        let voice = voice;
                                         move |_| {
                                             voice.set(index);
                                             forget();
@@ -427,10 +407,7 @@ impl RenderOnce for AiStudio09 {
                                             .look(Look::new().rounded_full())
                                             .size(ButtonSize::Icon)
                                             .aria_label(play_label_of(playing))
-                                            .on_click({
-                                                let playing = playing;
-                                                move |_| is_playing.set(!playing)
-                                            })
+                                            .on_click({ move |_| is_playing.set(!playing) })
                                             .map(|parent| {
                                                 if playing {
                                                     return parent.child(PauseIcon::new());

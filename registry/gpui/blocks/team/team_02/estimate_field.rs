@@ -164,9 +164,6 @@ impl RenderOnce for EstimateField {
         let cancel_look = cn([ghost_look, Look::new().ml_auto()]);
         let typed = draft();
         let change_open = {
-            let draft = draft;
-            let is_open = is_open;
-            let minutes = minutes;
             let on_change = on_change.clone();
             move |(next_open, reason): (bool, OpenChangeReason)| {
                 if next_open {
@@ -188,8 +185,6 @@ impl RenderOnce for EstimateField {
             InitialFocusTarget::Element(target_id)
         });
         let save = {
-            let draft = draft;
-            let is_open = is_open;
             let on_change = on_change.clone();
             move |_: FormEvent| {
                 prevent_default();
@@ -199,7 +194,6 @@ impl RenderOnce for EstimateField {
             }
         };
         let clear = {
-            let is_open = is_open;
             move |_| {
                 on_change.call(0);
                 is_open.set(false);
@@ -261,7 +255,6 @@ impl RenderOnce for EstimateField {
                                             .size(ControlSize::Sm)
                                             .value(typed.hours.clone())
                                             .on_value_change({
-                                                let draft = draft;
                                                 move |text: String| draft.write().hours = text
                                             }),
                                     )
@@ -290,7 +283,6 @@ impl RenderOnce for EstimateField {
                                             .size(ControlSize::Sm)
                                             .value(typed.minutes.clone())
                                             .on_value_change({
-                                                let draft = draft;
                                                 move |text: String| draft.write().minutes = text
                                             }),
                                     )
@@ -313,11 +305,7 @@ impl RenderOnce for EstimateField {
                                         .r#type("button")
                                         .variant(ButtonVariant::Secondary)
                                         .size(ButtonSize::Sm)
-                                        .on_click({
-                                            let draft = draft;
-                                            let preset = preset;
-                                            move |_| draft.set(draft_of(preset))
-                                        })
+                                        .on_click({ move |_| draft.set(draft_of(preset)) })
                                         .child(preset_label_of(preset))
                                 }),
                             ))

@@ -767,10 +767,7 @@ fn sentence_part_of(
         TemplatePart::Field(field) => *field,
     };
     let value = raw_value_of(values, field.id);
-    let change = {
-        let field = field;
-        move |next: String| on_value_change.call((field.id, next))
-    };
+    let change = { move |next: String| on_value_change.call((field.id, next)) };
     match field.kind {
         FieldKind::Choice(options) => {
             let choice = InlineChoice::new(field, options)
@@ -1006,8 +1003,6 @@ impl RenderOnce for TemplateEditor {
         };
         let sent = prompt.clone();
         let use_prompt = {
-            let is_ready = is_ready;
-            let send_state = send_state;
             move || {
                 if !is_ready {
                     return;
@@ -1341,8 +1336,6 @@ impl RenderOnce for TemplateList {
             active_id, query, ..
         } = self;
 
-        let active_id = active_id;
-        let query = query;
         let is_list_mounted = use_signal(window, cx, || false);
         let list_mark = use_id(window, cx);
         let highlight = use_travel_group(window, cx);
@@ -1357,8 +1350,6 @@ impl RenderOnce for TemplateList {
         let tab_stop_id = tab_stop_of(active, &matching);
         let shown_list_mark = is_list_mounted().then(|| list_mark.clone());
         let move_from_keys = {
-            let active_id = active_id;
-            let query = query;
             move |event: KeyDownEvent| {
                 let step = step_of(&html::key_of(&event));
                 if step == 0 {
@@ -1408,10 +1399,7 @@ impl RenderOnce for TemplateList {
                             .id(search_id.clone())
                             .r#type("search")
                             .value(typed.clone())
-                            .on_value_change({
-                                let query = query;
-                                move |next: String| query.set(next)
-                            })
+                            .on_value_change({ move |next: String| query.set(next) })
                             .placeholder("Search templates"),
                     ),
             )
@@ -1430,10 +1418,7 @@ impl RenderOnce for TemplateList {
                             .is_active(template.id == active)
                             .tab_index(tab_index_of(template.id, tab_stop_id))
                             .query(typed.clone())
-                            .on_activate({
-                                let active_id = active_id;
-                                move |id: &'static str| active_id.set(id)
-                            })
+                            .on_activate({ move |id: &'static str| active_id.set(id) })
                             .on_keys(move_from_keys.clone())
                     })),
             )
@@ -1587,8 +1572,6 @@ impl RenderOnce for PromptTemplates {
         let query = use_signal(window, cx, String::new);
         let values = use_signal(window, cx, seed_values);
         let change_value = {
-            let active_id = active_id;
-            let values = values;
             move |(field_id, value): (&'static str, String)| {
                 let template_id = active_id();
                 values.with_mut(|all| {
@@ -1597,18 +1580,12 @@ impl RenderOnce for PromptTemplates {
                 });
             }
         };
-        let activate_callback = use_callback(window, cx, {
-            let active_id = active_id;
-            move |id: &'static str| active_id.set(id)
-        });
+        let activate_callback =
+            use_callback(window, cx, { move |id: &'static str| active_id.set(id) });
         let fill_callback = use_callback(window, cx, {
-            let change_value = change_value;
             move |change: (&'static str, String)| change_value(change)
         });
         let reset_callback = use_callback(window, cx, {
-            let active_id = active_id;
-            let query = query;
-            let values = values;
             move |()| {
                 active_id.set(first_id);
                 query.set(String::new());
@@ -1655,7 +1632,6 @@ impl RenderOnce for PromptTemplates {
                             .template_id(row.item)
                             .values(values_for(&all_values, row.item))
                             .on_value_change({
-                                let change_value = change_value;
                                 move |change: (&'static str, String)| change_value(change)
                             })
                             .on_use({
@@ -1679,8 +1655,6 @@ fn steps_of_blank(blank: &DemoBlank, templates: PromptTemplatesHandle) -> Vec<Au
     let steps = typed.map(|(index, prefix)| {
         let after = key_delay_of(index, 800, 55) as f64;
         AutoplayStep::new(after, {
-            let field_id = field_id;
-            let templates = templates;
             move || templates.act(|actions| actions.fill.call((field_id, prefix.clone())))
         })
     });
@@ -1691,7 +1665,6 @@ fn steps_of_round(round: usize, templates: PromptTemplatesHandle) -> Vec<Autopla
     let fill = &DEMO_FILLS[round % DEMO_FILLS.len()];
     let template_id = fill.template_id;
     let mut steps = vec![AutoplayStep::new(1600.0, {
-        let templates = templates;
         move || {
             templates.act(|actions| actions.activate.call(template_id));
         }
@@ -1701,10 +1674,7 @@ fn steps_of_round(round: usize, templates: PromptTemplatesHandle) -> Vec<Autopla
     }
     let finish = (MORPH_HOLD_MS + DONE_HOLD_MS + 300) as f64;
     steps.extend([
-        AutoplayStep::new(900.0, {
-            let templates = templates;
-            move || templates.press()
-        }),
+        AutoplayStep::new(900.0, { move || templates.press() }),
         AutoplayStep::new(PRESS_LEAD, move || templates.use_prompt()),
         AutoplayStep::new(finish, hold),
     ]);
@@ -1733,8 +1703,6 @@ impl RenderOnce for Prompt07 {
         let templates = use_templates_handle(window, cx);
         let steps = steps_of_round(round(), templates);
         let options = AutoplayOptions::new().loop_after(2400.0).on_reset({
-            let message = message;
-            let templates = templates;
             move || {
                 templates.act(|actions| actions.reset.call(()));
                 message.set(String::new());
@@ -1744,7 +1712,6 @@ impl RenderOnce for Prompt07 {
         let autoplay = use_autoplay(window, cx, steps, options);
         let kept = use_kept_height(window, cx);
         let place_prompt = {
-            let message = message;
             move |prompt: String| {
                 let note = format!("Prompt placed in the composer: {prompt}");
                 message.set(note);

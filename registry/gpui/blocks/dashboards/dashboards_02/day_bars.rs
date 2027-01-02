@@ -353,30 +353,12 @@ impl RenderOnce for DayBars {
                             .role(Role::Group)
                             .tabindex(0)
                             .aria_label(plot_label)
-                            .on_mounted({
-                                let reading = reading;
-                                move |event| reading.mount(event)
-                            })
-                            .on_pointer_move({
-                                let reading = reading;
-                                move |event| reading.point_at(event)
-                            })
-                            .on_pointer_down({
-                                let reading = reading;
-                                move |event| reading.point_at(event)
-                            })
-                            .on_pointer_leave({
-                                let reading = reading;
-                                move |event| reading.leave(event)
-                            })
-                            .on_focus({
-                                let reading = reading;
-                                move |_| reading.focus()
-                            })
-                            .on_blur({
-                                let reading = reading;
-                                move |_| reading.blur()
-                            })
+                            .on_mounted({ move |event| reading.mount(event) })
+                            .on_pointer_move({ move |event| reading.point_at(event) })
+                            .on_pointer_down({ move |event| reading.point_at(event) })
+                            .on_pointer_leave({ move |event| reading.leave(event) })
+                            .on_focus({ move |_| reading.focus() })
+                            .on_blur({ move |_| reading.blur() })
                             .on_key_down(move |event| reading.step(event))
                             .children(scale.ticks.iter().map(|tick| {
                                 div()

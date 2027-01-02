@@ -52,8 +52,6 @@ impl RenderOnce for DevicePrompt {
         let checking = is_checking();
 
         use_delay(window, cx, is_checking, PROMPT_MS, {
-            let is_checking = is_checking;
-            let session = session;
             move || {
                 is_checking.set(false);
                 session.confirm_prompt();
@@ -61,8 +59,6 @@ impl RenderOnce for DevicePrompt {
         });
 
         let cancel = {
-            let is_checking = is_checking;
-            let session = session;
             move || {
                 is_checking.set(false);
                 session.cancel_prompt();
@@ -72,7 +68,6 @@ impl RenderOnce for DevicePrompt {
         Dialog::new()
             .open(session.is_prompt_open.cloned())
             .on_open_change({
-                let cancel = cancel;
                 move |next: bool| {
                     if !next {
                         cancel();
@@ -98,7 +93,6 @@ impl RenderOnce for DevicePrompt {
                             )
                             .data("aria-hidden", true)
                             .child(Swap::new().swap_key(checking.to_string()).content({
-                                let checking = checking;
                                 move || {
                                     if checking {
                                         LoaderCircleIcon::new()

@@ -98,7 +98,6 @@ pub fn use_auth_session(window: &mut Window, cx: &mut App) -> Session {
         is_checking: use_signal(window, cx, || false),
     };
     use_delay(window, cx, session.is_checking, CHECK_MS, {
-        let session = session;
         move || session.finish()
     });
     session

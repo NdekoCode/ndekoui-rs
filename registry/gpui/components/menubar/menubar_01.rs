@@ -191,10 +191,7 @@ impl RenderOnce for Menubar01 {
                             .child(
                                 MenubarItem::new()
                                     .disabled(is_blank)
-                                    .on_click({
-                                        let draft = draft;
-                                        move |_| draft.write().write(String::new())
-                                    })
+                                    .on_click({ move |_| draft.write().write(String::new()) })
                                     .child("New blank page"),
                             )
                             .child(
@@ -205,7 +202,6 @@ impl RenderOnce for Menubar01 {
                                             MenubarItem::new()
                                                 .key(name)
                                                 .on_click({
-                                                    let draft = draft;
                                                     move |_| draft.write().write(text.to_string())
                                                 })
                                                 .child(name)
@@ -216,10 +212,7 @@ impl RenderOnce for Menubar01 {
                             .child(
                                 MenubarItem::new()
                                     .variant(MenubarItemVariant::Destructive)
-                                    .on_click({
-                                        let draft = draft;
-                                        move |_| draft.set(Draft::new())
-                                    })
+                                    .on_click({ move |_| draft.set(Draft::new()) })
                                     .child("Go back to the first version"),
                             ),
                     )
@@ -230,20 +223,14 @@ impl RenderOnce for Menubar01 {
                             .child(
                                 MenubarItem::new()
                                     .disabled(!has_past)
-                                    .on_click({
-                                        let draft = draft;
-                                        move |_| draft.write().undo()
-                                    })
+                                    .on_click({ move |_| draft.write().undo() })
                                     .child("Undo")
                                     .child(MenubarShortcut::new().child("Ctrl Z")),
                             )
                             .child(
                                 MenubarItem::new()
                                     .disabled(!has_future)
-                                    .on_click({
-                                        let draft = draft;
-                                        move |_| draft.write().redo()
-                                    })
+                                    .on_click({ move |_| draft.write().redo() })
                                     .child("Redo")
                                     .child(MenubarShortcut::new().child("Ctrl Y")),
                             )
@@ -251,10 +238,7 @@ impl RenderOnce for Menubar01 {
                             .child(
                                 MenubarItem::new()
                                     .disabled(is_blank)
-                                    .on_click({
-                                        let draft = draft;
-                                        move |_| draft.write().tidy()
-                                    })
+                                    .on_click({ move |_| draft.write().tidy() })
                                     .child("Remove extra spaces"),
                             ),
                     )
@@ -266,10 +250,7 @@ impl RenderOnce for Menubar01 {
                             .children(CASES.into_iter().map(|(case, name)| {
                                 MenubarItem::new()
                                     .key(name)
-                                    .on_click({
-                                        let draft = draft;
-                                        move |_| draft.write().change_case(case)
-                                    })
+                                    .on_click({ move |_| draft.write().change_case(case) })
                                     .child(name)
                             })),
                     ),
@@ -292,10 +273,7 @@ impl RenderOnce for Menubar01 {
                         .aria_label("Page text")
                         .placeholder("Write, or start from a page in the File menu")
                         .value(draft.read().text.clone())
-                        .on_value_change({
-                            let draft = draft;
-                            move |next: String| draft.write().write(next)
-                        })
+                        .on_value_change({ move |next: String| draft.write().write(next) })
                         .on_key_down(move |event: KeyDownEvent| {
                             let is_command = event.keystroke.modifiers.control
                                 || event.keystroke.modifiers.platform;

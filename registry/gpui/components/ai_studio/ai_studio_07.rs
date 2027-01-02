@@ -123,8 +123,6 @@ impl RenderOnce for AiStudio07 {
         let can_run = has_prompt && has_seed && !is_running();
 
         use_steps(window, cx, is_running, TILE_MS, {
-            let is_running = is_running;
-            let shown = shown;
             move || {
                 let next = *shown.peek() + 1;
                 shown.set(next);
@@ -135,11 +133,6 @@ impl RenderOnce for AiStudio07 {
         });
 
         let draw_from = {
-            let is_running = is_running;
-            let picked = picked;
-            let seed = seed;
-            let seed_text = seed_text;
-            let shown = shown;
             move |next: u32| {
                 seed.set(next);
                 seed_text.set(next.to_string());
@@ -149,11 +142,6 @@ impl RenderOnce for AiStudio07 {
             }
         };
         let generate = {
-            let draw_from = draw_from;
-            let is_locked = is_locked;
-            let prompt = prompt;
-            let seed = seed;
-            let seed_text = seed_text;
             move |_: FormEvent| {
                 prevent_default();
                 let typed = seed_from(&seed_text.peek());
@@ -175,7 +163,6 @@ impl RenderOnce for AiStudio07 {
             }
         };
         let vary = {
-            let picked = picked;
             move |_| {
                 let tile = *picked.peek();
                 let Some(tile) = tile else {
@@ -243,10 +230,7 @@ impl RenderOnce for AiStudio07 {
                                     .size(ButtonSize::Icon)
                                     .aria_label(lock_label_of(locked))
                                     .aria_pressed(locked)
-                                    .on_click({
-                                        let locked = locked;
-                                        move |_| is_locked.set(!locked)
-                                    })
+                                    .on_click({ move |_| is_locked.set(!locked) })
                                     .map(|parent| {
                                         if locked {
                                             return parent.child(LockIcon::new());
@@ -282,11 +266,7 @@ impl RenderOnce for AiStudio07 {
                                 .key(tile)
                                 .look(tile_look_of(picked() == Some(tile)))
                                 .aria_pressed(picked() == Some(tile))
-                                .on_click({
-                                    let picked = picked;
-                                    let tile = tile;
-                                    move |_| picked.set(Some(tile))
-                                })
+                                .on_click({ move |_| picked.set(Some(tile)) })
                                 .child(
                                     Picture::new()
                                         .look(picture_in_look())

@@ -145,7 +145,6 @@ impl RenderOnce for PlotFrame {
         ]);
         let size = px(height as f32);
         let point = {
-            let by_marks = by_marks;
             let reading = reading.clone();
             move |event: PointerEvent| {
                 if by_marks {

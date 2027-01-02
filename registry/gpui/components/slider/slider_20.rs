@@ -52,7 +52,6 @@ impl RenderOnce for Slider20 {
         let slider_value = vec![current.value];
         let thumb_labels = vec!["Credits a month".to_string()];
         let change_credits = {
-            let readout = readout;
             move |(values, reason): (Vec<f64>, SliderChangeReason)| {
                 let next_value = first_value_of(&values);
                 let should_slide = slides_on(reason);
@@ -61,7 +60,6 @@ impl RenderOnce for Slider20 {
             }
         };
         let decrease_credits = {
-            let readout = readout;
             move |_| {
                 readout.with_mut(|current| {
                     *current = stepped_readout(*current, -CREDIT_STEP);

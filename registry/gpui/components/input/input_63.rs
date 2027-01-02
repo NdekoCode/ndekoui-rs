@@ -205,8 +205,6 @@ impl RenderOnce for Input63 {
         let swap = use_swap(window, cx, &level, |level: &usize| *level);
         let swap_rows = swap.rows();
         let change_password = {
-            let level = level;
-            let password = password;
             move |next_password: String| {
                 let next_level = level_of(&next_password);
                 direction.set(direction_between(level, next_level));

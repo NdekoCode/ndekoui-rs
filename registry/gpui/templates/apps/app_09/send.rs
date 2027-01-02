@@ -45,7 +45,6 @@ impl RenderOnce for SendForm {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { wallet, .. } = self;
 
-        let wallet = wallet;
         let address = wallet.read().address.clone();
         let address_error = wallet.read().address_error.clone();
         let amount = wallet.read().amount.clone();
@@ -55,7 +54,6 @@ impl RenderOnce for SendForm {
         let worth = wallet.read().amount_worth();
         let speed = wallet.read().speed;
         let submit = {
-            let wallet = wallet;
             move |_: FormEvent| {
                 prevent_default();
                 wallet.write().review();
@@ -75,7 +73,6 @@ impl RenderOnce for SendForm {
                                 .value(address)
                                 .placeholder("vy1")
                                 .on_value_change({
-                                    let wallet = wallet;
                                     move |text: String| wallet.write().change_address(text)
                                 }),
                         )
@@ -94,7 +91,6 @@ impl RenderOnce for SendForm {
                                 .size(ButtonSize::Sm)
                                 .on_click({
                                     let person = *person;
-                                    let wallet = wallet;
                                     move |_| {
                                         wallet.write().change_address(person.address.to_string())
                                     }
@@ -117,7 +113,6 @@ impl RenderOnce for SendForm {
                                         .value(amount)
                                         .placeholder("0")
                                         .on_value_change({
-                                            let wallet = wallet;
                                             move |text: String| wallet.write().change_amount(text)
                                         }),
                                 )
@@ -127,7 +122,6 @@ impl RenderOnce for SendForm {
                                         .label("Token")
                                         .value(TOKENS[token].symbol)
                                         .on_change({
-                                            let wallet = wallet;
                                             move |symbol: String| wallet.write().pick_token(&symbol)
                                         }),
                                 ),
@@ -161,10 +155,7 @@ impl RenderOnce for SendForm {
                                                     look.ring(px(3.0), theme().ring.opacity(0.25))
                                                 }),
                                         )
-                                        .on_click({
-                                            let wallet = wallet;
-                                            move |_| wallet.write().use_all()
-                                        })
+                                        .on_click({ move |_| wallet.write().use_all() })
                                         .child(format!("Use all, {holding}")),
                                 ),
                         ),
@@ -226,7 +217,6 @@ impl RenderOnce for SendReview {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { wallet, .. } = self;
 
-        let wallet = wallet;
         let token = &TOKENS[wallet.read().token];
         let amount = wallet.read().amount.trim().to_string();
         let worth = wallet.read().amount_worth();
@@ -304,10 +294,7 @@ impl RenderOnce for SendReview {
                     .child(
                         Button::new()
                             .variant(ButtonVariant::Outline)
-                            .on_click({
-                                let wallet = wallet;
-                                move |_| wallet.write().back_to_form()
-                            })
+                            .on_click({ move |_| wallet.write().back_to_form() })
                             .child("Back"),
                     )
                     .child(
@@ -340,7 +327,6 @@ impl RenderOnce for SendDone {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { wallet, .. } = self;
 
-        let wallet = wallet;
         let recipient = wallet.read().recipient();
         let wait = wallet.read().speed.wait();
         div()
@@ -386,10 +372,7 @@ impl RenderOnce for SendDone {
                     .child(
                         Button::new()
                             .variant(ButtonVariant::Outline)
-                            .on_click({
-                                let wallet = wallet;
-                                move |_| wallet.write().start_sending()
-                            })
+                            .on_click({ move |_| wallet.write().start_sending() })
                             .child("Send again"),
                     )
                     .child(

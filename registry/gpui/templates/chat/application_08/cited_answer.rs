@@ -192,7 +192,6 @@ impl RenderOnce for CitationMark {
             .aria_pressed(is_pinned)
             .aria_label(label)
             .on_pointer_enter({
-                let number = number;
                 let on_hover = on_hover.clone();
                 move |_| on_hover.call(Some(number))
             })
@@ -201,15 +200,11 @@ impl RenderOnce for CitationMark {
                 move |_| on_hover.call(None)
             })
             .on_focus_in({
-                let number = number;
                 let on_hover = on_hover.clone();
                 move |_| on_hover.call(Some(number))
             })
             .on_focus_out(move |_| on_hover.call(None))
-            .on_click({
-                let number = number;
-                move |_| on_pin.call(number)
-            })
+            .on_click({ move |_| on_pin.call(number) })
             .child(div().look(overlay_look).data("aria-hidden", true))
             .child(div().look(Look::new().relative()).child(number.to_string()))
     }

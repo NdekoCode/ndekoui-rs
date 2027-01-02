@@ -93,7 +93,6 @@ impl RenderOnce for PhoneInput04 {
         let phone = use_signal(window, cx, || PhoneNumber::new("DE", ""));
         let stage = use_signal(window, cx, || None::<usize>);
         use_cleanup_effect(window, cx, {
-            let stage = stage;
             move || {
                 let Some(current) = stage() else {
                     return;
@@ -113,8 +112,6 @@ impl RenderOnce for PhoneInput04 {
             }
         });
         let call = {
-            let phone = phone;
-            let stage = stage;
             move |_: FormEvent| {
                 prevent_default();
                 if phone.read().is_complete() {
@@ -209,10 +206,7 @@ impl RenderOnce for PhoneInput04 {
                             PhoneInput::new()
                                 .label("Your number")
                                 .value(phone())
-                                .on_value_change({
-                                    let phone = phone;
-                                    move |next: PhoneNumber| phone.set(next)
-                                }),
+                                .on_value_change({ move |next: PhoneNumber| phone.set(next) }),
                         )
                         .child(
                             Button::new()

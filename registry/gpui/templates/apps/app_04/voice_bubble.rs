@@ -121,10 +121,7 @@ impl RenderOnce for VoiceBubble {
                 html::button()
                     .look(play_look())
                     .aria_label(play_label_of(is_sounding))
-                    .on_click({
-                        let id = id;
-                        move |_| act(store, |chat| chat.toggle_voice(id))
-                    })
+                    .on_click({ move |_| act(store, |chat| chat.toggle_voice(id)) })
                     .map(|parent| {
                         if is_sounding {
                             return parent.child(PauseIcon::new().look(Look::new().size_3p5()));

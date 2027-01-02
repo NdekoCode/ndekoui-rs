@@ -27,10 +27,7 @@ impl RenderOnce for Button43 {
         let own_like = i32::from(is_liked());
         let like_count = BASE_LIKES + own_like;
         let like_count_value = f64::from(like_count);
-        let toggle_like = {
-            let is_liked = is_liked;
-            move |_| is_liked.toggle()
-        };
+        let toggle_like = { move |_| is_liked.toggle() };
         Button::new()
             .look(Look::new().py_0().pr_0())
             .variant(ButtonVariant::Outline)

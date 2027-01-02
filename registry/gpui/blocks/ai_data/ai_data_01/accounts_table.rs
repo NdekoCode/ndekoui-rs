@@ -173,10 +173,7 @@ impl RenderOnce for SortHead {
         TableHead::new().look(head_look_of(is_figure)).child(
             html::button()
                 .look(button_look)
-                .on_click({
-                    let column = column;
-                    move |_| on_action.call(AccountsAction::Sorted(column))
-                })
+                .on_click({ move |_| on_action.call(AccountsAction::Sorted(column)) })
                 .child(column.label())
                 .child(ArrowUpIcon::new().look(own_arrow_look)),
         )
@@ -400,7 +397,6 @@ impl RenderRoots for AccountRow {
                                 .checked(is_selected)
                                 .aria_label(format!("Select {}", account.name))
                                 .on_checked_change({
-                                    let id = id;
                                     let on_action = on_action.clone();
                                     move |_: bool| on_action.call(AccountsAction::RowToggled(id))
                                 }),

@@ -146,14 +146,12 @@ impl RenderOnce for ErrorPages03 {
         let is_autoplaying = session.is_autoplaying();
         let is_in_view = session.is_in_view();
         let is_saving = use_memo(window, cx, {
-            let session = session;
             move || session.state().status == NotifyStatus::Saving
         });
         let message = spoken_unless(is_autoplaying, &state.spoken).to_string();
         let can_replay = session.is_finished() && !is_autoplaying;
         let is_notify_pressed = session.pressed() == Some("notify");
         use_cleanup_effect(window, cx, {
-            let session = session;
             move || {
                 if !is_saving() {
                     return;
@@ -169,7 +167,6 @@ impl RenderOnce for ErrorPages03 {
             }
         });
         let submit = {
-            let session = session;
             move |()| {
                 let email = session.state().email;
                 let is_refused = error_of(&email).is_some();
@@ -180,7 +177,6 @@ impl RenderOnce for ErrorPages03 {
             }
         };
         let edit = {
-            let session = session;
             move |()| {
                 session.act(NotifyAction::Edited);
                 focus_later(FIELD);
@@ -235,7 +231,6 @@ impl RenderOnce for ErrorPages03 {
                                 ReplayButton::new()
                                     .is_shown(can_replay)
                                     .on_replay({
-                                        let session = session;
                                         move |_| session.restart()
                                     })
                                     .label("Replay"),
@@ -411,7 +406,6 @@ impl RenderOnce for ErrorPages03 {
                                                 NotifyForm::new(state)
                                                     .is_pressed(is_notify_pressed)
                                                     .on_type({
-                                                        let session = session;
                                                         move |value: String| {
                                                             session.act(NotifyAction::Typed { value })
                                                         }

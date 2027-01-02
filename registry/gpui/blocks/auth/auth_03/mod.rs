@@ -184,10 +184,6 @@ impl RenderOnce for Auth03 {
         rules.push(match_rule);
 
         use_cleanup_effect(window, cx, {
-            let countdown = countdown;
-            let has_moved = has_moved;
-            let is_sending = is_sending;
-            let step = step;
             move || {
                 if !is_sending() {
                     return;
@@ -210,10 +206,6 @@ impl RenderOnce for Auth03 {
         });
 
         use_cleanup_effect(window, cx, {
-            let confirmation = confirmation;
-            let is_changing = is_changing;
-            let password = password;
-            let step = step;
             move || {
                 if !is_changing() {
                     return;
@@ -236,7 +228,6 @@ impl RenderOnce for Auth03 {
         });
 
         use_cleanup_effect(window, cx, {
-            let is_resent = is_resent;
             move || {
                 if !is_resent() {
                     return;
@@ -251,16 +242,12 @@ impl RenderOnce for Auth03 {
         });
 
         let change_email = {
-            let email = email;
-            let email_error = email_error;
             move |value: String| {
                 email.set(value);
                 email_error.set(None);
             }
         };
         let mount_email = {
-            let email_node = email_node;
-            let has_moved = has_moved;
             move |event: FocusHandle| {
                 let node = event;
                 email_node.set(Some(node.clone()));
@@ -270,8 +257,6 @@ impl RenderOnce for Auth03 {
             }
         };
         let request_link = {
-            let email = email;
-            let email_error = email_error;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_sending.peek() {
@@ -292,18 +277,12 @@ impl RenderOnce for Auth03 {
             countdown.set(RESEND_SECONDS);
         };
         let switch_email = {
-            let has_moved = has_moved;
-            let step = step;
             move |_| {
                 step.set(Step::Request);
                 has_moved.set(true);
             }
         };
         let open_link = {
-            let confirmation_error = confirmation_error;
-            let has_moved = has_moved;
-            let password_error = password_error;
-            let step = step;
             move |_| {
                 password_error.set(None);
                 confirmation_error.set(None);
@@ -312,24 +291,18 @@ impl RenderOnce for Auth03 {
             }
         };
         let change_password = {
-            let password_error = password_error;
             move |value: String| {
                 password.set(value);
                 password_error.set(None);
             }
         };
         let change_confirmation = {
-            let confirmation_error = confirmation_error;
             move |value: String| {
                 confirmation.set(value);
                 confirmation_error.set(None);
             }
         };
         let change_password_now = {
-            let confirmation_error = confirmation_error;
-            let confirmation_node = confirmation_node;
-            let password_error = password_error;
-            let password_node = password_node;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_changing.peek() {
@@ -357,7 +330,6 @@ impl RenderOnce for Auth03 {
         };
 
         let shown_step = Drawing::new({
-            let current_step = current_step;
             move || {
                 match current_step {
                 Step::Request => {

@@ -60,7 +60,6 @@ impl RenderOnce for ChannelHead {
             channel, matrix, ..
         } = self;
 
-        let matrix = matrix;
         let reach = matrix.read().column(channel);
         let is_paused = matrix.read().is_paused;
         div()
@@ -144,7 +143,6 @@ impl RenderOnce for EventRow {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { row, matrix, .. } = self;
 
-        let matrix = matrix;
         let event = &EVENTS[row];
         div()
             .look(cn([
@@ -190,8 +188,6 @@ impl RenderOnce for EventRow {
                             .disabled(!matrix.read().can_change(row, channel))
                             .aria_label(format!("{}: {}", event.label, channel.label()))
                             .on_checked_change({
-                                let matrix = matrix;
-                                let row = row;
                                 move |_: bool| matrix.write().toggle(row, channel)
                             }),
                     )

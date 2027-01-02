@@ -66,7 +66,6 @@ impl RenderOnce for ModelMenu {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let model = studio.read().model();
         let look = button_variants(ButtonVariant::Ghost, ButtonSize::Sm);
         DropdownMenu::new()
@@ -130,7 +129,6 @@ impl RenderOnce for FileMenu {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let rows = studio.read().file_rows();
         let look = button_variants(ButtonVariant::Ghost, ButtonSize::IconSm);
         DropdownMenu::new()
@@ -148,8 +146,6 @@ impl RenderOnce for FileMenu {
                             .key(row.file.id.to_string())
                             .checked(row.is_attached)
                             .on_checked_change({
-                                let row = row;
-                                let studio = studio;
                                 move |_: bool| studio.write().toggle_file(row.file.id)
                             })
                             .child(row.file.name)
@@ -179,7 +175,6 @@ impl RenderOnce for Attachments {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let quote = studio.read().quote.clone();
         let files = studio.read().attached_files();
         let is_empty = quote.is_none() && files.is_empty();
@@ -200,10 +195,7 @@ impl RenderOnce for Attachments {
                             html::button()
                                 .look(tag_close_look())
                                 .aria_label("Remove the passage")
-                                .on_click({
-                                    let studio = studio;
-                                    move |_| studio.write().quote = None
-                                })
+                                .on_click({ move |_| studio.write().quote = None })
                                 .child(XIcon::new()),
                         ),
                 )
@@ -218,10 +210,7 @@ impl RenderOnce for Attachments {
                         html::button()
                             .look(tag_close_look())
                             .aria_label(format!("Remove {}", file.name))
-                            .on_click({
-                                let studio = studio;
-                                move |_| studio.write().toggle_file(file.id)
-                            })
+                            .on_click({ move |_| studio.write().toggle_file(file.id) })
                             .child(XIcon::new()),
                     )
             }))
@@ -251,7 +240,6 @@ impl RenderOnce for Composer {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let draft = studio.read().draft.clone();
         let is_streaming = studio.read().is_streaming();
         let can_send = studio.read().can_send();
@@ -268,14 +256,8 @@ impl RenderOnce for Composer {
             .child(
                 PromptInput::new()
                     .value(draft)
-                    .on_value_change({
-                        let studio = studio;
-                        move |text: String| studio.write().draft = text
-                    })
-                    .on_submit({
-                        let studio = studio;
-                        move |()| studio.write().send()
-                    })
+                    .on_value_change({ move |text: String| studio.write().draft = text })
+                    .on_submit({ move |()| studio.write().send() })
                     .is_loading(is_streaming)
                     .child(Attachments::new(studio))
                     .child(

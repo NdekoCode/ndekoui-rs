@@ -105,7 +105,6 @@ impl RenderOnce for RoomTile {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { room, office, .. } = self;
 
-        let office = office;
         let people = office.read().people_in(room.id);
         let count = office.read().head_count(room.id);
         let is_mine = office.read().my_room == room.id;
@@ -119,10 +118,7 @@ impl RenderOnce for RoomTile {
             ]))
             .data(format!("room={}", room.name), true)
             .aria_pressed(is_selected)
-            .on_click({
-                let room = room;
-                move |_| office.write().select(room.id)
-            })
+            .on_click({ move |_| office.write().select(room.id) })
             .child(
                 div()
                     .look(

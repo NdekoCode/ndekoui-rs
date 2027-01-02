@@ -59,7 +59,6 @@ impl RenderOnce for NoteRow {
             ..
         } = self;
 
-        let course = course;
         let id = note.id;
         let at = note.at;
         let clock = clock_of(at);
@@ -151,13 +150,10 @@ impl RenderOnce for Notes {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { course, player, .. } = self;
 
-        let course = course;
         let notes = course.read().shown_notes();
         let draft = course.read().draft.clone();
         let is_blank = draft.trim().is_empty();
         let add = {
-            let course = course;
-            let player = player;
             move |_: FormEvent| {
                 prevent_default();
                 let at = player.position();
@@ -177,10 +173,7 @@ impl RenderOnce for Notes {
                             .placeholder("What do you want to remember")
                             .rows(2)
                             .value(draft)
-                            .on_value_change({
-                                let course = course;
-                                move |text: String| course.write().draft = text
-                            }),
+                            .on_value_change({ move |text: String| course.write().draft = text }),
                     )
                     .child(
                         Button::new()

@@ -46,10 +46,7 @@ impl RenderOnce for Button62 {
         let watcher_count = BASE_WATCHERS + own_watch;
         let watcher_count_value = f64::from(watcher_count);
         let text = watchers_label_of(watcher_count);
-        let toggle_watch = {
-            let is_watching = is_watching;
-            move |_| is_watching.toggle()
-        };
+        let toggle_watch = { move |_| is_watching.toggle() };
         Button::new()
             .look(Look::new().py_0().pr_0())
             .variant(ButtonVariant::Outline)

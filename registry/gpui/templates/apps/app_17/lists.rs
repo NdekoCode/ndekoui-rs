@@ -87,7 +87,6 @@ impl RenderOnce for PaymentRow {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { payment, desk, .. } = self;
 
-        let desk = desk;
         let id = payment.id;
         let is_selected = desk.read().selected == Some(id);
         let tab = desk.read().tab;
@@ -313,7 +312,6 @@ impl RenderOnce for PaymentList {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { desk, .. } = self;
 
-        let desk = desk;
         let payments = desk.read().shown();
         let query = desk.read().query.clone();
         let has_filter = desk.read().tab == Tab::Payments;
@@ -362,7 +360,6 @@ impl RenderOnce for PaymentList {
                                     .placeholder("Name, item or number")
                                     .value(query)
                                     .on_value_change({
-                                        let desk = desk;
                                         move |text: String| desk.write().query = text
                                     }),
                             ),
@@ -373,10 +370,7 @@ impl RenderOnce for PaymentList {
                                 .look(Look::new().w(rems(7.0)))
                                 .label("Status")
                                 .value(filter)
-                                .on_change({
-                                    let desk = desk;
-                                    move |filter: String| desk.write().filter = filter
-                                }),
+                                .on_change({ move |filter: String| desk.write().filter = filter }),
                         )
                     }),
             )

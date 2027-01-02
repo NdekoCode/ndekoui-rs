@@ -269,7 +269,6 @@ impl RenderOnce for OrderRow {
             ..
         } = self;
 
-        let draft = draft;
         let error = use_signal(window, cx, || None::<String>);
         let title = order_title_of(&order);
         let shown_draft = draft().filter(|draft| draft.id == order.id);
@@ -279,10 +278,7 @@ impl RenderOnce for OrderRow {
         let saved_id = edit_id.clone();
         let closed_id = edit_id.clone();
         let save = {
-            let draft = draft;
-            let error = error;
             let on_change = on_change.clone();
-            let order = order;
             move |_: FormEvent| {
                 prevent_default();
                 let Some(current) = draft() else {
@@ -299,8 +295,6 @@ impl RenderOnce for OrderRow {
             }
         };
         let stop_on_escape = {
-            let draft = draft;
-            let error = error;
             move |event: KeyDownEvent| {
                 if html::key_of(&event) == WebKey::Escape {
                     error.set(None);
@@ -394,9 +388,6 @@ impl RenderOnce for OrderRow {
                                             .aria_label(format!("Edit: {title}"))
                                             .aria_expanded(is_editing)
                                             .on_click({
-                                                let draft = draft;
-                                                let error = error;
-                                                let order = order;
                                                 move |_| {
                                                     error.set(None);
                                                     if is_editing {
@@ -414,7 +405,6 @@ impl RenderOnce for OrderRow {
                                             .size(ButtonSize::IconSm)
                                             .aria_label(format!("Cancel: {title}"))
                                             .on_click({
-                                                let draft = draft;
                                                 move |_| {
                                                     draft.set(None);
                                                     on_change.call(OpenOrder {
@@ -453,7 +443,6 @@ impl RenderOnce for OrderRow {
                                                         .look(Look::new().tabular())
                                                         .value(shown.quantity.clone())
                                                         .on_value_change({
-                                                            let draft = draft;
                                                             move |quantity: String| {
                                                                 let current = draft();
                                                                 draft.set(current.map(|draft| {
@@ -521,8 +510,6 @@ impl RenderOnce for Trading07 {
         let working = working_count_of(&orders.read());
         let has_cancelled = working < orders.read().len();
         let change = {
-            let orders = orders;
-            let spoken = spoken;
             move |next: OpenOrder| {
                 let mut rows = orders.write();
                 for order in rows.iter_mut() {

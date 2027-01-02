@@ -86,36 +86,20 @@ impl RenderOnce for AuthKit19 {
         let invite = use_signal(window, cx, String::new);
         let invite_error = use_signal(window, cx, || None::<String>);
         let finish = {
-            let is_joined = is_joined;
-            let is_joining = is_joining;
             move || {
                 is_joining.set(false);
                 is_joined.set(true);
             }
         };
-        use_after(
-            window,
-            cx,
-            {
-                let is_joining = is_joining;
-                move || *is_joining.read()
-            },
-            WORK_MS,
-            finish,
-        );
+        use_after(window, cx, { move || *is_joining.read() }, WORK_MS, finish);
 
         let change_email = {
-            let email = email;
-            let email_error = email_error;
             move |text: String| {
                 email.set(text);
                 email_error.set(None);
             }
         };
         let join = {
-            let email = email;
-            let email_error = email_error;
-            let is_joining = is_joining;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_joining.peek() {
@@ -128,18 +112,12 @@ impl RenderOnce for AuthKit19 {
             }
         };
         let change_invite = {
-            let invite = invite;
-            let invite_error = invite_error;
             move |text: String| {
                 invite.set(text);
                 invite_error.set(None);
             }
         };
         let send_invite = {
-            let email = email;
-            let invite = invite;
-            let invite_error = invite_error;
-            let invited = invited;
             move |_: FormEvent| {
                 prevent_default();
                 let own_email = email.peek().trim().to_string();
@@ -155,11 +133,6 @@ impl RenderOnce for AuthKit19 {
             }
         };
         let leave = {
-            let email = email;
-            let invite = invite;
-            let invite_error = invite_error;
-            let invited = invited;
-            let is_joined = is_joined;
             move |_: ()| {
                 email.set(String::new());
                 invited.set(Vec::new());
@@ -173,7 +146,6 @@ impl RenderOnce for AuthKit19 {
         let place = place_of(invite_count);
         let can_invite = invite_count < MAX_INVITES;
         let shown_step = Drawing::new({
-            let is_joined = is_joined;
             move || {
                 match is_joined() {
                 true => {

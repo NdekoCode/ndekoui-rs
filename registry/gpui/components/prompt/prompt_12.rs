@@ -562,14 +562,8 @@ impl RenderOnce for OptionRow {
             .id(option_id)
             .role(Role::ListBoxOption)
             .aria_selected(is_active)
-            .on_mouse_move({
-                let item = item;
-                move |_| on_hover.call(item.id)
-            })
-            .on_click({
-                let item = item;
-                move |_| on_pick.call(item)
-            })
+            .on_mouse_move({ move |_| on_hover.call(item.id) })
+            .on_click({ move |_| on_pick.call(item) })
             .child(
                 div()
                     .look(tile_looks)
@@ -1012,9 +1006,6 @@ impl RenderOnce for MentionComposer {
         let is_open = is_kept && is_showing;
         let query = query_of(token.as_ref());
         let current_groups = {
-            let caret = caret;
-            let mentions = mentions;
-            let value = value;
             move || {
                 let text = value.read();
                 let found_token = token_of(&text, caret());
@@ -1024,8 +1015,6 @@ impl RenderOnce for MentionComposer {
             }
         };
         let current_active = {
-            let current_groups = current_groups;
-            let highlighted_id = highlighted_id;
             move || {
                 let groups = current_groups();
                 let flat = flat_of(&groups);
@@ -1046,9 +1035,6 @@ impl RenderOnce for MentionComposer {
         use_active_row_in_view(window, cx, &list_id, active_descendant.clone());
 
         let move_by = {
-            let current_active = current_active;
-            let current_groups = current_groups;
-            let highlighted_id = highlighted_id;
             move |step: isize| {
                 let found = flat_of(&current_groups());
                 let ids = ids_of(&found);
@@ -1064,9 +1050,6 @@ impl RenderOnce for MentionComposer {
             }
         };
         let jump_group = {
-            let current_active = current_active;
-            let current_groups = current_groups;
-            let highlighted_id = highlighted_id;
             move |step: isize| {
                 let all = current_groups();
                 let active = current_active();
@@ -1084,12 +1067,6 @@ impl RenderOnce for MentionComposer {
             }
         };
         let pick = {
-            let autosize = autosize;
-            let caret = caret;
-            let dismissed_start = dismissed_start;
-            let mentions = mentions;
-            let notice = notice;
-            let value = value;
             move |item: MentionItem| {
                 let text = value.cloned();
                 let Some(found_token) = token_of(&text, caret()) else {
@@ -1106,7 +1083,6 @@ impl RenderOnce for MentionComposer {
             }
         };
         let pick_highlighted = {
-            let pick = pick;
             move || {
                 let found = flat_of(&current_groups());
                 let active = current_active();
@@ -1117,18 +1093,9 @@ impl RenderOnce for MentionComposer {
                 }
             }
         };
-        let move_callback = use_callback(window, cx, {
-            let move_by = move_by;
-            move |step: isize| move_by(step)
-        });
-        let jump_callback = use_callback(window, cx, {
-            let jump_group = jump_group;
-            move |step: isize| jump_group(step)
-        });
-        let pick_callback = use_callback(window, cx, {
-            let pick_highlighted = pick_highlighted;
-            move |()| pick_highlighted()
-        });
+        let move_callback = use_callback(window, cx, { move |step: isize| move_by(step) });
+        let jump_callback = use_callback(window, cx, { move |step: isize| jump_group(step) });
+        let pick_callback = use_callback(window, cx, { move |()| pick_highlighted() });
         let kept = handle.actions;
         kept.set(Some(ComposerActions {
             move_by: move_callback,
@@ -1136,8 +1103,6 @@ impl RenderOnce for MentionComposer {
             pick_highlighted: pick_callback,
         }));
         let remove_mention = {
-            let mentions = mentions;
-            let notice = notice;
             move |item_id: &'static str| {
                 let current = mentions.cloned();
                 let mut entries = current.iter();
@@ -1148,9 +1113,6 @@ impl RenderOnce for MentionComposer {
             }
         };
         let dismiss = {
-            let caret = caret;
-            let dismissed_start = dismissed_start;
-            let value = value;
             move || {
                 let text = value.cloned();
                 let Some(found_token) = token_of(&text, caret()) else {
@@ -1160,9 +1122,6 @@ impl RenderOnce for MentionComposer {
             }
         };
         let send = {
-            let caret = caret;
-            let has_content = has_content;
-            let value = value;
             move || {
                 if !has_content {
                     return;
@@ -1186,7 +1145,6 @@ impl RenderOnce for MentionComposer {
             });
         };
         let change_value = {
-            let follow_selection = follow_selection;
             move |event: FormEvent| {
                 dismissed_start.set(None);
                 value.set(event.value());
@@ -1194,9 +1152,6 @@ impl RenderOnce for MentionComposer {
             }
         };
         let handle_keys = {
-            let has_mentions = has_mentions;
-            let is_open = is_open;
-            let remove_mention = remove_mention;
             let send = send.clone();
             move |event: KeyDownEvent| {
                 if html::is_composing(&event) {
@@ -1270,10 +1225,7 @@ impl RenderOnce for MentionComposer {
             .child(
                 html::tag()
                     .look(shell_look())
-                    .on_mouse_up({
-                        let follow_selection = follow_selection;
-                        move |_| follow_selection()
-                    })
+                    .on_mouse_up({ move |_| follow_selection() })
                     .child(
                         AnimatedSize::new()
                             .child(
@@ -1285,7 +1237,6 @@ impl RenderOnce for MentionComposer {
                                         MentionChip::new(row.item, row.presence, tiles, glide)
                                             .key(row.key)
                                             .on_remove({
-                                                let remove_mention = remove_mention;
                                                 move |item_id: &'static str| remove_mention(item_id)
                                             })
                                     })),
@@ -1302,10 +1253,7 @@ impl RenderOnce for MentionComposer {
                                     .on_input(change_value)
                                     .on_key_up(move |_| follow_selection())
                                     .on_key_down(handle_keys)
-                                    .on_focus({
-                                        let is_focused = is_focused;
-                                        move |_| is_focused.set(true)
-                                    })
+                                    .on_focus({ move |_| is_focused.set(true) })
                                     .on_blur(move |_| is_focused.set(false)),
                             ),
                     )
@@ -1425,10 +1373,7 @@ impl RenderOnce for MentionDemo {
         };
         let mut steps = typing_steps(
             "@inv",
-            {
-                let value = value;
-                move |typed: String| value.set(format!("{QUESTION} {typed}"))
-            },
+            { move |typed: String| value.set(format!("{QUESTION} {typed}")) },
             typing,
         );
         steps.extend([
@@ -1436,33 +1381,21 @@ impl RenderOnce for MentionDemo {
                 let press = press.clone();
                 move || press.call(ListKey::Move)
             }),
-            AutoplayStep::new(PRESS_LEAD, {
-                let composer = composer;
-                move || composer.move_by(1)
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || composer.move_by(1) }),
             AutoplayStep::new(800.0, {
                 let press = press.clone();
                 move || press.call(ListKey::Move)
             }),
-            AutoplayStep::new(PRESS_LEAD, {
-                let composer = composer;
-                move || composer.move_by(-1)
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || composer.move_by(-1) }),
             AutoplayStep::new(900.0, {
                 let press = press.clone();
                 move || press.call(ListKey::Enter)
             }),
-            AutoplayStep::new(PRESS_LEAD, {
-                let composer = composer;
-                move || composer.pick_highlighted()
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || composer.pick_highlighted() }),
         ]);
         steps.extend(typing_steps(
             "@pol",
-            {
-                let value = value;
-                move |typed: String| value.set(format!("{QUESTION} {typed}"))
-            },
+            { move |typed: String| value.set(format!("{QUESTION} {typed}")) },
             typing,
         ));
         steps.extend([
@@ -1470,20 +1403,12 @@ impl RenderOnce for MentionDemo {
                 let press = press.clone();
                 move || press.call(ListKey::Tab)
             }),
-            AutoplayStep::new(PRESS_LEAD, {
-                let composer = composer;
-                move || composer.jump_group(1)
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || composer.jump_group(1) }),
             AutoplayStep::new(900.0, move || press.call(ListKey::Enter)),
-            AutoplayStep::new(PRESS_LEAD, {
-                let composer = composer;
-                move || composer.pick_highlighted()
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || composer.pick_highlighted() }),
             AutoplayStep::new(2800.0, hold),
         ]);
         let options = AutoplayOptions::new().loop_after(1600.0).on_reset({
-            let mentions = mentions;
-            let value = value;
             move || {
                 value.set(starting_value_of(false));
                 mentions.set(Vec::new());

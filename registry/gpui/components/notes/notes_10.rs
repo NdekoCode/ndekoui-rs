@@ -248,10 +248,6 @@ impl RenderOnce for Notes10 {
         let is_public = use_signal(window, cx, || false);
         let cannot_invite = email.read().trim().is_empty();
         let invite = {
-            let email = email;
-            let invite_role = invite_role;
-            let members = members;
-            let problem = problem;
             move |_: FormEvent| {
                 prevent_default();
                 let typed = email.peek().trim().to_lowercase();
@@ -266,7 +262,6 @@ impl RenderOnce for Notes10 {
             }
         };
         let remove = {
-            let members = members;
             move |member: Member| {
                 members.write().retain(|kept| kept.email != member.email);
                 let message = format!("{} no longer has access", member.name);
@@ -338,7 +333,6 @@ impl RenderOnce for Notes10 {
                                             .aria_invalid(problem().is_some())
                                             .value(email())
                                             .on_value_change({
-                                                let problem = problem;
                                                 move |text: String| {
                                                     email.set(text);
                                                     problem.set(None);
@@ -482,17 +476,11 @@ impl RenderOnce for Notes10 {
                                     .label(format!("Role of {}", member.name))
                                     .on_change({
                                         let email = member.email.clone();
-                                        {
-                                            let members = members;
-                                            move |role| set_role(&mut members.write(), &email, role)
-                                        }
+                                        { move |role| set_role(&mut members.write(), &email, role) }
                                     })
                                     .on_remove({
                                         let member = member.clone();
-                                        {
-                                            let remove = remove;
-                                            move |_| remove(member.clone())
-                                        }
+                                        { move |_| remove(member.clone()) }
                                     }),
                             )
                     })),
@@ -540,10 +528,11 @@ impl RenderOnce for Notes10 {
                                             .child(access_hint_of(is_public())),
                                     ),
                             )
-                            .child(Switch::new().checked(is_public()).on_checked_change({
-                                let is_public = is_public;
-                                move |next| is_public.set(next)
-                            })),
+                            .child(
+                                Switch::new()
+                                    .checked(is_public())
+                                    .on_checked_change({ move |next| is_public.set(next) }),
+                            ),
                     )
                     .when(is_public(), |parent| {
                         parent.child(

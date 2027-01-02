@@ -212,9 +212,6 @@ impl RenderOnce for ServiceRow {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let press_key = {
-            let base = base;
-            let day = day;
-            let service = service;
             move |event: KeyDownEvent| {
                 let current = *day.peek();
                 if let Some(next) = moved_day(current, &html::key_of(&event).to_string()) {
@@ -289,10 +286,7 @@ impl RenderOnce for ServiceRow {
                     .role(Role::Group)
                     .aria_label(format!("{}, last 60 days", SERVICES[service].name))
                     .on_key_down(press_key)
-                    .on_pointer_leave({
-                        let day = day;
-                        move |_| day.set(DAYS - 1)
-                    })
+                    .on_pointer_leave({ move |_| day.set(DAYS - 1) })
                     .children((0..DAYS).map(|index| {
                         html::button()
                             .key(index)
@@ -304,20 +298,9 @@ impl RenderOnce for ServiceRow {
                             .id(day_id_of(&base.peek(), service, index))
                             .tabindex(tab_stop_of(*day.read() == index))
                             .aria_label(day_label_of(service, index))
-                            .on_pointer_enter({
-                                let day = day;
-                                let index = index;
-                                move |_| day.set(index)
-                            })
-                            .on_focus({
-                                let day = day;
-                                let index = index;
-                                move |_| day.set(index)
-                            })
-                            .on_click({
-                                let day = day;
-                                move |_| day.set(index)
-                            })
+                            .on_pointer_enter({ move |_| day.set(index) })
+                            .on_focus({ move |_| day.set(index) })
+                            .on_click({ move |_| day.set(index) })
                     })),
             )
             .child(

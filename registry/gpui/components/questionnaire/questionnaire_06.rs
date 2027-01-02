@@ -189,18 +189,12 @@ impl RenderOnce for EntryRow {
         } = self;
 
         let start = {
-            let base = base;
-            let index = index;
-            let review = review;
             move |_: ClickEvent| {
                 review.write().edit(index);
                 focus_on(&field_id_of(&base.peek(), index));
             }
         };
         let submit = {
-            let base = base;
-            let index = index;
-            let review = review;
             move |_: FormEvent| {
                 prevent_default();
                 review.write().keep();
@@ -208,9 +202,6 @@ impl RenderOnce for EntryRow {
             }
         };
         let press_key = {
-            let base = base;
-            let index = index;
-            let review = review;
             move |event: KeyDownEvent| {
                 if html::key_of(&event).to_string() == "Escape" {
                     stop_propagation();
@@ -330,7 +321,6 @@ impl RenderOnce for Questionnaire06 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         use_cleanup_effect(window, cx, {
-            let review = review;
             move || {
                 if review.read().stage != Stage::Sending {
                     return;
@@ -413,7 +403,6 @@ impl RenderOnce for Questionnaire06 {
                                             .look(Look::new().mt_0p5())
                                             .checked(review.read().has_agreed)
                                             .on_checked_change({
-                                                let review = review;
                                                 move |next: bool| review.write().has_agreed = next
                                             }),
                                     )
@@ -423,10 +412,7 @@ impl RenderOnce for Questionnaire06 {
                                 Button::new()
                                     .look(Look::new().w_full())
                                     .disabled(!review.read().can_send())
-                                    .on_click({
-                                        let review = review;
-                                        move |_| review.write().stage = Stage::Sending
-                                    })
+                                    .on_click({ move |_| review.write().stage = Stage::Sending })
                                     .when(review.read().stage == Stage::Sending, |parent| {
                                         parent.child(
                                             Spinner::new()

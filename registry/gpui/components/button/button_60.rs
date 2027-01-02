@@ -180,12 +180,8 @@ impl RenderOnce for Button60 {
         let swap_rows = swap.rows();
         let swap_2 = use_swap(window, cx, &status(), |status: &PublishStatus| *status);
         let swap_2_rows = swap_2.rows();
-        let publish = {
-            let status = status;
-            move |_| status.set(PublishStatus::Publishing)
-        };
+        let publish = { move |_| status.set(PublishStatus::Publishing) };
         use_cleanup_effect(window, cx, {
-            let status = status;
             move || {
                 let is_publishing = status() == PublishStatus::Publishing;
                 if !is_publishing {

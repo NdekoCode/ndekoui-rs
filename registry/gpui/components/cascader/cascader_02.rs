@@ -232,7 +232,6 @@ impl RenderOnce for ResultOption {
         let parents = parents_text_of(&path);
         let path = use_signal(window, cx, || path);
         let choose = {
-            let finder = finder;
             move |_: ClickEvent| {
                 let path = path.peek().clone();
                 finder.write().choose(path);
@@ -245,10 +244,7 @@ impl RenderOnce for ResultOption {
             .aria_selected(finder.read().lit == index)
             .data("on", present_if(finder.read().lit == index).is_some())
             .on_pointer_down(move |_: PointerEvent| prevent_default())
-            .on_pointer_enter({
-                let finder = finder;
-                move |_| finder.write().lit = index
-            })
+            .on_pointer_enter({ move |_| finder.write().lit = index })
             .on_click(choose)
             .child(MapPinIcon::new().look(Look::new().text_color(theme().muted_foreground)))
             .child(
@@ -302,7 +298,6 @@ impl RenderOnce for Cascader02 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let press_key = {
-            let finder = finder;
             move |event: KeyDownEvent| {
                 let is_handled = finder.write().press(&html::key_of(&event).to_string());
                 if is_handled {
@@ -356,19 +351,12 @@ impl RenderOnce for Cascader02 {
                                     .aria_expanded(finder.read().is_open)
                                     .value(finder.read().query.clone())
                                     .on_input({
-                                        let finder = finder;
                                         move |event: FormEvent| {
                                             finder.write().type_text(event.value())
                                         }
                                     })
-                                    .on_focus({
-                                        let finder = finder;
-                                        move |_| finder.write().open()
-                                    })
-                                    .on_blur({
-                                        let finder = finder;
-                                        move |_| finder.write().leave()
-                                    })
+                                    .on_focus({ move |_| finder.write().open() })
+                                    .on_blur({ move |_| finder.write().leave() })
                                     .on_key_down(press_key),
                             )
                             .when(finder.read().chosen.is_some(), |parent| {
@@ -377,10 +365,7 @@ impl RenderOnce for Cascader02 {
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::IconSm)
                                         .aria_label("Clear the place")
-                                        .on_click({
-                                            let finder = finder;
-                                            move |_| finder.write().clear()
-                                        })
+                                        .on_click({ move |_| finder.write().clear() })
                                         .child(XIcon::new()),
                                 )
                             }),

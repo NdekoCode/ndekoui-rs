@@ -1061,7 +1061,6 @@ impl Composer {
             let position = index as u64 + 1;
             let delay = position * WORD_GAP_MS;
             let append = {
-                let draft = draft;
                 move || {
                     let current = draft.peek().clone();
                     let next = append_word(&current, &word);
@@ -1211,10 +1210,11 @@ impl RenderOnce for PermissionModeMenu {
                     .look(trigger_look)
                     .disabled(disabled)
                     .aria_label(aria_label)
-                    .child(Swap::new().swap_key(mode_key_of(current)).content({
-                        let current = current;
-                        move || mode_icon_of(current, Look::new().size_3p5())
-                    }))
+                    .child(
+                        Swap::new()
+                            .swap_key(mode_key_of(current))
+                            .content({ move || mode_icon_of(current, Look::new().size_3p5()) }),
+                    )
                     .child(WordRoll::new().text(label).labels(mode_labels()))
                     .child(ChevronDownIcon::new().look(Look::new().size_3p5().opacity(0.6))),
             )
@@ -1413,8 +1413,6 @@ impl RenderOnce for ConnectedAppsMenu {
                                     .look(item_look.clone())
                                     .checked(current.contains(&app.id))
                                     .on_checked_change({
-                                        let app = app;
-                                        let apps = apps;
                                         move |checked: bool| toggle_app(apps, app.id, checked)
                                     })
                                     .child(app_icon_of(app.id))
@@ -2005,10 +2003,7 @@ impl RenderOnce for RecordingStrip {
                     .look(Look::new().text_color(theme().muted_foreground))
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
-                    .on_click({
-                        let composer = composer;
-                        move |_| composer.cancel_recording()
-                    })
+                    .on_click({ move |_| composer.cancel_recording() })
                     .child("Cancel"),
             )
             .child(
@@ -2082,10 +2077,7 @@ impl RenderOnce for FooterBar {
                     .size(ButtonSize::Icon)
                     .aria_label("Attach files")
                     .disabled(is_busy)
-                    .on_click({
-                        let composer = composer;
-                        move |_| composer.open_picker()
-                    })
+                    .on_click({ move |_| composer.open_picker() })
                     .child(PaperclipIcon::new()),
             )
             .child(PermissionModeMenu::new(composer.mode).disabled(is_busy))
@@ -2103,10 +2095,7 @@ impl RenderOnce for FooterBar {
                             .size(ButtonSize::Icon)
                             .aria_label("Dictate")
                             .disabled(is_busy)
-                            .on_click({
-                                let composer = composer;
-                                move |_| composer.start_recording()
-                            })
+                            .on_click({ move |_| composer.start_recording() })
                             .child(MicIcon::new()),
                     )
                     .child(
@@ -2328,12 +2317,8 @@ fn demo_steps(composer: Composer, press: Callback<PressKey>) -> Vec<AutoplayStep
             let press = press.clone();
             move || press.call(PressKey::Attach)
         }),
-        AutoplayStep::new(lead, {
-            let composer = composer;
-            move || composer.attach(vec![demo_file()])
-        }),
+        AutoplayStep::new(lead, { move || composer.attach(vec![demo_file()]) }),
         AutoplayStep::new(upload_settle as f64, {
-            let mode = mode;
             move || mode.set(PermissionMode::Accept)
         }),
         AutoplayStep::new(1300.0, move || mode.set(PermissionMode::Ask)),
@@ -2342,18 +2327,12 @@ fn demo_steps(composer: Composer, press: Callback<PressKey>) -> Vec<AutoplayStep
             let press = press.clone();
             move || press.call(PressKey::Mic)
         }),
-        AutoplayStep::new(lead, {
-            let composer = composer;
-            move || composer.start_recording()
-        }),
+        AutoplayStep::new(lead, { move || composer.start_recording() }),
         AutoplayStep::new(2400.0, {
             let press = press.clone();
             move || press.call(PressKey::Done)
         }),
-        AutoplayStep::new(lead, {
-            let composer = composer;
-            move || composer.finish_recording()
-        }),
+        AutoplayStep::new(lead, { move || composer.finish_recording() }),
         AutoplayStep::new(send_after as f64, move || press.call(PressKey::Send)),
         AutoplayStep::new(lead, move || composer.press_send_key()),
         AutoplayStep::new(answer_hold as f64, hold),
@@ -2384,10 +2363,9 @@ impl RenderOnce for Prompt02 {
             window,
             cx,
             demo_steps(composer, press),
-            AutoplayOptions::new().loop_after(2600.0).on_reset({
-                let composer = composer;
-                move || composer.reset()
-            }),
+            AutoplayOptions::new()
+                .loop_after(2600.0)
+                .on_reset({ move || composer.reset() }),
         );
         let kept = use_kept_height(window, cx);
         let is_autoplaying = autoplay.is_autoplaying();
@@ -2405,10 +2383,7 @@ impl RenderOnce for Prompt02 {
                     .gap_2(),
                 Look::new().min_h(kept.min_height()),
             ]))
-            .on_key_down({
-                let composer = composer;
-                move |event: KeyDownEvent| composer.handle_escape(&event)
-            })
+            .on_key_down({ move |event: KeyDownEvent| composer.handle_escape(&event) })
             .child(
                 ClockGate::new()
                     .is_active(autoplay.is_in_view())

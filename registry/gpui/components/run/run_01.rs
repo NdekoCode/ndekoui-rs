@@ -1179,8 +1179,6 @@ impl RenderOnce for Run01 {
         let spoken = spoken_unless(is_autoplaying, &announcement).to_string();
         let kept = use_kept_height(window, cx);
         let retry = EventHandler::new({
-            let session = session;
-            let timeouts = timeouts;
             move |call_id: String| {
                 let landed_id = call_id.clone();
                 session.act(CallsAction::Retry(call_id));
@@ -1194,7 +1192,6 @@ impl RenderOnce for Run01 {
             }
         });
         let replay = {
-            let session = session;
             move |()| {
                 timeouts.clear_all();
                 session.restart();

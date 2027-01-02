@@ -277,10 +277,11 @@ impl RenderOnce for CheckRow {
                                     .items_center()
                                     .justify_center(),
                             )
-                            .child(Swap::new().swap_key(word).content({
-                                let item = item;
-                                move || CheckGlyph::new(item.status)
-                            }))
+                            .child(
+                                Swap::new()
+                                    .swap_key(word)
+                                    .content({ move || CheckGlyph::new(item.status) }),
+                            )
                             .child(div().look(Look::new().sr_only()).child(word)),
                     )
                     .child(item.label),
@@ -457,7 +458,6 @@ impl RenderOnce for AgentChat03 {
         let run_look = pressed_solid_of(is_run_pressed);
         let shown_draft = is_field_mounted().then_some(state.draft.clone());
         let handle_keys = {
-            let session = session;
             move |event: KeyDownEvent| {
                 if !is_send_key(&event) {
                     return;
@@ -467,7 +467,6 @@ impl RenderOnce for AgentChat03 {
             }
         };
         let run_rule = {
-            let session = session;
             move |_: ClickEvent| {
                 session.act(CanvasAction::Run);
                 let go_live = {
@@ -477,12 +476,9 @@ impl RenderOnce for AgentChat03 {
                 timeouts.schedule(go_live, u64::from(GO_LIVE_MS));
             }
         };
-        let edit = {
-            let session = session;
-            move |(id, text): (FieldId, String)| session.act(CanvasAction::Edited(id, text))
-        };
+        let edit =
+            { move |(id, text): (FieldId, String)| session.act(CanvasAction::Edited(id, text)) };
         let fill_prompt = {
-            let session = session;
             move |_: ClickEvent| {
                 let text = PROMPT.to_string();
                 session.act(CanvasAction::Typed(text));
@@ -555,7 +551,6 @@ impl RenderOnce for AgentChat03 {
                                                 ReplayButton::new()
                                                     .is_shown(can_replay)
                                                     .on_replay({
-                                                        let session = session;
                                                         move |_| session.restart()
                                                     }),
                                             ),
@@ -701,7 +696,6 @@ impl RenderOnce for AgentChat03 {
                                                             .aria_label("Message to the assistant")
                                                             .placeholder("Say what should happen")
                                                             .on_input({
-                                                                let session = session;
                                                                 move |event| session.act(CanvasAction::Typed(event.value()))
                                                             })
                                                             .on_key_down(handle_keys)
@@ -715,7 +709,6 @@ impl RenderOnce for AgentChat03 {
                                                             .aria_label("Send the message")
                                                             .disabled(has_asked)
                                                             .on_click({
-                                                                let session = session;
                                                                 move |_| session.act(CanvasAction::Sent)
                                                             })
                                                             .child(ArrowUpIcon::new()),

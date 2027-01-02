@@ -347,10 +347,7 @@ impl RenderOnce for ResultLine {
                 Swap::new()
                     .look(Look::new().mt_px())
                     .swap_key(view.key())
-                    .content({
-                        let view = view;
-                        move || glyph_of(view)
-                    }),
+                    .content({ move || glyph_of(view) }),
             )
             .children([view].into_iter().map(|shown| {
                 div()

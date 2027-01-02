@@ -374,7 +374,6 @@ impl RenderOnce for SuggestionOption {
             .aria_selected(is_active)
             .data("highlighted", highlighted_mark.is_some())
             .on_mouse_down({
-                let person = person;
                 move |_: ClickEvent| {
                     prevent_default();
                     on_pick.call(person);
@@ -478,16 +477,12 @@ impl RenderOnce for Comment02 {
         let rows = list.rows();
         let popup = use_presence(window, cx, shows_suggestions, popup_motion);
         let read_query = {
-            let active_index = active_index;
-            let query = query;
             move |text: &str, caret: usize| {
                 query.set(mention_query_before(text, caret));
                 active_index.set(0);
             }
         };
         let apply = {
-            let body = body;
-            let read_query = read_query;
             move |edit: TextEdit, mark: String| {
                 body.set(edit.value.clone());
                 read_query(&edit.value, edit.caret);
@@ -496,9 +491,6 @@ impl RenderOnce for Comment02 {
         };
         let pick_mark = field_mark.clone();
         let pick = {
-            let apply = apply;
-            let body = body;
-            let query = query;
             move |person: Person| {
                 let Some(current) = query.peek().clone() else {
                     return;
@@ -519,7 +511,6 @@ impl RenderOnce for Comment02 {
         };
         let start_mark = field_mark.clone();
         let start_mention = {
-            let body = body;
             move |_| {
                 let mark = start_mark.clone();
                 spawn({
@@ -536,9 +527,6 @@ impl RenderOnce for Comment02 {
             }
         };
         let send = {
-            let body = body;
-            let can_send = can_send;
-            let query = query;
             move || {
                 if !can_send {
                     return;
@@ -552,9 +540,6 @@ impl RenderOnce for Comment02 {
         };
         let pick_highlighted = pick.clone();
         let handle_suggestion_key = {
-            let active_index = active_index;
-            let highlighted = highlighted;
-            let query = query;
             move |event: &KeyDownEvent| -> bool {
                 let count = suggestions.len();
                 let current = highlighted as isize;
@@ -587,7 +572,6 @@ impl RenderOnce for Comment02 {
             }
         };
         let handle_key_down = {
-            let send = send;
             move |event: KeyDownEvent| {
                 if shows_suggestions {
                     let is_handled = handle_suggestion_key(&event);
@@ -606,7 +590,6 @@ impl RenderOnce for Comment02 {
         };
         let input_mark = field_mark.clone();
         let handle_input = {
-            let body = body;
             move |event: FormEvent| {
                 let text = event.value();
                 body.set(text.clone());
@@ -622,8 +605,6 @@ impl RenderOnce for Comment02 {
         };
         let select_mark = field_mark.clone();
         let handle_select = {
-            let body = body;
-            let query = query;
             move |_| {
                 let mark = select_mark.clone();
                 spawn({
@@ -731,7 +712,6 @@ impl RenderOnce for Comment02 {
                                             .is_active(index == highlighted)
                                             .on_pick(pick.clone())
                                             .on_highlight({
-                                                let active_index = active_index;
                                                 move |index: usize| active_index.set(index)
                                             })
                                     },

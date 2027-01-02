@@ -476,23 +476,15 @@ impl RenderOnce for ProductView {
         let requests = use_signal(window, cx, || REQUESTS.to_vec());
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let presence = row_presence_of(should_reduce_motion());
-        let start_over = {
-            let requests = requests;
-            move || requests.set(REQUESTS.to_vec())
-        };
+        let start_over = { move || requests.set(REQUESTS.to_vec()) };
         let steps = vec![
-            AutoplayStep::new(1800.0, {
-                let requests = requests;
-                move || requests.with_mut(add_arrival)
-            }),
+            AutoplayStep::new(1800.0, { move || requests.with_mut(add_arrival) }),
             AutoplayStep::new(1500.0, {
-                let requests = requests;
                 move || {
                     requests.with_mut(|current| add_vote(current, VOTED_ID));
                 }
             }),
             AutoplayStep::new(1600.0, {
-                let requests = requests;
                 move || {
                     requests.with_mut(|current| {
                         set_status(current, SHIPPED_ID, RequestStatus::Shipped)
@@ -500,7 +492,6 @@ impl RenderOnce for ProductView {
                 }
             }),
             AutoplayStep::new(1500.0, {
-                let requests = requests;
                 move || {
                     requests.with_mut(|current| add_vote(current, ARRIVING.id));
                 }

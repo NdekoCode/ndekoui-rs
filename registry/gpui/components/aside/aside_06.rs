@@ -363,7 +363,6 @@ impl RenderOnce for SidebarRow {
             ..
         } = self;
 
-        let active_id = active_id;
         let is_active = active_id() == row_id;
         html::button()
             .look(row_look_of(is_active))
@@ -440,7 +439,6 @@ impl RenderOnce for WorkspaceSwitcher {
         let workspace_id = use_signal(window, cx, || "lattice".to_string());
         let workspace = workspace_of(&workspace_id.read());
         let change_workspace = {
-            let workspace_id = workspace_id;
             move |next: String| {
                 if is_workspace_id(&next) {
                     workspace_id.set(next);
@@ -451,10 +449,11 @@ impl RenderOnce for WorkspaceSwitcher {
             .child(
                 DropdownMenuTrigger::new()
                     .look(workspace_trigger_look())
-                    .child(Swap::new().swap_key(workspace.id).content({
-                        let workspace = workspace;
-                        move || WorkspaceTile::new(workspace)
-                    }))
+                    .child(
+                        Swap::new()
+                            .swap_key(workspace.id)
+                            .content({ move || WorkspaceTile::new(workspace) }),
+                    )
                     .child(
                         div()
                             .look(Look::new().flex().min_w_0().flex_1().flex_col())

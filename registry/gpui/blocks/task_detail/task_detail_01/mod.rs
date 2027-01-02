@@ -206,10 +206,6 @@ impl RenderOnce for TaskDetail01 {
         let fresh_item_id = use_signal(window, cx, || None::<String>);
         let walk = use_hook(window, cx, || CopyValue::new(None::<Walk>));
         use_effect(window, cx, {
-            let open_number = open_number;
-            let shown_number = shown_number;
-            let tasks = tasks;
-            let walk = walk;
             move || follow_walk(walk, tasks, open_number, shown_number)
         });
         use_drop(window, cx, move || stop_walk(walk));
@@ -225,9 +221,6 @@ impl RenderOnce for TaskDetail01 {
         let header_meta = header_meta_of(&all);
         let next_number = next_number_of(&all);
         let step = {
-            let open_number = open_number;
-            let shown_number = shown_number;
-            let tasks = tasks;
             move |delta: i64| {
                 let next = number_at(&tasks.peek(), position, delta);
                 if let Some(next) = next {
@@ -236,36 +229,24 @@ impl RenderOnce for TaskDetail01 {
             }
         };
         let handle_open_change = {
-            let open_number = open_number;
             move |next_open: bool| {
                 if !next_open {
                     open_number.set(None);
                 }
             }
         };
-        let patch = {
-            let number = number;
-            let tasks = tasks;
-            move |changes: TaskPatch| patch_task(tasks, number, changes)
-        };
+        let patch = { move |changes: TaskPatch| patch_task(tasks, number, changes) };
         let save_description = {
-            let number = number;
-            let tasks = tasks;
             move |description: Vec<String>| {
                 patch_task(tasks, number, TaskPatch::Description(description));
             }
         };
         let change_children = {
-            let number = number;
-            let tasks = tasks;
             move |items: Vec<ChildIssue>| {
                 patch_task(tasks, number, TaskPatch::Children(items));
             }
         };
         let post_comment = {
-            let feed_filter = feed_filter;
-            let fresh_item_id = fresh_item_id;
-            let number = number;
             move |body: String| {
                 let comment = comment_of(body);
                 fresh_item_id.set(Some(comment.id.clone()));
@@ -341,8 +322,6 @@ impl RenderOnce for TaskDetail01 {
                                         .on_click({
                                             let item_number = item.number;
                                             {
-                                                let open_number = open_number;
-                                                let shown_number = shown_number;
                                                 move |_| {
                                                     show_task(
                                                         open_number,
@@ -405,10 +384,7 @@ impl RenderOnce for TaskDetail01 {
                                     .position(place)
                                     .total(total)
                                     .link(link)
-                                    .on_previous({
-                                        let step = step;
-                                        move |_| step(-1)
-                                    })
+                                    .on_previous({ move |_| step(-1) })
                                     .on_next(move |_| step(1)),
                             )
                             .children([number].into_iter().map(|shown_key| {
@@ -471,7 +447,6 @@ impl RenderOnce for TaskDetail01 {
                                         div().look(Look::new().mt_8()).child(
                                             TaskFeed::new(task.feed.clone(), feed_filter())
                                                 .on_filter_change({
-                                                    let feed_filter = feed_filter;
                                                     move |filter: FeedFilter| {
                                                         feed_filter.set(filter)
                                                     }

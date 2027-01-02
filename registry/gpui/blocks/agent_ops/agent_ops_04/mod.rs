@@ -313,13 +313,8 @@ impl RenderOnce for AgentOps04 {
         let is_add_pressed = pressed == Some("add");
         let add_look = pressed_solid_of(is_add_pressed);
         let connected_suffix = format!("of {server_count}");
-        let act = {
-            let session = session;
-            move |action: McpAction| session.act(action)
-        };
+        let act = { move |action: McpAction| session.act(action) };
         let reconnect = {
-            let session = session;
-            let timeouts = timeouts;
             move |id: String| {
                 session.act(McpAction::Reconnect(id.clone()));
                 let reconnected_id = id.clone();
@@ -337,7 +332,6 @@ impl RenderOnce for AgentOps04 {
             }
         };
         let test = {
-            let session = session;
             move |_: ()| {
                 session.act(McpAction::Test);
                 let tested = {
@@ -348,21 +342,18 @@ impl RenderOnce for AgentOps04 {
             }
         };
         let open_dialog = {
-            let session = session;
             move || {
                 session.act(McpAction::DialogOpened);
                 focus_later("[data-dialog-first]");
             }
         };
         let close_dialog = {
-            let session = session;
             move |_: ()| {
                 session.act(McpAction::DialogClosed);
                 focus_later("[data-add-server]");
             }
         };
         let add_server = {
-            let session = session;
             move |_: ()| {
                 session.act(McpAction::Added);
                 focus_later("[data-add-server]");
@@ -451,7 +442,6 @@ impl RenderOnce for AgentOps04 {
                                                 ReplayButton::new()
                                                     .is_shown(can_replay)
                                                     .on_replay({
-                                                        let session = session;
                                                         move |_| session.restart()
                                                     })
                                                     .label("Replay the setup"),
@@ -462,7 +452,6 @@ impl RenderOnce for AgentOps04 {
                                                     .r#type("button")
                                                     .data("add-server", true)
                                                     .on_click({
-                                                        let open_dialog = open_dialog;
                                                         move |_| open_dialog()
                                                     })
                                                     .child(PlusIcon::new())

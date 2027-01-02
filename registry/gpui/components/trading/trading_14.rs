@@ -292,7 +292,6 @@ impl RenderOnce for Trading14 {
         let trades = trades_of(&current, &wanted);
         let trade_count = trades.len();
         let place = {
-            let targets = targets;
             move |_: ClickEvent| {
                 let before = values();
                 let next = settled_values_of(&before, &targets());
@@ -401,7 +400,6 @@ impl RenderOnce for Trading14 {
                                         sleeve.name
                                     )])
                                     .on_value_change({
-                                        let targets = targets;
                                         move |next: Vec<f64>| {
                                             let percent = next.first().copied().unwrap_or(0.0);
                                             let changed = with_target(targets(), index, percent);

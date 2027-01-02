@@ -114,7 +114,6 @@ impl RenderOnce for App15 {
         let office = use_signal(window, cx, Office::new);
         let tab = use_signal(window, cx, || "floor".to_string());
         use_cleanup_effect(window, cx, {
-            let office = office;
             move || {
                 let timer = start_interval(
                     {
@@ -132,8 +131,6 @@ impl RenderOnce for App15 {
         let present = office.read().present_text();
         let message = office.read().spoken.clone();
         let choose = {
-            let office = office;
-            let tab = tab;
             move |id: String| {
                 tab.set(id);
                 office.write().close();
@@ -151,10 +148,7 @@ impl RenderOnce for App15 {
                     .overflow_hidden(),
             )
             .tabindex(-1)
-            .on_key_down({
-                let office = office;
-                move |event: KeyDownEvent| act_on_key(&event, office)
-            })
+            .on_key_down({ move |event: KeyDownEvent| act_on_key(&event, office) })
             .child(
                 div()
                     .look(Look::new().relative().flex().h_full())

@@ -180,16 +180,12 @@ impl RenderOnce for AuthKit33 {
         let current = accesses();
         let open = open_count_of(&current);
         let settle = {
-            let accesses = accesses;
             move || {
                 let next = all_settled(*accesses.peek());
                 accesses.set(next);
             }
         };
         let revoke = {
-            let accesses = accesses;
-            let settle = settle;
-            let timeouts = timeouts;
             move |index: usize| {
                 accesses.write()[index] = Access::Revoking;
                 timeouts.schedule(settle, REVOKE_MS);

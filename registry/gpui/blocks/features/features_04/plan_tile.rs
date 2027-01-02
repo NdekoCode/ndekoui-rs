@@ -200,12 +200,9 @@ impl RenderOnce for PlanTile {
                                                 .justify_center(),
                                         )
                                         .child(
-                                            Swap::new().swap_key(plan_status_text(status)).content(
-                                                {
-                                                    let status = status;
-                                                    move || StepGlyph::new(status)
-                                                },
-                                            ),
+                                            Swap::new()
+                                                .swap_key(plan_status_text(status))
+                                                .content({ move || StepGlyph::new(status) }),
                                         ),
                                 )
                                 .child(

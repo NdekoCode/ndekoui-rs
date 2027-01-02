@@ -89,7 +89,6 @@ impl RenderOnce for PageHeader {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { page, starred, .. } = self;
 
-        let starred = starred;
         let is_starred = starred.read().iter().any(|id| id == page.id);
         div()
             .look(header_look())

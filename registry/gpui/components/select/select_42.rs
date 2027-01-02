@@ -82,13 +82,11 @@ impl RenderOnce for Select42 {
         let current = value();
         let current_label = label_of(current);
         let change_open = {
-            let is_open = is_open;
             move |(next, _reason): (bool, OpenChangeReason)| {
                 is_open.set(next);
             }
         };
         let start_new_organization = {
-            let is_open = is_open;
             move |_: String| {
                 is_open.set(false);
             }
@@ -141,9 +139,6 @@ impl RenderOnce for Select42 {
                                                         .key(organization.value)
                                                         .value(organization.label)
                                                         .on_select({
-                                                            let is_open = is_open;
-                                                            let organization = organization;
-                                                            let value = value;
                                                             move |_: String| {
                                                                 value.set(organization.value);
                                                                 is_open.set(false);

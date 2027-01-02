@@ -387,8 +387,6 @@ impl RenderOnce for TaskListPage {
         let placement = use_delayed_placement(window, cx);
 
         use_reactive_effect(window, cx, (draft_status,), {
-            let collapsed = collapsed;
-            let scope = scope;
             move |(draft_status,)| {
                 let Some(status) = draft_status else {
                     return;
@@ -483,7 +481,6 @@ impl RenderOnce for TaskListPage {
             on_draft_status_change.call(None);
         });
         let toggle_filter = {
-            let filters = filters;
             move |(key, value, is_included): (FilterKey, &'static str, bool)| {
                 filters.with_mut(|current| {
                     *current = toggled_filters(current, key, value, is_included);
@@ -491,7 +488,6 @@ impl RenderOnce for TaskListPage {
             }
         };
         let clear_filters = EventHandler::new({
-            let query = query;
             move |()| {
                 query.set(String::new());
                 filters.set(Filters::default());
@@ -501,10 +497,7 @@ impl RenderOnce for TaskListPage {
             let start_draft = start_draft.clone();
             move |()| start_draft.call(NEW_TASK_STATUS)
         });
-        let show_active = EventHandler::new({
-            let scope = scope;
-            move |()| scope.set(Scope::Active)
-        });
+        let show_active = EventHandler::new({ move |()| scope.set(Scope::Active) });
 
         let mut pane_view = {
             let clear_filters = clear_filters.clone();

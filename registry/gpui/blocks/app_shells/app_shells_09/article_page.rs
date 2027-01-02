@@ -125,7 +125,6 @@ impl RenderOnce for Verdicts {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { reader, .. } = self;
 
-        let reader = reader;
         let verdict = reader.read().verdict();
         if let Some(verdict) = verdict {
             return div()
@@ -155,10 +154,7 @@ impl RenderOnce for Verdicts {
                 Button::new()
                     .variant(ButtonVariant::Outline)
                     .size(ButtonSize::Sm)
-                    .on_click({
-                        let reader = reader;
-                        move |_| reader.write().judge(Verdict::Helpful)
-                    })
+                    .on_click({ move |_| reader.write().judge(Verdict::Helpful) })
                     .child(ThumbsUpIcon::new())
                     .child("It helped"),
             )
@@ -195,7 +191,6 @@ impl RenderOnce for Turns {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { reader, .. } = self;
 
-        let reader = reader;
         let previous = reader.read().previous();
         let next = reader.read().next();
         div()
@@ -206,11 +201,7 @@ impl RenderOnce for Turns {
                 parent.child(
                     html::button()
                         .look(cn([turn_look(), Look::new().text_left()]))
-                        .on_click({
-                            let article = article;
-                            let reader = reader;
-                            move |_| reader.write().open(article.id)
-                        })
+                        .on_click({ move |_| reader.write().open(article.id) })
                         .child(
                             div()
                                 .look(
@@ -244,10 +235,7 @@ impl RenderOnce for Turns {
                             turn_look(),
                             Look::new().col_start(2).items_end().text_right(),
                         ]))
-                        .on_click({
-                            let article = article;
-                            move |_| reader.write().open(article.id)
-                        })
+                        .on_click({ move |_| reader.write().open(article.id) })
                         .child(
                             div()
                                 .look(

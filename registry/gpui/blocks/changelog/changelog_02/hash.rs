@@ -48,8 +48,6 @@ pub fn use_linked_entry(window: &mut Window, cx: &mut App) -> Option<&'static st
     let hash = use_signal(window, cx, String::new);
     let script = use_hook(window, cx, || CopyValue::new(None::<Script>));
     use_effect(window, cx, {
-        let hash = hash;
-        let script = script;
         move || {
             let running = follow_hash_script();
             spawn(follow_hash(running, hash));

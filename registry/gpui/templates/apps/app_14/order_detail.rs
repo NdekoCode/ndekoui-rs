@@ -179,7 +179,6 @@ impl RenderRoots for OrderDetail {
     fn render_roots(self, _: &mut Window, _: &mut App) -> Roots {
         let Self { shop, .. } = self;
 
-        let shop = shop;
         let current = shop.read().current().cloned();
         let Some(order) = current else {
             return Roots::new().child(
@@ -222,10 +221,7 @@ impl RenderRoots for OrderDetail {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Back to the orders")
-                            .on_click({
-                                let shop = shop;
-                                move |_| shop.write().close_detail()
-                            })
+                            .on_click({ move |_| shop.write().close_detail() })
                             .child(ArrowLeftIcon::new()),
                     )
                     .child(
@@ -294,7 +290,6 @@ impl RenderRoots for OrderDetail {
                                             .key(row.index)
                                             .can_pick(can_pick)
                                             .on_toggle({
-                                                let shop = shop;
                                                 move |index: usize| {
                                                     shop.write().toggle_picked(index)
                                                 }

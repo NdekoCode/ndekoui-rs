@@ -163,40 +163,25 @@ impl RenderOnce for AuthKit07 {
         use_after(
             window,
             cx,
-            {
-                let state = state;
-                move || state() == PromptState::Working
-            },
+            { move || state() == PromptState::Working },
             WORK_MS,
-            {
-                let state = state;
-                move || state.set(PromptState::SignedIn)
-            },
+            { move || state.set(PromptState::SignedIn) },
         );
         use_after(
             window,
             cx,
-            {
-                let state = state;
-                move || state() == PromptState::SignedIn
-            },
+            { move || state() == PromptState::SignedIn },
             LEAVE_MS,
-            {
-                let is_settled = is_settled;
-                move || is_settled.set(true)
-            },
+            { move || is_settled.set(true) },
         );
 
         let submit = {
-            let state = state;
             move |_: FormEvent| {
                 prevent_default();
                 state.set(PromptState::Working);
             }
         };
         let offer = {
-            let is_settled = is_settled;
-            let state = state;
             move |_: ClickEvent| {
                 is_settled.set(false);
                 state.set(PromptState::Offered);
@@ -212,7 +197,6 @@ impl RenderOnce for AuthKit07 {
         };
 
         let shown_step = Drawing::new({
-            let is_signed_in = is_signed_in;
             move || match is_signed_in {
                 true => div()
                     .look(Look::new().flex().items_center().gap_3().py_1())

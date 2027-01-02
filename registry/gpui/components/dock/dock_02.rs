@@ -318,8 +318,6 @@ impl RenderOnce for Dock02 {
         let id = use_id(window, cx);
         let board_id = use_signal(window, cx, || id);
         let press_key = {
-            let board = board;
-            let board_id = board_id;
             move |event: KeyDownEvent| {
                 let is_command =
                     event.keystroke.modifiers.platform || event.keystroke.modifiers.control;
@@ -339,15 +337,12 @@ impl RenderOnce for Dock02 {
             }
         };
         let remove = {
-            let board = board;
-            let board_id = board_id;
             move |_: ClickEvent| {
                 board.write().remove_picked();
                 focus_on(&board_id.peek());
             }
         };
         let place = {
-            let board = board;
             move |event: PointerEvent| {
                 let is_main = event.trigger_button() == Some(MouseButton::Left);
                 if !is_main {
@@ -391,11 +386,7 @@ impl RenderOnce for Dock02 {
                             .aria_label(TOOLS[shape.tool].name)
                             .aria_pressed(board.read().picked == Some(shape.id))
                             .on_pointer_down(move |_: PointerEvent| stop_propagation())
-                            .on_click({
-                                let board = board;
-                                let shape = shape;
-                                move |_| board.write().pick(shape.id)
-                            })
+                            .on_click({ move |_| board.write().pick(shape.id) })
                             .child(
                                 div()
                                     .look(Look::new().pointer_events_none().text_center())
@@ -428,11 +419,7 @@ impl RenderOnce for Dock02 {
                                             .aria_label(TOOLS[index].name)
                                             .aria_keyshortcuts(TOOLS[index].key)
                                             .title(TOOLS[index].name)
-                                            .on_click({
-                                                let board = board;
-                                                let index = index;
-                                                move |_| board.write().tool = index
-                                            })
+                                            .on_click({ move |_| board.write().tool = index })
                                             .child((TOOLS[index].icon).draw().into_any_element())
                                     })),
                             )

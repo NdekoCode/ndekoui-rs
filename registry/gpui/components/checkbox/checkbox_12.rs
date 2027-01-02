@@ -31,8 +31,6 @@ impl RenderOnce for Checkbox12 {
         let checked = is_checked();
         let open = is_checked();
         use_effect(window, cx, {
-            let input_ref = input_ref;
-            let is_checked = is_checked;
             move || {
                 if is_checked()
                     && let Some(element) = input_ref()

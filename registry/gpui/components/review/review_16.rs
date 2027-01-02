@@ -1054,7 +1054,6 @@ impl RenderOnce for CheckpointRewind {
         let now_index = index_of_id(checkpoints, current.now_id);
         let can_rewind = previewed_of(checkpoints, &current).is_some();
         use_reactive_effect(window, cx, (reset_token,), {
-            let state = state;
             move |(reset_token,)| {
                 let seen = *seen_token.peek();
                 if seen == reset_token {
@@ -1065,9 +1064,6 @@ impl RenderOnce for CheckpointRewind {
             }
         });
         let select = use_callback(window, cx, {
-            let checkpoints = checkpoints;
-            let notice = notice;
-            let state = state;
             move |checkpoint_id: &'static str| {
                 let Some(index) = index_of_id(checkpoints, checkpoint_id) else {
                     return;
@@ -1099,14 +1095,9 @@ impl RenderOnce for CheckpointRewind {
             }
         };
         let set_mode = use_callback(window, cx, {
-            let state = state;
             move |mode: RewindMode| state.write().mode = mode
         });
         let rewind = use_callback(window, cx, {
-            let checkpoints = checkpoints;
-            let hand_off = hand_off;
-            let notice = notice;
-            let state = state;
             move |()| {
                 let current = *state.peek();
                 let Some(target_index) = previewed_of(checkpoints, &current) else {
@@ -1127,10 +1118,6 @@ impl RenderOnce for CheckpointRewind {
             }
         });
         let redo = use_callback(window, cx, {
-            let checkpoints = checkpoints;
-            let hand_off = hand_off;
-            let notice = notice;
-            let state = state;
             move |()| {
                 let current = *state.peek();
                 let is_rewound = is_rewound_of(checkpoints, &current);
@@ -1491,36 +1478,21 @@ impl RenderOnce for RewindDemo {
         let round = use_signal(window, cx, || 0_u32);
         let card = use_checkpoint_rewind_handle(window, cx);
         let (pressed, press) = use_press::<CheckpointRewindPress>(window, cx);
-        let reset_demo = {
-            let round = round;
-            move || *round.write() += 1
-        };
+        let reset_demo = { move || *round.write() += 1 };
         let steps = vec![
             AutoplayStep::new(1500.0, {
                 let press = press.clone();
                 move || press.call(CheckpointRewindPress::Row("rounding"))
             }),
-            AutoplayStep::new(PRESS_LEAD, {
-                let card = card;
-                move || card.select("rounding")
-            }),
-            AutoplayStep::new(2000.0, {
-                let card = card;
-                move || card.set_mode(RewindMode::Both)
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || card.select("rounding") }),
+            AutoplayStep::new(2000.0, { move || card.set_mode(RewindMode::Both) }),
             AutoplayStep::new(1600.0, {
                 let press = press.clone();
                 move || press.call(CheckpointRewindPress::Rewind)
             }),
-            AutoplayStep::new(PRESS_LEAD, {
-                let card = card;
-                move || card.rewind()
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || card.rewind() }),
             AutoplayStep::new(2800.0, move || press.call(CheckpointRewindPress::Redo)),
-            AutoplayStep::new(PRESS_LEAD, {
-                let card = card;
-                move || card.redo()
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || card.redo() }),
             AutoplayStep::new(2400.0, hold),
         ];
         let options = AutoplayOptions::new()

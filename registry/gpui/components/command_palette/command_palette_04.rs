@@ -156,7 +156,6 @@ impl RenderOnce for CommandPalette04 {
         let lit = use_signal(window, cx, || 0_usize);
         let basket = use_signal(window, cx, Vec::<usize>::new);
         let add = {
-            let basket = basket;
             move |index: usize| {
                 if PRODUCTS[index].left > 0 {
                     basket.write().push(index);
@@ -172,10 +171,7 @@ impl RenderOnce for CommandPalette04 {
                     CommandRoot::new()
                         .look(inner_look())
                         .label("Find a product")
-                        .on_value_change({
-                            let lit = lit;
-                            move |next: String| lit.set(index_of(&next))
-                        })
+                        .on_value_change({ move |next: String| lit.set(index_of(&next)) })
                         .child(
                             CommandInput::new()
                                 .placeholder("Find a product")
@@ -206,11 +202,7 @@ impl RenderOnce for CommandPalette04 {
                                                 .key(index)
                                                 .value(PRODUCTS[index].name)
                                                 .disabled(PRODUCTS[index].left == 0)
-                                                .on_select({
-                                                    let add = add;
-                                                    let index = index;
-                                                    move |_: String| add(index)
-                                                })
+                                                .on_select({ move |_: String| add(index) })
                                                 .child(
                                                     div()
                                                         .look(Look::new().flex_1().truncate())

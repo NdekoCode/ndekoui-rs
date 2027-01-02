@@ -131,20 +131,12 @@ impl RenderOnce for Menubar04 {
         let speed = use_signal(window, cx, || "1".to_string());
         let repeats = use_signal(window, cx, || false);
         let go_to = {
-            let elapsed = elapsed;
-            let index = index;
             move |next: usize| {
                 index.set(next);
                 elapsed.set(0.0);
             }
         };
         use_cleanup_effect(window, cx, {
-            let elapsed = elapsed;
-            let go_to = go_to;
-            let index = index;
-            let is_playing = is_playing;
-            let repeats = repeats;
-            let speed = speed;
             move || {
                 if !is_playing() {
                     return;
@@ -196,28 +188,17 @@ impl RenderOnce for Menubar04 {
                             .label("Playback")
                             .child(
                                 MenubarItem::new()
-                                    .on_click({
-                                        let is_playing = is_playing;
-                                        move |_| is_playing.toggle()
-                                    })
+                                    .on_click({ move |_| is_playing.toggle() })
                                     .child(play_label),
                             )
                             .child(
                                 MenubarItem::new()
-                                    .on_click({
-                                        let go_to = go_to;
-                                        let index = index;
-                                        move |_| go_to(after(index()))
-                                    })
+                                    .on_click({ move |_| go_to(after(index())) })
                                     .child("Next track"),
                             )
                             .child(
                                 MenubarItem::new()
-                                    .on_click({
-                                        let go_to = go_to;
-                                        let index = index;
-                                        move |_| go_to(before(index()))
-                                    })
+                                    .on_click({ move |_| go_to(before(index())) })
                                     .child("Previous track"),
                             )
                             .child(MenubarSeparator::new())
@@ -229,7 +210,6 @@ impl RenderOnce for Menubar04 {
                                             MenubarRadioGroup::new()
                                                 .value(speed())
                                                 .on_value_change({
-                                                    let speed = speed;
                                                     move |next: String| speed.set(next)
                                                 })
                                                 .children(SPEEDS.into_iter().map(
@@ -255,10 +235,7 @@ impl RenderOnce for Menubar04 {
                             MenubarItem::new()
                                 .key(listed.title)
                                 .disabled(place == index())
-                                .on_click({
-                                    let go_to = go_to;
-                                    move |_| go_to(place)
-                                })
+                                .on_click({ move |_| go_to(place) })
                                 .child(
                                     div()
                                         .look(Look::new().min_w_0().flex_1().truncate())
@@ -362,21 +339,14 @@ impl RenderOnce for Menubar04 {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Icon)
                             .aria_label("Previous track")
-                            .on_click({
-                                let go_to = go_to;
-                                let index = index;
-                                move |_| go_to(before(index()))
-                            })
+                            .on_click({ move |_| go_to(before(index())) })
                             .child(SkipBackIcon::new()),
                     )
                     .child(
                         Button::new()
                             .size(ButtonSize::IconLg)
                             .aria_label(play_label)
-                            .on_click({
-                                let is_playing = is_playing;
-                                move |_| is_playing.toggle()
-                            })
+                            .on_click({ move |_| is_playing.toggle() })
                             .map(|parent| {
                                 if is_playing() {
                                     return parent.child(PauseIcon::new());

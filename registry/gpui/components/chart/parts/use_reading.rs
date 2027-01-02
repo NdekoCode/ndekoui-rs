@@ -249,8 +249,6 @@ pub fn use_reading(
     let gliding_now = gliding_of(has_new_guide, seen, guide_index, gliding());
     let last = last_of(has_new_guide, guide_index, last_index());
     use_reactive_effect(window, cx, (guide_index,), {
-        let gliding = gliding;
-        let last_index = last_index;
         move |(guide_index,)| {
             let seen = *seen_guide.peek();
             if seen == guide_index {

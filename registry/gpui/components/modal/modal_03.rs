@@ -408,7 +408,6 @@ impl RenderOnce for InviteLinkContent {
         let expiry_line = expiry_line_of(expiry());
         let approval_line = approval_line_of(needs_approval());
         let change_expiry = {
-            let expiry = expiry;
             move |value: Option<String>| {
                 let Some(value) = value else {
                     return;
@@ -423,10 +422,7 @@ impl RenderOnce for InviteLinkContent {
             let next = next_link_of(*link_index.peek());
             link_index.set(next);
         };
-        let reset_link = {
-            let reset_action = reset_action;
-            move |_| reset_action.run(commit_reset)
-        };
+        let reset_link = { move |_| reset_action.run(commit_reset) };
         div()
             .look(
                 Look::new()

@@ -120,7 +120,6 @@ impl RenderOnce for Button30 {
         let button_disabled = is_copied();
         let aria_label = copy_label_of(is_copied());
         let copy_text = {
-            let is_copied = is_copied;
             move |_| {
                 spawn({
                     let is_copied = is_copied;

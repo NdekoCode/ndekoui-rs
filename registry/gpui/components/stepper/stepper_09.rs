@@ -59,7 +59,6 @@ impl RenderOnce for Stepper09 {
         let step_value_2 = step() as f64;
         let text_2 = STEPS.len();
         let move_by = {
-            let step = step;
             move |step_count: i32| {
                 let step_count_offset = isize::try_from(step_count).unwrap_or_default();
                 step.with_mut(|current| {
@@ -135,10 +134,7 @@ impl RenderOnce for Stepper09 {
                         Button::new()
                             .look(Look::new().w_32())
                             .variant(ButtonVariant::Outline)
-                            .on_click({
-                                let move_by = move_by;
-                                move |_| move_by(-1)
-                            })
+                            .on_click({ move |_| move_by(-1) })
                             .disabled(is_first_step)
                             .focusable_when_disabled(true)
                             .child("Previous step"),

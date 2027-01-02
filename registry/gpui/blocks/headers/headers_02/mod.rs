@@ -75,10 +75,11 @@ impl RenderOnce for Headers02 {
                     .child(
                         div()
                             .look(Look::new().flex().flex_1().justify_center())
-                            .child(NavLinks::new(NAV_LINKS).current_id(current).on_navigate({
-                                let current_id = current_id;
-                                move |id: &'static str| current_id.set(id)
-                            })),
+                            .child(
+                                NavLinks::new(NAV_LINKS)
+                                    .current_id(current)
+                                    .on_navigate({ move |id: &'static str| current_id.set(id) }),
+                            ),
                     )
                     .child(
                         div()

@@ -970,16 +970,9 @@ impl RenderOnce for Card03 {
             window,
             cx,
             vec![
-                AutoplayStep::new(2400.0, {
-                    let month_id = month_id;
-                    move || month_id.set("october".to_string())
-                }),
+                AutoplayStep::new(2400.0, { move || month_id.set("october".to_string()) }),
+                AutoplayStep::new(2800.0, { move || month_id.set("september".to_string()) }),
                 AutoplayStep::new(2800.0, {
-                    let month_id = month_id;
-                    move || month_id.set("september".to_string())
-                }),
-                AutoplayStep::new(2800.0, {
-                    let month_id = month_id;
                     move || month_id.set(CURRENT_MONTH_ID.to_string())
                 }),
             ],

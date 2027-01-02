@@ -46,7 +46,6 @@ impl RenderOnce for MemberRow {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { member, team, .. } = self;
 
-        let team = team;
         let id = member.id;
         let is_last_owner = team.read().is_last_owner(&member);
         div()
@@ -122,7 +121,6 @@ impl RenderOnce for MemberRow {
                             .label(format!("Role of {}", member.name))
                             .value(member.role.label())
                             .on_change({
-                                let team = team;
                                 move |label: String| {
                                     team.write().change_role(id, RoleName::named(&label))
                                 }
@@ -162,13 +160,11 @@ impl RenderOnce for RemoveDialog {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { team, .. } = self;
 
-        let team = team;
         let is_open = team.read().leaving.is_some();
         let name = team.read().leaving_name;
         AlertDialog::new()
             .open(is_open)
             .on_open_change({
-                let team = team;
                 move |next: bool| {
                     if !next {
                         team.write().leaving = None;
@@ -221,7 +217,6 @@ impl RenderRoots for MemberList {
     fn render_roots(self, _: &mut Window, _: &mut App) -> Roots {
         let Self { team, .. } = self;
 
-        let team = team;
         let shown = team.read().shown();
         let query = team.read().query.clone();
         let filter = team.read().filter.clone();
@@ -252,7 +247,6 @@ impl RenderRoots for MemberList {
                                     .placeholder("Search a member")
                                     .value(query)
                                     .on_value_change({
-                                        let team = team;
                                         move |text: String| team.write().query = text
                                     }),
                             ),
@@ -266,10 +260,7 @@ impl RenderRoots for MemberList {
                             )
                             .label("Shown roles")
                             .value(filter)
-                            .on_change({
-                                let team = team;
-                                move |label: String| team.write().filter = label
-                            }),
+                            .on_change({ move |label: String| team.write().filter = label }),
                     ),
             )
             .map(|parent| {

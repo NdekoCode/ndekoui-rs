@@ -138,8 +138,6 @@ impl RenderOnce for CopyEmail {
         let text = tooltip_label_of(is_copied());
         let text_2 = text_when(is_copied(), "Email address copied");
         let copy_email = {
-            let email = email;
-            let is_copied = is_copied;
             move |_| {
                 spawn({
                     let email = email;

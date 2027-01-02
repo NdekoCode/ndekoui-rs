@@ -121,9 +121,6 @@ impl RenderOnce for PhoneInput03 {
         let receiver = receiver_text_of(&phone.read());
         let is_blocked = is_saved() || !phone.read().is_complete();
         let change_phone = {
-            let is_saved = is_saved;
-            let language = language;
-            let phone = phone;
             move |next: PhoneNumber| {
                 let is_other_country = next.iso != phone.read().iso;
                 if is_other_country {
@@ -177,8 +174,6 @@ impl RenderOnce for PhoneInput03 {
                             .value(language())
                             .segments(languages())
                             .on_value_change({
-                                let is_saved = is_saved;
-                                let language = language;
                                 move |next: String| {
                                     language.set(next);
                                     is_saved.set(false);
@@ -197,8 +192,6 @@ impl RenderOnce for PhoneInput03 {
                             )
                             .child("Tell the patient about delays")
                             .child(Switch::new().checked(has_late_note()).on_checked_change({
-                                let has_late_note = has_late_note;
-                                let is_saved = is_saved;
                                 move |next: bool| {
                                     has_late_note.set(next);
                                     is_saved.set(false);

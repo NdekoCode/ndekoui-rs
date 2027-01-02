@@ -231,10 +231,7 @@ impl RenderOnce for AiStudio16 {
                                     .key(label)
                                     .size(ButtonSize::Sm)
                                     .variant(ButtonVariant::Outline)
-                                    .on_click({
-                                        let request = request;
-                                        move |_| request.set(sample.to_string())
-                                    })
+                                    .on_click({ move |_| request.set(sample.to_string()) })
                                     .child(label)
                             })),
                     )
@@ -243,10 +240,7 @@ impl RenderOnce for AiStudio16 {
                             .value(request())
                             .aria_label("Request to route")
                             .placeholder("Write a request")
-                            .on_value_change({
-                                let request = request;
-                                move |next: String| request.set(next)
-                            }),
+                            .on_value_change({ move |next: String| request.set(next) }),
                     ),
             )
             .child(
@@ -309,8 +303,6 @@ impl RenderOnce for AiStudio16 {
                                     .checked(rule.is_on)
                                     .aria_label(format!("Use the rule {}", label_of(rule.test)))
                                     .on_checked_change({
-                                        let position = position;
-                                        let rules = rules;
                                         move |next: bool| rules.write()[position].is_on = next
                                     }),
                             )
@@ -331,8 +323,6 @@ impl RenderOnce for AiStudio16 {
                                         Select::new()
                                             .value(Some(rule.model.to_string()))
                                             .on_value_change({
-                                                let position = position;
-                                                let rules = rules;
                                                 move |next: Option<String>| {
                                                     let name = next.unwrap_or_default();
                                                     rules.write()[position].model =
@@ -367,8 +357,6 @@ impl RenderOnce for AiStudio16 {
                                             .focusable_when_disabled(true)
                                             .aria_label("Read this rule earlier")
                                             .on_click({
-                                                let position = position;
-                                                let rules = rules;
                                                 move |_| {
                                                     let next = moved(&rules.peek(), position, true);
                                                     rules.set(next);
@@ -384,7 +372,6 @@ impl RenderOnce for AiStudio16 {
                                             .focusable_when_disabled(true)
                                             .aria_label("Read this rule later")
                                             .on_click({
-                                                let rules = rules;
                                                 move |_| {
                                                     let next =
                                                         moved(&rules.peek(), position, false);

@@ -71,20 +71,14 @@ impl RenderOnce for ArrangeMenu {
                     .children(EDGES.into_iter().map(|(edge, name)| {
                         DropdownMenuItem::new()
                             .key(name)
-                            .on_click({
-                                let store = store;
-                                move |_| act(store, |studio| studio.align(edge))
-                            })
+                            .on_click({ move |_| act(store, |studio| studio.align(edge)) })
                             .child(name)
                     }))
                     .child(DropdownMenuSeparator::new())
                     .child(
                         DropdownMenuItem::new()
                             .disabled(!can_restack)
-                            .on_click({
-                                let store = store;
-                                move |_| act(store, |studio| studio.restack(true))
-                            })
+                            .on_click({ move |_| act(store, |studio| studio.restack(true)) })
                             .child("Bring forward"),
                     )
                     .child(
@@ -135,10 +129,7 @@ impl RenderOnce for Actions {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::IconSm)
                     .aria_label("Duplicate")
-                    .on_click({
-                        let store = store;
-                        move |_| act(store, |studio| studio.duplicate())
-                    })
+                    .on_click({ move |_| act(store, |studio| studio.duplicate()) })
                     .child(CopyPlusIcon::new()),
             )
             .child(
@@ -189,7 +180,6 @@ impl RenderRoots for OneShape {
                     .aria_label("Layer name")
                     .value(shape.name.clone())
                     .on_value_change({
-                        let store = store;
                         move |name: String| act(store, |studio| studio.set_name(&name))
                     })
                     .on_key_down(move |event: KeyDownEvent| hold_typing(&event)),
@@ -246,7 +236,6 @@ impl RenderRoots for OneShape {
                                         .look(Look::new().h_8())
                                         .value(shape.text.clone())
                                         .on_value_change({
-                                            let store = store;
                                             move |text: String| {
                                                 act(store, |studio| studio.set_text(&text))
                                             }
@@ -265,7 +254,6 @@ impl RenderRoots for OneShape {
                             .max(100.0)
                             .unit("%")
                             .on_change({
-                                let store = store;
                                 move |opacity| act(store, |studio| studio.set_opacity(opacity))
                             }),
                     )

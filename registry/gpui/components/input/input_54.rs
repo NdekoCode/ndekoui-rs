@@ -147,7 +147,6 @@ impl RenderOnce for Input54 {
         let swap_rows = swap.rows();
         let text = text_when(is_copied(), "Invite link copied");
         let copy_invite_link = {
-            let is_copied = is_copied;
             move |_| {
                 spawn({
                     let is_copied = is_copied;

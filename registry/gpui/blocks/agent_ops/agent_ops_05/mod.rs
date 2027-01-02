@@ -153,7 +153,6 @@ impl RenderOnce for AgentOps05 {
         let connection_key = format!("{connection:?}");
         let copied_text = snippet.copy_text.clone();
         let copy = {
-            let session = session;
             move |_: ()| {
                 let copied_text = copied_text.clone();
                 spawn({
@@ -171,19 +170,14 @@ impl RenderOnce for AgentOps05 {
                 });
             }
         };
-        let pick_editor = {
-            let session = session;
-            move |id: EditorId| session.act(InstallAction::Editor(id))
-        };
+        let pick_editor = { move |id: EditorId| session.act(InstallAction::Editor(id)) };
         let pick_transport = {
-            let session = session;
             move |value: &'static str| {
                 let picked = transport_of(value);
                 session.act(InstallAction::Transport(picked));
             }
         };
         let pick_scope = {
-            let session = session;
             move |value: &'static str| {
                 let picked = scope_of(value);
                 session.act(InstallAction::Scope(picked));
@@ -268,10 +262,7 @@ impl RenderOnce for AgentOps05 {
                                 .child(
                                     ReplayButton::new()
                                         .is_shown(can_replay)
-                                        .on_replay({
-                                            let session = session;
-                                            move |_| session.restart()
-                                        })
+                                        .on_replay({ move |_| session.restart() })
                                         .label("Replay the install"),
                                 ),
                         )

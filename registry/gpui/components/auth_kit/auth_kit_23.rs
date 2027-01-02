@@ -205,34 +205,16 @@ impl RenderOnce for AuthKit23 {
         let step = use_signal(window, cx, || Step::Wallets);
         let is_signing = use_signal(window, cx, || false);
         let finish = {
-            let is_signing = is_signing;
-            let step = step;
             move || {
                 is_signing.set(false);
                 step.set(Step::Done);
             }
         };
-        use_after(
-            window,
-            cx,
-            {
-                let is_signing = is_signing;
-                move || *is_signing.read()
-            },
-            SIGN_MS,
-            finish,
-        );
+        use_after(window, cx, { move || *is_signing.read() }, SIGN_MS, finish);
 
-        let pick = {
-            let step = step;
-            move |index: usize| step.set(first_step_of(index))
-        };
-        let open_wallets = {
-            let step = step;
-            move |_: ()| step.set(Step::Wallets)
-        };
+        let pick = { move |index: usize| step.set(first_step_of(index)) };
+        let open_wallets = { move |_: ()| step.set(Step::Wallets) };
         let sign = {
-            let is_signing = is_signing;
             move |_: FormEvent| {
                 prevent_default();
                 is_signing.set(true);
@@ -241,7 +223,6 @@ impl RenderOnce for AuthKit23 {
 
         let current = step();
         let shown_step = Drawing::new({
-            let current = current;
             move || match current {
                 Step::Wallets => Roots::new()
                     .child(

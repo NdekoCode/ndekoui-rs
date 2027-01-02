@@ -41,7 +41,6 @@ impl RenderOnce for DockCard {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { dock, city, .. } = self;
 
-        let city = city;
         let is_held = city.read().held == Some(dock.id);
         let can_hold = dock.bikes > 0;
         div()
@@ -127,7 +126,6 @@ impl RenderOnce for HeldNote {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { dock, city, .. } = self;
 
-        let city = city;
         div()
             .look(
                 Look::new()
@@ -186,7 +184,6 @@ impl RenderOnce for DocksSidebar {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { city, .. } = self;
 
-        let city = city;
         let docks = city.read().shown();
         let selected = city.read().selected_dock();
         let held = city.read().held_dock();
@@ -232,7 +229,6 @@ impl RenderOnce for DocksSidebar {
                                     .placeholder("Search a dock")
                                     .value(query)
                                     .on_value_change({
-                                        let city = city;
                                         move |text: String| city.write().query = text
                                     }),
                             ),
@@ -243,7 +239,6 @@ impl RenderOnce for DocksSidebar {
                             .value(need.label())
                             .segments(need_segments())
                             .on_value_change({
-                                let city = city;
                                 move |label: String| city.write().need = Need::named(&label)
                             }),
                     )
@@ -267,11 +262,7 @@ impl RenderOnce for DocksSidebar {
                                 .child(
                                     SidebarMenuButton::new()
                                         .is_active(city.read().selected == Some(dock.id))
-                                        .on_click({
-                                            let city = city;
-                                            let dock = dock;
-                                            move |_| city.write().select(dock.id)
-                                        })
+                                        .on_click({ move |_| city.write().select(dock.id) })
                                         .child(MapPinIcon::new())
                                         .child(
                                             div()

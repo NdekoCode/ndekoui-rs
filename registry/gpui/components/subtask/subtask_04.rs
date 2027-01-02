@@ -404,7 +404,6 @@ impl RenderOnce for Subtask04 {
                             .child(StatusMenu::new(subtask.clone()).on_pick({
                                 let subtask_id = subtask.id.clone();
                                 {
-                                    let subtasks = subtasks;
                                     move |status: StatusId| {
                                         let change = move |picked: &mut Subtask| {
                                             picked.status = status;
@@ -435,7 +434,6 @@ impl RenderOnce for Subtask04 {
                             .child(AssigneeMenu::new(subtask.clone()).on_pick({
                                 let subtask_id = subtask.id.clone();
                                 {
-                                    let subtasks = subtasks;
                                     move |assignee_id: Option<&'static str>| {
                                         let change = move |picked: &mut Subtask| {
                                             picked.assignee_id = assignee_id;

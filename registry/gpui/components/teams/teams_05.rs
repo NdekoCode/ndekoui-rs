@@ -510,7 +510,6 @@ impl RenderOnce for Teams05 {
             let kept = timer;
             let started = start_timeout(
                 {
-                    let kept = kept;
                     move || {
                         kept.set(None);
                         task();
@@ -521,18 +520,12 @@ impl RenderOnce for Teams05 {
             kept.set(Some(started));
         };
         let change_draft = {
-            let draft = draft;
-            let error = error;
             move |text: String| {
                 draft.set(text);
                 error.set(None);
             }
         };
         let add_invite = {
-            let draft = draft;
-            let invites = invites;
-            let schedule = schedule;
-            let send_state = send_state;
             move |email: String| {
                 let invite = Invite {
                     id: email.clone(),
@@ -551,8 +544,6 @@ impl RenderOnce for Teams05 {
             }
         };
         let submit = {
-            let draft = draft;
-            let invites = invites;
             move |_: FormEvent| {
                 prevent_default();
                 let is_busy = *send_state.peek() == SendState::Sending;
@@ -694,7 +685,6 @@ impl RenderOnce for Teams05 {
                                     Swap::new()
                                         .swap_key(send_key_of(state))
                                         .content({
-                                            let state = state;
                                             move || send_glyph_of(state)
                                         }),
                                 )

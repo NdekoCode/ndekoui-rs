@@ -261,16 +261,12 @@ impl RenderOnce for Trading01 {
             .collect();
         let has_symbols = !symbols.read().is_empty();
         let remove = {
-            let spoken = spoken;
-            let symbols = symbols;
             move |symbol: &'static str| {
                 symbols.write().retain(|kept| *kept != symbol);
                 spoken.set(format!("{symbol} removed from the watchlist"));
             }
         };
         let restore = {
-            let shown = shown;
-            let spoken = spoken;
             move |_: ClickEvent| {
                 symbols.set(first_symbols());
                 shown.set(Shown::All);
@@ -287,10 +283,7 @@ impl RenderOnce for Trading01 {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::IconSm)
                     .aria_label(pause_label_of(is_running()))
-                    .on_click({
-                        let is_running = is_running;
-                        move |_| is_running.toggle()
-                    })
+                    .on_click({ move |_| is_running.toggle() })
                     .map(|parent| {
                         if is_running() {
                             return parent.child(PauseIcon::new());

@@ -176,7 +176,6 @@ impl RenderOnce for LogoField {
         let has_image = preview.read().is_some();
         let problem = upload.errors.read().first().cloned();
         use_effect(window, cx, {
-            let preview = preview;
             move || {
                 let next = preview_of(&upload.files.read());
                 if next.is_some() {
@@ -185,8 +184,6 @@ impl RenderOnce for LogoField {
             }
         });
         let remove = {
-            let actions = actions;
-            let preview = preview;
             move |_| {
                 if let Some(id) = image_id.clone() {
                     actions.remove_file(&id);

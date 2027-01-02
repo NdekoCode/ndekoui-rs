@@ -247,18 +247,12 @@ impl RenderOnce for Settings03 {
             .map(|section| nav_item_of(section, &changed_keys))
             .collect();
         let open_section = {
-            let has_switched = has_switched;
-            let section = section;
             move |next_section: SectionId| {
                 section.set(next_section);
                 has_switched.set(true);
             }
         };
         let save = {
-            let open_section = open_section;
-            let section = section;
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |()| {
                 let errors = settings.with_draft(errors_of);
                 let first_field = first_error_field_of(&errors);
@@ -275,16 +269,12 @@ impl RenderOnce for Settings03 {
             }
         };
         let discard = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |()| {
                 settings.discard();
                 shown_errors.set(WorkspaceErrors::new());
             }
         };
         let change_name = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |name: String| {
                 change_field(settings, shown_errors, "name", move |draft| {
                     draft.name = name
@@ -292,8 +282,6 @@ impl RenderOnce for Settings03 {
             }
         };
         let change_slug = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |slug: String| {
                 let lowered = slug.to_lowercase();
                 change_field(settings, shown_errors, "slug", move |draft| {
@@ -302,8 +290,6 @@ impl RenderOnce for Settings03 {
             }
         };
         let change_time_zone = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |time_zone: &'static str| {
                 change_field(settings, shown_errors, "timeZone", move |draft| {
                     draft.time_zone = time_zone;
@@ -311,8 +297,6 @@ impl RenderOnce for Settings03 {
             }
         };
         let change_role = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |role: &'static str| {
                 change_field(settings, shown_errors, "defaultRole", move |draft| {
                     draft.default_role = role;
@@ -320,8 +304,6 @@ impl RenderOnce for Settings03 {
             }
         };
         let change_invite_policy = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |policy: &'static str| {
                 change_field(settings, shown_errors, "invitePolicy", move |draft| {
                     draft.invite_policy = policy;
@@ -329,8 +311,6 @@ impl RenderOnce for Settings03 {
             }
         };
         let change_approve_joins = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |checked: bool| {
                 change_field(settings, shown_errors, "approveJoins", move |draft| {
                     draft.approve_joins = checked;
@@ -338,7 +318,6 @@ impl RenderOnce for Settings03 {
             }
         };
         let change_domain = {
-            let settings = settings;
             move |domain: String| {
                 let lowered = domain.to_lowercase();
                 change_field(settings, shown_errors, "allowedDomain", move |draft| {

@@ -169,23 +169,18 @@ impl RenderOnce for Workflows02 {
         let hint_id = use_id(window, cx);
         let round = use_signal(window, cx, || 0_u32);
         let phase = use_memo(window, cx, {
-            let session = session;
             move || {
                 let state = session.state();
                 phase_of(&state)
             }
         });
         let refused_id = use_memo(window, cx, {
-            let session = session;
             move || {
                 let state = session.state();
                 state.refused.map(|refused| refused.id)
             }
         });
-        let is_on_screen = use_memo(window, cx, {
-            let session = session;
-            move || session.is_in_view() && is_visible()
-        });
+        let is_on_screen = use_memo(window, cx, { move || session.is_in_view() && is_visible() });
         let state = session.state();
         let is_autoplaying = session.is_autoplaying();
         let pressed = session.pressed();
@@ -203,8 +198,6 @@ impl RenderOnce for Workflows02 {
         let canvas_label = format!("Canvas of {PIPELINE_NAME}");
 
         use_cleanup_effect(window, cx, {
-            let is_on_screen = is_on_screen;
-            let session = session;
             move || {
                 let Some(current) = phase() else {
                     return;
@@ -222,7 +215,6 @@ impl RenderOnce for Workflows02 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let session = session;
             move || {
                 let Some(id) = refused_id() else {
                     return;
@@ -339,8 +331,6 @@ impl RenderOnce for Workflows02 {
                                             ReplayButton::new()
                                                 .is_shown(can_replay)
                                                 .on_replay({
-                                                    let round = round;
-                                                    let session = session;
                                                     move |_| {
                                                         session.restart();
                                                         let next = round() + 1;
@@ -359,7 +349,6 @@ impl RenderOnce for Workflows02 {
                                                     PlayIcon::new().into_any_element()
                                                 })
                                                 .on_click({
-                                                    let session = session;
                                                     move |_| session.act(GraphAction::Ran)
                                                 }),
                                         ),
@@ -392,13 +381,9 @@ impl RenderOnce for Workflows02 {
                                             parent.pressed(pressed)
                                         })
                                         .on_action({
-                                            let session = session;
                                             move |action: GraphAction| session.act(action)
                                         })
-                                        .on_run({
-                                            let session = session;
-                                            move |_| session.act(GraphAction::Ran)
-                                        })
+                                        .on_run({ move |_| session.act(GraphAction::Ran) })
                                         .roots(window, cx)
                                 }))
                                 .child(div().look(Look::new().sr_only()).child(CANVAS_HINT))

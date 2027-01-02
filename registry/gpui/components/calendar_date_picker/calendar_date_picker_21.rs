@@ -132,7 +132,6 @@ impl RenderOnce for CalendarDatePicker21 {
             DaySelection::Range(Some(last_seven_days_of(today)))
         });
         let pick_range = {
-            let range = range;
             move |next: DaySelection| {
                 let is_range = has_range(&next);
                 if !is_range {
@@ -142,9 +141,6 @@ impl RenderOnce for CalendarDatePicker21 {
             }
         };
         let presets = RANGE_PRESETS.iter().map({
-            let month = month;
-            let range = range;
-            let today = today;
             move |preset| {
                 let range_from = preset.range_from;
                 let apply = {

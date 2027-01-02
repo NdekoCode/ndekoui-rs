@@ -85,8 +85,6 @@ impl RenderOnce for Crypto20 {
         let at_risk = usd_of(value_of(token_of("TRN")));
 
         let reopen = {
-            let accepts = accepts;
-            let choice = choice;
             move |_| {
                 accepts.set(false);
                 choice.set(Choice::Open);
@@ -205,10 +203,7 @@ impl RenderOnce for Crypto20 {
                                     }),
                             )
                             .aria_expanded(shows_raw())
-                            .on_click({
-                                let shows_raw = shows_raw;
-                                move |_| shows_raw.toggle()
-                            })
+                            .on_click({ move |_| shows_raw.toggle() })
                             .child(
                                 ChevronRightIcon::new().look(
                                     Look::new()
@@ -242,10 +237,7 @@ impl RenderOnce for Crypto20 {
                 Button::new()
                     .look(Look::new().w_full())
                     .size(ButtonSize::Lg)
-                    .on_click({
-                        let choice = choice;
-                        move |_| choice.set(Choice::Rejected)
-                    })
+                    .on_click({ move |_| choice.set(Choice::Rejected) })
                     .child(ShieldBanIcon::new())
                     .child("Reject and block the site"),
             )
@@ -260,10 +252,7 @@ impl RenderOnce for Crypto20 {
                                     .look(Look::new().mt_0p5())
                                     .id(check_id.clone())
                                     .checked(accepts())
-                                    .on_checked_change({
-                                        let accepts = accepts;
-                                        move |next: bool| accepts.set(next)
-                                    }),
+                                    .on_checked_change({ move |next: bool| accepts.set(next) }),
                             )
                             .child(
                                 Label::new()

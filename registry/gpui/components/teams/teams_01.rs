@@ -193,7 +193,6 @@ impl RenderOnce for Teams01 {
                                 Swap::new()
                                     .swap_key(join_key_of(state))
                                     .content({
-                                        let state = state;
                                         move || glyph_of(state)
                                     }),
                             )

@@ -162,8 +162,6 @@ impl RenderOnce for ThreadView {
         let replies_presence = use_presence(window, cx, shows_replies(), motion);
         let field_presence = use_presence(window, cx, is_replying(), motion);
         let post_reply = {
-            let is_replying = is_replying;
-            let shows_replies = shows_replies;
             move |body: String| {
                 let reply = draft_comment_of(&body);
                 replies.write().push(reply);
@@ -181,10 +179,7 @@ impl RenderOnce for ThreadView {
                         html::button()
                             .look(text_action_look())
                             .aria_expanded(is_replying())
-                            .on_click({
-                                let is_replying = is_replying;
-                                move |_| is_replying.set(true)
-                            })
+                            .on_click({ move |_| is_replying.set(true) })
                             .child("Reply"),
                     )
                     .when(has_replies, |parent| {
@@ -192,10 +187,7 @@ impl RenderOnce for ThreadView {
                             html::button()
                                 .look(text_action_look())
                                 .aria_expanded(shows_replies())
-                                .on_click({
-                                    let shows_replies = shows_replies;
-                                    move |_| shows_replies.toggle()
-                                })
+                                .on_click({ move |_| shows_replies.toggle() })
                                 .child(
                                     ChevronDownIcon::new().look(chevron_look_of(shows_replies())),
                                 )

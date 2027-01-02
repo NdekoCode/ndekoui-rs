@@ -45,7 +45,6 @@ impl RenderOnce for RoomAction {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { room, office, .. } = self;
 
-        let office = office;
         let is_mine = office.read().my_room == room.id;
         let is_full = office.read().is_full(&room);
         let is_knocking = office.read().knock.is_some();
@@ -70,10 +69,7 @@ impl RenderOnce for RoomAction {
         if !is_mine {
             return Button::new()
                 .disabled(is_full)
-                .on_click({
-                    let room = room;
-                    move |_| office.write().enter(room.id)
-                })
+                .on_click({ move |_| office.write().enter(room.id) })
                 .child(LogInIcon::new())
                 .map(|parent| {
                     if is_full {
@@ -184,14 +180,12 @@ impl RenderOnce for RoomTalk {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { room, office, .. } = self;
 
-        let office = office;
         let talks = office.read().talks_in(room.id);
         let is_mine = office.read().my_room == room.id;
         let is_typing = is_mine && office.read().has_company_typing();
         let draft = office.read().draft.clone();
         let is_blank = draft.trim().is_empty();
         let send = {
-            let office = office;
             move |_: FormEvent| {
                 prevent_default();
                 office.write().send();
@@ -350,10 +344,7 @@ impl RenderOnce for RoomPanel {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Close the room details")
-                            .on_click({
-                                let office = office;
-                                move |_| close_room(office)
-                            })
+                            .on_click({ move |_| close_room(office) })
                             .child(XIcon::new()),
                     ),
             )

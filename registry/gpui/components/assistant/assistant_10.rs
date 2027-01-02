@@ -257,10 +257,7 @@ impl RenderOnce for HomeCard {
                             .variant(ButtonVariant::Ghost)
                             .aria_pressed(is_saved)
                             .aria_label(save_label_of(home.name, is_saved))
-                            .on_click({
-                                let index = index;
-                                move |_| on_save.call(index)
-                            })
+                            .on_click({ move |_| on_save.call(index) })
                             .child(BookmarkIcon::new()),
                     ),
             )
@@ -414,14 +411,12 @@ impl RenderOnce for Assistant10 {
         let asked = use_signal(window, cx, || [false; 3]);
         let current = refine();
         let save = {
-            let saved = saved;
             move |index: usize| {
                 let next = toggled(saved(), index);
                 saved.set(next);
             }
         };
         let visit = {
-            let asked = asked;
             move |index: usize| {
                 let next = toggled(asked(), index);
                 asked.set(next);
@@ -487,10 +482,7 @@ impl RenderOnce for Assistant10 {
                             Button::new()
                                 .size(ButtonSize::Sm)
                                 .variant(ButtonVariant::Ghost)
-                                .on_click({
-                                    let refine = refine;
-                                    move |_| refine.set(None)
-                                })
+                                .on_click({ move |_| refine.set(None) })
                                 .child("Show all three"),
                         )
                     })
@@ -500,10 +492,7 @@ impl RenderOnce for Assistant10 {
                                 .key(value)
                                 .size(ButtonSize::Sm)
                                 .variant(ButtonVariant::Outline)
-                                .on_click({
-                                    let refine = refine;
-                                    move |_| refine.set(Some(value))
-                                })
+                                .on_click({ move |_| refine.set(Some(value)) })
                                 .child(label)
                         })
                     })),

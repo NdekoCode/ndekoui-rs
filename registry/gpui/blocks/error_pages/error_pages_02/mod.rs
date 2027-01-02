@@ -412,17 +412,10 @@ impl RenderOnce for ErrorPages02 {
         let is_autoplaying = session.is_autoplaying();
         let pressed = session.pressed();
         let is_retrying = use_memo(window, cx, {
-            let session = session;
             move || session.state().status == LoadStatus::Retrying
         });
-        let attempts = use_memo(window, cx, {
-            let session = session;
-            move || session.state().attempts
-        });
-        let is_copied = use_memo(window, cx, {
-            let session = session;
-            move || session.state().is_copied
-        });
+        let attempts = use_memo(window, cx, { move || session.state().attempts });
+        let is_copied = use_memo(window, cx, { move || session.state().is_copied });
         use_nudge_on_failure(window, cx, state.failures, &actions_name);
         let title = title_of(&state);
         let has_title_changed = use_has_changed(window, cx, title);
@@ -431,7 +424,6 @@ impl RenderOnce for ErrorPages02 {
         let can_replay = session.is_finished() && !is_autoplaying;
         let motion = rise_presence_of(prefers_reduced_motion(cx));
         use_cleanup_effect(window, cx, {
-            let session = session;
             move || {
                 if !is_retrying() {
                     return;
@@ -444,7 +436,6 @@ impl RenderOnce for ErrorPages02 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let session = session;
             move || {
                 if !is_copied() {
                     return;
@@ -456,7 +447,6 @@ impl RenderOnce for ErrorPages02 {
             }
         });
         let copy_id = {
-            let session = session;
             move || {
                 let session = session;
                 spawn(async move {
@@ -467,10 +457,7 @@ impl RenderOnce for ErrorPages02 {
                 });
             }
         };
-        let on_retry = {
-            let session = session;
-            Callback::new(move |()| session.act(ServerAction::Retried))
-        };
+        let on_retry = { Callback::new(move |()| session.act(ServerAction::Retried)) };
         let is_retry_pressed = pressed == Some("retry");
         let is_copy_pressed = pressed == Some("copy");
         let actions = actions_of(is_recovered);

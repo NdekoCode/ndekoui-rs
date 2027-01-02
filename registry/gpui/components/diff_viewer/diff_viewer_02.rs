@@ -253,16 +253,12 @@ impl RenderOnce for DiffViewer02 {
         let opened = use_signal(window, cx, Vec::<usize>::new);
         let wraps = use_signal(window, cx, || false);
         let has_hidden = {
-            let lines = lines;
-            let opened = opened;
             move || {
                 let blocks = blocks_of(&lines.read(), &opened.read());
                 blocks.iter().any(Block::is_hidden)
             }
         };
         let toggle_all = {
-            let lines = lines;
-            let opened = opened;
             move |_: ClickEvent| {
                 let starts = hidden_starts(&lines.peek());
                 let is_all_open = opened.peek().len() >= starts.len();
@@ -313,12 +309,11 @@ impl RenderOnce for DiffViewer02 {
                                             .line_height(rems(1.0)),
                                     )
                                     .child("Wrap")
-                                    .child(Switch::new().checked(*wraps.read()).on_checked_change(
-                                        {
-                                            let wraps = wraps;
+                                    .child(
+                                        Switch::new().checked(*wraps.read()).on_checked_change({
                                             move |next: bool| wraps.set(next)
-                                        },
-                                    )),
+                                        }),
+                                    ),
                             )
                             .child(
                                 Button::new()

@@ -149,9 +149,6 @@ impl RenderOnce for AudioPlayer09 {
         let heard = use_signal(window, cx, || Mix::Before);
         let is_matched = use_signal(window, cx, || true);
         let choose = {
-            let heard = heard;
-            let is_matched = is_matched;
-            let player = player;
             move |mix: Mix| {
                 let was_playing = *player.is_playing.peek();
                 let position = *player.position.peek();
@@ -165,9 +162,6 @@ impl RenderOnce for AudioPlayer09 {
             }
         };
         let match_loudness = {
-            let heard = heard;
-            let is_matched = is_matched;
-            let player = player;
             move |next: bool| {
                 is_matched.set(next);
                 player.set_volume(volume_of(*heard.peek(), next));
@@ -234,10 +228,7 @@ impl RenderOnce for AudioPlayer09 {
                                             .samples(samples_of(mix, is_matched()))
                                             .position(player.position())
                                             .duration(player.duration())
-                                            .on_seek({
-                                                let player = player;
-                                                move |target| player.seek(target)
-                                            })
+                                            .on_seek({ move |target| player.seek(target) })
                                             .label(format!("Seek in the {} mix", mix.id())),
                                     )
                             })),

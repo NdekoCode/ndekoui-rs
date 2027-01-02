@@ -172,10 +172,7 @@ impl RenderOnce for FailingCase {
                             .py_2p5(),
                     ]))
                     .aria_expanded(is_open)
-                    .on_click({
-                        let case = case;
-                        move |_| on_toggle.call(case)
-                    })
+                    .on_click({ move |_| on_toggle.call(case) })
                     .child(
                         div()
                             .look(Look::new().min_w_0().flex_1())
@@ -328,12 +325,12 @@ impl RenderOnce for AiStudioBlock02 {
                                 PanelCard::new()
                                     .title("Cases passed, run after run")
                                     .hint("Choose a run to read it.")
-                                    .child(Trend::new().topic(name.clone()).open(current).on_open(
-                                        {
-                                            let run = run;
-                                            move |next: usize| run.set(next)
-                                        },
-                                    )),
+                                    .child(
+                                        Trend::new()
+                                            .topic(name.clone())
+                                            .open(current)
+                                            .on_open({ move |next: usize| run.set(next) }),
+                                    ),
                             )
                             .child(
                                 PanelCard::new()
@@ -441,7 +438,6 @@ impl RenderOnce for AiStudioBlock02 {
                                             .run(current)
                                             .is_open(open_case() == Some(case))
                                             .on_toggle({
-                                                let open_case = open_case;
                                                 move |picked: usize| {
                                                     let is_same = open_case() == Some(picked);
                                                     let next = (!is_same).then_some(picked);

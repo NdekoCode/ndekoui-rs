@@ -121,7 +121,6 @@ impl RenderOnce for ClosedSearch {
         } = self;
 
         let presence = use_row_presence(window, cx, presence, FADE_VARIANTS);
-        let should_restore_focus = should_restore_focus;
         let restore_focus = move |event: FocusHandle| {
             if !should_restore_focus() {
                 return;
@@ -190,12 +189,7 @@ impl RenderOnce for OpenSearch {
         } = self;
 
         let presence = use_row_presence(window, cx, presence, FADE_VARIANTS);
-        let query = query;
-        let is_open = is_open;
-        let should_restore_focus = should_restore_focus;
         let close_on_escape = {
-            let is_open = is_open;
-            let query = query;
             move |event: KeyDownEvent| {
                 if html::key_of(&event) != WebKey::Escape {
                     return;
@@ -206,7 +200,6 @@ impl RenderOnce for OpenSearch {
             }
         };
         let close_when_empty = {
-            let query = query;
             move |_: ()| {
                 let is_empty = query.read().trim().is_empty();
                 if is_empty {
@@ -286,10 +279,7 @@ impl RenderOnce for ExpandableSearch {
                 }
                 ClosedSearch::new(row.presence, should_restore_focus)
                     .key(row.key.to_string())
-                    .on_open({
-                        let is_open = is_open;
-                        move |()| is_open.set(true)
-                    })
+                    .on_open({ move |()| is_open.set(true) })
                     .into_any_element()
             }))
     }

@@ -197,8 +197,6 @@ impl RenderOnce for VideoPlayer04 {
         let layout = use_signal(window, cx, || Layout::Beside);
         let is_corner = layout() == Layout::Corner;
         let pick = {
-            let clip = clip;
-            let player = player;
             move |next: Clip| {
                 clip.set(next);
                 player.load(options_of(next));
@@ -229,7 +227,6 @@ impl RenderOnce for VideoPlayer04 {
                                                                 .r#type("button")
                                                                 .variant(ButtonVariant::Outline)
                                                                 .on_click({
-                                                                    let layout = layout;
                                                                     move |_| layout.set(Layout::Beside)
                                                                 })
                                                                 .child("Bring the video back"),
@@ -276,7 +273,6 @@ impl RenderOnce for VideoPlayer04 {
                                                                             .aria_label("Play in the corner")
                                                                             .title("Play in the corner")
                                                                             .on_click({
-                                                                                let layout = layout;
                                                                                 move |_| layout.set(Layout::Corner)
                                                                             })
                                                                             .child(PictureInPictureIcon::new()),
@@ -292,7 +288,6 @@ impl RenderOnce for VideoPlayer04 {
                                                                             .aria_label(theatre_label_of(layout()))
                                                                             .title(theatre_label_of(layout()))
                                                                             .on_click({
-                                                                                let layout = layout;
                                                                                 move |_| layout.set(toggled_theatre_of(layout()))
                                                                             })
                                                                             .map(|parent| {
@@ -349,8 +344,6 @@ impl RenderOnce for VideoPlayer04 {
                                                         |parent| parent.aria_current("true"),
                                                     )
                                                     .on_click({
-                                                        let option = option;
-                                                        let pick = pick;
                                                         move |_| pick(option)
                                                     })
                                                     .child(

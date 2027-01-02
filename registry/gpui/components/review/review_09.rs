@@ -325,7 +325,6 @@ async fn measure(
         return;
     };
     let measured = thread_of(field_id, origin, field_rect, region_rect);
-    let thread = thread;
     thread.set(Some(measured));
 }
 
@@ -346,10 +345,7 @@ fn thread_mark(window: &mut Window, cx: &mut App, thread: Thread, presence: Pres
     let should_reduce_motion = use_prefers_reduced_motion(window, cx);
     let group = use_row_presence(window, cx, presence, GROUP_FADE);
     let is_drawn = use_signal(window, cx, || false);
-    use_effect(window, cx, {
-        let is_drawn = is_drawn;
-        move || is_drawn.set(true)
-    });
+    use_effect(window, cx, { move || is_drawn.set(true) });
     let stroke_motion = thread_motion_of(should_reduce_motion());
     let stroke = use_presence(window, cx, is_drawn(), stroke_motion);
     let frame = thread.frame;
@@ -508,7 +504,6 @@ impl RenderOnce for Region {
         html::tag()
             .look(looks)
             .on_mounted({
-                let id = id;
                 let regions = regions.clone();
                 move |event| keep_node(regions.nodes, id, event)
             })
@@ -938,11 +933,7 @@ impl RenderOnce for FieldItem {
         let motion = row_presence_of(should_reduce_motion());
         let presence = use_row_presence(window, cx, presence, motion);
         let nodes = pointing.nodes;
-        use_drop(window, cx, {
-            let field = field;
-            let nodes = nodes;
-            move || drop_node(nodes, field.id)
-        });
+        use_drop(window, cx, { move || drop_node(nodes, field.id) });
         let percent = percent_of(field.confidence);
         let label = field_label_of(&field, &value);
         let is_reading = status == FieldStatus::Reading;
@@ -955,12 +946,8 @@ impl RenderOnce for FieldItem {
                     .look(look)
                     .tabindex(0)
                     .aria_label(label)
-                    .on_mounted({
-                        let field = field;
-                        move |event| keep_node(nodes, field.id, event)
-                    })
+                    .on_mounted({ move |event| keep_node(nodes, field.id, event) })
                     .on_pointer_enter({
-                        let field = field;
                         let pointing = pointing.clone();
                         move |_| pointing.on_enter.call(field.id)
                     })
@@ -969,7 +956,6 @@ impl RenderOnce for FieldItem {
                         move |_| pointing.on_leave.call(())
                     })
                     .on_focus({
-                        let field = field;
                         let pointing = pointing.clone();
                         move |_| pointing.on_enter.call(field.id)
                     })
@@ -1091,8 +1077,6 @@ impl RenderOnce for ReviewCard {
         let input_id = format!("edit-{}", field.id);
         let label_for = input_id.clone();
         let save = {
-            let draft = draft;
-            let field = field;
             move || {
                 let text = draft.peek().trim().to_string();
                 if text.is_empty() {
@@ -1102,9 +1086,6 @@ impl RenderOnce for ReviewCard {
             }
         };
         let cancel_edit = {
-            let draft = draft;
-            let field = field;
-            let is_editing = is_editing;
             move || {
                 let editing = is_editing;
                 editing.set(false);
@@ -1113,7 +1094,6 @@ impl RenderOnce for ReviewCard {
             }
         };
         let handle_keys = {
-            let cancel_edit = cancel_edit;
             let save = save.clone();
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
@@ -1760,10 +1740,6 @@ impl RenderOnce for Review09 {
         let progress = progress_words_of(read_fields.len(), total);
         let tab_value = tab_value_of(tab());
         use_reactive_effect(window, cx, (active_id,), {
-            let field_nodes = field_nodes;
-            let region_nodes = region_nodes;
-            let root = root;
-            let root_size = root_size;
             move |(active_id,)| {
                 let _ = root_size.width();
                 let Some(field_id) = active_id else {
@@ -1776,16 +1752,10 @@ impl RenderOnce for Review09 {
             }
         });
         let enter = use_callback(window, cx, {
-            let hovered_id = hovered_id;
             move |id: &'static str| hovered_id.set(Some(id))
         });
-        let leave = use_callback(window, cx, {
-            let hovered_id = hovered_id;
-            move |()| hovered_id.set(None)
-        });
+        let leave = use_callback(window, cx, { move |()| hovered_id.set(None) });
         let confirm = {
-            let checks = checks;
-            let notice = notice;
             move |field_id: &'static str| {
                 checks.write().insert(field_id, FieldCheck::Confirmed);
                 let label = label_of(field_id);
@@ -1793,9 +1763,6 @@ impl RenderOnce for Review09 {
             }
         };
         let edit = {
-            let checks = checks;
-            let edits = edits;
-            let notice = notice;
             move |(field_id, value): (&'static str, String)| {
                 let label = label_of(field_id);
                 notice.set(format!("{label} changed to {value}"));
@@ -1804,10 +1771,6 @@ impl RenderOnce for Review09 {
             }
         };
         let accept_all = {
-            let is_reviewed = is_reviewed;
-            let notice = notice;
-            let save_state = save_state;
-            let timeouts = timeouts;
             move |_: ClickEvent| {
                 if !is_reviewed {
                     return;
@@ -1827,8 +1790,6 @@ impl RenderOnce for Review09 {
             }
         };
         let replay = {
-            let notice = notice;
-            let save_state = save_state;
             move |()| {
                 timeouts.clear_all();
                 checks.set(HashMap::new());

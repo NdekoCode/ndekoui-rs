@@ -176,7 +176,6 @@ impl RenderOnce for Meetings {
             .collect();
         let is_busy = recorder.phase != Phase::Idle;
         let press = {
-            let store = store;
             move |event: KeyDownEvent| {
                 hold_typing(&event);
                 if html::key_of(&event) == WebKey::Escape {
@@ -227,10 +226,7 @@ impl RenderOnce for Meetings {
                 Button::new()
                     .look(Look::new().w_full())
                     .disabled(is_busy)
-                    .on_click({
-                        let store = store;
-                        move |_| start_recording(store)
-                    })
+                    .on_click({ move |_| start_recording(store) })
                     .child(MicIcon::new())
                     .child("Record a meeting"),
             )
@@ -271,7 +267,6 @@ impl RenderOnce for Meetings {
                             .placeholder("Search meetings")
                             .value(query)
                             .on_value_change({
-                                let store = store;
                                 move |text: String| act(store, |recorder| recorder.query = text)
                             })
                             .on_key_down(press),

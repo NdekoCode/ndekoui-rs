@@ -147,10 +147,7 @@ impl RenderOnce for TagsInput04 {
                             .suggestions(topic_offers())
                             .disabled(is_online())
                             .value(topics())
-                            .on_value_change({
-                                let topics = topics;
-                                move |next: Vec<String>| topics.set(next)
-                            }),
+                            .on_value_change({ move |next: Vec<String>| topics.set(next) }),
                     )
                     .child(
                         TagsInput::new()
@@ -216,10 +213,7 @@ impl RenderOnce for TagsInput04 {
                         parent.child(
                             Button::new()
                                 .disabled(!is_ready)
-                                .on_click({
-                                    let is_online = is_online;
-                                    move |_| is_online.set(true)
-                                })
+                                .on_click({ move |_| is_online.set(true) })
                                 .child(publish_label_of(false)),
                         )
                     }),

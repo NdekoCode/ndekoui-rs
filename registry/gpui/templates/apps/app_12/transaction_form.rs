@@ -56,11 +56,9 @@ impl RenderOnce for TransactionForm {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { ledger, .. } = self;
 
-        let ledger = ledger;
         let is_adding = ledger.read().is_adding;
         let draft = ledger.read().draft.clone();
         let submit = {
-            let ledger = ledger;
             move |_: FormEvent| {
                 prevent_default();
                 ledger.write().save_draft();
@@ -69,7 +67,6 @@ impl RenderOnce for TransactionForm {
         Dialog::new()
             .open(is_adding)
             .on_open_change({
-                let ledger = ledger;
                 move |is_open: bool| {
                     if !is_open {
                         ledger.write().stop_adding();
@@ -97,7 +94,6 @@ impl RenderOnce for TransactionForm {
                                     .value(kind_of(draft.is_income))
                                     .segments(kind_segments())
                                     .on_value_change({
-                                        let ledger = ledger;
                                         move |id: String| ledger.write().change_kind(&id)
                                     }),
                             )
@@ -115,7 +111,6 @@ impl RenderOnce for TransactionForm {
                                             .value(draft.payee.clone())
                                             .placeholder("Greenbasket Market")
                                             .on_value_change({
-                                                let ledger = ledger;
                                                 move |text: String| {
                                                     ledger.write().change_payee(text)
                                                 }
@@ -137,7 +132,6 @@ impl RenderOnce for TransactionForm {
                                             .value(draft.amount.clone())
                                             .placeholder("24.50")
                                             .on_value_change({
-                                                let ledger = ledger;
                                                 move |text: String| {
                                                     ledger.write().change_amount(text)
                                                 }
@@ -154,7 +148,6 @@ impl RenderOnce for TransactionForm {
                                             .label("Category")
                                             .value(draft.category.label())
                                             .on_change({
-                                                let ledger = ledger;
                                                 move |label: String| {
                                                     ledger.write().change_draft_category(&label)
                                                 }
@@ -166,7 +159,6 @@ impl RenderOnce for TransactionForm {
                                             .label("Account")
                                             .value(draft.account)
                                             .on_change({
-                                                let ledger = ledger;
                                                 move |id: String| {
                                                     ledger.write().change_draft_account(&id)
                                                 }

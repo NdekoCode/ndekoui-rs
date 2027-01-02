@@ -128,7 +128,6 @@ pub fn use_live_board(
 ) -> Signal<Board> {
     let board = use_signal(window, cx, Board::new);
     use_cleanup_effect(window, cx, {
-        let board = board;
         move || {
             if !is_running() {
                 return;

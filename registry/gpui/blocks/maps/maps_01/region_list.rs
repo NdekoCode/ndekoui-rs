@@ -204,10 +204,7 @@ impl RenderOnce for RegionRow {
                 .look(own_row_look)
                 .aria_pressed(is_picked)
                 .aria_label(label)
-                .on_click({
-                    let region = region;
-                    move |_| on_select.call(region.id)
-                })
+                .on_click({ move |_| on_select.call(region.id) })
                 .child(div().look(dot_look))
                 .child(
                     div()

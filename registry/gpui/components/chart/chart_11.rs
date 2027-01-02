@@ -996,10 +996,6 @@ impl RenderOnce for LassoScatter {
         ]);
         let plot_height = px(PLOT_HEIGHT as f32);
         let start_lasso = {
-            let drawing = drawing;
-            let has_selected_by_hand = has_selected_by_hand;
-            let lasso = lasso;
-            let plot_width = plot_width;
             let reading = reading.clone();
             move |event: PointerEvent| {
                 let button = event.trigger_button();
@@ -1019,10 +1015,7 @@ impl RenderOnce for LassoScatter {
             }
         };
         let move_pointer = {
-            let drawing = drawing;
-            let lasso = lasso;
             let layout = layout.clone();
-            let plot_width = plot_width;
             let reading = reading.clone();
             move |event: PointerEvent| {
                 let width = plot_width.width();
@@ -1042,8 +1035,6 @@ impl RenderOnce for LassoScatter {
             }
         };
         let end_lasso = {
-            let drawing = drawing;
-            let lasso = lasso;
             move |_: PointerEvent| {
                 let Some(path) = drawing.peek().clone() else {
                     return;
@@ -1058,7 +1049,6 @@ impl RenderOnce for LassoScatter {
             }
         };
         let cancel_lasso = {
-            let lasso = lasso;
             move |_: PointerEvent| {
                 drawing.set(None);
                 let drawing_flag = lasso.is_drawing;
@@ -1066,9 +1056,7 @@ impl RenderOnce for LassoScatter {
             }
         };
         let toggle_group = {
-            let lasso = lasso;
             let layout = layout.clone();
-            let selected_group_id = selected_group_id;
             move |group_id: &'static str| {
                 lasso.stop_tracing();
                 has_selected_by_hand.set(true);
@@ -1085,7 +1073,6 @@ impl RenderOnce for LassoScatter {
             }
         };
         let clear_on_escape = {
-            let lasso = lasso;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 let is_escape = key == "Escape";
@@ -1105,10 +1092,7 @@ impl RenderOnce for LassoScatter {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
                     .disabled(!has_selection)
-                    .on_click({
-                        let lasso = lasso;
-                        move |_| lasso.clear()
-                    })
+                    .on_click({ move |_| lasso.clear() })
                     .child("Clear selection")
                     .into_any_element(),
             )
@@ -1279,29 +1263,15 @@ impl RenderOnce for Chart11 {
         let max_loop: &'static [PlotPoint] = &MAX_LOOP;
         let swift_loop: &'static [PlotPoint] = &SWIFT_LOOP;
         let steps = vec![
-            AutoplayStep::new(2200.0, {
-                let lasso = lasso;
-                move || lasso.clear()
-            }),
-            AutoplayStep::new(900.0, {
-                let lasso = lasso;
-                move || lasso.trace(swift_loop, TRACE_MS)
-            }),
-            AutoplayStep::new(READ_SWIFT_MS, {
-                let lasso = lasso;
-                move || lasso.clear()
-            }),
-            AutoplayStep::new(900.0, {
-                let lasso = lasso;
-                let max_loop = max_loop;
-                move || lasso.trace(max_loop, TRACE_MS)
-            }),
+            AutoplayStep::new(2200.0, { move || lasso.clear() }),
+            AutoplayStep::new(900.0, { move || lasso.trace(swift_loop, TRACE_MS) }),
+            AutoplayStep::new(READ_SWIFT_MS, { move || lasso.clear() }),
+            AutoplayStep::new(900.0, { move || lasso.trace(max_loop, TRACE_MS) }),
             AutoplayStep::new(READ_MAX_MS, hold),
         ];
-        let options = AutoplayOptions::new().loop_after(1200.0).on_reset({
-            let lasso = lasso;
-            move || lasso.select_lasso(max_loop)
-        });
+        let options = AutoplayOptions::new()
+            .loop_after(1200.0)
+            .on_reset({ move || lasso.select_lasso(max_loop) });
         let (demo, kept) = use_chart_demo(window, cx, steps, options);
         div()
             .look(cn([

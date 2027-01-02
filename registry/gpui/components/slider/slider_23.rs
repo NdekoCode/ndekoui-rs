@@ -44,21 +44,14 @@ impl RenderOnce for Slider23 {
         );
         let slider_value = slider.slider_value;
         let input_values = slider.input_values;
-        let value_change_handler = {
-            let slider = slider;
-            move |value: Vec<f64>| slider.handle_slider_change(value)
-        };
+        let value_change_handler = { move |value: Vec<f64>| slider.handle_slider_change(value) };
         let value = slider_value();
         let min_level_value = f64::from(MIN_LEVEL);
         let max_level_value = f64::from(MAX_LEVEL);
         let thumb_labels = vec!["Tank level".to_string()];
         let value_2 = input_values()[0].clone();
-        let commit_level = {
-            let slider = slider;
-            move || slider.validate_and_update_value(&input_values()[0], 0)
-        };
+        let commit_level = { move || slider.validate_and_update_value(&input_values()[0], 0) };
         let commit_on_enter = {
-            let commit_level = commit_level;
             move |event: KeyDownEvent| {
                 if html::key_of(&event).to_string() != "Enter" {
                     return;

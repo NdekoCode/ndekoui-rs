@@ -333,7 +333,6 @@ impl RenderOnce for EmailChipsField {
         let has_draft = !draft.trim().is_empty();
         let last_email = chips.last().map(|chip| chip.email.clone());
         let focus_input = {
-            let input_ref = input_ref;
             move || {
                 let Some(element) = input_ref() else {
                     return;
@@ -344,7 +343,6 @@ impl RenderOnce for EmailChipsField {
             }
         };
         let change_draft = {
-            let is_pasting = is_pasting;
             let on_commit = on_commit.clone();
             move |event: FormEvent| {
                 let value = event.value();
@@ -362,8 +360,6 @@ impl RenderOnce for EmailChipsField {
         };
         let typed = draft.clone();
         let handle_key_down = {
-            let has_draft = has_draft;
-            let is_pasting = is_pasting;
             let on_commit = on_commit.clone();
             let on_remove = on_remove.clone();
             move |event: KeyDownEvent| {
@@ -394,16 +390,12 @@ impl RenderOnce for EmailChipsField {
         let own_field_look = cn([control_recipe(), field_look(), field_focus_look()]);
         html::tag()
             .look(own_field_look)
-            .on_click({
-                let focus_input = focus_input;
-                move |_| focus_input()
-            })
+            .on_click({ move |_| focus_input() })
             .data("invalid", invalid_mark.is_some())
             .children(rows.into_iter().map(|row| {
                 EmailChip::new(row.item, row.presence, motion, slide)
                     .key(row.key.clone())
                     .on_remove({
-                        let focus_input = focus_input;
                         let on_remove = on_remove.clone();
                         move |email: String| {
                             on_remove.call(email);

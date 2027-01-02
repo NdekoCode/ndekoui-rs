@@ -212,7 +212,6 @@ impl RenderOnce for CitationMark {
             .aria_pressed(is_pinned)
             .aria_label(label)
             .on_pointer_enter({
-                let number = number;
                 let on_hover = on_hover.clone();
                 move |_| on_hover.call(Some(number))
             })
@@ -221,15 +220,11 @@ impl RenderOnce for CitationMark {
                 move |_| on_hover.call(None)
             })
             .on_focus({
-                let number = number;
                 let on_hover = on_hover.clone();
                 move |_| on_hover.call(Some(number))
             })
             .on_blur(move |_| on_hover.call(None))
-            .on_click({
-                let number = number;
-                move |_| on_pin.call(number)
-            })
+            .on_click({ move |_| on_pin.call(number) })
             .child(div().look(overlay_look).data("aria-hidden", true))
             .child(div().look(Look::new().relative()).child(number.to_string()))
     }
@@ -399,10 +394,7 @@ impl RenderOnce for CitedAnswer {
                 .is_streaming(is_streaming)
                 .is_lit(lit == Some(number))
                 .is_pinned(pinned_number == Some(number))
-                .on_hover({
-                    let hovered = hovered;
-                    move |number| hovered.set(number)
-                })
+                .on_hover({ move |number| hovered.set(number) })
                 .on_pin(pin)
                 .into_any_element(),
             AnswerToken::Word(text) => {

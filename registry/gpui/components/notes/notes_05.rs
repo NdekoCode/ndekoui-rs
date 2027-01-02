@@ -156,7 +156,6 @@ impl RenderOnce for TagMenu {
                         .checked(note.tags.contains(&tag))
                         .on_checked_change({
                             let on_toggle = on_toggle.clone();
-                            let tag = tag;
                             move |_| on_toggle.call(tag)
                         })
                         .child(tag)
@@ -207,8 +206,6 @@ impl RenderOnce for Notes05 {
                                     .look(tag_button_look())
                                     .aria_pressed(chosen.read().contains(&tag))
                                     .on_click({
-                                        let chosen = chosen;
-                                        let tag = tag;
                                         move |_| toggle_tag(&mut chosen.write(), tag)
                                     })
                                     .child(tag)
@@ -349,7 +346,6 @@ impl RenderOnce for Notes05 {
                                                     .child(
                                                         TagMenu::new(note.clone())
                                                             .on_toggle({
-                                                                let notes = notes;
                                                                 move |tag| retag(&mut notes.write(), note.note.id, tag)
                                                             }),
                                                     ),

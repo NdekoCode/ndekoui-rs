@@ -186,8 +186,6 @@ impl RenderOnce for Button61 {
         });
         let label_rows = label_swap.rows();
         use_cleanup_effect(window, cx, {
-            let progress = progress;
-            let status = status;
             move || {
                 let is_downloading = status() == DownloadStatus::Downloading;
                 if !is_downloading {
@@ -206,8 +204,6 @@ impl RenderOnce for Button61 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let progress = progress;
-            let status = status;
             move || {
                 let is_downloading = status() == DownloadStatus::Downloading;
                 let is_at_end = progress() == COMPLETE;
@@ -228,8 +224,6 @@ impl RenderOnce for Button61 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let progress = progress;
-            let status = status;
             move || {
                 let is_done = status() == DownloadStatus::Done;
                 if !is_done {

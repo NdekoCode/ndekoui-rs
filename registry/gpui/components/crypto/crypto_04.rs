@@ -237,14 +237,10 @@ impl RenderOnce for Crypto04 {
         let worth = usd_of(number_of(&amount()) * token().price);
 
         use_work(window, cx, is_sending, SEND_MS, {
-            let step = step;
             move || step.set(Step::Sent)
         });
 
         let restart = {
-            let address = address;
-            let amount = amount;
-            let step = step;
             move |_| {
                 address.set(String::new());
                 amount.set(String::new());
@@ -258,7 +254,6 @@ impl RenderOnce for Crypto04 {
             .child(match step() {
             Step::To => control::form(
                 {
-                    let can_continue = can_continue;
                     move |_: FormEvent| {
                         prevent_default();
                         if can_continue {
@@ -277,10 +272,7 @@ impl RenderOnce for Crypto04 {
                                     .look(Look::new().font_family(MONO))
                                     .placeholder("trn1…")
                                     .value(address())
-                                    .on_value_change({
-                                        let address = address;
-                                        move |next: String| address.set(next)
-                                    }),
+                                    .on_value_change({ move |next: String| address.set(next) }),
                             ),
                     )
                     .child(
@@ -304,10 +296,7 @@ impl RenderOnce for Crypto04 {
                                             .seed(contact.name.clone())
                                             .into_any_element(),
                                     )
-                                    .on_pick({
-                                        let address = address;
-                                        move |picked: String| address.set(picked)
-                                    })
+                                    .on_pick({ move |picked: String| address.set(picked) })
                             }))
                             .child(
                                 PickRow::new()
@@ -343,10 +332,7 @@ impl RenderOnce for Crypto04 {
                         .look(Look::new().py_4())
                         .label("Amount to send")
                         .value(amount())
-                        .on_value_change({
-                            let amount = amount;
-                            move |next: String| amount.set(next)
-                        })
+                        .on_value_change({ move |next: String| amount.set(next) })
                         .symbol("TRN")
                         .price(token().price)
                         .balance(most_to_send())
@@ -370,10 +356,7 @@ impl RenderOnce for Crypto04 {
                             Button::new()
                                 .variant(ButtonVariant::Outline)
                                 .size(ButtonSize::Lg)
-                                .on_click({
-                                    let step = step;
-                                    move |_| step.set(Step::To)
-                                })
+                                .on_click({ move |_| step.set(Step::To) })
                                 .child("Back"),
                         )
                         .child(

@@ -102,7 +102,6 @@ impl RenderOnce for MobileSheet {
                                             .look(link_look())
                                             .href(link.href)
                                             .on_click({
-                                                let follow_link = follow_link;
                                                 move |event| follow_link(link.href, event)
                                             })
                                             .child(link.label),

@@ -92,7 +92,6 @@ impl RenderOnce for BottomBar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Self { shell, .. } = self;
 
-        let shell = shell;
         let sidebar = use_sidebar(window, cx);
         let current = shell.read().page;
         let left = shell.read().left_today();
@@ -107,11 +106,7 @@ impl RenderOnce for BottomBar {
                     .when_some(current_of(page == current), |parent, text| {
                         parent.aria_current(text)
                     })
-                    .on_click({
-                        let page = page;
-                        let shell = shell;
-                        move |_| shell.write().open(page)
-                    })
+                    .on_click({ move |_| shell.write().open(page) })
                     .child(icon_of(page).draw().into_any_element())
                     .child(page.label())
                     .when(page == Page::Today && left > 0, |parent| {

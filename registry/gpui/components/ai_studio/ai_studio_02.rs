@@ -441,7 +441,6 @@ impl RenderOnce for AiStudio02 {
                                     .step(dial.step)
                                     .thumb_labels(vec![dial.label.to_string()])
                                     .on_value_change({
-                                        let load = load;
                                         move |next: Vec<f64>| {
                                             (dial.write)(&mut load.write(), next[0])
                                         }

@@ -87,10 +87,7 @@ impl RenderOnce for Button49 {
         let label = toggle_label_of(is_expanded());
         let swap = use_swap(window, cx, &label, |label: &&'static str| *label);
         let swap_rows = swap.rows();
-        let toggle_expanded = {
-            let is_expanded = is_expanded;
-            move |_| is_expanded.toggle()
-        };
+        let toggle_expanded = { move |_| is_expanded.toggle() };
         Button::new()
             .look(Look::new().gap_1())
             .variant(ButtonVariant::Ghost)

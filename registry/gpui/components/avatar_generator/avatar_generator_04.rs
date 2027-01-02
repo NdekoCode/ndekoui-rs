@@ -304,20 +304,14 @@ impl RenderOnce for AvatarGenerator04 {
                                     .name("From the name")
                                     .hint(drawn_name().to_string())
                                     .is_chosen(palette().is_none())
-                                    .on_pick({
-                                        let palette = palette;
-                                        move |_| palette.set(None)
-                                    }),
+                                    .on_pick({ move |_| palette.set(None) }),
                             )
                             .children(PALETTES.iter().enumerate().map(|(index, choice)| {
                                 PaletteRow::new(colors_of(choice))
                                     .key(choice.name)
                                     .name(choice.name)
                                     .is_chosen(palette() == Some(index))
-                                    .on_pick({
-                                        let palette = palette;
-                                        move |_| palette.set(Some(index))
-                                    })
+                                    .on_pick({ move |_| palette.set(Some(index)) })
                             })),
                     ),
             )

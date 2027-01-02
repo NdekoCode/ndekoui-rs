@@ -326,7 +326,6 @@ fn answer(timeouts: Timeouts, entries: Signal<Vec<Entry>>, reply: Reply, reply_i
         body: None,
     };
     let start_typing = {
-        let timeouts = timeouts;
         move || {
             entries.write().push(typing);
             let send = {
@@ -372,8 +371,6 @@ impl RenderOnce for Comment08 {
         );
         let rows = list.rows();
         use_effect(window, cx, {
-            let entries = entries;
-            let timeouts = timeouts;
             move || {
                 let send_first = {
                     let entries = entries;

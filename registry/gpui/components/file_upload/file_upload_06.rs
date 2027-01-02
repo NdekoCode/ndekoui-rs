@@ -275,7 +275,6 @@ impl RenderOnce for FileUpload06 {
                                                         .variant(ButtonVariant::Outline)
                                                         .size(ButtonSize::Sm)
                                                         .on_click({
-                                                            let actions = actions;
                                                             move |_| actions.open_file_dialog()
                                                         })
                                                         .disabled(is_full)

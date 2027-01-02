@@ -198,12 +198,8 @@ impl RenderOnce for FanStack {
             .role(Role::Group)
             .aria_label(label)
             .tabindex(0)
-            .on_pointer_down({
-                let last_pointer = last_pointer;
-                move |event: PointerEvent| last_pointer.set(event.pointer_type())
-            })
+            .on_pointer_down({ move |event: PointerEvent| last_pointer.set(event.pointer_type()) })
             .on_click({
-                let is_tapped = is_tapped;
                 move |_| {
                     let is_touch = last_pointer() == TOUCH;
                     if is_touch {
@@ -213,8 +209,6 @@ impl RenderOnce for FanStack {
                 }
             })
             .on_focus_in({
-                let is_focused = is_focused;
-                let ring = ring;
                 move |_| {
                     ring.focus();
                     let is_keyboard_focus = ring.is_focus_visible();
@@ -228,10 +222,7 @@ impl RenderOnce for FanStack {
                 is_focused.set(false);
                 is_tapped.set(false);
             })
-            .on_pointer_enter({
-                let hover = hover;
-                move |event| hover.starts(event)
-            })
+            .on_pointer_enter({ move |event| hover.starts(event) })
             .on_pointer_leave(move |_| hover.ends())
             .children(cards.into_iter().enumerate().map(|(index, card)| {
                 div()
@@ -371,27 +362,15 @@ impl RenderOnce for Effect01 {
         let is_fanned = use_signal(window, cx, || false);
         let hover = use_hover(window, cx);
         let steps = vec![
-            AutoplayStep::new(1200.0, {
-                let is_fanned = is_fanned;
-                move || is_fanned.set(true)
-            }),
-            AutoplayStep::new(2400.0, {
-                let is_fanned = is_fanned;
-                move || is_fanned.set(false)
-            }),
+            AutoplayStep::new(1200.0, { move || is_fanned.set(true) }),
+            AutoplayStep::new(2400.0, { move || is_fanned.set(false) }),
         ];
         let options = AutoplayOptions::new()
             .loop_after(1500.0)
-            .on_reset({
-                let is_fanned = is_fanned;
-                move || is_fanned.set(false)
-            })
+            .on_reset({ move || is_fanned.set(false) })
             .enabled(!hover.is_hovered());
         let autoplay = use_autoplay(window, cx, steps, options);
         use_effect(window, cx, {
-            let autoplay = autoplay;
-            let hover = hover;
-            let is_fanned = is_fanned;
             move || {
                 let is_autoplaying = autoplay.is_autoplaying();
                 let is_hovered = hover.is_hovered();
@@ -409,10 +388,7 @@ impl RenderOnce for Effect01 {
 
         html::tag()
             .look(Look::new().flex().w_full().justify_center().py_2())
-            .on_pointer_enter({
-                let hover = hover;
-                move |event| hover.starts(event)
-            })
+            .on_pointer_enter({ move |event| hover.starts(event) })
             .on_pointer_leave(move |_| hover.ends())
             .child(
                 FanStack::new(cards)

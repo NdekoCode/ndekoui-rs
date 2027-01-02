@@ -70,10 +70,7 @@ impl RenderOnce for App16 {
                     .overflow_hidden(),
             )
             .tabindex(-1)
-            .on_key_down({
-                let studio = studio;
-                move |event: KeyDownEvent| act_on_key(&event, studio)
-            })
+            .on_key_down({ move |event: KeyDownEvent| act_on_key(&event, studio) })
             .child(TopBar::new(studio))
             .child(
                 div()

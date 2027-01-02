@@ -360,7 +360,6 @@ impl RenderOnce for DriverRow {
             .look(looks)
             .aria_pressed(is_pinned)
             .on_pointer_enter({
-                let id = id;
                 let on_preview = on_preview.clone();
                 move |_| on_preview.call(Some(id))
             })
@@ -369,7 +368,6 @@ impl RenderOnce for DriverRow {
                 move |_| on_preview.call(None)
             })
             .on_focus({
-                let id = id;
                 let on_preview = on_preview.clone();
                 move |_| on_preview.call(Some(id))
             })
@@ -950,10 +948,7 @@ impl RenderOnce for MetricExplainer {
                                     DriverRow::new(entry, reach)
                                         .is_pinned(pinned == Some(entry.driver.id))
                                         .is_lit(active_id == Some(entry.driver.id))
-                                        .on_preview({
-                                            let preview_id = preview_id;
-                                            move |id| preview_id.set(id)
-                                        })
+                                        .on_preview({ move |id| preview_id.set(id) })
                                         .on_toggle_pin(toggle_pin),
                                 )
                             })),
@@ -1052,7 +1047,6 @@ impl RenderOnce for Chart07 {
         };
         let explain = {
             let streamer = streamer.clone();
-            let turn = turn;
             move || {
                 let following = *turn.peek() + 1;
                 let next = following % READINGS.len();
@@ -1061,7 +1055,6 @@ impl RenderOnce for Chart07 {
             }
         };
         let reset_demo = {
-            let spotlight = spotlight;
             let streamer = streamer.clone();
             move || {
                 turn.set(0);
@@ -1070,10 +1063,7 @@ impl RenderOnce for Chart07 {
                 streamer.show(first_reading);
             }
         };
-        let set_spotlight = {
-            let spotlight = spotlight;
-            move |id: &'static str| spotlight.set(Some(id))
-        };
+        let set_spotlight = { move |id: &'static str| spotlight.set(Some(id)) };
         let driver_ids: Vec<&'static str> = DRIVERS.iter().map(driver_id_of).collect();
         let walk = WalkOptions {
             start_after: 1300,
@@ -1082,10 +1072,7 @@ impl RenderOnce for Chart07 {
         let press_lead = PRESS_LEAD_MS as f64;
         let read_after = read_after_ms() as f64;
         let mut steps = walk_steps(&driver_ids, set_spotlight, walk);
-        steps.push(AutoplayStep::new(900.0, {
-            let spotlight = spotlight;
-            move || spotlight.set(None)
-        }));
+        steps.push(AutoplayStep::new(900.0, { move || spotlight.set(None) }));
         steps.push(AutoplayStep::new(600.0, move || press.call(EXPLAIN)));
         steps.push(AutoplayStep::new(press_lead, explain.clone()));
         steps.push(AutoplayStep::new(read_after, hold));

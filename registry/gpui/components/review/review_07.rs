@@ -1343,10 +1343,6 @@ impl RenderOnce for Review07 {
         let labels = apply_labels_of(current_strategy);
         let strategy_value = strategy_value_of(current_strategy);
         let change_strategy = {
-            let apply_state = apply_state;
-            let notice = notice;
-            let restore_id = restore_id;
-            let strategy = strategy;
             move |value: String| {
                 let next = strategy_from(&value);
                 strategy.set(next);
@@ -1358,13 +1354,6 @@ impl RenderOnce for Review07 {
         };
         let apply_history = history.clone();
         let apply = {
-            let apply_state = apply_state;
-            let is_integrated = is_integrated;
-            let is_previewing = is_previewing;
-            let notice = notice;
-            let own_history = own_history;
-            let strategy = strategy;
-            let timeouts = timeouts;
             move |_: ClickEvent| {
                 if !is_previewing {
                     return;
@@ -1391,15 +1380,10 @@ impl RenderOnce for Review07 {
                 timeouts.schedule(finish, APPLYING_MS);
             }
         };
-        let ask_restore = Callback::new({
-            let restore_id = restore_id;
-            move |commit_id: &'static str| restore_id.set(Some(commit_id))
-        });
+        let ask_restore =
+            Callback::new({ move |commit_id: &'static str| restore_id.set(Some(commit_id)) });
         let restore_history = history.clone();
         let confirm_restore = {
-            let notice = notice;
-            let own_history = own_history;
-            let restore_id = restore_id;
             move |()| {
                 let id = restore_id();
                 if id.is_none() {
@@ -1416,9 +1400,6 @@ impl RenderOnce for Review07 {
             }
         };
         let replay = {
-            let apply_state = apply_state;
-            let notice = notice;
-            let restore_id = restore_id;
             move |()| {
                 timeouts.clear_all();
                 own_history.set(None);

@@ -61,17 +61,13 @@ impl RenderOnce for ViewTab {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { view, journal, .. } = self;
 
-        let journal = journal;
         let is_active = journal.read().view == view;
         html::button()
             .look(cn([tab_look(), tab_look_of(is_active)]))
             .when_some(current_of(is_active), |parent, text| {
                 parent.aria_current(text)
             })
-            .on_click({
-                let view = view;
-                move |_| journal.write().view = view
-            })
+            .on_click({ move |_| journal.write().view = view })
             .child(match view {
                 View::Today => SunIcon::new().into_any_element(),
                 View::Trends => ChartBarIcon::new().into_any_element(),

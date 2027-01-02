@@ -157,9 +157,6 @@ impl RenderOnce for FileList {
         let items = cabinet.shown();
         let look = cabinet.look;
         let press = {
-            let look = look;
-            let measured = measured;
-            let store = store;
             move |event: KeyDownEvent| {
                 let is_ignored = has_command(&event) || event.keystroke.modifiers.alt;
                 if is_ignored {

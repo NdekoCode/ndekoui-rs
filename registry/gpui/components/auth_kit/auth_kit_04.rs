@@ -54,15 +54,9 @@ impl RenderOnce for AuthKit04 {
         let email = use_signal(window, cx, || "ravi.osei@halden.example".to_string());
         let draft = use_signal(window, cx, String::new);
         let draft_error = use_signal(window, cx, || None::<String>);
-        let check = use_code_check(window, cx, PREVIEW_CODE, {
-            let step = step;
-            move || step.set(Step::Done)
-        });
+        let check = use_code_check(window, cx, PREVIEW_CODE, { move || step.set(Step::Done) });
 
         let open_code = {
-            let check = check;
-            let has_moved = has_moved;
-            let step = step;
             move |_: ()| {
                 check.reset();
                 has_moved.set(true);
@@ -70,24 +64,18 @@ impl RenderOnce for AuthKit04 {
             }
         };
         let submit_code = {
-            let check = check;
             move |_: FormEvent| {
                 prevent_default();
                 check.submit();
             }
         };
         let resend = {
-            let check = check;
             move |_: ()| {
                 check.reset();
                 toast::success("A new code would be on its way", ToastOptions::new());
             }
         };
         let open_email = {
-            let draft = draft;
-            let draft_error = draft_error;
-            let email = email;
-            let step = step;
             move |_: ()| {
                 draft.set(email.peek().clone());
                 draft_error.set(None);
@@ -95,20 +83,12 @@ impl RenderOnce for AuthKit04 {
             }
         };
         let change_draft = {
-            let draft = draft;
-            let draft_error = draft_error;
             move |text: String| {
                 draft.set(text);
                 draft_error.set(None);
             }
         };
         let submit_draft = {
-            let check = check;
-            let draft = draft;
-            let draft_error = draft_error;
-            let email = email;
-            let has_moved = has_moved;
-            let step = step;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = email_problem_of(&draft.peek());
@@ -127,7 +107,6 @@ impl RenderOnce for AuthKit04 {
 
         let current = step();
         let shown_step = Drawing::new({
-            let current = current;
             move || match current {
                 Step::Code => Roots::new()
                     .child(

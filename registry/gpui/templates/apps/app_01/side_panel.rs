@@ -132,11 +132,7 @@ impl RenderOnce for QueueRow {
                             .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25))),
                     )
                     .aria_label(format!("Play {}", track.title))
-                    .on_click({
-                        let key = key;
-                        let store = store;
-                        move |_| act(store, |player| player.play_entry(key))
-                    })
+                    .on_click({ move |_| act(store, |player| player.play_entry(key)) })
                     .child(
                         MeshTile::new()
                             .look(Look::new().size_8().rounded(theme().radius_md))
@@ -191,8 +187,6 @@ impl RenderOnce for QueueRow {
                             .disabled(is_first)
                             .aria_label(format!("Move {} up", track.title))
                             .on_click({
-                                let key = key;
-                                let store = store;
                                 move |_| act(store, |player| player.move_entry(key, true))
                             })
                             .child(ChevronUpIcon::new().look(Look::new().size_3p5())),
@@ -210,8 +204,6 @@ impl RenderOnce for QueueRow {
                             .disabled(is_last)
                             .aria_label(format!("Move {} down", track.title))
                             .on_click({
-                                let key = key;
-                                let store = store;
                                 move |_| act(store, |player| player.move_entry(key, false))
                             })
                             .child(ChevronDownIcon::new().look(Look::new().size_3p5())),
@@ -288,10 +280,7 @@ impl RenderRoots for Queue {
                                 .look(Look::new().text_color(theme().muted_foreground))
                                 .variant(ButtonVariant::Ghost)
                                 .size(ButtonSize::Sm)
-                                .on_click({
-                                    let store = store;
-                                    move |_| act(store, |player| player.clear_upcoming())
-                                })
+                                .on_click({ move |_| act(store, |player| player.clear_upcoming()) })
                                 .child("Clear queue"),
                         )
                     }),
@@ -372,10 +361,7 @@ impl RenderOnce for Lyrics {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Self { store, track, .. } = self;
 
-        let current = use_memo(window, cx, {
-            let store = store;
-            move || store.read().lyric_index()
-        });
+        let current = use_memo(window, cx, { move || store.read().lyric_index() });
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         use_effect(window, cx, move || {
             let Some(index) = current() else {
@@ -415,7 +401,6 @@ impl RenderOnce for Lyrics {
                         .data(format!("lyric={index}"), true)
                         .on_click({
                             let line = *line;
-                            let store = store;
                             move |_| act(store, |player| player.seek(f64::from(line.at)))
                         })
                         .child(line.text),
@@ -455,7 +440,6 @@ impl RenderOnce for SidePanel {
             Segment::new("lyrics", "Lyrics"),
         ];
         let change = {
-            let store = store;
             move |value: String| {
                 let next = panel_from(&value);
                 act(store, |player| player.panel = Some(next));

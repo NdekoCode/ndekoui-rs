@@ -199,10 +199,7 @@ impl RenderOnce for Trading21 {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
                     .disabled(is_first)
-                    .on_click({
-                        let plan = plan;
-                        move |_| plan.set(first_plan())
-                    })
+                    .on_click({ move |_| plan.set(first_plan()) })
                     .child("Reset")
                     .into_any_element(),
             )
@@ -213,7 +210,6 @@ impl RenderOnce for Trading21 {
                         .label(format!("{SYMBOL}, hourly candles with a stop and a target"))
                         .lines(shown.lines())
                         .on_line_move({
-                            let plan = plan;
                             move |change: LineMove| {
                                 let next = plan().moved(&change);
                                 plan.set(next);

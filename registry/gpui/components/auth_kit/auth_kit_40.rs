@@ -259,8 +259,6 @@ impl RenderOnce for AuthKit40 {
         let list = keys();
         let is_empty = list.is_empty();
         use_effect(window, cx, {
-            let is_creating = is_creating;
-            let name_field = name_field;
             move || {
                 if !is_creating() {
                     return;
@@ -274,12 +272,6 @@ impl RenderOnce for AuthKit40 {
             }
         });
         let create = {
-            let access = access;
-            let created = created;
-            let is_creating = is_creating;
-            let keys = keys;
-            let name = name;
-            let name_error = name_error;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = name_problem_of(&name.peek(), &keys.peek());
@@ -302,9 +294,6 @@ impl RenderOnce for AuthKit40 {
             }
         };
         let cancel = {
-            let is_creating = is_creating;
-            let name = name;
-            let name_error = name_error;
             move |_: ClickEvent| {
                 name.set(String::new());
                 name_error.set(None);
@@ -312,9 +301,6 @@ impl RenderOnce for AuthKit40 {
             }
         };
         let revoke = {
-            let created = created;
-            let is_asking = is_asking;
-            let target = target;
             move |_: ClickEvent| {
                 let Some(key) = target.peek().clone() else {
                     return;
@@ -341,7 +327,6 @@ impl RenderOnce for AuthKit40 {
                     Button::new()
                         .look(enter_look())
                         .on_click({
-                            let is_creating = is_creating;
                             move |_| is_creating.set(true)
                         })
                         .child(PlusIcon::new())
@@ -387,7 +372,6 @@ impl RenderOnce for AuthKit40 {
                                                     name_field.set(Some(event))
                                                 })
                                                 .on_value_change({
-                                                    let name_error = name_error;
                                                     move |value: String| {
                                                         name.set(value);
                                                         name_error.set(None);
@@ -504,8 +488,6 @@ impl RenderOnce for AuthKit40 {
                                             .size(ButtonSize::IconSm)
                                             .aria_label(format!("Revoke {}", key.name))
                                             .on_click({
-                                                let is_asking = is_asking;
-                                                let target = target;
                                                 move |_| {
                                                     target.set(Some(key.clone()));
                                                     is_asking.set(true);

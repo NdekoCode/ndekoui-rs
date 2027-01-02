@@ -71,26 +71,11 @@ impl RenderOnce for Features04 {
                 f64::from(LOOP_AFTER_MS),
             ),
         );
-        let is_autoplaying = use_memo(window, cx, {
-            let session = session;
-            move || session.is_autoplaying()
-        });
-        let state = use_memo(window, cx, {
-            let session = session;
-            move || session.state()
-        });
-        let pressed = use_memo(window, cx, {
-            let session = session;
-            move || session.pressed()
-        });
-        let is_finished = use_memo(window, cx, {
-            let session = session;
-            move || session.is_finished()
-        });
-        let restart = {
-            let session = session;
-            move || session.restart()
-        };
+        let is_autoplaying = use_memo(window, cx, { move || session.is_autoplaying() });
+        let state = use_memo(window, cx, { move || session.state() });
+        let pressed = use_memo(window, cx, { move || session.pressed() });
+        let is_finished = use_memo(window, cx, { move || session.is_finished() });
+        let restart = { move || session.restart() };
         let done_count = done_count_of(&state());
         let message = spoken_unless(is_autoplaying(), &spoken_line_of(&state())).to_string();
         let can_replay = is_finished() && !is_autoplaying();
@@ -105,7 +90,6 @@ impl RenderOnce for Features04 {
         let percent = state.read().context;
         let cost = state.read().cost;
         use_cleanup_effect(window, cx, {
-            let session = session;
             move || {
                 let is_reading = state.read().tray == TrayStatus::Reading;
                 let is_sent_by_person = is_reading && !is_autoplaying();
@@ -254,13 +238,11 @@ impl RenderOnce for Features04 {
                                                     .prompt(prompt)
                                                     .is_send_pressed(is_send_pressed)
                                                     .on_type({
-                                                        let session = session;
                                                         move |value: String| {
                                                             session.act(RunAction::Typed { value })
                                                         }
                                                     })
                                                     .on_send({
-                                                        let session = session;
                                                         move |_| session.act(RunAction::Sent)
                                                     }),
                                             ),
@@ -289,11 +271,9 @@ impl RenderOnce for Features04 {
                                                 ApprovalTile::new(approval)
                                                     .is_approve_pressed(is_approve_pressed)
                                                     .on_approve({
-                                                        let session = session;
                                                         move |_| session.act(RunAction::Approved)
                                                     })
                                                     .on_decline({
-                                                        let session = session;
                                                         move |_| session.act(RunAction::Declined)
                                                     }),
                                             ),

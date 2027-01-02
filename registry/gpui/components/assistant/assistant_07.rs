@@ -309,7 +309,6 @@ impl RenderOnce for Assistant07 {
                                             .segments(segments_of(LENGTHS))
                                             .label("Length of the meeting")
                                             .on_value_change({
-                                                let picked = picked;
                                                 move |next: String| {
                                                     length.set(next);
                                                     picked.set(None);
@@ -322,7 +321,6 @@ impl RenderOnce for Assistant07 {
                                             .segments(segments_of(MOMENTS))
                                             .label("Part of the day")
                                             .on_value_change({
-                                                let picked = picked;
                                                 move |next: String| {
                                                     moment.set(next);
                                                     picked.set(None);
@@ -359,8 +357,6 @@ impl RenderOnce for Assistant07 {
                                                             .look(slot_look_of(chosen == Some(from)))
                                                             .aria_pressed(chosen == Some(from))
                                                             .on_click({
-                                                                let from = from;
-                                                                let picked = picked;
                                                                 move |_| picked.set(Some(from))
                                                             })
                                                             .child(

@@ -285,8 +285,6 @@ impl RenderOnce for Kanban08 {
                                     .aria_label(name)
                                     .aria_pressed(filter.read().people.contains(&name))
                                     .on_click({
-                                        let filter = filter;
-                                        let name = name;
                                         move |_| toggle_in(&mut filter.write().people, name)
                                     })
                                     .child(Avatar::new().look(Look::new().size_6()).seed(name))
@@ -303,8 +301,6 @@ impl RenderOnce for Kanban08 {
                                     .look(label_look())
                                     .aria_pressed(filter.read().labels.contains(&name))
                                     .on_click({
-                                        let filter = filter;
-                                        let name = name;
                                         move |_| toggle_in(&mut filter.write().labels, name)
                                     })
                                     .child(Chip::new().color(css_color(color)).child(name))
@@ -329,10 +325,7 @@ impl RenderOnce for Kanban08 {
                                     Button::new()
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::Sm)
-                                        .on_click({
-                                            let filter = filter;
-                                            move |_| filter.set(Filter::default())
-                                        })
+                                        .on_click({ move |_| filter.set(Filter::default()) })
                                         .child("Show all"),
                                 )
                             }),

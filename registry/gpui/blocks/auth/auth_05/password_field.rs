@@ -117,8 +117,6 @@ impl RenderOnce for PasswordField {
         let revealed = is_revealed();
         let has_error = error.read().is_some();
         let change = {
-            let error = error;
-            let value = value;
             move |next: String| {
                 value.set(next);
                 error.set(None);
@@ -229,7 +227,6 @@ impl RenderRoots for RuleList {
                                     .look(Look::new().size_4())
                                     .swap_key(rule.is_met.to_string())
                                     .content({
-                                        let rule = rule;
                                         move || {
                                             if rule.is_met {
                                                 CheckIcon::new()

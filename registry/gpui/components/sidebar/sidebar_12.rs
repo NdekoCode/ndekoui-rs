@@ -284,7 +284,6 @@ impl RenderOnce for SettingsNav {
             chosen, on_back, ..
         } = self;
 
-        let chosen = chosen;
         let query = use_signal(window, cx, String::new);
         let row = sidebar_menu_button_variants(SidebarMenuButtonSize::Default);
         let is_missing = !has_match(&query.read());
@@ -312,10 +311,7 @@ impl RenderOnce for SettingsNav {
                                     .aria_label("Find a setting")
                                     .placeholder("Find a setting")
                                     .value(query())
-                                    .on_value_change({
-                                        let query = query;
-                                        move |text: String| query.set(text)
-                                    }),
+                                    .on_value_change({ move |text: String| query.set(text) }),
                             ),
                     ),
             )
@@ -340,11 +336,7 @@ impl RenderOnce for SettingsNav {
                                             SidebarMenuItem::new().key(setting.id).child(
                                                 SidebarMenuButton::new()
                                                     .is_active(chosen() == setting.id)
-                                                    .on_click({
-                                                        let chosen = chosen;
-                                                        let setting = setting;
-                                                        move |_| chosen.set(setting.id)
-                                                    })
+                                                    .on_click({ move |_| chosen.set(setting.id) })
                                                     .child(glyph(setting.icon))
                                                     .child(
                                                         div()
@@ -432,17 +424,12 @@ impl RenderOnce for Sidebar12 {
         let is_in_settings = use_signal(window, cx, || false);
         let has_been = use_signal(window, cx, || false);
         let open_settings = {
-            let has_been = has_been;
-            let is_in_settings = is_in_settings;
             move |()| {
                 is_in_settings.set(true);
                 has_been.set(true);
             }
         };
-        let leave_settings = {
-            let is_in_settings = is_in_settings;
-            move |()| is_in_settings.set(false)
-        };
+        let leave_settings = { move |()| is_in_settings.set(false) };
         DemoFrame::new().child(
             SidebarProvider::new()
                 .look(Look::new().h_full())

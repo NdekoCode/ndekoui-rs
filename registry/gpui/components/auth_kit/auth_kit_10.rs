@@ -175,45 +175,29 @@ impl RenderOnce for AuthKit10 {
         use_after(
             window,
             cx,
-            {
-                let step = step;
-                move || step() == Step::Redirecting
-            },
+            { move || step() == Step::Redirecting },
             REDIRECT_MS,
-            {
-                let step = step;
-                move || step.set(Step::Done)
-            },
+            { move || step.set(Step::Done) },
         );
         let submit = {
-            let step = step;
             move |_: FormEvent| {
                 prevent_default();
                 step.set(Step::Redirecting);
             }
         };
-        let go_back = {
-            let step = step;
-            move |_: ()| step.set(Step::Notice)
-        };
+        let go_back = { move |_: ()| step.set(Step::Notice) };
         let ask = {
-            let reason = reason;
-            let step = step;
             move |_: ()| {
                 reason.set(String::new());
                 step.set(Step::Asking);
             }
         };
-        let send = {
-            let step = step;
-            move |_: ClickEvent| step.set(Step::Asked)
-        };
+        let send = { move |_: ClickEvent| step.set(Step::Asked) };
 
         let current = step();
         let is_redirecting = current == Step::Redirecting;
         let has_no_reason = reason.read().trim().is_empty();
         let shown_step = Drawing::new({
-            let current = current;
             move || {
                 match current {
                 Step::Notice | Step::Redirecting => {

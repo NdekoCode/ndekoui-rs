@@ -363,7 +363,6 @@ impl RenderOnce for UptimeBar {
         let spoken_reading = format!("{shown_date}: {shown_word}. {shown_minutes}");
         let cells = cells_of(service.id, today_event, active_day);
         let leave = {
-            let pointer_day = pointer_day;
             move |event: PointerEvent| {
                 let is_mouse = event.pointer_type() == "mouse";
                 if is_mouse {
@@ -372,8 +371,6 @@ impl RenderOnce for UptimeBar {
             }
         };
         let focus = {
-            let key_day = key_day;
-            let last_day = last_day;
             move |_: ()| {
                 spawn({
                     let key_day = key_day;
@@ -390,15 +387,12 @@ impl RenderOnce for UptimeBar {
             }
         };
         let blur = {
-            let key_day = key_day;
-            let pointer_day = pointer_day;
             move |_: ()| {
                 key_day.set(None);
                 pointer_day.set(None);
             }
         };
         let step = {
-            let pointer_day = pointer_day;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 if key == "Escape" {
@@ -451,15 +445,8 @@ impl RenderOnce for UptimeBar {
                             .look(look)
                             .data("day", true)
                             .data(format!("day={day}"), true)
-                            .on_pointer_move({
-                                let day = day;
-                                let pointer_day = pointer_day;
-                                move |_| pointer_day.set(Some(day))
-                            })
-                            .on_pointer_down({
-                                let pointer_day = pointer_day;
-                                move |_| pointer_day.set(Some(day))
-                            })
+                            .on_pointer_move({ move |_| pointer_day.set(Some(day)) })
+                            .on_pointer_down({ move |_| pointer_day.set(Some(day)) })
                     })),
             )
             .child(

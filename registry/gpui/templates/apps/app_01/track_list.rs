@@ -111,7 +111,6 @@ impl RenderOnce for TrackMenu {
             .map(|playlist| (playlist.id, playlist.name.clone()))
             .collect();
         let play_next = {
-            let store = store;
             let track = *track;
             move |_| {
                 act(store, |player| player.queue_next(track.id));
@@ -119,7 +118,6 @@ impl RenderOnce for TrackMenu {
             }
         };
         let play_last = {
-            let store = store;
             let track = *track;
             move |_| {
                 act(store, |player| player.queue_last(track.id));
@@ -171,10 +169,7 @@ impl RenderOnce for TrackMenu {
                                             .key(id.to_string())
                                             .on_click({
                                                 let name = name.clone();
-                                                {
-                                                    let store = store;
-                                                    move |_| add_to(store, id, &name, track)
-                                                }
+                                                { move |_| add_to(store, id, &name, track) }
                                             })
                                             .child(name)
                                     }),
@@ -185,7 +180,6 @@ impl RenderOnce for TrackMenu {
                     .child(
                         DropdownMenuItem::new()
                             .on_click({
-                                let store = store;
                                 let track = *track;
                                 move |_| act(store, |player| player.go(Page::Album(track.album)))
                             })
@@ -349,7 +343,6 @@ impl RenderOnce for TrackList {
         let is_playing = player.is_playing;
         let ids: Vec<u32> = tracks.iter().map(|track| track.id).collect();
         let press = {
-            let store = store;
             move |ids: &[u32], index: usize| {
                 let track = ids[index];
                 act(store, |player| {
@@ -376,11 +369,7 @@ impl RenderOnce for TrackList {
                             .look(play_look())
                             .on_click({
                                 let ids = ids.clone();
-                                {
-                                    let index = index;
-                                    let press = press;
-                                    move |_| press(&ids, index)
-                                }
+                                { move |_| press(&ids, index) }
                             })
                             .child(
                                 TrackMark::new()

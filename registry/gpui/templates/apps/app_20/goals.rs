@@ -62,7 +62,6 @@ impl RenderOnce for GoalRow {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { index, journal, .. } = self;
 
-        let journal = journal;
         let habit = journal.read().habits[index];
         let count = journal.read().week_count(index);
         let marks = journal.read().week_marks(index);
@@ -154,8 +153,6 @@ impl RenderOnce for GoalRow {
                                     .disabled(habit.target == habit.step)
                                     .aria_label(format!("Lower the daily goal of {}", habit.name))
                                     .on_click({
-                                        let index = index;
-                                        let journal = journal;
                                         move |_| journal.write().change_target(index, false)
                                     })
                                     .child(MinusIcon::new()),
@@ -178,8 +175,6 @@ impl RenderOnce for GoalRow {
                                     .disabled(habit.is_highest())
                                     .aria_label(format!("Raise the daily goal of {}", habit.name))
                                     .on_click({
-                                        let index = index;
-                                        let journal = journal;
                                         move |_| journal.write().change_target(index, true)
                                     })
                                     .child(PlusIcon::new()),

@@ -60,10 +60,7 @@ impl RenderOnce for AudioPlayer02 {
                             .samples(samples)
                             .position(player.position())
                             .duration(player.duration())
-                            .on_seek({
-                                let player = player;
-                                move |target| player.seek(target)
-                            })
+                            .on_seek({ move |target| player.seek(target) })
                             .label("Seek in Salt road"),
                     )
                     .child(
@@ -73,10 +70,7 @@ impl RenderOnce for AudioPlayer02 {
                                 Toggle::new()
                                     .size(ToggleSize::Sm)
                                     .pressed(is_looping)
-                                    .on_pressed_change({
-                                        let player = player;
-                                        move |next| player.set_looping(next)
-                                    })
+                                    .on_pressed_change({ move |next| player.set_looping(next) })
                                     .aria_label("Repeat this track")
                                     .title("Repeat this track")
                                     .child(RepeatIcon::new()),

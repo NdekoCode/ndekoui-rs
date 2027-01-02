@@ -145,10 +145,7 @@ impl RenderOnce for ListingItem {
         CommandItem::new()
             .look(item_look())
             .value(search_value_of(prefix, listing))
-            .on_select({
-                let symbol = symbol;
-                move |_: String| on_pick.call(symbol)
-            })
+            .on_select({ move |_: String| on_pick.call(symbol) })
             .child(SymbolCell::new().symbol(symbol).name(listing.name))
             .child(
                 div()
@@ -200,8 +197,6 @@ impl RenderOnce for Trading13 {
         let shown = listing_of(picked());
         let is_watched = watched.read().contains(&picked());
         let pick = {
-            let picked = picked;
-            let recent = recent;
             move |symbol: &'static str| {
                 let next = with_recent(&recent.peek(), symbol);
                 recent.set(next);
@@ -219,10 +214,7 @@ impl RenderOnce for Trading13 {
                     .child(
                         CommandInput::new()
                             .value(query())
-                            .on_value_change({
-                                let query = query;
-                                move |next: String| query.set(next)
-                            })
+                            .on_value_change({ move |next: String| query.set(next) })
                             .placeholder("Symbol, company or sector")
                             .aria_label("Find a symbol"),
                     )
@@ -245,10 +237,7 @@ impl RenderOnce for Trading13 {
                                             Button::new()
                                                 .variant(ButtonVariant::Outline)
                                                 .size(ButtonSize::Sm)
-                                                .on_click({
-                                                    let query = query;
-                                                    move |_| query.set(String::new())
-                                                })
+                                                .on_click({ move |_| query.set(String::new()) })
                                                 .child("Clear the search"),
                                         ),
                                 )

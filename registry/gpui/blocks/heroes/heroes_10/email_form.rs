@@ -111,7 +111,6 @@ impl RenderOnce for EmailForm {
         let note_key = note_key_of(is_done);
         let button_look = pressed_solid_of(is_pressed);
         let error_text = error.unwrap_or_default();
-        let input_ref = input_ref;
         control::form(
             move |_: FormEvent| {
                 prevent_default();

@@ -253,8 +253,6 @@ impl RenderOnce for AiStudioBlock04 {
         let has_problem = problem().is_some();
 
         use_delay(window, cx, is_reading, READ_MS, {
-            let is_reading = is_reading;
-            let sources = sources;
             move || {
                 let next = sources.peek().iter().map(finished).collect::<Vec<Source>>();
                 sources.set(next);
@@ -262,11 +260,6 @@ impl RenderOnce for AiStudioBlock04 {
             }
         });
         let add = {
-            let address = address;
-            let is_reading = is_reading;
-            let problem = problem;
-            let removed = removed;
-            let sources = sources;
             move |_: FormEvent| {
                 prevent_default();
                 let name = clean_address(&address.peek());
@@ -286,9 +279,6 @@ impl RenderOnce for AiStudioBlock04 {
             }
         };
         let bring_back = {
-            let is_reading = is_reading;
-            let removed = removed;
-            let sources = sources;
             move |_| {
                 let last = removed.write().take();
                 if let Some((place, source)) = last {
@@ -396,7 +386,6 @@ impl RenderOnce for AiStudioBlock04 {
                                                                 .aria_invalid(has_problem)
                                                                 .placeholder("blog.fjordbikes.example")
                                                                 .on_value_change({
-                                                                    let problem = problem;
                                                                     move |next: String| {
                                                                         address.set(next);
                                                                         problem.set(None);
@@ -463,7 +452,6 @@ impl RenderOnce for AiStudioBlock04 {
                                                             .key(source.id)
                                                             .on_use({
                                                                 let source = source.clone();
-                                                                let sources = sources;
                                                                 move |is_used: bool| {
                                                                     let next = with_source(
                                                                         &sources.peek(),
@@ -474,8 +462,6 @@ impl RenderOnce for AiStudioBlock04 {
                                                                 }
                                                             })
                                                             .on_read({
-                                                                let is_reading = is_reading;
-                                                                let sources = sources;
                                                                 move |_| {
                                                                     let next = with_source(
                                                                         &sources.peek(),
@@ -487,8 +473,6 @@ impl RenderOnce for AiStudioBlock04 {
                                                                 }
                                                             })
                                                             .on_remove({
-                                                                let removed = removed;
-                                                                let sources = sources;
                                                                 move |_| {
                                                                     let gone = sources.write().remove(place);
                                                                     removed.set(Some((place, gone)));

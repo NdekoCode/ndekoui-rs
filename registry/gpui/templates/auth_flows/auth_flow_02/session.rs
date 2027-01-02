@@ -216,7 +216,6 @@ pub fn use_auth_session(window: &mut Window, cx: &mut App) -> Session {
         next_passkey: use_signal(window, cx, || 4),
     };
     use_delay(window, cx, session.is_working, WORK_MS, {
-        let session = session;
         move || session.finish()
     });
     session

@@ -64,7 +64,6 @@ impl RenderOnce for Kept {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { kept, studio, .. } = self;
 
-        let studio = studio;
         let id = kept.id;
         let name = kept.art.seed.clone();
         div()
@@ -81,11 +80,7 @@ impl RenderOnce for Kept {
                 html::button()
                     .look(picture_look())
                     .aria_label(format!("Go back to {name}"))
-                    .on_click({
-                        let id = id;
-                        let studio = studio;
-                        move |_| studio.write().take(id)
-                    })
+                    .on_click({ move |_| studio.write().take(id) })
                     .child(
                         AvatarArt::new()
                             .look(Look::new().size_12())

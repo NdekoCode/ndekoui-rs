@@ -273,7 +273,6 @@ impl RenderOnce for AlbumGrid {
                         .look(album_card_look())
                         .on_click({
                             let album = *album;
-                            let store = store;
                             move |_| act(store, |player| player.go(Page::Album(album.id)))
                         })
                         .child(
@@ -425,8 +424,6 @@ impl RenderOnce for PlaylistPage {
         };
         let name = playlist.name.clone();
         let delete = {
-            let id = id;
-            let store = store;
             move |_| {
                 let deleted = playlist.clone();
                 act(store, |player| player.delete_playlist(id));

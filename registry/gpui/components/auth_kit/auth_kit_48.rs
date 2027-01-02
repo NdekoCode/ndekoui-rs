@@ -266,7 +266,6 @@ impl RenderOnce for AuthKit48 {
         let has_error = error.read().is_some();
 
         use_cleanup_effect(window, cx, {
-            let phase = phase;
             move || {
                 let next = next_phase_of(phase());
                 let Some(next) = next else {
@@ -284,9 +283,6 @@ impl RenderOnce for AuthKit48 {
         });
 
         let send = {
-            let email = email;
-            let error = error;
-            let phase = phase;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = email_mismatch_of(&email.peek());
@@ -298,9 +294,6 @@ impl RenderOnce for AuthKit48 {
             }
         };
         let ask_again = {
-            let email = email;
-            let error = error;
-            let phase = phase;
             move |_: ClickEvent| {
                 email.set(String::new());
                 error.set(None);
@@ -308,7 +301,6 @@ impl RenderOnce for AuthKit48 {
             }
         };
         let step = Drawing::new({
-            let current = current;
             move || {
                 match current {
                 Phase::Asking => {

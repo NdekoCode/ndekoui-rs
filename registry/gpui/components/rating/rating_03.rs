@@ -143,10 +143,7 @@ impl RenderOnce for Rating03 {
                                     .label("Lowest rating shown")
                                     .size(RatingSize::Sm)
                                     .value(least())
-                                    .on_value_change({
-                                        let least = least;
-                                        move |next: f64| least.set(next)
-                                    }),
+                                    .on_value_change({ move |next: f64| least.set(next) }),
                             ),
                     ),
             )
@@ -228,7 +225,6 @@ impl RenderOnce for Rating03 {
                                                 .value(book.mine)
                                                 .on_value_change({
                                                     let book = book.clone();
-                                                    let books = books;
                                                     move |next: f64| {
                                                         with_mine(
                                                             &mut books.write(),

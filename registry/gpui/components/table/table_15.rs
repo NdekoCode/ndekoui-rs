@@ -229,7 +229,6 @@ fn control_key_of(side: Option<PinSide>) -> &'static str {
 
 fn pin_control(control: &str, column: EmployeeColumn, pinning: Signal<Pinning>) -> AnyElement {
     let label = label_of(column);
-    let pinning = pinning;
     let pin_to = move |side: Option<PinSide>| {
         pinning.with_mut(|current| *current = pinned(current, column, side));
     };
@@ -259,10 +258,7 @@ fn pin_control(control: &str, column: EmployeeColumn, pinning: Signal<Pinning>) 
                 .align(Align::End)
                 .child(
                     DropdownMenuItem::new()
-                        .on_click({
-                            let pin_to = pin_to;
-                            move |_| pin_to(Some(PinSide::Left))
-                        })
+                        .on_click({ move |_| pin_to(Some(PinSide::Left)) })
                         .child(ArrowLeftToLineIcon::new())
                         .child("Stick to left"),
                 )

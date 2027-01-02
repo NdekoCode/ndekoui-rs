@@ -1194,7 +1194,6 @@ impl RenderOnce for Run12 {
                     CostTracker::new(state.steps)
                         .is_open(state.is_open)
                         .on_open_change({
-                            let session = session;
                             move |is_open: bool| session.act(TrackerAction::Open(is_open))
                         })
                         .is_toggle_pressed(pressed == Some("rows")),
@@ -1203,10 +1202,11 @@ impl RenderOnce for Run12 {
             .child(
                 div()
                     .look(Look::new().flex().h_7().items_center().justify_end())
-                    .child(ReplayButton::new().is_shown(can_replay).on_replay({
-                        let session = session;
-                        move |()| session.restart()
-                    })),
+                    .child(
+                        ReplayButton::new()
+                            .is_shown(can_replay)
+                            .on_replay({ move |()| session.restart() }),
+                    ),
             )
             .child(LiveRegion::new().message(spoken))
             .child(session.probe())

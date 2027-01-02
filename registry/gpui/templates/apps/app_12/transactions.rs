@@ -71,7 +71,6 @@ impl RenderOnce for TransactionItem {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { row, ledger, .. } = self;
 
-        let ledger = ledger;
         let id = row.id;
         let remove_label = format!("Remove {}", row.payee);
         let menu_label = format!("Category of {}", row.payee);
@@ -124,8 +123,6 @@ impl RenderOnce for TransactionItem {
                             .label(menu_label)
                             .value(row.category.label())
                             .on_change({
-                                let id = id;
-                                let ledger = ledger;
                                 move |label: String| ledger.write().move_to_category(id, &label)
                             }),
                     )
@@ -168,7 +165,6 @@ impl RenderRoots for TransactionsPage {
     fn render_roots(self, _: &mut Window, _: &mut App) -> Roots {
         let Self { ledger, .. } = self;
 
-        let ledger = ledger;
         let groups = ledger.read().day_groups();
         let is_empty = groups.is_empty();
         let query = ledger.read().query.clone();
@@ -204,10 +200,7 @@ impl RenderRoots for TransactionsPage {
                             .aria_label("Search transactions")
                             .placeholder("Search a shop or a person")
                             .value(query)
-                            .on_value_change({
-                                let ledger = ledger;
-                                move |text: String| ledger.write().query = text
-                            }),
+                            .on_value_change({ move |text: String| ledger.write().query = text }),
                     )
                     .child(
                         ChoiceMenu::new(filter_choices())
@@ -218,10 +211,7 @@ impl RenderRoots for TransactionsPage {
                             )
                             .label("Category")
                             .value(filter)
-                            .on_change({
-                                let ledger = ledger;
-                                move |label: String| ledger.write().filter_by(&label)
-                            }),
+                            .on_change({ move |label: String| ledger.write().filter_by(&label) }),
                     ),
             )
             .map(|parent| {

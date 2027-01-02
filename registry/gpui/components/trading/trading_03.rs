@@ -127,7 +127,6 @@ impl RenderOnce for Trading03 {
         let bid_percent = figure_of(share * 100.0, 0);
         let ask_percent = figure_of(100.0 - (share * 100.0).round(), 0);
         let toggle_price = {
-            let own_prices = own_prices;
             move |price: f64| {
                 let mut prices = own_prices.write();
                 let place = prices.iter().position(|kept| *kept == price);
@@ -149,10 +148,7 @@ impl RenderOnce for Trading03 {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::IconSm)
                     .aria_label(pause_label_of(is_running()))
-                    .on_click({
-                        let is_running = is_running;
-                        move |_| is_running.toggle()
-                    })
+                    .on_click({ move |_| is_running.toggle() })
                     .map(|parent| {
                         if is_running() {
                             return parent.child(PauseIcon::new());
@@ -280,8 +276,6 @@ impl RenderOnce for Trading03 {
                                 .size(ButtonSize::Sm)
                                 .aria_label(format!("Remove the mark at {}", figure_of(price, 2)))
                                 .on_click({
-                                    let own_prices = own_prices;
-                                    let price = price;
                                     move |_| own_prices.write().retain(|kept| *kept != price)
                                 })
                                 .child(figure_of(price, 2))

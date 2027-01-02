@@ -45,7 +45,6 @@ impl RenderOnce for DomainRow {
             ..
         } = self;
 
-        let organization = organization;
         let shown = domain.clone();
         div()
             .look(
@@ -115,12 +114,10 @@ impl RenderOnce for Domains {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { organization, .. } = self;
 
-        let organization = organization;
         let domains = organization.read().domains.clone();
         let domain = organization.read().domain.clone();
         let error = organization.read().domain_error.clone();
         let add = {
-            let organization = organization;
             move |_: FormEvent| {
                 prevent_default();
                 organization.write().add_domain();

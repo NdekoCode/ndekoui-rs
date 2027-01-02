@@ -113,10 +113,7 @@ impl RenderOnce for NewsRow {
             html::anchor()
                 .look(own_link_look)
                 .href(note.href)
-                .on_click({
-                    let note = note;
-                    move |_| on_read.call(note.id)
-                })
+                .on_click({ move |_| on_read.call(note.id) })
                 .child(
                     div()
                         .look(

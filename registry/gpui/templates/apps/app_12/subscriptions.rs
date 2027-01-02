@@ -70,7 +70,6 @@ impl RenderRoots for SubscriptionsPage {
     fn render_roots(self, _: &mut Window, _: &mut App) -> Roots {
         let Self { ledger, .. } = self;
 
-        let ledger = ledger;
         let items = ledger.read().subscriptions.clone();
         let total = ledger.read().subscription_total();
         let monthly = money_of(total);
@@ -178,7 +177,6 @@ impl RenderRoots for SubscriptionsPage {
                                         .checked(item.is_active)
                                         .on_checked_change({
                                             let item = item.clone();
-                                            let ledger = ledger;
                                             move |_: bool| {
                                                 ledger.write().toggle_subscription(item.id)
                                             }

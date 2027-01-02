@@ -179,10 +179,7 @@ impl RenderOnce for Pagination08 {
                             .disabled(is_first_page)
                             .href(href_of(previous_page))
                             .aria_label("Go to previous page")
-                            .on_click({
-                                let go_to_page = go_to_page;
-                                move |event| go_to_page(event, previous_page)
-                            })
+                            .on_click({ move |event| go_to_page(event, previous_page) })
                             .child(ChevronLeftIcon::new()),
                     ),
                 )
@@ -199,11 +196,7 @@ impl RenderOnce for Pagination08 {
                             .when_some(aria_current_of(page == current), |parent, text| {
                                 parent.aria_current(text)
                             })
-                            .on_click({
-                                let go_to_page = go_to_page;
-                                let page = page;
-                                move |event| go_to_page(event, page)
-                            })
+                            .on_click({ move |event| go_to_page(event, page) })
                             .when(page == current, |parent| {
                                 parent.child(CurrentFill::new(current_fill, travel_transition))
                             })

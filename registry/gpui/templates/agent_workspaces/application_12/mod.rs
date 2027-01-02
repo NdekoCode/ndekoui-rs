@@ -133,8 +133,6 @@ impl RenderOnce for Application12 {
         let placeholder = placeholder_of(stage);
 
         let send = {
-            let can_send = can_send;
-            let session = session;
             move |_| {
                 if !can_send {
                     return;
@@ -143,7 +141,6 @@ impl RenderOnce for Application12 {
             }
         };
         let decide = {
-            let session = session;
             move |decision: Decision| {
                 session.act(CodingAction::Decided(decision));
                 focus_later("[data-request]");
@@ -160,27 +157,19 @@ impl RenderOnce for Application12 {
             }
         };
         let open_sheet = {
-            let session = session;
             move |_| {
                 session.act(CodingAction::Sheet(true));
                 focus_later("[data-sheet-close=\"work\"]");
             }
         };
         let close_sheet = {
-            let session = session;
             move |_| {
                 session.act(CodingAction::Sheet(false));
                 focus_later("[data-work-open]");
             }
         };
-        let pick_tab = {
-            let session = session;
-            move |picked: PanelTab| session.act(CodingAction::TabPicked(picked))
-        };
+        let pick_tab = { move |picked: PanelTab| session.act(CodingAction::TabPicked(picked)) };
         let show_tab = {
-            let is_narrow = is_narrow;
-            let open_sheet = open_sheet;
-            let session = session;
             move |picked: PanelTab| {
                 session.act(CodingAction::TabPicked(picked));
                 if is_narrow {
@@ -188,10 +177,7 @@ impl RenderOnce for Application12 {
                 }
             }
         };
-        let preview = {
-            let session = session;
-            move |view: PageVersion| session.act(CodingAction::Previewed(view))
-        };
+        let preview = { move |view: PageVersion| session.act(CodingAction::Previewed(view)) };
 
         ClockGate::new().is_active(is_in_view).child(
             div()
@@ -221,10 +207,7 @@ impl RenderOnce for Application12 {
                                 .child(
                                     AppHeader::new(state.clone())
                                         .can_replay(can_replay)
-                                        .on_replay({
-                                            let session = session;
-                                            move |_| session.restart()
-                                        })
+                                        .on_replay({ move |_| session.restart() })
                                         .on_open_work(open_sheet),
                                 )
                                 .child(
@@ -271,7 +254,6 @@ impl RenderOnce for Application12 {
                                                                 .can_send(can_send)
                                                                 .is_send_pressed(is_send_pressed)
                                                                 .on_draft_change({
-                                                                    let session = session;
                                                                     move |text: String| {
                                                                         session.act(
                                                                             CodingAction::Typed(

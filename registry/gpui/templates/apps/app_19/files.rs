@@ -68,16 +68,12 @@ impl RenderOnce for FileRow {
             ..
         } = self;
 
-        let desk = desk;
         let is_table = output.name.ends_with(".csv");
         div().child(
             html::button()
                 .look(cn([row_look(), row_look_of(is_open)]))
                 .aria_pressed(is_open)
-                .on_click({
-                    let output = output;
-                    move |_| desk.write().open_file = Some(output.name)
-                })
+                .on_click({ move |_| desk.write().open_file = Some(output.name) })
                 .map(|parent| {
                     if is_table {
                         return parent.child(FileSpreadsheetIcon::new());

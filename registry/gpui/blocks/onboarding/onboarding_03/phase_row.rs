@@ -114,10 +114,7 @@ impl RenderOnce for Marker {
         let Self { status, number, .. } = self;
 
         let has_rendered = use_hook(window, cx, || CopyValue::new(false));
-        use_effect(window, cx, {
-            let has_rendered = has_rendered;
-            move || has_rendered.set(true)
-        });
+        use_effect(window, cx, { move || has_rendered.set(true) });
         let starts_at_rest = !has_rendered.cloned();
         let swap_key = key_of(status);
         let mark = Drawing::new(move || mark_view_of(status, number, starts_at_rest));

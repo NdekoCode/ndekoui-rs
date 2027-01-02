@@ -390,7 +390,6 @@ impl RenderOnce for PeopleMenu {
                         let current_ids = assignee_ids.clone();
                         {
                             let on_patch = on_patch.clone();
-                            let person = person;
                             move |checked: bool| {
                                 let next = toggled_ids(&current_ids, person.id, checked);
                                 on_patch.call(TaskPatch::Assignees(next));
@@ -536,7 +535,6 @@ impl RenderOnce for LabelsMenu {
                     .on_checked_change({
                         let current_ids = label_ids.clone();
                         {
-                            let label = label;
                             let on_patch = on_patch.clone();
                             move |checked: bool| {
                                 let next = toggled_ids(&current_ids, label.id, checked);

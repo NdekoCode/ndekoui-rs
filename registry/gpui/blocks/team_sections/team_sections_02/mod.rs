@@ -156,23 +156,18 @@ impl RenderOnce for TeamSections02 {
         let (pressed, press) = use_press::<&'static str>(window, cx);
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let open_ids = use_memo(window, cx, {
-            let state = state;
             move || {
                 let is_still = should_reduce_motion();
                 state.with(|state| open_ids_of(state, is_still))
             }
         });
         let set_open = {
-            let open_ids = open_ids;
-            let state = state;
             move |id: &'static str, is_open: bool| {
                 let next = with_toggled(&open_ids.peek(), id, is_open);
                 state.set(Some(next));
             }
         };
         let toggle = {
-            let open_ids = open_ids;
-            let set_open = set_open;
             move |id: &'static str| {
                 let is_open = open_ids.peek().contains(&id);
                 set_open(id, !is_open);
@@ -184,26 +179,17 @@ impl RenderOnce for TeamSections02 {
                 let press = press.clone();
                 move || press.call(FIRST_SHOWN_ID)
             }),
-            AutoplayStep::new(press_lead, {
-                let set_open = set_open;
-                move || set_open(FIRST_SHOWN_ID, true)
-            }),
+            AutoplayStep::new(press_lead, { move || set_open(FIRST_SHOWN_ID, true) }),
             AutoplayStep::new(READ_MS, {
                 let press = press.clone();
                 move || press.call(FIRST_SHOWN_ID)
             }),
-            AutoplayStep::new(press_lead, {
-                let set_open = set_open;
-                move || set_open(FIRST_SHOWN_ID, false)
-            }),
+            AutoplayStep::new(press_lead, { move || set_open(FIRST_SHOWN_ID, false) }),
             AutoplayStep::new(1200.0, {
                 let press = press.clone();
                 move || press.call(SECOND_SHOWN_ID)
             }),
-            AutoplayStep::new(press_lead, {
-                let set_open = set_open;
-                move || set_open(SECOND_SHOWN_ID, true)
-            }),
+            AutoplayStep::new(press_lead, { move || set_open(SECOND_SHOWN_ID, true) }),
             AutoplayStep::new(READ_MS, move || press.call(SECOND_SHOWN_ID)),
             AutoplayStep::new(press_lead, move || set_open(SECOND_SHOWN_ID, false)),
         ];
@@ -290,10 +276,7 @@ impl RenderOnce for TeamSections02 {
                             TeamGroup::new(group, shown_ids.clone())
                                 .key(group.id)
                                 .when_some(pressed_id, |parent, pressed| parent.pressed(pressed))
-                                .on_toggle({
-                                    let toggle = toggle;
-                                    move |id: &'static str| toggle(id)
-                                })
+                                .on_toggle({ move |id: &'static str| toggle(id) })
                         }),
                     )),
             )

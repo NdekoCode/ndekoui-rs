@@ -156,7 +156,6 @@ impl RenderOnce for Subtask01 {
                         ChecklistRow::new(subtask.clone())
                             .key(subtask.id.clone())
                             .on_toggle({
-                                let subtasks = subtasks;
                                 move |subtask_id: String| {
                                     let next = with_toggled(&subtasks.peek(), &subtask_id);
                                     subtasks.set(next);

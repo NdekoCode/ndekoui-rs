@@ -158,13 +158,8 @@ where
 {
     let requested = use_signal(window, cx, || initial_query);
     let loaded = use_signal(window, cx, || None::<Query>);
-    let is_first_load = use_memo(window, cx, {
-        let loaded = loaded;
-        move || loaded.read().is_none()
-    });
+    let is_first_load = use_memo(window, cx, { move || loaded.read().is_none() });
     use_cleanup_effect(window, cx, {
-        let loaded = loaded;
-        let requested = requested;
         move || {
             let query = requested.cloned();
             let first = is_first_load();
@@ -407,7 +402,6 @@ impl RenderOnce for PeriodSwitch {
         } = self;
 
         let change_value = {
-            let options = options;
             move |next_value: String| {
                 let option = options.iter().find(|candidate| candidate.id == next_value);
                 let Some(option) = option else {
@@ -515,7 +509,6 @@ impl RenderOnce for ExportButton {
         let glyph_rows = glyph_swap.rows();
         let label_rows = label_swap.rows();
         use_cleanup_effect(window, cx, {
-            let is_exported = is_exported;
             move || {
                 if !is_exported() {
                     return;

@@ -176,9 +176,6 @@ impl RenderOnce for TopicRow {
         } = self;
 
         let press_key = {
-            let base = base;
-            let sheet = sheet;
-            let topic = topic;
             move |event: KeyDownEvent| {
                 let next = sheet
                     .write()
@@ -224,12 +221,7 @@ impl RenderOnce for TopicRow {
                             .tabindex(tab_stop_of(sheet.read().is_stop(topic, level)))
                             .aria_label(LEVELS[level])
                             .aria_checked(sheet.read().answers[topic] == Some(level))
-                            .on_click({
-                                let level = level;
-                                let sheet = sheet;
-                                let topic = topic;
-                                move |_| sheet.write().answer(topic, level)
-                            })
+                            .on_click({ move |_| sheet.write().answer(topic, level) })
                             .child(div().look(dot_look()).when(
                                 sheet.read().answers[topic] == Some(level),
                                 |parent| {
@@ -282,8 +274,6 @@ impl RenderOnce for Questionnaire03 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let send = {
-            let base = base;
-            let sheet = sheet;
             move |_: ClickEvent| {
                 let missing = sheet.write().send();
                 if let Some(topic) = missing {

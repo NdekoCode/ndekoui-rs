@@ -341,7 +341,6 @@ impl RenderOnce for PickedStack {
                     .swap_key(line_key)
                     .kind(SwapKind::Label)
                     .content({
-                        let has_picked = has_picked;
                         move || {
                             Roots::new()
                                 .when(has_picked, |parent| {
@@ -672,20 +671,10 @@ impl RenderRoots for AddMembersContent {
             PresenceMode::Sync,
         );
         let directory_rows = rows.rows();
-        let change_query = {
-            let query = query;
-            move |next_query: String| query.set(next_query)
-        };
-        let clear_query = {
-            let query = query;
-            move |()| query.set(String::new())
-        };
-        let clear_picks = {
-            let picked_ids = picked_ids;
-            move |()| picked_ids.set(Vec::new())
-        };
+        let change_query = { move |next_query: String| query.set(next_query) };
+        let clear_query = { move |()| query.set(String::new()) };
+        let clear_picks = { move |()| picked_ids.set(Vec::new()) };
         let toggle_person = {
-            let picked_ids = picked_ids;
             move |person_id: &'static str| {
                 let mut ids = picked_ids.write();
                 toggle_id(&mut ids, person_id);

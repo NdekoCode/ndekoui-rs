@@ -115,8 +115,6 @@ impl RenderOnce for ThinkingBlock {
         let headline = headline_of(stage, &duration);
         let is_open = open_of(choice(), is_thinking);
         let toggle = {
-            let is_open = is_open;
-            let is_thinking = is_thinking;
             move |_| {
                 let next = OpenChoice {
                     is_open: !is_open,

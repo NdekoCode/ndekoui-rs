@@ -487,8 +487,6 @@ impl RenderOnce for BlockRow {
         let field_looks = cn([field_look(), text_look_of(&block)]);
         let drawn_looks = cn([drawn_look(), text_look_of(&block)]);
         let press_key = {
-            let editor = editor;
-            let id = id;
             move |event: KeyDownEvent| {
                 let heard = on_key.as_ref();
                 let is_taken = heard.is_some_and(|on_key| on_key.call(event.clone()));
@@ -500,8 +498,6 @@ impl RenderOnce for BlockRow {
             }
         };
         let leave = {
-            let editor = editor;
-            let id = id;
             move |_| {
                 let is_still_active = *editor.active.peek() == Some(id);
                 if is_still_active {
@@ -525,21 +521,9 @@ impl RenderOnce for BlockRow {
                                 .aria_label(block.kind.label())
                                 .placeholder(placeholder_of(block.kind))
                                 .value(block.text.clone())
-                                .on_input({
-                                    let editor = editor;
-                                    let id = id;
-                                    move |event| editor.write(id, &event.value())
-                                })
-                                .on_select({
-                                    let editor = editor;
-                                    let id = id;
-                                    move |_| editor.read_selection(id)
-                                })
-                                .on_key_up({
-                                    let editor = editor;
-                                    let id = id;
-                                    move |_| editor.read_selection(id)
-                                })
+                                .on_input({ move |event| editor.write(id, &event.value()) })
+                                .on_select({ move |_| editor.read_selection(id) })
+                                .on_key_up({ move |_| editor.read_selection(id) })
                                 .on_click(move |_| editor.read_selection(id))
                                 .on_key_down(press_key)
                                 .on_blur(leave),

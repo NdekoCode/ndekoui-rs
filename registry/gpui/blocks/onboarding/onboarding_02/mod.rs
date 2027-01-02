@@ -238,7 +238,6 @@ impl RenderOnce for WizardForm {
             move |target: StepId| on_action.call(WizardAction::Jumped(target))
         };
         let submit = {
-            let is_review = is_review;
             let on_action = on_action.clone();
             move |_: FormEvent| {
                 prevent_default();
@@ -412,7 +411,6 @@ impl RenderOnce for Onboarding02 {
         let can_replay = session.is_finished() && !is_autoplaying;
 
         let act_and_follow = {
-            let session = session;
             move |action: WizardAction| {
                 let before = session.state();
                 let after = reducer(&before, &action);
@@ -433,15 +431,12 @@ impl RenderOnce for Onboarding02 {
             }
         };
         let create = {
-            let session = session;
             move || {
                 focus_success_if_on_finish_script();
                 session.act(WizardAction::Created);
             }
         };
         let finish = {
-            let session = session;
-            let timeouts = timeouts;
             move |_: ()| {
                 let current = session.state();
                 let is_editable = current.finish == FinishStatus::Idle;
@@ -453,7 +448,6 @@ impl RenderOnce for Onboarding02 {
             }
         };
         let jump_to_number = {
-            let act_and_follow = act_and_follow;
             move |number: usize| {
                 let Some(index) = number.checked_sub(1) else {
                     return;
@@ -465,18 +459,13 @@ impl RenderOnce for Onboarding02 {
             }
         };
         let remove_invite = {
-            let session = session;
             move |address: String| {
                 session.act(WizardAction::InviteRemoved(address));
                 focus_later("[data-field=\"invites\"]");
             }
         };
-        let restart_setup = {
-            let act_and_follow = act_and_follow;
-            move |_: ()| act_and_follow(WizardAction::Restarted)
-        };
+        let restart_setup = { move |_: ()| act_and_follow(WizardAction::Restarted) };
         let replay = {
-            let session = session;
             move |_: ()| {
                 timeouts.clear_all();
                 session.restart();

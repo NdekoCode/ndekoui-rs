@@ -61,46 +61,26 @@ impl RenderOnce for AuthKit03 {
         let password_error = use_signal(window, cx, || None::<String>);
 
         let finish = {
-            let is_creating = is_creating;
-            let is_done = is_done;
             move || {
                 is_creating.set(false);
                 is_done.set(true);
             }
         };
-        use_after(
-            window,
-            cx,
-            {
-                let is_creating = is_creating;
-                move || *is_creating.read()
-            },
-            WORK_MS,
-            finish,
-        );
+        use_after(window, cx, { move || *is_creating.read() }, WORK_MS, finish);
 
         let change_email = {
-            let email = email;
-            let email_error = email_error;
             move |text: String| {
                 email.set(text);
                 email_error.set(None);
             }
         };
         let change_password = {
-            let password = password;
-            let password_error = password_error;
             move |text: String| {
                 password.set(text);
                 password_error.set(None);
             }
         };
         let submit = {
-            let email = email;
-            let email_error = email_error;
-            let is_creating = is_creating;
-            let password = password;
-            let password_error = password_error;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_creating.peek() {
@@ -116,9 +96,6 @@ impl RenderOnce for AuthKit03 {
             }
         };
         let start_over = {
-            let email = email;
-            let is_done = is_done;
-            let password = password;
             move |_: ()| {
                 email.set(String::new());
                 password.set(String::new());
@@ -129,7 +106,6 @@ impl RenderOnce for AuthKit03 {
         let rules = rules_of(&password.read(), &email.read());
         let level = level_of(&password.read(), &rules);
         let shown_step = Drawing::new({
-            let is_done = is_done;
             move || match is_done() {
                 true => DoneStep::new()
                     .title("Your account is ready")

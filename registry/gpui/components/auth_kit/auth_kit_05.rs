@@ -67,16 +67,12 @@ impl RenderOnce for AuthKit05 {
         let seconds = use_countdown(window, cx);
 
         use_effect(window, cx, {
-            let has_started = has_started;
-            let seconds = seconds;
             move || {
                 seconds.set(LINK_SECONDS);
                 has_started.set(true);
             }
         });
         use_effect(window, cx, {
-            let seconds = seconds;
-            let state = state;
             move || {
                 let is_waiting = state() == LinkState::Waiting;
                 let is_over = seconds() == 0;
@@ -88,26 +84,17 @@ impl RenderOnce for AuthKit05 {
         });
 
         let send_link = {
-            let seconds = seconds;
-            let state = state;
             move |_: ()| {
                 seconds.set(LINK_SECONDS);
                 state.set(LinkState::Waiting);
             }
         };
-        let open_link = {
-            let state = state;
-            move |_: ClickEvent| state.set(LinkState::Opened)
-        };
-        let expire = {
-            let state = state;
-            move |_: ()| state.set(LinkState::Expired)
-        };
+        let open_link = { move |_: ClickEvent| state.set(LinkState::Opened) };
+        let expire = { move |_: ()| state.set(LinkState::Expired) };
 
         let current = state();
         let clock = clock_of(seconds());
         let shown_step = Drawing::new({
-            let current = current;
             move || {
                 match current {
                 LinkState::Waiting => {

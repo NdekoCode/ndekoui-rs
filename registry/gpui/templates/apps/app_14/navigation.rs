@@ -108,7 +108,6 @@ impl RenderOnce for SideNavigation {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { shop, .. } = self;
 
-        let shop = shop;
         let current = shop.read().page;
         div()
             .look(
@@ -154,11 +153,7 @@ impl RenderOnce for SideNavigation {
                             .when_some(current_of(page == current), |parent, text| {
                                 parent.aria_current(text)
                             })
-                            .on_click({
-                                let page = page;
-                                let shop = shop;
-                                move |_| shop.write().go_to(page)
-                            })
+                            .on_click({ move |_| shop.write().go_to(page) })
                             .child(icon_of_page(page).draw().into_any_element())
                             .child(
                                 div()
@@ -241,7 +236,6 @@ impl RenderOnce for BottomNavigation {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { shop, .. } = self;
 
-        let shop = shop;
         let current = shop.read().page;
         div()
             .look(
@@ -266,11 +260,7 @@ impl RenderOnce for BottomNavigation {
                     .when_some(current_of(page == current), |parent, text| {
                         parent.aria_current(text)
                     })
-                    .on_click({
-                        let page = page;
-                        let shop = shop;
-                        move |_| shop.write().go_to(page)
-                    })
+                    .on_click({ move |_| shop.write().go_to(page) })
                     .child(icon_of_page(page).draw().into_any_element())
                     .child(page.label())
             }))

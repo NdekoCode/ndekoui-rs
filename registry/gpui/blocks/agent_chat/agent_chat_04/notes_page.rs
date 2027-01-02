@@ -310,10 +310,7 @@ impl RenderOnce for TodoRow {
         let text = todo.text;
         let owner_name = todo.owner.name;
         let due = todo.due;
-        let toggle = {
-            let todo = todo;
-            move |_: ClickEvent| on_toggle.call(todo.id)
-        };
+        let toggle = { move |_: ClickEvent| on_toggle.call(todo.id) };
 
         div()
             .look(cn([

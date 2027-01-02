@@ -203,30 +203,15 @@ impl RenderOnce for Crypto16 {
                             .look(Look::new().flex().h_24().items_end().gap_1())
                             .role(Role::Group)
                             .aria_label("Fee every two hours")
-                            .on_mouse_leave({
-                                let shown = shown;
-                                move |_| shown.set(NOW)
-                            })
+                            .on_mouse_leave({ move |_| shown.set(NOW) })
                             .children(FEES.into_iter().enumerate().map(|(index, fee)| {
                                 html::button()
                                     .key(index)
                                     .look(bar_look())
                                     .aria_label(bar_label_of(index))
-                                    .on_mouse_enter({
-                                        let index = index;
-                                        let shown = shown;
-                                        move |_| shown.set(index)
-                                    })
-                                    .on_focus({
-                                        let index = index;
-                                        let shown = shown;
-                                        move |_| shown.set(index)
-                                    })
-                                    .on_click({
-                                        let index = index;
-                                        let shown = shown;
-                                        move |_| shown.set(index)
-                                    })
+                                    .on_mouse_enter({ move |_| shown.set(index) })
+                                    .on_focus({ move |_| shown.set(index) })
+                                    .on_click({ move |_| shown.set(index) })
                                     .child(div().look(cn([
                                         cn([bar_fill_look(), fill_of(index == shown())]),
                                         height_of(fee),
@@ -278,10 +263,7 @@ impl RenderOnce for Crypto16 {
                                 Switch::new()
                                     .id(switch_id)
                                     .checked(is_watching())
-                                    .on_checked_change({
-                                        let is_watching = is_watching;
-                                        move |next: bool| is_watching.set(next)
-                                    }),
+                                    .on_checked_change({ move |next: bool| is_watching.set(next) }),
                             ),
                     )
                     .child(

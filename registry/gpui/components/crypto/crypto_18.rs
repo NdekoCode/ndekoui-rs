@@ -199,10 +199,6 @@ impl RenderOnce for Crypto18 {
         let address_error = problem.address.clone().filter(|_| has_tried());
 
         let close_form = {
-            let address = address;
-            let has_tried = has_tried;
-            let is_adding = is_adding;
-            let name = name;
             move || {
                 name.set(String::new());
                 address.set(String::new());
@@ -211,11 +207,6 @@ impl RenderOnce for Crypto18 {
             }
         };
         let save = {
-            let address = address;
-            let book = book;
-            let close_form = close_form;
-            let name = name;
-            let search = search;
             move |_: FormEvent| {
                 prevent_default();
                 has_tried.set(true);
@@ -232,8 +223,6 @@ impl RenderOnce for Crypto18 {
             }
         };
         let remove = {
-            let book = book;
-            let leaving = leaving;
             move |_| {
                 let name = leaving();
                 book.write().retain(|contact| contact.name != name);
@@ -248,10 +237,7 @@ impl RenderOnce for Crypto18 {
                     .look(Look::new().rounded(theme().radius_md))
                     .variant(ButtonVariant::Outline)
                     .size(ButtonSize::Sm)
-                    .on_click({
-                        let is_adding = is_adding;
-                        move |_| is_adding.set(true)
-                    })
+                    .on_click({ move |_| is_adding.set(true) })
                     .child(PlusIcon::new().look(Look::new().size_3p5()))
                     .child("Add")
                     .into_any_element()
@@ -311,7 +297,6 @@ impl RenderOnce for Crypto18 {
                                                     .variant(ButtonVariant::Ghost)
                                                     .size(ButtonSize::Sm)
                                                     .on_click({
-                                                        let address = address;
                                                         move |_| {
                                                             address.set(SAMPLE_ADDRESS.to_string())
                                                         }
@@ -367,8 +352,6 @@ impl RenderOnce for Crypto18 {
                             ContactRow::new(contact.clone())
                                 .key(contact.address.clone())
                                 .on_remove({
-                                    let is_leaving = is_leaving;
-                                    let leaving = leaving;
                                     move |name: String| {
                                         leaving.set(name);
                                         is_leaving.set(true);

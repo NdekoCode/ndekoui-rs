@@ -35,7 +35,6 @@ fn phase_of(phases: &Phases, notice_id: &str) -> NoticePhase {
 }
 
 fn set_phase(phases: Signal<Phases>, notice_id: &'static str, phase: NoticePhase) {
-    let phases = phases;
     let mut current = phases.write();
     current.insert(notice_id, phase);
 }
@@ -287,7 +286,6 @@ impl RenderOnce for Notifications03 {
         let phases = use_signal(window, cx, Phases::new);
         let timeouts = use_timeouts(window, cx);
         let act = {
-            let phases = phases;
             move |notice_id: &'static str| {
                 set_phase(phases, notice_id, NoticePhase::Working);
                 let resolve = {
@@ -298,16 +296,12 @@ impl RenderOnce for Notifications03 {
             }
         };
         let dismiss = {
-            let dismissed_ids = dismissed_ids;
             move |notice_id: &'static str| {
                 let mut ids = dismissed_ids.write();
                 ids.push(notice_id);
             }
         };
-        let show_dismissed = {
-            let dismissed_ids = dismissed_ids;
-            move |_: ClickEvent| dismissed_ids.set(Vec::new())
-        };
+        let show_dismissed = { move |_: ClickEvent| dismissed_ids.set(Vec::new()) };
         let shown_notices = shown_notices_of(&dismissed_ids.read());
         let swap = use_swap(window, cx, &shown_notices, |notices: &Vec<NoticeData>| {
             !notices.is_empty()

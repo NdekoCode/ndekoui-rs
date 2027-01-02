@@ -35,13 +35,11 @@ impl RenderOnce for IdentityForm {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { organization, .. } = self;
 
-        let organization = organization;
         let draft = organization.read().draft.clone();
         let name_error = organization.read().name_error.clone();
         let address_error = organization.read().address_error.clone();
         let is_changed = organization.read().is_changed();
         let save = {
-            let organization = organization;
             move |_: FormEvent| {
                 prevent_default();
                 let is_saved = organization.write().save();
@@ -105,7 +103,6 @@ impl RenderOnce for IdentityForm {
                                 .invalid(name_error.is_some())
                                 .child(FieldLabel::new().look(Look::new().mb_1p5()).child("Name"))
                                 .child(Input::new().value(draft.name.clone()).on_value_change({
-                                    let organization = organization;
                                     move |text: String| organization.write().change_name(text)
                                 }))
                                 .child(ErrorPresence::new().error(name_error)),
@@ -120,7 +117,6 @@ impl RenderOnce for IdentityForm {
                                         .child("Address"),
                                 )
                                 .child(Input::new().value(draft.address.clone()).on_value_change({
-                                    let organization = organization;
                                     move |text: String| organization.write().change_address(text)
                                 }))
                                 .child(ErrorPresence::new().error(address_error))

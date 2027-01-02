@@ -97,21 +97,16 @@ impl RenderOnce for Testimonials03 {
                     move || press.call("phrase".to_string())
                 }),
                 AutoplayStep::new(PRESS_LEAD_MS as f64, {
-                    let note_state = note_state;
                     move || note_state.set(NoteState::Open)
                 }),
                 AutoplayStep::new(f64::from(READ_MS), move || press.call("phrase".to_string())),
                 AutoplayStep::new(PRESS_LEAD_MS as f64, {
-                    let note_state = note_state;
                     move || note_state.set(NoteState::Closed)
                 }),
             ],
             AutoplayOptions::new()
                 .loop_after(f64::from(LOOP_AFTER_MS))
-                .on_reset({
-                    let note_state = note_state;
-                    move || note_state.set(NoteState::Rest)
-                }),
+                .on_reset({ move || note_state.set(NoteState::Rest) }),
         );
         let kept = use_kept_height(window, cx);
         let look = cn([
@@ -140,8 +135,6 @@ impl RenderOnce for Testimonials03 {
         ]);
         let id = note_id.clone();
         let toggle_note = {
-            let is_open = is_open;
-            let message = message;
             move |_| {
                 let next = toggled_of(is_open);
                 note_state.set(next);

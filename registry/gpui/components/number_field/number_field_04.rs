@@ -232,9 +232,6 @@ impl RenderOnce for NumberField04 {
         let is_blocked = problem.is_some() || count == 0;
         let next = next_stock_of(stock(), count);
         let send = {
-            let count = count;
-            let stock = stock;
-            let wanted = wanted;
             move |_: ClickEvent| {
                 let before = stock();
                 stock.set(before.after(count));

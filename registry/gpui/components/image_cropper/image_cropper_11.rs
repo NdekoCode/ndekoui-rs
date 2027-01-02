@@ -94,7 +94,6 @@ impl RenderOnce for ImageCropper11 {
         let can_crop = crop_area().is_some();
         let image_to_crop = image.clone();
         let crop_preview = {
-            let crop_area = crop_area;
             move |_| {
                 let url = image_to_crop.clone();
                 let ready = url.zip(crop_area());

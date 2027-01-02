@@ -65,10 +65,7 @@ impl RenderOnce for PointRow {
         div().child(
             html::button()
                 .look(point_look())
-                .on_click({
-                    let point = point;
-                    move |_| act(store, |recorder| recorder.focus_moment(point.at))
-                })
+                .on_click({ move |_| act(store, |recorder| recorder.focus_moment(point.at)) })
                 .child(
                     div()
                         .look(Look::new().text_size(px(13.0)).line_height(rems(1.25)))
@@ -127,7 +124,6 @@ impl RenderOnce for ActionRow {
                         .checked(action.is_done)
                         .aria_label(action.text)
                         .on_checked_change({
-                            let action = action;
                             move |_: bool| act(store, |recorder| recorder.toggle_action(action.id))
                         }),
                 ),

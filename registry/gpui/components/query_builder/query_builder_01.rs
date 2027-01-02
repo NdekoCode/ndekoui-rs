@@ -92,11 +92,7 @@ impl RenderOnce for GroupHead {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { id, query, .. } = self;
 
-        let set_join = {
-            let id = id;
-            let query = query;
-            move |next: String| query.write().set_takes_any(id, next == "any")
-        };
+        let set_join = { move |next: String| query.write().set_takes_any(id, next == "any") };
         div()
             .look(Look::new().flex().items_center().justify_between().gap_2())
             .child(
@@ -148,8 +144,6 @@ impl RenderOnce for GroupFoot {
         let Self { id, query, .. } = self;
 
         let add_group = {
-            let id = id;
-            let query = query;
             move |_: ClickEvent| {
                 let mut query = query.write();
                 let group = query.add_group(id, true);
@@ -162,11 +156,7 @@ impl RenderOnce for GroupFoot {
                 Button::new()
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
-                    .on_click({
-                        let id = id;
-                        let query = query;
-                        move |_| query.write().add_rule(id, Rule::new(Field::Town))
-                    })
+                    .on_click({ move |_| query.write().add_rule(id, Rule::new(Field::Town)) })
                     .child(PlusIcon::new())
                     .child("Rule"),
             )
@@ -381,20 +371,14 @@ impl RenderOnce for QueryBuilder01 {
                                             .variant(ButtonVariant::Ghost)
                                             .size(ButtonSize::Sm)
                                             .disabled(query.read().is_empty())
-                                            .on_click({
-                                                let query = query;
-                                                move |_| query.write().clear()
-                                            })
+                                            .on_click({ move |_| query.write().clear() })
                                             .child("Clear"),
                                     )
                                     .child(
                                         Button::new()
                                             .variant(ButtonVariant::Ghost)
                                             .size(ButtonSize::Sm)
-                                            .on_click({
-                                                let query = query;
-                                                move |_| query.set(first_query())
-                                            })
+                                            .on_click({ move |_| query.set(first_query()) })
                                             .child("Start again"),
                                     ),
                             ),

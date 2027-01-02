@@ -325,11 +325,6 @@ impl RenderOnce for AiStudio01 {
         let kept = use_signal(window, cx, || None::<usize>);
 
         use_steps(window, cx, is_running, WORD_MS, {
-            let is_running = is_running;
-            let limit = limit;
-            let models = models;
-            let step = step;
-            let temperature = temperature;
             move || {
                 let next = *step.peek() + 1;
                 let needed = steps_needed(*models.peek(), *temperature.peek(), *limit.peek());
@@ -341,9 +336,6 @@ impl RenderOnce for AiStudio01 {
         });
 
         let reset = {
-            let is_running = is_running;
-            let kept = kept;
-            let step = step;
             move || {
                 step.set(0);
                 is_running.set(false);
@@ -351,9 +343,6 @@ impl RenderOnce for AiStudio01 {
             }
         };
         let toggle_run = {
-            let is_running = is_running;
-            let kept = kept;
-            let step = step;
             move |_| {
                 if *is_running.peek() {
                     is_running.set(false);
@@ -410,7 +399,6 @@ impl RenderOnce for AiStudio01 {
                                     .value(prompt())
                                     .placeholder("Ask both models something")
                                     .on_value_change({
-                                        let reset = reset;
                                         move |text: String| {
                                             prompt.set(text);
                                             reset();
@@ -447,7 +435,6 @@ impl RenderOnce for AiStudio01 {
                                             .step(0.1)
                                             .thumb_labels(vec!["Temperature".to_string()])
                                             .on_value_change({
-                                                let reset = reset;
                                                 move |next: Vec<f64>| {
                                                     temperature.set(next[0]);
                                                     reset();
@@ -486,7 +473,6 @@ impl RenderOnce for AiStudio01 {
                                                 "Longest reply in words".to_string(),
                                             ])
                                             .on_value_change({
-                                                let reset = reset;
                                                 move |next: Vec<f64>| {
                                                     limit.set(next[0] as usize);
                                                     reset();
@@ -513,18 +499,12 @@ impl RenderOnce for AiStudio01 {
                             .can_keep(can_keep)
                             .is_kept(kept() == Some(side))
                             .on_model({
-                                let models = models;
-                                let reset = reset;
-                                let side = side;
                                 move |next: usize| {
                                     models.write()[side] = next;
                                     reset();
                                 }
                             })
-                            .on_keep({
-                                let kept = kept;
-                                move |_| kept.set(Some(side))
-                            })
+                            .on_keep({ move |_| kept.set(Some(side)) })
                             .into_any_element()
                     })),
             )

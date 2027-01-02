@@ -322,7 +322,6 @@ impl RenderOnce for Coverflow {
             }
         };
         let move_with_keys = {
-            let active = active;
             move |event: KeyDownEvent| {
                 let pressed = html::key_of(&event);
                 let key = pressed.to_string();

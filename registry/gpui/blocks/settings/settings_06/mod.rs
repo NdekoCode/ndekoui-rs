@@ -68,14 +68,9 @@ impl RenderOnce for Settings06 {
             "The keys that unlock the Tidewell apps {WORKSPACE_NAME} pays for. Show one again whenever you need it."
         );
 
-        let reveal = {
-            let session = session;
-            move |id: LicenseId| session.act(LicenseAction::RevealToggled { id })
-        };
+        let reveal = { move |id: LicenseId| session.act(LicenseAction::RevealToggled { id }) };
 
         let copy = {
-            let session = session;
-            let timeouts = timeouts;
             move |license: License| {
                 let text = key_text_of(&license.groups);
                 let id = license.id;
@@ -96,7 +91,6 @@ impl RenderOnce for Settings06 {
         };
 
         let toggle_regenerate = {
-            let session = session;
             move |id: LicenseId| {
                 let current = session.state();
                 let action = LicenseAction::RegenerateToggled { id };
@@ -110,7 +104,6 @@ impl RenderOnce for Settings06 {
         };
 
         let keep = {
-            let session = session;
             move |_: ()| {
                 let id = session.state().confirming_id;
                 session.act(LicenseAction::RegenerateCancelled);
@@ -122,8 +115,6 @@ impl RenderOnce for Settings06 {
         };
 
         let bring_machines_back = {
-            let session = session;
-            let timeouts = timeouts;
             move |id: LicenseId, used: u32, round: u32| {
                 let returns = returns_of(used);
                 let mut wait = 0;
@@ -146,8 +137,6 @@ impl RenderOnce for Settings06 {
         };
 
         let confirm = {
-            let session = session;
-            let timeouts = timeouts;
             move |id: LicenseId| {
                 let current = session.state();
                 let Some(license) = license_of(&current, id) else {
@@ -171,7 +160,6 @@ impl RenderOnce for Settings06 {
         };
 
         let replay = {
-            let session = session;
             move |_: ()| {
                 timeouts.clear_all();
                 session.restart();

@@ -204,12 +204,8 @@ impl RenderOnce for NoteRow {
         let moved = use_position_travel(window, cx, travel, transition);
         let label = format!("Make \"{}\" a sub-task", line.text);
         let is_pointer_press = use_hook(window, cx, || CopyValue::new(false));
-        let press = {
-            let is_pointer_press = is_pointer_press;
-            move |_| is_pointer_press.set(true)
-        };
+        let press = { move |_| is_pointer_press.set(true) };
         let convert = {
-            let line = line;
             move |_| {
                 let was_pointer_press = *is_pointer_press.peek();
                 is_pointer_press.set(false);
@@ -359,8 +355,6 @@ impl RenderOnce for Subtask07 {
         let converted_count = converted.read().len();
         let empty_note = use_presence(window, cx, has_no_notes, EMPTY_NOTE_FADE);
         use_effect(window, cx, {
-            let focus_index = focus_index;
-            let notes = notes;
             move || {
                 let index = focus_index();
                 let _ = notes.read();
@@ -373,9 +367,6 @@ impl RenderOnce for Subtask07 {
             }
         });
         let convert = {
-            let announcement = announcement;
-            let converted = converted;
-            let notes = notes;
             move |(line, is_from_keyboard): (NoteLine, bool)| {
                 let converted_lines = converted.peek().len();
                 let count = u32::try_from(converted_lines).unwrap_or_default();

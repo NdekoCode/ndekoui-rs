@@ -375,10 +375,7 @@ impl RenderOnce for TabOverload {
             .look(own_pile_look)
             .role(Role::Image)
             .aria_label(label_of(pile))
-            .on_pointer_leave({
-                let pointed = pointed;
-                move |_| pointed.set(None)
-            })
+            .on_pointer_leave({ move |_| pointed.set(None) })
             .children(
                 pile.iter()
                     .zip(SLOTS)
@@ -387,10 +384,7 @@ impl RenderOnce for TabOverload {
                         BrowserWindow::new(*site, slot)
                             .key(site.id)
                             .is_lit(index == lit)
-                            .on_point({
-                                let pointed = pointed;
-                                move |()| pointed.set(Some(index))
-                            })
+                            .on_point({ move |()| pointed.set(Some(index)) })
                     }),
             )
             .child(play.probe())

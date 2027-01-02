@@ -163,7 +163,6 @@ impl RenderOnce for DeskHeader {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { desk, .. } = self;
 
-        let desk = desk;
         let equity = money_of(desk.read().equity());
         let power = money_of(desk.read().buying_power());
         let gain = desk.read().open_gain();
@@ -275,7 +274,6 @@ impl RenderOnce for PaneTabs {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { desk, .. } = self;
 
-        let desk = desk;
         let shown = desk.read().pane;
         div()
             .look(
@@ -296,11 +294,7 @@ impl RenderOnce for PaneTabs {
                     .key(pane.label())
                     .look(cn([tab_look(), tab_look_of(pane == shown)]))
                     .aria_pressed(pane == shown)
-                    .on_click({
-                        let desk = desk;
-                        let pane = pane;
-                        move |_| desk.write().show_pane(pane)
-                    })
+                    .on_click({ move |_| desk.write().show_pane(pane) })
                     .child(icon_of(pane).draw().into_any_element())
                     .child(pane.label())
             }))

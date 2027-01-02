@@ -72,7 +72,6 @@ impl RenderOnce for WorkspaceSwitcher {
         } = self;
 
         let select_workspace = {
-            let workspaces = workspaces;
             move |value: String| {
                 let found = workspaces.iter().find(|workspace| workspace.id == value);
                 if let Some(workspace) = found {

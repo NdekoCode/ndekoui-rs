@@ -48,8 +48,6 @@ impl RenderOnce for AuthFlow03 {
         let session = use_onboarding(window, cx);
         let step = session.step.cloned();
         let shown_step = Drawing::new({
-            let session = session;
-            let step = step;
             move || match step {
                 Step::Choice => ChoiceStep::new(session).into_any_element(),
                 Step::Details => DetailsStep::new(session).into_any_element(),

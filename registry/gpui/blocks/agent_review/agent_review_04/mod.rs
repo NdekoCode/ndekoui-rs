@@ -673,7 +673,6 @@ impl RenderOnce for AgentReview04 {
             on_period_change: change_period,
         };
         let toggle_control = {
-            let has_control = has_control;
             move |_: ClickEvent| {
                 if has_control {
                     session.act(ComputerAction::HandedBack);

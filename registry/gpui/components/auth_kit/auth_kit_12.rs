@@ -97,29 +97,14 @@ impl RenderOnce for AuthKit12 {
         let repeat_error = use_signal(window, cx, || None::<String>);
         let signs_out = use_signal(window, cx, || true);
         let finish = {
-            let is_done = is_done;
-            let is_saving = is_saving;
             move || {
                 is_saving.set(false);
                 is_done.set(true);
             }
         };
-        use_after(
-            window,
-            cx,
-            {
-                let is_saving = is_saving;
-                move || *is_saving.read()
-            },
-            WORK_MS,
-            finish,
-        );
+        use_after(window, cx, { move || *is_saving.read() }, WORK_MS, finish);
 
         let change_password = {
-            let password = password;
-            let password_error = password_error;
-            let repeat = repeat;
-            let repeat_error = repeat_error;
             move |text: String| {
                 let problem = early_problem_of(&text, &repeat.peek());
                 password.set(text);
@@ -128,9 +113,6 @@ impl RenderOnce for AuthKit12 {
             }
         };
         let change_repeat = {
-            let password = password;
-            let repeat = repeat;
-            let repeat_error = repeat_error;
             move |text: String| {
                 let problem = early_problem_of(&password.peek(), &text);
                 repeat.set(text);
@@ -138,11 +120,6 @@ impl RenderOnce for AuthKit12 {
             }
         };
         let submit = {
-            let is_saving = is_saving;
-            let password = password;
-            let password_error = password_error;
-            let repeat = repeat;
-            let repeat_error = repeat_error;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_saving.peek() {
@@ -158,9 +135,6 @@ impl RenderOnce for AuthKit12 {
             }
         };
         let start_over = {
-            let is_done = is_done;
-            let password = password;
-            let repeat = repeat;
             move |_: ()| {
                 password.set(String::new());
                 repeat.set(String::new());
@@ -171,7 +145,6 @@ impl RenderOnce for AuthKit12 {
         let rules = rules_of(&password.read(), EMAIL);
         let matching = is_matching(&password.read(), &repeat.read());
         let shown_step = Drawing::new({
-            let is_done = is_done;
             move || match is_done() {
                 true => DoneStep::new()
                     .title("Password changed")

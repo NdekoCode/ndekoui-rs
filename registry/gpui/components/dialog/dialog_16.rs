@@ -114,11 +114,9 @@ impl RenderOnce for Dialog16 {
                                                                 |parent, value| parent.value(value),
                                                             )
                                                             .on_input({
-                                                                let payment = payment;
                                                                 move |event| payment.change_card_number(event)
                                                             })
                                                             .on_mounted({
-                                                                let payment = payment;
                                                                 move |_| payment.mount_card_number()
                                                             })
                                                             .placeholder(payment.card_number_placeholder())
@@ -151,15 +149,12 @@ impl RenderOnce for Dialog16 {
                                                                 |parent, value| parent.value(value),
                                                             )
                                                             .on_input({
-                                                                let payment = payment;
                                                                 move |event| payment.change_expiry_date(event)
                                                             })
                                                             .on_key_down({
-                                                                let payment = payment;
                                                                 move |event| payment.leave_expiry_date(event)
                                                             })
                                                             .on_mounted({
-                                                                let payment = payment;
                                                                 move |_| payment.mount_expiry_date()
                                                             })
                                                             .placeholder(payment.expiry_date_placeholder())
@@ -179,11 +174,9 @@ impl RenderOnce for Dialog16 {
                                                                 |parent, value| parent.value(value),
                                                             )
                                                             .on_input({
-                                                                let payment = payment;
                                                                 move |event| payment.change_cvc(event)
                                                             })
                                                             .on_key_down({
-                                                                let payment = payment;
                                                                 move |event| payment.leave_cvc(event)
                                                             })
                                                             .on_mounted(move |_| payment.mount_cvc())

@@ -29,7 +29,6 @@ impl RenderOnce for Pagination02 {
         let is_first_page = current_page() == FIRST_PAGE;
         let is_last_page = current_page() == TOTAL_PAGES;
         let go_to_previous_page = {
-            let current_page = current_page;
             move |_| {
                 current_page.with_mut(|current| {
                     let previous_page = *current - 1;

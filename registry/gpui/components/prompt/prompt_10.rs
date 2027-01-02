@@ -559,7 +559,6 @@ impl RenderOnce for RenameField {
             ..
         } = self;
 
-        let draft = draft;
         let is_done = use_hook(window, cx, || CopyValue::new(false));
         let end = move |next: Option<String>| {
             if is_done.cloned() {
@@ -569,7 +568,6 @@ impl RenderOnce for RenameField {
             on_end.call(next);
         };
         let handle_keys = {
-            let draft = draft;
             let end = end.clone();
             move |event: KeyDownEvent| {
                 stop_propagation();
@@ -596,10 +594,7 @@ impl RenderOnce for RenameField {
         html::input()
             .look(rename_field_look())
             .value(draft())
-            .on_input({
-                let draft = draft;
-                move |event: FormEvent| draft.set(event.value())
-            })
+            .on_input({ move |event: FormEvent| draft.set(event.value()) })
             .on_key_down(handle_keys)
             .on_pointer_down(move |_: PointerEvent| stop_propagation())
             .on_blur(move |_| end(Some(draft.cloned())))
@@ -642,7 +637,6 @@ impl RenderOnce for ConfirmDelete {
         let title = title_in(&context.conversations.read(), id);
         let handle_keys = {
             let context = context.clone();
-            let id = id;
             move |event: KeyDownEvent| {
                 if html::key_of(&event) != WebKey::Escape {
                     return;
@@ -687,7 +681,6 @@ impl RenderOnce for ConfirmDelete {
                     .data("action=confirm-delete", true)
                     .on_click({
                         let context = context.clone();
-                        let id = id;
                         move |_| context.delete.call(id)
                     })
                     .child("Delete"),
@@ -763,12 +756,10 @@ impl RenderRoots for RowView {
                     .aria_keyshortcuts("F2 Delete")
                     .on_click({
                         let context = context.clone();
-                        let id = id;
                         move |_| context.select.call(id)
                     })
                     .on_key_down({
                         let context = context.clone();
-                        let id = id;
                         move |event: KeyDownEvent| context.keys.call((event, id))
                     })
                     .when(pin.is_mounted(), |parent| {
@@ -810,8 +801,6 @@ impl RenderRoots for RowView {
                                 DropdownMenuItem::new()
                                     .on_click({
                                         let context = context.clone();
-                                        let id = id;
-                                        let is_pinned = is_pinned;
                                         move |_| context.pin_change.call((id, !is_pinned))
                                     })
                                     .child(pin_icon_of(is_pinned))
@@ -821,7 +810,6 @@ impl RenderRoots for RowView {
                                 DropdownMenuItem::new()
                                     .on_click({
                                         let context = context.clone();
-                                        let id = id;
                                         move |_| context.start_rename.call(id)
                                     })
                                     .child(PencilIcon::new())
@@ -887,7 +875,6 @@ impl RenderOnce for ConversationRow {
         let takes_focus = !context.is_demonstrated;
         let on_end = use_callback(window, cx, {
             let context = context.clone();
-            let id = id;
             move |title: Option<String>| context.end_rename.call((id, title))
         });
         let body = match mode {
@@ -1028,8 +1015,6 @@ impl RenderOnce for ConversationList {
             ..
         } = self;
 
-        let conversations = conversations;
-        let active_id = active_id;
         let query = use_signal(window, cx, String::new);
         let focus_id = use_signal(window, cx, || None::<&'static str>);
         let renaming_id = use_signal(window, cx, || None::<&'static str>);
@@ -1068,8 +1053,6 @@ impl RenderOnce for ConversationList {
 
         let focus_mark = list_mark.clone();
         let focus_row = {
-            let focus_id = focus_id;
-            let is_demonstrated = is_demonstrated;
             move |id: &'static str, action: &'static str| {
                 focus_id.set(Some(id));
                 if is_demonstrated {
@@ -1079,11 +1062,6 @@ impl RenderOnce for ConversationList {
             }
         };
         let start_rename = {
-            let confirming_id = confirming_id;
-            let conversations = conversations;
-            let focus_id = focus_id;
-            let rename_draft = rename_draft;
-            let renaming_id = renaming_id;
             move |id: &'static str| {
                 let title = title_in(&conversations.read(), id);
                 confirming_id.set(None);
@@ -1095,9 +1073,6 @@ impl RenderOnce for ConversationList {
         let end_rename = {
             let focus_row = focus_row.clone();
             {
-                let announcement = announcement;
-                let conversations = conversations;
-                let renaming_id = renaming_id;
                 move |(id, title): (&'static str, Option<String>)| {
                     renaming_id.set(None);
                     let trimmed = trimmed_of(title);
@@ -1112,8 +1087,6 @@ impl RenderOnce for ConversationList {
         let save_rename = {
             let end_rename = end_rename.clone();
             {
-                let rename_draft = rename_draft;
-                let renaming_id = renaming_id;
                 move || {
                     let Some(id) = renaming_id() else {
                         return;
@@ -1125,10 +1098,6 @@ impl RenderOnce for ConversationList {
         let ask_delete = {
             let focus_row = focus_row.clone();
             {
-                let announcement = announcement;
-                let confirming_id = confirming_id;
-                let focus_id = focus_id;
-                let renaming_id = renaming_id;
                 move |id: &'static str| {
                     renaming_id.set(None);
                     confirming_id.set(Some(id));
@@ -1142,8 +1111,6 @@ impl RenderOnce for ConversationList {
         let cancel_delete = {
             let focus_row = focus_row.clone();
             {
-                let announcement = announcement;
-                let confirming_id = confirming_id;
                 move |id: &'static str| {
                     confirming_id.set(None);
                     announcement.set("Kept the chat".to_string());
@@ -1154,11 +1121,6 @@ impl RenderOnce for ConversationList {
         let remove = {
             let focus_row = focus_row.clone();
             {
-                let active_id = active_id;
-                let announcement = announcement;
-                let confirming_id = confirming_id;
-                let conversations = conversations;
-                let query = query;
                 move |id: &'static str| {
                     let typed = query.cloned();
                     let shown = rows_of(&entries_of(&conversations.read(), NOW, &typed));
@@ -1182,7 +1144,6 @@ impl RenderOnce for ConversationList {
         let change_pin = {
             let focus_row = focus_row.clone();
             {
-                let conversations = conversations;
                 move |(id, is_pinned): (&'static str, bool)| {
                     conversations.with_mut(|all| pin_in(all, id, is_pinned));
                     announcement.set(pin_message_of(is_pinned).to_string());
@@ -1191,7 +1152,6 @@ impl RenderOnce for ConversationList {
             }
         };
         let select = {
-            let active_id = active_id;
             move |id: &'static str| {
                 focus_id.set(Some(id));
                 active_id.set(id);
@@ -1201,9 +1161,6 @@ impl RenderOnce for ConversationList {
             let ask_delete = ask_delete.clone();
             let focus_row = focus_row.clone();
             {
-                let conversations = conversations;
-                let query = query;
-                let start_rename = start_rename;
                 move |(event, id): (KeyDownEvent, &'static str)| {
                     let key = html::key_of(&event);
                     let is_rename_key = key == WebKey::Character("f2".to_string());
@@ -1232,8 +1189,6 @@ impl RenderOnce for ConversationList {
             }
         };
         let end_scripted_rename = {
-            let is_demonstrated = is_demonstrated;
-            let renaming_id = renaming_id;
             move || {
                 let is_renaming = renaming_id().is_some();
                 let is_scripted = is_demonstrated && is_renaming;
@@ -1259,14 +1214,9 @@ impl RenderOnce for ConversationList {
             use_callback(window, cx, move |pressed: (KeyDownEvent, &'static str)| {
                 handle_row_keys(pressed)
             });
-        let draft_callback = use_callback(window, cx, {
-            let rename_draft = rename_draft;
-            move |title: String| rename_draft.set(title)
-        });
-        let search_callback = use_callback(window, cx, {
-            let query = query;
-            move |typed: String| query.set(typed)
-        });
+        let draft_callback =
+            use_callback(window, cx, { move |title: String| rename_draft.set(title) });
+        let search_callback = use_callback(window, cx, { move |typed: String| query.set(typed) });
         let kept = handle.actions;
         kept.set(Some(ListActions {
             select: select_callback.clone(),
@@ -1303,10 +1253,7 @@ impl RenderOnce for ConversationList {
             .look(Look::new().flex().flex_col().gap_2())
             .role(Role::Navigation)
             .aria_label("Chat history")
-            .on_pointer_down({
-                let end_scripted_rename = end_scripted_rename;
-                move |_| end_scripted_rename()
-            })
+            .on_pointer_down({ move |_| end_scripted_rename() })
             .on_key_down(move |_| end_scripted_rename())
             .child(
                 div()
@@ -1336,10 +1283,7 @@ impl RenderOnce for ConversationList {
                             .r#type("search")
                             .size(ControlSize::Sm)
                             .value(typed)
-                            .on_value_change({
-                                let query = query;
-                                move |next: String| query.set(next)
-                            })
+                            .on_value_change({ move |next: String| query.set(next) })
                             .placeholder("Search chats"),
                     )
                     .when(clear_presence.is_mounted(), |parent| {
@@ -1365,10 +1309,7 @@ impl RenderOnce for ConversationList {
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::IconSm)
                                         .aria_label("Clear the search")
-                                        .on_click({
-                                            let query = query;
-                                            move |_| query.set(String::new())
-                                        })
+                                        .on_click({ move |_| query.set(String::new()) })
                                         .child(XIcon::new().look(Look::new().size_3p5())),
                                 )
                                 .carried(clear_presence),
@@ -1540,11 +1481,7 @@ fn typing_of(
     let typed = prefixes.into_iter().enumerate();
     let steps = typed.map(|(index, prefix)| {
         let after = key_delay_of(index, start_after, character_ms) as f64;
-        AutoplayStep::new(after, {
-            let list = list;
-            let search = search;
-            move || type_into(list, search, prefix.clone())
-        })
+        AutoplayStep::new(after, { move || type_into(list, search, prefix.clone()) })
     });
     steps.collect()
 }
@@ -1581,39 +1518,28 @@ impl RenderOnce for Prompt10 {
         let list = use_list_handle(window, cx);
         let mut steps = vec![
             AutoplayStep::new(1400.0, {
-                let list = list;
                 move || list.act(|actions| actions.select.call("shipping-terms"))
             }),
             AutoplayStep::new(650.0, {
-                let list = list;
                 move || list.act(|actions| actions.select.call("csv-import"))
             }),
             AutoplayStep::new(1000.0, {
-                let list = list;
                 move || list.act(|actions| actions.pin.call(("csv-import", true)))
             }),
             AutoplayStep::new(1700.0, {
-                let list = list;
                 move || list.act(|actions| actions.start_rename.call("shipping-terms"))
             }),
         ];
         steps.extend(typing_of(RENAMED_TITLE, 500, 48, list, false));
         steps.push(AutoplayStep::new(600.0, {
-            let list = list;
             move || list.act(|actions| actions.save_rename.call(()))
         }));
         steps.extend(typing_of(DEMO_SEARCH, 1200, 95, list, true));
         steps.extend([
-            AutoplayStep::new(1800.0, {
-                let list = list;
-                move || type_into(list, true, String::new())
-            }),
+            AutoplayStep::new(1800.0, { move || type_into(list, true, String::new()) }),
             AutoplayStep::new(900.0, hold),
         ]);
         let options = AutoplayOptions::new().loop_after(2400.0).on_reset({
-            let active_id = active_id;
-            let conversations = conversations;
-            let list = list;
             move || {
                 conversations.set(starting_conversations());
                 active_id.set(START_CHAT);

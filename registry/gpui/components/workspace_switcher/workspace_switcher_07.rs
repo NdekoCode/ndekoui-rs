@@ -120,7 +120,6 @@ impl RenderOnce for WorkspaceSwitcher07 {
         let previous = recent.read().get(1).copied();
         let rest = rest_of(&recent.read());
         let open_workspace = {
-            let recent = recent;
             move |name: &'static str| {
                 let next = moved_to_front(&recent.peek(), name);
                 recent.set(next);
@@ -146,11 +145,7 @@ impl RenderOnce for WorkspaceSwitcher07 {
                                         |(index, name)| {
                                             DropdownMenuItem::new()
                                                 .key(format!("recent-{name}"))
-                                                .on_click({
-                                                    let name = name;
-                                                    let open_workspace = open_workspace;
-                                                    move |_| open_workspace(name)
-                                                })
+                                                .on_click({ move |_| open_workspace(name) })
                                                 .child(
                                                     CompanyMark::new()
                                                         .look(
@@ -185,11 +180,7 @@ impl RenderOnce for WorkspaceSwitcher07 {
                                     .children(rest.into_iter().map(|name| {
                                         DropdownMenuItem::new()
                                             .key(format!("rest-{name}"))
-                                            .on_click({
-                                                let name = name;
-                                                let open_workspace = open_workspace;
-                                                move |_| open_workspace(name)
-                                            })
+                                            .on_click({ move |_| open_workspace(name) })
                                             .child(
                                                 CompanyMark::new()
                                                     .look(
@@ -217,10 +208,7 @@ impl RenderOnce for WorkspaceSwitcher07 {
                                 .self_start(),
                         )
                         .variant(ButtonVariant::Ghost)
-                        .on_click({
-                            let previous = previous;
-                            move |_| open_workspace(previous)
-                        })
+                        .on_click({ move |_| open_workspace(previous) })
                         .child(UndoIcon::new())
                         .child(format!("Back to {previous}")),
                 )

@@ -116,8 +116,6 @@ impl RenderOnce for Rating02 {
         let has_score = score() > 0.0;
         let message = message_of(is_sent(), score());
         let rate = {
-            let picked = picked;
-            let score = score;
             move |next: f64| {
                 let was_low = score() <= LOW_LIMIT;
                 let is_low = next <= LOW_LIMIT;
@@ -233,8 +231,6 @@ impl RenderOnce for Rating02 {
                                                             picked.read().contains(&reason),
                                                         )
                                                         .on_click({
-                                                            let picked = picked;
-                                                            let reason = reason;
                                                             move |_| {
                                                                 let next = toggled(
                                                                     picked.cloned(),

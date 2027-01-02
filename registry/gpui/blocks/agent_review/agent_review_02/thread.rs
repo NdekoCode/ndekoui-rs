@@ -411,10 +411,7 @@ impl RenderOnce for ReviewThread {
                                 }),
                         )
                         .aria_expanded(is_open)
-                        .on_click({
-                            let line_key = line_key;
-                            move |_| on_toggle_fold.call(line_key)
-                        })
+                        .on_click({ move |_| on_toggle_fold.call(line_key) })
                         .child(
                             CircleCheckIcon::new().look(
                                 Look::new()
@@ -516,10 +513,7 @@ impl RenderOnce for ReviewThread {
                                             parent.child(
                                                 SuggestionBlock::new(thread.apply)
                                                     .is_pressed(is_apply_pressed)
-                                                    .on_apply({
-                                                        let line_key = line_key;
-                                                        move |_| on_apply.call(line_key)
-                                                    }),
+                                                    .on_apply({ move |_| on_apply.call(line_key) }),
                                             )
                                         }),
                                 ),

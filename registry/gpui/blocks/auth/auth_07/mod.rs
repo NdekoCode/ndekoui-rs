@@ -143,12 +143,6 @@ impl RenderOnce for Auth07 {
         let password_error = use_signal(window, cx, || None::<String>);
 
         use_delay(window, cx, is_checking, CHECK_MS, {
-            let email = email;
-            let has_moved = has_moved;
-            let is_checking = is_checking;
-            let password = password;
-            let password_error = password_error;
-            let stage = stage;
             move || {
                 is_checking.set(false);
                 has_moved.set(true);
@@ -178,14 +172,6 @@ impl RenderOnce for Auth07 {
         });
 
         let submit = {
-            let email = email;
-            let email_error = email_error;
-            let is_checking = is_checking;
-            let name = name;
-            let name_error = name_error;
-            let password = password;
-            let password_error = password_error;
-            let stage = stage;
             move |_: FormEvent| {
                 prevent_default();
                 if is_checking() {
@@ -222,10 +208,6 @@ impl RenderOnce for Auth07 {
         };
 
         let back_to_email = {
-            let name_error = name_error;
-            let password = password;
-            let password_error = password_error;
-            let stage = stage;
             move || {
                 password.set(String::new());
                 password_error.set(None);
@@ -239,7 +221,6 @@ impl RenderOnce for Auth07 {
         let takes_focus = *has_moved.peek();
 
         let fields = Drawing::new({
-            let current = current;
             move || match current {
                 Stage::Email => Roots::new()
                     .child(

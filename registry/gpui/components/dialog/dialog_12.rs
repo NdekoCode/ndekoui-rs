@@ -414,8 +414,6 @@ impl RenderRoots for CodeFields {
         let error = use_presence(window, cx, is_invalid, FADE_VARIANTS);
         let focus_id = otp_id.clone();
         let update_code = {
-            let code = code;
-            let status = status;
             move |next_code: String| {
                 let is_retyping = !next_code.is_empty();
                 code.set(next_code);
@@ -426,7 +424,6 @@ impl RenderRoots for CodeFields {
             }
         };
         let verify_code = {
-            let code = code;
             move |complete_code: String| {
                 if complete_code == CORRECT_CODE {
                     status.set(CodeStatus::Verified);
@@ -520,7 +517,6 @@ impl RenderOnce for Dialog12 {
         let body_rows = body_swap.rows();
         let focus_id = close_id.clone();
         use_effect(window, cx, {
-            let status = status;
             move || {
                 let is_verified = status() == CodeStatus::Verified;
                 if !is_verified {

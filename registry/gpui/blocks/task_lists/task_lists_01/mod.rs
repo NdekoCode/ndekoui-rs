@@ -362,7 +362,6 @@ impl RenderOnce for TaskLists01 {
         let pane_rows = panes.rows();
 
         let change_status = EventHandler::new({
-            let tasks = tasks;
             move |(number, status): (u32, StatusId)| {
                 let previous = status_in(&tasks.peek(), number);
                 let Some(previous) = previous else {
@@ -379,7 +378,6 @@ impl RenderOnce for TaskLists01 {
             }
         });
         let change_priority = EventHandler::new({
-            let tasks = tasks;
             move |(number, priority): (u32, PriorityId)| {
                 let change = move |task: &mut Task| task.priority = priority;
                 tasks.with_mut(|current| {
@@ -388,7 +386,6 @@ impl RenderOnce for TaskLists01 {
             }
         });
         let change_assignees = EventHandler::new({
-            let tasks = tasks;
             move |(number, assignee_ids): (u32, Vec<&'static str>)| {
                 let change = move |task: &mut Task| {
                     task.assignee_ids = assignee_ids.clone();
@@ -404,7 +401,6 @@ impl RenderOnce for TaskLists01 {
             on_assignees_change: change_assignees,
         };
         let toggle_collapsed = EventHandler::new({
-            let collapsed = collapsed;
             move |status: StatusId| {
                 let is_collapsed = collapsed.peek().contains(&status);
                 collapsed.with_mut(|current| {
@@ -413,8 +409,6 @@ impl RenderOnce for TaskLists01 {
             }
         });
         let start_draft = EventHandler::new({
-            let draft_status = draft_status;
-            let scope = scope;
             move |status: StatusId| {
                 let shown_scope = *scope.peek();
                 let is_hidden_by_scope = !is_in_scope(status, shown_scope);
@@ -426,7 +420,6 @@ impl RenderOnce for TaskLists01 {
             }
         });
         let create_task = EventHandler::new({
-            let draft_status = draft_status;
             move |(status, title): (StatusId, String)| {
                 let number = next_task_number_of(&tasks.peek());
                 let task = new_task_of(number, status, title);
@@ -436,7 +429,6 @@ impl RenderOnce for TaskLists01 {
         });
         let cancel_draft = EventHandler::new(move |()| draft_status.set(None));
         let toggle_filter = {
-            let filters = filters;
             move |(key, value, is_included): (FilterKey, &'static str, bool)| {
                 filters.with_mut(|current| {
                     *current = toggled_filters(current, key, value, is_included);
@@ -444,7 +436,6 @@ impl RenderOnce for TaskLists01 {
             }
         };
         let clear_filters = EventHandler::new({
-            let query = query;
             move |()| {
                 query.set(String::new());
                 filters.set(Filters::default());
@@ -454,10 +445,7 @@ impl RenderOnce for TaskLists01 {
             let start_draft = start_draft.clone();
             move |()| start_draft.call(NEW_TASK_STATUS)
         });
-        let show_active = EventHandler::new({
-            let scope = scope;
-            move |()| scope.set(Scope::Active)
-        });
+        let show_active = EventHandler::new({ move |()| scope.set(Scope::Active) });
 
         let mut pane_view = {
             let clear_filters = clear_filters.clone();

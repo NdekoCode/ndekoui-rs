@@ -89,8 +89,6 @@ impl RenderOnce for Application13 {
         let can_replay = is_finished && !is_autoplaying;
         let message = spoken_unless(is_autoplaying, &state.spoken).to_string();
         let send = {
-            let session = session;
-            let timeouts = timeouts;
             move |()| {
                 let current = session.state();
                 session.act(StartAction::Sent);
@@ -118,22 +116,18 @@ impl RenderOnce for Application13 {
             }
         };
         let close_sidebar = {
-            let session = session;
             move |()| {
                 session.act(StartAction::Sidebar(false));
                 page::focus_on("[data-sidebar-open]");
             }
         };
         let open_sidebar = {
-            let session = session;
             move |_: ClickEvent| {
                 session.act(StartAction::Sidebar(true));
                 page::focus_on("[data-sheet-close=\"sessions\"]");
             }
         };
         let fill_prompt = {
-            let is_sidebar_shown = is_sidebar_shown;
-            let session = session;
             move |prompt: String| {
                 session.act(StartAction::Picked(prompt));
                 if is_sidebar_shown {
@@ -142,12 +136,8 @@ impl RenderOnce for Application13 {
                 focus_prompt_at_end();
             }
         };
-        let start_new_session = {
-            let fill_prompt = fill_prompt;
-            move |()| fill_prompt(String::new())
-        };
+        let start_new_session = { move |()| fill_prompt(String::new()) };
         let decide = {
-            let session = session;
             move |(id, decision): (String, Decision)| {
                 session.act(StartAction::Decided(id.clone(), decision));
                 page::focus_on(&run_selector_of(&id));
@@ -163,26 +153,11 @@ impl RenderOnce for Application13 {
                 );
             }
         };
-        let type_prompt = {
-            let session = session;
-            move |text: String| session.act(StartAction::Typed(text))
-        };
-        let attach = {
-            let session = session;
-            move |added: Vec<Attachment>| session.act(StartAction::Attached(added))
-        };
-        let detach = {
-            let session = session;
-            move |id: String| session.act(StartAction::Detached(id))
-        };
-        let set_model = {
-            let session = session;
-            move |next: ModelId| session.act(StartAction::ModelSet(next))
-        };
-        let set_mode = {
-            let session = session;
-            move |next: ModeId| session.act(StartAction::ModeSet(next))
-        };
+        let type_prompt = { move |text: String| session.act(StartAction::Typed(text)) };
+        let attach = { move |added: Vec<Attachment>| session.act(StartAction::Attached(added)) };
+        let detach = { move |id: String| session.act(StartAction::Detached(id)) };
+        let set_model = { move |next: ModelId| session.act(StartAction::ModelSet(next)) };
+        let set_mode = { move |next: ModeId| session.act(StartAction::ModeSet(next)) };
 
         let sidebar = SessionSidebar::new(state.sessions.clone())
             .on_new_session(start_new_session)
@@ -309,7 +284,6 @@ impl RenderOnce for Application13 {
                                                                         ReplayButton::new()
                                                                             .is_shown(can_replay)
                                                                             .on_replay({
-                                                                                let session = session;
                                                                                 move |()| session.restart()
                                                                             })
                                                                             .label("Replay"),

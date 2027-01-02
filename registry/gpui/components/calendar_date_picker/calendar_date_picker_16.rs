@@ -66,9 +66,6 @@ impl RenderOnce for CalendarDatePicker16 {
         let date = use_signal(window, cx, || DaySelection::Single(Some(today)));
         let input_value = use_signal(window, cx, || today.iso_string());
         let select_day = {
-            let date = date;
-            let input_value = input_value;
-            let month = month;
             move |next: DaySelection| {
                 let day = day_of(&next);
                 let Some(day) = day else {
@@ -82,9 +79,6 @@ impl RenderOnce for CalendarDatePicker16 {
             }
         };
         let type_date = {
-            let date = date;
-            let input_value = input_value;
-            let month = month;
             move |value: String| {
                 let typed = CalendarDate::parse_iso(&value);
                 input_value.set(value);

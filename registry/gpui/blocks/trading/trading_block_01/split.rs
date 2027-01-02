@@ -175,19 +175,13 @@ impl RenderOnce for ResizeHandle {
 
         let drag = use_signal(window, cx, || None::<Drag>);
         let start_drag = {
-            let drag = drag;
-            let edge = edge;
-            let size = size;
             move |event: PointerEvent| {
                 let from = place_of(&event, edge);
                 drag.set(Some(Drag { from, size }));
             }
         };
         let follow = {
-            let drag = drag;
-            let edge = edge;
             let on_resize = on_resize.clone();
-            let room = room;
             move |event: PointerEvent| {
                 let Some(start) = drag() else {
                     return;
@@ -198,10 +192,7 @@ impl RenderOnce for ResizeHandle {
             }
         };
         let press_key = {
-            let edge = edge;
             let on_resize = on_resize.clone();
-            let room = room;
-            let size = size;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 let next = match key.as_str() {
@@ -230,10 +221,7 @@ impl RenderOnce for ResizeHandle {
             .captures_pointer(true)
             .on_pointer_down(start_drag)
             .on_pointer_move(follow)
-            .on_pointer_up({
-                let drag = drag;
-                move |_| drag.set(None)
-            })
+            .on_pointer_up({ move |_| drag.set(None) })
             .on_pointer_cancel(move |_| drag.set(None))
             .on_double_click(move |_| on_resize.call(room.first))
             .on_key_down(press_key)

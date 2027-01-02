@@ -174,14 +174,12 @@ impl RenderOnce for Sidebar13 {
         let page = use_signal(window, cx, || None::<FocusHandle>);
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let open_chapter = {
-            let page = page;
             move |index: usize| {
                 let behavior = behavior_of(should_reduce_motion());
                 spawn(scroll_to(page(), index, behavior));
             }
         };
         let follow_scroll = {
-            let current = current;
             move |event: ScrollEvent| {
                 let index = index_at(event.scroll_top());
                 let is_new = index != *current.peek();
@@ -215,10 +213,7 @@ impl RenderOnce for Sidebar13 {
                                                     )
                                                     .size(SidebarMenuButtonSize::Sm)
                                                     .is_active(current() == index)
-                                                    .on_click({
-                                                        let open_chapter = open_chapter;
-                                                        move |_| open_chapter(index)
-                                                    })
+                                                    .on_click({ move |_| open_chapter(index) })
                                                     .child(
                                                         div()
                                                             .look(

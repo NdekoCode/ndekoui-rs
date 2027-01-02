@@ -280,7 +280,6 @@ impl Schedule {
         let timer = self.timer;
         let started = start_timeout(
             {
-                let timer = timer;
                 move || {
                     timer.set(None);
                     task();
@@ -387,10 +386,11 @@ impl RenderOnce for NameField {
                                 .r#type("submit")
                                 .variant(ButtonVariant::Outline)
                                 .disabled(is_save_disabled)
-                                .child(Swap::new().swap_key(save_key_of(state)).content({
-                                    let state = state;
-                                    move || save_glyph_of(state)
-                                }))
+                                .child(
+                                    Swap::new()
+                                        .swap_key(save_key_of(state))
+                                        .content({ move || save_glyph_of(state) }),
+                                )
                                 .child(div().child(save_label_of(state))),
                         ),
                 ),
@@ -419,7 +419,6 @@ impl RenderOnce for ColourField {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { swatch_id, .. } = self;
 
-        let swatch_id = swatch_id;
         let pressed_values = vec![swatch_id().to_string()];
         let change_value = move |next_values: Vec<String>| {
             let Some(next_value) = next_values.first() else {
@@ -546,7 +545,6 @@ impl RenderOnce for VisibilityField {
         let Self { visibility, .. } = self;
 
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
-        let visibility = visibility;
         let motion = blur_of(should_reduce_motion());
         let current = visibility();
         let hints = use_swap(window, cx, &current, |value: &&'static str| *value);
@@ -609,7 +607,6 @@ impl RenderOnce for ApprovalField {
             ..
         } = self;
 
-        let is_required = is_required;
         let is_on = is_required() && !is_private;
         div()
             .look(row_look())
@@ -692,12 +689,9 @@ impl RenderRoots for HoldButton {
         } = self;
 
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
-        let hold_state = hold_state;
         let is_filled = filled_of(hold_state() == HoldState::Holding);
         let fill_look = cn([hold_layer_look(), hold_fill_of(should_reduce_motion())]);
         let start_hold = {
-            let hold_state = hold_state;
-            let schedule = schedule;
             move || {
                 if *hold_state.peek() != HoldState::Idle {
                     return;
@@ -720,7 +714,6 @@ impl RenderRoots for HoldButton {
             hold_state.set(HoldState::Idle);
         };
         let press_pointer = {
-            let start_hold = start_hold;
             move |event: PointerEvent| {
                 let pressed = event.trigger_button();
                 let is_main_button = pressed == Some(MouseButton::Left);
@@ -740,7 +733,6 @@ impl RenderRoots for HoldButton {
             }
         };
         let release_key = {
-            let cancel_hold = cancel_hold;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 if is_hold_key(&key) {
@@ -756,18 +748,9 @@ impl RenderRoots for HoldButton {
                     .data("filled", is_filled.is_some())
                     .data("filled=true", is_filled.is_some())
                     .on_pointer_down(press_pointer)
-                    .on_pointer_up({
-                        let cancel_hold = cancel_hold;
-                        move |_| cancel_hold()
-                    })
-                    .on_pointer_leave({
-                        let cancel_hold = cancel_hold;
-                        move |_| cancel_hold()
-                    })
-                    .on_pointer_cancel({
-                        let cancel_hold = cancel_hold;
-                        move |_| cancel_hold()
-                    })
+                    .on_pointer_up({ move |_| cancel_hold() })
+                    .on_pointer_leave({ move |_| cancel_hold() })
+                    .on_pointer_cancel({ move |_| cancel_hold() })
                     .on_key_down(press_key)
                     .on_key_up(release_key)
                     .on_blur(move |_| cancel_hold())

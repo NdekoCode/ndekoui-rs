@@ -48,7 +48,6 @@ impl RenderOnce for Pagination05 {
         let href = href_of(previous_page);
         let href_2 = href_of(next_page);
         let go_to_page = {
-            let page = page;
             move |_: ClickEvent, target: i32| {
                 prevent_default();
                 let next_current = clamp_page(target);
@@ -101,7 +100,6 @@ impl RenderOnce for Pagination05 {
                                     .size(ButtonSize::Default)
                                     .is_disabled(is_first_page)
                                     .on_click({
-                                        let go_to_page = go_to_page;
                                         move |event: ClickEvent| go_to_page(event, previous_page)
                                     })
                                     .child("Previous"),

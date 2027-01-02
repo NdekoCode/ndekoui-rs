@@ -80,7 +80,6 @@ impl RenderOnce for TurningMark {
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let is_turned = use_signal(window, cx, || false);
         use_effect(window, cx, {
-            let is_turned = is_turned;
             move || {
                 spawn(turn_after_drawn(is_turned));
             }

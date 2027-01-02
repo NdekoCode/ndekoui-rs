@@ -141,9 +141,6 @@ impl RenderOnce for Auth11 {
         let color = use_signal(window, cx, || COLORS[0].1.to_string());
 
         use_delay(window, cx, is_saving, SAVE_MS, {
-            let has_moved = has_moved;
-            let is_saving = is_saving;
-            let step = step;
             move || {
                 is_saving.set(false);
                 has_moved.set(true);
@@ -152,8 +149,6 @@ impl RenderOnce for Auth11 {
         });
 
         let set_address = {
-            let address = address;
-            let address_error = address_error;
             move |next: String| {
                 let is_used = is_taken(&next);
                 let problem = is_used.then(|| address_problem_of(&next)).flatten();
@@ -163,10 +158,6 @@ impl RenderOnce for Auth11 {
         };
 
         let change_name = {
-            let is_address_own = is_address_own;
-            let name = name;
-            let name_error = name_error;
-            let set_address = set_address;
             move |next: String| {
                 if !is_address_own() {
                     set_address(slug_of(&next));
@@ -177,8 +168,6 @@ impl RenderOnce for Auth11 {
         };
 
         let change_address = {
-            let is_address_own = is_address_own;
-            let set_address = set_address;
             move |next: String| {
                 let cleaned: String = next
                     .to_lowercase()
@@ -191,11 +180,6 @@ impl RenderOnce for Auth11 {
         };
 
         let submit = {
-            let address = address;
-            let address_error = address_error;
-            let is_saving = is_saving;
-            let name = name;
-            let name_error = name_error;
             move |_: FormEvent| {
                 prevent_default();
                 if is_saving() {
@@ -395,8 +379,6 @@ impl RenderOnce for Auth11 {
                                                                                                 .r#type("button")
                                                                                                 .variant(ButtonVariant::Link)
                                                                                                 .on_click({
-                                                                                                    let is_address_own = is_address_own;
-                                                                                                    let set_address = set_address;
                                                                                                     let suggested = suggested.clone();
                                                                                                     move |_| {
                                                                                                         is_address_own.set(true);

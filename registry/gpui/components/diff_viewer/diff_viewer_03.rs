@@ -292,16 +292,12 @@ impl RenderRoots for ChunkView {
         let removed = use_signal(window, cx, || chunk.removed.clone());
         let added = use_signal(window, cx, || chunk.added.clone());
         let reopen = {
-            let base = base;
-            let index = index;
-            let review = review;
             move || {
                 review.write().reopen(index);
                 settle_focus(&base.peek(), Some(index));
             }
         };
         let press_key = {
-            let reopen = reopen;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 let is_press = key == "Enter" || key == " ";
@@ -329,16 +325,8 @@ impl RenderRoots for ChunkView {
                             "lit",
                             present_if(review.read().lit == Some(index)).is_some(),
                         )
-                        .on_click({
-                            let index = index;
-                            let review = review;
-                            move |_| review.write().lit = Some(index)
-                        })
-                        .on_focus({
-                            let index = index;
-                            let review = review;
-                            move |_| review.write().lit = Some(index)
-                        })
+                        .on_click({ move |_| review.write().lit = Some(index) })
+                        .on_focus({ move |_| review.write().lit = Some(index) })
                         .child(
                             div()
                                 .look(cn([Look::new().line_through(), removed_look()]))
@@ -398,32 +386,24 @@ impl RenderOnce for DiffViewer03 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let answer = {
-            let base = base;
-            let review = review;
             move |answer: Answer| {
                 review.write().answer(answer);
                 settle_focus(&base.peek(), review.peek().lit);
             }
         };
         let accept_rest = {
-            let base = base;
-            let review = review;
             move |_: ClickEvent| {
                 review.write().answer_all(Answer::Taken);
                 settle_focus(&base.peek(), None);
             }
         };
         let start_again = {
-            let base = base;
-            let review = review;
             move |_: ClickEvent| {
                 review.set(Review::new());
                 settle_focus(&base.peek(), review.peek().lit);
             }
         };
         let press_key = {
-            let base = base;
-            let review = review;
             move |event: KeyDownEvent| {
                 let has_modifier =
                     event.keystroke.modifiers.platform || event.keystroke.modifiers.control;
@@ -501,10 +481,7 @@ impl RenderOnce for DiffViewer03 {
                             .child(
                                 Button::new()
                                     .size(ButtonSize::Sm)
-                                    .on_click({
-                                        let answer = answer;
-                                        move |_| answer(Answer::Taken)
-                                    })
+                                    .on_click({ move |_| answer(Answer::Taken) })
                                     .child(CheckIcon::new())
                                     .child("Accept")
                                     .child(Kbd::new().look(Look::new().ml_1()).child("Y")),

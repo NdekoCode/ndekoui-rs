@@ -147,16 +147,12 @@ impl RenderOnce for Drawer04 {
         let text = use_signal(window, cx, String::new);
         let is_reported = use_signal(window, cx, || false);
         let restart = {
-            let step = step;
-            let text = text;
             move || {
                 step.set(Step::Reason);
                 text.set(String::new());
             }
         };
         use_cleanup_effect(window, cx, {
-            let is_reported = is_reported;
-            let step = step;
             move || {
                 if step() != Step::Sending {
                     return;
@@ -231,8 +227,6 @@ impl RenderOnce for Drawer04 {
             .child(
                 Drawer::new()
                     .on_open_change({
-                        let restart = restart;
-                        let step = step;
                         move |next: bool| {
                             let is_new = step() == Step::Sent;
                             if next && is_new {
@@ -277,9 +271,6 @@ impl RenderOnce for Drawer04 {
                                                                             .key(choice.title)
                                                                             .look(choice_look())
                                                                             .on_click({
-                                                                                let choice = choice;
-                                                                                let reason = reason;
-                                                                                let step = step;
                                                                                 move |_| {
                                                                                     reason.set(choice);
                                                                                     step.set(Step::Details);
@@ -335,7 +326,6 @@ impl RenderOnce for Drawer04 {
                                                                     .size(ButtonSize::Sm)
                                                                     .disabled(is_sending)
                                                                     .on_click({
-                                                                        let step = step;
                                                                         move |_| step.set(Step::Reason)
                                                                     })
                                                                     .child(ArrowLeftIcon::new())
@@ -354,7 +344,6 @@ impl RenderOnce for Drawer04 {
                                                                     .disabled(is_sending)
                                                                     .value(text())
                                                                     .on_value_change({
-                                                                        let text = text;
                                                                         move |next: String| text.set(next)
                                                                     }),
                                                             )

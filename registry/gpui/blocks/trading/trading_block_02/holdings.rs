@@ -312,8 +312,6 @@ impl RenderOnce for SectorStrip {
                             .data("dimmed=true", is_dimmed(share.name, sector))
                             .on_click({
                                 let on_sector = on_sector.clone();
-                                let sector = sector;
-                                let share = share;
                                 move |_| on_sector.call(next_sector_of(sector, share.name))
                             })
                             .child(

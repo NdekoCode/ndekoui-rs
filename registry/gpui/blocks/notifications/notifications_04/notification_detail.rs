@@ -220,7 +220,6 @@ impl RenderOnce for ReplyThread {
         let list = use_presence_list(window, cx, &thread, key_of_reply, PresenceMode::Sync);
         let rows = list.rows();
         let submit = {
-            let draft = draft;
             move || {
                 let trimmed = draft.peek().trim().to_string();
                 if trimmed.is_empty() {
@@ -814,16 +813,12 @@ impl RenderOnce for NotificationDetail {
                                     .child(
                                         TooltipTrigger::new()
                                             .look(read_look)
-                                            .on_click({
-                                                let item_id = item_id;
-                                                move |_| on_toggle_read.call(item_id)
-                                            })
+                                            .on_click({ move |_| on_toggle_read.call(item_id) })
                                             .aria_label(read_label)
                                             .children(
                                                 Swap::new()
                                                     .swap_key(item.is_unread.to_string())
                                                     .content({
-                                                        let item = item;
                                                         move || {
                                                             Roots::new()
                                                                 .when(item.is_unread, |parent| {

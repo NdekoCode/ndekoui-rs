@@ -237,28 +237,24 @@ impl RenderOnce for Boards03 {
         let body_look = cn([Look::new().flex().min_w(rems(44.0)).flex_col(), body_gap]);
         let collision = use_callback(window, cx, |args: CollisionArgs| board_collision(&args));
         let say_started = use_callback(window, cx, {
-            let session = session;
             move |event: DragEvent| {
                 let current = session.state();
                 started_line_of(&current.cards, &event)
             }
         });
         let say_over = use_callback(window, cx, {
-            let session = session;
             move |event: DragEvent| {
                 let current = session.state();
                 over_line_of(&current.cards, &event)
             }
         });
         let say_ended = use_callback(window, cx, {
-            let session = session;
             move |event: DragEvent| {
                 let current = session.state();
                 ended_line_of(&current.cards, &event)
             }
         });
         let say_cancelled = use_callback(window, cx, {
-            let session = session;
             move |event: DragEvent| {
                 let current = session.state();
                 cancelled_line_of(&current.cards, &event)
@@ -271,7 +267,6 @@ impl RenderOnce for Boards03 {
             on_drag_cancel: say_cancelled,
         };
         let end_drag = {
-            let session = session;
             move |event: DragEvent| {
                 let Some(action) = move_of(event) else {
                     return;
@@ -280,14 +275,12 @@ impl RenderOnce for Boards03 {
             }
         };
         let change_view = {
-            let session = session;
             move |value: String| {
                 let picked = view_of(&value);
                 session.act(BoardAction::ViewChanged(picked));
             }
         };
         let open_composer = {
-            let session = session;
             move |column: ColumnId| {
                 session.act(BoardAction::ComposerOpened(column));
                 let selector = composer_selector_of(column);
@@ -295,7 +288,6 @@ impl RenderOnce for Boards03 {
             }
         };
         let close_composer = {
-            let session = session;
             move |()| {
                 let column = session.state().composer_column;
                 session.act(BoardAction::ComposerClosed);
@@ -305,14 +297,8 @@ impl RenderOnce for Boards03 {
                 }
             }
         };
-        let type_composer = {
-            let session = session;
-            move |value: String| session.act(BoardAction::ComposerTyped(value))
-        };
-        let add_card = {
-            let session = session;
-            move |()| session.act(BoardAction::CardAdded)
-        };
+        let type_composer = { move |value: String| session.act(BoardAction::ComposerTyped(value)) };
+        let add_card = { move |()| session.act(BoardAction::CardAdded) };
         let overlay_cards = state.cards.clone();
         let overlay = move |id: String| overlay_card_of(&overlay_cards, &id);
 
@@ -385,10 +371,7 @@ impl RenderOnce for Boards03 {
                                 .child(
                                     ReplayButton::new()
                                         .is_shown(can_replay)
-                                        .on_replay({
-                                            let session = session;
-                                            move |_| session.restart()
-                                        })
+                                        .on_replay({ move |_| session.restart() })
                                         .label("Replay"),
                                 )
                                 .child(

@@ -52,7 +52,6 @@ fn category_card_of(category: &'static Category, on_open_page: EventHandler<Page
     let look = cn([card_look(), focus_ring()]);
     let icon = category.icon;
     let open = {
-        let category = category;
         move |_: ClickEvent| {
             prevent_default();
             on_open_page.call(category.page_id);
@@ -133,10 +132,7 @@ fn category_card_of(category: &'static Category, on_open_page: EventHandler<Page
 
 fn suggestion_of(suggestion: &'static str, on_pick: EventHandler<String>) -> AnyElement {
     let look = cn([suggestion_look(), focus_ring()]);
-    let pick = {
-        let suggestion = suggestion;
-        move |_: ClickEvent| on_pick.call(suggestion.to_string())
-    };
+    let pick = { move |_: ClickEvent| on_pick.call(suggestion.to_string()) };
     html::button()
         .key(suggestion)
         .look(look)

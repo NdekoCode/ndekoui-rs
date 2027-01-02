@@ -86,10 +86,7 @@ impl RenderOnce for Checkbox20 {
         let swap = use_swap(window, cx, &is_dark(), |is_dark: &bool| *is_dark);
         let swap_rows = swap.rows();
         let theme_checkbox = button_variants(ButtonVariant::Outline, ButtonSize::Icon);
-        let change_theme = {
-            let is_dark = is_dark;
-            move |next: bool| is_dark.set(next)
-        };
+        let change_theme = { move |next: bool| is_dark.set(next) };
         div()
             .look(Look::new().flex().flex_col().gap_3())
             .child(

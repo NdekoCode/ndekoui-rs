@@ -381,8 +381,6 @@ impl RenderOnce for AuthKit25 {
         let phase = use_signal(window, cx, || Phase::Editing);
         let timeouts = use_timeouts(window, cx);
         let slug = use_memo(window, cx, {
-            let edited_slug = edited_slug;
-            let name = name;
             move || slug_shown_of(edited_slug(), &name.read())
         });
         let shown_slug = slug();
@@ -410,10 +408,6 @@ impl RenderOnce for AuthKit25 {
         });
 
         let submit = {
-            let check = check;
-            let name = name;
-            let name_error = name_error;
-            let phase = phase;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = name_problem_of(&name.peek());
@@ -435,20 +429,13 @@ impl RenderOnce for AuthKit25 {
             }
         };
         let change_slug = {
-            let edited_slug = edited_slug;
             move |value: String| {
                 let typed = typed_slug_of(&value);
                 edited_slug.set(Some(typed));
             }
         };
-        let use_suggestion = {
-            let edited_slug = edited_slug;
-            move |_: ClickEvent| edited_slug.set(Some(offered.clone()))
-        };
+        let use_suggestion = { move |_: ClickEvent| edited_slug.set(Some(offered.clone())) };
         let start_again = {
-            let name = name;
-            let phase = phase;
-            let picture = picture;
             move |_: ClickEvent| {
                 name.set(String::new());
                 edited_slug.set(None);
@@ -564,7 +551,6 @@ impl RenderOnce for AuthKit25 {
                                     PicturePicker::new(PictureShape::Square)
                                         .label("Organisation logo")
                                         .on_picture({
-                                            let picture = picture;
                                             move |url: Option<String>| picture.set(url)
                                         })
                                         .fallback(
@@ -585,7 +571,6 @@ impl RenderOnce for AuthKit25 {
                                                 .placeholder("Fernhollow")
                                                 .value(name())
                                                 .on_value_change({
-                                                    let name_error = name_error;
                                                     move |value: String| {
                                                         name.set(value);
                                                         name_error.set(None);

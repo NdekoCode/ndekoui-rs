@@ -426,7 +426,6 @@ impl RenderOnce for FilterPill {
         let variants = button_variants(ButtonVariant::Outline, ButtonSize::Sm);
         let trigger_look = cn([variants, trigger_tone_of(is_set)]);
         let change_value = {
-            let options = options;
             move |next_value: String| {
                 let picked = option_value_of(options, &next_value);
                 on_change.call(picked);
@@ -700,7 +699,6 @@ impl RenderOnce for RecentSection {
             ..
         } = self;
 
-        let recent = recent;
         let searches = recent();
         let has_recent = !searches.is_empty();
         let rows = use_presence_list(
@@ -713,7 +711,6 @@ impl RenderOnce for RecentSection {
         let recent_rows = rows.rows();
         let empty = use_presence(window, cx, !has_recent, motion);
         let remove_search = {
-            let recent = recent;
             move |search_id: String| {
                 let mut list = recent.write();
                 list.retain(|search| search.id != search_id);
@@ -813,9 +810,6 @@ impl RenderRoots for RecentSearchesContent {
         let kept_text = lowered.clone();
         let kept_scope = scope.clone();
         let keep_search = {
-            let has_query = has_query;
-            let query = query;
-            let recent = recent;
             move || {
                 if !has_query {
                     return;
@@ -838,14 +832,8 @@ impl RenderRoots for RecentSearchesContent {
                 keep_on_enter();
             }
         };
-        let change_query = {
-            let query = query;
-            move |next_query: String| query.set(next_query)
-        };
-        let run_search = {
-            let query = query;
-            move |text: String| query.set(text)
-        };
+        let change_query = { move |next_query: String| query.set(next_query) };
+        let run_search = { move |text: String| query.set(text) };
         Roots::new()
             .child(
                 ModalHeader::new()
@@ -885,7 +873,6 @@ impl RenderRoots for RecentSearchesContent {
                                         |parent, value| parent.value(value),
                                     )
                                     .on_change({
-                                        let filters = filters;
                                         move |next_value: Option<&'static str>| {
                                             filters.write().set(filter.key, next_value);
                                         }

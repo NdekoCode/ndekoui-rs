@@ -1165,10 +1165,7 @@ impl RenderOnce for TurnRow {
                             html::button()
                                 .look(own_chip_look)
                                 .aria_pressed(pressed == "true")
-                                .on_click({
-                                    let version = version;
-                                    move |_| on_open_version.call(version.id)
-                                })
+                                .on_click({ move |_| on_open_version.call(version.id) })
                                 .child(
                                     FileTextIcon::new()
                                         .look(Look::new().size_3p5().flex_shrink_0()),
@@ -1354,7 +1351,6 @@ impl RenderOnce for ResizeHandle {
         );
         let grip_look = dragging_look_of(is_dragging, handle_grip_look(), Look::new().scale(1.1));
         let handle_keys = {
-            let bounds = bounds;
             move |event: KeyDownEvent| {
                 let modifiers = event.keystroke.modifiers;
                 let is_shift = modifiers.shift;
@@ -1450,9 +1446,6 @@ impl RenderOnce for Answer06 {
         let sheet_label = sheet_label_of(is_open);
         let sheet_expanded = is_open.to_string();
         let open_version = {
-            let is_sheet_open = is_sheet_open;
-            let notice = notice;
-            let version_id = version_id;
             move |next_id: &'static str| {
                 version_id.set(next_id);
                 is_sheet_open.set(true);
@@ -1461,7 +1454,6 @@ impl RenderOnce for Answer06 {
             }
         };
         let change_version = {
-            let notice = notice;
             move |next_id: &'static str| {
                 version_id.set(next_id);
                 let message = showing_notice_of(next_id);
@@ -1469,7 +1461,6 @@ impl RenderOnce for Answer06 {
             }
         };
         let change_shows_changes = {
-            let notice = notice;
             move |next: bool| {
                 shows_changes.set(next);
                 let message = shows_changes_notice_of(next);
@@ -1477,7 +1468,6 @@ impl RenderOnce for Answer06 {
             }
         };
         let apply = {
-            let notice = notice;
             move |next_id: &'static str| {
                 applying_id.set(Some(next_id));
                 let finish = {
@@ -1495,21 +1485,13 @@ impl RenderOnce for Answer06 {
             }
         };
         let resize = {
-            let bounds = bounds;
-            let panel_percent = panel_percent;
             move |next: f64| {
                 let clamped = clamp_percent(next, bounds);
                 panel_percent.set(clamped);
             }
         };
-        let start_drag = {
-            let is_dragging = is_dragging;
-            move |_: ()| is_dragging.set(true)
-        };
+        let start_drag = { move |_: ()| is_dragging.set(true) };
         let move_drag = {
-            let bounds = bounds;
-            let panel_percent = panel_percent;
-            let split = split;
             move |client_x: f64| {
                 let element = split.cloned();
                 spawn({
@@ -1527,9 +1509,6 @@ impl RenderOnce for Answer06 {
             }
         };
         let end_resize = {
-            let is_dragging = is_dragging;
-            let notice = notice;
-            let percent = percent;
             move |_: ()| {
                 is_dragging.set(false);
                 let rounded = percent.round();
@@ -1537,7 +1516,6 @@ impl RenderOnce for Answer06 {
             }
         };
         let reset_size = {
-            let bounds = bounds;
             move |_: ()| {
                 let clamped = clamp_percent(DEFAULT_PANEL_PERCENT, bounds);
                 panel_percent.set(clamped);

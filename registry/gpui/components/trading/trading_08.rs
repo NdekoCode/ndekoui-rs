@@ -271,8 +271,6 @@ impl RenderOnce for Trading08 {
         let tape = use_signal(window, cx, Tape::new);
         let least = use_signal(window, cx, || "0".to_string());
         use_cleanup_effect(window, cx, {
-            let is_running = is_running;
-            let tape = tape;
             move || {
                 if !is_running() {
                     return;
@@ -297,10 +295,7 @@ impl RenderOnce for Trading08 {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::IconSm)
                     .aria_label(pause_label_of(is_running()))
-                    .on_click({
-                        let is_running = is_running;
-                        move |_| is_running.toggle()
-                    })
+                    .on_click({ move |_| is_running.toggle() })
                     .map(|parent| {
                         if is_running() {
                             return parent.child(PauseIcon::new());

@@ -799,7 +799,6 @@ impl RenderOnce for GroundedAnswer {
         let active_sentence = sentence_of(active_id);
         let announcement = announcement_of(active_sentence);
         let unpin_on_escape = {
-            let pinned_id = pinned_id;
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;
                 let has_pin = pinned_id.peek().is_some();
@@ -863,20 +862,15 @@ impl RenderOnce for GroundedAnswer {
                                                                             .is_lit(active_id == Some(sentence.id))
                                                                             .card_id(card_id_of(&base_id, source.id))
                                                                             .on_enter({
-                                                                                let hovered_id = hovered_id;
-                                                                                let sentence = sentence;
                                                                                 move |()| hovered_id.set(Some(sentence.id))
                                                                             })
                                                                             .on_leave({
-                                                                                let hovered_id = hovered_id;
-                                                                                let sentence = sentence;
                                                                                 move |()| {
                                                                                     let current = *hovered_id.peek();
                                                                                     hovered_id.set(unpinned_of(current, sentence.id));
                                                                                 }
                                                                             })
                                                                             .on_toggle({
-                                                                                let pinned_id = pinned_id;
                                                                                 move |()| {
                                                                                     let current = *pinned_id.peek();
                                                                                     pinned_id.set(toggled_pin_of(current, sentence.id));

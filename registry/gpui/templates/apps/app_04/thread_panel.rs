@@ -43,7 +43,6 @@ impl RenderRoots for ThreadPanel {
 
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let target = use_memo(window, cx, {
-            let store = store;
             move || {
                 let chat = store.read();
                 let last = chat

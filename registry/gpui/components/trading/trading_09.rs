@@ -180,7 +180,6 @@ impl RenderOnce for Trading09 {
                     .segments(reach_segments())
                     .label("Part of the book shown")
                     .on_value_change({
-                        let active = active;
                         move |id: String| {
                             active.set(None);
                             reach_id.set(id);
@@ -230,10 +229,7 @@ impl RenderOnce for Trading09 {
                         .count(count)
                         .height(HEIGHT)
                         .when_some(active(), |parent, active| parent.active(active))
-                        .on_active({
-                            let active = active;
-                            move |index: Option<usize>| active.set(index)
-                        })
+                        .on_active({ move |index: Option<usize>| active.set(index) })
                         .child(
                             paint::vector(PLOT_WIDTH as f32, HEIGHT as f32)
                                 .look(Look::new().absolute().inset_0().size_full())

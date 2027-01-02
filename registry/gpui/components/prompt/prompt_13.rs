@@ -468,14 +468,8 @@ impl RenderOnce for CommandRow {
             .look(looks)
             .role(Role::ListBoxOption)
             .aria_selected(is_active)
-            .on_mouse_move({
-                let command = command;
-                move |_| on_hover.call(command.id)
-            })
-            .on_click({
-                let command = command;
-                move |_| on_pick.call(command)
-            })
+            .on_mouse_move({ move |_| on_hover.call(command.id) })
+            .on_click({ move |_| on_pick.call(command) })
             .child(div().look(tile_looks).child(icon_of(command.icon)))
             .child(
                 div()
@@ -902,8 +896,6 @@ impl RenderOnce for SlashComposer {
             ..
         } = self;
 
-        let value = value;
-        let command = command;
         let is_focused = use_signal(window, cx, || false);
         let highlighted_id = use_signal(window, cx, || None::<&'static str>);
         let is_dismissed = use_signal(window, cx, || false);
@@ -925,16 +917,8 @@ impl RenderOnce for SlashComposer {
         let is_kept = !is_dismissed();
         let is_searching_and_kept = is_searching && is_kept;
         let is_open = is_searching_and_kept && is_showing;
-        let current_matches = {
-            let command = command;
-            let value = value;
-            move || matches_of(command.cloned(), &value.read())
-        };
-        let current_active = {
-            let current_matches = current_matches;
-            let highlighted_id = highlighted_id;
-            move || active_of(&current_matches(), highlighted_id.cloned())
-        };
+        let current_matches = { move || matches_of(command.cloned(), &value.read()) };
+        let current_active = { move || active_of(&current_matches(), highlighted_id.cloned()) };
         let matches = current_matches();
         let active_id = current_active();
         let active_descendant = active_descendant_of(is_open, &option_prefix, active_id.as_deref());
@@ -951,9 +935,6 @@ impl RenderOnce for SlashComposer {
         use_active_row_in_view(window, cx, &list_id, active_descendant.clone());
 
         let move_by = {
-            let current_active = current_active;
-            let current_matches = current_matches;
-            let highlighted_id = highlighted_id;
             move |step: isize| {
                 let found = current_matches();
                 let ids = ids_of(&found);
@@ -969,11 +950,6 @@ impl RenderOnce for SlashComposer {
             }
         };
         let pick = {
-            let command = command;
-            let highlighted_id = highlighted_id;
-            let is_dismissed = is_dismissed;
-            let notice = notice;
-            let value = value;
             move |picked: SlashCommand| {
                 command.set(Some(picked));
                 value.set(String::new());
@@ -986,7 +962,6 @@ impl RenderOnce for SlashComposer {
             }
         };
         let pick_highlighted = {
-            let pick = pick;
             move || {
                 let found = current_matches();
                 let active = current_active();
@@ -998,13 +973,6 @@ impl RenderOnce for SlashComposer {
             }
         };
         let send = {
-            let chosen = chosen;
-            let command = command;
-            let has_content = has_content;
-            let is_missing = is_missing;
-            let notice = notice;
-            let nudges = nudges;
-            let value = value;
             move || {
                 if !has_content {
                     return;
@@ -1027,10 +995,7 @@ impl RenderOnce for SlashComposer {
                 notice.set("Sent".to_string());
             }
         };
-        let pick_callback = use_callback(window, cx, {
-            let pick_highlighted = pick_highlighted;
-            move |()| pick_highlighted()
-        });
+        let pick_callback = use_callback(window, cx, { move |()| pick_highlighted() });
         let send_callback = use_callback(window, cx, {
             let send = send.clone();
             move |()| send()
@@ -1041,10 +1006,6 @@ impl RenderOnce for SlashComposer {
             send: send_callback,
         }));
         let take_command_back = {
-            let chosen = chosen;
-            let command = command;
-            let is_dismissed = is_dismissed;
-            let value = value;
             move || {
                 let Some(chosen) = chosen else {
                     return;
@@ -1056,8 +1017,6 @@ impl RenderOnce for SlashComposer {
             }
         };
         let change_value = {
-            let has_command = has_command;
-            let is_dismissed = is_dismissed;
             move |event: FormEvent| {
                 let next = event.value();
                 is_dismissed.set(false);
@@ -1074,7 +1033,6 @@ impl RenderOnce for SlashComposer {
             }
         };
         let handle_keys = {
-            let is_open = is_open;
             let send = send.clone();
             move |event: KeyDownEvent| {
                 if html::is_composing(&event) {
@@ -1163,10 +1121,7 @@ impl RenderOnce for SlashComposer {
                                             .value(current_value)
                                             .on_input(change_value)
                                             .on_key_down(handle_keys)
-                                            .on_focus({
-                                                let is_focused = is_focused;
-                                                move |_| is_focused.set(true)
-                                            })
+                                            .on_focus({ move |_| is_focused.set(true) })
                                             .on_blur(move |_| is_focused.set(false))
                                             .aria_label("Message")
                                             .aria_expanded(is_open)
@@ -1409,7 +1364,6 @@ impl RenderOnce for Prompt13 {
         let pressed_key = list_key_of(pressed_now);
         let is_send_pressed = pressed_now == Some(DemoPress::Send);
         let note_sent = {
-            let sent = sent;
             move |message: SlashMessage| {
                 let Some(sent_command) = message.command else {
                     return;
@@ -1441,10 +1395,7 @@ impl RenderOnce for Prompt13 {
         };
         let mut steps = typing_steps(
             "te",
-            {
-                let value = value;
-                move |typed: String| value.set(format!("/{typed}"))
-            },
+            { move |typed: String| value.set(format!("/{typed}")) },
             first_typing,
         );
         steps.extend([
@@ -1452,17 +1403,11 @@ impl RenderOnce for Prompt13 {
                 let press = press.clone();
                 move || press.call(DemoPress::Key(ListKey::Enter))
             }),
-            AutoplayStep::new(PRESS_LEAD, {
-                let composer = composer;
-                move || composer.pick_highlighted()
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || composer.pick_highlighted() }),
         ]);
         steps.extend(typing_steps(
             "checkout flow",
-            {
-                let value = value;
-                move |typed: String| value.set(typed)
-            },
+            { move |typed: String| value.set(typed) },
             argument_typing,
         ));
         steps.extend([
@@ -1470,17 +1415,11 @@ impl RenderOnce for Prompt13 {
                 let press = press.clone();
                 move || press.call(DemoPress::Send)
             }),
-            AutoplayStep::new(PRESS_LEAD, {
-                let composer = composer;
-                move || composer.send()
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || composer.send() }),
         ]);
         steps.extend(typing_steps(
             "/com",
-            {
-                let value = value;
-                move |typed: String| value.set(typed)
-            },
+            { move |typed: String| value.set(typed) },
             second_typing,
         ));
         steps.extend([
@@ -1488,21 +1427,12 @@ impl RenderOnce for Prompt13 {
                 let press = press.clone();
                 move || press.call(DemoPress::Key(ListKey::Enter))
             }),
-            AutoplayStep::new(PRESS_LEAD, {
-                let composer = composer;
-                move || composer.pick_highlighted()
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || composer.pick_highlighted() }),
             AutoplayStep::new(1400.0, move || press.call(DemoPress::Send)),
-            AutoplayStep::new(PRESS_LEAD, {
-                let composer = composer;
-                move || composer.send()
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || composer.send() }),
             AutoplayStep::new(2600.0, hold),
         ]);
         let options = AutoplayOptions::new().loop_after(1600.0).on_reset({
-            let command = command;
-            let sent = sent;
-            let value = value;
             move || {
                 value.set(START_VALUE.to_string());
                 command.set(None);

@@ -147,7 +147,6 @@ impl RenderOnce for TopBar {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { fleet, .. } = self;
 
-        let fleet = fleet;
         let moving = fleet.read().moving_count();
         let total = fleet.read().vehicles.len();
         let is_running = fleet.read().is_running;
@@ -312,7 +311,6 @@ impl RenderOnce for App13 {
             keep_focus(landings_of(before, now));
         };
         let handle_keys = {
-            let keep = keep;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
                 let is_escape = key == WebKey::Escape;

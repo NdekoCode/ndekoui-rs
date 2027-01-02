@@ -436,7 +436,6 @@ impl RenderOnce for NameFilter {
         let has_value = !value.is_empty();
         let presence = use_presence(window, cx, has_value, variants);
         let clear = {
-            let input_ref = input_ref;
             let on_change = on_change.clone();
             move |_| {
                 on_change.call(String::new());
@@ -738,8 +737,6 @@ impl RenderOnce for ColumnToggles {
                             .key(column.label())
                             .checked(!hidden_now.contains(&column))
                             .on_checked_change({
-                                let column = column;
-                                let hidden = hidden;
                                 move |checked: bool| {
                                     hidden.with_mut(|hidden| {
                                         *hidden = with_visibility(hidden, column, checked);
@@ -957,9 +954,6 @@ impl RenderOnce for Table20 {
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let presence_variants = presence_variants_of(should_reduce_motion());
         let delete_account = use_callback(window, cx, {
-            let accounts = accounts;
-            let page_index = page_index;
-            let selected = selected;
             move |id: &'static str| {
                 accounts.with_mut(|current| current.retain(|account| account.id != id));
                 selected.with_mut(|ids| ids.retain(|entry| *entry != id));
@@ -996,8 +990,6 @@ impl RenderOnce for Table20 {
         let shown = shown_columns(&hidden);
         let visible_column_count = shown.len() + EDGE_COLUMN_COUNT;
         let delete_selected = {
-            let page_index = page_index;
-            let selected = selected;
             move |()| {
                 let ids = selected();
                 accounts.with_mut(|current| current.retain(|account| !ids.contains(&account.id)));
@@ -1006,23 +998,18 @@ impl RenderOnce for Table20 {
             }
         };
         let change_name = {
-            let name_filter = name_filter;
-            let page_index = page_index;
             move |text: String| {
                 name_filter.set(text);
                 page_index.set(0);
             }
         };
         let change_statuses = {
-            let page_index = page_index;
-            let status_filter = status_filter;
             move |next: Vec<Status>| {
                 status_filter.set(next);
                 page_index.set(0);
             }
         };
         let clear_filters = {
-            let page_index = page_index;
             move |_| {
                 name_filter.set(String::new());
                 status_filter.set(Vec::new());
@@ -1030,17 +1017,12 @@ impl RenderOnce for Table20 {
             }
         };
         let sort = {
-            let page_index = page_index;
-            let sorting = sorting;
             move |column: AccountColumn| {
                 sorting.with_mut(|current| *current = next_sorting(*current, column));
                 page_index.set(0);
             }
         };
         let change_page_size = {
-            let index = index;
-            let page_index = page_index;
-            let size = size;
             move |value: Option<String>| {
                 let Some(value) = value else {
                     return;
@@ -1287,7 +1269,6 @@ impl RenderOnce for Table20 {
                                                     .size(ButtonSize::Icon)
                                                     .variant(ButtonVariant::Outline)
                                                     .on_click({
-                                                        let page_index = page_index;
                                                         move |_| page_index.set(0)
                                                     })
                                                     .disabled(cannot_go_back)
@@ -1302,8 +1283,6 @@ impl RenderOnce for Table20 {
                                                     .size(ButtonSize::Icon)
                                                     .variant(ButtonVariant::Outline)
                                                     .on_click({
-                                                        let index = index;
-                                                        let page_index = page_index;
                                                         move |_| page_index.set(index.saturating_sub(1))
                                                     })
                                                     .disabled(cannot_go_back)
@@ -1318,7 +1297,6 @@ impl RenderOnce for Table20 {
                                                     .size(ButtonSize::Icon)
                                                     .variant(ButtonVariant::Outline)
                                                     .on_click({
-                                                        let page_index = page_index;
                                                         move |_| page_index.set(index + 1)
                                                     })
                                                     .disabled(cannot_go_forward)

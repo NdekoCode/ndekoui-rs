@@ -585,21 +585,15 @@ impl RenderOnce for Agent07 {
         let is_allow_pressed = pressed == Some("allow");
         let kept = use_kept_height(window, cx);
         let change_pause = EventHandler::new({
-            let session = session;
             move |should_pause: bool| session.act(pause_action_of(should_pause))
         });
         let allow = EventHandler::new({
-            let session = session;
             move |approval_id: String| session.act(MonitorAction::Allow(approval_id))
         });
         let deny = EventHandler::new({
-            let session = session;
             move |approval_id: String| session.act(MonitorAction::Deny(approval_id))
         });
-        let stop = EventHandler::new({
-            let session = session;
-            move |()| session.act(MonitorAction::Stop)
-        });
+        let stop = EventHandler::new({ move |()| session.act(MonitorAction::Stop) });
         div()
             .look(cn([
                 Look::new().min_h(kept.min_height()),
@@ -644,10 +638,11 @@ impl RenderOnce for Agent07 {
                             )
                             .child("Costs are illustrative"),
                     )
-                    .child(ReplayButton::new().is_shown(can_replay).on_replay({
-                        let session = session;
-                        move |_| session.restart()
-                    })),
+                    .child(
+                        ReplayButton::new()
+                            .is_shown(can_replay)
+                            .on_replay({ move |_| session.restart() }),
+                    ),
             )
             .child(LiveRegion::new().message(spoken))
             .child(session.probe())
@@ -759,14 +754,9 @@ impl RenderOnce for AgentMonitor {
         let fold_label = fold_label_of(folded);
         let expanded = expanded_of(folded);
         let folded_key = folded.to_string();
-        let toggle_folded = {
-            let folded = folded;
-            move |_: ClickEvent| is_folded.set(!folded)
-        };
-        let toggle_pause = EventHandler::new({
-            let is_paused = is_paused;
-            move |_: ClickEvent| on_pause_change.call(!is_paused)
-        });
+        let toggle_folded = { move |_: ClickEvent| is_folded.set(!folded) };
+        let toggle_pause =
+            EventHandler::new({ move |_: ClickEvent| on_pause_change.call(!is_paused) });
         let stop = EventHandler::new(move |_: ClickEvent| {
             on_stop.call(());
             focus_later(TOGGLE_SELECTOR.to_string());

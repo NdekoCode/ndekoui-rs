@@ -372,7 +372,6 @@ impl RenderOnce for AddressField {
         let last_email = chips.last().map(|chip| chip.email.clone());
         let typed = draft();
         let focus_input = {
-            let input_ref = input_ref;
             move || {
                 if let Some(element) = input_ref() {
                     spawn(async move {
@@ -382,7 +381,6 @@ impl RenderOnce for AddressField {
             }
         };
         let commit_draft = {
-            let draft = draft;
             let on_add = on_add.clone();
             move || {
                 let typed = draft.peek().trim().to_string();
@@ -395,8 +393,6 @@ impl RenderOnce for AddressField {
             }
         };
         let change_draft = {
-            let draft = draft;
-            let is_pasting = is_pasting;
             move |event: FormEvent| {
                 let value = event.value();
                 if !*is_pasting.peek() {
@@ -410,7 +406,6 @@ impl RenderOnce for AddressField {
         };
         let handle_key_down = {
             let commit_draft = commit_draft.clone();
-            let is_pasting = is_pasting;
             let on_remove = on_remove.clone();
             move |event: KeyDownEvent| {
                 is_pasting.set(false);
@@ -464,10 +459,7 @@ impl RenderOnce for AddressField {
         });
         html::tag()
             .look(own_field_look)
-            .on_click({
-                let focus_input = focus_input;
-                move |_| focus_input()
-            })
+            .on_click({ move |_| focus_input() })
             .data("invalid", invalid_mark.is_some())
             .child(
                 div()

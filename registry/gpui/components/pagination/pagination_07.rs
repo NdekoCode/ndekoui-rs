@@ -129,10 +129,7 @@ impl RenderOnce for Pagination07 {
                             .href(href_of(FIRST_PAGE))
                             .aria_label("Go to first page")
                             .is_disabled(is_first_page)
-                            .on_click({
-                                let go_to_page = go_to_page;
-                                move |event| go_to_page(event, FIRST_PAGE)
-                            })
+                            .on_click({ move |event| go_to_page(event, FIRST_PAGE) })
                             .child(ChevronFirstIcon::new()),
                     ),
                 )
@@ -143,10 +140,7 @@ impl RenderOnce for Pagination07 {
                             .href(href_of(previous_page))
                             .aria_label("Go to previous page")
                             .is_disabled(is_first_page)
-                            .on_click({
-                                let go_to_page = go_to_page;
-                                move |event| go_to_page(event, previous_page)
-                            })
+                            .on_click({ move |event| go_to_page(event, previous_page) })
                             .child(ChevronLeftIcon::new()),
                     ),
                 )
@@ -161,11 +155,7 @@ impl RenderOnce for Pagination07 {
                             .when_some(aria_current_of(page == current), |parent, text| {
                                 parent.aria_current(text)
                             })
-                            .on_click({
-                                let go_to_page = go_to_page;
-                                let page = page;
-                                move |event| go_to_page(event, page)
-                            })
+                            .on_click({ move |event| go_to_page(event, page) })
                             .when(page == current, |parent| {
                                 parent.child(CurrentPill::new(current_pill, travel_transition))
                             })
@@ -182,10 +172,7 @@ impl RenderOnce for Pagination07 {
                             .href(href_of(next_page))
                             .aria_label("Go to next page")
                             .is_disabled(is_last_page)
-                            .on_click({
-                                let go_to_page = go_to_page;
-                                move |event| go_to_page(event, next_page)
-                            })
+                            .on_click({ move |event| go_to_page(event, next_page) })
                             .child(ChevronRightIcon::new()),
                     ),
                 )

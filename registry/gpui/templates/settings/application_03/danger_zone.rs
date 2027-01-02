@@ -300,7 +300,6 @@ impl RenderRoots for HoldButton {
         let labels = use_swap(window, cx, &shown_label, label_key_of);
         let rows = labels.rows();
         use_cleanup_effect(window, cx, {
-            let is_holding = is_holding;
             move || {
                 if !is_holding() {
                     return;
@@ -318,7 +317,6 @@ impl RenderRoots for HoldButton {
             }
         });
         let press_key = {
-            let is_holding = is_holding;
             move |event: KeyDownEvent| {
                 if !is_hold_key(&event) {
                     return;
@@ -330,7 +328,6 @@ impl RenderRoots for HoldButton {
             }
         };
         let release_key = {
-            let is_holding = is_holding;
             move |event: KeyDownEvent| {
                 if is_hold_key(&event) {
                     stop_hold(is_holding);
@@ -342,22 +339,10 @@ impl RenderRoots for HoldButton {
                 Button::new()
                     .look(hold_button_look())
                     .variant(ButtonVariant::Outline)
-                    .on_pointer_down({
-                        let is_holding = is_holding;
-                        move |_| start_hold(is_holding)
-                    })
-                    .on_pointer_up({
-                        let is_holding = is_holding;
-                        move |_| stop_hold(is_holding)
-                    })
-                    .on_pointer_leave({
-                        let is_holding = is_holding;
-                        move |_| stop_hold(is_holding)
-                    })
-                    .on_pointer_cancel({
-                        let is_holding = is_holding;
-                        move |_| stop_hold(is_holding)
-                    })
+                    .on_pointer_down({ move |_| start_hold(is_holding) })
+                    .on_pointer_up({ move |_| stop_hold(is_holding) })
+                    .on_pointer_leave({ move |_| stop_hold(is_holding) })
+                    .on_pointer_cancel({ move |_| stop_hold(is_holding) })
                     .on_key_down(press_key)
                     .on_key_up(release_key)
                     .on_blur(move |_| stop_hold(is_holding))
@@ -711,14 +696,9 @@ impl RenderRoots for DangerZone {
         );
         let access_line = access_line_of(WORKSPACE_FACTS.members);
         let loss_line = format!("{} and {} are deleted", projects_label(), tasks_label());
-        let archive_content = {
-            let is_archived = is_archived;
-            move |is_archived_now: bool| archive_control_of(is_archived_now, is_archived)
-        };
+        let archive_content =
+            { move |is_archived_now: bool| archive_control_of(is_archived_now, is_archived) };
         let delete_content = {
-            let is_deletion_scheduled = is_deletion_scheduled;
-            let is_dialog_open = is_dialog_open;
-            let typed_name = typed_name;
             move |is_scheduled: bool| {
                 delete_control_of(
                     is_scheduled,

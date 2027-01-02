@@ -342,7 +342,6 @@ fn use_bar_filling(
 ) {
     let filler = use_hook(window, cx, || CopyValue::new(None::<Task>));
     use_reactive_effect(window, cx, (is_done, is_running), {
-        let filler = filler;
         move |(is_done, is_running)| {
             stop(filler);
             let is_still = is_done || !is_running;
@@ -742,8 +741,6 @@ impl RenderOnce for FileUpload15 {
             is_over.set(false);
         }
         let add_from_person = {
-            let announcement = announcement;
-            let entries = entries;
             move |files: Vec<FileData>| {
                 add_files(entries, added_count, &files);
                 let count_text = file_count_of(files.len());
@@ -751,7 +748,6 @@ impl RenderOnce for FileUpload15 {
             }
         };
         let remove_entry = {
-            let entries = entries;
             move |id: String| {
                 entries.with_mut(|current| current.retain(|entry| entry.id != id));
             }
@@ -760,28 +756,15 @@ impl RenderOnce for FileUpload15 {
             window,
             cx,
             vec![
-                AutoplayStep::new(2600.0, {
-                    let entries = entries;
-                    move || entries.set(Vec::new())
-                }),
-                AutoplayStep::new(900.0, {
-                    let is_demo_tipped = is_demo_tipped;
-                    move || is_demo_tipped.set(true)
-                }),
+                AutoplayStep::new(2600.0, { move || entries.set(Vec::new()) }),
+                AutoplayStep::new(900.0, { move || is_demo_tipped.set(true) }),
                 AutoplayStep::new(1000.0, {
-                    let entries = entries;
-                    let is_demo_tipped = is_demo_tipped;
                     move || {
                         add_demo_files(entries, is_demo_tipped, &[DEMO_REPORT]);
                     }
                 }),
-                AutoplayStep::new(1500.0, {
-                    let is_demo_tipped = is_demo_tipped;
-                    move || is_demo_tipped.set(true)
-                }),
+                AutoplayStep::new(1500.0, { move || is_demo_tipped.set(true) }),
                 AutoplayStep::new(1000.0, {
-                    let entries = entries;
-                    let is_demo_tipped = is_demo_tipped;
                     move || {
                         add_demo_files(entries, is_demo_tipped, &[DEMO_PHOTO, DEMO_BUDGET]);
                     }
@@ -789,8 +772,6 @@ impl RenderOnce for FileUpload15 {
                 AutoplayStep::new(5200.0, || {}),
             ],
             AutoplayOptions::new().loop_after(LOOP_AFTER_MS).on_reset({
-                let entries = entries;
-                let is_demo_tipped = is_demo_tipped;
                 move || {
                     entries.set(resting_entries());
                     is_demo_tipped.set(false);

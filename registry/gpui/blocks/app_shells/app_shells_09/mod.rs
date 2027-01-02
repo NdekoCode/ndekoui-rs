@@ -115,7 +115,6 @@ impl RenderOnce for DocsBar {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { reader, .. } = self;
 
-        let reader = reader;
         let article = reader.read().article();
         let is_read = reader.read().is_read(article.id);
         div()

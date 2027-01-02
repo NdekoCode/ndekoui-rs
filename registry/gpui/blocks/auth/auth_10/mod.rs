@@ -169,8 +169,6 @@ impl RenderOnce for Journey {
                                         Swap::new()
                                             .swap_key(is_past(stage, current).to_string())
                                             .content({
-                                                let current = current;
-                                                let stage = stage;
                                                 move || {
                                                     if is_past(stage, current) {
                                                         CheckIcon::new()
@@ -219,9 +217,6 @@ impl RenderOnce for Auth10 {
         let repeated_error = use_signal(window, cx, || None::<String>);
 
         let mark_sent = {
-            let seconds = seconds;
-            let sent_count = sent_count;
-            let stage = stage;
             move || {
                 *sent_count.write() += 1;
                 seconds.set(RESEND_SECONDS);
@@ -230,10 +225,6 @@ impl RenderOnce for Auth10 {
         };
 
         use_delay(window, cx, is_working, WORK_MS, {
-            let has_moved = has_moved;
-            let is_working = is_working;
-            let mark_sent = mark_sent;
-            let stage = stage;
             move || {
                 is_working.set(false);
                 has_moved.set(true);
@@ -247,9 +238,6 @@ impl RenderOnce for Auth10 {
         });
 
         let ask_link = {
-            let email = email;
-            let email_error = email_error;
-            let is_working = is_working;
             move |_: FormEvent| {
                 prevent_default();
                 if is_working() {
@@ -267,11 +255,6 @@ impl RenderOnce for Auth10 {
         };
 
         let save_password = {
-            let is_working = is_working;
-            let password = password;
-            let password_error = password_error;
-            let repeated = repeated;
-            let repeated_error = repeated_error;
             move |_: FormEvent| {
                 prevent_default();
                 if is_working() {
@@ -293,9 +276,6 @@ impl RenderOnce for Auth10 {
         };
 
         let open_link = {
-            let password = password;
-            let repeated = repeated;
-            let stage = stage;
             move |_| {
                 password.set(String::new());
                 repeated.set(String::new());
@@ -304,8 +284,6 @@ impl RenderOnce for Auth10 {
         };
 
         let start_again = {
-            let has_moved = has_moved;
-            let stage = stage;
             move || {
                 has_moved.set(true);
                 stage.set(Stage::Forgot);
@@ -317,7 +295,6 @@ impl RenderOnce for Auth10 {
         let shown_email = email.read().trim().to_string();
 
         let shown_step = Drawing::new({
-            let current = current;
             let shown_email = shown_email.clone();
             move || match current {
                 Stage::Forgot => Roots::new()

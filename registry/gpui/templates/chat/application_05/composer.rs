@@ -486,37 +486,27 @@ impl RenderOnce for Composer {
             let focus_id = textarea_id.clone();
             div()
                 .id(text)
-                .child(PromptSuggestion::new().text(text).on_click({
-                    let composer = composer;
-                    move |_| composer.apply_suggestion(text, focus_id.clone())
-                }))
+                .child(
+                    PromptSuggestion::new()
+                        .text(text)
+                        .on_click({ move |_| composer.apply_suggestion(text, focus_id.clone()) }),
+                )
                 .into_any_element()
         });
 
         div()
             .child(
                 FileUpload::new()
-                    .on_files_added({
-                        let composer = composer;
-                        move |files: Vec<FileData>| composer.add_files(files)
-                    })
+                    .on_files_added({ move |files: Vec<FileData>| composer.add_files(files) })
                     .child(
                         PromptInput::new()
                             .value(draft_now)
-                            .on_value_change({
-                                let composer = composer;
-                                move |value: String| composer.change_draft(value)
-                            })
-                            .on_submit({
-                                let composer = composer;
-                                let is_busy = is_busy;
-                                move |()| composer.send(is_busy, on_send.clone())
-                            })
+                            .on_value_change({ move |value: String| composer.change_draft(value) })
+                            .on_submit({ move |()| composer.send(is_busy, on_send.clone()) })
                             .is_loading(is_busy)
                             .child(
                                 AnimatedSize::new()
                                     .child(AttachmentList::new(attachments_now).on_remove({
-                                        let composer = composer;
                                         move |id: String| composer.remove_attachment(&id)
                                     }))
                                     .child(

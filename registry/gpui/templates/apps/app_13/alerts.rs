@@ -159,7 +159,6 @@ impl RenderOnce for Alerts {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { fleet, .. } = self;
 
-        let fleet = fleet;
         let rows = fleet.read().alert_rows();
         if rows.is_empty() {
             return EmptyList::new()
@@ -175,14 +174,8 @@ impl RenderOnce for Alerts {
             .children(rows.into_iter().map(|row| {
                 AlertItem::new(row.clone())
                     .key(row.id.to_string())
-                    .on_locate({
-                        let fleet = fleet;
-                        move |id: u32| fleet.write().selected = Some(id)
-                    })
-                    .on_acknowledge({
-                        let fleet = fleet;
-                        move |id: u32| fleet.write().acknowledge(id)
-                    })
+                    .on_locate({ move |id: u32| fleet.write().selected = Some(id) })
+                    .on_acknowledge({ move |id: u32| fleet.write().acknowledge(id) })
             }))
             .into_any_element()
     }

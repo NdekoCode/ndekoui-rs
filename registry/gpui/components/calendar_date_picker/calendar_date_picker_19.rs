@@ -138,8 +138,6 @@ impl RenderOnce for CalendarDatePicker19 {
         let date = use_signal(window, cx, || DaySelection::Single(Some(today)));
         let time = use_signal(window, cx, || None::<&'static str>);
         let pick_day = {
-            let date = date;
-            let time = time;
             move |next: DaySelection| {
                 let day = day_of(&next);
                 let Some(day) = day else {
@@ -164,7 +162,6 @@ impl RenderOnce for CalendarDatePicker19 {
                 .variant(variant)
                 .size(ButtonSize::Sm)
                 .on_click({
-                    let slot_time = slot_time;
                     let time = time;
                     move |_| time.set(Some(slot_time))
                 })

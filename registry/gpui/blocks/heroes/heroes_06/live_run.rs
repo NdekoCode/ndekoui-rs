@@ -479,10 +479,11 @@ impl RenderOnce for LiveRun {
                                 )
                                 .child("Illustrative run"),
                         )
-                        .child(ReplayButton::new().is_shown(can_replay).on_replay({
-                            let session = session;
-                            move |_| session.restart()
-                        })),
+                        .child(
+                            ReplayButton::new()
+                                .is_shown(can_replay)
+                                .on_replay({ move |_| session.restart() }),
+                        ),
                 )
                 .child(LiveRegion::new().message(message.to_string()))
                 .child(session.probe())

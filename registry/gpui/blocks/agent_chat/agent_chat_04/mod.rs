@@ -67,7 +67,6 @@ impl RenderOnce for AgentChat04 {
         let message = spoken_unless(is_autoplaying, &announcement);
         let can_call_again = is_ended && !is_autoplaying;
         let share = {
-            let session = session;
             move |_: ()| {
                 session.act(VoiceAction::Sharing);
                 let shared = {
@@ -116,20 +115,13 @@ impl RenderOnce for AgentChat04 {
                                         .is_active(is_in_view)
                                         .pressed(session.pressed())
                                         .on_toggle_mute({
-                                            let session = session;
                                             move |_| session.act(VoiceAction::Muted)
                                         })
-                                        .on_end({
-                                            let session = session;
-                                            move |_| session.act(VoiceAction::Ended)
-                                        })
+                                        .on_end({ move |_| session.act(VoiceAction::Ended) })
                                         .footer(
                                             ReplayButton::new()
                                                 .is_shown(can_call_again)
-                                                .on_replay({
-                                                    let session = session;
-                                                    move |_| session.restart()
-                                                })
+                                                .on_replay({ move |_| session.restart() })
                                                 .label("Call again")
                                                 .into_any_element(),
                                         ),
@@ -139,10 +131,7 @@ impl RenderOnce for AgentChat04 {
                             NotesPage::new(notes, todos, state.share)
                                 .done_by(state.done_by.clone())
                                 .is_ended(is_ended)
-                                .on_toggle_todo({
-                                    let session = session;
-                                    move |id| session.act(VoiceAction::Toggled(id))
-                                })
+                                .on_toggle_todo({ move |id| session.act(VoiceAction::Toggled(id)) })
                                 .on_share(share),
                         ),
                 )

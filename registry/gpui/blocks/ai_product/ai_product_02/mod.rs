@@ -54,7 +54,6 @@ impl RenderOnce for AiProduct02 {
         let has_rolled = use_signal(window, cx, || false);
         let is_in_view = session.is_in_view();
         use_reactive_effect(window, cx, (is_in_view,), {
-            let has_rolled = has_rolled;
             move |(is_in_view,)| {
                 if is_in_view {
                     has_rolled.set(true);
@@ -153,10 +152,7 @@ impl RenderOnce for AiProduct02 {
                                     .child(
                                         ReplayButton::new()
                                             .is_shown(can_replay)
-                                            .on_replay({
-                                                let session = session;
-                                                move |_| session.restart()
-                                            })
+                                            .on_replay({ move |_| session.restart() })
                                             .label("Replay"),
                                     )
                                     .child(
@@ -185,17 +181,10 @@ impl RenderOnce for AiProduct02 {
                             .is_streaming(is_streaming)
                             .is_ask_pressed(is_ask_pressed)
                             .on_type({
-                                let session = session;
                                 move |text: String| session.act(HomeAction::QuestionTyped(text))
                             })
-                            .on_ask({
-                                let session = session;
-                                move |_| session.act(HomeAction::Asked)
-                            })
-                            .on_pick({
-                                let session = session;
-                                move |id| session.act(HomeAction::SuggestionPicked(id))
-                            }),
+                            .on_ask({ move |_| session.act(HomeAction::Asked) })
+                            .on_pick({ move |id| session.act(HomeAction::SuggestionPicked(id)) }),
                     )
                     .child(QuickActions::new())
                     .child(
@@ -209,10 +198,7 @@ impl RenderOnce for AiProduct02 {
                                     .arrived(state.arrived)
                                     .waiting(waiting)
                                     .pressed(pressed)
-                                    .on_act({
-                                        let session = session;
-                                        move |id| session.act(HomeAction::Resolved(id))
-                                    }),
+                                    .on_act({ move |id| session.act(HomeAction::Resolved(id)) }),
                             )
                             .child(
                                 div()

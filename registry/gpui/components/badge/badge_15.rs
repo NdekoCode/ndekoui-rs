@@ -184,27 +184,16 @@ impl RenderOnce for Badge15 {
             window,
             cx,
             vec![
-                AutoplayStep::new(MONTHLY_HOLD_MS, {
-                    let period = period;
-                    move || period.set(Period::Yearly)
-                }),
-                AutoplayStep::new(YEARLY_HOLD_MS, {
-                    let period = period;
-                    move || period.set(Period::Monthly)
-                }),
+                AutoplayStep::new(MONTHLY_HOLD_MS, { move || period.set(Period::Yearly) }),
+                AutoplayStep::new(YEARLY_HOLD_MS, { move || period.set(Period::Monthly) }),
             ],
             AutoplayOptions::new()
                 .loop_after(RESTART_HOLD_MS)
-                .on_reset({
-                    let period = period;
-                    move || period.set(Period::Monthly)
-                })
+                .on_reset({ move || period.set(Period::Monthly) })
                 .enabled(!hover.is_hovered()),
         );
         let kept = use_kept_height(window, cx);
         let choose = {
-            let announcement = announcement;
-            let period = period;
             move |value: String| {
                 let next = period_of(&value);
                 period.set(next);
@@ -223,10 +212,7 @@ impl RenderOnce for Badge15 {
                     .gap_5(),
                 Look::new().min_h(kept.min_height()),
             ]))
-            .on_pointer_enter({
-                let hover = hover;
-                move |event| hover.starts(event)
-            })
+            .on_pointer_enter({ move |event| hover.starts(event) })
             .on_pointer_leave(move |_| hover.ends())
             .child(
                 PricePill::new()

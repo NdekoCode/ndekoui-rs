@@ -425,8 +425,6 @@ impl RenderOnce for EdgeHandle {
         let min = js_number(limits.min);
         let max = js_number(limits.max);
         let start_drag = {
-            let drag_start = drag_start;
-            let level = level;
             let on_dragging_change = on_dragging_change.clone();
             move |event: PointerEvent| {
                 let button = event.trigger_button();
@@ -443,10 +441,7 @@ impl RenderOnce for EdgeHandle {
             }
         };
         let drag = {
-            let drag_start = drag_start;
-            let level = level;
             let on_rate_change = on_rate_change.clone();
-            let step = step;
             move |event: PointerEvent| {
                 let started = *drag_start.peek();
                 let Some(start) = started else {
@@ -468,7 +463,6 @@ impl RenderOnce for EdgeHandle {
             on_dragging_change.call(false);
         };
         let press_key = {
-            let step = step;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 let target = key_target_of(&key, level.rate, &step);
@@ -724,9 +718,6 @@ impl RenderOnce for FlowFunnel {
             "{outcome_text} {outcome} from {entrant_text} who enter, {gain_text} against the real rates."
         );
         let say = {
-            let outcome = outcome;
-            let real_outcome = real_outcome;
-            let spoken = spoken;
             move |next_trial: &FunnelTrial| {
                 let next_levels = levels_of(entrants, steps, next_trial);
                 let next_outcome = trial_outcome_of(&next_levels);
@@ -737,9 +728,7 @@ impl RenderOnce for FlowFunnel {
         };
         let rate_trial = trial.clone();
         let change_rate = use_callback(window, cx, {
-            let is_dragging = is_dragging;
             let on_trial_change = on_trial_change.clone();
-            let say = say;
             move |(step, rate): (FunnelStep, f64)| {
                 let next_trial = trial_with(&rate_trial, &step, rate);
                 let is_held = *is_dragging.peek();
@@ -751,7 +740,6 @@ impl RenderOnce for FlowFunnel {
         });
         let dragging_trial = trial.clone();
         let change_dragging = use_callback(window, cx, {
-            let say = say;
             move |next: bool| {
                 is_dragging.set(next);
                 if !next {
@@ -960,7 +948,6 @@ impl RenderOnce for Chart13 {
         let trial = use_signal(window, cx, resting_trial);
         let (pressed, press) = use_press::<PressKey>(window, cx);
         let try_rate = {
-            let trial = trial;
             move |step_id: &'static str| {
                 let trial = trial;
                 move |rate: usize| {
@@ -979,10 +966,7 @@ impl RenderOnce for Chart13 {
         };
         let mut steps = vec![
             AutoplayStep::new(2000.0, move || press.call(PressKey::Reset)),
-            AutoplayStep::new(PRESS_LEAD, {
-                let trial = trial;
-                move || trial.set(FunnelTrial::new())
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || trial.set(FunnelTrial::new()) }),
         ];
         steps.extend(walk_steps(
             &positions_to(65, 74),
@@ -995,10 +979,9 @@ impl RenderOnce for Chart13 {
             customers_pull,
         ));
         steps.push(AutoplayStep::new(2400.0, hold));
-        let options = AutoplayOptions::new().loop_after(1200.0).on_reset({
-            let trial = trial;
-            move || trial.set(resting_trial())
-        });
+        let options = AutoplayOptions::new()
+            .loop_after(1200.0)
+            .on_reset({ move || trial.set(resting_trial()) });
         let (demo, kept) = use_chart_demo(window, cx, steps, options);
         let is_reset_pressed = pressed() == Some(PressKey::Reset);
         div()

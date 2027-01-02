@@ -150,8 +150,6 @@ impl RenderOnce for Payment09 {
         let new_name = plan_of(&picked()).name;
 
         use_work(window, cx, is_changing, CHANGE_MS, {
-            let current = current;
-            let picked = picked;
             move || {
                 let plan = plan_of(&picked());
                 current.set(plan.id);
@@ -171,10 +169,7 @@ impl RenderOnce for Payment09 {
                     .aria_label("Plan")
                     .value(picked())
                     .disabled(is_changing())
-                    .on_value_change({
-                        let picked = picked;
-                        move |next: String| picked.set(next)
-                    })
+                    .on_value_change({ move |next: String| picked.set(next) })
                     .children(PLANS.iter().map(|plan| {
                         html::label()
                             .key(plan.id)

@@ -554,8 +554,6 @@ impl RenderOnce for RevokeButton {
         let timer = use_signal(window, cx, || None::<Task>);
         let revoke_label = format!("Revoke the invitation sent to {email}");
         let disarm = {
-            let is_armed = is_armed;
-            let timer = timer;
             move || {
                 is_armed.set(false);
                 let running = std::mem::take(&mut *timer.write());
@@ -565,7 +563,6 @@ impl RenderOnce for RevokeButton {
             }
         };
         let arm = {
-            let is_armed = is_armed;
             move |_| {
                 is_armed.set(true);
                 let task = spawn(disarm_later(is_armed));
@@ -951,10 +948,7 @@ impl RenderOnce for PendingList {
                             html::button()
                                 .look(more_button_look())
                                 .aria_expanded(expanded)
-                                .on_click({
-                                    let expanded = expanded;
-                                    move |_| is_expanded.set(!expanded)
-                                })
+                                .on_click({ move |_| is_expanded.set(!expanded) })
                                 .child(ChevronDownIcon::new().look(chevron_look_of(expanded)))
                                 .child(
                                     Swap::new()
@@ -1000,10 +994,6 @@ impl RenderRoots for InvitePeople {
         let current_role = role();
         let shown_invitations = invitations();
         let start_send = {
-            let action = action;
-            let addresses = addresses;
-            let current_role = current_role;
-            let invitations = invitations;
             move |sent: Vec<AddressEntry>| {
                 if sent.is_empty() {
                     return;
@@ -1024,7 +1014,6 @@ impl RenderRoots for InvitePeople {
         };
         let sent_on_submit = sendable.clone();
         let send = {
-            let start_send = start_send;
             move |_: FormEvent| {
                 prevent_default();
                 start_send(sent_on_submit.clone());
@@ -1054,7 +1043,6 @@ impl RenderRoots for InvitePeople {
                                         .look(Look::new().flex_1())
                                         .label("E-mail addresses")
                                         .on_add({
-                                            let addresses = addresses;
                                             move |text: String| {
                                                 let added = split_addresses(&text);
                                                 let merged = merge_addresses(&addresses.peek(), &added);
@@ -1148,7 +1136,6 @@ impl RenderRoots for InvitePeople {
             .child(
                 PendingList::new(shown_invitations)
                     .on_resend({
-                        let invitations = invitations;
                         move |invitation_id: String| {
                             let next = resent_in(&invitations.peek(), &invitation_id);
                             invitations.set(next);

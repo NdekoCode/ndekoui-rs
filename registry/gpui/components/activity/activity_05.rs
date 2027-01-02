@@ -435,12 +435,8 @@ impl RenderOnce for Activity05 {
         let row_motion = slide_presence_of(should_reduce_motion());
         let feed = use_signal(window, cx, || FIRST_EVENTS.to_vec());
         let inbox = use_signal(window, cx, Inbox::default);
-        let is_exhausted = use_memo(window, cx, {
-            let inbox = inbox;
-            move || is_exhausted_of(&inbox.read())
-        });
+        let is_exhausted = use_memo(window, cx, { move || is_exhausted_of(&inbox.read()) });
         use_cleanup_effect(window, cx, {
-            let inbox = inbox;
             move || {
                 if is_exhausted() {
                     return;
@@ -457,8 +453,6 @@ impl RenderOnce for Activity05 {
             }
         });
         let reveal = {
-            let feed = feed;
-            let inbox = inbox;
             move |_: ()| {
                 let pending = inbox.peek().pending.clone();
                 let merged = merged_feed(&pending, &feed.peek());

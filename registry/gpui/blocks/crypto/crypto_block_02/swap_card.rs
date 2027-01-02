@@ -253,10 +253,6 @@ impl RenderOnce for SwapCard {
 
         use_work(window, cx, is_quoting, QUOTE_MS, move || {});
         use_work(window, cx, is_swapping, SWAP_MS, {
-            let amount = amount;
-            let done = done;
-            let pair = pair;
-            let slippage = slippage;
             move || {
                 let quote = quote_for(pair(), &amount(), &slippage());
                 let words = done_words_of(pair(), &amount(), quote.received);
@@ -265,9 +261,6 @@ impl RenderOnce for SwapCard {
         });
 
         let change_pair = {
-            let accepts_impact = accepts_impact;
-            let is_quoting = is_quoting;
-            let pair = pair;
             move |next: Pair| {
                 pair.set(next);
                 accepts_impact.set(false);
@@ -275,8 +268,6 @@ impl RenderOnce for SwapCard {
             }
         };
         let flip = {
-            let change_pair = change_pair;
-            let pair = pair;
             move |_| {
                 let current = pair();
                 change_pair(Pair {
@@ -286,9 +277,6 @@ impl RenderOnce for SwapCard {
             }
         };
         let restart = {
-            let accepts_impact = accepts_impact;
-            let amount = amount;
-            let done = done;
             move |_| {
                 done.set(None);
                 amount.set(String::new());
@@ -336,15 +324,11 @@ impl RenderOnce for SwapCard {
                                     .symbol(current.from)
                                     .amount(amount())
                                     .on_token_change({
-                                        let change_pair = change_pair;
-                                        let pair = pair;
                                         move |picked: &'static str| change_pair(
                                             pair_from(pair(), picked),
                                         )
                                     })
                                     .on_amount_change({
-                                        let accepts_impact = accepts_impact;
-                                        let is_quoting = is_quoting;
                                         move |next: String| {
                                             amount.set(next);
                                             accepts_impact.set(false);

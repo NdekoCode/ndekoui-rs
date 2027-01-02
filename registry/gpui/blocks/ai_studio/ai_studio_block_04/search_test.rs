@@ -58,8 +58,6 @@ impl RenderOnce for SearchTest {
             .note("Simulated search on shared words.")
             .child(control::form(
                 {
-                    let draft = draft;
-                    let question = question;
                     move |_: FormEvent| {
                         prevent_default();
                         question.set(draft());
@@ -72,10 +70,7 @@ impl RenderOnce for SearchTest {
                             .value(draft())
                             .aria_label("Question")
                             .placeholder("Ask as a customer would")
-                            .on_value_change({
-                                let draft = draft;
-                                move |next: String| draft.set(next)
-                            }),
+                            .on_value_change({ move |next: String| draft.set(next) }),
                     )
                     .child(
                         Button::new()
@@ -94,9 +89,6 @@ impl RenderOnce for SearchTest {
                             .size(ButtonSize::Sm)
                             .variant(ButtonVariant::Outline)
                             .on_click({
-                                let draft = draft;
-                                let question = question;
-                                let sample = sample;
                                 move |_| {
                                     draft.set(sample.to_string());
                                     question.set(sample.to_string());

@@ -94,8 +94,6 @@ pub fn use_word_stream(window: &mut Window, cx: &mut App, initial: WordStream) -
     let stream = use_signal(window, cx, || initial);
     let timeouts = use_timeouts(window, cx);
     let starter = use_callback(window, cx, {
-        let stream = stream;
-        let timeouts = timeouts;
         move |(text, timing): (String, StreamTiming)| {
             timeouts.clear_all();
             let words = words_of(&text);
@@ -129,7 +127,6 @@ pub fn use_word_stream(window: &mut Window, cx: &mut App, initial: WordStream) -
         }
     });
     let shower = use_callback(window, cx, {
-        let stream = stream;
         move |next: WordStream| {
             timeouts.clear_all();
             stream.set(next);

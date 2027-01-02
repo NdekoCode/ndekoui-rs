@@ -184,10 +184,7 @@ impl RenderOnce for DayCell {
             .aria_label(spoken)
             .aria_pressed(is_selected)
             .tabindex(tab_index)
-            .on_click({
-                let index = index;
-                move |_| on_select.call(index)
-            })
+            .on_click({ move |_| on_select.call(index) })
             .on_focus(move |_| on_focus_day.call(index))
             .child(div().look(weekday_look).child(day.weekday))
             .child(div().look(number_look).child(day.day_of_month.to_string()))

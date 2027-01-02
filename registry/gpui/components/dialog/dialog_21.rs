@@ -98,21 +98,14 @@ impl RenderOnce for Dialog21 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_open = use_signal(window, cx, || false);
         let script = use_hook(window, cx, || CopyValue::new(None::<Script>));
-        use_effect(window, cx, {
-            let is_open = is_open;
-            let script = script;
-            move || follow_shortcut(script, is_open)
-        });
+        use_effect(window, cx, { move || follow_shortcut(script, is_open) });
         use_drop(window, cx, move || stop_shortcut(script));
         let search_trigger = cn([control_recipe(), control_size_look(), search_trigger_look()]);
         div()
             .child(
                 html::button()
                     .look(search_trigger)
-                    .on_click({
-                        let is_open = is_open;
-                        move |_| is_open.set(true)
-                    })
+                    .on_click({ move |_| is_open.set(true) })
                     .child(
                         SearchIcon::new().look(
                             Look::new()
@@ -127,10 +120,7 @@ impl RenderOnce for Dialog21 {
             .child(
                 CommandDialog::new()
                     .open(is_open())
-                    .on_open_change({
-                        let is_open = is_open;
-                        move |next| is_open.set(next)
-                    })
+                    .on_open_change({ move |next| is_open.set(next) })
                     .child(CommandInput::new().placeholder("Type a command or search"))
                     .child(
                         CommandList::new()
@@ -139,10 +129,7 @@ impl RenderOnce for Dialog21 {
                                 QUICK_ACTIONS.into_iter().map(|action| {
                                     CommandItem::new()
                                         .key(action.label)
-                                        .on_select({
-                                            let is_open = is_open;
-                                            move |_| is_open.set(false)
-                                        })
+                                        .on_select({ move |_| is_open.set(false) })
                                         .child((action.icon).draw().into_any_element())
                                         .child(action.label)
                                         .child(CommandShortcut::new().child(action.shortcut))
@@ -153,10 +140,7 @@ impl RenderOnce for Dialog21 {
                                 DESTINATIONS.into_iter().map(|destination| {
                                     CommandItem::new()
                                         .key(destination)
-                                        .on_select({
-                                            let is_open = is_open;
-                                            move |_| is_open.set(false)
-                                        })
+                                        .on_select({ move |_| is_open.set(false) })
                                         .child(ArrowUpRightIcon::new())
                                         .child(destination)
                                 }),

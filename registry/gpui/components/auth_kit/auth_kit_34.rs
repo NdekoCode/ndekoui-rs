@@ -195,10 +195,7 @@ impl RenderOnce for PasswordInput {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::IconSm)
                     .aria_label(reveal_label_of(is_shown()))
-                    .on_click({
-                        let is_shown = is_shown;
-                        move |_| is_shown.toggle()
-                    })
+                    .on_click({ move |_| is_shown.toggle() })
                     .map(|parent| {
                         if is_shown() {
                             return parent.child(EyeOffIcon::new().look(Look::new().size_4()));
@@ -237,10 +234,6 @@ impl RenderOnce for AuthKit34 {
         let is_weak = !passes_all(rules);
         let has_error = current_error.read().is_some();
         let submit = {
-            let current = current;
-            let current_error = current_error;
-            let is_weak = is_weak;
-            let phase = phase;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = current_problem_of(&current.peek());
@@ -261,9 +254,6 @@ impl RenderOnce for AuthKit34 {
             }
         };
         let restart = {
-            let current = current;
-            let next = next;
-            let phase = phase;
             move |_: ClickEvent| {
                 current.set(String::new());
                 next.set(String::new());
@@ -271,7 +261,6 @@ impl RenderOnce for AuthKit34 {
             }
         };
         let step = Drawing::new({
-            let phase = phase;
             move || {
                 match phase() {
                 Phase::Saved => {

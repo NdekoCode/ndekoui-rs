@@ -61,7 +61,6 @@ impl RenderOnce for MoveDialog {
         Dialog::new()
             .open(cabinet.is_moving)
             .on_open_change({
-                let store = store;
                 move |is_open: bool| act(store, |cabinet| cabinet.is_moving = is_open)
             })
             .child(
@@ -97,11 +96,7 @@ impl RenderOnce for MoveDialog {
                                                 html::button()
                                                     .look(cn([choice_look(), indent_of(depth)]))
                                                     .disabled(!cabinet.can_move_to(id))
-                                                    .on_click({
-                                                        let id = id;
-                                                        let store = store;
-                                                        move |_| move_selected(store, id)
-                                                    })
+                                                    .on_click({ move |_| move_selected(store, id) })
                                                     .child(
                                                         FolderIcon::new().look(
                                                             Look::new()

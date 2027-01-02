@@ -241,7 +241,6 @@ impl RenderOnce for IconShelf {
             face, ink, on_pick, ..
         } = self;
 
-        let ink = ink;
         div()
             .look(Look::new().flex().flex_col().gap_3().p_3())
             .child(
@@ -256,10 +255,7 @@ impl RenderOnce for IconShelf {
                             .role(Role::RadioButton)
                             .aria_label(format!("{label} colour"))
                             .aria_checked(ink() == index)
-                            .on_click({
-                                let ink = ink;
-                                move |_| ink.set(index)
-                            })
+                            .on_click({ move |_| ink.set(index) })
                             .child(div().look(cn([
                                 Look::new().size_4().rounded_full(),
                                 swatch_style_of(color),
@@ -279,7 +275,6 @@ impl RenderOnce for IconShelf {
                             .aria_label(label)
                             .aria_pressed(face() == Face::Icon(index))
                             .on_click({
-                                let index = index;
                                 let on_pick = on_pick.clone();
                                 move |_| on_pick.call(index)
                             })
@@ -315,16 +310,12 @@ impl RenderOnce for EmojiPicker04 {
         let shows_icons = kind() == "icon";
         let has_face = face() != Face::None;
         let wear = {
-            let face = face;
-            let is_open = is_open;
             move |next: Face| {
                 face.set(next);
                 is_open.set(false);
             }
         };
         let shuffle = {
-            let face = face;
-            let kind = kind;
             move |_| {
                 let next = random_face_of(&kind.peek(), step());
                 face.set(next);
@@ -383,7 +374,6 @@ impl RenderOnce for EmojiPicker04 {
                                             .aria_label("Remove the icon")
                                             .disabled(!has_face)
                                             .on_click({
-                                                let wear = wear;
                                                 move |_| wear(Face::None)
                                             })
                                             .child(Trash2Icon::new()),

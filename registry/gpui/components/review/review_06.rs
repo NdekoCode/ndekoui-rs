@@ -992,8 +992,6 @@ impl RenderOnce for ChangeSummary {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
                             .on_click({
-                                let notice = notice;
-                                let open_paths = open_paths;
                                 move |_| {
                                     toggle_all_paths(
                                         open_paths,
@@ -1022,8 +1020,6 @@ impl RenderOnce for ChangeSummary {
                             .multiple(true)
                             .value(chosen_keys)
                             .on_value_change({
-                                let files = files;
-                                let notice = notice;
                                 move |values: Vec<String>| {
                                     change_statuses(files, statuses, notice, values)
                                 }
@@ -1055,11 +1051,7 @@ impl RenderOnce for ChangeSummary {
                         FileItem::new(row.item, row.presence)
                             .key(row.key)
                             .is_open(open.contains(&row.key))
-                            .on_toggle({
-                                let notice = notice;
-                                let open_paths = open_paths;
-                                move |path| toggle_path(open_paths, notice, path)
-                            })
+                            .on_toggle({ move |path| toggle_path(open_paths, notice, path) })
                     })),
             )
             .when(!has_shown, |parent| {

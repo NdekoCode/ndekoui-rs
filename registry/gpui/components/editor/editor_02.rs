@@ -198,13 +198,8 @@ impl RenderOnce for MenuLayer {
                             .role(Role::ListBoxOption)
                             .aria_selected(position == current)
                             .data("highlighted", position == current)
-                            .on_mouse_enter({
-                                let index = index;
-                                move |_| index.set(position)
-                            })
+                            .on_mouse_enter({ move |_| index.set(position) })
                             .on_mouse_down({
-                                let kind = kind;
-                                let menu = menu;
                                 move |_| {
                                     prevent_default();
                                     menu.pick(kind);
@@ -279,10 +274,7 @@ impl RenderOnce for Editor02 {
             .child(
                 BlockRows::new(editor)
                     .label("Page text")
-                    .on_key({
-                        let menu = menu;
-                        move |event: KeyDownEvent| menu.press_key(&event)
-                    })
+                    .on_key({ move |event: KeyDownEvent| menu.press_key(&event) })
                     .layer(move || MenuLayer::new(menu).into_any_element()),
             )
             .child(

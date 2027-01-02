@@ -149,10 +149,7 @@ impl RenderOnce for Input61 {
                 }
             });
         });
-        let mark_focused = {
-            let is_focused = is_focused;
-            move |_| is_focused.set(true)
-        };
+        let mark_focused = { move |_| is_focused.set(true) };
         let mark_blurred = move |_| is_focused.set(false);
         Field::new()
             .look(Look::new().w_full().max_w_80())

@@ -73,10 +73,7 @@ impl RenderOnce for Pricing {
         let seats_label = seats_label_of(current_seats);
         let seats_value = f64::from(current_seats);
         let total_value = f64::from(total);
-        let add_seat = {
-            let seats = seats;
-            move |_| seats.with_mut(|value| *value = more_seats_of(*value))
-        };
+        let add_seat = { move |_| seats.with_mut(|value| *value = more_seats_of(*value)) };
         let remove_seat = move |_| seats.with_mut(|value| *value = fewer_seats_of(*value));
         div()
             .look(

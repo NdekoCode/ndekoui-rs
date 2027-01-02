@@ -807,10 +807,7 @@ impl RenderOnce for LicenseCard {
                                             .variant(ButtonVariant::Ghost)
                                             .size(ButtonSize::IconSm)
                                             .aria_label(reveal_label)
-                                            .on_click({
-                                                let id = id;
-                                                move |_| on_reveal.call(id)
-                                            })
+                                            .on_click({ move |_| on_reveal.call(id) })
                                             .child(
                                                 Swap::new()
                                                     .swap_key(is_revealed.to_string())
@@ -832,10 +829,7 @@ impl RenderOnce for LicenseCard {
                                             .variant(ButtonVariant::Ghost)
                                             .size(ButtonSize::IconSm)
                                             .aria_label(copy_label)
-                                            .on_click({
-                                                let license = license;
-                                                move |_| on_copy.call(license)
-                                            })
+                                            .on_click({ move |_| on_copy.call(license) })
                                             .child(
                                                 Swap::new()
                                                     .swap_key(is_copied.to_string())

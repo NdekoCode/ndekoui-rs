@@ -192,10 +192,7 @@ impl RenderOnce for ConversationRow {
                 .when_some(current_of(is_selected), |parent, text| {
                     parent.aria_current(text)
                 })
-                .on_click({
-                    let id = id;
-                    move |_| on_open.call(id)
-                })
+                .on_click({ move |_| on_open.call(id) })
                 .on_key_down(move |event| move_from(event, id))
                 .child(
                     Avatar::new()

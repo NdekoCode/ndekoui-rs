@@ -118,10 +118,7 @@ impl RenderOnce for SuggestionCard {
                 .look(look)
                 .data(format!("solid={}", suggestion.id), true)
                 .aria_pressed(is_picked)
-                .on_click({
-                    let suggestion = suggestion;
-                    move |_| on_pick.call(suggestion.prompt.to_string())
-                })
+                .on_click({ move |_| on_pick.call(suggestion.prompt.to_string()) })
                 .child(
                     div()
                         .look(

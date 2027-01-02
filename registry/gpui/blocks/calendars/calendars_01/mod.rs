@@ -66,7 +66,6 @@ impl RenderOnce for Calendars01 {
         let is_sidebar_open = use_signal(window, cx, || false);
         let all_events = list.events;
         let shown = use_memo(window, cx, {
-            let hidden_colors = hidden_colors;
             move || {
                 let hidden = hidden_colors();
                 let events = all_events.read();
@@ -77,7 +76,6 @@ impl RenderOnce for Calendars01 {
         let add = list.add.clone();
         let update = list.update.clone();
         let add_and_show = use_callback(window, cx, {
-            let hidden_colors = hidden_colors;
             move |event: CalendarEvent| {
                 let color = event.color;
                 add.call(event);
@@ -85,7 +83,6 @@ impl RenderOnce for Calendars01 {
             }
         });
         let update_and_show = use_callback(window, cx, {
-            let hidden_colors = hidden_colors;
             move |event: CalendarEvent| {
                 let color = event.color;
                 update.call(event);
@@ -100,8 +97,6 @@ impl RenderOnce for Calendars01 {
         };
         let editor = use_event_editor(window, cx, shown_list.clone());
         let change_date = {
-            let date = date;
-            let shown_month = shown_month;
             move |next_date: Moment| {
                 date.set(next_date);
                 let next_day = day_of(next_date);
@@ -111,32 +106,21 @@ impl RenderOnce for Calendars01 {
                 }
             }
         };
-        let change_shown_month = {
-            let shown_month = shown_month;
-            move |month: CalendarDate| shown_month.set(month)
-        };
+        let change_shown_month = { move |month: CalendarDate| shown_month.set(month) };
         let pick_day = {
-            let change_date = change_date;
-            let is_sidebar_open = is_sidebar_open;
             move |day: Moment| {
                 change_date(day);
                 is_sidebar_open.set(false);
             }
         };
         let toggle_calendar = {
-            let hidden_colors = hidden_colors;
             move |color: EventColor| {
                 toggle_color(&mut hidden_colors.write(), color);
             }
         };
-        let show_all_calendars = {
-            let hidden_colors = hidden_colors;
-            move |_: ()| hidden_colors.set(Vec::new())
-        };
+        let show_all_calendars = { move |_: ()| hidden_colors.set(Vec::new()) };
         let create_event = {
-            let date = date;
             let editor = editor.clone();
-            let is_sidebar_open = is_sidebar_open;
             move |_: ()| {
                 is_sidebar_open.set(false);
                 let start = default_start_of(*date.peek());
@@ -144,7 +128,6 @@ impl RenderOnce for Calendars01 {
             }
         };
         let sidebar = {
-            let date = date;
             move || {
                 CalendarSidebar::new(shown_events(), shown_month(), CALENDARS, hidden_colors())
                     .date(date())
@@ -161,10 +144,7 @@ impl RenderOnce for Calendars01 {
             .variant(ButtonVariant::Ghost)
             .size(ButtonSize::Icon)
             .aria_label("Open calendars")
-            .on_click({
-                let is_sidebar_open = is_sidebar_open;
-                move |_| is_sidebar_open.set(true)
-            })
+            .on_click({ move |_| is_sidebar_open.set(true) })
             .child(MenuIcon::new())
             .into_any_element();
         div()

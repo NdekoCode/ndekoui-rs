@@ -472,7 +472,6 @@ impl RenderOnce for ToolButton {
                 .on_pointer_leave(move |event| point_with_mouse(event, None))
                 .on_focus({
                     let on_point = on_point.clone();
-                    let ring = ring;
                     move |_| {
                         ring.focus();
                         if ring.is_focus_visible() {
@@ -542,7 +541,6 @@ impl RenderOnce for ToolBeam {
         let elapsed_ms = use_running_time(window, cx, is_flowing);
         let is_still = play.is_still;
         let toggle_pause = {
-            let announcement = announcement;
             move || {
                 if is_still {
                     return;
@@ -578,10 +576,7 @@ impl RenderOnce for ToolBeam {
                     )
                     .role(Role::Group)
                     .aria_label(format!("{product_name} between the tools it connects"))
-                    .on_click({
-                        let toggle_pause = toggle_pause;
-                        move |_| toggle_pause()
-                    })
+                    .on_click({ move |_| toggle_pause() })
                     .child(
                         paint::vector_in(VIEW_BOX)
                             .look(Look::new().absolute().inset_0().size_full())
@@ -634,15 +629,9 @@ impl RenderOnce for ToolBeam {
                                     .is_dimmed(is_dimmed(focused_id, beam.tool.id))
                                     .on_pin({
                                         let id = beam.tool.id;
-                                        {
-                                            let pinned_id = pinned_id;
-                                            move |()| pinned_id.set(toggled_pin(pinned_id(), id))
-                                        }
+                                        { move |()| pinned_id.set(toggled_pin(pinned_id(), id)) }
                                     })
-                                    .on_point({
-                                        let pointed_id = pointed_id;
-                                        move |pointed| pointed_id.set(pointed)
-                                    })
+                                    .on_point({ move |pointed| pointed_id.set(pointed) })
                             })),
                     ),
             )

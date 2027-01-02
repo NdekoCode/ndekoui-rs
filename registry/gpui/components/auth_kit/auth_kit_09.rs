@@ -119,20 +119,11 @@ impl RenderOnce for AuthKit09 {
         use_after(
             window,
             cx,
-            {
-                let step = step;
-                move || step() == Step::Redirecting
-            },
+            { move || step() == Step::Redirecting },
             REDIRECT_MS,
-            {
-                let step = step;
-                move || step.set(Step::Done)
-            },
+            { move || step.set(Step::Done) },
         );
         let change_email = {
-            let email = email;
-            let error = error;
-            let last_found = last_found;
             move |text: String| {
                 let next_found = organization_index_of(&text);
                 if next_found.is_some() {
@@ -143,9 +134,6 @@ impl RenderOnce for AuthKit09 {
             }
         };
         let submit = {
-            let email = email;
-            let error = error;
-            let step = step;
             move |_: FormEvent| {
                 prevent_default();
                 if *step.peek() == Step::Redirecting {
@@ -160,8 +148,6 @@ impl RenderOnce for AuthKit09 {
             }
         };
         let start_over = {
-            let email = email;
-            let step = step;
             move |_: ()| {
                 email.set(String::new());
                 step.set(Step::Email);
@@ -173,7 +159,6 @@ impl RenderOnce for AuthKit09 {
         let shown_provider = provider_of(shown);
         let current = step();
         let shown_step = Drawing::new({
-            let current = current;
             move || match current {
                 Step::Done => DoneStep::new()
                     .title(format!("Signed in through {shown_name}"))
@@ -273,10 +258,7 @@ impl RenderOnce for AuthKit09 {
                         parent.child(
                             StepAction::new()
                                 .is_quiet(true)
-                                .on_action({
-                                    let step = step;
-                                    move |_| step.set(Step::Email)
-                                })
+                                .on_action({ move |_| step.set(Step::Email) })
                                 .child("Cancel"),
                         )
                     })

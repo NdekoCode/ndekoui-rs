@@ -151,10 +151,7 @@ impl RenderOnce for NetworkGroup {
                 html::button()
                     .look(link_row_look())
                     .aria_expanded(is_open)
-                    .on_click({
-                        let index = index;
-                        move |_| on_toggle.call(index)
-                    })
+                    .on_click({ move |_| on_toggle.call(index) })
                     .child(
                         div()
                             .look(cn([dot_look(), (SERIES[index])()]))
@@ -269,7 +266,6 @@ impl RenderOnce for Crypto19 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let opened = use_signal(window, cx, || None::<usize>);
         let toggle = {
-            let opened = opened;
             move |index: usize| {
                 let next = toggled(opened(), index);
                 opened.set(next);
@@ -316,10 +312,7 @@ impl RenderOnce for Crypto19 {
                             .aria_label(segment_label_of(index))
                             .aria_pressed(opened() == Some(index))
                             .data("dimmed", dimmed_of(opened(), index).is_some())
-                            .on_click({
-                                let toggle = toggle;
-                                move |_| toggle(index)
-                            })
+                            .on_click({ move |_| toggle(index) })
                     })),
             )
             .child(
@@ -331,10 +324,7 @@ impl RenderOnce for Crypto19 {
                             .key(index)
                             .index(index)
                             .is_open(opened() == Some(index))
-                            .on_toggle({
-                                let toggle = toggle;
-                                move |index: usize| toggle(index)
-                            })
+                            .on_toggle({ move |index: usize| toggle(index) })
                     })),
             )
             .child(Illustrative::new())

@@ -102,7 +102,6 @@ impl RenderOnce for AgendaRow {
         let is_open = store.read().open == Some(id);
         let color = CALENDARS[event.calendar].color;
         let change = {
-            let store = store;
             move |(is_open, _): (bool, OpenChangeReason)| {
                 act(store, |agenda| agenda.set_open(id, is_open));
             }
@@ -309,11 +308,7 @@ impl RenderOnce for DayAgenda {
                             ]))
                             .aria_label(long_date_of(day))
                             .aria_pressed(day == first)
-                            .on_click({
-                                let day = day;
-                                let store = store;
-                                move |_| act(store, |agenda| agenda.go_to(day))
-                            })
+                            .on_click({ move |_| act(store, |agenda| agenda.go_to(day)) })
                             .child(div().child(short_weekday_of(day)))
                             .child(
                                 div()

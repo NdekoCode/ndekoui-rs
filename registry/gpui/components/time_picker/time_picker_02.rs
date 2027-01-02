@@ -268,10 +268,7 @@ impl RenderOnce for TimePicker02 {
                                     .minute_step(15)
                                     .min(DAY_START)
                                     .max(DAY_END - 30)
-                                    .on_value_change({
-                                        let start = start;
-                                        move |next: Option<u16>| start.set(next)
-                                    }),
+                                    .on_value_change({ move |next: Option<u16>| start.set(next) }),
                             )
                             .child(
                                 div()

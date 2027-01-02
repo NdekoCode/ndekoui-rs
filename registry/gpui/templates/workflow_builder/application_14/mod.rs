@@ -114,20 +114,14 @@ impl RenderOnce for Application14 {
         let handlers =
             use_builder_handlers(window, cx, session, has_inspector_sheet, has_palette_sheet);
         let act = use_callback(window, cx, {
-            let session = session;
             move |action: BuilderAction| session.act(action)
         });
         let deselect = use_callback(window, cx, {
-            let session = session;
             move |_: ()| session.act(BuilderAction::Selected { id: None })
         });
-        let take_over = use_callback(window, cx, {
-            let session = session;
-            move |_: ()| session.take_over()
-        });
+        let take_over = use_callback(window, cx, { move |_: ()| session.take_over() });
         let viewport = use_viewport(window, cx, &layout, deselect, take_over);
         let advance_run = use_callback(window, cx, {
-            let session = session;
             move |(token, beat): (u32, u32)| {
                 session.act(BuilderAction::RunAdvanced { token, beat });
             }
@@ -177,10 +171,7 @@ impl RenderOnce for Application14 {
                                         .is_running(is_running)
                                         .pressed(pressed)
                                         .can_replay(can_replay)
-                                        .on_replay({
-                                            let session = session;
-                                            move |_: ()| session.restart()
-                                        })
+                                        .on_replay({ move |_: ()| session.restart() })
                                         .on_rename({
                                             let callback = handlers.rename_workflow.clone();
                                             move |event| callback.call(event)

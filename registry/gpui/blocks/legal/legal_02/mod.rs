@@ -92,21 +92,18 @@ impl RenderOnce for Legal02 {
         let page_inert = inert_of(state.is_dialog_open);
         let guide_label = format!("{SITE_NAME} guide");
         let decide = {
-            let session = session;
             move |action: ConsentAction| {
                 session.act(action);
                 focus_later(SETTINGS);
             }
         };
         let open_dialog = {
-            let session = session;
             move |()| {
                 session.act(ConsentAction::DialogOpened);
                 focus_later(DIALOG_TITLE);
             }
         };
         let close_dialog = {
-            let session = session;
             move |()| {
                 let consent = session.state().consent;
                 let had_choice = consent.is_some();
@@ -115,7 +112,6 @@ impl RenderOnce for Legal02 {
             }
         };
         let switch_category = {
-            let session = session;
             move |(id, is_on): (OptionalCategoryId, bool)| {
                 session.act(ConsentAction::CategorySwitched { id, is_on });
             }
@@ -137,10 +133,7 @@ impl RenderOnce for Legal02 {
                                     SitePage::new().aside(
                                         ReplayButton::new()
                                             .is_shown(can_replay)
-                                            .on_replay({
-                                                let session = session;
-                                                move |_| session.restart()
-                                            })
+                                            .on_replay({ move |_| session.restart() })
                                             .label("Replay")
                                             .into_any_element(),
                                     ),
@@ -167,11 +160,9 @@ impl RenderOnce for Legal02 {
                                             parent.pressed(pressed)
                                         })
                                         .on_reject_all({
-                                            let decide = decide;
                                             move |()| decide(ConsentAction::RejectedAll)
                                         })
                                         .on_accept_all({
-                                            let decide = decide;
                                             move |()| decide(ConsentAction::AcceptedAll)
                                         })
                                         .on_customize(open_dialog),
@@ -201,14 +192,8 @@ impl RenderOnce for Legal02 {
                         .is_open(state.is_dialog_open)
                         .when_some(pressed, |parent, pressed| parent.pressed(pressed))
                         .on_switch(switch_category)
-                        .on_accept_all({
-                            let decide = decide;
-                            move |()| decide(ConsentAction::AcceptedAll)
-                        })
-                        .on_reject_all({
-                            let decide = decide;
-                            move |()| decide(ConsentAction::RejectedAll)
-                        })
+                        .on_accept_all({ move |()| decide(ConsentAction::AcceptedAll) })
+                        .on_reject_all({ move |()| decide(ConsentAction::RejectedAll) })
                         .on_save(move |()| decide(ConsentAction::ChoicesSaved))
                         .on_close(close_dialog),
                 )

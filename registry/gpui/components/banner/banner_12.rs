@@ -131,7 +131,6 @@ impl RenderOnce for Banner12 {
         let slide = use_layout_slide(window, cx);
         slide.follow(update_label_of(current), &SHIFT_TRANSITION, reduce);
         use_cleanup_effect(window, cx, {
-            let is_updating = is_updating;
             move || {
                 if !is_updating() {
                     return;

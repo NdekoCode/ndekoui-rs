@@ -180,7 +180,6 @@ impl RenderOnce for CommandPalette03 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let shelf = use_signal(window, cx, Shelf::new);
         let pin_lit = {
-            let shelf = shelf;
             move |_: ClickEvent| {
                 let lit = shelf.peek().lit;
                 if let Some(index) = lit {
@@ -189,7 +188,6 @@ impl RenderOnce for CommandPalette03 {
             }
         };
         let forget_lit = {
-            let shelf = shelf;
             move |_: ClickEvent| {
                 let lit = shelf.peek().lit;
                 if let Some(index) = lit {
@@ -213,10 +211,7 @@ impl RenderOnce for CommandPalette03 {
                     CommandRoot::new()
                         .look(inner_look())
                         .label("Open a document")
-                        .on_value_change({
-                            let shelf = shelf;
-                            move |next: String| shelf.write().light(&next)
-                        })
+                        .on_value_change({ move |next: String| shelf.write().light(&next) })
                         .child(
                             CommandInput::new()
                                 .placeholder("Open a document")
@@ -233,8 +228,6 @@ impl RenderOnce for CommandPalette03 {
                                                 .key(index)
                                                 .value(DOCUMENTS[index].name)
                                                 .on_select({
-                                                    let index = index;
-                                                    let shelf = shelf;
                                                     move |_: String| shelf.write().open(index)
                                                 })
                                                 .child(

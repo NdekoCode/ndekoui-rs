@@ -106,7 +106,6 @@ impl RenderOnce for Auth04 {
         let is_code = state.step == AuthStep::Code;
         let is_workspace = state.step == AuthStep::Workspace;
         let after_of = {
-            let session = session;
             move |action: AuthAction| {
                 let current = session.state();
                 reducer(&current, &action)
@@ -114,7 +113,6 @@ impl RenderOnce for Auth04 {
         };
 
         let act_and_land = {
-            let session = session;
             move |action: AuthAction| {
                 session.act(action);
                 focus_later(HEADING);
@@ -122,10 +120,6 @@ impl RenderOnce for Auth04 {
         };
 
         let request_code = {
-            let act_and_land = act_and_land;
-            let after_of = after_of;
-            let session = session;
-            let timeouts = timeouts;
             move |_: ()| {
                 let after = after_of(AuthAction::CodeRequested);
                 session.act(AuthAction::CodeRequested);
@@ -142,9 +136,6 @@ impl RenderOnce for Auth04 {
         };
 
         let press_provider = {
-            let act_and_land = act_and_land;
-            let session = session;
-            let timeouts = timeouts;
             move |id: ProviderId| {
                 session.act(AuthAction::ProviderPressed { id });
                 let returned = {
@@ -156,9 +147,6 @@ impl RenderOnce for Auth04 {
         };
 
         let submit_code = {
-            let after_of = after_of;
-            let session = session;
-            let timeouts = timeouts;
             move |_: ()| {
                 let after = after_of(AuthAction::CodeSubmitted);
                 session.act(AuthAction::CodeSubmitted);
@@ -181,8 +169,6 @@ impl RenderOnce for Auth04 {
         };
 
         let resend = {
-            let session = session;
-            let timeouts = timeouts;
             move |_: ()| {
                 session.act(AuthAction::ResendPressed);
                 let faded = {
@@ -194,8 +180,6 @@ impl RenderOnce for Auth04 {
         };
 
         let restart_sign_in = {
-            let act_and_land = act_and_land;
-            let timeouts = timeouts;
             move |_: ()| {
                 timeouts.clear_all();
                 act_and_land(AuthAction::Restarted);
@@ -203,8 +187,6 @@ impl RenderOnce for Auth04 {
         };
 
         let open_when_ready = {
-            let act_and_land = act_and_land;
-            let timeouts = timeouts;
             move || {
                 let open = {
                     let act_and_land = act_and_land;
@@ -215,8 +197,6 @@ impl RenderOnce for Auth04 {
         };
 
         let pick = {
-            let act_and_land = act_and_land;
-            let open_when_ready = open_when_ready;
             move |id: String| {
                 act_and_land(AuthAction::WorkspacePicked { id });
                 open_when_ready();
@@ -224,7 +204,6 @@ impl RenderOnce for Auth04 {
         };
 
         let toggle_create = {
-            let session = session;
             move |_: ()| {
                 let was_open = session.state().is_creating;
                 session.act(AuthAction::CreateToggled);
@@ -234,7 +213,6 @@ impl RenderOnce for Auth04 {
         };
 
         let create = {
-            let session = session;
             move |_: ()| {
                 let after = after_of(AuthAction::CreateSubmitted);
                 session.act(AuthAction::CreateSubmitted);
@@ -251,7 +229,6 @@ impl RenderOnce for Auth04 {
         let switch_workspace = move |_: ()| act_and_land(AuthAction::SwitchPressed);
 
         let replay = {
-            let session = session;
             move |_: ()| {
                 timeouts.clear_all();
                 session.restart();
@@ -282,7 +259,6 @@ impl RenderOnce for Auth04 {
                                                 parent.pressed(pressed)
                                             })
                                             .on_action({
-                                                let session = session;
                                                 move |action: AuthAction| session.act(action)
                                             })
                                             .on_request(request_code)
@@ -296,7 +272,6 @@ impl RenderOnce for Auth04 {
                                                 parent.pressed(pressed)
                                             })
                                             .on_action({
-                                                let session = session;
                                                 move |action: AuthAction| session.act(action)
                                             })
                                             .on_submit(submit_code)
@@ -311,7 +286,6 @@ impl RenderOnce for Auth04 {
                                                 parent.pressed(pressed)
                                             })
                                             .on_action({
-                                                let session = session;
                                                 move |action: AuthAction| session.act(action)
                                             })
                                             .on_pick(pick)

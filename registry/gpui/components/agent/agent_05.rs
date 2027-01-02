@@ -664,12 +664,9 @@ impl RenderOnce for Agent05 {
         let pressed_retry_id = pressed_id_of(pressed, "retry", "page-reader");
         let kept = use_kept_height(window, cx);
         let approve = EventHandler::new({
-            let session = session;
             move |approval_id: String| session.act(TreeAction::Approve(approval_id))
         });
         let retry = EventHandler::new({
-            let session = session;
-            let timeouts = timeouts;
             move |agent_id: String| {
                 let landed_id = agent_id.clone();
                 session.act(TreeAction::Retry(agent_id));
@@ -683,7 +680,6 @@ impl RenderOnce for Agent05 {
             }
         });
         let replay = {
-            let session = session;
             move |_| {
                 timeouts.clear_all();
                 session.restart();
@@ -957,11 +953,8 @@ impl RenderOnce for AgentTree {
         let key_rows = rows.clone();
         let key_approvals = approvals.clone();
         let handle_key = use_callback(window, cx, {
-            let focused_id = focused_id;
-            let folded = folded;
             let on_approve = on_approve.clone();
             let on_retry = on_retry.clone();
-            let quiet_ids = quiet_ids;
             move |pressed: RowKey| {
                 let RowKey { event, agent_id } = pressed;
                 let found = row_with_id(&key_rows, &agent_id);
@@ -1046,7 +1039,6 @@ impl RenderOnce for AgentTree {
         });
         let toggle_rows = rows.clone();
         let toggle_row = use_callback(window, cx, {
-            let quiet_ids = quiet_ids;
             move |agent_id: String| {
                 let found = row_with_id(&toggle_rows, &agent_id);
                 let Some((_, row)) = found else {
@@ -1088,10 +1080,7 @@ impl RenderOnce for AgentTree {
                     let handle_key = handle_key.clone();
                     move |event| handle_key.call(event)
                 })
-                .on_focus({
-                    let focused_id = focused_id;
-                    move |agent_id: String| focused_id.set(Some(agent_id))
-                })
+                .on_focus({ move |agent_id: String| focused_id.set(Some(agent_id)) })
                 .on_toggle({
                     let toggle_row = toggle_row.clone();
                     move |event| toggle_row.call(event)

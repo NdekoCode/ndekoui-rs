@@ -107,7 +107,6 @@ impl RenderOnce for HoldButton {
 
         let is_holding = use_signal(window, cx, || false);
         use_cleanup_effect(window, cx, {
-            let is_holding = is_holding;
             move || {
                 if !is_holding() {
                     return;
@@ -125,7 +124,6 @@ impl RenderOnce for HoldButton {
             }
         });
         let press_key = {
-            let is_holding = is_holding;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 if !is_hold_key(&key) {
@@ -142,31 +140,13 @@ impl RenderOnce for HoldButton {
             .r#type("button")
             .size(ButtonSize::Lg)
             .disabled(disabled)
-            .on_pointer_down({
-                let is_holding = is_holding;
-                move |_| is_holding.set(true)
-            })
-            .on_pointer_up({
-                let is_holding = is_holding;
-                move |_| is_holding.set(false)
-            })
-            .on_pointer_leave({
-                let is_holding = is_holding;
-                move |_| is_holding.set(false)
-            })
-            .on_pointer_cancel({
-                let is_holding = is_holding;
-                move |_| is_holding.set(false)
-            })
+            .on_pointer_down({ move |_| is_holding.set(true) })
+            .on_pointer_up({ move |_| is_holding.set(false) })
+            .on_pointer_leave({ move |_| is_holding.set(false) })
+            .on_pointer_cancel({ move |_| is_holding.set(false) })
             .on_key_down(press_key)
-            .on_key_up({
-                let is_holding = is_holding;
-                move |_| is_holding.set(false)
-            })
-            .on_blur({
-                let is_holding = is_holding;
-                move |_| is_holding.set(false)
-            })
+            .on_key_up({ move |_| is_holding.set(false) })
+            .on_blur({ move |_| is_holding.set(false) })
             .on_context_menu(move |_: ClickEvent| prevent_default())
             .child(
                 div()

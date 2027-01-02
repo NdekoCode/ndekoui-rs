@@ -247,10 +247,7 @@ impl RenderOnce for TaskGroup {
             Look::new().sticky().top_9().z(10).h_9(),
         ]);
         let add_label = format!("Add a task to {}", meta.name);
-        let create = {
-            let status = status;
-            move |title: String| on_create.call((status, title))
-        };
+        let create = { move |title: String| on_create.call((status, title)) };
         div()
             .look(presence.look())
             .role(Role::RowGroup)
@@ -276,10 +273,7 @@ impl RenderOnce for TaskGroup {
                                     .look(fold_button_look())
                                     .aria_expanded(is_open)
                                     .aria_label(fold_label)
-                                    .on_click({
-                                        let status = status;
-                                        move |_| on_toggle_collapsed.call(status)
-                                    })
+                                    .on_click({ move |_| on_toggle_collapsed.call(status) })
                                     .child(
                                         ChevronDownIcon::new().look(chevron_look_of(is_collapsed)),
                                     ),
@@ -317,10 +311,7 @@ impl RenderOnce for TaskGroup {
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::IconSm)
                                     .aria_label(add_label)
-                                    .on_click({
-                                        let status = status;
-                                        move |_| on_start_draft.call(status)
-                                    })
+                                    .on_click({ move |_| on_start_draft.call(status) })
                                     .child(PlusIcon::new()),
                             ),
                     ),

@@ -307,7 +307,6 @@ impl RenderOnce for Crypto11 {
         let is_done = leg() == Some(LEGS.len());
 
         use_cleanup_effect(window, cx, {
-            let leg = leg;
             move || {
                 let Some(current) = leg() else {
                     return;
@@ -327,8 +326,6 @@ impl RenderOnce for Crypto11 {
         });
 
         let flip = {
-            let from = from;
-            let to = to;
             move |_| {
                 let source = from();
                 from.set(to());
@@ -362,10 +359,7 @@ impl RenderOnce for Crypto11 {
                                     .label("From")
                                     .value(from())
                                     .disabled(is_moving)
-                                    .on_change({
-                                        let from = from;
-                                        move |next: String| from.set(next)
-                                    }),
+                                    .on_change({ move |next: String| from.set(next) }),
                             )
                             .child(
                                 Button::new()
@@ -381,10 +375,7 @@ impl RenderOnce for Crypto11 {
                                     .label("To")
                                     .value(to())
                                     .disabled(is_moving)
-                                    .on_change({
-                                        let to = to;
-                                        move |next: String| to.set(next)
-                                    }),
+                                    .on_change({ move |next: String| to.set(next) }),
                             ),
                     )
                     .map(|parent| {
@@ -442,10 +433,7 @@ impl RenderOnce for Crypto11 {
                             .look(Look::new().w_full())
                             .size(ButtonSize::Lg)
                             .disabled(problem.is_some() || is_moving)
-                            .on_click({
-                                let is_asking = is_asking;
-                                move |_| is_asking.set(true)
-                            })
+                            .on_click({ move |_| is_asking.set(true) })
                             .map(|parent| {
                                 if is_moving {
                                     return parent.child("Bridge in progress");

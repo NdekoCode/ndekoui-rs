@@ -62,8 +62,6 @@ impl RenderOnce for Auth12 {
         let email_error = use_signal(window, cx, || None::<String>);
 
         use_delay(window, cx, is_joining, JOIN_MS, {
-            let is_joining = is_joining;
-            let step = step;
             move || {
                 is_joining.set(false);
                 step.set(JOINED);
@@ -72,9 +70,6 @@ impl RenderOnce for Auth12 {
         });
 
         let join = {
-            let email = email;
-            let email_error = email_error;
-            let is_joining = is_joining;
             move |_: FormEvent| {
                 prevent_default();
                 if is_joining() {
@@ -92,8 +87,6 @@ impl RenderOnce for Auth12 {
         };
 
         let leave = {
-            let email = email;
-            let step = step;
             move |_| {
                 email.set(String::new());
                 step.set(FORM);

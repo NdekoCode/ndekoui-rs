@@ -69,7 +69,6 @@ impl RenderOnce for CheckIn {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { index, journal, .. } = self;
 
-        let journal = journal;
         let habit = journal.read().habits[index];
         let amount = journal.read().amount(index);
         let is_met = journal.read().has_met(index);
@@ -159,11 +158,7 @@ impl RenderOnce for CheckIn {
                                 habit.amount_text(habit.step),
                                 habit.name
                             ))
-                            .on_click({
-                                let index = index;
-                                let journal = journal;
-                                move |_| journal.write().remove(index)
-                            })
+                            .on_click({ move |_| journal.write().remove(index) })
                             .child(MinusIcon::new()),
                     )
                     .child(

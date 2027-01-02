@@ -180,10 +180,7 @@ impl RenderOnce for ChoiceRow {
         div().child(
             html::button()
                 .look(cn([choice_look(), focus_ring()]))
-                .on_click({
-                    let way = way;
-                    move |_| on_pick.call(way)
-                })
+                .on_click({ move |_| on_pick.call(way) })
                 .child(
                     div()
                         .look(choice_tile_look())
@@ -275,30 +272,16 @@ impl RenderOnce for AuthKit15 {
         let has_moved = use_signal(window, cx, || false);
         let backup = use_signal(window, cx, String::new);
         let backup_error = use_signal(window, cx, || None::<String>);
-        let check = use_code_check(window, cx, PREVIEW_CODE, {
-            let step = step;
-            move || step.set(Step::Done)
-        });
+        let check = use_code_check(window, cx, PREVIEW_CODE, { move || step.set(Step::Done) });
         use_after(
             window,
             cx,
-            {
-                let step = step;
-                move || step() == Step::Challenge(Way::SecurityKey)
-            },
+            { move || step() == Step::Challenge(Way::SecurityKey) },
             KEY_MS,
-            {
-                let step = step;
-                move || step.set(Step::Done)
-            },
+            { move || step.set(Step::Done) },
         );
 
         let pick = {
-            let backup = backup;
-            let backup_error = backup_error;
-            let check = check;
-            let has_moved = has_moved;
-            let step = step;
             move |way: Way| {
                 check.reset();
                 backup.set(String::new());
@@ -307,37 +290,26 @@ impl RenderOnce for AuthKit15 {
                 step.set(Step::Challenge(way));
             }
         };
-        let choose = {
-            let step = step;
-            move |_: ()| step.set(Step::Choosing)
-        };
+        let choose = { move |_: ()| step.set(Step::Choosing) };
         let start_over = {
-            let check = check;
-            let step = step;
             move |_: ()| {
                 check.reset();
                 step.set(Step::Challenge(Way::App));
             }
         };
         let submit_code = {
-            let check = check;
             move |_: FormEvent| {
                 prevent_default();
                 check.submit();
             }
         };
         let change_backup = {
-            let backup = backup;
-            let backup_error = backup_error;
             move |text: String| {
                 backup.set(text);
                 backup_error.set(None);
             }
         };
         let submit_backup = {
-            let backup = backup;
-            let backup_error = backup_error;
-            let step = step;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = backup_problem_of(&backup.peek());
@@ -349,7 +321,6 @@ impl RenderOnce for AuthKit15 {
             }
         };
         let resend = {
-            let check = check;
             move |_: ()| {
                 check.reset();
                 toast::success("Another text would be on its way", ToastOptions::new());
@@ -358,7 +329,6 @@ impl RenderOnce for AuthKit15 {
 
         let current = step();
         let shown_step = Drawing::new({
-            let current = current;
             move || match current {
                 Step::Challenge(Way::SecurityKey) => Roots::new()
                     .child(WayHead::new(Way::SecurityKey))

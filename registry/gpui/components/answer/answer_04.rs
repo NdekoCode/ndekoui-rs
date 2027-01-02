@@ -1066,7 +1066,6 @@ impl RenderOnce for Answer04 {
         let announcement = announcement_of(&thinking.snapshot, &answer.snapshot);
         let thinking_store = thinking.store.clone();
         let answer_now = {
-            let is_cut = is_cut;
             move |()| {
                 let snapshot = thinking_store.snapshot();
                 let unfinished = snapshot.plan.iter().filter(|step| is_unfinished(step));

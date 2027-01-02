@@ -33,10 +33,7 @@ impl RenderOnce for Input49 {
                     .look(Look::new().tabular())
                     .id(expiry_id)
                     .when_some(payment.expiry_date(), |parent, value| parent.value(value))
-                    .on_input({
-                        let payment = payment;
-                        move |event| payment.change_expiry_date(event)
-                    })
+                    .on_input({ move |event| payment.change_expiry_date(event) })
                     .on_key_down(move |event| payment.leave_expiry_date(event))
                     .placeholder(payment.expiry_date_placeholder())
                     .attributes(attributes),

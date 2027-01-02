@@ -98,15 +98,10 @@ impl RenderOnce for Trading02 {
         let loaded = use_signal(window, cx, || Interval::Day);
         let periods = use_signal(window, cx, || vec![20_usize]);
         let shows_volume = use_signal(window, cx, || true);
-        let candles = use_memo(window, cx, {
-            let loaded = loaded;
-            move || interval_candles(loaded())
-        });
+        let candles = use_memo(window, cx, { move || interval_candles(loaded()) });
         let is_loading = wanted() != loaded();
 
         use_cleanup_effect(window, cx, {
-            let loaded = loaded;
-            let wanted = wanted;
             move || {
                 let next = wanted();
                 let is_ready = next == loaded();
@@ -221,8 +216,6 @@ impl RenderOnce for Trading02 {
                                                     .key(period)
                                                     .checked(periods.read().contains(&period))
                                                     .on_checked_change({
-                                                        let period = period;
-                                                        let periods = periods;
                                                         move |is_on: bool| {
                                                             let next = with_period(
                                                                 &periods.peek(),
@@ -239,7 +232,6 @@ impl RenderOnce for Trading02 {
                                                 DropdownMenuCheckboxItem::new()
                                                     .checked(shows_volume())
                                                     .on_checked_change({
-                                                        let shows_volume = shows_volume;
                                                         move |is_on: bool| shows_volume.set(is_on)
                                                     })
                                                     .child("Volume"),

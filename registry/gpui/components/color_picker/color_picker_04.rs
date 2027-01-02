@@ -249,13 +249,8 @@ impl RenderOnce for ColorPicker04 {
             .find(|stop| stop.id == active())
             .copied();
         let count = stops.read().len();
-        let track_width = {
-            let track = track;
-            move || track.size().map_or(1.0, |size| size.width.max(1.0))
-        };
+        let track_width = { move || track.size().map_or(1.0, |size| size.width.max(1.0)) };
         let remove = {
-            let active = active;
-            let stops = stops;
             move || {
                 let next = remove_stop(&mut stops.write(), *active.peek());
                 if let Some(next) = next {
@@ -264,9 +259,6 @@ impl RenderOnce for ColorPicker04 {
             }
         };
         let add = {
-            let active = active;
-            let stops = stops;
-            let track_width = track_width;
             move |event: PointerEvent| {
                 let is_primary = event.trigger_button() == Some(MouseButton::Left);
                 if !is_primary {
@@ -280,8 +272,6 @@ impl RenderOnce for ColorPicker04 {
             }
         };
         let grab = {
-            let active = active;
-            let drag = drag;
             move |event: PointerEvent, stop: Stop| {
                 stop_propagation();
                 active.set(stop.id);
@@ -289,8 +279,6 @@ impl RenderOnce for ColorPicker04 {
             }
         };
         let follow = {
-            let drag = drag;
-            let stops = stops;
             move |event: PointerEvent, id: u32| {
                 let Some((pointer, at)) = drag() else {
                     return;
@@ -300,8 +288,6 @@ impl RenderOnce for ColorPicker04 {
             }
         };
         let press_key = {
-            let remove = remove;
-            let stops = stops;
             move |event: KeyDownEvent, stop: Stop| {
                 let key = html::key_of(&event).to_string();
                 let is_removal = key == "Delete" || key == "Backspace";
@@ -373,30 +359,21 @@ impl RenderOnce for ColorPicker04 {
                                                     .data("active", active() == stop.id)
                                                     .captures_pointer(true)
                                                     .on_focus({
-                                                        let active = active;
-                                                        let stop = stop;
                                                         move |_| active.set(stop.id)
                                                     })
                                                     .on_pointer_down({
-                                                        let grab = grab;
-                                                        let stop = stop;
                                                         move |event| grab(event, stop)
                                                     })
                                                     .on_pointer_move({
-                                                        let follow = follow;
-                                                        let stop = stop;
                                                         move |event| follow(event, stop.id)
                                                     })
                                                     .on_pointer_up({
-                                                        let drag = drag;
                                                         move |_| drag.set(None)
                                                     })
                                                     .on_pointer_cancel({
-                                                        let drag = drag;
                                                         move |_| drag.set(None)
                                                     })
                                                     .on_key_down({
-                                                        let press_key = press_key;
                                                         move |event| press_key(event, stop)
                                                     })
                                             }),
@@ -425,7 +402,6 @@ impl RenderOnce for ColorPicker04 {
                                     .value(kind())
                                     .segments(kind_segments())
                                     .on_value_change({
-                                        let kind = kind;
                                         move |next| kind.set(next)
                                     }),
                             )
@@ -434,7 +410,6 @@ impl RenderOnce for ColorPicker04 {
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::Sm)
                                     .on_click({
-                                        let stops = stops;
                                         move |_| reverse(&mut stops.write())
                                     })
                                     .child(ArrowLeftRightIcon::new())
@@ -477,7 +452,6 @@ impl RenderOnce for ColorPicker04 {
                                                 .large_step(15.0)
                                                 .thumb_labels(vec!["Angle".to_string()])
                                                 .on_value_change({
-                                                    let angle = angle;
                                                     move |values: Vec<f64>| {
                                                         angle.set(values.first().copied().unwrap_or_default())
                                                     }

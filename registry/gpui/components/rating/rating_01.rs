@@ -229,7 +229,6 @@ impl RenderOnce for Rating01 {
                                                                             .size(RatingSize::Default)
                                                                             .value(scores.read()[index])
                                                                             .on_value_change({
-                                                                                let scores = scores;
                                                                                 move |next: f64| scores.write()[index] = next
                                                                             }),
                                                                     ),

@@ -313,8 +313,6 @@ impl RenderOnce for Auth08 {
         let role = role_of(&role_id.read()).unwrap_or(&ROLES[0]);
 
         use_delay(window, cx, is_creating, CREATE_MS, {
-            let is_creating = is_creating;
-            let step = step;
             move || {
                 is_creating.set(false);
                 step.set(Step::Done);
@@ -322,11 +320,6 @@ impl RenderOnce for Auth08 {
         });
 
         let open_form = {
-            let choice = choice;
-            let detail = detail;
-            let detail_error = detail_error;
-            let has_moved = has_moved;
-            let step = step;
             move |_| {
                 has_moved.set(true);
                 detail.set(String::new());
@@ -337,13 +330,6 @@ impl RenderOnce for Auth08 {
         };
 
         let submit = {
-            let detail = detail;
-            let detail_error = detail_error;
-            let email = email;
-            let email_error = email_error;
-            let is_creating = is_creating;
-            let name = name;
-            let name_error = name_error;
             move |_: FormEvent| {
                 prevent_default();
                 if is_creating() {
@@ -369,7 +355,6 @@ impl RenderOnce for Auth08 {
         let takes_focus = *has_moved.peek();
 
         let shown_step = Drawing::new({
-            let current = current;
             move || match current {
                 Step::Choose => Roots::new()
                     .child(

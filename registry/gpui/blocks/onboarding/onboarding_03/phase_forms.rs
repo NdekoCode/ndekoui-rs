@@ -237,10 +237,7 @@ fn tool_row(
                 .state(morph_state_of(status))
                 .labels(connect_labels())
                 .idle_icon(move || PlugIcon::new().into_any_element())
-                .on_click({
-                    let id = id;
-                    move |_| on_connect.call(id)
-                }),
+                .on_click({ move |_| on_connect.call(id) }),
         )
         .child(
             div()

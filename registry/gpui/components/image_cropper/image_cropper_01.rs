@@ -124,10 +124,6 @@ impl RenderOnce for ImageCropper01 {
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let zoom_spring = use_zoom_spring(window, cx, MIN_ZOOM);
         let start_cropping = use_callback(window, cx, {
-            let crop_area = crop_area;
-            let is_dialog_open = is_dialog_open;
-            let target_zoom = target_zoom;
-            let zoom_spring = zoom_spring;
             move |_added: Vec<FileWithPreview>| {
                 crop_area.set(None);
                 jump_to_zoom(target_zoom, zoom_spring, MIN_ZOOM);
@@ -152,8 +148,6 @@ impl RenderOnce for ImageCropper01 {
             InitialFocusTarget::Element(target_id)
         });
         let change_zoom_from_slider = {
-            let target_zoom = target_zoom;
-            let zoom_spring = zoom_spring;
             move |values: Vec<f64>| {
                 let next_zoom = first_value_of(&values);
                 if should_reduce_motion() {
@@ -166,9 +160,6 @@ impl RenderOnce for ImageCropper01 {
         };
         let preview_to_crop = preview_url.clone();
         let apply_crop = {
-            let crop_area = crop_area;
-            let cropped = cropped;
-            let is_dialog_open = is_dialog_open;
             move |_| {
                 let preview = preview_to_crop.clone();
                 let ready = preview.zip(crop_area());
@@ -231,10 +222,7 @@ impl RenderOnce for ImageCropper01 {
             .child(
                 Dialog::new()
                     .open(is_dialog_open())
-                    .on_open_change({
-                        let is_dialog_open = is_dialog_open;
-                        move |open: bool| is_dialog_open.set(open)
-                    })
+                    .on_open_change({ move |open: bool| is_dialog_open.set(open) })
                     .child(
                         DialogContent::new()
                             .look(Look::new().gap_0().p_0().sm(|look| look.max_w(rems(35.0))))

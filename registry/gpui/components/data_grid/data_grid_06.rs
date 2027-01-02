@@ -108,10 +108,7 @@ fn view_button(view: &'static View, choices: Signal<Vec<Choice>>) -> AnyElement 
         .variant(variant)
         .size(ButtonSize::Sm)
         .aria_pressed(is_current)
-        .on_click({
-            let view = view;
-            move |_| choices.set(choices_of(view.columns))
-        })
+        .on_click({ move |_| choices.set(choices_of(view.columns)) })
         .child(view.name)
         .into_any_element()
 }
@@ -211,10 +208,7 @@ impl RenderOnce for DataGrid06 {
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Sm)
                             .aria_expanded(is_open())
-                            .on_click({
-                                let is_open = is_open;
-                                move |_| is_open.toggle()
-                            })
+                            .on_click({ move |_| is_open.toggle() })
                             .child(Columns3Icon::new())
                             .child("Columns"),
                     ),
@@ -296,7 +290,6 @@ impl RenderOnce for DataGrid06 {
                                                 .size(ButtonSize::IconSm)
                                                 .aria_label("Bring back the first columns")
                                                 .on_click({
-                                                    let choices = choices;
                                                     move |_| choices.set(choices_of(&COLUMNS))
                                                 })
                                                 .child(RotateCcwIcon::new()),
@@ -307,10 +300,7 @@ impl RenderOnce for DataGrid06 {
                                         .items(choices())
                                         .aria_label("Columns in order")
                                         .has_handle(true)
-                                        .on_reorder({
-                                            let choices = choices;
-                                            move |next: Vec<Choice>| choices.set(next)
-                                        })
+                                        .on_reorder({ move |next: Vec<Choice>| choices.set(next) })
                                         .get_key(move |choice: Choice| key_of(choice))
                                         .get_label(move |choice: Choice| key_of(choice))
                                         .render_item(move |choice: Choice| {

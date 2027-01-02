@@ -116,10 +116,6 @@ impl RenderOnce for TagsInput01 {
         let invites = use_signal(window, cx, Vec::<Invite>::new);
         let is_sending = use_signal(window, cx, || false);
         use_cleanup_effect(window, cx, {
-            let emails = emails;
-            let invites = invites;
-            let is_sending = is_sending;
-            let role = role;
             move || {
                 if !is_sending() {
                     return;
@@ -182,8 +178,6 @@ impl RenderOnce for TagsInput01 {
                     .value(emails())
                     .disabled(is_sending())
                     .validate({
-                        let emails = emails;
-                        let invites = invites;
                         move |email: String| {
                             problem_of(&email, &invites.read(), emails.read().len())
                         }
@@ -210,10 +204,7 @@ impl RenderOnce for TagsInput01 {
                     .child(
                         Button::new()
                             .disabled(count == 0 || is_sending())
-                            .on_click({
-                                let is_sending = is_sending;
-                                move |_| is_sending.set(true)
-                            })
+                            .on_click({ move |_| is_sending.set(true) })
                             .child(send_label_of(count, is_sending())),
                     ),
             )
@@ -264,7 +255,6 @@ impl RenderOnce for TagsInput01 {
                                             invite.email
                                         ))
                                         .on_click({
-                                            let invites = invites;
                                             move |_| {
                                                 invites
                                                     .write()

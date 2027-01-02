@@ -288,14 +288,10 @@ impl RenderOnce for Payment01 {
         let card = card_of(&current.number);
 
         use_work(window, cx, is_saving, SAVE_MS, {
-            let is_saved = is_saved;
             move || is_saved.set(true)
         });
 
         let submit = {
-            let draft = draft;
-            let has_tried = has_tried;
-            let is_saving = is_saving;
             move |_: FormEvent| {
                 prevent_default();
                 has_tried.set(true);
@@ -306,8 +302,6 @@ impl RenderOnce for Payment01 {
             }
         };
         let restart = {
-            let draft = draft;
-            let is_saved = is_saved;
             move |_| {
                 draft.set(Draft::default());
                 has_tried.set(false);
@@ -361,7 +355,6 @@ impl RenderOnce for Payment01 {
                                             .placeholder("1234 1234 1234 1234")
                                             .value(current.number.clone())
                                             .on_value_change({
-                                                let draft = draft;
                                                 move |typed: String| {
                                                     let number = number_after(&typed);
                                                     draft.write().number = number;
@@ -403,7 +396,6 @@ impl RenderOnce for Payment01 {
                                     .placeholder("Ines Varga")
                                     .value(current.name.clone())
                                     .on_value_change({
-                                        let draft = draft;
                                         move |typed: String| draft.write().name = typed
                                     }),
                             )
@@ -427,7 +419,6 @@ impl RenderOnce for Payment01 {
                                             .placeholder("MM / YY")
                                             .value(current.expiry.clone())
                                             .on_value_change({
-                                                let draft = draft;
                                                 move |typed: String| {
                                                     let expiry =
                                                         expiry_after(&typed, &draft().expiry);
@@ -451,10 +442,7 @@ impl RenderOnce for Payment01 {
                                             .look(Look::new().tabular())
                                             .placeholder("123")
                                             .value(current.code.clone())
-                                            .on_focus({
-                                                let is_turned = is_turned;
-                                                move |_| is_turned.set(true)
-                                            })
+                                            .on_focus({ move |_| is_turned.set(true) })
                                             .on_blur(move |_| is_turned.set(false))
                                             .on_value_change(move |typed: String| {
                                                 let code = code_after(&typed, &draft().number);

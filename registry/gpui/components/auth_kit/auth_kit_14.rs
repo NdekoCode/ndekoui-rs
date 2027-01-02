@@ -152,18 +152,9 @@ impl RenderOnce for AuthKit14 {
         let step = use_signal(window, cx, || Step::Codes);
         let set = use_signal(window, cx, || 0_usize);
         let is_saved = use_signal(window, cx, || false);
-        let open_codes = {
-            let step = step;
-            move |_: ()| step.set(Step::Codes)
-        };
-        let ask_replace = {
-            let step = step;
-            move |_: ()| step.set(Step::Replacing)
-        };
+        let open_codes = { move |_: ()| step.set(Step::Codes) };
+        let ask_replace = { move |_: ()| step.set(Step::Replacing) };
         let replace = {
-            let is_saved = is_saved;
-            let set = set;
-            let step = step;
             move |_: ClickEvent| {
                 let next = next_set_of(*set.peek());
                 set.set(next);
@@ -179,7 +170,6 @@ impl RenderOnce for AuthKit14 {
         let current = step();
         let shown_set = set();
         let shown_step = Drawing::new({
-            let current = current;
             move || {
                 match current {
                 Step::Codes => {

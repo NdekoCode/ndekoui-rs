@@ -107,11 +107,7 @@ impl RenderOnce for FloatingToolbar {
                     .aria_label(label)
                     .pressed(editor.is_marked(marker))
                     .on_mouse_down(move |_: ClickEvent| prevent_default())
-                    .on_pressed_change({
-                        let editor = editor;
-                        let marker = marker;
-                        move |_| editor.mark(marker)
-                    })
+                    .on_pressed_change({ move |_| editor.mark(marker) })
                     .child(mark_icon_of(marker))
             }))
             .child(
@@ -131,11 +127,7 @@ impl RenderOnce for FloatingToolbar {
                     .aria_label(choice.label())
                     .pressed(kind == Some(choice))
                     .on_mouse_down(move |_: ClickEvent| prevent_default())
-                    .on_pressed_change({
-                        let choice = choice;
-                        let editor = editor;
-                        move |_| editor.pick_kind(choice)
-                    })
+                    .on_pressed_change({ move |_| editor.pick_kind(choice) })
                     .child(kind_icon_of(choice))
             }))
             .into_any_element()

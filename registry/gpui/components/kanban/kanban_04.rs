@@ -404,12 +404,10 @@ impl RenderOnce for Kanban04 {
         let opened = use_signal(window, cx, || None::<String>);
         let is_open = use_signal(window, cx, || false);
         let label_of = use_callback(window, cx, {
-            let tasks = tasks;
             move |id: String| title_of(&tasks.read(), &id)
         });
         let zone_label_of = use_callback(window, cx, |id: String| stage_label_of(&id));
         let face = use_callback(window, cx, {
-            let tasks = tasks;
             move |id: String| {
                 let task = tasks.read().iter().find(|task| task.id == id).cloned();
                 if let Some(task) = task {
@@ -420,9 +418,6 @@ impl RenderOnce for Kanban04 {
             }
         });
         let tools = use_callback(window, cx, {
-            let is_open = is_open;
-            let opened = opened;
-            let tasks = tasks;
             move |id: String| {
                 let task = tasks.read().iter().find(|task| task.id == id).cloned();
                 let Some(task) = task else {
@@ -542,24 +537,18 @@ impl RenderOnce for Kanban04 {
             .child(
                 Sheet::new()
                     .open(is_open())
-                    .on_open_change({
-                        let is_open = is_open;
-                        move |next: bool| is_open.set(next)
-                    })
+                    .on_open_change({ move |next: bool| is_open.set(next) })
                     .child(SheetContent::new().when_some(shown, |parent, task| {
                         parent.children(
                             TaskSheet::new(task)
                                 .is_finished(is_finished)
                                 .on_toggle({
-                                    let opened = opened;
-                                    let tasks = tasks;
                                     move |index: usize| {
                                         let id = opened.peek().clone().unwrap_or_default();
                                         toggled(&mut tasks.write(), &id, index);
                                     }
                                 })
                                 .on_note({
-                                    let opened = opened;
                                     move |note: String| {
                                         let id = opened.peek().clone().unwrap_or_default();
                                         noted(&mut tasks.write(), &id, note);

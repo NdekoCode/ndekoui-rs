@@ -236,10 +236,8 @@ impl Tree07 {
 impl RenderOnce for Tree07 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let open_before_search: OpenBeforeSearch = use_signal(window, cx, || None);
-        let open_on_search = {
-            let open_before_search = open_before_search;
-            move |tree: TreeInstance| open_every_folder(tree, open_before_search)
-        };
+        let open_on_search =
+            { move |tree: TreeInstance| open_every_folder(tree, open_before_search) };
         let features = TreeFeatures {
             selection: true,
             expand_all: true,
@@ -264,23 +262,18 @@ impl RenderOnce for Tree07 {
                             .look(Look::new().pl_8().pr_20())
                             .value(query)
                             .on_value_change({
-                                let open_before_search = open_before_search;
-                                let tree = tree;
                                 move |value: String| type_query(tree, open_before_search, value)
                             })
                             .on_blur({
-                                let tree = tree;
                                 move |_| {
                                     tree.close_search();
                                     open_before_search.set(None);
                                 }
                             })
                             .on_key_down({
-                                let tree = tree;
                                 move |event: KeyDownEvent| tree.on_search_key_down(&event)
                             })
                             .on_mounted({
-                                let tree = tree;
                                 move |event: FocusHandle| tree.register_search_input(event)
                             })
                             .r#type("search")

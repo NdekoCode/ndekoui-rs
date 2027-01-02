@@ -52,7 +52,6 @@ impl RenderOnce for AccountRow {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { account, hub, .. } = self;
 
-        let hub = hub;
         let name = account.name;
         let service = service_named(name);
         let is_open = hub.read().opened == Some(name);
@@ -114,11 +113,7 @@ impl RenderOnce for AccountRow {
                             Button::new()
                                 .variant(ButtonVariant::Outline)
                                 .size(ButtonSize::Sm)
-                                .on_click({
-                                    let hub = hub;
-                                    let name = name;
-                                    move |_| hub.write().ask(name)
-                                })
+                                .on_click({ move |_| hub.write().ask(name) })
                                 .child("Renew access"),
                         )
                     })
@@ -128,11 +123,7 @@ impl RenderOnce for AccountRow {
                             .size(ButtonSize::IconSm)
                             .aria_expanded(is_open)
                             .aria_label(format!("{} {name}", detail_label_of(is_open)))
-                            .on_click({
-                                let hub = hub;
-                                let name = name;
-                                move |_| hub.write().toggle_open(name)
-                            })
+                            .on_click({ move |_| hub.write().toggle_open(name) })
                             .child(
                                 ChevronDownIcon::new().look(cn([chevron_look(), turn_of(is_open)])),
                             ),

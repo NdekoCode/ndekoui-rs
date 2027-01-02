@@ -84,10 +84,8 @@ impl RenderOnce for Slider24 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let difficulties = use_signal(window, cx, || INITIAL_DIFFICULTIES.to_vec());
         let value = difficulties();
-        let change_difficulties = {
-            let difficulties = difficulties;
-            move |next_difficulties: Vec<f64>| difficulties.set(next_difficulties)
-        };
+        let change_difficulties =
+            { move |next_difficulties: Vec<f64>| difficulties.set(next_difficulties) };
         let render_difficulty = move |index: usize| {
             let difficulty = difficulty_text_at(&difficulties.read(), index);
             div()

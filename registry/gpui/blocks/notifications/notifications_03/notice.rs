@@ -232,7 +232,6 @@ impl RenderOnce for Notice {
                                                     .variant(ButtonVariant::Outline)
                                                     .disabled(is_working)
                                                     .on_click({
-                                                        let notice_id = notice_id;
                                                         move |_| on_action.call(notice_id)
                                                     })
                                                     .child(

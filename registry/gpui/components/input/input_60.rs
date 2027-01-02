@@ -225,7 +225,6 @@ impl RenderOnce for Input60 {
         let characters: Vec<char> = typed.chars().collect();
         let renders_overlay = !reduce;
         use_cleanup_effect(window, cx, {
-            let morph = morph;
             move || {
                 let Some(current) = morph() else {
                     return;
@@ -240,12 +239,8 @@ impl RenderOnce for Input60 {
                 on_cleanup(move || timeout.clear());
             }
         });
-        let change_password = {
-            let password = password;
-            move |text: String| password.set(text)
-        };
+        let change_password = { move |text: String| password.set(text) };
         let toggle_visibility = {
-            let input_ref = input_ref;
             move |_| {
                 is_visible.toggle();
                 if should_reduce_motion() {

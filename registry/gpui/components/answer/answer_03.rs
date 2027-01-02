@@ -621,10 +621,6 @@ impl RenderOnce for ReasonPanel {
         let can_send = has_reason || has_note;
         let hint = send_hint_of(can_send);
         let send = {
-            let can_send = can_send;
-            let note = note;
-            let reasons = reasons;
-            let send_state = send_state;
             move |_: ClickEvent| {
                 if !can_send {
                     return;
@@ -668,7 +664,6 @@ impl RenderOnce for ReasonPanel {
                             .size(ToggleSize::Sm)
                             .pressed(chosen.contains(&reason))
                             .on_pressed_change({
-                                let reasons = reasons;
                                 move |is_on: bool| {
                                     let current = reasons();
                                     let next = with_reason(&current, reason, is_on);
@@ -1128,8 +1123,6 @@ impl RenderOnce for MessageActionBar {
         let version_motion = version_motion_of(reduce);
         let versions = use_presence(window, cx, has_versions, version_motion);
         let press_up = {
-            let is_reason_open = is_reason_open;
-            let is_up = is_up;
             let on_feedback = on_feedback.clone();
             move |()| {
                 is_reason_open.set(false);
@@ -1141,8 +1134,6 @@ impl RenderOnce for MessageActionBar {
             }
         };
         let change_reason_open = {
-            let is_down = is_down;
-            let is_reason_open = is_reason_open;
             move |(next_open, _reason): (bool, OpenChangeReason)| {
                 if !next_open {
                     is_reason_open.set(false);
@@ -1473,43 +1464,33 @@ impl RenderOnce for Answer03 {
                                         |parent, feedback| parent.feedback(feedback),
                                     )
                                     .on_regenerate({
-                                        let state = state;
                                         move |()| state.regenerate()
                                     })
                                     .on_previous({
-                                        let state = state;
                                         move |()| state.show_previous()
                                     })
                                     .on_next({
-                                        let state = state;
                                         move |()| state.show_next()
                                     })
                                     .on_feedback({
-                                        let state = state;
                                         move |next: Option<Feedback>| state.change_feedback(next)
                                     })
                                     .on_send_reasons({
-                                        let state = state;
                                         move |sent: SentReasons| state.send_reasons(sent)
                                     })
                                     .on_toggle_read({
-                                        let state = state;
                                         move |()| state.toggle_read()
                                     })
                                     .on_share({
-                                        let state = state;
                                         move |()| state.share()
                                     })
                                     .on_copy_markdown({
-                                        let state = state;
                                         move |()| state.copy_markdown()
                                     })
                                     .on_report({
-                                        let state = state;
                                         move |()| state.report()
                                     })
                                     .on_copied({
-                                        let state = state;
                                         move |()| state.say("Answer copied")
                                     }),
                             )

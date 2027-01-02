@@ -320,7 +320,6 @@ impl RenderOnce for PickStep {
                         .look(quote_row_look())
                         .on_click({
                             let on_pick = on_pick.clone();
-                            let quote = quote;
                             move |_| on_pick.call(quote.listing.symbol)
                         })
                         .child(
@@ -452,9 +451,6 @@ impl RenderOnce for TradingBlock04 {
         let done_order = filled().unwrap_or(order);
         let held = wallet.read().held(symbol());
         let confirm = {
-            let order = order;
-            let step = step;
-            let wallet = wallet;
             move |_: ()| {
                 wallet.write().take(order);
                 filled.set(Some(order));
@@ -464,10 +460,6 @@ impl RenderOnce for TradingBlock04 {
         let content = Drawing::new({
             let listing = *listing;
             {
-                let done_order = done_order;
-                let shown_step = shown_step;
-                let step = step;
-                let wallet = wallet;
                 move || match shown_step {
                     Step::Pick => PickStep::new(live.clone(), wallet())
                         .on_pick({
@@ -557,11 +549,7 @@ impl RenderOnce for TradingBlock04 {
                                     .key(label)
                                     .look(part_look())
                                     .disabled(most == 0)
-                                    .on_click({
-                                        let most = most;
-                                        let text = text;
-                                        move |_| text.set(part_text_of(most, share))
-                                    })
+                                    .on_click({ move |_| text.set(part_text_of(most, share)) })
                                     .child(label)
                             }),
                         ))

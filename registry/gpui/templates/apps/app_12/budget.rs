@@ -100,7 +100,6 @@ impl RenderOnce for BudgetItem {
                             .size(ButtonSize::IconSm)
                             .aria_label("Lower the limit by 25 dollars")
                             .on_click({
-                                let index = index;
                                 let on_step = on_step.clone();
                                 move |_| on_step.call((index, -1))
                             })
@@ -156,7 +155,6 @@ impl RenderRoots for BudgetPage {
     fn render_roots(self, _: &mut Window, _: &mut App) -> Roots {
         let Self { ledger, .. } = self;
 
-        let ledger = ledger;
         let rows = ledger.read().budget_rows();
         let title = plan_title_of(ledger.read().unplanned());
         let planned = money_of(ledger.read().planned());
@@ -186,7 +184,6 @@ impl RenderRoots for BudgetPage {
                     .child(div().look(Look::new()).role(Role::List).children(
                         rows.into_iter().map(|row| {
                             BudgetItem::new(row.clone()).key(row.index).on_step({
-                                let ledger = ledger;
                                 move |(index, step): (usize, i64)| {
                                     ledger.write().change_limit(index, step)
                                 }

@@ -426,10 +426,9 @@ impl RenderOnce for AiProduct01 {
                                                     .font_weight(FontWeight::MEDIUM),
                                             )
                                             .child(
-                                                Swap::new().swap_key(shown.chart_title).content({
-                                                    let shown = shown;
-                                                    move || shown.chart_title
-                                                }),
+                                                Swap::new()
+                                                    .swap_key(shown.chart_title)
+                                                    .content({ move || shown.chart_title }),
                                             ),
                                     )
                                     .child(

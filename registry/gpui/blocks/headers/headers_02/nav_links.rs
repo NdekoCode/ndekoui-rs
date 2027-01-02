@@ -200,10 +200,6 @@ impl RenderOnce for NavLinks {
         let layout_transition = layout_transition_of(is_still);
         let group = use_travel_group(window, cx);
         let highlight = {
-            let drawn = drawn;
-            let hovered = hovered;
-            let presence = presence;
-            let round = round;
             move |id: &'static str| {
                 let is_shown = presence.is_mounted();
                 if !is_shown {
@@ -224,10 +220,7 @@ impl RenderOnce for NavLinks {
                 html::tag()
                     .look(Look::new().flex().items_center())
                     .role(Role::List)
-                    .on_pointer_leave({
-                        let hovered = hovered;
-                        move |_| hovered.set(None)
-                    })
+                    .on_pointer_leave({ move |_| hovered.set(None) })
                     .children(links.iter().map(|link| {
                         div().id(link.id).child(
                             html::anchor()
@@ -238,19 +231,14 @@ impl RenderOnce for NavLinks {
                                     |parent, text| parent.aria_current(text),
                                 )
                                 .on_pointer_enter({
-                                    let highlight = highlight;
                                     let link = link.clone();
                                     move |_| highlight(link.id)
                                 })
                                 .on_focus({
-                                    let highlight = highlight;
                                     let link = link.clone();
                                     move |_| highlight(link.id)
                                 })
-                                .on_blur({
-                                    let hovered = hovered;
-                                    move |_| hovered.set(None)
-                                })
+                                .on_blur({ move |_| hovered.set(None) })
                                 .on_click({
                                     let link = link.clone();
                                     let on_navigate = on_navigate.clone();

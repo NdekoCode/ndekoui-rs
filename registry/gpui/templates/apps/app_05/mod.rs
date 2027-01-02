@@ -83,7 +83,6 @@ impl RenderOnce for App05 {
         let message = store.read().message.clone();
 
         let press = {
-            let store = store;
             move |event: KeyDownEvent| {
                 let is_ignored = has_command(&event) || store.peek().is_writing;
                 if is_ignored {
@@ -95,7 +94,6 @@ impl RenderOnce for App05 {
             }
         };
         let close_nav = {
-            let store = store;
             move |()| {
                 act(store, |agenda| agenda.is_nav_open = false);
                 focus_later("[data-sheet-open=\"calendars\"]");

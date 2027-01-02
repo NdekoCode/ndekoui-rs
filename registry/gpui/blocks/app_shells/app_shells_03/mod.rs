@@ -249,9 +249,6 @@ impl RenderOnce for AppShells03 {
         let settings = use_signal(window, cx, initial_settings);
 
         let create_task = use_callback(window, cx, {
-            let active_page_id = active_page_id;
-            let last_app_page_id = last_app_page_id;
-            let tasks = tasks;
             move |()| {
                 tasks.with_mut(|current| {
                     let draft = draft_task_after(current);
@@ -264,16 +261,11 @@ impl RenderOnce for AppShells03 {
         let script = use_hook(window, cx, || CopyValue::new(None::<Script>));
         use_effect(window, cx, {
             let create_task = create_task.clone();
-            let is_palette_open = is_palette_open;
-            let script = script;
             move || follow_shortcuts(script, is_palette_open, create_task.clone())
         });
         use_drop(window, cx, move || stop_shortcuts(script));
 
         let navigate = use_callback(window, cx, {
-            let active_page_id = active_page_id;
-            let is_navigation_open = is_navigation_open;
-            let last_app_page_id = last_app_page_id;
             move |page_id: PageId| {
                 active_page_id.set(page_id);
                 is_navigation_open.set(false);
@@ -292,9 +284,7 @@ impl RenderOnce for AppShells03 {
         });
         let create = use_callback(window, cx, {
             let create_task = create_task.clone();
-            let is_navigation_open = is_navigation_open;
             let navigate = navigate.clone();
-            let projects = projects;
             move |kind: CreateKind| {
                 is_navigation_open.set(false);
                 if kind == CreateKind::Task {
@@ -313,19 +303,15 @@ impl RenderOnce for AppShells03 {
             }
         });
         let open_search = use_callback(window, cx, {
-            let is_navigation_open = is_navigation_open;
-            let is_palette_open = is_palette_open;
             move |()| {
                 is_navigation_open.set(false);
                 is_palette_open.set(true);
             }
         });
         let change_workspace = use_callback(window, cx, {
-            let workspace_id = workspace_id;
             move |next: &'static str| workspace_id.set(next)
         });
         let toggle_task = use_callback(window, cx, {
-            let tasks = tasks;
             move |number: u32| {
                 tasks.with_mut(|current| toggle_done(current, number));
             }
@@ -404,10 +390,7 @@ impl RenderOnce for AppShells03 {
             .child(
                 Sheet::new()
                     .open(is_navigation_open())
-                    .on_open_change({
-                        let is_navigation_open = is_navigation_open;
-                        move |next: bool| is_navigation_open.set(next)
-                    })
+                    .on_open_change({ move |next: bool| is_navigation_open.set(next) })
                     .child(
                         SheetContent::new()
                             .look(Look::new().bg(theme().sidebar).w_72().gap_0().p_2())
@@ -459,7 +442,6 @@ impl RenderOnce for AppShells03 {
                         parent.children(
                             InboxPage::new(current_notifications)
                                 .on_read({
-                                    let notifications = notifications;
                                     move |notification_id: &'static str| {
                                         notifications.with_mut(|current| {
                                             mark_read(current, notification_id)

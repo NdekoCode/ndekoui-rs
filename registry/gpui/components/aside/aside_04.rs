@@ -244,7 +244,6 @@ impl RenderOnce for SmallSelect {
         let items = item_labels_of(options);
         let picked = Some(value().to_string());
         let change_value = {
-            let options = options;
             move |next_value: Option<String>| {
                 let option = option_of(options, next_value);
                 if let Some(option) = option {
@@ -301,7 +300,6 @@ impl RenderOnce for GroupRows {
             group, settings, ..
         } = self;
 
-        let settings = settings;
         let checkbox_id = use_id(window, cx);
         let total = group.events.len() * CHANNELS.len();
         let on_count = switched_on_count(&settings.read(), group);
@@ -310,9 +308,6 @@ impl RenderOnce for GroupRows {
         let is_not_all_on = !is_all_on;
         let is_mixed = is_some_on && is_not_all_on;
         let toggle_group = {
-            let group = group;
-            let is_all_on = is_all_on;
-            let settings = settings;
             move |_: bool| {
                 let slots: Vec<usize> = group.events.iter().map(|event| event.slot).collect();
                 let next = with_channels(&settings.read(), &slots, None, !is_all_on);
@@ -378,7 +373,6 @@ impl RenderOnce for GroupRows {
                                     .checked(current[event.slot][channel_index])
                                     .on_checked_change({
                                         let event = event.clone();
-                                        let settings = settings;
                                         move |next_is_on: bool| {
                                             let next = with_channels(
                                                 &settings.read(),

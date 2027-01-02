@@ -212,8 +212,6 @@ impl RenderOnce for Resizable01 {
         let layout = use_panels(window, cx, &PANELS);
         let frame = use_is_narrow(window, cx, ROOM_FOR_FOLDERS_REM);
         use_effect(window, cx, {
-            let frame = frame;
-            let layout = layout;
             move || {
                 if frame.is_narrow() {
                     layout.fold(FOLDER_PANEL);
@@ -226,10 +224,7 @@ impl RenderOnce for Resizable01 {
         let listed = letters_in(&letters.read(), folder());
         let opened = listed.iter().find(|letter| letter.id == open_id()).copied();
         let is_empty = listed.is_empty();
-        let count_in = {
-            let letters = letters;
-            move |folder: Folder| letters_in(&letters.read(), folder).len()
-        };
+        let count_in = { move |folder: Folder| letters_in(&letters.read(), folder).len() };
         let toggle_label = toggle_label_of(layout.is_collapsed(FOLDER_PANEL));
         div()
             .look(frame_look())
@@ -251,7 +246,6 @@ impl RenderOnce for Resizable01 {
                             .size(ButtonSize::IconSm)
                             .aria_label(toggle_label)
                             .on_click({
-                                let layout = layout;
                                 move |_| layout.toggle(FOLDER_PANEL)
                             })
                             .child(PanelLeftIcon::new()),
@@ -298,8 +292,6 @@ impl RenderOnce for Resizable01 {
                                                         |parent| parent.aria_current("true"),
                                                     )
                                                     .on_click({
-                                                        let folder = folder;
-                                                        let value = value;
                                                         move |_| folder.set(value)
                                                     })
                                                     .child(folder_icon_of(value))
@@ -361,8 +353,6 @@ impl RenderOnce for Resizable01 {
                                                             .look(cn([letter_look(), tone_of(open_id() == letter.id)]))
                                                             .aria_pressed(open_id() == letter.id)
                                                             .on_click({
-                                                                let letter = letter;
-                                                                let open_id = open_id;
                                                                 move |_| open_id.set(letter.id)
                                                             })
                                                             .child(
@@ -479,7 +469,6 @@ impl RenderOnce for Resizable01 {
                                                         .look(Look::new().w_fit())
                                                         .variant(ButtonVariant::Outline)
                                                         .on_click({
-                                                            let letter = letter;
                                                             move |_| moved(&mut letters.write(), letter.id)
                                                         })
                                                         .child(move_label_of(letter.folder)),

@@ -906,10 +906,7 @@ impl RenderOnce for NamedPointer {
         let transition = pointer_transition_of(reduce);
         let travel = use_travel(window, cx, pointer, transition);
         let is_live = use_signal(window, cx, || false);
-        use_effect(window, cx, {
-            let is_live = is_live;
-            move || is_live.set(true)
-        });
+        use_effect(window, cx, { move || is_live.set(true) });
         let style = pointer_style_of(is_shown, is_live(), reduce);
         let color = series_color_of(AGENT_SERIES);
         div()
@@ -2255,7 +2252,6 @@ impl RenderOnce for Review10 {
         });
         let deny_store = run.store;
         let deny = use_callback(window, cx, {
-            let is_denied = is_denied;
             move |()| {
                 deny_store.dispatch(resolved_event(ApprovalDecision::Denied));
                 deny_store.dispatch(denied_pay_event());
@@ -2264,15 +2260,12 @@ impl RenderOnce for Review10 {
             }
         });
         let toggle_take_over = use_callback(window, cx, {
-            let control = control;
             move |()| {
                 let next = take_over_toggle_of(control());
                 control.set(next);
             }
         });
         let view_step = use_callback(window, cx, {
-            let live_index = live_index;
-            let view_index = view_index;
             move |index: i64| {
                 let next = viewed_index_of(index, live_index);
                 view_index.set(next);
@@ -2286,8 +2279,6 @@ impl RenderOnce for Review10 {
         let take_over_label = take_over_label_of(current_control);
         let banner = banner_view(current_control, denied, toggle_take_over.clone());
         let replay = {
-            let control = control;
-            let view_index = view_index;
             move |_: ClickEvent| {
                 control.set(Control::Agent);
                 is_denied.set(false);

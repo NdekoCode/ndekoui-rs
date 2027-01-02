@@ -290,10 +290,7 @@ impl RenderOnce for InboxRow {
             .child(
                 html::button()
                     .look(open_look())
-                    .on_click({
-                        let entry_id = entry_id;
-                        move |_| on_open.call(entry_id)
-                    })
+                    .on_click({ move |_| on_open.call(entry_id) })
                     .child(
                         html::inline()
                             .look(
@@ -395,14 +392,12 @@ impl RenderOnce for Notification23 {
         let unread_count = unread_count_of(&entries.read());
         let has_unread = unread_count > 0;
         let open = {
-            let entries = entries;
             move |entry_id: &'static str| {
                 let next = with_read(&entries.peek(), entry_id, false);
                 entries.set(next);
             }
         };
         let toggle_read = {
-            let entries = entries;
             move |entry_id: &'static str| {
                 let is_unread = is_unread_in(&entries.peek(), entry_id);
                 let next = with_read(&entries.peek(), entry_id, !is_unread);
@@ -410,7 +405,6 @@ impl RenderOnce for Notification23 {
             }
         };
         let mark_all_read = {
-            let entries = entries;
             move |_| {
                 let next = all_read(&entries.peek());
                 entries.set(next);

@@ -133,10 +133,11 @@ impl RenderOnce for QueueRow {
                             .items_center()
                             .justify_center(),
                     )
-                    .child(Swap::new().swap_key(status_key_of(status)).content({
-                        let status = status;
-                        move || status_glyph(status)
-                    })),
+                    .child(
+                        Swap::new()
+                            .swap_key(status_key_of(status))
+                            .content({ move || status_glyph(status) }),
+                    ),
             )
             .child(
                 html::inline()

@@ -92,7 +92,6 @@ impl RenderOnce for BlockEditor {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let text = studio.read().edit_text.clone();
         let is_empty = text.trim().is_empty();
         div()
@@ -102,10 +101,7 @@ impl RenderOnce for BlockEditor {
                     .value(text)
                     .aria_label("Edit this passage")
                     .rows(4)
-                    .on_value_change({
-                        let studio = studio;
-                        move |text: String| studio.write().edit_text = text
-                    }),
+                    .on_value_change({ move |text: String| studio.write().edit_text = text }),
             )
             .child(
                 div()
@@ -114,10 +110,7 @@ impl RenderOnce for BlockEditor {
                         Button::new()
                             .size(ButtonSize::Sm)
                             .disabled(is_empty)
-                            .on_click({
-                                let studio = studio;
-                                move |_| studio.write().save_editing()
-                            })
+                            .on_click({ move |_| studio.write().save_editing() })
                             .child("Save version"),
                     )
                     .child(
@@ -166,7 +159,6 @@ impl RenderOnce for BlockView {
             ..
         } = self;
 
-        let studio = studio;
         let look = text_look_of(block.kind, index == 0);
         let is_streaming = studio.read().is_streaming();
         div()
@@ -180,11 +172,7 @@ impl RenderOnce for BlockView {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Ask about this passage")
-                            .on_click({
-                                let index = index;
-                                let studio = studio;
-                                move |_| studio.write().ask_about(index)
-                            })
+                            .on_click({ move |_| studio.write().ask_about(index) })
                             .child(TextQuoteIcon::new()),
                     )
                     .child(
@@ -223,7 +211,6 @@ impl RenderRoots for Canvas {
     fn render_roots(self, _: &mut Window, _: &mut App) -> Roots {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let blocks = studio.read().canvas_blocks();
         let text = plain_text_of(&blocks);
         let line = studio.read().canvas_line();
@@ -280,10 +267,7 @@ impl RenderRoots for Canvas {
                             .size(ButtonSize::IconSm)
                             .aria_label("Older version")
                             .disabled(!has_older)
-                            .on_click({
-                                let studio = studio;
-                                move |_| studio.write().show_older()
-                            })
+                            .on_click({ move |_| studio.write().show_older() })
                             .child(UndoIcon::new()),
                     )
                     .child(
@@ -292,10 +276,7 @@ impl RenderRoots for Canvas {
                             .size(ButtonSize::IconSm)
                             .aria_label("Newer version")
                             .disabled(!has_newer)
-                            .on_click({
-                                let studio = studio;
-                                move |_| studio.write().show_newer()
-                            })
+                            .on_click({ move |_| studio.write().show_newer() })
                             .child(RedoIcon::new()),
                     )
                     .child(CopyButton::new().text(text).label("Copy the page"))
@@ -305,10 +286,7 @@ impl RenderRoots for Canvas {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Close the canvas")
-                            .on_click({
-                                let studio = studio;
-                                move |_| studio.write().is_canvas_open = false
-                            })
+                            .on_click({ move |_| studio.write().is_canvas_open = false })
                             .child(XIcon::new()),
                     ),
             )

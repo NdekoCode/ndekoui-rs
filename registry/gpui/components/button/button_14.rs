@@ -127,15 +127,11 @@ impl RenderOnce for Button14 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_saving = use_signal(window, cx, || false);
         let is_live = use_signal(window, cx, || false);
-        use_effect(window, cx, {
-            let is_live = is_live;
-            move || is_live.set(true)
-        });
+        use_effect(window, cx, { move || is_live.set(true) });
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let spinner_variants = spinner_variants_of(should_reduce_motion());
         let spinner = use_presence(window, cx, is_saving(), spinner_variants);
         use_cleanup_effect(window, cx, {
-            let is_saving = is_saving;
             move || {
                 if !is_saving() {
                     return;
@@ -153,10 +149,7 @@ impl RenderOnce for Button14 {
         let label_style = label_style_of(is_saving(), should_reduce_motion(), is_live());
         Button::new()
             .look(Look::new().when_data("disabled", |look| look.opacity(1.0)))
-            .on_click({
-                let is_saving = is_saving;
-                move |_| is_saving.set(true)
-            })
+            .on_click({ move |_| is_saving.set(true) })
             .disabled(is_saving())
             .focusable_when_disabled(true)
             .child(div().look(label_style).child("Save changes"))

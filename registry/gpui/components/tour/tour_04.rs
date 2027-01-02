@@ -406,10 +406,7 @@ impl RenderOnce for NewsPage {
                         }
                         parent.child(
                             Button::new()
-                                .on_click({
-                                    let index = index;
-                                    move |_| board.write().tried.push(index)
-                                })
+                                .on_click({ move |_| board.write().tried.push(index) })
                                 .child(NEWS[index].action),
                         )
                     }),
@@ -437,8 +434,6 @@ impl RenderOnce for Tour04 {
         let board = use_signal(window, cx, Board::new);
         let is_open = use_signal(window, cx, || false);
         let open_first = {
-            let board = board;
-            let is_open = is_open;
             move |_: ClickEvent| {
                 let current = board.peek().current;
                 board.write().show(current);
@@ -525,7 +520,6 @@ impl RenderOnce for Tour04 {
                                             .size(ButtonSize::Sm)
                                             .disabled(board.read().unread() == 0)
                                             .on_click({
-                                                let board = board;
                                                 move |_| board.write().read_all()
                                             })
                                             .child("Mark all as read"),
@@ -571,8 +565,6 @@ impl RenderOnce for Tour04 {
                                                                 |parent, text| parent.aria_current(text),
                                                             )
                                                             .on_click({
-                                                                let board = board;
-                                                                let index = index;
                                                                 move |_| board.write().show(index)
                                                             })
                                                             .child(

@@ -104,7 +104,6 @@ impl RenderOnce for CommentField {
         let trimmed = body.read().trim().to_string();
         let can_send = !trimmed.is_empty();
         let submit = {
-            let body = body;
             move || {
                 let trimmed = body.peek().trim().to_string();
                 if trimmed.is_empty() {

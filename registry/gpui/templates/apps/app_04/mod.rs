@@ -89,16 +89,12 @@ impl RenderOnce for App04 {
         let store: Store = use_signal(window, cx, first_chat);
         let narrow = use_is_narrow(window, cx, SHEETS_BELOW_REM);
         let is_ticking = use_memo(window, cx, {
-            let store = store;
             move || {
                 let chat = store.read();
                 chat.is_playing || chat.recording.is_some()
             }
         });
-        let awaited = use_memo(window, cx, {
-            let store = store;
-            move || store.read().awaited
-        });
+        let awaited = use_memo(window, cx, { move || store.read().awaited });
         let is_narrow = narrow.is_narrow();
         let is_chatting = store.read().is_chatting;
         let thread = store.read().thread;
@@ -106,7 +102,6 @@ impl RenderOnce for App04 {
         let message = store.read().message.clone();
 
         use_cleanup_effect(window, cx, {
-            let store = store;
             move || {
                 if !is_ticking() {
                     return;
@@ -120,7 +115,6 @@ impl RenderOnce for App04 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let store = store;
             move || {
                 if awaited().is_none() {
                     return;
@@ -135,7 +129,6 @@ impl RenderOnce for App04 {
         });
 
         let press = {
-            let store = store;
             move |event: KeyDownEvent| {
                 if has_command(&event) {
                     return;
@@ -229,10 +222,7 @@ impl RenderOnce for App04 {
                                                         .variant(ButtonVariant::Ghost)
                                                         .size(ButtonSize::IconSm)
                                                         .aria_label("Close the thread")
-                                                        .on_click({
-                                                            let store = store;
-                                                            move |_| close_thread(store)
-                                                        })
+                                                        .on_click({ move |_| close_thread(store) })
                                                         .child(XIcon::new()),
                                                 ),
                                         )
@@ -253,10 +243,7 @@ impl RenderOnce for App04 {
                             .side(InlineSheetSide::Bottom)
                             .is_open(is_sheet_shown)
                             .panel_look(Look::new().bg(theme().background).h(relative(0.85)).p_1())
-                            .on_close({
-                                let store = store;
-                                move |()| close_thread(store)
-                            })
+                            .on_close({ move |()| close_thread(store) })
                             .when_some(thread.filter(|_| is_sheet_shown), |element, parent| {
                                 element.children(
                                     ThreadPanel::new(store).parent(parent).roots(window, cx),

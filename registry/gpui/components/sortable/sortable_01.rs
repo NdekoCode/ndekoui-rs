@@ -99,7 +99,6 @@ impl RenderOnce for Sortable01 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let songs = use_signal(window, cx, || SONGS.to_vec());
         let remove = {
-            let songs = songs;
             move |song: Song| {
                 let before = songs.cloned();
                 songs.set(without(&before, song.title));
@@ -168,10 +167,7 @@ impl RenderOnce for Sortable01 {
                         .child(
                             Button::new()
                                 .variant(ButtonVariant::Outline)
-                                .on_click({
-                                    let songs = songs;
-                                    move |_| songs.set(SONGS.to_vec())
-                                })
+                                .on_click({ move |_| songs.set(SONGS.to_vec()) })
                                 .child("Bring the songs back"),
                         ),
                 )

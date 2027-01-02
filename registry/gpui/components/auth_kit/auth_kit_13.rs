@@ -140,20 +140,14 @@ impl AuthKit13 {
 impl RenderOnce for AuthKit13 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_done = use_signal(window, cx, || false);
-        let check = use_code_check(window, cx, PREVIEW_CODE, {
-            let is_done = is_done;
-            move || is_done.set(true)
-        });
+        let check = use_code_check(window, cx, PREVIEW_CODE, { move || is_done.set(true) });
         let submit = {
-            let check = check;
             move |_: FormEvent| {
                 prevent_default();
                 check.submit();
             }
         };
         let start_over = {
-            let check = check;
-            let is_done = is_done;
             move |_: ()| {
                 check.reset();
                 is_done.set(false);
@@ -161,7 +155,6 @@ impl RenderOnce for AuthKit13 {
         };
 
         let shown_step = Drawing::new({
-            let is_done = is_done;
             move || {
                 match is_done() {
                 true => {

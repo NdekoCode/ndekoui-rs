@@ -297,9 +297,6 @@ impl RenderOnce for Application01 {
         let team = use_team(window, cx);
 
         let start_new_task = use_callback(window, cx, {
-            let active_page_id = active_page_id;
-            let draft_status = draft_status;
-            let is_navigation_open = is_navigation_open;
             move |()| {
                 is_navigation_open.set(false);
                 active_page_id.set(PageId::MyTasks);
@@ -307,8 +304,6 @@ impl RenderOnce for Application01 {
             }
         });
         let show_task = use_callback(window, cx, {
-            let open_task_id = open_task_id;
-            let shown_task_id = shown_task_id;
             move |number: u32| {
                 open_task_id.set(Some(number));
                 shown_task_id.set(Some(number));
@@ -316,9 +311,6 @@ impl RenderOnce for Application01 {
         });
         let script = use_hook(window, cx, || CopyValue::new(None::<Script>));
         use_effect(window, cx, {
-            let is_palette_open = is_palette_open;
-            let open_task_id = open_task_id;
-            let script = script;
             let start_new_task = start_new_task.clone();
             move || {
                 follow_shortcuts(
@@ -332,8 +324,6 @@ impl RenderOnce for Application01 {
         use_drop(window, cx, move || stop_shortcuts(script));
 
         let navigate = use_callback(window, cx, {
-            let active_page_id = active_page_id;
-            let is_navigation_open = is_navigation_open;
             move |page_id: PageId| {
                 active_page_id.set(page_id);
                 is_navigation_open.set(false);
@@ -351,8 +341,6 @@ impl RenderOnce for Application01 {
             }
         });
         let open_search = use_callback(window, cx, {
-            let is_navigation_open = is_navigation_open;
-            let is_palette_open = is_palette_open;
             move |()| {
                 is_navigation_open.set(false);
                 is_palette_open.set(true);
@@ -360,7 +348,6 @@ impl RenderOnce for Application01 {
         });
         let keep_workspace = use_callback(window, cx, move |_: &'static str| {});
         let open_task = use_callback(window, cx, {
-            let sequence = sequence;
             let show_task = show_task.clone();
             move |(number, next_sequence): (u32, Vec<u32>)| {
                 sequence.set(next_sequence);
@@ -368,38 +355,31 @@ impl RenderOnce for Application01 {
             }
         });
         let patch_task = use_callback(window, cx, {
-            let tasks = tasks;
             move |(number, patch): (u32, TaskPatch)| {
                 tasks.with_mut(|current| patch_in(current, number, patch));
             }
         });
         let comment_on_task = use_callback(window, cx, {
-            let tasks = tasks;
             move |(number, comment): (u32, FeedItem)| {
                 tasks.with_mut(|current| comment_in(current, number, comment));
             }
         });
         let create_my_task = use_callback(window, cx, {
-            let tasks = tasks;
             move |(status, title): (StatusId, String)| {
                 add_task(tasks, status, title, vec![CURRENT_USER_ID]);
             }
         });
         let create_board_task = use_callback(window, cx, {
-            let tasks = tasks;
             move |(lane, title): (LaneId, String)| add_task(tasks, lane, title, Vec::new())
         });
         let apply_columns = use_callback(window, cx, {
-            let tasks = tasks;
             move |columns: Columns| {
                 let next = tasks_in_columns_of(&tasks.peek(), &columns);
                 tasks.set(next);
             }
         });
         let open_inbox_item = use_callback(window, cx, {
-            let inbox = inbox;
             let open_task = open_task.clone();
-            let tasks = tasks;
             move |item_id: &'static str| {
                 let item = item_of(&inbox.peek(), item_id);
                 inbox.with_mut(|items| set_unread(items, item_id, false));
@@ -416,7 +396,6 @@ impl RenderOnce for Application01 {
             }
         });
         let toggle_read = use_callback(window, cx, {
-            let inbox = inbox;
             move |item_id: &'static str| {
                 let item = item_of(&inbox.peek(), item_id);
                 let Some(item) = item else {
@@ -426,13 +405,11 @@ impl RenderOnce for Application01 {
             }
         });
         let archive = use_callback(window, cx, {
-            let inbox = inbox;
             move |item_id: &'static str| {
                 inbox.with_mut(|items| items.retain(|item| item.id != item_id));
             }
         });
         let read_all = use_callback(window, cx, {
-            let inbox = inbox;
             move |()| inbox.with_mut(|items| mark_all_read(items))
         });
 
@@ -496,10 +473,7 @@ impl RenderOnce for Application01 {
                                         let create = create.clone();
                                         move |event| create.call(event)
                                     })
-                                    .on_hide({
-                                        let is_sidebar_hidden = is_sidebar_hidden;
-                                        move |()| is_sidebar_hidden.set(true)
-                                    }),
+                                    .on_hide({ move |()| is_sidebar_hidden.set(true) }),
                                 ),
                             ),
                     ),
@@ -507,10 +481,7 @@ impl RenderOnce for Application01 {
             .child(
                 Sheet::new()
                     .open(is_navigation_open())
-                    .on_open_change({
-                        let is_navigation_open = is_navigation_open;
-                        move |next: bool| is_navigation_open.set(next)
-                    })
+                    .on_open_change({ move |next: bool| is_navigation_open.set(next) })
                     .child(
                         SheetContent::new()
                             .look(Look::new().bg(theme().sidebar).w_72().gap_0().p_2())

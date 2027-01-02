@@ -40,7 +40,6 @@ impl RenderOnce for StageBar {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { editor, .. } = self;
 
-        let editor = editor;
         let name = editor.read().screen().name;
         let can_undo = editor.read().can_undo();
         div()

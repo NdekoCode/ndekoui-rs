@@ -276,9 +276,6 @@ impl RenderOnce for AuthKit46 {
         let current = phase();
         let has_error = error.read().is_some();
         let send = {
-            let error = error;
-            let phase = phase;
-            let reason = reason;
             move |_: ClickEvent| {
                 let problem = reason_problem_of(&reason.peek());
                 let has_problem = problem.is_some();
@@ -363,7 +360,6 @@ impl RenderOnce for AuthKit46 {
                 .into_any_element(),
         };
         let content = Drawing::new({
-            let current = current;
             move || match current {
                 Phase::Writing | Phase::Sending => Roots::new()
                     .child(

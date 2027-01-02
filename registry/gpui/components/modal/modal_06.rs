@@ -324,31 +324,24 @@ impl RenderOnce for ManageAccess {
         let reset_label = format!("Reset to {role_label}");
         let role_line = format!("Set by the {role_label} role");
         let change_email = {
-            let email = email;
-            let error = error;
             move |next_email: String| {
                 email.set(next_email);
                 error.set(None);
             }
         };
         let change_role = {
-            let permissions = permissions;
-            let role = role;
             move |next_role: &'static str| {
                 role.set(next_role);
                 permissions.set(preset_of(next_role));
             }
         };
         let reset_permissions = {
-            let permissions = permissions;
             move |_| {
                 let picked_role = *role.peek();
                 permissions.set(preset_of(picked_role));
             }
         };
         let send = {
-            let action = action;
-            let email = email;
             move |_: FormEvent| {
                 prevent_default();
                 let address = normalized_of(&email.peek());
@@ -511,7 +504,6 @@ impl RenderOnce for ManageAccess {
                                 .line(permission.line)
                                 .checked(current_permissions.allows(permission.id))
                                 .on_checked_change({
-                                    let permissions = permissions;
                                     move |is_checked: bool| {
                                         permissions.write().set(permission.id, is_checked);
                                     }

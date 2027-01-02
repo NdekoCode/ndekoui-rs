@@ -270,10 +270,7 @@ impl RenderOnce for Notes09 {
         let previous = trail.read().iter().rev().nth(1).copied();
         let backlinks = backlinks_of(&pages.read(), current);
         let mentions = mentions_of(&pages.read(), current);
-        let open = {
-            let trail = trail;
-            move |title: &'static str| trail.write().push(title)
-        };
+        let open = { move |title: &'static str| trail.write().push(title) };
         div()
             .look(cn([
                 card_look(),
@@ -361,7 +358,6 @@ impl RenderOnce for Notes09 {
                                     .key(reference.title)
                                     .look(backlink_look())
                                     .on_click({
-                                        let open = open;
                                         let reference = reference.clone();
                                         move |_| open(reference.title)
                                     })
@@ -457,8 +453,6 @@ impl RenderOnce for Notes09 {
                                                 .variant(ButtonVariant::Outline)
                                                 .size(ButtonSize::Sm)
                                                 .on_click({
-                                                    let current = current;
-                                                    let pages = pages;
                                                     move |_| {
                                                         link_mention(
                                                             &mut pages.write(),

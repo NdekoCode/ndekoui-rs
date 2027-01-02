@@ -167,8 +167,6 @@ impl RenderOnce for Application11 {
         let is_send_pressed = pressed == Some("send");
 
         let open_ticket = {
-            let is_list_shown = is_list_shown;
-            let session = session;
             move |id: &'static str| {
                 session.act(InboxAction::Opened(id));
                 if is_list_shown {
@@ -178,8 +176,6 @@ impl RenderOnce for Application11 {
         };
         let open_now = open.clone();
         let send = {
-            let session = session;
-            let timeouts = timeouts;
             move |()| {
                 let Some(current) = &open_now else {
                     return;
@@ -204,39 +200,31 @@ impl RenderOnce for Application11 {
             }
         };
         let insert = {
-            let session = session;
             move |()| {
                 session.act(InboxAction::DraftInserted);
                 focus_later("[data-reply-send]");
             }
         };
         let edit = {
-            let session = session;
             move |()| {
                 session.act(InboxAction::DraftInserted);
                 focus_reply_at_end();
             }
         };
         let discard = {
-            let session = session;
             move |()| {
                 session.act(InboxAction::DraftDiscarded);
                 focus_later("[data-draft-restore]");
             }
         };
         let restore = {
-            let session = session;
             move |()| {
                 session.act(InboxAction::DraftRestored);
                 focus_later("[data-reply-field]");
             }
         };
-        let type_reply = {
-            let session = session;
-            move |text: String| session.act(InboxAction::ReplyTyped(text))
-        };
+        let type_reply = { move |text: String| session.act(InboxAction::ReplyTyped(text)) };
         let decide = {
-            let session = session;
             move |decision: Decision| {
                 session.act(InboxAction::RefundDecided(decision));
                 focus_later("[data-request]");
@@ -253,28 +241,24 @@ impl RenderOnce for Application11 {
             }
         };
         let open_list = {
-            let session = session;
             move |()| {
                 session.act(InboxAction::ListSheet(true));
                 focus_later("[data-sheet-close=\"list\"]");
             }
         };
         let close_list = {
-            let session = session;
             move |()| {
                 session.act(InboxAction::ListSheet(false));
                 focus_later("[data-sheet-open=\"list\"]");
             }
         };
         let open_copilot = {
-            let session = session;
             move |()| {
                 session.act(InboxAction::CopilotSheet(true));
                 focus_later("[data-sheet-close=\"copilot\"]");
             }
         };
         let close_copilot = {
-            let session = session;
             move |()| {
                 session.act(InboxAction::CopilotSheet(false));
                 focus_later("[data-sheet-open=\"copilot\"]");
@@ -341,10 +325,7 @@ impl RenderOnce for Application11 {
                                             ConversationHeader::new()
                                                 .open(open.clone())
                                                 .can_replay(can_replay)
-                                                .on_replay({
-                                                    let session = session;
-                                                    move |()| session.restart()
-                                                })
+                                                .on_replay({ move |()| session.restart() })
                                                 .on_open_list(open_list)
                                                 .on_open_copilot(open_copilot),
                                         )

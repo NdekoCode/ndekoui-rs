@@ -232,8 +232,6 @@ fn pin_glyph(is_pinned: bool) -> AnyElement {
 fn week_head(week: usize, pinned: Signal<Option<usize>>) -> AnyElement {
     let is_pinned = pinned() == Some(week);
     let toggle = {
-        let is_pinned = is_pinned;
-        let week = week;
         move |_| {
             let next = (!is_pinned).then_some(week);
             pinned.set(next);
@@ -345,7 +343,6 @@ impl RenderOnce for DataGrid02 {
         let is_kept = use_signal(window, cx, || true);
         let weeks = ordered_weeks(pinned());
         let follow_scroll = {
-            let is_scrolled = is_scrolled;
             move |event: ScrollEvent| {
                 let is_now = event.scroll_left() > 0.0;
                 if is_now != *is_scrolled.peek() {
@@ -383,10 +380,11 @@ impl RenderOnce for DataGrid02 {
                                     .line_height(rems(1.0))
                                     .font_weight(FontWeight::NORMAL),
                             )
-                            .child(Switch::new().checked(is_kept()).on_checked_change({
-                                let is_kept = is_kept;
-                                move |next| is_kept.set(next)
-                            }))
+                            .child(
+                                Switch::new()
+                                    .checked(is_kept())
+                                    .on_checked_change({ move |next| is_kept.set(next) }),
+                            )
                             .child("Keep the average in view"),
                     ),
             )

@@ -130,7 +130,6 @@ impl RenderOnce for VideoPlayer02 {
                 .into_any_element()
         });
         let jump_to = {
-            let player = player;
             move |start: f64| {
                 player.seek(start);
                 player.play();
@@ -189,11 +188,7 @@ impl RenderOnce for VideoPlayer02 {
                                     card_look_of(current == Some(index)),
                                 ]))
                                 .when(current == Some(index), |parent| parent.aria_current("true"))
-                                .on_click({
-                                    let jump_to = jump_to;
-                                    let part = part;
-                                    move |_| jump_to(part.start)
-                                })
+                                .on_click({ move |_| jump_to(part.start) })
                                 .child(
                                     div()
                                         .look(thumb_look())

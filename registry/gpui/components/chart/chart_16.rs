@@ -1975,14 +1975,12 @@ impl RenderOnce for ForecastWhatIf {
         let rows = rows_of(&labels, &actuals, &drawing);
         let axis_labels = position_labels_of(&labels, plot_width.width(), Some(today_index));
         let ask_by_hand = use_callback(window, cx, {
-            let has_acted = has_acted;
             move |text: String| {
                 has_acted.set(true);
                 on_ask.call(text);
             }
         });
         let clear_by_hand = use_callback(window, cx, {
-            let has_acted = has_acted;
             move |()| {
                 has_acted.set(true);
                 on_clear.call(());
@@ -2051,7 +2049,6 @@ impl RenderOnce for ForecastWhatIf {
                                     .key(suggestion)
                                     .on_click({
                                         let ask_by_hand = ask_by_hand.clone();
-                                        let suggestion = suggestion;
                                         move |()| ask_by_hand.call(suggestion.to_string())
                                     })
                                     .child(suggestion)
@@ -2174,9 +2171,6 @@ impl RenderOnce for Chart16 {
         let forecast = forecast_of(what_if.read().as_ref());
         let what_if_label = what_if.read().as_ref().map(|what_if| what_if.label.clone());
         let try_what_if = {
-            let hint = hint;
-            let question = question;
-            let what_if = what_if;
             move |text: &str| {
                 let next = what_if_of(text);
                 let Some(next) = next else {
@@ -2189,25 +2183,18 @@ impl RenderOnce for Chart16 {
             }
         };
         let change_question = {
-            let hint = hint;
-            let question = question;
             move |text: String| {
                 hint.set(None);
                 question.set(text);
             }
         };
         let back_to_plan = {
-            let hint = hint;
-            let what_if = what_if;
             move |()| {
                 hint.set(None);
                 what_if.set(None);
             }
         };
         let reset_demo = {
-            let forecast_view = forecast_view;
-            let hint = hint;
-            let question = question;
             move || {
                 forecast_view.set(ForecastView::Line);
                 what_if.set(what_if_of(RESTING_TEXT));
@@ -2215,24 +2202,15 @@ impl RenderOnce for Chart16 {
                 hint.set(None);
             }
         };
-        let write_question = {
-            let question = question;
-            move |text: String| question.set(text)
-        };
+        let write_question = { move |text: String| question.set(text) };
         let typing = TypingOptions {
             start_after: 1200.0,
             ..TypingOptions::default()
         };
         let press_lead = PRESS_LEAD_MS as f64;
         let mut steps = vec![
-            AutoplayStep::new(1600.0, {
-                let forecast_view = forecast_view;
-                move || forecast_view.set(ForecastView::Range)
-            }),
-            AutoplayStep::new(3000.0, {
-                let forecast_view = forecast_view;
-                move || forecast_view.set(ForecastView::Line)
-            }),
+            AutoplayStep::new(1600.0, { move || forecast_view.set(ForecastView::Range) }),
+            AutoplayStep::new(3000.0, { move || forecast_view.set(ForecastView::Line) }),
         ];
         steps.extend(typing_steps(DEMO_TEXT, write_question, typing));
         steps.push(AutoplayStep::new(420.0, {
@@ -2240,17 +2218,14 @@ impl RenderOnce for Chart16 {
             move || press.call(TRY)
         }));
         steps.push(AutoplayStep::new(press_lead, {
-            let try_what_if = try_what_if;
             move || try_what_if(DEMO_TEXT)
         }));
         steps.push(AutoplayStep::new(2600.0, {
-            let forecast_view = forecast_view;
             move || {
                 forecast_view.set(ForecastView::Range);
             }
         }));
         steps.push(AutoplayStep::new(3000.0, {
-            let forecast_view = forecast_view;
             move || {
                 forecast_view.set(ForecastView::Line);
             }
@@ -2258,7 +2233,6 @@ impl RenderOnce for Chart16 {
         steps.extend(typing_steps(RESTING_TEXT, write_question, typing));
         steps.push(AutoplayStep::new(420.0, move || press.call(TRY)));
         steps.push(AutoplayStep::new(press_lead, {
-            let try_what_if = try_what_if;
             move || try_what_if(RESTING_TEXT)
         }));
         steps.push(AutoplayStep::new(2000.0, hold));
@@ -2267,10 +2241,7 @@ impl RenderOnce for Chart16 {
             .on_reset(reset_demo);
         let (demo, kept) = use_chart_demo(window, cx, steps, options);
         let is_try_pressed = pressed() == Some(TRY);
-        let change_view = {
-            let forecast_view = forecast_view;
-            move |next: ForecastView| forecast_view.set(next)
-        };
+        let change_view = { move |next: ForecastView| forecast_view.set(next) };
         div()
             .look(cn([
                 Look::new()

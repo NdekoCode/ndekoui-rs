@@ -83,7 +83,6 @@ impl RenderOnce for Segments {
 
         let pressed_values = vec![value.to_string()];
         let change_value = {
-            let segments = segments;
             move |next_values: Vec<String>| {
                 let Some(picked) = picked_of(segments, &next_values) else {
                     return;

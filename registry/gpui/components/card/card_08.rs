@@ -458,22 +458,10 @@ impl RenderOnce for FolderCard {
                     .look(own_folder_look)
                     .aria_expanded(is_open)
                     .data("fanned=true", shows_fan)
-                    .on_click({
-                        let is_open = is_open;
-                        move |_| on_open_change.call(!is_open)
-                    })
-                    .on_pointer_enter({
-                        let peek = peek;
-                        move |event| peek.hover.starts(&event)
-                    })
-                    .on_pointer_leave({
-                        let peek = peek;
-                        move |_| peek.hover.ends()
-                    })
-                    .on_focus({
-                        let peek = peek;
-                        move |_| peek.focus_enters()
-                    })
+                    .on_click({ move |_| on_open_change.call(!is_open) })
+                    .on_pointer_enter({ move |event| peek.hover.starts(&event) })
+                    .on_pointer_leave({ move |_| peek.hover.ends() })
+                    .on_focus({ move |_| peek.focus_enters() })
                     .on_blur(move |_| peek.focus_leaves())
                     .child(div().look(own_tab_look).data("aria-hidden", true))
                     .child(div().look(own_back_look).data("aria-hidden", true))
@@ -595,29 +583,15 @@ impl RenderOnce for Card08 {
                     let press = press.clone();
                     move || press.call(())
                 }),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let is_open = is_open;
-                    move || is_open.set(false)
-                }),
-                AutoplayStep::new(1500.0, {
-                    let is_fanned = is_fanned;
-                    move || is_fanned.set(true)
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || is_open.set(false) }),
+                AutoplayStep::new(1500.0, { move || is_fanned.set(true) }),
                 AutoplayStep::new(1400.0, move || press.call(())),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let is_open = is_open;
-                    move || is_open.set(true)
-                }),
-                AutoplayStep::new(400.0, {
-                    let is_fanned = is_fanned;
-                    move || is_fanned.set(false)
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || is_open.set(true) }),
+                AutoplayStep::new(400.0, { move || is_fanned.set(false) }),
             ],
             AutoplayOptions::new()
                 .loop_after(2000.0)
                 .on_reset({
-                    let is_fanned = is_fanned;
-                    let is_open = is_open;
                     move || {
                         is_open.set(true);
                         is_fanned.set(false);
@@ -626,8 +600,6 @@ impl RenderOnce for Card08 {
                 .enabled(!is_hovered),
         );
         let open_from_folder = {
-            let announcement = announcement;
-            let is_open = is_open;
             move |next_is_open: bool| {
                 is_open.set(next_is_open);
                 let message = announcement_of(next_is_open);
@@ -642,10 +614,7 @@ impl RenderOnce for Card08 {
                 Look::new().min_h(rems(22.25)).w_full().max_w_80(),
                 Look::new().min_h(demo.kept.min_height()),
             ]))
-            .on_pointer_enter({
-                let hover = hover;
-                move |event| hover.starts(&event)
-            })
+            .on_pointer_enter({ move |event| hover.starts(&event) })
             .on_pointer_leave(move |_| hover.ends())
             .child(
                 FolderCard::new(folder_files())

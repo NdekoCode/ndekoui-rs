@@ -110,23 +110,17 @@ impl RenderOnce for AiProduct04 {
         for entry in JOINS {
             let id = entry.id;
             let count = entry.count;
-            let step = AutoplayStep::new(JOIN_EVERY_MS, {
-                let state = state;
-                move || join(state, id, count)
-            });
+            let step = AutoplayStep::new(JOIN_EVERY_MS, { move || join(state, id, count) });
             steps.push(step);
         }
         let press_step = AutoplayStep::new(PRESS_AFTER_MS, move || press.call(DEMO_CLAIM));
         steps.push(press_step);
-        let claim_step = AutoplayStep::new(PRESS_LEAD_MS as f64, {
-            let state = state;
-            move || claim(state, DEMO_CLAIM)
-        });
+        let claim_step =
+            AutoplayStep::new(PRESS_LEAD_MS as f64, { move || claim(state, DEMO_CLAIM) });
         steps.push(claim_step);
-        let options = AutoplayOptions::new().loop_after(LOOP_AFTER_MS).on_reset({
-            let state = state;
-            move || reset_demonstration(state)
-        });
+        let options = AutoplayOptions::new()
+            .loop_after(LOOP_AFTER_MS)
+            .on_reset({ move || reset_demonstration(state) });
         let autoplay = use_autoplay(window, cx, steps, options);
         let message = state.message.read().clone();
         let spoken = spoken_unless(autoplay.is_autoplaying(), &message);
@@ -236,10 +230,7 @@ impl RenderOnce for AiProduct04 {
                                         .claimed(claimed_count_of(&claimed, perk.id))
                                         .has_claimed(mine.contains(&perk.id))
                                         .is_pressed(pressed_now == Some(perk.id))
-                                        .on_claim({
-                                            let state = state;
-                                            move |id: PerkId| claim(state, id)
-                                        })
+                                        .on_claim({ move |id: PerkId| claim(state, id) })
                                 })),
                         ),
                 )

@@ -99,17 +99,12 @@ impl RenderOnce for AuthKit44 {
         let left = seconds();
         let has_error = error.read().is_some();
         let send_again = {
-            let seconds = seconds;
             move |_: ClickEvent| {
                 seconds.set(RESEND_SECONDS);
                 toast::success("A new link is on its way", ToastOptions::new());
             }
         };
         let edit = {
-            let draft = draft;
-            let email = email;
-            let error = error;
-            let phase = phase;
             move |_: ClickEvent| {
                 let current = email.peek().clone();
                 draft.set(current);
@@ -118,10 +113,6 @@ impl RenderOnce for AuthKit44 {
             }
         };
         let save = {
-            let draft = draft;
-            let email = email;
-            let error = error;
-            let phase = phase;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = email_problem_of(&draft.peek());
@@ -137,7 +128,6 @@ impl RenderOnce for AuthKit44 {
             }
         };
         let cancel_on_escape = {
-            let phase = phase;
             move |event: KeyDownEvent| {
                 if html::key_of(&event) == WebKey::Escape {
                     phase.set(Phase::Waiting);
@@ -197,10 +187,7 @@ impl RenderOnce for AuthKit44 {
                             Button::new()
                                 .look(Look::new().rounded(theme().radius_md))
                                 .size(ButtonSize::Sm)
-                                .on_click({
-                                    let phase = phase;
-                                    move |_| phase.set(Phase::Verified)
-                                })
+                                .on_click({ move |_| phase.set(Phase::Verified) })
                                 .child("I opened it"),
                         ),
                 )
@@ -228,7 +215,6 @@ impl RenderOnce for AuthKit44 {
                                     .aria_label("New email")
                                     .value(draft())
                                     .on_value_change({
-                                        let error = error;
                                         move |value: String| {
                                             draft.set(value);
                                             error.set(None);
@@ -244,10 +230,7 @@ impl RenderOnce for AuthKit44 {
                         Button::new()
                             .r#type("button")
                             .variant(ButtonVariant::Ghost)
-                            .on_click({
-                                let phase = phase;
-                                move |_| phase.set(Phase::Waiting)
-                            })
+                            .on_click({ move |_| phase.set(Phase::Waiting) })
                             .child("Cancel"),
                     ),
             )
@@ -281,10 +264,7 @@ impl RenderOnce for AuthKit44 {
                         .variant(ButtonVariant::Ghost)
                         .size(ButtonSize::IconSm)
                         .aria_label("Close")
-                        .on_click({
-                            let phase = phase;
-                            move |_| phase.set(Phase::Closed)
-                        })
+                        .on_click({ move |_| phase.set(Phase::Closed) })
                         .child(XIcon::new().look(Look::new().size_4())),
                 )
                 .into_any_element(),
@@ -304,10 +284,7 @@ impl RenderOnce for AuthKit44 {
                     Button::new()
                         .variant(ButtonVariant::Ghost)
                         .size(ButtonSize::Sm)
-                        .on_click({
-                            let phase = phase;
-                            move |_| phase.set(Phase::Waiting)
-                        })
+                        .on_click({ move |_| phase.set(Phase::Waiting) })
                         .child("Show it again"),
                 )
                 .into_any_element(),

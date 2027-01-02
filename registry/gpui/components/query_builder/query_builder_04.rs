@@ -99,9 +99,6 @@ impl RenderOnce for QueryBuilder04 {
         let is_counting = use_signal(window, cx, || false);
         let letter = use_signal(window, cx, || Letter::Draft);
         use_cleanup_effect(window, cx, {
-            let counted = counted;
-            let is_counting = is_counting;
-            let query = query;
             move || {
                 let next = query.read().matching();
                 if next == *counted.peek() {
@@ -122,8 +119,6 @@ impl RenderOnce for QueryBuilder04 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let counted = counted;
-            let letter = letter;
             move || {
                 if *letter.read() != Letter::Sending {
                     return;
@@ -141,10 +136,6 @@ impl RenderOnce for QueryBuilder04 {
             }
         });
         let cannot_send = {
-            let counted = counted;
-            let is_counting = is_counting;
-            let letter = letter;
-            let query = query;
             move || {
                 let is_busy = *is_counting.read() || *letter.read() == Letter::Sending;
                 let is_wrong = !query.read().is_ready() || counted.read().is_empty();
@@ -152,7 +143,6 @@ impl RenderOnce for QueryBuilder04 {
             }
         };
         let sent_text = {
-            let letter = letter;
             move || match *letter.read() {
                 Letter::Sent(count) => {
                     format!("The letter went to {}", count_of(count, "customer", None))
@@ -326,10 +316,7 @@ impl RenderOnce for QueryBuilder04 {
                                 Button::new()
                                     .look(Look::new().w_full())
                                     .disabled(cannot_send())
-                                    .on_click({
-                                        let letter = letter;
-                                        move |_| letter.set(Letter::Sending)
-                                    })
+                                    .on_click({ move |_| letter.set(Letter::Sending) })
                                     .when(*letter.read() == Letter::Sending, |parent| {
                                         parent.child(
                                             Spinner::new()

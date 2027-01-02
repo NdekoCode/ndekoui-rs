@@ -157,8 +157,6 @@ impl RenderOnce for Sortable04 {
         let draft = use_signal(window, cx, String::new);
         let is_blank = draft.read().trim().is_empty();
         let add = {
-            let draft = draft;
-            let stops = stops;
             move |_: FormEvent| {
                 prevent_default();
                 let name = draft.read().trim().to_string();
@@ -171,7 +169,6 @@ impl RenderOnce for Sortable04 {
             }
         };
         let shorten = {
-            let stops = stops;
             move |_: ClickEvent| {
                 let next = shorter_order_of(&stops.read());
                 stops.set(next);
@@ -230,14 +227,10 @@ impl RenderOnce for Sortable04 {
                             .aria_label("Stops, in order")
                             .has_handle(true)
                             .item_look(Look::new().bg(theme().background).shadow_none())
-                            .on_reorder({
-                                let stops = stops;
-                                move |next: Vec<Stop>| stops.set(next)
-                            })
+                            .on_reorder({ move |next: Vec<Stop>| stops.set(next) })
                             .get_key(move |stop: Stop| stop.id.to_string())
                             .get_label(move |stop: Stop| stop.name)
                             .render_item({
-                                let stops = stops;
                                 move |stop: Stop| {
                                     div()
                                         .look(

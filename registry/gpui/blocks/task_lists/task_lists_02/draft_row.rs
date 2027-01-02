@@ -90,7 +90,6 @@ impl RenderOnce for DraftRow {
         }
         let submit = {
             let on_cancel = on_cancel.clone();
-            let title = title;
             move || {
                 let trimmed = title.peek().trim().to_string();
                 if trimmed.is_empty() {
@@ -116,7 +115,6 @@ impl RenderOnce for DraftRow {
             }
         };
         let handle_blur = {
-            let title = title;
             move |_| {
                 let is_empty = title.peek().trim().is_empty();
                 if is_empty {
@@ -125,7 +123,6 @@ impl RenderOnce for DraftRow {
             }
         };
         let start_draft = {
-            let title = title;
             move |event: FocusHandle| {
                 title.set(String::new());
                 spawn(async move {

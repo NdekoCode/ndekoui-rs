@@ -140,10 +140,7 @@ impl RenderOnce for Seal {
         let ring_style = ring_style_of(ring.scale);
         html::tag()
             .look(Look::new().flex().flex_shrink_0())
-            .on_pointer_enter({
-                let hover = hover;
-                move |event| hover.starts(event)
-            })
+            .on_pointer_enter({ move |event| hover.starts(event) })
             .on_pointer_leave(move |_| hover.ends())
             .child(
                 Badge::new()
@@ -253,28 +250,16 @@ impl RenderOnce for Badge16 {
             window,
             cx,
             vec![
-                AutoplayStep::new(CALM_SHOWN_MS, {
-                    let pace = pace;
-                    move || pace.set(Pace::Quick)
-                }),
-                AutoplayStep::new(QUICK_SHOWN_MS, {
-                    let pace = pace;
-                    move || pace.set(Pace::Calm)
-                }),
+                AutoplayStep::new(CALM_SHOWN_MS, { move || pace.set(Pace::Quick) }),
+                AutoplayStep::new(QUICK_SHOWN_MS, { move || pace.set(Pace::Calm) }),
             ],
             AutoplayOptions::new()
                 .loop_after(0.0)
-                .on_reset({
-                    let pace = pace;
-                    move || pace.set(Pace::Calm)
-                })
+                .on_reset({ move || pace.set(Pace::Calm) })
                 .enabled(!hover.is_hovered()),
         );
         let kept = use_kept_height(window, cx);
-        let choose = {
-            let pace = pace;
-            move |value: String| pace.set(pace_of(&value))
-        };
+        let choose = { move |value: String| pace.set(pace_of(&value)) };
         let shown = pace();
         let is_turning = shown != Pace::Paused;
         html::tag()
@@ -288,10 +273,7 @@ impl RenderOnce for Badge16 {
                     .gap_5(),
                 Look::new().min_h(kept.min_height()),
             ]))
-            .on_pointer_enter({
-                let hover = hover;
-                move |event| hover.starts(event)
-            })
+            .on_pointer_enter({ move |event| hover.starts(event) })
             .on_pointer_leave(move |_| hover.ends())
             .child(
                 Seal::new()

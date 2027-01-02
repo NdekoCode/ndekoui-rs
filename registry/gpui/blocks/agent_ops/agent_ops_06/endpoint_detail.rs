@@ -420,19 +420,13 @@ impl RenderOnce for DeliveryRow {
                     .look(row_look)
                     .data("row", true)
                     .aria_expanded(is_open)
-                    .on_click({
-                        let id = id;
-                        move |_| on_open.call(id)
-                    })
+                    .on_click({ move |_| on_open.call(id) })
                     .on_key_down(move |event| move_between_rows(event, index, count))
                     .child(
                         Swap::new()
                             .look(Look::new().size_4().flex_shrink_0())
                             .swap_key(status_key)
-                            .content({
-                                let delivery = delivery;
-                                move || mark_icon_of(delivery.status)
-                            }),
+                            .content({ move || mark_icon_of(delivery.status) }),
                     )
                     .child(
                         div()

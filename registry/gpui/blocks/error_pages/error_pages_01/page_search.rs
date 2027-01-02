@@ -459,7 +459,6 @@ impl RenderOnce for PageSearch {
         let field_id = input_id.clone();
         use_reactive_effect(window, cx, (listens_outside,), {
             let on_close = on_close.clone();
-            let script = script;
             move |(listens_outside,)| {
                 stop_listening(script);
                 if !listens_outside {
@@ -472,8 +471,6 @@ impl RenderOnce for PageSearch {
         use_drop(window, cx, move || stop_listening(script));
         let opened_list = list_id.clone();
         let handle_keys = {
-            let active_index = active_index;
-            let is_listed = is_listed;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
                 if key == WebKey::ArrowDown {

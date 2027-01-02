@@ -146,8 +146,6 @@ impl RenderOnce for Drawer01 {
         let is_empty = lines.read().is_empty();
         let trigger = button_variants(ButtonVariant::Default, ButtonSize::Default);
         let restart = {
-            let is_paid = is_paid;
-            let lines = lines;
             move |_: ClickEvent| {
                 lines.set(FIRST_LINES.to_vec());
                 is_paid.set(false);
@@ -316,8 +314,6 @@ impl RenderOnce for Drawer01 {
                                                                                             .size(ButtonSize::IconSm)
                                                                                             .aria_label(format!("One less {}", line.name))
                                                                                             .on_click({
-                                                                                                let index = index;
-                                                                                                let lines = lines;
                                                                                                 move |_| with_one_less(&mut lines.write(), index)
                                                                                             })
                                                                                             .child(MinusIcon::new()),
@@ -339,7 +335,6 @@ impl RenderOnce for Drawer01 {
                                                                                             .size(ButtonSize::IconSm)
                                                                                             .aria_label(format!("One more {}", line.name))
                                                                                             .on_click({
-                                                                                                let lines = lines;
                                                                                                 move |_| with_one_more(&mut lines.write(), index)
                                                                                             })
                                                                                             .child(PlusIcon::new()),

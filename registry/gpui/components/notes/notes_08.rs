@@ -295,8 +295,6 @@ impl RenderOnce for Notes08 {
             .unwrap_or_default();
         let shown = shown_words(words, shows_changes());
         let restore = {
-            let selected = selected;
-            let versions = versions;
             move |_| {
                 let Some(version) = restored(&versions.peek(), *selected.peek()) else {
                     return;
@@ -439,10 +437,7 @@ impl RenderOnce for Notes08 {
                                     .key(version.id.to_string())
                                     .is_latest(latest == Some(version.id))
                                     .is_selected(selected() == version.id)
-                                    .on_pick({
-                                        let selected = selected;
-                                        move |id| selected.set(id)
-                                    })
+                                    .on_pick({ move |id| selected.set(id) })
                             })),
                     ),
             )

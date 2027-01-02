@@ -166,15 +166,12 @@ impl RenderOnce for Scrollspy03 {
         let base = use_signal(window, cx, || id);
         let pages = use_named_scroll(window, cx, &base.peek());
         let go_to = {
-            let base = base;
             move |index: usize| {
                 let base = base.peek();
                 scroll_to_start(&base, &section_id_of(&base, index), 0.0);
             }
         };
         let press_key = {
-            let go_to = go_to;
-            let reading = reading;
             move |event: KeyDownEvent| {
                 let index = reading.peek().index;
                 if let Some(next) = neighbour_of(index, &html::key_of(&event).to_string()) {
@@ -194,10 +191,7 @@ impl RenderOnce for Scrollspy03 {
                     .tabindex(0)
                     .role(Role::Region)
                     .aria_label("About the bakery")
-                    .on_scroll({
-                        let reading = reading;
-                        move |_| follow(&base.peek(), reading)
-                    })
+                    .on_scroll({ move |_| follow(&base.peek(), reading) })
                     .children((0..SCENES.len()).map(|index| {
                         div()
                             .id(index)
@@ -275,11 +269,7 @@ impl RenderOnce for Scrollspy03 {
                             .when_some(current_of(reading.read().index == index), |parent, text| {
                                 parent.aria_current(text)
                             })
-                            .on_click({
-                                let go_to = go_to;
-                                let index = index;
-                                move |_| go_to(index)
-                            })
+                            .on_click({ move |_| go_to(index) })
                             .child(
                                 div()
                                     .look(dot_name_look())

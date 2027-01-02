@@ -197,11 +197,7 @@ fn chip_view(filter: Filter, filters: Signal<Vec<Filter>>) -> AnyElement {
                     Look::new().text_color(theme().muted_foreground).px_1p5(),
                 ]))
                 .aria_label(format!("{label} {}, switch", verb_of(&filter)))
-                .on_click({
-                    let column = column;
-                    let filters = filters;
-                    move |_| flip_filter(&mut filters.write(), column)
-                })
+                .on_click({ move |_| flip_filter(&mut filters.write(), column) })
                 .child(verb_of(&filter)),
         )
         .child(
@@ -226,9 +222,6 @@ fn chip_view(filter: Filter, filters: Signal<Vec<Filter>>) -> AnyElement {
                                 .key(value)
                                 .checked(filter.values.contains(&value))
                                 .on_checked_change({
-                                    let column = column;
-                                    let filters = filters;
-                                    let value = value;
                                     move |_| toggle_value(&mut filters.write(), column, value)
                                 })
                                 .child(value)
@@ -322,8 +315,6 @@ impl RenderOnce for DataGrid07 {
                                         DropdownMenuItem::new()
                                             .key(column.label())
                                             .on_click({
-                                                let column = column;
-                                                let filters = filters;
                                                 move |_| add_filter(&mut filters.write(), column)
                                             })
                                             .child(column.label())
@@ -345,10 +336,7 @@ impl RenderOnce for DataGrid07 {
                                     Button::new()
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::Sm)
-                                        .on_click({
-                                            let filters = filters;
-                                            move |_| filters.set(Vec::new())
-                                        })
+                                        .on_click({ move |_| filters.set(Vec::new()) })
                                         .child("Clear all"),
                                 )
                             }),

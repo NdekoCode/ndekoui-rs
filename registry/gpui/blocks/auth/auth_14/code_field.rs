@@ -86,15 +86,12 @@ impl RenderOnce for CodeField {
 
         let has_error = error.read().is_some();
         let change = {
-            let error = error;
-            let value = value;
             move |next: String| {
                 value.set(next);
                 error.set(None);
             }
         };
         let complete = {
-            let value = value;
             move |next: String| {
                 value.set(next);
                 on_complete.call(());

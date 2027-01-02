@@ -94,7 +94,6 @@ impl RenderOnce for Offers {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { id, fleet, .. } = self;
 
-        let fleet = fleet;
         let rows = fleet.read().waiting_rows();
         if rows.is_empty() {
             return div()
@@ -158,11 +157,7 @@ impl RenderOnce for Offers {
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::Sm)
                                     .aria_label(format!("Send for {}", row.cargo))
-                                    .on_click({
-                                        let fleet = fleet;
-                                        let id = id;
-                                        move |_| fleet.write().send(id, row.id)
-                                    })
+                                    .on_click({ move |_| fleet.write().send(id, row.id) })
                                     .child("Send"),
                             )
                     })),
@@ -195,7 +190,6 @@ impl RenderOnce for Detail {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { vehicle, fleet, .. } = self;
 
-        let fleet = fleet;
         let id = vehicle.id;
         div()
             .look(Look::new().flex().flex_col().gap_4().p_4())
@@ -234,10 +228,7 @@ impl RenderOnce for Detail {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Close the vehicle")
-                            .on_click({
-                                let fleet = fleet;
-                                move |_| fleet.write().selected = None
-                            })
+                            .on_click({ move |_| fleet.write().selected = None })
                             .child(XIcon::new()),
                     ),
             )
@@ -293,11 +284,7 @@ impl RenderOnce for Detail {
                                 .variant(ButtonVariant::Outline)
                                 .size(ButtonSize::Sm)
                                 .disabled(!vehicle.can_hold)
-                                .on_click({
-                                    let fleet = fleet;
-                                    let id = id;
-                                    move |_| fleet.write().hold(id)
-                                })
+                                .on_click({ move |_| fleet.write().hold(id) })
                                 .child("Hold"),
                         )
                     })
@@ -306,11 +293,7 @@ impl RenderOnce for Detail {
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Sm)
                             .disabled(!vehicle.can_return)
-                            .on_click({
-                                let fleet = fleet;
-                                let id = id;
-                                move |_| fleet.write().recall(id)
-                            })
+                            .on_click({ move |_| fleet.write().recall(id) })
                             .child("Return to dock"),
                     ),
             )

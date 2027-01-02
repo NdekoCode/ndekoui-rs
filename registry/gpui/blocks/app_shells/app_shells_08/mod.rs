@@ -62,7 +62,6 @@ impl RenderOnce for EntryRow {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { entry, shell, .. } = self;
 
-        let shell = shell;
         let is_done = shell.read().is_done(entry.title);
         let is_task = entry.page == Page::Today;
         div()
@@ -154,7 +153,6 @@ impl RenderOnce for Rooms {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { shell, .. } = self;
 
-        let shell = shell;
         let workspace = shell.read().workspace();
         let current = shell.read().room;
         Sidebar::new().label("Projects").width("14rem").child(
@@ -180,11 +178,7 @@ impl RenderOnce for Rooms {
                             SidebarMenuItem::new().key(room).child(
                                 SidebarMenuButton::new()
                                     .is_active(current == Some(room))
-                                    .on_click({
-                                        let room = room;
-                                        let shell = shell;
-                                        move |_| shell.write().open_room(room)
-                                    })
+                                    .on_click({ move |_| shell.write().open_room(room) })
                                     .child(FolderIcon::new())
                                     .child(
                                         div()

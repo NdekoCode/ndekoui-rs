@@ -403,7 +403,6 @@ impl RenderOnce for AssignTaskMenu {
                             .key(task.id)
                             .on_click({
                                 let on_assign = on_assign.clone();
-                                let task = task;
                                 move |_| on_assign.call(task)
                             })
                             .child(IssueTypeGem::new(task.issue_type))
@@ -493,7 +492,6 @@ impl RenderOnce for TaskSlot {
         let presence = use_row_presence(window, cx, presence, motion);
         let assign = {
             let actions = actions.clone();
-            let member_id = member_id;
             move |picked: MemberTask| actions.assign_task.call((member_id, picked))
         };
         let change_status = move |status: StatusId| actions.change_status.call((member_id, status));
@@ -635,7 +633,6 @@ impl RenderOnce for MemberMenu {
         let role_value = role_value_of(member.role);
         let change_role = {
             let actions = actions.clone();
-            let member_id = member_id;
             move |value: String| {
                 let Some(role) = role_of(&value) else {
                     return;
@@ -665,7 +662,6 @@ impl RenderOnce for MemberMenu {
                             DropdownMenuItem::new()
                                 .on_click({
                                     let actions = actions.clone();
-                                    let member_id = member_id;
                                     move |_| actions.unassign_task.call(member_id)
                                 })
                                 .child(XIcon::new())
@@ -910,8 +906,6 @@ impl RenderOnce for ActivityPanel {
                                 .size(ButtonSize::Sm)
                                 .on_click({
                                     let actions = actions.clone();
-                                    let member_id = member_id;
-                                    let minutes = minutes;
                                     move |_| actions.add_time.call((member_id, minutes))
                                 })
                                 .child(quick_time_label_of(minutes))

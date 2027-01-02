@@ -153,15 +153,10 @@ impl RenderOnce for ThemeTile {
             ..
         } = self;
 
-        let chosen = chosen;
-        let wants_focus = wants_focus;
         let tile = use_signal(window, cx, || None::<FocusHandle>);
         let option = theme_of(theme);
         let is_chosen = chosen() == option.id;
         use_effect(window, cx, {
-            let chosen = chosen;
-            let tile = tile;
-            let wants_focus = wants_focus;
             move || {
                 let is_target = chosen() == theme && wants_focus();
                 if !is_target {
@@ -176,8 +171,6 @@ impl RenderOnce for ThemeTile {
             }
         });
         let follow_keys = {
-            let chosen = chosen;
-            let option = option;
             move |event: KeyDownEvent| {
                 let step = match html::key_of(&event) {
                     WebKey::ArrowRight | WebKey::ArrowDown => FORWARD,
@@ -195,10 +188,7 @@ impl RenderOnce for ThemeTile {
             .aria_checked(is_chosen)
             .tabindex(tab_index_of(is_chosen))
             .on_mounted(move |event: FocusHandle| tile.set(Some(event)))
-            .on_click({
-                let option = option;
-                move |_| chosen.set(option.id)
-            })
+            .on_click({ move |_| chosen.set(option.id) })
             .on_key_down(follow_keys)
             .child((option.icon).draw().into_any_element())
             .child(option.label)

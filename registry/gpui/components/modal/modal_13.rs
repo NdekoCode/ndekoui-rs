@@ -256,17 +256,9 @@ impl RenderOnce for DeleteWorkspaceContent {
         let is_locked = deletion.is_busy() || is_deleted();
         let shown_state = shown_state_of(deletion.state(), is_deleted());
         let deleted = use_presence(window, cx, is_deleted(), row_variants);
-        let change_typed_name = {
-            let typed_name = typed_name;
-            move |value: String| typed_name.set(value)
-        };
-        let mark_deleted = {
-            let is_deleted = is_deleted;
-            move || is_deleted.set(true)
-        };
+        let change_typed_name = { move |value: String| typed_name.set(value) };
+        let mark_deleted = { move || is_deleted.set(true) };
         let delete_workspace = {
-            let is_deleted = is_deleted;
-            let is_match = is_match;
             move |_: FormEvent| {
                 prevent_default();
                 let is_still_there = !*is_deleted.peek();
@@ -277,12 +269,8 @@ impl RenderOnce for DeleteWorkspaceContent {
                 deletion.run(mark_deleted);
             }
         };
-        let export_data = {
-            let exporting = exporting;
-            move |_| exporting.run(|| {})
-        };
+        let export_data = { move |_| exporting.run(|| {}) };
         let restore = {
-            let typed_name = typed_name;
             move |_| {
                 is_deleted.set(false);
                 typed_name.set(String::new());

@@ -2265,7 +2265,6 @@ impl RenderOnce for TraceWaterfall {
         });
         let keyed_ids = visible_ids.clone();
         let move_from_keys = use_callback(window, cx, {
-            let buttons = buttons;
             move |(event, row_id): (KeyDownEvent, String)| {
                 let key = html::key_of(&event).to_string();
                 let index = index_in(&keyed_ids, &row_id);

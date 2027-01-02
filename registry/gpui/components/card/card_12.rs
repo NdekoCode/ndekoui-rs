@@ -400,7 +400,6 @@ impl RenderOnce for RouteLayer {
         let is_drawn = drawing.progress >= 1.0;
         let is_drawing = is_drawing_of(is_active, is_drawn, is_new_hub);
         use_reactive_effect(window, cx, (drawing,), {
-            let kept = kept;
             move |(drawing,)| {
                 let is_kept = *kept.peek() == drawing;
                 if is_kept {
@@ -512,10 +511,7 @@ impl RenderOnce for CityRow {
             html::button()
                 .look(own_row_look)
                 .aria_pressed(is_picked)
-                .on_click({
-                    let city = city;
-                    move |_| on_pick.call(city.id)
-                })
+                .on_click({ move |_| on_pick.call(city.id) })
                 .child(div().look(dot_look).data("aria-hidden", true))
                 .child(
                     div()
@@ -681,9 +677,6 @@ impl RenderOnce for RouteGlobe {
         let destinations = destinations_of(selected_id, &cities, &routes);
         let globe_label = format!("Globe of {title}, {} in front", hub.name);
         let let_go_on_arrow_turn = {
-            let is_held = is_held;
-            let released_id = released_id;
-            let selected_id = selected_id;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
                 let is_arrow_key = is_arrow(&key);
@@ -693,10 +686,8 @@ impl RenderOnce for RouteGlobe {
                 }
             }
         };
-        let pick = {
-            let released_id = released_id;
-            move |city_id: &'static str| pick_city(released_id, on_select.clone(), city_id)
-        };
+        let pick =
+            { move |city_id: &'static str| pick_city(released_id, on_select.clone(), city_id) };
         Card::new()
             .look(Look::new().container().w_full().gap_4().p_5())
             .role(Role::Group)
@@ -913,31 +904,19 @@ impl RenderOnce for Card12 {
                     let press = press.clone();
                     move || press.call("lagos")
                 }),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let selected_id = selected_id;
-                    move || selected_id.set("lagos")
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || selected_id.set("lagos") }),
                 AutoplayStep::new(3400.0, {
                     let press = press.clone();
                     move || press.call("dubai")
                 }),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let selected_id = selected_id;
-                    move || selected_id.set("dubai")
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || selected_id.set("dubai") }),
                 AutoplayStep::new(3400.0, {
                     let press = press.clone();
                     move || press.call("new-york")
                 }),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let selected_id = selected_id;
-                    move || selected_id.set("new-york")
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || selected_id.set("new-york") }),
                 AutoplayStep::new(3400.0, move || press.call(FIRST_CITY_ID)),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let selected_id = selected_id;
-                    move || selected_id.set(FIRST_CITY_ID)
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || selected_id.set(FIRST_CITY_ID) }),
             ],
             AutoplayOptions::new().loop_after(800.0),
         );

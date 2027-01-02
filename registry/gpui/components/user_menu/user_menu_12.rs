@@ -216,7 +216,6 @@ impl RenderOnce for UserMenu12 {
                                                 .segments(length_segments())
                                                 .item_look(Look::new().flex_1())
                                                 .on_value_change({
-                                                    let length = length;
                                                     move |value: String| length.set(value)
                                                 }),
                                         )

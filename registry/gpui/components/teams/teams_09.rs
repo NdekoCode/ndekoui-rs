@@ -128,11 +128,7 @@ impl RenderOnce for TeamItem {
             ..
         } = self;
 
-        let team_id = team_id;
-        let select_team = {
-            let team = team;
-            move |_: String| team_id.set(team.id.to_string())
-        };
+        let select_team = { move |_: String| team_id.set(team.id.to_string()) };
         let aria_current = is_current.to_string();
         let member_count = member_count_label_of(team.member_count);
         CommandItem::new()
@@ -231,19 +227,17 @@ impl RenderOnce for Teams09 {
                     .child(
                         div()
                             .look(Look::new().font_weight(FontWeight::MEDIUM))
-                            .child(MorphLabel::new().value(current.id).content({
-                                let current = current;
-                                move || current.name
-                            })),
+                            .child(
+                                MorphLabel::new()
+                                    .value(current.id)
+                                    .content({ move || current.name }),
+                            ),
                     ),
             )
             .child(
                 CommandInput::new()
                     .value(typed.clone())
-                    .on_value_change({
-                        let query = query;
-                        move |next: String| query.set(next)
-                    })
+                    .on_value_change({ move |next: String| query.set(next) })
                     .placeholder("Move to a team")
                     .aria_label("Find a team"),
             )

@@ -208,7 +208,6 @@ impl RenderOnce for SearchPalette {
                                     .key(item.label)
                                     .value(format!("{} {}", group.id, item.label))
                                     .on_select({
-                                        let item = item;
                                         let on_navigate = on_navigate.clone();
                                         let on_open_change = on_open_change.clone();
                                         move |_: String| {

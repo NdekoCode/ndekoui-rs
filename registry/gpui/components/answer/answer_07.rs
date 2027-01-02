@@ -588,10 +588,7 @@ impl RenderOnce for PassageRow {
         let score_style = score_style_of(passage.score);
         let score = format!("{:.2}", passage.score);
         let switch_label = format!("Use {}, {}", passage.source, passage.meta);
-        let change = {
-            let passage = passage;
-            move |checked: bool| on_change.call((passage.id, checked))
-        };
+        let change = { move |checked: bool| on_change.call((passage.id, checked)) };
         div()
             .look(row_looks)
             .child(div().look(glyph_looks).child(kind_icon_of(passage.kind)))
@@ -891,10 +888,7 @@ impl RenderOnce for Answer07 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
         let session = use_session(window, cx, config);
-        let is_in_view = use_memo(window, cx, {
-            let session = session;
-            move || session.is_in_view()
-        });
+        let is_in_view = use_memo(window, cx, { move || session.is_in_view() });
         let kept = use_kept_height(window, cx);
         let state = session.state();
         let is_autoplaying = session.is_autoplaying();
@@ -904,7 +898,6 @@ impl RenderOnce for Answer07 {
         let message = announcement_of(&state.used);
         let announcement = spoken_unless(is_autoplaying, &message).to_string();
         let change_passage = {
-            let session = session;
             move |(passage_id, is_used): (&'static str, bool)| {
                 session.act(PassageAction::Use {
                     passage_id,
@@ -928,10 +921,11 @@ impl RenderOnce for Answer07 {
             .child(
                 div()
                     .look(Look::new().flex().h_7().items_center().justify_end())
-                    .child(ReplayButton::new().is_shown(can_replay).on_replay({
-                        let session = session;
-                        move |()| session.restart()
-                    })),
+                    .child(
+                        ReplayButton::new()
+                            .is_shown(can_replay)
+                            .on_replay({ move |()| session.restart() }),
+                    ),
             )
             .child(LiveRegion::new().message(announcement))
             .child(session.probe())

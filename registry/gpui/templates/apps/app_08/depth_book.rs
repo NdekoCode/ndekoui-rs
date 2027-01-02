@@ -100,10 +100,7 @@ impl RenderOnce for BookLevel {
                     .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25))),
             )
             .aria_label(format!("{action}, {} shares", row.size))
-            .on_click({
-                let is_ask = is_ask;
-                move |_| on_take.call((cents, is_ask))
-            })
+            .on_click({ move |_| on_take.call((cents, is_ask)) })
             .child(
                 div()
                     .look(cn([
@@ -148,7 +145,6 @@ impl RenderRoots for DepthBook {
     fn render_roots(self, _: &mut Window, _: &mut App) -> Roots {
         let Self { desk, .. } = self;
 
-        let desk = desk;
         let asks = desk.read().book(true);
         let bids = desk.read().book(false);
         let spread = desk.read().spread_label();

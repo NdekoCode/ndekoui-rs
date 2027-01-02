@@ -131,7 +131,6 @@ impl RenderOnce for AiData02 {
         let offer_later =
             move || timeouts.schedule(move || session.act(CalendarAction::Offered), THINK_MS);
         let ask = {
-            let offer_later = offer_later;
             move |_: FormEvent| {
                 prevent_default();
                 session.act(CalendarAction::Asked);

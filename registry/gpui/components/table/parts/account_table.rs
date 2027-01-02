@@ -126,10 +126,7 @@ impl RenderOnce for AccountHead {
                     .look(sort_button_look_of(column))
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
-                    .on_click({
-                        let column = column;
-                        move |_| on_sort.call(column)
-                    })
+                    .on_click({ move |_| on_sort.call(column) })
                     .child(column.label())
                     .child(
                         SortGlyph::new()

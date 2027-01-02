@@ -108,7 +108,6 @@ impl RenderOnce for Rail {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { wallet, .. } = self;
 
-        let wallet = wallet;
         let current = wallet.read().page;
         div()
             .look(
@@ -142,11 +141,7 @@ impl RenderOnce for Rail {
                     .when_some(current_of(page == current), |parent, text| {
                         parent.aria_current(text)
                     })
-                    .on_click({
-                        let page = page;
-                        let wallet = wallet;
-                        move |_| wallet.write().go_to(page)
-                    })
+                    .on_click({ move |_| wallet.write().go_to(page) })
                     .child(icon_of(page).draw().into_any_element())
                     .child(page.label())
             }))
@@ -175,7 +170,6 @@ impl RenderOnce for BottomBar {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { wallet, .. } = self;
 
-        let wallet = wallet;
         let current = wallet.read().page;
         div()
             .look(
@@ -199,11 +193,7 @@ impl RenderOnce for BottomBar {
                     .when_some(current_of(page == current), |parent, text| {
                         parent.aria_current(text)
                     })
-                    .on_click({
-                        let page = page;
-                        let wallet = wallet;
-                        move |_| wallet.write().go_to(page)
-                    })
+                    .on_click({ move |_| wallet.write().go_to(page) })
                     .child(icon_of(page).draw().into_any_element())
                     .child(page.label())
             }))

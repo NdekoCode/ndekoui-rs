@@ -107,7 +107,6 @@ impl RenderOnce for ProjectChats {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let rows = studio.read().chat_rows();
         div()
             .look(Look::new().flex().flex_col().gap_px().pb_2())
@@ -122,7 +121,6 @@ impl RenderOnce for ProjectChats {
                         })
                         .on_click({
                             let row = row.clone();
-                            let studio = studio;
                             move |_| studio.write().open_chat(row.id)
                         })
                         .child(div().look(Look::new().truncate()).child(row.title.clone())),
@@ -152,7 +150,6 @@ impl RenderOnce for ProjectFiles {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let rows = studio.read().file_rows();
         div()
             .look(Look::new())
@@ -183,8 +180,6 @@ impl RenderOnce for ProjectFiles {
                                 Checkbox::new()
                                     .checked(row.is_attached)
                                     .on_checked_change({
-                                        let row = row;
-                                        let studio = studio;
                                         move |_: bool| studio.write().toggle_file(row.file.id)
                                     })
                                     .aria_label(format!("Attach {}", row.file.name)),
@@ -250,7 +245,6 @@ impl RenderOnce for Sidebar {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let current = studio.read().project;
         div()
             .look(
@@ -284,10 +278,7 @@ impl RenderOnce for Sidebar {
                 Button::new()
                     .look(Look::new().w_full())
                     .variant(ButtonVariant::Outline)
-                    .on_click({
-                        let studio = studio;
-                        move |_| studio.write().start_chat()
-                    })
+                    .on_click({ move |_| studio.write().start_chat() })
                     .child(PlusIcon::new())
                     .child("New chat"),
             )
@@ -319,8 +310,6 @@ impl RenderOnce for Sidebar {
                                             ]))
                                             .aria_expanded(index == current)
                                             .on_click({
-                                                let index = index;
-                                                let studio = studio;
                                                 move |_| studio.write().open_project(index)
                                             })
                                             .map(|parent| {

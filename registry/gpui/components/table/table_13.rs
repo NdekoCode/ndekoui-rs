@@ -367,7 +367,6 @@ impl RenderOnce for TextFilter {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Self { search, label, .. } = self;
 
-        let search = search;
         let id = use_id(window, cx);
         let lowered_label = label.to_lowercase();
         let placeholder = format!("Search {lowered_label}");
@@ -428,7 +427,6 @@ impl RenderOnce for IntentFilter {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Self { intent, .. } = self;
 
-        let intent = intent;
         let id = use_id(window, cx);
         let value = Some(intent_value_of(intent()));
         let change_intent = move |value: Option<String>| {
@@ -488,7 +486,6 @@ impl RenderOnce for RangeFilter {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { range, label, .. } = self;
 
-        let range = range;
         let (min, max) = range();
         let min_look = cn([number_input_look(), Look::new().rounded_r_none()]);
         let max_look = cn([
@@ -517,7 +514,6 @@ impl RenderOnce for RangeFilter {
                             .r#type("number")
                             .value(bound_text(min))
                             .on_value_change({
-                                let range = range;
                                 move |text: String| {
                                     range.with_mut(|current| current.0 = bound_of(&text))
                                 }
@@ -541,11 +537,9 @@ impl RenderOnce for RangeFilter {
 }
 
 fn sort_head(label: &'static str, column: SortColumn, sorting: Signal<Sorting>) -> AnyElement {
-    let sorting = sorting;
     let is_figure = column != SortColumn::Keyword;
     let direction = direction_in(sorting(), column);
     let toggle_sorting = {
-        let direction = direction;
         move |_| {
             let first = first_sort_of(column);
             let next = next_sort_of(direction, first, false);
@@ -661,7 +655,6 @@ impl RenderOnce for Table13 {
             });
         };
         let toggle_all = {
-            let toggle_one = toggle_one;
             move |checked: bool| {
                 for id in visible_ids.iter() {
                     toggle_one(id, checked);
@@ -720,8 +713,6 @@ impl RenderOnce for Table13 {
                                                         Checkbox::new()
                                                             .checked(selected.contains(&keyword.id))
                                                             .on_checked_change({
-                                                                let keyword = keyword;
-                                                                let toggle_one = toggle_one;
                                                                 move |checked: bool| toggle_one(keyword.id, checked)
                                                             })
                                                             .aria_label(format!("Select {}", keyword.keyword)),

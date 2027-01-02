@@ -368,10 +368,7 @@ impl RenderOnce for ReactionChip {
                             .plain(true)
                             .aria_pressed(mine)
                             .aria_label(format!("{name}, {count}. {who}"))
-                            .on_click({
-                                let id = id;
-                                move |_| on_toggle.call(id)
-                            })
+                            .on_click({ move |_| on_toggle.call(id) })
                             .child(glyph_of(id, Look::new().size_3p5()))
                             .child(RollingCount::new().value(count)),
                     )
@@ -430,10 +427,7 @@ impl RenderOnce for PickerButton {
                         .plain(true)
                         .aria_pressed(is_mine)
                         .aria_label(kind.label)
-                        .on_click({
-                            let id = id;
-                            move |_| on_pick.call(id)
-                        })
+                        .on_click({ move |_| on_pick.call(id) })
                         .child(glyph_of(id, Look::new().size_4())),
                 )
                 .child(TooltipContent::new().child(kind.label)),
@@ -473,16 +467,12 @@ impl RenderOnce for ReactionPicker {
 
         let is_open = use_signal(window, cx, || false);
         let pick = {
-            let is_open = is_open;
             move |id: ReactionId| {
                 on_pick.call(id);
                 is_open.set(false);
             }
         };
-        let change_open = {
-            let is_open = is_open;
-            move |(open, _): (bool, OpenChangeReason)| is_open.set(open)
-        };
+        let change_open = { move |(open, _): (bool, OpenChangeReason)| is_open.set(open) };
         Popover::new()
             .open(is_open())
             .on_open_change(change_open)

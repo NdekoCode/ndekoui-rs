@@ -131,13 +131,13 @@ impl RenderOnce for Teams02 {
                     .look(trigger_look())
                     .aria_label(trigger_label)
                     .child(Swap::new().swap_key(current.id).content({
-                        let current = current;
                         move || TeamTile::new().name(current.name).color(current.color)
                     }))
-                    .child(MorphLabel::new().value(current.id).content({
-                        let current = current;
-                        move || current.name
-                    }))
+                    .child(
+                        MorphLabel::new()
+                            .value(current.id)
+                            .content({ move || current.name }),
+                    )
                     .child(
                         SlidingCount::new(count_of)
                             .look(

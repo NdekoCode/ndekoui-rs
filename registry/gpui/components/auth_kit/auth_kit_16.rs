@@ -243,10 +243,7 @@ impl RenderOnce for CountryPicker {
             ControlSize::Default.look(),
             trigger_look(),
         ]);
-        let change_open = {
-            let is_open = is_open;
-            move |(next, _reason): (bool, OpenChangeReason)| is_open.set(next)
-        };
+        let change_open = { move |(next, _reason): (bool, OpenChangeReason)| is_open.set(next) };
         Popover::new()
             .open(is_open())
             .on_open_change(change_open)
@@ -282,8 +279,6 @@ impl RenderOnce for CountryPicker {
                                                 .key(option.code)
                                                 .value(format!("{} {}", option.name, option.dial))
                                                 .on_select({
-                                                    let index = index;
-                                                    let is_open = is_open;
                                                     let on_pick = on_pick.clone();
                                                     move |_: String| {
                                                         on_pick.call(index);
@@ -351,13 +346,8 @@ impl RenderOnce for AuthKit16 {
         let country = use_signal(window, cx, || FIRST_COUNTRY);
         let number = use_signal(window, cx, String::new);
         let error = use_signal(window, cx, || None::<String>);
-        let check = use_code_check(window, cx, PREVIEW_CODE, {
-            let step = step;
-            move || step.set(Step::Done)
-        });
+        let check = use_code_check(window, cx, PREVIEW_CODE, { move || step.set(Step::Done) });
         let finish_sending = {
-            let is_sending = is_sending;
-            let step = step;
             move || {
                 is_sending.set(false);
                 step.set(Step::Code);
@@ -366,18 +356,12 @@ impl RenderOnce for AuthKit16 {
         use_after(
             window,
             cx,
-            {
-                let is_sending = is_sending;
-                move || *is_sending.read()
-            },
+            { move || *is_sending.read() },
             WORK_MS,
             finish_sending,
         );
 
         let change_number = {
-            let country = country;
-            let error = error;
-            let number = number;
             move |text: String| {
                 let current = &COUNTRIES[*country.peek()];
                 let digits = national_digits_of(&text, current);
@@ -386,9 +370,6 @@ impl RenderOnce for AuthKit16 {
             }
         };
         let pick_country = {
-            let country = country;
-            let error = error;
-            let number = number;
             move |index: usize| {
                 let digits = national_digits_of(&number.peek(), &COUNTRIES[index]);
                 country.set(index);
@@ -397,10 +378,6 @@ impl RenderOnce for AuthKit16 {
             }
         };
         let submit_number = {
-            let country = country;
-            let error = error;
-            let is_sending = is_sending;
-            let number = number;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_sending.peek() {
@@ -414,22 +391,18 @@ impl RenderOnce for AuthKit16 {
             }
         };
         let submit_code = {
-            let check = check;
             move |_: FormEvent| {
                 prevent_default();
                 check.submit();
             }
         };
         let resend = {
-            let check = check;
             move |_: ()| {
                 check.reset();
                 toast::success("Another text would be on its way", ToastOptions::new());
             }
         };
         let open_phone = {
-            let check = check;
-            let step = step;
             move |_: ()| {
                 check.reset();
                 step.set(Step::Phone);
@@ -442,7 +415,6 @@ impl RenderOnce for AuthKit16 {
         let shown_step = Drawing::new({
             let chosen = chosen.clone();
             {
-                let current = current;
                 move || match current {
                     Step::Phone => Roots::new()
                         .child(

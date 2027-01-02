@@ -184,7 +184,6 @@ impl RenderOnce for Button64 {
         let label_swap = use_swap(window, cx, &current_status, |status: &RemoveStatus| *status);
         let label_rows = label_swap.rows();
         use_cleanup_effect(window, cx, {
-            let status = status;
             move || {
                 let is_confirming = status() == RemoveStatus::Confirming;
                 if !is_confirming {
@@ -201,7 +200,6 @@ impl RenderOnce for Button64 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let status = status;
             move || {
                 let is_removed = status() == RemoveStatus::Removed;
                 if !is_removed {
@@ -218,14 +216,12 @@ impl RenderOnce for Button64 {
             }
         });
         let advance = {
-            let status = status;
             move |_| {
                 let next = next_status_of(*status.peek());
                 status.set(next);
             }
         };
         let cancel_on_escape = {
-            let status = status;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 if key != "Escape" {

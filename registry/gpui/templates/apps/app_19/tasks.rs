@@ -66,7 +66,6 @@ impl RenderOnce for TaskRow {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { run, desk, .. } = self;
 
-        let desk = desk;
         let id = run.id;
         let is_selected = desk.read().selected == id;
         let is_moving = run.state == RunState::Running;
@@ -157,13 +156,11 @@ impl RenderOnce for Tasks {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { desk, .. } = self;
 
-        let desk = desk;
         let runs = desk.read().runs.clone();
         let waiting = desk.read().waiting_count();
         let request = desk.read().request.clone();
         let is_blank = request.trim().is_empty();
         let ask = {
-            let desk = desk;
             move |_: FormEvent| {
                 prevent_default();
                 desk.write().ask();
@@ -213,10 +210,7 @@ impl RenderOnce for Tasks {
                             .aria_label("Ask for something")
                             .placeholder("Ask for something")
                             .value(request)
-                            .on_value_change({
-                                let desk = desk;
-                                move |text: String| desk.write().request = text
-                            }),
+                            .on_value_change({ move |text: String| desk.write().request = text }),
                     )
                     .child(
                         Button::new()

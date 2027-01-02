@@ -57,7 +57,6 @@ impl RenderOnce for ProductItem {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { row, shop, .. } = self;
 
-        let shop = shop;
         let product = row.product;
         let is_full = row.count >= product.target;
         let less_label = format!("Remove one {}", product.name);
@@ -180,7 +179,6 @@ impl RenderOnce for ProductItem {
                             .disabled(row.count == 0)
                             .on_click({
                                 let product = *product;
-                                let shop = shop;
                                 move |_| shop.write().adjust(product.id, -1)
                             })
                             .child(MinusIcon::new()),
@@ -204,7 +202,6 @@ impl RenderOnce for ProductItem {
                             .aria_label(more_label)
                             .on_click({
                                 let product = *product;
-                                let shop = shop;
                                 move |_| shop.write().adjust(product.id, 1)
                             })
                             .child(PlusIcon::new()),
@@ -245,7 +242,6 @@ impl RenderOnce for ProductsPage {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { shop, .. } = self;
 
-        let shop = shop;
         let rows = shop.read().product_rows();
         let is_empty = rows.is_empty();
         let query = shop.read().product_query.clone();
@@ -279,7 +275,6 @@ impl RenderOnce for ProductsPage {
                             .label("Search products")
                             .value(query)
                             .on_change({
-                                let shop = shop;
                                 move |text: String| shop.write().product_query = text
                             }),
                     )
@@ -291,7 +286,6 @@ impl RenderOnce for ProductsPage {
                                     .id(LOW_ONLY_ID)
                                     .checked(shows_low_only)
                                     .on_checked_change({
-                                        let shop = shop;
                                         move |is_on: bool| shop.write().shows_low_only = is_on
                                     }),
                             )

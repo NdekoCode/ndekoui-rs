@@ -203,10 +203,7 @@ fn cell_view(
         .data("active=true", present_if(is_active).is_some())
         .on_pointer_enter(move |_| active.set(spot))
         .on_pointer_down(move |_: PointerEvent| prevent_default())
-        .on_click({
-            let emoji = emoji;
-            move |_| pick.call(emoji)
-        })
+        .on_click({ move |_| pick.call(emoji) })
         .child(toned(emoji, tone))
         .into_any_element()
 }
@@ -256,7 +253,6 @@ impl RenderOnce for EmojiPicker {
         let current_name = sections.get(current).map(|section| section.name);
         let shown = emoji_at(&sections, active());
         let scroll_body = {
-            let body = body;
             move |top: f64| {
                 let mounted = body.peek().clone();
                 spawn(async move {
@@ -268,7 +264,6 @@ impl RenderOnce for EmojiPicker {
             }
         };
         let pick = use_callback(window, cx, {
-            let tone = tone;
             move |emoji: Emoji| {
                 let next = remembered(&recents.peek(), emoji);
                 recents.set(next);
@@ -277,10 +272,7 @@ impl RenderOnce for EmojiPicker {
         });
         let key_sections = sections.clone();
         let press_key = {
-            let active = active;
             let pick = pick.clone();
-            let scroll_body = scroll_body;
-            let scrolled = scrolled;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 if key == "Enter" {
@@ -324,8 +316,6 @@ impl RenderOnce for EmojiPicker {
                             .value(query())
                             .on_key_down(press_key)
                             .on_input({
-                                let active = active;
-                                let scroll_body = scroll_body;
                                 move |event: FormEvent| {
                                     query.set(event.value());
                                     active.set(Spot::default());
@@ -418,7 +408,6 @@ impl RenderOnce for EmojiPicker {
                                     .aria_pressed(current_name == Some(name))
                                     .disabled(top.is_none())
                                     .on_click({
-                                        let scroll_body = scroll_body;
                                         move |_| scroll_body(top.unwrap_or_default())
                                     })
                                     .child(icon_view(name))
@@ -468,8 +457,6 @@ impl RenderOnce for EmojiPicker {
                                             .aria_label(label)
                                             .aria_checked(tone() == index)
                                             .on_click({
-                                                let index = index;
-                                                let tone = tone;
                                                 move |_| tone.set(index)
                                             })
                                             .child(hand_in(index))

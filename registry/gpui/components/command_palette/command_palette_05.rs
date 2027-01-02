@@ -179,7 +179,6 @@ impl RenderOnce for CommandPalette05 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let desk = use_signal(window, cx, Desk::default);
         use_cleanup_effect(window, cx, {
-            let desk = desk;
             move || {
                 if !desk.read().is_thinking {
                     return;
@@ -195,7 +194,6 @@ impl RenderOnce for CommandPalette05 {
             }
         });
         let press_key = {
-            let desk = desk;
             move |event: KeyDownEvent| {
                 let is_leaving =
                     html::key_of(&event).to_string() == "Escape" && desk.peek().asked.is_some();
@@ -206,7 +204,6 @@ impl RenderOnce for CommandPalette05 {
             }
         };
         let ask_query = {
-            let desk = desk;
             move |_: String| {
                 let question = desk.peek().query.clone();
                 desk.write().ask(question);
@@ -231,7 +228,6 @@ impl RenderOnce for CommandPalette05 {
                                     .aria_label("Search or ask")
                                     .value(desk.read().query.clone())
                                     .on_value_change({
-                                        let desk = desk;
                                         move |next: String| desk.write().type_text(next)
                                     }),
                             )
@@ -260,7 +256,6 @@ impl RenderOnce for CommandPalette05 {
                                                                 .size(ButtonSize::IconSm)
                                                                 .aria_label("Back to the results")
                                                                 .on_click({
-                                                                    let desk = desk;
                                                                     move |_| desk.write().leave_answer()
                                                                 })
                                                                 .child(ArrowLeftIcon::new()),
@@ -344,8 +339,6 @@ impl RenderOnce for CommandPalette05 {
                                                                                 .svg_look(|look| look.size_3p5()),
                                                                         )
                                                                         .on_click({
-                                                                            let desk = desk;
-                                                                            let source = source;
                                                                             move |_| desk.write().opened = Some(source)
                                                                         })
                                                                         .child(FileTextIcon::new())
@@ -406,8 +399,6 @@ impl RenderOnce for CommandPalette05 {
                                                                             .key(sample)
                                                                             .value(sample)
                                                                             .on_select({
-                                                                                let desk = desk;
-                                                                                let sample = sample;
                                                                                 move |_: String| desk.write().ask(sample.to_string())
                                                                             })
                                                                             .child(MessageCircleIcon::new())
@@ -427,8 +418,6 @@ impl RenderOnce for CommandPalette05 {
                                                                     .key(index)
                                                                     .value(ENTRIES[index].name)
                                                                     .on_select({
-                                                                        let desk = desk;
-                                                                        let index = index;
                                                                         move |_: String| desk.write().opened = Some(index)
                                                                     })
                                                                     .child(FileTextIcon::new())

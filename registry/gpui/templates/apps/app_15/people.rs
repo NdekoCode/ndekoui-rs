@@ -49,14 +49,10 @@ impl RenderOnce for PersonRow {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { person, office, .. } = self;
 
-        let office = office;
         div().child(
             html::button()
                 .look(row_look())
-                .on_click({
-                    let person = person;
-                    move |_| office.write().select(person.room)
-                })
+                .on_click({ move |_| office.write().select(person.room) })
                 .child(Face::new(person.status).name(person.name))
                 .child(
                     div()
@@ -116,7 +112,6 @@ impl RenderOnce for People {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { office, .. } = self;
 
-        let office = office;
         let people = office.read().found_people();
         let query = office.read().query.clone();
         div()
@@ -144,10 +139,7 @@ impl RenderOnce for People {
                             .aria_label("Find someone")
                             .placeholder("Find someone")
                             .value(query)
-                            .on_value_change({
-                                let office = office;
-                                move |text: String| office.write().query = text
-                            }),
+                            .on_value_change({ move |text: String| office.write().query = text }),
                     ),
             )
             .when(people.is_empty(), |parent| {

@@ -181,10 +181,8 @@ impl RenderOnce for FilterChip {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { filter, active, .. } = self;
 
-        let active = active;
         let is_active = active.read().contains(&filter.id);
         let toggle = {
-            let filter = filter;
             move |_| {
                 let next = toggled(&active.peek(), filter.id);
                 active.set(next);

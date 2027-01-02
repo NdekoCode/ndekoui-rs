@@ -535,9 +535,6 @@ impl RenderOnce for AutonomyDial {
         let value_text = format!("{stop}. {sentence}");
 
         use_reactive_effect(window, cx, (index, reduces_motion), {
-            let is_dragging = is_dragging;
-            let released_at = released_at;
-            let share = share;
             move |(index, reduces_motion)| {
                 let is_dragged = *is_dragging.peek();
                 if is_dragged {
@@ -555,13 +552,6 @@ impl RenderOnce for AutonomyDial {
 
         let area = use_pointer_area(window, cx);
         let start_drag = {
-            let has_lifted = has_lifted;
-            let is_dragging = is_dragging;
-            let is_grabbing = is_grabbing;
-            let knob = knob;
-            let share = share;
-            let track = track;
-            let track_box = track_box;
             move |client_x: f64| {
                 share.stop();
                 is_dragging.set(true);
@@ -590,8 +580,6 @@ impl RenderOnce for AutonomyDial {
             }
         };
         let move_drag = {
-            let is_dragging = is_dragging;
-            let share = share;
             move |client_x: f64| {
                 let is_dragged = *is_dragging.peek();
                 if !is_dragged {
@@ -605,10 +593,7 @@ impl RenderOnce for AutonomyDial {
             }
         };
         let end_drag = {
-            let is_grabbing = is_grabbing;
             let on_value_change = on_value_change.clone();
-            let reduces_motion = reduces_motion;
-            let share = share;
             move || {
                 let is_dragged = *is_dragging.peek();
                 if !is_dragged {
@@ -629,7 +614,6 @@ impl RenderOnce for AutonomyDial {
             }
         };
         let move_from_keys = {
-            let index = index;
             let on_value_change = on_value_change.clone();
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
@@ -642,8 +626,6 @@ impl RenderOnce for AutonomyDial {
             }
         };
         let move_to = use_callback(window, cx, {
-            let has_lifted = has_lifted;
-            let is_lifted = is_lifted;
             let on_value_change = on_value_change.clone();
             move |level: AutonomyLevel| {
                 timeouts.clear_all();
@@ -788,7 +770,6 @@ impl RenderOnce for AutonomyDial {
                             .look(stop_look_of(stop_index, level, value))
                             .tabindex(-1)
                             .on_click({
-                                let level = level;
                                 let on_value_change = on_value_change.clone();
                                 move |_| on_value_change.call(level)
                             })
@@ -842,9 +823,7 @@ impl RenderOnce for ToolRow {
         let risky = is_risky(&rule);
         let risk_badge = risk_badge_of(&rule);
         let pick = {
-            let is_confirming = is_confirming;
             let on_change = on_change.clone();
-            let rule = rule;
             move |name: String| {
                 let level = level_named(&name);
                 let is_auto = level == AutonomyLevel::Auto;
@@ -862,9 +841,7 @@ impl RenderOnce for ToolRow {
             }
         };
         let confirm_auto = {
-            let is_confirming = is_confirming;
             let on_change = on_change.clone();
-            let rule = rule;
             move |_: ClickEvent| {
                 is_confirming.set(false);
                 on_change.call(ToolRule {
@@ -874,14 +851,8 @@ impl RenderOnce for ToolRow {
                 });
             }
         };
-        let cancel_auto = {
-            let is_confirming = is_confirming;
-            move |_: ClickEvent| is_confirming.set(false)
-        };
+        let cancel_auto = { move |_: ClickEvent| is_confirming.set(false) };
         let change_follows = {
-            let effective = effective;
-            let is_confirming = is_confirming;
-            let rule = rule;
             move |checked: bool| {
                 is_confirming.set(false);
                 if checked {
@@ -1248,8 +1219,6 @@ impl RenderOnce for Review03 {
         let message = use_signal(window, cx, String::new);
         let dial = use_dial_handle(window, cx);
         let change_default = {
-            let default_level = default_level;
-            let message = message;
             move |level: AutonomyLevel| {
                 default_level.set(level);
                 let stop = stop_label_of(level);
@@ -1257,9 +1226,6 @@ impl RenderOnce for Review03 {
             }
         };
         let change_rule = {
-            let default_level = default_level;
-            let message = message;
-            let rules = rules;
             move |next: ToolRule| {
                 rules.with_mut(|current| replace_rule(current, next));
                 let current_default = *default_level.peek();
@@ -1267,30 +1233,16 @@ impl RenderOnce for Review03 {
             }
         };
         let reset_demo = {
-            let default_level = default_level;
-            let rules = rules;
             move || {
                 default_level.set(START_LEVEL);
                 rules.set(initial_rules());
             }
         };
         let steps = vec![
-            AutoplayStep::new(1600.0, {
-                let dial = dial;
-                move || dial.move_to(AutonomyLevel::Auto)
-            }),
-            AutoplayStep::new(2400.0, {
-                let dial = dial;
-                move || dial.move_to(AutonomyLevel::Risky)
-            }),
-            AutoplayStep::new(800.0, {
-                let dial = dial;
-                move || dial.move_to(AutonomyLevel::Ask)
-            }),
-            AutoplayStep::new(2400.0, {
-                let dial = dial;
-                move || dial.move_to(AutonomyLevel::Risky)
-            }),
+            AutoplayStep::new(1600.0, { move || dial.move_to(AutonomyLevel::Auto) }),
+            AutoplayStep::new(2400.0, { move || dial.move_to(AutonomyLevel::Risky) }),
+            AutoplayStep::new(800.0, { move || dial.move_to(AutonomyLevel::Ask) }),
+            AutoplayStep::new(2400.0, { move || dial.move_to(AutonomyLevel::Risky) }),
             AutoplayStep::new(1200.0, hold),
         ];
         let options = AutoplayOptions::new()

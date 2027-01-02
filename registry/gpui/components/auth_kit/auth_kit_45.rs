@@ -174,7 +174,6 @@ impl RenderOnce for AuthKit45 {
         let seed = seed_of(&name.read());
 
         use_cleanup_effect(window, cx, {
-            let username = username;
             move || {
                 let current = username();
                 let finish = {
@@ -187,10 +186,6 @@ impl RenderOnce for AuthKit45 {
         });
 
         let submit = {
-            let is_free = is_free;
-            let name = name;
-            let name_error = name_error;
-            let phase = phase;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = name_problem_of(&name.peek());
@@ -211,15 +206,12 @@ impl RenderOnce for AuthKit45 {
             }
         };
         let edit = {
-            let phase = phase;
-            let picture = picture;
             move |_: ClickEvent| {
                 picture.set(None);
                 phase.set(Phase::Editing);
             }
         };
         let step = Drawing::new({
-            let phase = phase;
             move || match phase() {
                 Phase::Saved => Roots::new()
                     .child(

@@ -161,8 +161,6 @@ impl RenderOnce for Application06 {
         let rows = rows_of(&state);
         let sheet_label = format!("{} sessions", BRAND.name);
         let send = {
-            let can_send = can_send;
-            let session = session;
             move |()| {
                 if !can_send {
                     return;
@@ -171,72 +169,44 @@ impl RenderOnce for Application06 {
             }
         };
         let decide = {
-            let session = session;
             move |decision: Decision| {
                 session.act(WorkspaceAction::Decided(decision));
                 focus_later("[data-request]");
             }
         };
         let open_sessions = {
-            let session = session;
             move |()| {
                 session.act(WorkspaceAction::Sidebar(true));
                 focus_later("[data-sheet-close=\"sessions\"]");
             }
         };
         let close_sessions = {
-            let session = session;
             move |()| {
                 session.act(WorkspaceAction::Sidebar(false));
                 focus_later("[data-sidebar-open]");
             }
         };
         let open_session = {
-            let session = session;
             move |id: &'static str| {
                 session.act(WorkspaceAction::SessionOpened(id));
                 focus_later("[data-composer-field]");
             }
         };
         let start_new_session = {
-            let session = session;
             move |()| {
                 session.act(WorkspaceAction::NewSession);
                 focus_later("[data-composer-field]");
             }
         };
-        let search_sessions = {
-            let session = session;
-            move |text: String| session.act(WorkspaceAction::Searched(text))
-        };
-        let type_draft = {
-            let session = session;
-            move |text: String| session.act(WorkspaceAction::Typed(text))
-        };
-        let attach = {
-            let session = session;
-            move |picked: Vec<Attachment>| session.act(WorkspaceAction::Attached(picked))
-        };
-        let detach = {
-            let session = session;
-            move |id: String| session.act(WorkspaceAction::Detached(id))
-        };
-        let toggle_tool = {
-            let session = session;
-            move |id: ToolId| session.act(WorkspaceAction::ToolToggled(id))
-        };
-        let toggle_skill = {
-            let session = session;
-            move |id: SkillId| session.act(WorkspaceAction::SkillToggled(id))
-        };
-        let set_effort = {
-            let session = session;
-            move |value: Effort| session.act(WorkspaceAction::EffortSet(value))
-        };
-        let remove_queued = {
-            let session = session;
-            move |id: usize| session.act(WorkspaceAction::QueueRemoved(id))
-        };
+        let search_sessions = { move |text: String| session.act(WorkspaceAction::Searched(text)) };
+        let type_draft = { move |text: String| session.act(WorkspaceAction::Typed(text)) };
+        let attach =
+            { move |picked: Vec<Attachment>| session.act(WorkspaceAction::Attached(picked)) };
+        let detach = { move |id: String| session.act(WorkspaceAction::Detached(id)) };
+        let toggle_tool = { move |id: ToolId| session.act(WorkspaceAction::ToolToggled(id)) };
+        let toggle_skill = { move |id: SkillId| session.act(WorkspaceAction::SkillToggled(id)) };
+        let set_effort = { move |value: Effort| session.act(WorkspaceAction::EffortSet(value)) };
+        let remove_queued = { move |id: usize| session.act(WorkspaceAction::QueueRemoved(id)) };
 
         ClockGate::new().is_active(is_in_view).child(
             html::tag()
@@ -303,10 +273,7 @@ impl RenderOnce for Application06 {
                                                 .cost_usd(state.cost_usd)
                                                 .has_sheet(has_sheet)
                                                 .can_replay(can_replay)
-                                                .on_replay({
-                                                    let session = session;
-                                                    move |()| session.restart()
-                                                })
+                                                .on_replay({ move |()| session.restart() })
                                                 .on_open_sessions(open_sessions),
                                         )
                                         .child(

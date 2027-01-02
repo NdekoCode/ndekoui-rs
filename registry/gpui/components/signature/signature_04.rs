@@ -122,7 +122,6 @@ impl RenderOnce for Signature04 {
         let toggle_prefix = prefix.clone();
         let place_prefix = prefix.clone();
         let toggle = {
-            let placed = placed;
             move |index: usize| {
                 let placed = placed;
                 let mut next = *placed.peek();
@@ -135,7 +134,6 @@ impl RenderOnce for Signature04 {
             }
         };
         let go_next = {
-            let placed = placed;
             move |_| {
                 let open = next_open_of(&placed.peek());
                 if let Some(index) = open {
@@ -144,8 +142,6 @@ impl RenderOnce for Signature04 {
             }
         };
         let restart = {
-            let is_done = is_done;
-            let placed = placed;
             move |_| {
                 placed.set([false; PLACE_COUNT]);
                 is_done.set(false);
@@ -219,10 +215,7 @@ impl RenderOnce for Signature04 {
                             .size(ButtonSize::Sm)
                             .disabled(is_done())
                             .aria_expanded(is_editing())
-                            .on_click({
-                                let is_editing = is_editing;
-                                move |_| is_editing.toggle()
-                            })
+                            .on_click({ move |_| is_editing.toggle() })
                             .child(PencilIcon::new())
                             .child("Change"),
                     ),
@@ -237,10 +230,7 @@ impl RenderOnce for Signature04 {
                                 .hint("Draw your initials")
                                 .weight(2.5)
                                 .strokes(initials())
-                                .on_strokes_change({
-                                    let initials = initials;
-                                    move |next| initials.set(next)
-                                }),
+                                .on_strokes_change({ move |next| initials.set(next) }),
                         )
                         .child(
                             Button::new()
@@ -314,10 +304,7 @@ impl RenderOnce for Signature04 {
                                             .disabled(is_done() || !has_initials)
                                             .on_click({
                                                 let toggle = toggle.clone();
-                                                {
-                                                    let index = index;
-                                                    move |_| toggle(index)
-                                                }
+                                                { move |_| toggle(index) }
                                             })
                                             .map(|parent| {
                                                 if placed()[index] {

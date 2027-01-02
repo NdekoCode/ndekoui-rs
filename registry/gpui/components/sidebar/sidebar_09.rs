@@ -209,7 +209,6 @@ impl RenderOnce for RenameField {
 
         let draft = use_signal(window, cx, || title);
         let follow_keys = {
-            let draft = draft;
             let on_save = on_save.clone();
             move |event: KeyDownEvent| match html::key_of(&event) {
                 WebKey::Enter => on_save.call(draft()),
@@ -227,10 +226,7 @@ impl RenderOnce for RenameField {
                     .look(Look::new().h_8().pr_8().pl_2())
                     .aria_label("Chat title")
                     .value(draft())
-                    .on_value_change({
-                        let draft = draft;
-                        move |text: String| draft.set(text)
-                    })
+                    .on_value_change({ move |text: String| draft.set(text) })
                     .on_key_down(follow_keys)
                     .on_mounted(move |event: FocusHandle| {
                         spawn(focus_field(event));
@@ -284,30 +280,20 @@ impl RenderOnce for ChatRow {
             ..
         } = self;
 
-        let chats = chats;
-        let active = active;
-        let editing = editing;
         let id = chat.id;
         let is_editing = editing() == Some(id);
         let action_look = cn([sidebar_action(), sidebar_action_on_hover()]);
         let start_rename = {
-            let editing = editing;
-            let id = id;
             move |_: ClickEvent| {
                 editing.set(Some(id));
             }
         };
         let pin = {
-            let chats = chats;
-            let id = id;
             move |_: ClickEvent| {
                 flip_pin(&mut chats.write(), id);
             }
         };
         let delete = {
-            let active = active;
-            let chats = chats;
-            let id = id;
             move |_: ClickEvent| {
                 let Some((index, removed)) = take_out(&mut chats.write(), id) else {
                     return;
@@ -332,7 +318,6 @@ impl RenderOnce for ChatRow {
                     RenameField::new()
                         .title(chat.title.clone())
                         .on_save({
-                            let editing = editing;
                             move |title: String| {
                                 rename(&mut chats.write(), id, &title);
                                 editing.set(None);
@@ -423,8 +408,6 @@ impl RenderOnce for Sidebar09 {
         let open_title = title_of(&chats.read(), active());
         let bar_title = open_title.clone().unwrap_or_else(|| "New chat".to_string());
         let start_chat = {
-            let active = active;
-            let chats = chats;
             move |_: ClickEvent| {
                 let id = last_id() + 1;
                 last_id.set(id);

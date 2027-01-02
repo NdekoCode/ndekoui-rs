@@ -46,7 +46,6 @@ impl RenderOnce for ArticleItem {
             article, reader, ..
         } = self;
 
-        let reader = reader;
         let is_active = reader.read().article().id == article.id;
         let is_read = reader.read().is_read(article.id);
         SidebarMenuItem::new().child(
@@ -54,10 +53,7 @@ impl RenderOnce for ArticleItem {
                 .look(Look::new().font_weight(FontWeight::NORMAL))
                 .size(SidebarMenuButtonSize::Sm)
                 .is_active(is_active)
-                .on_click({
-                    let article = article;
-                    move |_| reader.write().open(article.id)
-                })
+                .on_click({ move |_| reader.write().open(article.id) })
                 .child(
                     div()
                         .look(Look::new().min_w_0().flex_1().truncate())
@@ -100,7 +96,6 @@ impl RenderOnce for Contents {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { reader, .. } = self;
 
-        let reader = reader;
         let query = reader.read().query.clone();
         let has_no_match = reader.read().has_no_match();
         let mut sections = SECTIONS.to_vec();
@@ -155,7 +150,6 @@ impl RenderOnce for Contents {
                                     .placeholder("Filter the pages")
                                     .value(query)
                                     .on_value_change({
-                                        let reader = reader;
                                         move |text: String| reader.write().query = text
                                     }),
                             ),

@@ -71,7 +71,6 @@ impl RenderOnce for WidgetOption {
             ..
         } = self;
 
-        let shown_widgets = shown_widgets;
         let is_checked = shown_widgets.read().contains(&widget.value);
         let change_checked = {
             let widget = *widget;
@@ -109,10 +108,7 @@ impl RenderOnce for Filters {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let shown_widgets = use_signal(window, cx, Vec::<&'static str>::new);
         let has_no_selection = shown_widgets.read().is_empty();
-        let clear_widgets = {
-            let shown_widgets = shown_widgets;
-            move |_| shown_widgets.set(Vec::new())
-        };
+        let clear_widgets = { move |_| shown_widgets.set(Vec::new()) };
         let trigger_look = button_variants(ButtonVariant::Outline, ButtonSize::Default);
         let apply_look = button_variants(ButtonVariant::Default, ButtonSize::Sm);
         Popover::new()

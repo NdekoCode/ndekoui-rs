@@ -78,7 +78,6 @@ impl RenderOnce for SearchField {
         let input_id = use_id(window, cx);
         let has_query = !query.is_empty();
         let clear_on_escape = {
-            let has_query = has_query;
             let on_clear = on_clear.clone();
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;

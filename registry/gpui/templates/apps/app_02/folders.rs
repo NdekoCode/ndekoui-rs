@@ -185,7 +185,6 @@ impl RenderOnce for NewFolder {
         let name = use_signal(window, cx, String::new);
         let problem = use_signal(window, cx, || None::<&'static str>);
         let submit = {
-            let is_open = is_open;
             move |_: FormEvent| {
                 prevent_default();
                 let found = store.peek().folder_problem(&name.peek());
@@ -406,10 +405,7 @@ impl RenderOnce for Folders {
                                     .aria_pressed(view == View::Tag(tag.clone()))
                                     .on_click({
                                         let tag = tag.clone();
-                                        {
-                                            let store = store;
-                                            move |_| show_view(store, View::Tag(tag.clone()))
-                                        }
+                                        { move |_| show_view(store, View::Tag(tag.clone())) }
                                     })
                                     .child(HashIcon::new())
                                     .child(div().look(Look::new().truncate()).child(tag))

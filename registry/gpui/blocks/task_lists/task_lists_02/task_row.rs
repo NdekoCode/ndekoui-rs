@@ -148,27 +148,23 @@ impl RenderOnce for TaskRow {
         let is_tracked = tracker.is_some();
         let change_priority = {
             let handlers = handlers.clone();
-            let number = number;
             move |picked: PriorityId| {
                 handlers.on_priority_change.call((number, picked));
             }
         };
         let change_status = {
             let handlers = handlers.clone();
-            let number = number;
             move |picked: StatusId| {
                 handlers.on_status_change.call((number, picked));
             }
         };
         let change_assignees = {
             let handlers = handlers.clone();
-            let number = number;
             move |picked: Vec<&'static str>| {
                 handlers.on_assignees_change.call((number, picked));
             }
         };
         let note_pointer = {
-            let is_range = is_range;
             move |event: ClickEvent| {
                 let is_shift_held = event.modifiers().shift;
                 is_range.set(is_shift_held);
@@ -177,10 +173,7 @@ impl RenderOnce for TaskRow {
                 }
             }
         };
-        let note_key = {
-            let is_range = is_range;
-            move |event: KeyDownEvent| is_range.set(event.keystroke.modifiers.shift)
-        };
+        let note_key = { move |event: KeyDownEvent| is_range.set(event.keystroke.modifiers.shift) };
         let select = move |checked: bool| {
             let is_range_pick = is_range.cloned();
             handlers.on_select.call((number, checked, is_range_pick));

@@ -56,8 +56,6 @@ impl RenderRoots for SsoPage {
         let is_tested = has_address && is_same;
 
         use_delay(window, cx, is_testing, WORK_MS, {
-            let console = console;
-            let is_testing = is_testing;
             move || {
                 is_testing.set(false);
                 console.finish_sso_test();
@@ -65,9 +63,6 @@ impl RenderRoots for SsoPage {
         });
 
         let test = {
-            let address = address;
-            let error = error;
-            let is_testing = is_testing;
             move |_: FormEvent| {
                 prevent_default();
                 let is_busy = *is_testing.peek();
@@ -86,7 +81,6 @@ impl RenderRoots for SsoPage {
         };
 
         let change = {
-            let console = console;
             move |next: bool| {
                 if next {
                     console.set_sso(true);

@@ -153,7 +153,6 @@ impl RenderOnce for OrderForm {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { billing, .. } = self;
 
-        let billing = billing;
         let draft = billing.read().draft;
         let can_add = billing.read().can_add_seat();
         let can_remove = billing.read().can_remove_seat();
@@ -190,7 +189,6 @@ impl RenderOnce for OrderForm {
                                 Segment::new("yearly", "Yearly, 20% less"),
                             ])
                             .on_value_change({
-                                let billing = billing;
                                 move |id: String| {
                                     billing.write().draft.is_yearly = id == "yearly";
                                 }
@@ -203,7 +201,6 @@ impl RenderOnce for OrderForm {
                     .value(draft.plan.label())
                     .aria_label("Plan")
                     .on_value_change({
-                        let billing = billing;
                         move |label: String| {
                             if let Some(plan) = Plan::named(&label) {
                                 billing.write().draft.plan = plan;
@@ -252,10 +249,7 @@ impl RenderOnce for OrderForm {
                                     .size(ButtonSize::IconSm)
                                     .disabled(!can_remove)
                                     .aria_label("Remove a seat")
-                                    .on_click({
-                                        let billing = billing;
-                                        move |_| billing.write().remove_seat()
-                                    })
+                                    .on_click({ move |_| billing.write().remove_seat() })
                                     .child(MinusIcon::new()),
                             )
                             .child(
@@ -307,7 +301,6 @@ impl RenderOnce for Summary {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { billing, .. } = self;
 
-        let billing = billing;
         let draft = billing.read().draft;
         let is_changed = billing.read().is_changed();
         let is_paying = billing.read().is_paying;
@@ -400,7 +393,6 @@ impl RenderOnce for Summary {
                                         .disabled(is_paying)
                                         .aria_busy(is_paying)
                                         .on_click({
-                                            let billing = billing;
                                             move |_| billing.write().pay()
                                         })
                                         .child(pay_label),

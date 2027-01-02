@@ -128,7 +128,6 @@ impl RenderOnce for TopBar {
 
         let query = store.read().query.clone();
         let press = {
-            let store = store;
             move |event: KeyDownEvent| {
                 hold_typing(&event);
                 if html::key_of(&event) == WebKey::Escape {
@@ -239,10 +238,7 @@ impl RenderOnce for App01 {
         let store: Store = use_signal(window, cx, first_player);
         let narrow = use_is_narrow(window, cx, SHEETS_BELOW_REM);
         let is_queue_open = use_signal(window, cx, || false);
-        let is_playing = use_memo(window, cx, {
-            let store = store;
-            move || store.read().is_playing
-        });
+        let is_playing = use_memo(window, cx, { move || store.read().is_playing });
         let is_narrow = narrow.is_narrow();
         let is_nav_shown = is_narrow && store.read().is_nav_open;
         let is_queue_shown = is_narrow && is_queue_open();
@@ -252,7 +248,6 @@ impl RenderOnce for App01 {
         let message = store.read().message.clone();
 
         use_cleanup_effect(window, cx, {
-            let store = store;
             move || {
                 if !is_playing() {
                     return;
@@ -267,7 +262,6 @@ impl RenderOnce for App01 {
         });
 
         let press = {
-            let store = store;
             move |event: KeyDownEvent| {
                 if has_command(&event) {
                     return;
@@ -279,14 +273,12 @@ impl RenderOnce for App01 {
             }
         };
         let open_nav = {
-            let store = store;
             move |()| {
                 act(store, |player| player.is_nav_open = true);
                 focus_later("[data-sheet-close=\"library\"]");
             }
         };
         let close_nav = {
-            let store = store;
             move |()| {
                 act(store, |player| player.is_nav_open = false);
                 focus_later("[data-sheet-open=\"library\"]");

@@ -45,7 +45,6 @@ impl RenderOnce for LotLine {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { row, desk, .. } = self;
 
-        let desk = desk;
         let index = row.index;
         html::table_row()
             .look(Look::new().hairline_t().border_color(theme().border))
@@ -62,11 +61,7 @@ impl RenderOnce for LotLine {
                                     look.ring(px(3.0), theme().ring.opacity(0.25))
                                 }),
                         )
-                        .on_click({
-                            let desk = desk;
-                            let index = index;
-                            move |_| desk.write().open_listing(index)
-                        })
+                        .on_click({ move |_| desk.write().open_listing(index) })
                         .child(row.symbol),
                 ),
             )
@@ -265,7 +260,6 @@ impl RenderRoots for Orders {
     fn render_roots(self, _: &mut Window, _: &mut App) -> Roots {
         let Self { desk, .. } = self;
 
-        let desk = desk;
         let orders = desk.read().order_rows();
         let fills = desk.read().fills.clone();
         let has_no_order = orders.is_empty();
@@ -305,10 +299,7 @@ impl RenderRoots for Orders {
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::IconSm)
                                     .aria_label(format!("Cancel the {} order", order.symbol))
-                                    .on_click({
-                                        let desk = desk;
-                                        move |_| desk.write().cancel(order.id)
-                                    })
+                                    .on_click({ move |_| desk.write().cancel(order.id) })
                                     .child(XIcon::new()),
                             )
                     })),

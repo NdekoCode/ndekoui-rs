@@ -193,16 +193,11 @@ fn row_view(order: Order, board: Signal<Board>) -> AnyElement {
         .look(cn([row_look(), Look::new().select_none()]))
         .aria_selected(is_selected)
         .on_pointer_down({
-            let board = board;
             move |event: PointerEvent| {
                 board.write().is_shift_held = event.modifiers().shift;
             }
         })
-        .on_click({
-            let board = board;
-            let order = order;
-            move |_| board.write().pick(order.id)
-        })
+        .on_click({ move |_| board.write().pick(order.id) })
         .child(
             html::table_cell()
                 .look(cn([cell_look(), Look::new().w_10().pr_0()]))
@@ -214,10 +209,7 @@ fn row_view(order: Order, board: Signal<Board>) -> AnyElement {
                             Checkbox::new()
                                 .checked(is_selected)
                                 .aria_label(format!("Select {}", order.customer))
-                                .on_checked_change({
-                                    let order = order;
-                                    move |_| board.write().pick(order.id)
-                                }),
+                                .on_checked_change({ move |_| board.write().pick(order.id) }),
                         ),
                 ),
         )
@@ -282,8 +274,6 @@ impl RenderOnce for BulkBar {
                             DropdownMenuItem::new()
                                 .key(status.label())
                                 .on_click({
-                                    let board = board;
-                                    let status = status;
                                     move |_| {
                                         let what =
                                             format!("set to {}", status.label().to_lowercase());
@@ -308,8 +298,6 @@ impl RenderOnce for BulkBar {
                             DropdownMenuItem::new()
                                 .key(owner)
                                 .on_click({
-                                    let board = board;
-                                    let owner = owner;
                                     move |_| {
                                         let what = format!("given to {owner}");
                                         board.write().change(&what, |order| order.owner = owner);
@@ -324,10 +312,7 @@ impl RenderOnce for BulkBar {
                     .look(Look::new().text_color(theme().destructive_ink))
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
-                    .on_click({
-                        let board = board;
-                        move |_| board.write().delete()
-                    })
+                    .on_click({ move |_| board.write().delete() })
                     .child(Trash2Icon::new())
                     .child("Delete"),
             )
@@ -364,7 +349,6 @@ impl RenderOnce for DataGrid03 {
         let has_choice = !board.read().selected.is_empty();
         let notice = board.read().notice.clone();
         let press_key = {
-            let board = board;
             move |event: KeyDownEvent| {
                 if html::key_of(&event) == WebKey::Escape {
                     board.write().clear();
@@ -412,10 +396,7 @@ impl RenderOnce for DataGrid03 {
                                     Button::new()
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::Sm)
-                                        .on_click({
-                                            let board = board;
-                                            move |_| board.write().undo()
-                                        })
+                                        .on_click({ move |_| board.write().undo() })
                                         .child(UndoIcon::new())
                                         .child("Undo"),
                                 ),
@@ -454,7 +435,6 @@ impl RenderOnce for DataGrid03 {
                                                             .disabled(orders.is_empty())
                                                             .aria_label("Select every order")
                                                             .on_checked_change({
-                                                                let board = board;
                                                                 move |_| board.write().pick_all()
                                                             }),
                                                     ),

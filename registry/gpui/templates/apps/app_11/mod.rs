@@ -124,17 +124,13 @@ impl App11 {
 impl RenderOnce for App11 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let studio = use_signal(window, cx, Studio::new);
-        let is_running = use_memo(window, cx, {
-            let studio = studio;
-            move || studio.read().is_running()
-        });
+        let is_running = use_memo(window, cx, { move || studio.read().is_running() });
         let shelf = studio.read().shelf;
         let is_settings_open = studio.read().is_settings_open;
         let is_detail_open = studio.read().open.is_some();
         let message = studio.read().spoken.clone();
 
         use_cleanup_effect(window, cx, {
-            let studio = studio;
             move || {
                 if !is_running() {
                     return;
@@ -152,7 +148,6 @@ impl RenderOnce for App11 {
 
         let last = use_signal(window, cx, || place_of(&studio.peek()));
         let keep = {
-            let studio = studio;
             move || {
                 let now = place_of(&studio.peek());
                 let before = std::mem::replace(&mut *last.write(), now);
@@ -160,8 +155,6 @@ impl RenderOnce for App11 {
             }
         };
         let handle_keys = {
-            let keep = keep;
-            let studio = studio;
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;
                 if is_escape {
@@ -261,7 +254,6 @@ impl RenderOnce for App11 {
                                                     .value(shelf.label())
                                                     .segments(shelf_segments())
                                                     .on_value_change({
-                                                        let studio = studio;
                                                         move |label: String| {
                                                             studio.write().show_shelf(&label)
                                                         }
@@ -311,10 +303,7 @@ impl RenderOnce for App11 {
                             .side(InlineSheetSide::Bottom)
                             .is_open(is_settings_open)
                             .panel_look(Look::new().max_h_calc(1.0, px(-16.0)).overflow_y_scroll())
-                            .on_close({
-                                let studio = studio;
-                                move |()| studio.write().is_settings_open = false
-                            })
+                            .on_close({ move |()| studio.write().is_settings_open = false })
                             .child(SettingsPanel::new(studio)),
                     )
                     .child(LiveRegion::new().message(message)),

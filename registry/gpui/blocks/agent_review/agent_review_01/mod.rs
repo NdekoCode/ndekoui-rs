@@ -252,7 +252,6 @@ impl RenderOnce for AgentReview01 {
                                                         ReplayButton::new()
                                                             .is_shown(can_replay)
                                                             .on_replay({
-                                                                let session = session;
                                                                 move |_| session.restart()
                                                             })
                                                             .label("Replay the task"),
@@ -347,7 +346,6 @@ impl RenderOnce for AgentReview01 {
                                                                 |parent, pressed| parent.pressed(pressed),
                                                             )
                                                             .on_decide({
-                                                                let session = session;
                                                                 move |decision| {
                                                                     session.act(TaskAction::PlanDecided(decision))
                                                                 }
@@ -438,7 +436,6 @@ impl RenderOnce for AgentReview01 {
                                                                                 .variant(ButtonVariant::Ghost)
                                                                                 .size(ButtonSize::Sm)
                                                                                 .on_click({
-                                                                                    let session = session;
                                                                                     move |_| session.act(TaskAction::Branch(false))
                                                                                 })
                                                                                 .child("Restore"),
@@ -469,7 +466,6 @@ impl RenderOnce for AgentReview01 {
                                                             .idle_icon(move || GitMergeIcon::new().into_any_element())
                                                             .disabled(!can_merge)
                                                             .on_click({
-                                                                let session = session;
                                                                 move |_| session.act(TaskAction::Merge)
                                                             }),
                                                     )

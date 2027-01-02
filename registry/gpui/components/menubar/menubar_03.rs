@@ -217,8 +217,6 @@ impl RenderOnce for Menubar03 {
                                     .key(state.label())
                                     .checked(shown.read().contains(&state))
                                     .on_checked_change({
-                                        let shown = shown;
-                                        let state = state;
                                         move |_: bool| {
                                             let next = toggled(shown.cloned(), state);
                                             shown.set(next);
@@ -229,18 +227,12 @@ impl RenderOnce for Menubar03 {
                             .child(MenubarSeparator::new())
                             .child(
                                 MenubarItem::new()
-                                    .on_click({
-                                        let shown = shown;
-                                        move |_| shown.set(vec![Lending::Late])
-                                    })
+                                    .on_click({ move |_| shown.set(vec![Lending::Late]) })
                                     .child("Only late loans"),
                             )
                             .child(
                                 MenubarItem::new()
-                                    .on_click({
-                                        let shown = shown;
-                                        move |_| shown.set(STATES.to_vec())
-                                    })
+                                    .on_click({ move |_| shown.set(STATES.to_vec()) })
                                     .child("Every loan"),
                             ),
                     )
@@ -261,19 +253,13 @@ impl RenderOnce for Menubar03 {
                             .child(
                                 MenubarCheckboxItem::new()
                                     .checked(has_borrower())
-                                    .on_checked_change({
-                                        let has_borrower = has_borrower;
-                                        move |next: bool| has_borrower.set(next)
-                                    })
+                                    .on_checked_change({ move |next: bool| has_borrower.set(next) })
                                     .child("Borrower"),
                             )
                             .child(
                                 MenubarCheckboxItem::new()
                                     .checked(has_fee())
-                                    .on_checked_change({
-                                        let has_fee = has_fee;
-                                        move |next: bool| has_fee.set(next)
-                                    })
+                                    .on_checked_change({ move |next: bool| has_fee.set(next) })
                                     .child("Fee"),
                             ),
                     ),

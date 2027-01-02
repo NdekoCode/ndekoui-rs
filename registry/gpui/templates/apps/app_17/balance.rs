@@ -111,7 +111,6 @@ impl RenderOnce for Balance {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { desk, .. } = self;
 
-        let desk = desk;
         let available = desk.read().available;
         let on_the_way = desk.read().on_the_way();
         let held = desk.read().held();

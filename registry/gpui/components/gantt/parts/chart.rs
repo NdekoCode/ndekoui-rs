@@ -412,9 +412,7 @@ impl RenderOnce for GanttBar {
         let held = use_hook(window, cx, || CopyValue::new(plan));
         let can_change = on_change.is_some();
         let grab = use_callback(window, cx, {
-            let held = held;
             let on_grab = on_grab.clone();
-            let plan = plan;
             move |_: PanInfo| {
                 held.set(plan);
                 if let Some(on_grab) = on_grab.clone() {
@@ -423,7 +421,6 @@ impl RenderOnce for GanttBar {
             }
         });
         let send = {
-            let plan = plan;
             move |next: Plan| {
                 let Some(on_change) = on_change.clone() else {
                     return;
@@ -434,19 +431,14 @@ impl RenderOnce for GanttBar {
             }
         };
         let slide = use_callback(window, cx, {
-            let days = days;
-            let held = held;
             let send = send.clone();
-            let width = width;
             move |info: PanInfo| {
                 let by = days_moved_by(&info, width);
                 send(held.cloned().moved(by, days));
             }
         });
         let stretch = use_callback(window, cx, {
-            let days = days;
             let send = send.clone();
-            let width = width;
             move |info: PanInfo| {
                 let by = days_moved_by(&info, width);
                 send(held.cloned().stretched(by, days));
@@ -455,8 +447,6 @@ impl RenderOnce for GanttBar {
         let bar = use_drag(window, cx, still_drag(grab.clone(), slide, can_change));
         let grip = use_drag(window, cx, still_drag(grab, stretch, can_change));
         let press_key = {
-            let can_change = can_change;
-            let plan = plan;
             move |event: KeyDownEvent| {
                 let Some(by) = days_of_key(&html::key_of(&event).to_string()) else {
                     return;
@@ -476,7 +466,6 @@ impl RenderOnce for GanttBar {
             }
         };
         let select = {
-            let plan = plan;
             move |_: ClickEvent| {
                 if let Some(on_select) = on_select.clone() {
                     on_select.call(plan.id);

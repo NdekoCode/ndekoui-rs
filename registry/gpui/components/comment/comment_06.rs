@@ -604,8 +604,6 @@ impl RenderOnce for Comment06 {
         let shown_refusal = kept_refusal.peek().clone();
         let refusal_presence = use_presence(window, cx, has_refusal, row_motion);
         let stage = {
-            let refusal = refusal;
-            let staged = staged;
             move |files: Vec<FileData>| {
                 let picked = picked_files_of(&files);
                 let first_refusal = picked.iter().find_map(refusal_of);
@@ -623,13 +621,9 @@ impl RenderOnce for Comment06 {
                 staged.write().extend(added);
             }
         };
-        let unstage = {
-            let staged = staged;
-            move |file_id: String| staged.write().retain(|file| file.file.id != file_id)
-        };
+        let unstage =
+            { move |file_id: String| staged.write().retain(|file| file.file.id != file_id) };
         let send = {
-            let body = body;
-            let can_send = can_send;
             move |_: FormEvent| {
                 prevent_default();
                 if !can_send {

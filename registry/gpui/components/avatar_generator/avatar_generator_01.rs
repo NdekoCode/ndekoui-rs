@@ -69,8 +69,6 @@ impl RenderOnce for AvatarGenerator01 {
         let recent = use_signal(window, cx, Vec::<String>::new);
         let shown = seed();
         let shuffle = {
-            let recent = recent;
-            let seed = seed;
             move |_| {
                 let next = *number.peek() + 1;
                 remember(&mut recent.write(), seed.peek().clone());
@@ -123,10 +121,7 @@ impl RenderOnce for AvatarGenerator01 {
                             .aria_label("Seed")
                             .placeholder("Type a name or any words")
                             .value(shown.clone())
-                            .on_value_change({
-                                let seed = seed;
-                                move |next: String| seed.set(next)
-                            }),
+                            .on_value_change({ move |next: String| seed.set(next) }),
                     )
                     .child(
                         Button::new()
@@ -145,10 +140,7 @@ impl RenderOnce for AvatarGenerator01 {
                             .key(choice.label())
                             .label(choice.label())
                             .is_selected(style() == choice)
-                            .on_pick({
-                                let style = style;
-                                move |_| style.set(choice)
-                            })
+                            .on_pick({ move |_| style.set(choice) })
                     })),
             )
             .child(
@@ -186,10 +178,7 @@ impl RenderOnce for AvatarGenerator01 {
                             .aria_label(format!("Go back to {past}"))
                             .on_click({
                                 let past = past.clone();
-                                {
-                                    let seed = seed;
-                                    move |_| seed.set(past.clone())
-                                }
+                                { move |_| seed.set(past.clone()) }
                             })
                             .child(
                                 AvatarArt::new()

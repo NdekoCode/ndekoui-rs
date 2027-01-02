@@ -111,7 +111,6 @@ impl RenderOnce for OverlayCard {
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let pose = use_signal(window, cx, || AT_REST);
         use_effect(window, cx, {
-            let pose = pose;
             move || {
                 let reduces_motion = *should_reduce_motion.peek();
                 if reduces_motion {

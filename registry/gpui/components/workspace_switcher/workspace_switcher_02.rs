@@ -76,7 +76,6 @@ impl RenderOnce for WorkspaceSwitcher02 {
                 Popover::new()
                     .open(is_open())
                     .on_open_change({
-                        let is_open = is_open;
                         move |(next, _): (bool, OpenChangeReason)| is_open.set(next)
                     })
                     .child(
@@ -116,9 +115,6 @@ impl RenderOnce for WorkspaceSwitcher02 {
                                                                     .key(name)
                                                                     .value(name)
                                                                     .on_select({
-                                                                        let chosen = chosen;
-                                                                        let is_open = is_open;
-                                                                        let name = name;
                                                                         move |_: String| {
                                                                             chosen.set(name.to_string());
                                                                             is_open.set(false);

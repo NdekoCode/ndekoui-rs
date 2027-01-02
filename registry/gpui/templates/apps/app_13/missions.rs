@@ -61,10 +61,8 @@ impl RenderOnce for PlanForm {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { plan, fleet, .. } = self;
 
-        let fleet = fleet;
         let has_error = plan.error.is_some();
         let submit = {
-            let fleet = fleet;
             move |_: FormEvent| {
                 prevent_default();
                 fleet.write().save_plan();
@@ -90,7 +88,6 @@ impl RenderOnce for PlanForm {
                         .placeholder("What has to be carried")
                         .value(plan.cargo.clone())
                         .on_value_change({
-                            let fleet = fleet;
                             move |text: String| fleet.write().change_plan_cargo(text)
                         }),
                 )
@@ -103,7 +100,6 @@ impl RenderOnce for PlanForm {
                                 .label("From")
                                 .value(PLACES[plan.from].name)
                                 .on_change({
-                                    let fleet = fleet;
                                     move |id: String| fleet.write().change_plan_from(&id)
                                 }),
                         )
@@ -112,10 +108,7 @@ impl RenderOnce for PlanForm {
                                 .look(Look::new().w_full())
                                 .label("To")
                                 .value(PLACES[plan.to].name)
-                                .on_change({
-                                    let fleet = fleet;
-                                    move |id: String| fleet.write().change_plan_to(&id)
-                                }),
+                                .on_change({ move |id: String| fleet.write().change_plan_to(&id) }),
                         ),
                 )
                 .child(ErrorPresence::new().error(plan.error))
@@ -263,7 +256,6 @@ impl RenderOnce for Missions {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { fleet, .. } = self;
 
-        let fleet = fleet;
         let rows = fleet.read().mission_rows();
         let can_send = fleet.read().has_ready();
         let plan = fleet.read().plan.clone();
@@ -279,10 +271,7 @@ impl RenderOnce for Missions {
                         .variant(ButtonVariant::Outline)
                         .size(ButtonSize::Sm)
                         .data("plan-open", true)
-                        .on_click({
-                            let fleet = fleet;
-                            move |_| fleet.write().start_plan()
-                        })
+                        .on_click({ move |_| fleet.write().start_plan() })
                         .child(PlusIcon::new())
                         .child("New mission"),
                 )
@@ -308,10 +297,7 @@ impl RenderOnce for Missions {
                         MissionItem::new(row.clone())
                             .key(row.id.to_string())
                             .can_send(can_send)
-                            .on_send({
-                                let fleet = fleet;
-                                move |id: u32| fleet.write().send_nearest(id)
-                            })
+                            .on_send({ move |id: u32| fleet.write().send_nearest(id) })
                     })),
             )
     }

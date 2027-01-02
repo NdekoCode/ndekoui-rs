@@ -76,7 +76,6 @@ impl RenderOnce for RoleChoice {
         } = self;
 
         let change_value = {
-            let options = options;
             move |next: String| {
                 let found = options.iter().find(|candidate| candidate.value == next);
                 if let Some(option) = found {

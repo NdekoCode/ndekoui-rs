@@ -1516,7 +1516,6 @@ impl RenderOnce for PillRow {
         } = self;
 
         let presence = use_row_presence(window, cx, presence, motion);
-        let lit = lit;
         let Pill { number, source } = pill;
         let is_lit = lit() == Some(number);
         let shade = lit_overlay_of(is_lit);
@@ -1529,20 +1528,9 @@ impl RenderOnce for PillRow {
                 html::anchor()
                     .look(pill_link_look())
                     .href(source.href.clone())
-                    .on_pointer_enter({
-                        let lit = lit;
-                        let number = number;
-                        move |_| lit.set(Some(number))
-                    })
-                    .on_pointer_leave({
-                        let lit = lit;
-                        move |_| lit.set(None)
-                    })
-                    .on_focus({
-                        let lit = lit;
-                        let number = number;
-                        move |_| lit.set(Some(number))
-                    })
+                    .on_pointer_enter({ move |_| lit.set(Some(number)) })
+                    .on_pointer_leave({ move |_| lit.set(None) })
+                    .on_focus({ move |_| lit.set(Some(number)) })
                     .on_blur(move |_| lit.set(None))
                     .child(div().look(overlay).data("aria-hidden", true))
                     .child(
@@ -2758,7 +2746,6 @@ impl RenderOnce for FollowUpsRow {
                                         .disabled(is_filling)
                                         .on_click({
                                             let on_pick = on_pick.clone();
-                                            let question = question;
                                             move |_| on_pick.call(question)
                                         })
                                         .child(div().look(Look::new().truncate()).child(question)),
@@ -2847,7 +2834,6 @@ impl RenderOnce for Composer {
         let glyph_key = is_answering.to_string();
         let is_read_only = is_filling.then_some(true);
         let handle_keys = {
-            let is_answering = is_answering;
             let on_send = on_send.clone();
             move |event: KeyDownEvent| {
                 if !is_send_key(&event) {
@@ -2861,7 +2847,6 @@ impl RenderOnce for Composer {
             }
         };
         let press = {
-            let is_answering = is_answering;
             move |_: ClickEvent| {
                 if is_answering {
                     on_stop.call(());
@@ -2964,14 +2949,7 @@ impl RenderOnce for Answer01 {
         let announcement = announcement_of(stage, &said);
         let ask_stores = stores.clone();
         let ask = use_callback(window, cx, {
-            let asked = asked;
-            let draft = draft;
-            let earlier = earlier;
-            let feedback = feedback;
-            let is_stopped = is_stopped;
-            let notice = notice;
             let restarts = restarts.clone();
-            let turn = turn;
             move |question: String| {
                 let trimmed = question.trim().to_string();
                 if trimmed.is_empty() {
@@ -3003,8 +2981,6 @@ impl RenderOnce for Answer01 {
         });
         let fill_and_ask = {
             let ask = ask.clone();
-            let draft = draft;
-            let is_filling = is_filling;
             move |question: &'static str| {
                 if is_filling() {
                     return;
@@ -3041,8 +3017,6 @@ impl RenderOnce for Answer01 {
             }
         };
         let send = {
-            let draft = draft;
-            let is_answering = is_answering;
             move |()| {
                 if is_answering {
                     return;
@@ -3052,8 +3026,6 @@ impl RenderOnce for Answer01 {
             }
         };
         let stop = {
-            let is_stopped = is_stopped;
-            let turn = turn;
             move |()| {
                 let current_turn = turn();
                 let index = current_turn.answer_id.index();
@@ -3071,8 +3043,6 @@ impl RenderOnce for Answer01 {
             }
         };
         let regenerate = {
-            let feedback = feedback;
-            let notice = notice;
             move |()| {
                 is_stopped.set(false);
                 feedback.set(None);
@@ -3083,8 +3053,6 @@ impl RenderOnce for Answer01 {
             }
         };
         let change_feedback = {
-            let feedback = feedback;
-            let notice = notice;
             move |next: Option<Feedback>| {
                 feedback.set(next);
                 let said = feedback_notice_of(next);
@@ -3092,10 +3060,7 @@ impl RenderOnce for Answer01 {
             }
         };
         let copied = move |()| notice.set("Answer copied".to_string());
-        let change_draft = {
-            let draft = draft;
-            move |text: String| draft.set(text)
-        };
+        let change_draft = { move |text: String| draft.set(text) };
 
         let earlier_records = earlier();
         let has_earlier = !earlier_records.is_empty();

@@ -120,22 +120,14 @@ impl RenderOnce for ResizeEdge {
             ..
         } = self;
 
-        let width = width;
-        let is_open = is_open;
-        let is_resizing = is_resizing;
         let start_width = use_signal(window, cx, || DEFAULT_WIDTH);
         let on_start = use_callback(window, cx, {
-            let is_resizing = is_resizing;
-            let start_width = start_width;
-            let width = width;
             move |_: PanInfo| {
                 start_width.set(width());
                 is_resizing.set(true);
             }
         });
         let on_drag = use_callback(window, cx, {
-            let is_open = is_open;
-            let width = width;
             move |info: PanInfo| {
                 let wanted = start_width() + info.offset.x;
                 let stays_open = wanted > FOLD_BELOW;
@@ -158,16 +150,12 @@ impl RenderOnce for ResizeEdge {
             },
         );
         let reset = {
-            let is_open = is_open;
-            let width = width;
             move |_: ClickEvent| {
                 width.set(DEFAULT_WIDTH);
                 is_open.set(true);
             }
         };
         let follow_keys = {
-            let is_open = is_open;
-            let width = width;
             move |event: KeyDownEvent| {
                 let Some(next) = width_from_key(&html::key_of(&event), width()) else {
                     return;
@@ -263,7 +251,6 @@ impl RenderOnce for Sidebar16 {
                     .breakpoint(SidebarBreakpoint::Compact)
                     .open(is_open())
                     .on_open_change({
-                        let is_open = is_open;
                         move |next: bool| is_open.set(next)
                     })
                     .child(

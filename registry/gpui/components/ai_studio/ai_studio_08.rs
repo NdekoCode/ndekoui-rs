@@ -298,12 +298,6 @@ impl RenderOnce for AiStudio08 {
         let original = shows_original();
 
         use_delay(window, cx, is_working, WORK_MS, {
-            let fill = fill;
-            let is_working = is_working;
-            let mask = mask;
-            let notice = notice;
-            let past = past;
-            let patch = patch;
             move || {
                 let before = *patch.peek();
                 let next = patched(&before, &mask.peek(), fill_of(&fill.peek()));
@@ -316,10 +310,6 @@ impl RenderOnce for AiStudio08 {
         });
 
         let brush_at = {
-            let cursor = cursor;
-            let is_painting = is_painting;
-            let mask = mask;
-            let size = size;
             move |cell: usize| {
                 let reach = reach_of(&size.peek());
                 let next = brushed(&mask.peek(), cell, reach, *is_painting.peek());
@@ -328,8 +318,6 @@ impl RenderOnce for AiStudio08 {
             }
         };
         let drag_to = {
-            let brush_at = brush_at;
-            let cursor = cursor;
             move |cell: usize| {
                 let start = *cursor.peek();
                 for passed in stroke_between(start, cell) {
@@ -338,9 +326,6 @@ impl RenderOnce for AiStudio08 {
             }
         };
         let paint_from = {
-            let brush_at = brush_at;
-            let is_working = is_working;
-            let stage = stage;
             move |event: PointerEvent, is_start: bool| {
                 if *is_working.peek() {
                     return;
@@ -370,9 +355,6 @@ impl RenderOnce for AiStudio08 {
             }
         };
         let press = {
-            let cursor = cursor;
-            let has_keys = has_keys;
-            let is_working = is_working;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 let is_brush_key = key == " " || key == "Enter";
@@ -393,9 +375,6 @@ impl RenderOnce for AiStudio08 {
             }
         };
         let undo = {
-            let notice = notice;
-            let patch = patch;
-            let shows_original = shows_original;
             move |_| {
                 let last = past.write().pop();
                 if let Some(last) = last {
@@ -434,7 +413,6 @@ impl RenderOnce for AiStudio08 {
                                     .variant(tool_variant_of(is_painting()))
                                     .aria_pressed(is_painting())
                                     .on_click({
-                                        let is_painting = is_painting;
                                         move |_| is_painting.set(true)
                                     })
                                     .child(BrushIcon::new())
@@ -470,9 +448,6 @@ impl RenderOnce for AiStudio08 {
                             )
                             .on_mounted(move |event| stage.set(Some(event)))
                             .on_pointer_down({
-                                let has_keys = has_keys;
-                                let is_down = is_down;
-                                let paint_from = paint_from;
                                 move |event| {
                                     is_down.set(true);
                                     has_keys.set(false);
@@ -480,7 +455,6 @@ impl RenderOnce for AiStudio08 {
                                 }
                             })
                             .on_pointer_move({
-                                let is_down = is_down;
                                 move |event| {
                                     if *is_down.peek() {
                                         paint_from(event, false);
@@ -488,16 +462,13 @@ impl RenderOnce for AiStudio08 {
                                 }
                             })
                             .on_pointer_up({
-                                let is_down = is_down;
                                 move |_| is_down.set(false)
                             })
                             .on_pointer_cancel({
-                                let is_down = is_down;
                                 move |_| is_down.set(false)
                             })
                             .on_pointer_leave(move |_| is_down.set(false))
                             .on_blur({
-                                let has_keys = has_keys;
                                 move |_| has_keys.set(false)
                             })
                             .on_key_down(press)
@@ -589,8 +560,6 @@ impl RenderOnce for AiStudio08 {
                             .disabled(!has_past)
                             .aria_pressed(original)
                             .on_click({
-                                let original = original;
-                                let shows_original = shows_original;
                                 move |_| shows_original.set(!original)
                             })
                             .child(EyeIcon::new())

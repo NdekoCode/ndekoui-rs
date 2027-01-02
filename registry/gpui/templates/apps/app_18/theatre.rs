@@ -46,7 +46,6 @@ impl RenderOnce for Theatre {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { course, player, .. } = self;
 
-        let course = course;
         let lesson = course.read().lesson();
         let has_captions = course.read().has_captions;
         VideoPlayer::new()

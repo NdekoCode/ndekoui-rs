@@ -193,10 +193,7 @@ impl RenderOnce for StepMark {
         let Self { status, number, .. } = self;
 
         let has_rendered = use_hook(window, cx, || CopyValue::new(false));
-        use_effect(window, cx, {
-            let has_rendered = has_rendered;
-            move || has_rendered.set(true)
-        });
+        use_effect(window, cx, { move || has_rendered.set(true) });
         let starts_at_rest = !has_rendered.cloned();
         let swap_key = status_word_of(status);
         let mark = Drawing::new(move || mark_view_of(status, number, starts_at_rest));
@@ -398,10 +395,7 @@ impl RenderOnce for StepRow {
                     .data("step-row", true)
                     .aria_expanded(is_open)
                     .disabled(is_locked)
-                    .on_click({
-                        let step = step;
-                        move |_| on_toggle.call(step.id)
-                    })
+                    .on_click({ move |_| on_toggle.call(step.id) })
                     .child(StepMark::new(status).number(number))
                     .child(
                         div()

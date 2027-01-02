@@ -202,12 +202,10 @@ impl RenderOnce for InlineListbox {
                     .data("highlighted", highlighted == Some(option.value))
                     .on_pointer_move({
                         let on_highlight = on_highlight.clone();
-                        let option = option;
                         move |_| on_highlight.call(Some(option.value))
                     })
                     .on_click({
                         let on_pick = on_pick.clone();
-                        let option = option;
                         move |_| on_pick.call(option.value)
                     })
                     .child(option.label)

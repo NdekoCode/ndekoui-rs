@@ -131,10 +131,7 @@ impl RenderOnce for Input23 {
         let swap = use_swap(window, cx, &glyph, |glyph: &&'static str| *glyph);
         let swap_rows = swap.rows();
         let type_value = input_type_of(is_visible());
-        let toggle_visibility = {
-            let is_visible = is_visible;
-            move |_| is_visible.toggle()
-        };
+        let toggle_visibility = { move |_| is_visible.toggle() };
         Field::new()
             .look(Look::new().w_full().max_w_80())
             .child(FieldLabel::new().child("Password"))

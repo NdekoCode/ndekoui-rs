@@ -104,10 +104,6 @@ impl RenderOnce for PhoneInput02 {
         let room_text = room_text_of(contacts.read().len());
         let is_empty = contacts.read().is_empty();
         let add = {
-            let contacts = contacts;
-            let is_blocked = is_blocked;
-            let name = name;
-            let phone = phone;
             move |_: FormEvent| {
                 prevent_default();
                 if is_blocked {
@@ -246,7 +242,6 @@ impl RenderOnce for PhoneInput02 {
                                             .size(ButtonSize::IconSm)
                                             .aria_label(format!("Remove {}", contact.name))
                                             .on_click({
-                                                let contacts = contacts;
                                                 move |_| {
                                                     contacts.write().remove(index);
                                                 }

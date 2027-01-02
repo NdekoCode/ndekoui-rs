@@ -48,7 +48,6 @@ impl RenderOnce for MapTools {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { city, .. } = self;
 
-        let city = city;
         let camera = city.read().camera;
         div()
             .look(tools_look())
@@ -60,10 +59,7 @@ impl RenderOnce for MapTools {
                     .size(ButtonSize::IconSm)
                     .disabled(camera.is_widest())
                     .aria_label("Zoom out")
-                    .on_click({
-                        let city = city;
-                        move |_| city.write().zoom_out()
-                    })
+                    .on_click({ move |_| city.write().zoom_out() })
                     .child(MinusIcon::new()),
             )
             .child(
@@ -72,10 +68,7 @@ impl RenderOnce for MapTools {
                     .size(ButtonSize::IconSm)
                     .disabled(camera.is_closest())
                     .aria_label("Zoom in")
-                    .on_click({
-                        let city = city;
-                        move |_| city.write().zoom_in()
-                    })
+                    .on_click({ move |_| city.write().zoom_in() })
                     .child(PlusIcon::new()),
             )
             .child(

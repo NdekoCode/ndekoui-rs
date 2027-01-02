@@ -263,16 +263,12 @@ impl RenderOnce for Dock01 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let focus_tile = {
-            let near = near;
-            let stop = stop;
             move |index: usize| {
                 stop.set(index);
                 near.set(Some(index));
             }
         };
         let press_key = {
-            let base = base;
-            let stop = stop;
             move |event: KeyDownEvent| {
                 let next = neighbour_of(*stop.peek(), &html::key_of(&event).to_string());
                 let Some(next) = next else {
@@ -341,7 +337,6 @@ impl RenderOnce for Dock01 {
                                                                     APPS[index].name
                                                                 ))
                                                                 .on_click({
-                                                                    let desk = desk;
                                                                     move |_| {
                                                                         desk.write().close_front()
                                                                     }
@@ -380,10 +375,7 @@ impl RenderOnce for Dock01 {
                             .role(Role::Toolbar)
                             .aria_label("Dock")
                             .on_key_down(press_key)
-                            .on_pointer_leave({
-                                let near = near;
-                                move |_| near.set(None)
-                            })
+                            .on_pointer_leave({ move |_| near.set(None) })
                             .children((0..APPS.len()).map(|index| {
                                 html::button()
                                     .key(index)
@@ -394,25 +386,10 @@ impl RenderOnce for Dock01 {
                                     )
                                     .aria_label(APPS[index].name)
                                     .aria_pressed(desk.read().is_open(index))
-                                    .on_pointer_enter({
-                                        let index = index;
-                                        let near = near;
-                                        move |_| near.set(Some(index))
-                                    })
-                                    .on_focus({
-                                        let focus_tile = focus_tile;
-                                        let index = index;
-                                        move |_| focus_tile(index)
-                                    })
-                                    .on_blur({
-                                        let near = near;
-                                        move |_| near.set(None)
-                                    })
-                                    .on_click({
-                                        let desk = desk;
-                                        let index = index;
-                                        move |_| desk.write().bring_up(index)
-                                    })
+                                    .on_pointer_enter({ move |_| near.set(Some(index)) })
+                                    .on_focus({ move |_| focus_tile(index) })
+                                    .on_blur({ move |_| near.set(None) })
+                                    .on_click({ move |_| desk.write().bring_up(index) })
                                     .child(
                                         div()
                                             .look(name_look())

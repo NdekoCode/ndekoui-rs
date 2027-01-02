@@ -205,7 +205,6 @@ impl RenderOnce for CommandPalette06 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let search = use_signal(window, cx, Search::default);
         let press_key = {
-            let search = search;
             move |event: KeyDownEvent| {
                 let is_empty = search.peek().query.is_empty();
                 let drops_scope = is_empty && html::key_of(&event).to_string() == "Backspace";
@@ -274,7 +273,6 @@ impl RenderOnce for CommandPalette06 {
                                         .aria_label("Search the shop")
                                         .value(search.read().query.clone())
                                         .on_value_change({
-                                            let search = search;
                                             move |next: String| search.write().type_text(next)
                                         }),
                                 ),
@@ -303,11 +301,7 @@ impl RenderOnce for CommandPalette06 {
                                                     "Stop searching only in {}",
                                                     SCOPES[scope]
                                                 ))
-                                                .on_click({
-                                                    let scope = scope;
-                                                    let search = search;
-                                                    move |_| search.write().remove(scope)
-                                                })
+                                                .on_click({ move |_| search.write().remove(scope) })
                                                 .child(SCOPES[scope])
                                                 .child(XIcon::new())
                                         },
@@ -318,11 +312,7 @@ impl RenderOnce for CommandPalette06 {
                                                 .key(scope)
                                                 .look(offer_look())
                                                 .aria_label(format!("Search in {}", SCOPES[scope]))
-                                                .on_click({
-                                                    let scope = scope;
-                                                    let search = search;
-                                                    move |_| search.write().add(scope)
-                                                })
+                                                .on_click({ move |_| search.write().add(scope) })
                                                 .child(SCOPES[scope])
                                         },
                                     )),
@@ -345,8 +335,6 @@ impl RenderOnce for CommandPalette06 {
                                                         .look(Look::new().h_10())
                                                         .value(words_for(index))
                                                         .on_select({
-                                                            let index = index;
-                                                            let search = search;
                                                             move |_: String| {
                                                                 search.write().opened = Some(index)
                                                             }

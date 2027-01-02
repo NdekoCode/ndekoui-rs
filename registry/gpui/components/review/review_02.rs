@@ -323,7 +323,6 @@ impl RenderOnce for RequestBody {
         let allow_look = pressed_solid_of(is_allow_pressed);
         let deny_look = pressed_quiet_of(is_deny_pressed);
         let decide_from_keys = {
-            let is_card_focused = is_card_focused;
             let on_allow = on_allow.clone();
             let on_deny = on_deny.clone();
             move |event: KeyDownEvent| {
@@ -360,7 +359,6 @@ impl RenderOnce for RequestBody {
             .tabindex(0)
             .on_key_down(decide_from_keys)
             .on_focus({
-                let is_card_focused = is_card_focused;
                 move |_| is_card_focused.set(true)
             })
             .on_blur(move |_| is_card_focused.set(false))
@@ -696,7 +694,6 @@ impl RenderOnce for PermissionRequestCard {
         });
         let allow = use_callback(window, cx, {
             let on_decide = on_decide.clone();
-            let scope = scope;
             move |_: ()| {
                 on_decide.call(PermissionResult {
                     decision: PermissionDecision::Allowed,
@@ -705,7 +702,6 @@ impl RenderOnce for PermissionRequestCard {
             }
         });
         let deny = use_callback(window, cx, {
-            let scope = scope;
             move |_: ()| {
                 on_decide.call(PermissionResult {
                     decision: PermissionDecision::Denied,
@@ -840,10 +836,6 @@ impl RenderOnce for Review02 {
         let card = use_permission_request_handle(window, cx);
         let entry = entries[index()].clone();
         let decide = {
-            let index = index;
-            let last = last;
-            let result = result;
-            let timeouts = timeouts;
             move |decided: PermissionResult| {
                 let is_decided = result.peek().is_some();
                 if is_decided {
@@ -866,8 +858,6 @@ impl RenderOnce for Review02 {
             }
         };
         let start_over = {
-            let index = index;
-            let result = result;
             move || {
                 timeouts.clear_all();
                 result.set(None);
@@ -876,39 +866,21 @@ impl RenderOnce for Review02 {
         };
         let next_after = (NEXT_REQUEST_MS + DECIDE_AFTER_MS) as f64;
         let steps = vec![
-            AutoplayStep::new(1400.0, {
-                let card = card;
-                move || card.pick_scope(ApprovalScope::Session)
-            }),
-            AutoplayStep::new(900.0, {
-                let card = card;
-                move || card.pick_scope(ApprovalScope::Always)
-            }),
-            AutoplayStep::new(1800.0, {
-                let card = card;
-                move || card.pick_scope(ApprovalScope::Session)
-            }),
+            AutoplayStep::new(1400.0, { move || card.pick_scope(ApprovalScope::Session) }),
+            AutoplayStep::new(900.0, { move || card.pick_scope(ApprovalScope::Always) }),
+            AutoplayStep::new(1800.0, { move || card.pick_scope(ApprovalScope::Session) }),
             AutoplayStep::new(800.0, {
                 let press = press.clone();
                 move || press.call(PermissionPress::Allow)
             }),
-            AutoplayStep::new(PRESS_LEAD, {
-                let card = card;
-                move || card.allow()
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || card.allow() }),
             AutoplayStep::new(next_after, {
                 let press = press.clone();
                 move || press.call(PermissionPress::Allow)
             }),
-            AutoplayStep::new(PRESS_LEAD, {
-                let card = card;
-                move || card.allow()
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || card.allow() }),
             AutoplayStep::new(next_after, move || press.call(PermissionPress::Deny)),
-            AutoplayStep::new(PRESS_LEAD, {
-                let card = card;
-                move || card.deny()
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || card.deny() }),
             AutoplayStep::new(1600.0, hold),
         ];
         let options = AutoplayOptions::new()

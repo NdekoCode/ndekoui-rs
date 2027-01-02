@@ -285,10 +285,11 @@ impl RenderOnce for Sortable02 {
                                     .text_size(px(13.0)),
                             )
                             .child("Arrange")
-                            .child(Switch::new().checked(is_editing()).on_checked_change({
-                                let is_editing = is_editing;
-                                move |next: bool| is_editing.set(next)
-                            })),
+                            .child(
+                                Switch::new()
+                                    .checked(is_editing())
+                                    .on_checked_change({ move |next: bool| is_editing.set(next) }),
+                            ),
                     ),
             )
             .map(|parent| {
@@ -300,10 +301,7 @@ impl RenderOnce for Sortable02 {
                             .layout(SortableLayout::Grid)
                             .has_handle(true)
                             .aria_label("Tiles")
-                            .on_reorder({
-                                let shown = shown;
-                                move |next: Vec<Tile>| shown.set(next)
-                            })
+                            .on_reorder({ move |next: Vec<Tile>| shown.set(next) })
                             .get_key(move |tile: Tile| tile.name.to_string())
                             .get_label(move |tile: Tile| tile.name.to_string())
                             .render_item(move |tile: Tile| {
@@ -364,11 +362,7 @@ impl RenderOnce for Sortable02 {
                             html::button()
                                 .key(tile.name)
                                 .look(add_look())
-                                .on_click({
-                                    let shown = shown;
-                                    let tile = tile;
-                                    move |_| shown.write().push(tile)
-                                })
+                                .on_click({ move |_| shown.write().push(tile) })
                                 .child(format!("Add {}", tile.name))
                         })),
                 )

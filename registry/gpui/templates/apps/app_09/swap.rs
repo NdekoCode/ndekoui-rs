@@ -36,7 +36,6 @@ impl RenderOnce for SwapPage {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { wallet, .. } = self;
 
-        let wallet = wallet;
         let from = wallet.read().swap_from;
         let to = wallet.read().swap_to;
         let amount = wallet.read().swap_amount.clone();
@@ -45,7 +44,6 @@ impl RenderOnce for SwapPage {
         let from_holding = wallet.read().holding_label(from);
         let to_holding = wallet.read().holding_label(to);
         let submit = {
-            let wallet = wallet;
             move |_: FormEvent| {
                 prevent_default();
                 wallet.write().swap();
@@ -88,7 +86,6 @@ impl RenderOnce for SwapPage {
                                                             .value(amount)
                                                             .placeholder("0")
                                                             .on_value_change({
-                                                                let wallet = wallet;
                                                                 move |text: String| {
                                                                     wallet
                                                                         .write()
@@ -106,7 +103,6 @@ impl RenderOnce for SwapPage {
                                                             .label("Token you pay with")
                                                             .value(TOKENS[from].symbol)
                                                             .on_change({
-                                                                let wallet = wallet;
                                                                 move |symbol: String| {
                                                                     wallet
                                                                         .write()
@@ -137,10 +133,7 @@ impl RenderOnce for SwapPage {
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::IconSm)
                                     .aria_label("Swap the two tokens")
-                                    .on_click({
-                                        let wallet = wallet;
-                                        move |_| wallet.write().flip()
-                                    })
+                                    .on_click({ move |_| wallet.write().flip() })
                                     .child(ArrowUpDownIcon::new()),
                             )
                             .child(

@@ -550,7 +550,6 @@ impl RenderOnce for RoleChoice {
         let tint_transition = spring_of(should_reduce_motion());
         let picked = role();
         let role_value = role_value_of(picked);
-        let role = role;
         let change_role = move |value: String| {
             let Some(next) = role_of(&value) else {
                 return;
@@ -894,11 +893,7 @@ impl RenderOnce for InviteSheet {
         let tab_value = tab_value_of(tab);
         let current_state = send_state();
         let deliver = {
-            let addresses = addresses;
-            let invitations = invitations;
-            let note = note;
             let on_resend = on_resend.clone();
-            let role = role;
             move |queued: Vec<AddressEntry>| {
                 let new_emails = emails_in(&queued, AddressState::New);
                 let resent_emails = emails_in(&queued, AddressState::Pending);
@@ -919,8 +914,6 @@ impl RenderOnce for InviteSheet {
             }
         };
         let send = {
-            let addresses = addresses;
-            let draft = draft;
             let on_tab_change = on_tab_change.clone();
             move |_: FormEvent| {
                 prevent_default();
@@ -967,8 +960,6 @@ impl RenderOnce for InviteSheet {
             }
         };
         let commit = {
-            let addresses = addresses;
-            let draft = draft;
             move |text: String| {
                 let added = split_addresses(&text);
                 let merged = merge_addresses(&addresses.peek(), &added);

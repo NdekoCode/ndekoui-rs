@@ -272,7 +272,6 @@ impl RenderOnce for RunRow {
                                 .size(ButtonSize::Sm)
                                 .aria_label(format!("Allow: {request_text}"))
                                 .on_click({
-                                    let id = id;
                                     let on_decide = on_decide.clone();
                                     move |_| on_decide.call((id, Decision::Approved))
                                 })

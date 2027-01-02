@@ -326,16 +326,9 @@ impl RenderOnce for TypedDateField {
         let text = (picker.text)();
         let button_looks = button_variants(ButtonVariant::Ghost, ButtonSize::IconSm);
         let calendar_trigger = cn([button_looks, calendar_trigger_look()]);
-        let change_open = {
-            let is_calendar_open = is_calendar_open;
-            move |(open, _reason): (bool, OpenChangeReason)| is_calendar_open.set(open)
-        };
+        let change_open =
+            { move |(open, _reason): (bool, OpenChangeReason)| is_calendar_open.set(open) };
         let select_in_calendar = {
-            let announcement = announcement;
-            let is_calendar_open = is_calendar_open;
-            let label = label;
-            let picker = picker;
-            let today = today;
             move |selection: DaySelection| {
                 let DaySelection::Single(Some(date)) = selection else {
                     return;
@@ -345,10 +338,6 @@ impl RenderOnce for TypedDateField {
             }
         };
         let commit_on_enter = {
-            let announcement = announcement;
-            let label = label;
-            let picker = picker;
-            let today = today;
             move |event: KeyDownEvent| {
                 let is_enter = html::key_of(&event) == WebKey::Enter;
                 if !is_enter {
@@ -366,10 +355,6 @@ impl RenderOnce for TypedDateField {
             let is_pressed = pressed_pick == Some(pick_id);
             let pressed_look = pressed_quiet_of(is_pressed);
             let pick_quick = {
-                let announcement = announcement;
-                let label = label;
-                let picker = picker;
-                let today = today;
                 move |_: ClickEvent| {
                     let clicked_today = *today.peek();
                     let date = quick_date_of(pick_id, clicked_today);
@@ -401,13 +386,9 @@ impl RenderOnce for TypedDateField {
                             .look(Look::new().pr_10())
                             .id(id.clone())
                             .value(text)
-                            .on_value_change({
-                                let picker = picker;
-                                move |next: String| picker.change_text(next)
-                            })
+                            .on_value_change({ move |next: String| picker.change_text(next) })
                             .on_key_down(commit_on_enter)
                             .on_blur({
-                                let announcement = announcement;
                                 move |_| commit_from_person(picker, announcement, label, today)
                             })
                             .placeholder("Type a date")
@@ -481,7 +462,6 @@ impl RenderOnce for CalendarDatePicker29 {
         let today = use_today(window, cx);
         let (pressed, press) = use_press::<QuickPickId>(window, cx);
         let limits = use_memo(window, cx, {
-            let today = today;
             move || {
                 let known_today = today();
                 limits_of(known_today)
@@ -489,8 +469,6 @@ impl RenderOnce for CalendarDatePicker29 {
         });
         let picker = use_typed_date(window, cx, today, limits, true, REST_TEXT);
         let pick_next_monday = {
-            let picker = picker;
-            let today = today;
             move || {
                 let Some(known_today) = *today.peek() else {
                     return;
@@ -499,20 +477,13 @@ impl RenderOnce for CalendarDatePicker29 {
                 picker.pick_day(monday);
             }
         };
-        let clear_text = {
-            let picker = picker;
-            move || picker.change_text(String::new())
-        };
+        let clear_text = { move || picker.change_text(String::new()) };
         let commit = {
-            let picker = picker;
             move || {
                 picker.commit();
             }
         };
-        let write_text = {
-            let picker = picker;
-            move |next: String| picker.change_text(next)
-        };
+        let write_text = { move |next: String| picker.change_text(next) };
         let lead = PRESS_LEAD_MS as f64;
         let mut steps = vec![AutoplayStep::new(2400.0, clear_text)];
         steps.extend(typing_steps("in 3 days", write_text, typing()));
@@ -528,10 +499,9 @@ impl RenderOnce for CalendarDatePicker29 {
             AutoplayStep::new(1800.0, clear_text),
         ]);
         steps.extend(typing_steps(REST_TEXT, write_text, typing()));
-        let options = AutoplayOptions::new().loop_after(3200.0).on_reset({
-            let picker = picker;
-            move || picker.reset(REST_TEXT)
-        });
+        let options = AutoplayOptions::new()
+            .loop_after(3200.0)
+            .on_reset({ move || picker.reset(REST_TEXT) });
         let autoplay = use_autoplay(window, cx, steps, options);
         let kept = use_kept_height(window, cx);
         let pressed_pick = pressed();

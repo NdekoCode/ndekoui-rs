@@ -212,9 +212,6 @@ impl RenderOnce for Notes06 {
         let cannot_save = is_blank || is_too_long;
 
         use_cleanup_effect(window, cx, {
-            let captures = captures;
-            let state = state;
-            let text = text;
             move || match state() {
                 MorphState::Idle => {}
                 MorphState::Busy => {
@@ -246,8 +243,6 @@ impl RenderOnce for Notes06 {
         });
 
         let save = {
-            let state = state;
-            let text = text;
             move || {
                 let is_busy = *state.peek() == MorphState::Busy;
                 let typed = text.peek().clone();
@@ -261,7 +256,6 @@ impl RenderOnce for Notes06 {
             }
         };
         let press_key = {
-            let save = save;
             move |event: KeyDownEvent| {
                 let modifiers = event.keystroke.modifiers;
                 let has_command = modifiers.control || modifiers.platform;
@@ -299,10 +293,7 @@ impl RenderOnce for Notes06 {
                             .placeholder("What is on your mind? Add #tags, or a day to be reminded")
                             .readonly(state() == MorphState::Busy)
                             .value(text())
-                            .on_input({
-                                let text = text;
-                                move |event| text.set(event.value())
-                            })
+                            .on_input({ move |event| text.set(event.value()) })
                             .on_key_down(press_key),
                     )
                     .child(

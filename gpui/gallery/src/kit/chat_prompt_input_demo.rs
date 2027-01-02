@@ -38,7 +38,6 @@ impl RenderOnce for PromptInputDemo {
         let is_loading = use_signal(window, cx, || false);
         let reply_timer = use_timeouts(window, cx);
         let send = {
-            let reply_timer = reply_timer;
             move |_| {
                 let text = draft.read().trim().to_string();
                 if text.is_empty() {

@@ -123,8 +123,6 @@ impl RenderOnce for FolderMenu {
                             .key(choice.id.to_string())
                             .on_click({
                                 let choice = choice.clone();
-                                let id = id;
-                                let store = store;
                                 move |_| {
                                     act(store, |notebook| notebook.move_to(id, Some(choice.id)))
                                 }
@@ -201,11 +199,7 @@ impl RenderRoots for LiveTools {
                     .size(ButtonSize::IconSm)
                     .aria_label(pin_label_of(is_pinned))
                     .aria_pressed(is_pinned)
-                    .on_click({
-                        let id = id;
-                        let store = store;
-                        move |_| act(store, |notebook| notebook.toggle_pin(id))
-                    })
+                    .on_click({ move |_| act(store, |notebook| notebook.toggle_pin(id)) })
                     .map(|parent| {
                         if is_pinned {
                             return parent.child(PinOffIcon::new());
@@ -259,8 +253,6 @@ impl RenderRoots for TrashTools {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
                     .on_click({
-                        let id = id;
-                        let store = store;
                         move |_| act(store, |notebook| notebook.doomed = Some(Doomed::Note(id)))
                     })
                     .child("Delete for good"),
@@ -313,7 +305,6 @@ impl RenderOnce for Tags {
 
         let typed = use_signal(window, cx, String::new);
         let keep = {
-            let store = store;
             move || {
                 let tag = typed.peek().clone();
                 typed.set(String::new());
@@ -324,7 +315,6 @@ impl RenderOnce for Tags {
             }
         };
         let press = {
-            let keep = keep;
             move |event: KeyDownEvent| {
                 hold_typing(&event);
                 let is_comma = html::key_of(&event).to_string() == ",";
@@ -383,10 +373,7 @@ impl RenderOnce for Tags {
                                 .aria_label(format!("Remove the tag {tag}"))
                                 .on_click({
                                     let tag = tag.clone();
-                                    {
-                                        let store = store;
-                                        move |_| act(store, |notebook| notebook.remove_tag(&tag))
-                                    }
+                                    { move |_| act(store, |notebook| notebook.remove_tag(&tag)) }
                                 })
                                 .child(XIcon::new().look(Look::new().size_3())),
                         )
@@ -442,11 +429,7 @@ impl RenderOnce for AddBlocks {
                     .look(Look::new().text_color(theme().muted_foreground))
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
-                    .on_click({
-                        let kind = kind;
-                        let store = store;
-                        move |_| append_block(store, kind)
-                    })
+                    .on_click({ move |_| append_block(store, kind) })
                     .child((kind_icon_of(kind)).draw().into_any_element())
                     .child(kind_name_of(kind))
             }))
@@ -480,7 +463,6 @@ impl RenderRoots for NoteEditor {
         let is_locked = note.is_trashed;
         let words = count_of(words_in(&note), "word", None);
         let press_title = {
-            let store = store;
             move |event: KeyDownEvent| {
                 hold_typing(&event);
                 if html::key_of(&event) == WebKey::Enter {
@@ -507,10 +489,7 @@ impl RenderRoots for NoteEditor {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Back to the list")
-                            .on_click({
-                                let store = store;
-                                move |_| leave_note(store)
-                            })
+                            .on_click({ move |_| leave_note(store) })
                             .child(ChevronLeftIcon::new()),
                     )
                     .map(|parent| {
@@ -586,7 +565,6 @@ impl RenderRoots for NoteEditor {
                                     .readonly(is_locked)
                                     .value(note.title.clone())
                                     .on_input({
-                                        let store = store;
                                         move |event| {
                                             act(store, |notebook| {
                                                 notebook.rename_note(event.value())

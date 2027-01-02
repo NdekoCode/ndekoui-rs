@@ -142,7 +142,6 @@ impl RenderOnce for TagsInput03 {
                             .value(words())
                             .validate(move |word: String| problem_of(&word))
                             .on_value_change({
-                                let words = words;
                                 move |next: Vec<String>| words.set(next)
                             }),
                     )
@@ -161,7 +160,6 @@ impl RenderOnce for TagsInput03 {
                                 Switch::new()
                                     .checked(has_board())
                                     .on_checked_change({
-                                        let has_board = has_board;
                                         move |next: bool| has_board.set(next)
                                     }),
                             ),

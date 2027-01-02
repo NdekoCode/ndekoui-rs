@@ -249,10 +249,11 @@ impl RenderOnce for ChildRow {
                             )
                             .aria_label(toggle_label_of(&child))
                             .on_click(move |_| on_toggle.call(number))
-                            .child(Swap::new().swap_key(status.value()).content({
-                                let status = status;
-                                move || StatusGlyph::new(status)
-                            })),
+                            .child(
+                                Swap::new()
+                                    .swap_key(status.value())
+                                    .content({ move || StatusGlyph::new(status) }),
+                            ),
                     )
                     .child(
                         div()
@@ -398,7 +399,6 @@ impl RenderOnce for ChildIssues {
             }
         };
         let add = {
-            let title = title;
             move || {
                 let trimmed = trimmed_of(&title.peek());
                 if trimmed.is_empty() {
@@ -417,15 +417,12 @@ impl RenderOnce for ChildIssues {
             }
         };
         let stop_adding = {
-            let is_adding = is_adding;
-            let title = title;
             move || {
                 is_adding.set(false);
                 title.set(String::new());
             }
         };
         let handle_key_down = {
-            let stop_adding = stop_adding;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
                 if key == WebKey::Enter {
@@ -441,7 +438,6 @@ impl RenderOnce for ChildIssues {
             }
         };
         let handle_blur = {
-            let title = title;
             move |_: ()| {
                 let trimmed = trimmed_of(&title.peek());
                 let is_empty = trimmed.is_empty();
@@ -522,10 +518,7 @@ impl RenderOnce for ChildIssues {
                         parent.child(
                             html::button()
                                 .look(add_button_look)
-                                .on_click({
-                                    let is_adding = is_adding;
-                                    move |_| is_adding.set(true)
-                                })
+                                .on_click({ move |_| is_adding.set(true) })
                                 .child(PlusIcon::new().look(Look::new().size_4()))
                                 .child("Add child issue"),
                         )

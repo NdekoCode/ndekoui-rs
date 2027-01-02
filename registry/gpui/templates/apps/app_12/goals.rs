@@ -36,11 +36,9 @@ impl RenderOnce for GoalForm {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { ledger, .. } = self;
 
-        let ledger = ledger;
         let amount = ledger.read().goal_amount.clone();
         let error = ledger.read().goal_error.clone();
         let submit = {
-            let ledger = ledger;
             move |_: FormEvent| {
                 prevent_default();
                 ledger.write().add_to_goal();
@@ -64,7 +62,6 @@ impl RenderOnce for GoalForm {
                                 .value(amount)
                                 .placeholder("50")
                                 .on_value_change({
-                                    let ledger = ledger;
                                     move |text: String| ledger.write().change_goal_amount(text)
                                 }),
                         )
@@ -121,7 +118,6 @@ impl RenderOnce for GoalCard {
             ..
         } = self;
 
-        let ledger = ledger;
         let id = row.id;
         div()
             .look(cn([

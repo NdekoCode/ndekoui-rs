@@ -202,10 +202,8 @@ impl RenderOnce for MemberRow {
         let Some(person) = person_by_id(person_id) else {
             return Empty.into_any_element();
         };
-        let change_access = {
-            let person_id = person_id;
-            move |level: &'static str| on_access_change.call((person_id, level))
-        };
+        let change_access =
+            { move |level: &'static str| on_access_change.call((person_id, level)) };
         let remove = move |_| on_remove.call(person_id);
         let access_label = format!("Access of {}", person.name);
         let remove_label = format!("Remove {} from the project", person.name);
@@ -415,17 +413,9 @@ impl RenderRoots for InviteToProject {
             PresenceMode::Sync,
         );
         let member_rows = list.rows();
-        let change_query = {
-            let query = query;
-            move |next_query: String| query.set(next_query)
-        };
-        let change_default_access = {
-            let default_access = default_access;
-            move |access: &'static str| default_access.set(access)
-        };
+        let change_query = { move |next_query: String| query.set(next_query) };
+        let change_default_access = { move |access: &'static str| default_access.set(access) };
         let add_candidate = {
-            let default_access = default_access;
-            let members = members;
             move |values: Vec<String>| {
                 let Some(value) = values.first() else {
                     return;
@@ -442,7 +432,6 @@ impl RenderRoots for InviteToProject {
             }
         };
         let change_access = {
-            let members = members;
             move |(person_id, access): (&'static str, &'static str)| {
                 let mut list = members.write();
                 set_access(&mut list, person_id, access);

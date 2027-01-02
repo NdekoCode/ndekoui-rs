@@ -364,10 +364,7 @@ impl RenderOnce for InboxRow {
                             )
                             .data("inbox-row", true)
                             .when(is_selected, |parent| parent.aria_current(true))
-                            .on_click({
-                                let item_id = item_id;
-                                move |_| on_select.call(item_id)
-                            })
+                            .on_click({ move |_| on_select.call(item_id) })
                             .child(
                                 div()
                                     .look(Look::new().flex().min_w_0().items_center().gap_1p5())

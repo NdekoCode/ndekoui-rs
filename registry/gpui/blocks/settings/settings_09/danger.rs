@@ -71,13 +71,11 @@ impl RenderOnce for TransferDialog {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { organization, .. } = self;
 
-        let organization = organization;
         let is_open = organization.read().is_asking(Danger::Transfer);
         let heir = organization.read().heir;
         Dialog::new()
             .open(is_open)
             .on_open_change({
-                let organization = organization;
                 move |next: bool| {
                     if !next {
                         organization.write().stop_asking();
@@ -105,11 +103,7 @@ impl RenderOnce for TransferDialog {
                                     .key(name)
                                     .look(cn([heir_look(), heir_look_of(heir == Some(name))]))
                                     .aria_pressed(heir == Some(name))
-                                    .on_click({
-                                        let name = name;
-                                        let organization = organization;
-                                        move |_| organization.write().heir = Some(name)
-                                    })
+                                    .on_click({ move |_| organization.write().heir = Some(name) })
                                     .child(Avatar::new().look(Look::new().size_8()).seed(name))
                                     .child(
                                         div()
@@ -149,10 +143,7 @@ impl RenderOnce for TransferDialog {
                             .child(
                                 Button::new()
                                     .variant(ButtonVariant::Ghost)
-                                    .on_click({
-                                        let organization = organization;
-                                        move |_| organization.write().stop_asking()
-                                    })
+                                    .on_click({ move |_| organization.write().stop_asking() })
                                     .child("Cancel"),
                             )
                             .child(
@@ -187,7 +178,6 @@ impl RenderOnce for DeleteDialog {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { organization, .. } = self;
 
-        let organization = organization;
         let is_open = organization.read().is_asking(Danger::Delete);
         let name = organization.read().name();
         let typed = organization.read().typed.clone();
@@ -195,7 +185,6 @@ impl RenderOnce for DeleteDialog {
         AlertDialog::new()
             .open(is_open)
             .on_open_change({
-                let organization = organization;
                 move |next: bool| {
                     if !next {
                         organization.write().stop_asking();
@@ -224,7 +213,6 @@ impl RenderOnce for DeleteDialog {
                             .placeholder(name)
                             .value(typed)
                             .on_value_change({
-                                let organization = organization;
                                 move |text: String| organization.write().typed = text
                             }),
                     )
@@ -266,7 +254,6 @@ impl RenderOnce for DangerZone {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { organization, .. } = self;
 
-        let organization = organization;
         let is_deleting = organization.read().is_deleting;
         div()
             .look(cn([
@@ -314,10 +301,7 @@ impl RenderOnce for DangerZone {
                             .look(Look::new().flex_shrink_0())
                             .variant(ButtonVariant::Outline)
                             .disabled(is_deleting)
-                            .on_click({
-                                let organization = organization;
-                                move |_| organization.write().ask(Danger::Transfer)
-                            })
+                            .on_click({ move |_| organization.write().ask(Danger::Transfer) })
                             .child(ArrowLeftRightIcon::new())
                             .child("Transfer ownership"),
                     ),
@@ -357,10 +341,7 @@ impl RenderOnce for DangerZone {
                             )
                             .variant(ButtonVariant::Outline)
                             .disabled(is_deleting)
-                            .on_click({
-                                let organization = organization;
-                                move |_| organization.write().ask(Danger::Delete)
-                            })
+                            .on_click({ move |_| organization.write().ask(Danger::Delete) })
                             .child(Trash2Icon::new())
                             .child("Delete organization"),
                     ),

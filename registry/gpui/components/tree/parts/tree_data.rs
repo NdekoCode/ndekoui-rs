@@ -153,14 +153,8 @@ fn has_children(item: &BranchItem) -> bool {
 }
 
 pub fn branch_config(root: &'static Branch, open_at_start: &[&str]) -> TreeConfig<BranchItem> {
-    let get_item = {
-        let root = root;
-        move |branch_id: &str| find_branch(root, branch_id)
-    };
-    let get_children = {
-        let root = root;
-        move |branch_id: &str| child_ids_of(root, branch_id)
-    };
+    let get_item = { move |branch_id: &str| find_branch(root, branch_id) };
+    let get_children = { move |branch_id: &str| child_ids_of(root, branch_id) };
     let data_loader = TreeDataLoader {
         get_item: Rc::new(get_item),
         get_children: Rc::new(get_children),

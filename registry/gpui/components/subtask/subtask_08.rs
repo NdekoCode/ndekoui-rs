@@ -809,10 +809,6 @@ impl RenderOnce for Subtask08 {
         let signature = signature_of(&items.read());
         slide.follow(&signature, &transition, reduce);
         let add_item = {
-            let fresh_id = fresh_id;
-            let items = items;
-            let timeouts = timeouts;
-            let typing = typing;
             move |title: String, group: OpenGroup, person_id: &'static str| {
                 let number = *added_count.peek() + 1;
                 added_count.set(number);
@@ -841,7 +837,6 @@ impl RenderOnce for Subtask08 {
             }
         };
         let set_ticked = {
-            let items = items;
             move |id: &str, person_id: &'static str| {
                 let order = *tick_count.peek() + 1;
                 tick_count.set(order);
@@ -850,9 +845,6 @@ impl RenderOnce for Subtask08 {
             }
         };
         let toggle_from_person = {
-            let announcement = announcement;
-            let items = items;
-            let set_ticked = set_ticked;
             move |id: String| {
                 let item = item_by_id(&items.peek(), &id);
                 set_ticked(&id, CURRENT_USER_ID);
@@ -867,10 +859,6 @@ impl RenderOnce for Subtask08 {
             }
         };
         let submit_draft = {
-            let add_group = add_group;
-            let add_item = add_item;
-            let announcement = announcement;
-            let draft = draft;
             move |_: FormEvent| {
                 prevent_default();
                 let title = draft.peek().trim().to_string();
@@ -890,7 +878,6 @@ impl RenderOnce for Subtask08 {
             cx,
             vec![
                 AutoplayStep::new(2200.0, {
-                    let typing = typing;
                     move || {
                         let shown = Typing {
                             person_id: "leo",
@@ -900,7 +887,6 @@ impl RenderOnce for Subtask08 {
                     }
                 }),
                 AutoplayStep::new(1100.0, {
-                    let add_item = add_item;
                     move || {
                         add_item(
                             "Confirm the status page text".to_string(),
@@ -909,12 +895,8 @@ impl RenderOnce for Subtask08 {
                         );
                     }
                 }),
-                AutoplayStep::new(1800.0, {
-                    let set_ticked = set_ticked;
-                    move || set_ticked("prep-notes", "sana")
-                }),
+                AutoplayStep::new(1800.0, { move || set_ticked("prep-notes", "sana") }),
                 AutoplayStep::new(1600.0, {
-                    let typing = typing;
                     move || {
                         let shown = Typing {
                             person_id: "mei",
@@ -926,17 +908,11 @@ impl RenderOnce for Subtask08 {
                 AutoplayStep::new(1000.0, move || {
                     add_item("Book the launch call".to_string(), OpenGroup::Prep, "mei");
                 }),
-                AutoplayStep::new(1800.0, {
-                    let set_ticked = set_ticked;
-                    move || set_ticked("launch-email", "tomas")
-                }),
+                AutoplayStep::new(1800.0, { move || set_ticked("launch-email", "tomas") }),
                 AutoplayStep::new(1800.0, move || set_ticked("prep-pricing", "sana")),
                 AutoplayStep::new(1600.0, || {}),
             ],
             AutoplayOptions::new().loop_after(LOOP_AFTER_MS).on_reset({
-                let fresh_id = fresh_id;
-                let items = items;
-                let typing = typing;
                 move || {
                     timeouts.clear_all();
                     items.set(resting_items());

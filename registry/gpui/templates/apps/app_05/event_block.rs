@@ -171,8 +171,6 @@ impl RenderOnce for EventBlock {
         let is_held = store.read().is_dragged(id);
         let label = format!("{}, {}", event.title, time_span_of(&event));
         let press = {
-            let id = id;
-            let store = store;
             move |event: PointerEvent, grip: Grip| {
                 stop_propagation();
                 let can_drag = is_main_press(&event) && is_mouse(&event);
@@ -183,8 +181,6 @@ impl RenderOnce for EventBlock {
             }
         };
         let change = {
-            let id = id;
-            let store = store;
             move |(is_open, _): (bool, OpenChangeReason)| {
                 act(store, |agenda| agenda.set_open(id, is_open));
             }
@@ -193,14 +189,8 @@ impl RenderOnce for EventBlock {
             .look(cn([block_look(), place_style_of(&placed)]))
             .data(format!("event={id}"), true)
             .data("held", is_held)
-            .on_pointer_down({
-                let press = press;
-                move |event| press(event, Grip::Move)
-            })
-            .on_key_down({
-                let store = store;
-                move |event| press_key(store, id, &event)
-            })
+            .on_pointer_down({ move |event| press(event, Grip::Move) })
+            .on_key_down({ move |event| press_key(store, id, &event) })
             .child(
                 Popover::new()
                     .open(is_open)

@@ -581,7 +581,6 @@ impl RenderOnce for FileUpload12 {
                                                                 .variant(ButtonVariant::Outline)
                                                                 .size(ButtonSize::Sm)
                                                                 .on_click({
-                                                                    let actions = actions;
                                                                     move |_| {
                                                                         actions.open_file_dialog()
                                                                     }
@@ -601,7 +600,6 @@ impl RenderOnce for FileUpload12 {
                                                                 .variant(ButtonVariant::Outline)
                                                                 .size(ButtonSize::Sm)
                                                                 .on_click({
-                                                                    let actions = actions;
                                                                     move |_| actions.clear_files()
                                                                 })
                                                                 .child(

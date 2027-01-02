@@ -521,10 +521,7 @@ impl RenderOnce for TaskRow {
                 html::button()
                     .look(toggle_button_look())
                     .aria_label(toggle_label)
-                    .on_click({
-                        let task = task;
-                        move |_| on_toggle.call(task.number)
-                    })
+                    .on_click({ move |_| on_toggle.call(task.number) })
                     .child(StatusGlyph::new().is_done(task.is_done)),
             )
             .child(
@@ -702,7 +699,6 @@ impl RenderRoots for TaskListPage {
         let meta = count_label(active_count, "open task", "open tasks");
         let scope_value = scope_value_of(current_scope);
         let change_scope = {
-            let scope = scope;
             move |value: String| {
                 if let Some(next) = scope_of(&value) {
                     scope.set(next);
@@ -766,10 +762,7 @@ impl RenderRoots for TaskListPage {
                             "Every task on this list is done",
                             Button::new()
                                 .variant(ButtonVariant::Outline)
-                                .on_click({
-                                    let scope = scope;
-                                    move |_| scope.set(Scope::Done)
-                                })
+                                .on_click({ move |_| scope.set(Scope::Done) })
                                 .child("Show done tasks")
                                 .into_any_element(),
                         ))
@@ -862,10 +855,7 @@ impl RenderOnce for NotificationRow {
         let actor = person_of(notification.actor_id);
         html::button()
             .look(notification_button_look())
-            .on_click({
-                let notification = notification;
-                move |_| on_read.call(notification.id)
-            })
+            .on_click({ move |_| on_read.call(notification.id) })
             .child(
                 div()
                     .look(Look::new().flex().w_1p5().flex_shrink_0().justify_center())
@@ -1025,7 +1015,6 @@ impl RenderRoots for InboxPage {
         let meta = count_label(unread_count, "unread", "unread");
         let scope_value = inbox_scope_value_of(current_scope);
         let change_scope = {
-            let scope = scope;
             move |value: String| {
                 if let Some(next) = inbox_scope_of(&value) {
                     scope.set(next);

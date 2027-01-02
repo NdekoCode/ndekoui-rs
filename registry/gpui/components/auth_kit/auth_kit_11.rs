@@ -53,36 +53,20 @@ impl RenderOnce for AuthKit11 {
         let email = use_signal(window, cx, String::new);
         let error = use_signal(window, cx, || None::<String>);
         let finish = {
-            let is_sending = is_sending;
-            let is_sent = is_sent;
             move || {
                 is_sending.set(false);
                 is_sent.set(true);
             }
         };
-        use_after(
-            window,
-            cx,
-            {
-                let is_sending = is_sending;
-                move || *is_sending.read()
-            },
-            WORK_MS,
-            finish,
-        );
+        use_after(window, cx, { move || *is_sending.read() }, WORK_MS, finish);
 
         let change_email = {
-            let email = email;
-            let error = error;
             move |text: String| {
                 email.set(text);
                 error.set(None);
             }
         };
         let submit = {
-            let email = email;
-            let error = error;
-            let is_sending = is_sending;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_sending.peek() {
@@ -98,8 +82,6 @@ impl RenderOnce for AuthKit11 {
             toast::success("Another email would be on its way", ToastOptions::new());
         };
         let change_address = {
-            let has_moved = has_moved;
-            let is_sent = is_sent;
             move |_: ()| {
                 has_moved.set(true);
                 is_sent.set(false);
@@ -110,7 +92,6 @@ impl RenderOnce for AuthKit11 {
         };
 
         let shown_step = Drawing::new({
-            let is_sent = is_sent;
             move || {
                 match is_sent() {
                 true => {

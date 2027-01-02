@@ -130,23 +130,17 @@ impl RenderOnce for Application03 {
         let workspace_values = use_signal(window, cx, initial_workspace);
         let script = use_hook(window, cx, || CopyValue::new(None::<Script>));
         use_effect(window, cx, {
-            let is_palette_open = is_palette_open;
-            let script = script;
             move || follow_shortcut(script, is_palette_open)
         });
         use_drop(window, cx, move || stop_shortcut(script));
 
         let navigate = use_callback(window, cx, {
-            let active_page_id = active_page_id;
-            let is_navigation_open = is_navigation_open;
             move |page_id: PageId| {
                 active_page_id.set(page_id);
                 is_navigation_open.set(false);
             }
         });
         let open_search = use_callback(window, cx, {
-            let is_navigation_open = is_navigation_open;
-            let is_palette_open = is_palette_open;
             move |()| {
                 is_navigation_open.set(false);
                 is_palette_open.set(true);
@@ -211,10 +205,7 @@ impl RenderOnce for Application03 {
             .child(
                 Sheet::new()
                     .open(is_navigation_open())
-                    .on_open_change({
-                        let is_navigation_open = is_navigation_open;
-                        move |next: bool| is_navigation_open.set(next)
-                    })
+                    .on_open_change({ move |next: bool| is_navigation_open.set(next) })
                     .child(
                         SheetContent::new()
                             .look(Look::new().bg(theme().sidebar).w_72().gap_0().p_2())

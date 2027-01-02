@@ -43,10 +43,7 @@ pub fn use_scene_frames<State: Clone>(
         timer_key.set(key);
         if key.is_some() {
             let hold_ms = frames[shown_index].hold_ms;
-            let next = {
-                let shown_index = shown_index;
-                move || index.set(next_index_of(shown_index, frame_count))
-            };
+            let next = { move || index.set(next_index_of(shown_index, frame_count)) };
             let started = start_timeout(next, hold_ms);
             timer.set(Some(started));
         }

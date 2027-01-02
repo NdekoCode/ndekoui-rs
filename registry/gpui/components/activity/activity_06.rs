@@ -308,10 +308,7 @@ impl RenderOnce for RunBlock {
                             html::button()
                                 .look(fold_button_look())
                                 .aria_expanded(open)
-                                .on_click({
-                                    let open = open;
-                                    move |_| is_open.set(!open)
-                                })
+                                .on_click({ move |_| is_open.set(!open) })
                                 .child(ChevronDownIcon::new().look(chevron_look_of(open)))
                                 .child(
                                     AnimatedSize::new()

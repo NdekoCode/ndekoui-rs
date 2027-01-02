@@ -714,20 +714,13 @@ impl RenderOnce for Card11 {
                     let press = press.clone();
                     move || press.call(())
                 }),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let is_used = is_used;
-                    move || is_used.set(true)
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || is_used.set(true) }),
                 AutoplayStep::new(2200.0, move || press.call(())),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let is_used = is_used;
-                    move || is_used.set(false)
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || is_used.set(false) }),
             ],
             AutoplayOptions::new()
                 .loop_after(1400.0)
                 .on_reset({
-                    let is_used = is_used;
                     move || {
                         is_used.set(false);
                         pass.rest();
@@ -736,7 +729,6 @@ impl RenderOnce for Card11 {
                 .enabled(!is_hovered),
         );
         use_effect(window, cx, {
-            let demo = demo;
             move || {
                 let is_autoplaying = demo.is_autoplaying();
                 let is_pointer_on = hover.is_hovered();
@@ -747,8 +739,6 @@ impl RenderOnce for Card11 {
             }
         });
         let check_in_from_pass = {
-            let announcement = announcement;
-            let is_used = is_used;
             move |next_is_used: bool| {
                 is_used.set(next_is_used);
                 let message = announcement_of(next_is_used);

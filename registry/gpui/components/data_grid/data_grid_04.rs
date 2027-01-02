@@ -367,15 +367,8 @@ fn cell_view(place: Place, base: &str, sheet: Signal<Sheet>) -> AnyElement {
         .id(cell_id_of(base, place))
         .role(Role::GridCell)
         .aria_selected(is_active)
-        .on_click({
-            let place = place;
-            let sheet = sheet;
-            move |_| sheet.write().select(place)
-        })
-        .on_double_click({
-            let sheet = sheet;
-            move |_| sheet.write().edit()
-        })
+        .on_click({ move |_| sheet.write().select(place) })
+        .on_double_click({ move |_| sheet.write().edit() })
         .child(text)
         .when(is_editing, |parent| {
             parent.child(
@@ -418,7 +411,6 @@ impl RenderOnce for DataGrid04 {
         let base = use_id(window, cx);
         let grid = use_signal(window, cx, || None::<FocusHandle>);
         let focus_grid = {
-            let grid = grid;
             move || {
                 let mounted = grid.peek().clone();
                 spawn(async move {
@@ -429,7 +421,6 @@ impl RenderOnce for DataGrid04 {
             }
         };
         let press_key = {
-            let sheet = sheet;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 let modifiers = event.keystroke.modifiers;
@@ -490,10 +481,7 @@ impl RenderOnce for DataGrid04 {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
                             .disabled(!has_changes)
-                            .on_click({
-                                let sheet = sheet;
-                                move |_| sheet.write().undo()
-                            })
+                            .on_click({ move |_| sheet.write().undo() })
                             .child(UndoIcon::new())
                             .child("Undo change"),
                     ),

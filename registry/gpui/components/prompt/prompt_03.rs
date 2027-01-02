@@ -859,20 +859,14 @@ impl RenderOnce for ModelRow {
 
         let model_id = model.id;
         let has_rendered = use_hook(window, cx, || CopyValue::new(false));
-        use_effect(window, cx, {
-            let has_rendered = has_rendered;
-            move || has_rendered.set(true)
-        });
+        use_effect(window, cx, { move || has_rendered.set(true) });
         let starts_at_rest = !has_rendered.cloned();
         html::tag()
             .look(row_look())
             .id(option_id)
             .role(Role::ListBoxOption)
             .aria_selected(is_active)
-            .on_pointer_move({
-                let model_id = model_id;
-                move |_| on_activate.call(model_id)
-            })
+            .on_pointer_move({ move |_| on_activate.call(model_id) })
             .on_mouse_down(move |_: ClickEvent| prevent_default())
             .on_click(move |_| on_pick.call(model_id))
             .when(is_active, |parent| {
@@ -1122,7 +1116,6 @@ impl RenderOnce for ModelPanel {
         use_active_row_in_view(window, cx, &list_id, active_option_id.clone());
         let scrolled_list = list_id.clone();
         let change_query = {
-            let query = query;
             move |next: String| {
                 query.set(next);
                 page::scroll_to_top_id(&scrolled_list.clone());
@@ -1130,15 +1123,12 @@ impl RenderOnce for ModelPanel {
         };
         let focused_field = search_id.clone();
         let clear_search = {
-            let query = query;
             move || {
                 query.set(String::new());
                 page::focus_id(&focused_field.clone());
             }
         };
         let move_callback = use_callback(window, cx, {
-            let active_id = active_id;
-            let query = query;
             move |step: isize| {
                 let typed = query.peek().clone();
                 let shown = visible_of(&typed);
@@ -1153,7 +1143,6 @@ impl RenderOnce for ModelPanel {
             }
         });
         let pick_callback = use_callback(window, cx, {
-            let active_id = active_id;
             let on_pick = on_pick.clone();
             move |()| {
                 let typed = query.peek().clone();
@@ -1164,15 +1153,11 @@ impl RenderOnce for ModelPanel {
                 on_pick.call(model.id);
             }
         });
-        let highlight_callback = use_callback(window, cx, {
-            let active_id = active_id;
-            move |id: &'static str| active_id.set(id)
-        });
+        let highlight_callback =
+            use_callback(window, cx, { move |id: &'static str| active_id.set(id) });
         let search_callback = use_callback(window, cx, move |next: String| change_query(next));
-        let compare_callback = use_callback(window, cx, {
-            let is_comparing = is_comparing;
-            move |is_on: bool| is_comparing.set(is_on)
-        });
+        let compare_callback =
+            use_callback(window, cx, { move |is_on: bool| is_comparing.set(is_on) });
         let kept = handle.actions;
         kept.set(Some(PanelActions {
             move_by: move_callback.clone(),
@@ -1232,7 +1217,6 @@ impl RenderOnce for ModelPanel {
                                     .child("Compare")
                                     .child(
                                         Switch::new().checked(is_comparing()).on_checked_change({
-                                            let is_comparing = is_comparing;
                                             move |checked: bool| is_comparing.set(checked)
                                         }),
                                     ),
@@ -1293,7 +1277,6 @@ impl RenderOnce for ModelPanel {
                                                 })
                                                 .query(typed.clone())
                                                 .on_activate({
-                                                    let active_id = active_id;
                                                     move |id: &'static str| active_id.set(id)
                                                 })
                                                 .on_pick({
@@ -1472,7 +1455,6 @@ impl RenderOnce for ModelPicker {
             InitialFocusTarget::Element(target_id)
         });
         let pick = {
-            let is_open = is_open;
             move |model_id: &'static str| {
                 on_value_change.call(model_id);
                 is_open.set(false);
@@ -1596,10 +1578,7 @@ fn summary_of(model: ModelOption) -> String {
 }
 
 fn steps_of(picker: ModelPickerHandle) -> Vec<AutoplayStep> {
-    let move_down = {
-        let picker = picker;
-        move || picker.act(|actions| actions.move_by.call(1))
-    };
+    let move_down = { move || picker.act(|actions| actions.move_by.call(1)) };
     let mut steps = vec![
         AutoplayStep::new(1400.0, move_down),
         AutoplayStep::new(520.0, move_down),
@@ -1609,21 +1588,17 @@ fn steps_of(picker: ModelPickerHandle) -> Vec<AutoplayStep> {
     for (index, typed) in prefixes.into_iter().enumerate() {
         let after = key_delay_of(index, 900, 110) as f64;
         steps.push(AutoplayStep::new(after, {
-            let picker = picker;
             move || picker.act(|actions| actions.search.call(typed.clone()))
         }));
     }
     steps.extend([
         AutoplayStep::new(900.0, {
-            let picker = picker;
             move || picker.act(|actions| actions.pick_highlighted.call(()))
         }),
         AutoplayStep::new(1300.0, {
-            let picker = picker;
             move || picker.act(|actions| actions.search.call(String::new()))
         }),
         AutoplayStep::new(800.0, {
-            let picker = picker;
             move || picker.act(|actions| actions.compare.call(true))
         }),
         AutoplayStep::new(2200.0, move || {
@@ -1658,8 +1633,6 @@ impl RenderOnce for Prompt03 {
         let summary = summary_of(model);
         let steps = steps_of(picker);
         let options = AutoplayOptions::new().loop_after(2400.0).on_reset({
-            let model_id = model_id;
-            let picker = picker;
             move || {
                 model_id.set(START_MODEL);
                 picker.act(|actions| actions.compare.call(false));

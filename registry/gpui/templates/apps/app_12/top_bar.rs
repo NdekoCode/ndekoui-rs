@@ -64,7 +64,6 @@ impl RenderOnce for TopBar {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { ledger, .. } = self;
 
-        let ledger = ledger;
         let current = ledger.read().page;
         div()
             .look(
@@ -143,11 +142,7 @@ impl RenderOnce for TopBar {
                                     .when_some(current_of(page == current), |parent, text| {
                                         parent.aria_current(text)
                                     })
-                                    .on_click({
-                                        let ledger = ledger;
-                                        let page = page;
-                                        move |_| ledger.write().go_to(page)
-                                    })
+                                    .on_click({ move |_| ledger.write().go_to(page) })
                                     .child(page.label())
                             })),
                     )
@@ -204,7 +199,6 @@ impl RenderOnce for MonthSwitcher {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { ledger, .. } = self;
 
-        let ledger = ledger;
         let name = ledger.read().month().name;
         let has_earlier = ledger.read().has_earlier();
         let has_later = ledger.read().has_later();
@@ -218,10 +212,7 @@ impl RenderOnce for MonthSwitcher {
                     .size(ButtonSize::IconSm)
                     .aria_label("Earlier month")
                     .disabled(!has_earlier)
-                    .on_click({
-                        let ledger = ledger;
-                        move |_| ledger.write().show_earlier()
-                    })
+                    .on_click({ move |_| ledger.write().show_earlier() })
                     .child(ChevronLeftIcon::new()),
             )
             .child(

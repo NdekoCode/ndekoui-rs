@@ -569,10 +569,6 @@ impl RenderOnce for Teams07 {
         let front_button = use_signal(window, cx, || None::<FocusHandle>);
         let back_button = use_signal(window, cx, || None::<FocusHandle>);
         use_effect(window, cx, {
-            let back_button = back_button;
-            let front_button = front_button;
-            let is_flipped = is_flipped;
-            let was_flipped_by_person = was_flipped_by_person;
             move || {
                 let flipped = is_flipped();
                 if !*was_flipped_by_person.peek() {

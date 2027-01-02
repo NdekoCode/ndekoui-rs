@@ -147,16 +147,12 @@ impl RenderOnce for App10 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let room = use_is_narrow(window, cx, BESIDE_FROM_REM);
         let studio = use_signal(window, cx, Studio::new);
-        let is_streaming = use_memo(window, cx, {
-            let studio = studio;
-            move || studio.read().is_streaming()
-        });
+        let is_streaming = use_memo(window, cx, { move || studio.read().is_streaming() });
         let is_side_open = studio.read().is_side_open;
         let is_canvas_open = studio.read().is_canvas_open;
         let message = studio.read().spoken.clone();
 
         use_cleanup_effect(window, cx, {
-            let studio = studio;
             move || {
                 if !is_streaming() {
                     return;
@@ -174,8 +170,6 @@ impl RenderOnce for App10 {
 
         let last = use_signal(window, cx, || place_of(&studio.peek()));
         let keep = {
-            let last = last;
-            let studio = studio;
             move || {
                 let now = place_of(&studio.peek());
                 let before = std::mem::replace(&mut *last.write(), now);
@@ -183,8 +177,6 @@ impl RenderOnce for App10 {
             }
         };
         let handle_keys = {
-            let keep = keep;
-            let studio = studio;
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;
                 if !is_escape {
@@ -281,10 +273,7 @@ impl RenderOnce for App10 {
                             .side(InlineSheetSide::Start)
                             .is_open(is_side_open)
                             .panel_look(Look::new().bg(theme().sidebar))
-                            .on_close({
-                                let studio = studio;
-                                move |()| studio.write().is_side_open = false
-                            })
+                            .on_close({ move |()| studio.write().is_side_open = false })
                             .child(Sidebar::new(studio)),
                     )
                     .child(LiveRegion::new().message(message)),

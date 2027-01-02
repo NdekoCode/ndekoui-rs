@@ -151,12 +151,6 @@ impl RenderOnce for Auth01 {
         let resend_label = resend_label_of(resend_seconds, was_resent);
 
         use_cleanup_effect(window, cx, {
-            let code = code;
-            let code_error = code_error;
-            let countdown = countdown;
-            let has_moved = has_moved;
-            let is_sending = is_sending;
-            let step = step;
             move || {
                 if !is_sending() {
                     return;
@@ -183,9 +177,6 @@ impl RenderOnce for Auth01 {
         });
 
         use_cleanup_effect(window, cx, {
-            let checking_code = checking_code;
-            let code_error = code_error;
-            let step = step;
             move || {
                 let Some(checking) = checking_code() else {
                     return;
@@ -210,7 +201,6 @@ impl RenderOnce for Auth01 {
         });
 
         use_cleanup_effect(window, cx, {
-            let is_resent = is_resent;
             move || {
                 if !is_resent() {
                     return;
@@ -225,16 +215,12 @@ impl RenderOnce for Auth01 {
         });
 
         let change_email = {
-            let email = email;
-            let email_error = email_error;
             move |value: String| {
                 email.set(value);
                 email_error.set(None);
             }
         };
         let mount_email = {
-            let email_node = email_node;
-            let has_moved = has_moved;
             move |event: FocusHandle| {
                 let node = event;
                 email_node.set(Some(node.clone()));
@@ -244,9 +230,6 @@ impl RenderOnce for Auth01 {
             }
         };
         let submit_email = {
-            let email = email;
-            let email_error = email_error;
-            let is_sending = is_sending;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_sending.peek() {
@@ -266,20 +249,13 @@ impl RenderOnce for Auth01 {
             }
         };
         let change_code = {
-            let code = code;
-            let code_error = code_error;
             move |value: String| {
                 code.set(value);
                 code_error.set(None);
             }
         };
-        let complete_code = {
-            let checking_code = checking_code;
-            move |value: String| checking_code.set(Some(value))
-        };
+        let complete_code = { move |value: String| checking_code.set(Some(value)) };
         let submit_code = {
-            let code = code;
-            let code_error = code_error;
             move |_: FormEvent| {
                 prevent_default();
                 if checking_code.peek().is_some() {
@@ -296,8 +272,6 @@ impl RenderOnce for Auth01 {
             }
         };
         let resend_code = {
-            let code = code;
-            let code_error = code_error;
             move |_| {
                 code.set(String::new());
                 code_error.set(None);
@@ -306,15 +280,12 @@ impl RenderOnce for Auth01 {
             }
         };
         let switch_email = {
-            let has_moved = has_moved;
-            let step = step;
             move |_| {
                 step.set(Step::Email);
                 has_moved.set(true);
             }
         };
         let sign_out = {
-            let code = code;
             move |_| {
                 code.set(String::new());
                 step.set(Step::Email);
@@ -322,7 +293,6 @@ impl RenderOnce for Auth01 {
             }
         };
         let shown_step = Drawing::new({
-            let current_step = current_step;
             move || match current_step {
                 Step::Email => Roots::new()
                     .child(

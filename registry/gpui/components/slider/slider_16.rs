@@ -44,21 +44,15 @@ impl RenderOnce for Slider16 {
         );
         let slider_value = slider.slider_value;
         let input_values = slider.input_values;
-        let value_change_handler = {
-            let slider = slider;
-            move |value: Vec<f64>| slider.handle_slider_change(value)
-        };
+        let value_change_handler = { move |value: Vec<f64>| slider.handle_slider_change(value) };
         let value = slider_value();
         let min_compression_value = f64::from(MIN_COMPRESSION);
         let max_compression_value = f64::from(MAX_COMPRESSION);
         let thumb_labels = vec!["Compression".to_string()];
         let value_2 = input_values()[0].clone();
-        let commit_compression = {
-            let slider = slider;
-            move || slider.validate_and_update_value(&input_values()[0], 0)
-        };
+        let commit_compression =
+            { move || slider.validate_and_update_value(&input_values()[0], 0) };
         let commit_on_enter = {
-            let commit_compression = commit_compression;
             move |event: KeyDownEvent| {
                 if html::key_of(&event).to_string() != "Enter" {
                     return;

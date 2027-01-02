@@ -98,7 +98,6 @@ impl RenderOnce for StageLayer {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { layer, editor, .. } = self;
 
-        let editor = editor;
         let id = layer.id;
         let is_selected = editor.read().selected == Some(id);
         html::button()

@@ -505,9 +505,6 @@ pub fn use_settings_draft<V: SettingsValues>(
     let pending = use_signal(window, cx, || None::<V>);
     let status = use_signal(window, cx, || SaveStatus::Idle);
     use_cleanup_effect(window, cx, {
-        let pending = pending;
-        let saved = saved;
-        let status = status;
         move || {
             let is_saving = status() == SaveStatus::Saving;
             if !is_saving {
@@ -525,7 +522,6 @@ pub fn use_settings_draft<V: SettingsValues>(
         }
     });
     use_cleanup_effect(window, cx, {
-        let status = status;
         move || {
             let is_saved = status() == SaveStatus::Saved;
             if !is_saved {

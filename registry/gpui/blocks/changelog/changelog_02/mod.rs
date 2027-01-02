@@ -251,12 +251,8 @@ impl RenderOnce for Changelog02 {
         let message = spoken_unless(is_autoplaying, &line).to_string();
         let can_replay = session.is_finished() && !is_autoplaying;
         let is_empty = groups.is_empty();
-        let copied_memo = use_memo(window, cx, {
-            let session = session;
-            move || session.state().copied_id
-        });
+        let copied_memo = use_memo(window, cx, { move || session.state().copied_id });
         use_reactive_effect(window, cx, (linked_from_address,), {
-            let session = session;
             move |(linked,)| {
                 let Some(id) = linked else {
                     return;
@@ -281,7 +277,6 @@ impl RenderOnce for Changelog02 {
             },
         );
         use_cleanup_effect(window, cx, {
-            let session = session;
             move || {
                 let copied = copied_memo();
                 if copied.is_none() {
@@ -299,7 +294,6 @@ impl RenderOnce for Changelog02 {
         });
 
         let copy_link = {
-            let session = session;
             move |entry_id: &'static str| {
                 spawn({
                     let session = session;
@@ -317,7 +311,6 @@ impl RenderOnce for Changelog02 {
             }
         };
         let yield_to_wheel = {
-            let session = session;
             move |_: ScrollEvent| {
                 if is_autoplaying {
                     session.take_over();
@@ -325,14 +318,12 @@ impl RenderOnce for Changelog02 {
             }
         };
         let replay = {
-            let session = session;
             move |_| {
                 scroll_frame_top_script();
                 session.restart();
             }
         };
         let show_all = {
-            let session = session;
             move |_| {
                 let filter = TypeFilter::All;
                 session.act(LogAction::FilterPicked { filter });
@@ -436,7 +427,6 @@ impl RenderOnce for Changelog02 {
                                                 |parent, pressed| parent.pressed(pressed),
                                             )
                                             .on_pick({
-                                                let session = session;
                                                 move |filter: TypeFilter| {
                                                     session.act(LogAction::FilterPicked { filter })
                                                 }
@@ -453,7 +443,6 @@ impl RenderOnce for Changelog02 {
                                                 |parent, pressed| parent.pressed(pressed),
                                             )
                                             .on_jump({
-                                                let session = session;
                                                 move |month_id: &'static str| {
                                                     let key = month_key_of(month_id);
                                                     session.act(LogAction::Jumped { key });
@@ -488,7 +477,6 @@ impl RenderOnce for Changelog02 {
                                                 |parent, pressed| parent.pressed(pressed),
                                             )
                                             .on_toggle({
-                                                let session = session;
                                                 move |id: &'static str| {
                                                     session.act(LogAction::Toggled { id })
                                                 }

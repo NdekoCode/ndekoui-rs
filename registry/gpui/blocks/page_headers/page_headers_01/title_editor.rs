@@ -70,7 +70,6 @@ impl RenderOnce for TitleEditor {
         let trimmed = trimmed_of(&draft.read());
         let cannot_save = trimmed.is_empty();
         let save = {
-            let draft = draft;
             move |_: FormEvent| {
                 prevent_default();
                 let next = trimmed_of(&draft.peek());

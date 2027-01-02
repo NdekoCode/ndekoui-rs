@@ -194,7 +194,6 @@ impl RenderOnce for ColorInput {
                             .aria_invalid(is_wrong)
                             .value(shown)
                             .on_value_change({
-                                let draft = draft;
                                 move |next: String| {
                                     if let Some(color) = Color::parse(&next) {
                                         on_change.call(color);
@@ -230,8 +229,6 @@ impl RenderOnce for ColorPicker08 {
         let ratio = ink().contrast_with(ground());
         let suggestion = suggestion_for(ink(), ground());
         let swap = {
-            let ground = ground;
-            let ink = ink;
             move |_| {
                 let previous = *ink.peek();
                 let next = *ground.peek();
@@ -293,12 +290,13 @@ impl RenderOnce for ColorPicker08 {
                             .gap_2()
                             .max_sm(|look| look.flex_col().items_stretch()),
                     )
-                    .child(div().look(Look::new().min_w_0().flex_1()).child(
-                        ColorInput::new(ink()).label("Text").on_change({
-                            let ink = ink;
-                            move |next| ink.set(next)
-                        }),
-                    ))
+                    .child(
+                        div().look(Look::new().min_w_0().flex_1()).child(
+                            ColorInput::new(ink())
+                                .label("Text")
+                                .on_change({ move |next| ink.set(next) }),
+                        ),
+                    )
                     .child(
                         Button::new()
                             .look(

@@ -256,7 +256,6 @@ impl RenderOnce for AccountGraph {
             }
         };
         let walk = {
-            let selected_id = selected_id;
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;
                 let has_selection = selected_id.is_some();

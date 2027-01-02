@@ -114,7 +114,6 @@ impl RenderOnce for CryptoBlock01 {
                     .child(
                         Balance::new(is_hidden)
                             .on_receive({
-                                let is_receiving = is_receiving;
                                 move |_| is_receiving.set(true)
                             }),
                     )

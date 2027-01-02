@@ -57,8 +57,6 @@ impl RenderOnce for AddDomainForm {
         let name = use_signal(window, cx, String::new);
         let error = use_signal(window, cx, || None::<String>);
         let add = {
-            let error = error;
-            let name = name;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = domain_problem_of(&console.domains.peek(), &name.peek());
@@ -123,9 +121,6 @@ impl RenderOnce for DomainRow {
         let record = record_of(id);
         let is_checking = use_signal(window, cx, || false);
         use_delay(window, cx, is_checking, WORK_MS, {
-            let console = console;
-            let id = id;
-            let is_checking = is_checking;
             move || {
                 is_checking.set(false);
                 console.check_domain(id);
@@ -221,10 +216,7 @@ impl RenderOnce for DomainRow {
                                 .variant(ButtonVariant::Outline)
                                 .disabled(is_checking())
                                 .focusable_when_disabled(true)
-                                .on_click({
-                                    let is_checking = is_checking;
-                                    move |_| is_checking.set(true)
-                                })
+                                .on_click({ move |_| is_checking.set(true) })
                                 .child(SwapLabel::new().text(check_label_of(is_checking()))),
                         ),
                 )

@@ -286,9 +286,6 @@ impl RenderOnce for ReorderRow {
         let is_moving = use_hook(window, cx, || CopyValue::new(false));
         let focused_id = subtask.id.clone();
         use_effect(window, cx, {
-            let is_moving = is_moving;
-            let row = row;
-            let row_focus = row_focus;
             move || {
                 let Some(wanted) = row_focus() else {
                     return;
@@ -311,10 +308,6 @@ impl RenderOnce for ReorderRow {
         });
         let row_id = subtask.id.clone();
         use_effect(window, cx, {
-            let down = down;
-            let grip = grip;
-            let subtasks = subtasks;
-            let up = up;
             move || {
                 let all = subtasks.read();
                 let Some(target) = focus_target() else {
@@ -352,8 +345,6 @@ impl RenderOnce for ReorderRow {
         let assignee = subtask.assignee_id.map(person_of);
         let key_id = subtask.id.clone();
         let handle_row_key_down = {
-            let grabbed_at = grabbed_at;
-            let is_moving = is_moving;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 let modifiers = event.keystroke.modifiers;
@@ -425,7 +416,6 @@ impl RenderOnce for ReorderRow {
                     .look(grip_button_look())
                     .on_mounted(move |event: FocusHandle| grip.set(Some(event)))
                     .on_pointer_down({
-                        let drag = drag;
                         move |event: PointerEvent| drag.start(&mouse_down_of(&event))
                     })
                     .on_key_down({
@@ -544,17 +534,13 @@ impl RenderOnce for Subtask03 {
         let order = order_of(&subtasks.read());
         slide.follow(&order, &transition, reduce);
         let reorder = use_callback(window, cx, {
-            let subtasks = subtasks;
             move |(index, target): (usize, usize)| {
                 let next = moved(&subtasks.peek(), index, target);
                 subtasks.set(next);
             }
         });
         let move_by_step = use_callback(window, cx, {
-            let announcement = announcement;
-            let focus_target = focus_target;
             let reorder = reorder.clone();
-            let subtasks = subtasks;
             move |(id, step, control): (String, isize, Control)| {
                 let found = index_of(&subtasks.peek(), &id);
                 let Some(index) = found else {

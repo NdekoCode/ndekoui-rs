@@ -41,17 +41,13 @@ impl RenderOnce for ViewItem {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { view, desk, .. } = self;
 
-        let desk = desk;
         let is_active = desk.read().view() == view;
         let count = desk.read().count(view);
         SidebarMenuItem::new()
             .child(
                 SidebarMenuButton::new()
                     .is_active(is_active)
-                    .on_click({
-                        let view = view;
-                        move |_| desk.write().open_view(view)
-                    })
+                    .on_click({ move |_| desk.write().open_view(view) })
                     .child(icon_of_view(view).draw().into_any_element())
                     .child(
                         div()

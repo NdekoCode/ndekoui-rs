@@ -177,8 +177,6 @@ impl RenderOnce for Trading05 {
         let shown_stage = stage();
 
         use_cleanup_effect(window, cx, {
-            let seconds = seconds;
-            let stage = stage;
             move || {
                 if stage() != Stage::Review {
                     return;
@@ -200,7 +198,6 @@ impl RenderOnce for Trading05 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let stage = stage;
             move || {
                 if stage() != Stage::Sending {
                     return;
@@ -217,9 +214,6 @@ impl RenderOnce for Trading05 {
         });
 
         let refresh = {
-            let order = order;
-            let seconds = seconds;
-            let stage = stage;
             move |_: ClickEvent| {
                 let next = requoted(order());
                 order.set(next);
@@ -228,8 +222,6 @@ impl RenderOnce for Trading05 {
             }
         };
         let start_over = {
-            let seconds = seconds;
-            let stage = stage;
             move |_: ClickEvent| {
                 order.set(first_order());
                 seconds.set(QUOTE_SECONDS);
@@ -237,8 +229,6 @@ impl RenderOnce for Trading05 {
             }
         };
         let content = Drawing::new({
-            let current = current;
-            let shown_stage = shown_stage;
             move || match shown_stage {
                 Stage::Review => Roots::new()
                     .child(OrderFacts::new(current))

@@ -36,14 +36,12 @@ impl RenderOnce for ConsentDialog {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { hub, .. } = self;
 
-        let hub = hub;
         let asked = hub.read().consent;
         let is_working = hub.read().working.is_some();
         let service = service_named(hub.read().asked);
         Dialog::new()
             .open(asked.is_some())
             .on_open_change({
-                let hub = hub;
                 move |next: bool| {
                     if !next {
                         hub.write().stop_asking();
@@ -93,10 +91,7 @@ impl RenderOnce for ConsentDialog {
                                 Button::new()
                                     .variant(ButtonVariant::Ghost)
                                     .disabled(is_working)
-                                    .on_click({
-                                        let hub = hub;
-                                        move |_| hub.write().stop_asking()
-                                    })
+                                    .on_click({ move |_| hub.write().stop_asking() })
                                     .child("Not now"),
                             )
                             .child(
@@ -138,13 +133,11 @@ impl RenderOnce for DisconnectDialog {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { hub, .. } = self;
 
-        let hub = hub;
         let leaving = hub.read().leaving;
         let name = hub.read().asked;
         AlertDialog::new()
             .open(leaving.is_some())
             .on_open_change({
-                let hub = hub;
                 move |next: bool| {
                     if !next {
                         hub.write().leaving = None;

@@ -120,9 +120,6 @@ impl RenderOnce for Sortable03 {
         let saved = use_signal(window, cx, || RESPONDERS.to_vec());
         let state = use_signal(window, cx, || SaveState::Idle);
         use_cleanup_effect(window, cx, {
-            let order = order;
-            let saved = saved;
-            let state = state;
             move || {
                 if state() != SaveState::Saving {
                     return;
@@ -177,14 +174,10 @@ impl RenderOnce for Sortable03 {
                     .items(order())
                     .aria_label("People to call, in order")
                     .item_look(item_look())
-                    .on_reorder({
-                        let order = order;
-                        move |next: Vec<Responder>| order.set(next)
-                    })
+                    .on_reorder({ move |next: Vec<Responder>| order.set(next) })
                     .get_key(move |responder: Responder| responder.name.to_string())
                     .get_label(move |responder: Responder| responder.name.to_string())
                     .render_item({
-                        let order = order;
                         move |responder: Responder| {
                             let rank = rank_of(&order.read(), responder.name);
                             div()
@@ -266,10 +259,7 @@ impl RenderOnce for Sortable03 {
                     .child(
                         Button::new()
                             .disabled(is_still)
-                            .on_click({
-                                let state = state;
-                                move |_| state.set(SaveState::Saving)
-                            })
+                            .on_click({ move |_| state.set(SaveState::Saving) })
                             .child(save_label_of(state())),
                     ),
             )

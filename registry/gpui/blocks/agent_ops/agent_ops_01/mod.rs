@@ -81,22 +81,17 @@ impl RenderOnce for AgentOps01 {
         let can_replay = session.is_finished() && !is_autoplaying;
         let spends = spends_of(&state);
         let pick_period = {
-            let session = session;
             move |value: String| {
                 let picked = period_of(&value);
                 session.act(OverviewAction::Period(picked));
             }
         };
         let decide = {
-            let session = session;
             move |(approval_id, decision): (ApprovalId, Decision)| {
                 session.act(OverviewAction::Decided(approval_id, decision));
             }
         };
-        let toggle = {
-            let session = session;
-            move |id: AgentId| session.act(OverviewAction::Toggled(id))
-        };
+        let toggle = { move |id: AgentId| session.act(OverviewAction::Toggled(id)) };
 
         ClockGate::new()
             .is_active(session.is_in_view())
@@ -167,7 +162,6 @@ impl RenderOnce for AgentOps01 {
                                         ReplayButton::new()
                                             .is_shown(can_replay)
                                             .on_replay({
-                                                let session = session;
                                                 move |_| session.restart()
                                             })
                                             .label("Replay the day"),

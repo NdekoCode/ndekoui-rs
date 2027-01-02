@@ -718,7 +718,6 @@ impl RenderOnce for InlineTextRow {
         let lower_label = label.to_lowercase();
         let edit_label = format!("Edit {lower_label}");
         use_cleanup_effect(window, cx, {
-            let is_saved = is_saved;
             move || {
                 if !is_saved() {
                     return;
@@ -735,10 +734,6 @@ impl RenderOnce for InlineTextRow {
         });
         let saved_value = value.clone();
         let start_editing = {
-            let draft = draft;
-            let error = error;
-            let is_editing = is_editing;
-            let is_saved = is_saved;
             move |_: ClickEvent| {
                 let shown = saved_value.clone();
                 draft.set(shown);
@@ -787,10 +782,6 @@ impl RenderOnce for InlineTextRow {
                             return parent
                                 .child(control::form(
                                     {
-                                        let draft = draft;
-                                        let error = error;
-                                        let is_editing = is_editing;
-                                        let is_saved = is_saved;
                                         let on_save = on_save.clone();
                                         let validate = validate.clone();
                                         move |_: FormEvent| {
@@ -816,15 +807,11 @@ impl RenderOnce for InlineTextRow {
                                                 .aria_label(label)
                                                 .aria_invalid(has_error)
                                                 .on_value_change({
-                                                    let draft = draft;
-                                                    let error = error;
                                                     move |next: String| {
                                                         change_draft(draft, error, next)
                                                     }
                                                 })
                                                 .on_key_down({
-                                                    let error = error;
-                                                    let is_editing = is_editing;
                                                     move |event: KeyDownEvent| {
                                                         cancel_on_escape(event, error, is_editing)
                                                     }
@@ -837,8 +824,6 @@ impl RenderOnce for InlineTextRow {
                                                 .variant(ButtonVariant::Ghost)
                                                 .size(ButtonSize::Sm)
                                                 .on_click({
-                                                    let error = error;
-                                                    let is_editing = is_editing;
                                                     move |_| stop_editing(error, is_editing)
                                                 })
                                                 .child("Cancel"),
@@ -1025,7 +1010,6 @@ impl RenderOnce for SelectRow {
         let label_id = use_id(window, cx);
         let picked = Some(value.to_string());
         let change_value = {
-            let options = options;
             move |next: Option<String>| {
                 let Some(next) = next else {
                     return;
@@ -1118,7 +1102,6 @@ impl RenderOnce for ChoiceCards {
         } = self;
 
         let change_value = {
-            let options = options;
             move |next: String| {
                 let found = options.iter().find(|option| option.value == next);
                 if let Some(option) = found {
@@ -1265,8 +1248,6 @@ impl RenderOnce for DangerRow {
                 .into_any_element();
         }
         let open_confirmation = {
-            let is_open = is_open;
-            let typed_name = typed_name;
             move |_: ClickEvent| {
                 typed_name.set(String::new());
                 is_open.set(true);

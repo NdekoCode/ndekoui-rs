@@ -133,7 +133,6 @@ impl RenderRoots for PreparingStep {
                                 Swap::new()
                                     .swap_key(task_state_of(index, done).to_string())
                                     .content({
-                                        let done = done;
                                         move || match task_state_of(index, done) {
                                             "done" => CheckIcon::new()
                                                 .look(

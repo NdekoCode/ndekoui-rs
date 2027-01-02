@@ -287,9 +287,6 @@ impl RenderOnce for Notes01 {
         let shown_id = shown.map(|note| note.id);
         let result_text = result_text_of(&query.read(), found.len());
         let press_key = {
-            let is_reading = is_reading;
-            let query = query;
-            let selected = selected;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
                 if key == WebKey::Escape {
@@ -343,10 +340,7 @@ impl RenderOnce for Notes01 {
                                     .placeholder("Search notes")
                                     .aria_label("Search notes")
                                     .value(query())
-                                    .on_value_change({
-                                        let query = query;
-                                        move |text: String| query.set(text)
-                                    })
+                                    .on_value_change({ move |text: String| query.set(text) })
                                     .on_key_down(press_key),
                             ),
                     )
@@ -379,10 +373,7 @@ impl RenderOnce for Notes01 {
                                     Button::new()
                                         .variant(ButtonVariant::Outline)
                                         .size(ButtonSize::Sm)
-                                        .on_click({
-                                            let query = query;
-                                            move |_| query.set(String::new())
-                                        })
+                                        .on_click({ move |_| query.set(String::new()) })
                                         .child("Clear the search"),
                                 ),
                         )
@@ -404,8 +395,6 @@ impl RenderOnce for Notes01 {
                                         .query(query())
                                         .is_selected(shown_id == Some(note.id))
                                         .on_open({
-                                            let is_reading = is_reading;
-                                            let selected = selected;
                                             move |_| {
                                                 selected.set(note.id);
                                                 is_reading.set(true);

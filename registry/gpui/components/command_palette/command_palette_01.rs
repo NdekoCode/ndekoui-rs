@@ -131,16 +131,12 @@ impl RenderOnce for CommandPalette01 {
         let is_open = use_signal(window, cx, || false);
         let ran = use_signal(window, cx, || None::<usize>);
         let run = {
-            let is_open = is_open;
-            let ran = ran;
             move |index: usize| {
                 ran.set(Some(index));
                 is_open.set(false);
             }
         };
         let press_key = {
-            let is_open = is_open;
-            let run = run;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 let is_command =
@@ -179,10 +175,7 @@ impl RenderOnce for CommandPalette01 {
                     .look(Look::new().w_full().max_w_72().justify_start())
                     .variant(ButtonVariant::Outline)
                     .aria_haspopup("dialog")
-                    .on_click({
-                        let is_open = is_open;
-                        move |_| is_open.set(true)
-                    })
+                    .on_click({ move |_| is_open.set(true) })
                     .child(SearchIcon::new())
                     .child(
                         div()
@@ -243,11 +236,7 @@ impl RenderOnce for CommandPalette01 {
                                         CommandItem::new()
                                             .key(index)
                                             .value(ACTIONS[index].name)
-                                            .on_select({
-                                                let index = index;
-                                                let run = run;
-                                                move |_: String| run(index)
-                                            })
+                                            .on_select({ move |_: String| run(index) })
                                             .child((ACTIONS[index].icon).draw().into_any_element())
                                             .child(
                                                 div()

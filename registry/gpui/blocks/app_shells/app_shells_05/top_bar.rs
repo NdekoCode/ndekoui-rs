@@ -62,7 +62,6 @@ impl RenderOnce for Trail {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { shell, .. } = self;
 
-        let shell = shell;
         let page = shell.read().page();
         let mut parents = trail_of(page);
         parents.pop();
@@ -82,10 +81,7 @@ impl RenderOnce for Trail {
                                     .child(
                                         html::button()
                                             .look(crumb_look())
-                                            .on_click({
-                                                let parent = parent;
-                                                move |_| shell.write().open(parent.id)
-                                            })
+                                            .on_click({ move |_| shell.write().open(parent.id) })
                                             .child(parent.label),
                                     ),
                             )
@@ -127,7 +123,6 @@ impl RenderOnce for TopBar {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { shell, .. } = self;
 
-        let shell = shell;
         let page = shell.read().page();
         let is_pinned = shell.read().is_pinned();
         let can_go_back = shell.read().can_go_back();
@@ -149,10 +144,7 @@ impl RenderOnce for TopBar {
                     .size(ButtonSize::IconSm)
                     .disabled(!can_go_back)
                     .aria_label("Go back")
-                    .on_click({
-                        let shell = shell;
-                        move |_| shell.write().go_back()
-                    })
+                    .on_click({ move |_| shell.write().go_back() })
                     .child(ChevronLeftIcon::new()),
             )
             .child(
@@ -162,10 +154,7 @@ impl RenderOnce for TopBar {
                     .size(ButtonSize::IconSm)
                     .disabled(!can_go_forward)
                     .aria_label("Go forward")
-                    .on_click({
-                        let shell = shell;
-                        move |_| shell.write().go_forward()
-                    })
+                    .on_click({ move |_| shell.write().go_forward() })
                     .child(ChevronRightIcon::new()),
             )
             .child(Trail::new(shell))
@@ -174,10 +163,7 @@ impl RenderOnce for TopBar {
                     .look(search_look())
                     .aria_label("Search the kitchen")
                     .aria_keyshortcuts("Meta+K Control+K")
-                    .on_click({
-                        let shell = shell;
-                        move |_| shell.write().toggle_search()
-                    })
+                    .on_click({ move |_| shell.write().toggle_search() })
                     .child(SearchIcon::new())
                     .child(
                         div()

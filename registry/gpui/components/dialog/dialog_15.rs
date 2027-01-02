@@ -298,7 +298,6 @@ impl RenderOnce for Dialog15 {
             InitialFocusTarget::Element(target_id)
         });
         let reset_on_open = {
-            let submit_state = submit_state;
             move |open: bool| {
                 if open {
                     submit_state.set(SubmitState::Idle);
@@ -306,8 +305,6 @@ impl RenderOnce for Dialog15 {
             }
         };
         let send_invites = {
-            let is_submit_blocked = is_submit_blocked;
-            let submit_state = submit_state;
             move |_: FormEvent| {
                 prevent_default();
                 if is_submit_blocked {
@@ -317,8 +314,6 @@ impl RenderOnce for Dialog15 {
             }
         };
         let add_row = {
-            let added_row_count = added_row_count;
-            let rows = rows;
             move |_| {
                 rows.with_mut(|current| {
                     let next_id = next_row_id_of(current);
@@ -332,7 +327,6 @@ impl RenderOnce for Dialog15 {
             }
         };
         let copy_link = {
-            let is_copied = is_copied;
             move |_| {
                 spawn({
                     let is_copied = is_copied;
@@ -361,7 +355,6 @@ impl RenderOnce for Dialog15 {
             on_cleanup(move || timeout.clear());
         });
         use_cleanup_effect(window, cx, {
-            let is_copied = is_copied;
             move || {
                 if !is_copied() {
                     return;

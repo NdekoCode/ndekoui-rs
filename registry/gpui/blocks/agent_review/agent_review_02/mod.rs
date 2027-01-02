@@ -354,7 +354,6 @@ impl RenderOnce for CommentField {
             });
         };
         let handle_keys = {
-            let can_post = can_post;
             let on_cancel = on_cancel.clone();
             let on_post = on_post.clone();
             move |event: KeyDownEvent| {
@@ -666,8 +665,6 @@ impl RenderOnce for AgentReview02 {
         let should_focus = !is_autoplaying;
         let open_line = state.open_line;
         let post = {
-            let session = session;
-            let timeouts = timeouts;
             move |_: ()| {
                 session.act(ReviewAction::Posted);
                 let Some(line_key) = open_line else {
@@ -681,7 +678,6 @@ impl RenderOnce for AgentReview02 {
             }
         };
         let apply = {
-            let session = session;
             move |line_key: &'static str| {
                 session.act(ReviewAction::Applying(line_key));
                 let finish = {
@@ -765,10 +761,7 @@ impl RenderOnce for AgentReview02 {
                                 .child(
                                     ReplayButton::new()
                                         .is_shown(can_replay)
-                                        .on_replay({
-                                            let session = session;
-                                            move |_| session.restart()
-                                        })
+                                        .on_replay({ move |_| session.restart() })
                                         .label("Replay the review"),
                                 ),
                         )
@@ -857,10 +850,7 @@ impl RenderOnce for AgentReview02 {
                                                 parent.pressed(pressed)
                                             })
                                             .should_focus(should_focus)
-                                            .on_act({
-                                                let session = session;
-                                                move |action| session.act(action)
-                                            })
+                                            .on_act({ move |action| session.act(action) })
                                             .on_post(post)
                                             .on_apply(apply)
                                     }),

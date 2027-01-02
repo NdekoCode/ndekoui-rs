@@ -114,7 +114,6 @@ impl RenderOnce for Stage {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let art = studio.read().art();
         let can_undo = studio.read().can_undo();
         let can_redo = studio.read().can_redo();
@@ -174,10 +173,7 @@ impl RenderOnce for Stage {
                             .size(ButtonSize::IconSm)
                             .disabled(!can_undo)
                             .aria_label("Undo")
-                            .on_click({
-                                let studio = studio;
-                                move |_| studio.write().undo()
-                            })
+                            .on_click({ move |_| studio.write().undo() })
                             .child(UndoIcon::new()),
                     )
                     .child(
@@ -186,10 +182,7 @@ impl RenderOnce for Stage {
                             .size(ButtonSize::IconSm)
                             .disabled(!can_redo)
                             .aria_label("Redo")
-                            .on_click({
-                                let studio = studio;
-                                move |_| studio.write().redo()
-                            })
+                            .on_click({ move |_| studio.write().redo() })
                             .child(RedoIcon::new()),
                     )
                     .child(
@@ -197,10 +190,7 @@ impl RenderOnce for Stage {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
                             .aria_keyshortcuts("R")
-                            .on_click({
-                                let studio = studio;
-                                move |_| studio.write().roll()
-                            })
+                            .on_click({ move |_| studio.write().roll() })
                             .child(DiceIcon::new())
                             .child("Surprise me"),
                     )

@@ -119,15 +119,10 @@ impl RenderOnce for Payment05 {
         let is_paid = stage() == Stage::Paid;
 
         use_work(window, cx, is_paying, PAY_MS, {
-            let method = method;
-            let stage = stage;
             move || stage.set(stage_after(&method()))
         });
 
         let close = {
-            let is_open = is_open;
-            let is_paying = is_paying;
-            let stage = stage;
             move || {
                 is_open.set(false);
                 is_paying.set(false);
@@ -193,7 +188,6 @@ impl RenderOnce for Payment05 {
                                             .aria_label("One seat less")
                                             .disabled(seats() <= 1 || is_paid)
                                             .on_click({
-                                                let seats = seats;
                                                 move |_| *seats.write() -= 1
                                             })
                                             .child(MinusIcon::new().look(Look::new().size_3p5())),
@@ -217,7 +211,6 @@ impl RenderOnce for Payment05 {
                                             .aria_label("One seat more")
                                             .disabled(seats() >= MOST_SEATS || is_paid)
                                             .on_click({
-                                                let seats = seats;
                                                 move |_| *seats.write() += 1
                                             })
                                             .child(PlusIcon::new().look(Look::new().size_3p5())),
@@ -262,7 +255,6 @@ impl RenderOnce for Payment05 {
                                         Button::new()
                                             .size(ButtonSize::Lg)
                                             .on_click({
-                                                let is_open = is_open;
                                                 move |_| is_open.set(true)
                                             })
                                             .child("Book now"),
@@ -275,7 +267,6 @@ impl RenderOnce for Payment05 {
                     .side(InlineSheetSide::Bottom)
                     .is_open(is_open())
                     .on_close({
-                        let close = close;
                         move |_| close()
                     })
                     .labelled_by(title_id.clone())
@@ -325,9 +316,6 @@ impl RenderOnce for Payment05 {
                                             .label("Pay with")
                                             .item_look(Look::new().flex_1())
                                             .on_value_change({
-                                                let is_paying = is_paying;
-                                                let method = method;
-                                                let stage = stage;
                                                 move |next: String| {
                                                     if is_paying() {
                                                         return;

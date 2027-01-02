@@ -7,7 +7,6 @@ const PHONE_BELOW: f64 = 640.0;
 pub fn use_is_phone(window: &mut Window, cx: &mut App) -> (MeasuredElement, Memo<Option<bool>>) {
     let cell = use_measured_size(window, cx);
     let is_phone = use_memo(window, cx, {
-        let cell = cell;
         move || {
             let size = cell.size()?;
             let is_narrow = size.width < PHONE_BELOW;

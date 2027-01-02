@@ -56,12 +56,8 @@ impl App19 {
 impl RenderOnce for App19 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let desk = use_signal(window, cx, Desk::new);
-        let is_working = use_memo(window, cx, {
-            let desk = desk;
-            move || desk.read().is_working()
-        });
+        let is_working = use_memo(window, cx, { move || desk.read().is_working() });
         use_cleanup_effect(window, cx, {
-            let desk = desk;
             move || {
                 if !is_working() {
                     return;
@@ -92,10 +88,7 @@ impl RenderOnce for App19 {
                     .overflow_hidden(),
             )
             .tabindex(-1)
-            .on_key_down({
-                let desk = desk;
-                move |event: KeyDownEvent| act_on_key(&event, desk)
-            })
+            .on_key_down({ move |event: KeyDownEvent| act_on_key(&event, desk) })
             .child(
                 div()
                     .look(

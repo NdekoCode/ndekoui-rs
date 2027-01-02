@@ -46,34 +46,21 @@ impl RenderOnce for Pricing06 {
         let open_plans = use_signal(window, cx, open_at_start);
         let announcement = use_signal(window, cx, String::new);
         let change_only_differences = {
-            let announcement = announcement;
-            let is_only_differences = is_only_differences;
             move |is_on: bool| {
                 is_only_differences.set(is_on);
                 announcement.set(filter_summary_of(is_on));
             }
         };
         let start_over = {
-            let is_only_differences = is_only_differences;
-            let open_plans = open_plans;
             move || {
                 is_only_differences.set(false);
                 open_plans.set(open_at_start());
             }
         };
         let steps = vec![
-            AutoplayStep::new(2200.0, {
-                let is_only_differences = is_only_differences;
-                move || is_only_differences.set(true)
-            }),
-            AutoplayStep::new(1700.0, {
-                let open_plans = open_plans;
-                move || open_plans.set(vec![PlanId::Agency])
-            }),
-            AutoplayStep::new(2600.0, {
-                let is_only_differences = is_only_differences;
-                move || is_only_differences.set(false)
-            }),
+            AutoplayStep::new(2200.0, { move || is_only_differences.set(true) }),
+            AutoplayStep::new(1700.0, { move || open_plans.set(vec![PlanId::Agency]) }),
+            AutoplayStep::new(2600.0, { move || is_only_differences.set(false) }),
         ];
         let options = AutoplayOptions::new()
             .loop_after(LOOP_AFTER_MS)
@@ -138,7 +125,6 @@ impl RenderOnce for Pricing06 {
                                 ComparisonTable::new()
                                     .is_only_differences(is_on)
                                     .on_only_differences_change({
-                                        let change_only_differences = change_only_differences;
                                         move |next: bool| change_only_differences(next)
                                     }),
                             ),

@@ -160,7 +160,6 @@ impl RenderOnce for CompactRow {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Self { event, open_id, .. } = self;
 
-        let open_id = open_id;
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let motion = height_presence_of(should_reduce_motion());
         let is_created = matches!(event.body, EventBody::Created);
@@ -168,7 +167,6 @@ impl RenderOnce for CompactRow {
         let is_open = open_id() == Some(event.id);
         let detail = use_presence(window, cx, is_open, motion);
         let toggle = {
-            let event = event;
             move |_| {
                 let next = toggled_open(*open_id.peek(), event.id);
                 open_id.set(next);

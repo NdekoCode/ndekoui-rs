@@ -193,9 +193,6 @@ impl RenderOnce for VideoPlayer05 {
         let echo = echo_at(&marks(), player.position());
         let has_mine = marks().iter().any(|mark| mark.is_mine);
         let react = {
-            let marks = marks;
-            let message = message;
-            let player = player;
             move |reaction: Reaction| {
                 let at = *player.position.peek();
                 let next = with_mark(&marks(), reaction, at);
@@ -204,8 +201,6 @@ impl RenderOnce for VideoPlayer05 {
             }
         };
         let undo = {
-            let marks = marks;
-            let message = message;
             move |_| {
                 let next = without_last_of_mine(&marks());
                 marks.set(next);
@@ -274,11 +269,7 @@ impl RenderOnce for VideoPlayer05 {
                                         .key(mark.id.to_string())
                                         .look(cn([mark_look(), mark_style_of(mark.at, DURATION)]))
                                         .aria_label(mark_label_of(mark))
-                                        .on_click({
-                                            let mark = mark;
-                                            let player = player;
-                                            move |_| player.seek(mark.at)
-                                        })
+                                        .on_click({ move |_| player.seek(mark.at) })
                                         .child(glyph_of(mark.reaction))
                                 },
                             )))
@@ -321,11 +312,7 @@ impl RenderOnce for VideoPlayer05 {
                             .size(ButtonSize::Icon)
                             .aria_label(format!("{} at this moment", reaction.label()))
                             .title(reaction.label())
-                            .on_click({
-                                let react = react;
-                                let reaction = reaction;
-                                move |_| react(reaction)
-                            })
+                            .on_click({ move |_| react(reaction) })
                             .child(glyph_of(reaction))
                     }))
                     .child(

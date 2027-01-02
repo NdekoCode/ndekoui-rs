@@ -72,7 +72,6 @@ fn choice_control(
     on_change: EventHandler<String>,
 ) -> AnyElement {
     let change = {
-        let look = look;
         move |next: Option<String>| {
             let Some(next) = next else {
                 return;
@@ -381,7 +380,6 @@ impl RenderOnce for Inspector {
         let name = shown_name_of(&step).to_string();
         let is_name_missing = is_missing_field(&problems, ProblemField::Name);
         let rename = {
-            let id = id;
             let on_action = on_action.clone();
             move |name: String| {
                 let action = BuilderAction::Renamed { id, name };
@@ -394,8 +392,6 @@ impl RenderOnce for Inspector {
             let value = step.value_of(field).to_string();
             let is_missing = is_missing_field(&problems, ProblemField::Value(field));
             let change = {
-                let field = field;
-                let id = id;
                 let on_action = on_action.clone();
                 move |value: String| {
                     let action = BuilderAction::FieldChanged { id, field, value };

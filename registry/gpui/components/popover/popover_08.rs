@@ -87,16 +87,12 @@ impl RenderOnce for Popover08 {
         let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);
         let disabled = !has_message;
         let update_message = {
-            let is_sent = is_sent;
-            let message = message;
             move |value: String| {
                 message.set(value.clone());
                 is_sent.set(false);
             }
         };
         let send_feedback = {
-            let is_sent = is_sent;
-            let message = message;
             move |_: FormEvent| {
                 prevent_default();
                 if !has_message {
@@ -107,7 +103,6 @@ impl RenderOnce for Popover08 {
             }
         };
         let reset_after_closing = {
-            let message = message;
             move |is_open: bool| {
                 if is_open {
                     return;

@@ -161,12 +161,6 @@ impl RenderOnce for Auth13 {
         let company = use_signal(window, cx, || &COMPANIES[0]);
 
         use_delay(window, cx, is_checking, CHECK_MS, {
-            let company = company;
-            let domain = domain;
-            let has_moved = has_moved;
-            let is_checking = is_checking;
-            let is_leaving = is_leaving;
-            let step = step;
             move || {
                 is_checking.set(false);
                 has_moved.set(true);
@@ -185,9 +179,6 @@ impl RenderOnce for Auth13 {
         });
 
         use_delay(window, cx, is_leaving, HANDOFF_MS, {
-            let company = company;
-            let is_leaving = is_leaving;
-            let step = step;
             move || {
                 is_leaving.set(false);
                 let is_refused = company.peek().outcome == Outcome::Refused;
@@ -200,9 +191,6 @@ impl RenderOnce for Auth13 {
         });
 
         let submit = {
-            let domain = domain;
-            let domain_error = domain_error;
-            let is_checking = is_checking;
             move |_: FormEvent| {
                 prevent_default();
                 if is_checking() {
@@ -220,8 +208,6 @@ impl RenderOnce for Auth13 {
         };
 
         let pick = {
-            let domain = domain;
-            let domain_error = domain_error;
             move |company: &'static Company| {
                 domain.set(company.domain.to_string());
                 domain_error.set(None);
@@ -229,10 +215,6 @@ impl RenderOnce for Auth13 {
         };
 
         let back = {
-            let domain = domain;
-            let is_leaving = is_leaving;
-            let is_remembered = is_remembered;
-            let step = step;
             move || {
                 is_leaving.set(false);
                 if !is_remembered() {
@@ -249,8 +231,6 @@ impl RenderOnce for Auth13 {
         let shown_step = Drawing::new({
             let chosen = *chosen;
             {
-                let current = current;
-                let is_checking = is_checking;
                 move || {
                     match current {
                     Step::Domain => {
@@ -510,10 +490,7 @@ impl RenderOnce for Auth13 {
                                     .key(sample.domain)
                                     .look(sample_look())
                                     .disabled(current != Step::Domain || is_checking())
-                                    .on_click({
-                                        let pick = pick;
-                                        move |_| pick(sample)
-                                    })
+                                    .on_click({ move |_| pick(sample) })
                                     .child(
                                         CompanyMark::new()
                                             .seed(sample.name)

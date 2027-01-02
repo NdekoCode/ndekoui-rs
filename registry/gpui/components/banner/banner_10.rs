@@ -145,7 +145,6 @@ impl RenderOnce for Banner10 {
         let presence = use_presence(window, cx, is_visible(), collapse_variants);
         let remaining = use_signal(window, cx, || None::<i64>);
         use_effect(window, cx, {
-            let remaining = remaining;
             move || {
                 spawn({
                     let remaining = remaining;

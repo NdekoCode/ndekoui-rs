@@ -455,9 +455,6 @@ impl RenderOnce for DomainSlot {
         let error_message = shown_error.unwrap_or_default();
         let typed = draft();
         let close = {
-            let draft = draft;
-            let error = error;
-            let is_open = is_open;
             move || {
                 is_open.set(false);
                 draft.set(String::new());
@@ -465,9 +462,6 @@ impl RenderOnce for DomainSlot {
             }
         };
         let commit = {
-            let close = close;
-            let draft = draft;
-            let error = error;
             move |taken: &[String]| {
                 let domain = normalize_domain(&draft.peek());
                 if domain.is_empty() {
@@ -573,7 +567,6 @@ impl RenderOnce for DomainList {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Self { domains, .. } = self;
 
-        let domains = domains;
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let reduces_motion = should_reduce_motion();
         let variants = chip_variants_of(reduces_motion);
@@ -592,7 +585,6 @@ impl RenderOnce for DomainList {
                     .key(row.key.to_string())
                     .domain(row.item.clone())
                     .on_remove({
-                        let domains = domains;
                         move |domain: String| domains.write().retain(|item| *item != domain)
                     })
             }))

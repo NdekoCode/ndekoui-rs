@@ -108,7 +108,6 @@ impl RenderOnce for Settings07 {
         let resets_line = format!("Resets on {USAGE_RESETS_ON}");
 
         let toggle_chooser = {
-            let session = session;
             move |_: ()| {
                 let current = session.state();
                 session.act(BillingAction::ChooserToggled);
@@ -121,13 +120,10 @@ impl RenderOnce for Settings07 {
             }
         };
 
-        let pick_plan = {
-            let session = session;
-            move |plan_id: PlanId| session.act(BillingAction::PlanPicked { plan_id })
-        };
+        let pick_plan =
+            { move |plan_id: PlanId| session.act(BillingAction::PlanPicked { plan_id }) };
 
         let finish_switch = {
-            let session = session;
             move || {
                 session.act(BillingAction::PlanSwitched);
                 focus_later(CHANGE_PLAN);
@@ -135,8 +131,6 @@ impl RenderOnce for Settings07 {
         };
 
         let switch_plan = {
-            let session = session;
-            let timeouts = timeouts;
             move |_: ()| {
                 let current = session.state();
                 let after = reducer(&current, &BillingAction::SwitchPressed);
@@ -148,7 +142,6 @@ impl RenderOnce for Settings07 {
         };
 
         let ask_cancel = {
-            let session = session;
             move |_: ()| {
                 session.act(BillingAction::CancelAsked);
                 focus_later(KEEP_PLAN);
@@ -156,7 +149,6 @@ impl RenderOnce for Settings07 {
         };
 
         let keep_plan = {
-            let session = session;
             move |_: ()| {
                 session.act(BillingAction::CancelKept);
                 focus_later(PLAN_END);
@@ -164,20 +156,15 @@ impl RenderOnce for Settings07 {
         };
 
         let confirm_cancel = {
-            let session = session;
             move |_: ()| {
                 session.act(BillingAction::CancelConfirmed);
                 focus_later(PLAN_END);
             }
         };
 
-        let resume = {
-            let session = session;
-            move |_: ()| session.act(BillingAction::Resumed)
-        };
+        let resume = { move |_: ()| session.act(BillingAction::Resumed) };
 
         let toggle_card = {
-            let session = session;
             move |_: ()| {
                 let was_open = session.state().is_editing_card;
                 session.act(BillingAction::CardEditToggled);
@@ -191,7 +178,6 @@ impl RenderOnce for Settings07 {
         };
 
         let finish_card_save = {
-            let session = session;
             move || {
                 session.act(BillingAction::CardSaved);
                 focus_later(UPDATE_CARD);
@@ -199,8 +185,6 @@ impl RenderOnce for Settings07 {
         };
 
         let save_card = {
-            let session = session;
-            let timeouts = timeouts;
             move |_: ()| {
                 let current = session.state();
                 let after = reducer(&current, &BillingAction::CardSavePressed);
@@ -217,15 +201,12 @@ impl RenderOnce for Settings07 {
         };
 
         let download = {
-            let session = session;
-            let timeouts = timeouts;
             move |invoice: Invoice| {
                 let id = invoice.id;
                 let ready_again_after = DOWNLOAD_MS + DOWNLOADED_MS;
                 session.act(BillingAction::DownloadStarted { id });
                 timeouts.schedule(
                     {
-                        let id = id;
                         let session = session;
                         move || {
                             session.act(BillingAction::DownloadDone { id });
@@ -245,7 +226,6 @@ impl RenderOnce for Settings07 {
         };
 
         let replay = {
-            let session = session;
             move |_: ()| {
                 timeouts.clear_all();
                 session.restart();

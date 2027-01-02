@@ -121,14 +121,12 @@ impl RenderOnce for TaskRow {
         let is_tracked = tracker.is_some();
         let change_priority = {
             let handlers = handlers.clone();
-            let number = number;
             move |picked: PriorityId| {
                 handlers.on_priority_change.call((number, picked));
             }
         };
         let change_status = {
             let handlers = handlers.clone();
-            let number = number;
             move |picked: StatusId| {
                 handlers.on_status_change.call((number, picked));
             }

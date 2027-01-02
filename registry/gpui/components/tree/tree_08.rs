@@ -476,14 +476,8 @@ impl RenderOnce for Tree08 {
         let is_none_visible = visible_ids.is_empty();
         let has_no_match = has_query && is_none_visible;
         let clear_presence = use_presence(window, cx, has_query, swap_motion);
-        let change_query = {
-            let query = query;
-            let tree = tree;
-            move |value: String| apply_query(tree, query, value)
-        };
+        let change_query = { move |value: String| apply_query(tree, query, value) };
         let clear_query = {
-            let input_ref = input_ref;
-            let tree = tree;
             move |_| {
                 apply_query(tree, query, String::new());
                 let Some(input) = input_ref() else {

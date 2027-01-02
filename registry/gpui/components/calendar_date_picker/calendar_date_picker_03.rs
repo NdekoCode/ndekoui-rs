@@ -53,7 +53,6 @@ impl RenderOnce for CalendarDatePicker03 {
         let today = use_hook(window, cx, clock_today);
         let look = cn([card_look(), settling_days_look()]);
         let is_date_unavailable = use_callback(window, cx, {
-            let today = today;
             move |date: CalendarDate| {
                 let is_on_weekend = is_weekend(date);
                 let is_taken = is_booked(date, today);

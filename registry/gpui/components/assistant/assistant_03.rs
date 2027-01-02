@@ -253,9 +253,6 @@ impl RenderOnce for Assistant03 {
         let finished = actions.iter().filter(|index| done()[**index]).count();
 
         let stop = {
-            let is_recording = is_recording;
-            let is_writing = is_writing;
-            let phase = phase;
             move || {
                 is_recording.set(false);
                 phase.set(Phase::Writing);
@@ -263,8 +260,6 @@ impl RenderOnce for Assistant03 {
             }
         };
         use_steps(window, cx, is_recording, TICK_MS, {
-            let second = second;
-            let stop = stop;
             move || {
                 let next = *second.peek() + SECONDS_PER_TICK;
                 second.set(next);
@@ -274,31 +269,24 @@ impl RenderOnce for Assistant03 {
             }
         });
         use_delay(window, cx, is_writing, WRITE_MS, {
-            let phase = phase;
             move || {
                 is_writing.set(false);
                 phase.set(Phase::Done);
             }
         });
         let record = {
-            let is_recording = is_recording;
-            let phase = phase;
             move || {
                 phase.set(Phase::Recording);
                 is_recording.set(true);
             }
         };
         let pause = {
-            let phase = phase;
             move |_| {
                 is_recording.set(false);
                 phase.set(Phase::Paused);
             }
         };
         let restart = {
-            let done = done;
-            let second = second;
-            let source = source;
             move |_| {
                 second.set(0);
                 source.set(None);
@@ -306,10 +294,7 @@ impl RenderOnce for Assistant03 {
                 phase.set(Phase::Ready);
             }
         };
-        let pick = {
-            let source = source;
-            move |line: usize| source.set(Some(line))
-        };
+        let pick = { move |line: usize| source.set(Some(line)) };
 
         PanelCard::new()
             .look(Look::new().max_w(rems(48.0)))
@@ -355,7 +340,6 @@ impl RenderOnce for Assistant03 {
                                         .child(
                                             Button::new()
                                                 .on_click({
-                                                    let record = record;
                                                     move |_| record()
                                                 })
                                                 .child(MicIcon::new())
@@ -582,8 +566,6 @@ impl RenderOnce for Assistant03 {
                                                                                         .look(Look::new().mt_0p5())
                                                                                         .checked(done()[index])
                                                                                         .on_checked_change({
-                                                                                            let done = done;
-                                                                                            let index = index;
                                                                                             move |next: bool| done.write()[index] = next
                                                                                         }),
                                                                                 )

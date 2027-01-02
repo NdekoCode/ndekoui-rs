@@ -233,9 +233,6 @@ impl RenderOnce for BlockMenu {
                         DropdownMenuItem::new()
                             .key(kind_name_of(choice))
                             .on_click({
-                                let choice = choice;
-                                let id = id;
-                                let store = store;
                                 move |_| act(store, |notebook| notebook.change_kind(id, choice))
                             })
                             .child((kind_icon_of(choice)).draw().into_any_element())
@@ -246,8 +243,6 @@ impl RenderOnce for BlockMenu {
                     .child(
                         DropdownMenuItem::new()
                             .on_click({
-                                let id = id;
-                                let store = store;
                                 move |_| act(store, |notebook| notebook.move_block(id, true))
                             })
                             .child(ArrowUpIcon::new())
@@ -256,8 +251,6 @@ impl RenderOnce for BlockMenu {
                     .child(
                         DropdownMenuItem::new()
                             .on_click({
-                                let id = id;
-                                let store = store;
                                 move |_| act(store, |notebook| notebook.move_block(id, false))
                             })
                             .child(ArrowDownIcon::new())
@@ -322,10 +315,7 @@ impl RenderOnce for BlockRow {
         let copied_text = copied_text_of(&text, is_struck);
         let is_focused = use_signal(window, cx, || false);
         let hint = shown_hint_of(kind, is_focused());
-        let press = {
-            let store = store;
-            move |event: KeyDownEvent| press_key(store, &block, &event)
-        };
+        let press = { move |event: KeyDownEvent| press_key(store, &block, &event) };
         div()
             .look(
                 Look::new()
@@ -362,8 +352,6 @@ impl RenderOnce for BlockRow {
                                 .disabled(is_locked)
                                 .aria_label(format!("Mark as done: {text}"))
                                 .on_checked_change({
-                                    let id = id;
-                                    let store = store;
                                     move |_: bool| act(store, |notebook| notebook.toggle_done(id))
                                 }),
                         ),

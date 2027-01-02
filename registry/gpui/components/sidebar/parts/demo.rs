@@ -356,7 +356,6 @@ impl RenderOnce for PageButton {
             ..
         } = self;
 
-        let active = active;
         let is_active = active() == page.id;
         let has_count = count > 0;
         SidebarMenuItem::new()
@@ -364,10 +363,7 @@ impl RenderOnce for PageButton {
                 SidebarMenuButton::new()
                     .is_active(is_active)
                     .tooltip(page.label)
-                    .on_click({
-                        let page = page;
-                        move |_| active.set(page.id.to_string())
-                    })
+                    .on_click({ move |_| active.set(page.id.to_string()) })
                     .child(glyph(page.icon))
                     .child(
                         div()

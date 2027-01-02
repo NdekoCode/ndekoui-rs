@@ -41,14 +41,8 @@ impl RenderOnce for Switch09 {
         let look = cn([side_label_look(), off_tone]);
         let checked = is_on();
         let look_2 = cn([side_label_look(), on_tone]);
-        let turn_off = {
-            let is_on = is_on;
-            move |_| is_on.set(false)
-        };
-        let turn_on = {
-            let is_on = is_on;
-            move |_| is_on.set(true)
-        };
+        let turn_off = { move |_| is_on.set(false) };
+        let turn_on = { move |_| is_on.set(true) };
         div()
             .look(Look::new().flex().items_center().gap_2())
             .child(

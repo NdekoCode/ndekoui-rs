@@ -37,7 +37,6 @@ impl RenderRoots for ActivityPage {
     fn render_roots(self, _: &mut Window, _: &mut App) -> Roots {
         let Self { wallet, .. } = self;
 
-        let wallet = wallet;
         let rows = wallet.read().filtered_rows();
         let is_empty = rows.is_empty();
         let filter = wallet.read().move_filter;

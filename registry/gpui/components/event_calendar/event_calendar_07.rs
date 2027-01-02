@@ -33,16 +33,12 @@ impl RenderOnce for EventCalendar07 {
         let editor = use_event_editor(window, cx, list.clone());
         let create_on_selected_day = {
             let editor = editor.clone();
-            let selected_day = selected_day;
             move |_: ClickEvent| {
                 let start = default_start_of(selected_day());
                 editor.open_new_event(start);
             }
         };
-        let pick_day = {
-            let selected_day = selected_day;
-            move |day: Moment| selected_day.set(day)
-        };
+        let pick_day = { move |day: Moment| selected_day.set(day) };
         let open_event = {
             let editor = editor.clone();
             move |event: CalendarEvent| editor.open_event(event)

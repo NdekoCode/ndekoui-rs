@@ -165,7 +165,6 @@ impl RenderOnce for CustomersPage {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { shop, .. } = self;
 
-        let shop = shop;
         let rows = shop.read().customer_rows();
         let is_empty = rows.is_empty();
         let query = shop.read().customer_query.clone();
@@ -196,10 +195,7 @@ impl RenderOnce for CustomersPage {
                         SearchField::new()
                             .label("Search name or town")
                             .value(query)
-                            .on_change({
-                                let shop = shop;
-                                move |text: String| shop.write().customer_query = text
-                            }),
+                            .on_change({ move |text: String| shop.write().customer_query = text }),
                     )
                     .child(
                         div()
@@ -238,7 +234,6 @@ impl RenderOnce for CustomersPage {
                                 CustomerButton::new(row.clone())
                                     .key(row.customer.id)
                                     .on_open({
-                                        let shop = shop;
                                         move |name: &'static str| shop.write().show_orders_of(name)
                                     })
                             }),

@@ -296,22 +296,15 @@ impl RenderOnce for Kanban03 {
         });
         let face = use_callback(window, cx, job_face);
         let accepts = use_callback(window, cx, {
-            let limits = limits;
-            let zones = zones;
             move |(_, id): (String, String)| has_room(&zones.peek(), *limits.peek(), &id)
         });
         let on_refuse = use_callback(window, cx, {
-            let limits = limits;
-            let refusal = refusal;
             move |(card, id): (String, String)| {
                 let text = refusal_of(*limits.peek(), &card, &id);
                 refusal.set(Some(text));
             }
         });
-        let on_drop = use_callback(window, cx, {
-            let refusal = refusal;
-            move |_: Landing| refusal.set(None)
-        });
+        let on_drop = use_callback(window, cx, { move |_: Landing| refusal.set(None) });
         let news = refusal().unwrap_or_else(|| CALM_LINE.to_string());
         let is_refusal = refusal.read().is_some();
         div()
@@ -363,8 +356,6 @@ impl RenderOnce for Kanban03 {
                                                         .title(title)
                                                         .limit(limit)
                                                         .on_change({
-                                                            let limits = limits;
-                                                            let refusal = refusal;
                                                             move |is_raised: bool| {
                                                                 let next = changed_limits(
                                                                     limits(),

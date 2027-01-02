@@ -212,8 +212,6 @@ impl RenderOnce for AuthKit37 {
         let is_verified = current == Check::Verified;
         let (badge_variant, badge_label) = badge_of(current);
         let start = {
-            let attempts = attempts;
-            let check = check;
             move |_: ClickEvent| {
                 *attempts.write() += 1;
                 check.set(Check::Checking);

@@ -92,7 +92,6 @@ impl RenderOnce for CalendarDatePicker20 {
         let month = use_signal(window, cx, || today);
         let date = use_signal(window, cx, || DaySelection::Single(Some(today)));
         let pick_day = {
-            let date = date;
             move |next: DaySelection| {
                 let day = day_of(&next);
                 let Some(day) = day else {
@@ -102,9 +101,6 @@ impl RenderOnce for CalendarDatePicker20 {
             }
         };
         let presets = PRESETS.iter().map({
-            let date = date;
-            let month = month;
-            let today = today;
             move |preset| {
                 let date_from = preset.date_from;
                 let apply = {

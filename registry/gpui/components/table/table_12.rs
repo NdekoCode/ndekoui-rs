@@ -137,7 +137,6 @@ impl RenderOnce for Table12 {
         let is_partly_selected = has_selection && !is_all_selected;
         let text = currency(f64::from(total_balance));
         let toggle_all = {
-            let selected_ids = selected_ids;
             move |checked: bool| {
                 if checked {
                     selected_ids.set(all_ids());
@@ -147,7 +146,6 @@ impl RenderOnce for Table12 {
             }
         };
         let toggle_one = {
-            let selected_ids = selected_ids;
             move |id: &str, checked: bool| {
                 selected_ids.with_mut(|current| {
                     let others = (*current)
@@ -199,7 +197,6 @@ impl RenderOnce for Table12 {
                                     .checked(is_selected)
                                     .on_checked_change({
                                         let account = account.clone();
-                                        let toggle_one = toggle_one;
                                         move |checked: bool| toggle_one(account.id, checked)
                                     })
                                     .aria_label(format!("Select {}", account.name)),

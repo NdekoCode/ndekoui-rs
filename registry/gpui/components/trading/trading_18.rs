@@ -243,10 +243,7 @@ impl RenderOnce for ContractCell {
             .look(cell_look_of(&contract, last))
             .aria_pressed(is_picked)
             .aria_label(cell_label_of(&contract, premium))
-            .on_click({
-                let contract = contract;
-                move |_| on_pick.call(contract)
-            })
+            .on_click({ move |_| on_pick.call(contract) })
             .child(
                 div()
                     .look(Look::new().font_weight(FontWeight::MEDIUM))

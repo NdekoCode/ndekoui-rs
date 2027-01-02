@@ -48,7 +48,6 @@ impl RenderOnce for RefundDialog {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { desk, .. } = self;
 
-        let desk = desk;
         let payment = desk.read().current();
         let who = payment.as_ref().map_or("", |payment| payment.who);
         let left = payment.as_ref().map_or(0, |payment| payment.left());
@@ -57,7 +56,6 @@ impl RenderOnce for RefundDialog {
         let error = desk.read().error.clone();
         let reason = desk.read().reason.clone();
         let send = {
-            let desk = desk;
             move |_: FormEvent| {
                 prevent_default();
                 desk.write().refund();
@@ -65,10 +63,7 @@ impl RenderOnce for RefundDialog {
         };
         Dialog::new()
             .open(is_open)
-            .on_open_change({
-                let desk = desk;
-                move |next: bool| desk.write().is_refunding = next
-            })
+            .on_open_change({ move |next: bool| desk.write().is_refunding = next })
             .child(
                 DialogContent::new()
                     .look(Look::new().max_w_96())
@@ -98,7 +93,6 @@ impl RenderOnce for RefundDialog {
                                             .look(Look::new().tabular())
                                             .value(amount)
                                             .on_value_change({
-                                                let desk = desk;
                                                 move |text: String| desk.write().change_amount(text)
                                             }),
                                     )
@@ -122,7 +116,6 @@ impl RenderOnce for RefundDialog {
                                             .value(reason)
                                             .segments(reason_segments())
                                             .on_value_change({
-                                                let desk = desk;
                                                 move |reason: String| desk.write().reason = reason
                                             }),
                                     ),
@@ -170,12 +163,10 @@ impl RenderOnce for AcceptDialog {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { desk, .. } = self;
 
-        let desk = desk;
         let is_open = desk.read().is_accepting;
         AlertDialog::new()
             .open(is_open)
             .on_open_change({
-                let desk = desk;
                 move |next: bool| desk.write().is_accepting = next
             })
             .child(
@@ -227,13 +218,11 @@ impl RenderOnce for PayoutDialog {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { desk, .. } = self;
 
-        let desk = desk;
         let is_open = desk.read().is_paying_out;
         let available = desk.read().available;
         AlertDialog::new()
             .open(is_open)
             .on_open_change({
-                let desk = desk;
                 move |next: bool| desk.write().is_paying_out = next
             })
             .child(

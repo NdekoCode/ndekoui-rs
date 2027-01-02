@@ -29,10 +29,7 @@ impl RenderOnce for Button21 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_open = use_signal(window, cx, || false);
         let aria_label = menu_label_of(is_open());
-        let toggle_menu = {
-            let is_open = is_open;
-            move |_| is_open.toggle()
-        };
+        let toggle_menu = { move |_| is_open.toggle() };
         Button::new()
             .variant(ButtonVariant::Outline)
             .size(ButtonSize::Icon)

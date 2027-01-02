@@ -131,7 +131,6 @@ impl RenderOnce for VoiceBubble {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Self { note, active, .. } = self;
 
-        let active = active;
         let transcript_id = use_id(window, cx);
         let player = use_media_player(
             window,
@@ -141,9 +140,6 @@ impl RenderOnce for VoiceBubble {
         let samples = use_hook(window, cx, || sketched_samples(BAR_COUNT, note.seed));
         let is_open = use_signal(window, cx, || false);
         use_effect(window, cx, {
-            let active = active;
-            let note = note;
-            let player = player;
             move || {
                 if player.is_playing() {
                     active.set(Some(note.id));
@@ -151,8 +147,6 @@ impl RenderOnce for VoiceBubble {
             }
         });
         use_effect(window, cx, {
-            let note = note;
-            let player = player;
             move || {
                 let is_other = active() != Some(note.id);
                 if is_other {
@@ -186,10 +180,7 @@ impl RenderOnce for VoiceBubble {
                                             .samples(samples)
                                             .position(player.position())
                                             .duration(player.duration())
-                                            .on_seek({
-                                                let player = player;
-                                                move |target| player.seek(target)
-                                            })
+                                            .on_seek({ move |target| player.seek(target) })
                                             .label("Seek in the message"),
                                     )
                                     .child(SpeedButton::new().player(player)),
@@ -218,10 +209,7 @@ impl RenderOnce for VoiceBubble {
                                             .variant(ButtonVariant::Ghost)
                                             .size(ButtonSize::Sm)
                                             .aria_expanded(is_open())
-                                            .on_click({
-                                                let is_open = is_open;
-                                                move |_| is_open.toggle()
-                                            })
+                                            .on_click({ move |_| is_open.toggle() })
                                             .child(transcript_label_of(is_open()))
                                             .child(ChevronDownIcon::new().look(cn([
                                                 chevron_look(),

@@ -101,10 +101,6 @@ impl RenderOnce for AuthKit17 {
         let error = use_signal(window, cx, || None::<String>);
         let is_checking = use_signal(window, cx, || false);
         let finish = {
-            let code = code;
-            let error = error;
-            let is_checking = is_checking;
-            let step = step;
             move || {
                 is_checking.set(false);
                 let problem = code_problem_of(&code.peek());
@@ -118,26 +114,18 @@ impl RenderOnce for AuthKit17 {
         use_after(
             window,
             cx,
-            {
-                let is_checking = is_checking;
-                move || *is_checking.read()
-            },
+            { move || *is_checking.read() },
             CHECK_MS,
             finish,
         );
 
         let change_code = {
-            let code = code;
-            let error = error;
             move |text: String| {
                 code.set(text);
                 error.set(None);
             }
         };
         let submit = {
-            let code = code;
-            let error = error;
-            let is_checking = is_checking;
             move |_: FormEvent| {
                 prevent_default();
                 let is_short = code.peek().len() < CODE_LENGTH;
@@ -149,9 +137,6 @@ impl RenderOnce for AuthKit17 {
             }
         };
         let start_over = {
-            let code = code;
-            let error = error;
-            let step = step;
             move |_: ()| {
                 code.set(String::new());
                 error.set(None);
@@ -162,7 +147,6 @@ impl RenderOnce for AuthKit17 {
 
         let current = step();
         let shown_step = Drawing::new({
-            let current = current;
             move || {
                 match current {
                 Step::Code => {

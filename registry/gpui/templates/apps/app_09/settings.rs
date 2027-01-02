@@ -118,7 +118,6 @@ impl RenderOnce for SettingsPage {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { wallet, .. } = self;
 
-        let wallet = wallet;
         let is_hidden = wallet.read().is_hidden;
         let asks_first = wallet.read().asks_first;
         let speed = wallet.read().speed;
@@ -130,20 +129,14 @@ impl RenderOnce for SettingsPage {
                     .title("Hide amounts")
                     .line("Covers balances on every page until you show them again.")
                     .is_on(is_hidden)
-                    .on_change({
-                        let wallet = wallet;
-                        move |next: bool| wallet.write().is_hidden = next
-                    }),
+                    .on_change({ move |next: bool| wallet.write().is_hidden = next }),
             )
             .child(
                 SettingRow::new()
                     .title("Review before sending")
                     .line("Shows the address and the fee once more.")
                     .is_on(asks_first)
-                    .on_change({
-                        let wallet = wallet;
-                        move |next: bool| wallet.write().asks_first = next
-                    }),
+                    .on_change({ move |next: bool| wallet.write().asks_first = next }),
             )
             .child(
                 div()

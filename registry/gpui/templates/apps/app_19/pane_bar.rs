@@ -61,17 +61,13 @@ impl RenderOnce for PaneTab {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { pane, desk, .. } = self;
 
-        let desk = desk;
         let is_active = desk.read().pane == pane;
         html::button()
             .look(cn([tab_look(), tab_look_of(is_active)]))
             .when_some(current_of(is_active), |parent, text| {
                 parent.aria_current(text)
             })
-            .on_click({
-                let pane = pane;
-                move |_| desk.write().pane = pane
-            })
+            .on_click({ move |_| desk.write().pane = pane })
             .child(match pane {
                 Pane::Tasks => ListChecksIcon::new().into_any_element(),
                 Pane::Run => WorkflowIcon::new().into_any_element(),

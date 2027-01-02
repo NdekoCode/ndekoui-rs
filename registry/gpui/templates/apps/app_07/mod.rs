@@ -93,10 +93,7 @@ impl RenderOnce for App07 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let store: Store = use_signal(window, cx, first_cabinet);
         let narrow = use_is_narrow(window, cx, SHEETS_BELOW_REM);
-        let is_uploading = use_memo(window, cx, {
-            let store = store;
-            move || !store.read().uploads.is_empty()
-        });
+        let is_uploading = use_memo(window, cx, { move || !store.read().uploads.is_empty() });
         let is_narrow = narrow.is_narrow();
         let is_nav_shown = is_narrow && store.read().is_nav_open;
         let is_preview_shown = is_narrow && store.read().is_preview_open;
@@ -104,7 +101,6 @@ impl RenderOnce for App07 {
         let message = store.read().message.clone();
 
         use_cleanup_effect(window, cx, {
-            let store = store;
             move || {
                 if !is_uploading() {
                     return;
@@ -119,7 +115,6 @@ impl RenderOnce for App07 {
         });
 
         let press = {
-            let store = store;
             move |event: KeyDownEvent| {
                 if store.peek().is_moving {
                     return;
@@ -137,14 +132,12 @@ impl RenderOnce for App07 {
             }
         };
         let close_nav = {
-            let store = store;
             move |()| {
                 act(store, |cabinet| cabinet.is_nav_open = false);
                 focus_later("[data-sheet-open=\"folders\"]".to_string());
             }
         };
         let close_preview = {
-            let store = store;
             move |()| {
                 act(store, |cabinet| cabinet.is_preview_open = false);
                 focus_later("[data-file][aria-pressed=\"true\"]".to_string());

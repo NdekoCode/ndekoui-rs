@@ -99,10 +99,7 @@ impl TimedAction {
 pub fn use_timed_action(window: &mut Window, cx: &mut App) -> TimedAction {
     let state = use_signal(window, cx, || ActionState::Idle);
     let timer = use_hook(window, cx, || CopyValue::new(None::<Task>));
-    use_drop(window, cx, {
-        let timer = timer;
-        move || stop(timer)
-    });
+    use_drop(window, cx, { move || stop(timer) });
     TimedAction { state, timer }
 }
 
@@ -203,10 +200,7 @@ impl RenderOnce for ActionButton {
         let has_idle_icon = idle_icon.is_some();
         let is_idle = state == ActionState::Idle;
         let has_icon = !is_idle || has_idle_icon;
-        let icon = Drawing::new({
-            let state = state;
-            move || icon_of(state, idle_icon.clone())
-        });
+        let icon = Drawing::new({ move || icon_of(state, idle_icon.clone()) });
         let icon_key = key_of(state);
         let label = label_of(&labels, state);
         let is_working = state == ActionState::Working;

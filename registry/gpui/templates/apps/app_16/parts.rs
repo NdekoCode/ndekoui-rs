@@ -95,7 +95,6 @@ impl RenderOnce for PartTabs {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let tabs = studio.read().tabs();
         let current = studio.read().tab;
         div()
@@ -118,11 +117,7 @@ impl RenderOnce for PartTabs {
                     .when_some(current_of(tab == current), |parent, text| {
                         parent.aria_current(text)
                     })
-                    .on_click({
-                        let studio = studio;
-                        let tab = tab;
-                        move |_| studio.write().tab = tab
-                    })
+                    .on_click({ move |_| studio.write().tab = tab })
                     .child(tab.label())
             }))
     }
@@ -151,7 +146,6 @@ impl RenderOnce for PartOption {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { choice, studio, .. } = self;
 
-        let studio = studio;
         let index = choice.index;
         html::button()
             .look(cn([option_look(), option_look_of(choice.is_chosen)]))

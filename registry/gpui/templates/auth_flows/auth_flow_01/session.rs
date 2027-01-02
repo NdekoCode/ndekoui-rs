@@ -155,7 +155,6 @@ pub fn use_auth_session(window: &mut Window, cx: &mut App) -> Session {
         seconds: use_countdown(window, cx),
     };
     use_delay(window, cx, session.is_working, WORK_MS, {
-        let session = session;
         move || session.finish()
     });
     session

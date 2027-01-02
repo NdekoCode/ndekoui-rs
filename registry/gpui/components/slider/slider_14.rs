@@ -61,10 +61,7 @@ impl RenderOnce for Slider14 {
         let stops = use_signal(window, cx, || INITIAL_STOPS.to_vec());
         let slider_value = stops();
         let thumb_labels: Vec<String> = STOP_LABELS.iter().map(|label| label.to_string()).collect();
-        let change_stops = {
-            let stops = stops;
-            move |values: Vec<f64>| stops.set(values)
-        };
+        let change_stops = { move |values: Vec<f64>| stops.set(values) };
         let render_stop = move |index: usize| {
             let text = stop_text_of(&stops.read(), index);
             SliderThumbValue::new()

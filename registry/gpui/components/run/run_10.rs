@@ -696,7 +696,6 @@ fn use_spark_heights(window: &mut Window, cx: &mut App, points: &'static [f64]) 
     let shown = use_signal(window, cx, || spark_heights_of(points));
     let running = use_signal(window, cx, || None::<Task>);
     use_reactive_effect(window, cx, (points, reduces_motion), {
-        let shown = shown;
         move |(points, reduces_motion)| {
             let target = spark_heights_of(points);
             let current = shown.peek().clone();
@@ -768,7 +767,6 @@ fn use_lagged(window: &mut Window, cx: &mut App, value: HealthSignal, delay: u64
     let shown = use_signal(window, cx, || value);
     let timeouts = use_timeouts(window, cx);
     use_reactive_effect(window, cx, (value, delay), {
-        let shown = shown;
         move |(value, delay)| {
             timeouts.clear_all();
             let is_shown = *shown.peek() == value;
@@ -1524,9 +1522,6 @@ impl RenderOnce for Run10 {
         let action_timers = use_timeouts(window, cx);
         let (pressed, press) = use_press::<PressKey>(window, cx);
         let generate_summary = {
-            let period_id = period_id;
-            let summary = summary;
-            let summary_timers = summary_timers;
             move || {
                 summary_timers.clear_all();
                 let thinking = SummaryState {
@@ -1545,18 +1540,12 @@ impl RenderOnce for Run10 {
             }
         };
         let stop_summary = {
-            let summary = summary;
-            let summary_timers = summary_timers;
             move || {
                 summary_timers.clear_all();
                 summary.with_mut(|current| current.status = SummaryStatus::Stopped);
             }
         };
         let change_period = {
-            let period_id = period_id;
-            let period_line = period_line;
-            let summary = summary;
-            let summary_timers = summary_timers;
             move |next: PeriodId| {
                 summary_timers.clear_all();
                 summary.set(IDLE_SUMMARY);
@@ -1565,9 +1554,6 @@ impl RenderOnce for Run10 {
             }
         };
         let apply_action = {
-            let action_status = action_status;
-            let action_timers = action_timers;
-            let attempts = attempts;
             move || {
                 let status = *action_status.peek();
                 let is_busy = status == ActionStatus::Pending;
@@ -1592,9 +1578,6 @@ impl RenderOnce for Run10 {
             }
         };
         let reset_demo = {
-            let action_status = action_status;
-            let period_id = period_id;
-            let summary = summary;
             move || {
                 summary_timers.clear_all();
                 action_timers.clear_all();
@@ -1610,14 +1593,8 @@ impl RenderOnce for Run10 {
         let retry_after = APPLY_MS + ANSWER_AFTER_MS;
         let rest_after = APPLY_MS + 1600;
         let steps = vec![
-            AutoplayStep::new(1500.0, {
-                let change_period = change_period;
-                move || change_period(PeriodId::Month)
-            }),
-            AutoplayStep::new(2400.0, {
-                let change_period = change_period;
-                move || change_period(PeriodId::Week)
-            }),
+            AutoplayStep::new(1500.0, { move || change_period(PeriodId::Month) }),
+            AutoplayStep::new(2400.0, { move || change_period(PeriodId::Week) }),
             AutoplayStep::new(1500.0, {
                 let press = press.clone();
                 move || press.call(PressKey::Generate)

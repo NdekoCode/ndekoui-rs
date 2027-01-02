@@ -185,7 +185,6 @@ impl RenderOnce for BulkBar {
         let is_assign_pressed = pressed == Some("assign");
         let assign_look = pressed_quiet_of(is_assign_pressed);
         let leave_owners_on_escape = {
-            let is_picking_owner = is_picking_owner;
             let on_hide_owners = on_hide_owners.clone();
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;

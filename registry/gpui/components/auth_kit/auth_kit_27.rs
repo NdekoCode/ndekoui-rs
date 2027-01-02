@@ -255,7 +255,6 @@ impl RenderOnce for AuthKit27 {
         let is_wrong = current == Stage::WrongAccount;
         let is_joining = current == Stage::Joining;
         let join = {
-            let stage = stage;
             move |_: ClickEvent| {
                 stage.set(Stage::Joining);
                 timeouts.schedule(
@@ -268,7 +267,6 @@ impl RenderOnce for AuthKit27 {
             }
         };
         let step = Drawing::new({
-            let current = current;
             move || {
                 match current {
                 Stage::Joined => {
@@ -435,7 +433,6 @@ impl RenderOnce for AuthKit27 {
                                             .child(
                                                 Button::new()
                                                     .on_click({
-                                                        let stage = stage;
                                                         move |_| stage.set(Stage::Ready)
                                                     })
                                                     .child(MailIcon::new())
@@ -463,7 +460,6 @@ impl RenderOnce for AuthKit27 {
                                                 .size(ButtonSize::Lg)
                                                 .disabled(is_joining)
                                                 .on_click({
-                                                    let stage = stage;
                                                     move |_| stage.set(Stage::Declined)
                                                 })
                                                 .child("Decline"),

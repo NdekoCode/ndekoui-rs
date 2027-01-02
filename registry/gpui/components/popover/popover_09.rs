@@ -178,7 +178,6 @@ impl RenderOnce for Popover09 {
         let label_swap = use_swap(window, cx, &is_last_step, |is_last: &bool| *is_last);
         let label_rows = label_swap.rows();
         let restart_when_opening = {
-            let step_index = step_index;
             move |(is_open, _reason): (bool, OpenChangeReason)| {
                 if !is_open {
                     return;

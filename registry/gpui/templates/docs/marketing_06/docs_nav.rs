@@ -55,7 +55,6 @@ fn page_link_of(
     let look = cn([link_look(), current_look, focus_ring()]);
     let href = format!("#{}", page.id.id());
     let open = {
-        let page = page;
         move |_: ClickEvent| {
             prevent_default();
             on_open_page.call(page.id);

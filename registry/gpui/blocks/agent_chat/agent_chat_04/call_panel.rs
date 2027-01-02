@@ -266,7 +266,6 @@ impl RenderOnce for VoiceDisc {
         let breathing = use_hook(window, cx, || Rc::new(Cell::new(None::<Task>)));
         let should_reduce = should_reduce_motion();
         use_reactive_effect(window, cx, (is_active, should_reduce), {
-            let level = level;
             move |(is_active, should_reduce)| {
                 if let Some(task) = breathing.take() {
                     task.cancel();

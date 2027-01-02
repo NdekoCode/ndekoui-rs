@@ -147,10 +147,7 @@ impl RenderOnce for WayOutRow {
         div().child(
             html::button()
                 .look(cn([way_out_look(), focus_ring()]))
-                .on_click({
-                    let way = way;
-                    move |_| on_pick.call(way)
-                })
+                .on_click({ move |_| on_pick.call(way) })
                 .child(glyph)
                 .child(
                     div()
@@ -213,11 +210,6 @@ impl RenderOnce for AuthKit21 {
         let is_checking = use_signal(window, cx, || false);
 
         let lock = {
-            let error = error;
-            let password = password;
-            let seconds = seconds;
-            let step = step;
-            let tries = tries;
             move || {
                 seconds.set(LOCK_SECONDS);
                 tries.set(TRIES);
@@ -227,16 +219,12 @@ impl RenderOnce for AuthKit21 {
             }
         };
         use_effect(window, cx, {
-            let has_started = has_started;
-            let lock = lock;
             move || {
                 lock();
                 has_started.set(true);
             }
         });
         use_effect(window, cx, {
-            let seconds = seconds;
-            let step = step;
             move || {
                 let is_locked = step() == Step::Locked;
                 let is_over = seconds() == 0;
@@ -247,11 +235,6 @@ impl RenderOnce for AuthKit21 {
             }
         });
         let check = {
-            let error = error;
-            let is_checking = is_checking;
-            let lock = lock;
-            let password = password;
-            let step = step;
             move || {
                 is_checking.set(false);
                 let is_right = password.peek().as_str() == PREVIEW_PASSWORD;
@@ -268,29 +251,15 @@ impl RenderOnce for AuthKit21 {
                 error.set(Some(tries_line_of(left)));
             }
         };
-        use_after(
-            window,
-            cx,
-            {
-                let is_checking = is_checking;
-                move || *is_checking.read()
-            },
-            WORK_MS,
-            check,
-        );
+        use_after(window, cx, { move || *is_checking.read() }, WORK_MS, check);
 
         let change_password = {
-            let error = error;
-            let password = password;
             move |text: String| {
                 password.set(text);
                 error.set(None);
             }
         };
         let submit = {
-            let error = error;
-            let is_checking = is_checking;
-            let password = password;
             move |_: FormEvent| {
                 prevent_default();
                 let has_password = !password.peek().is_empty();
@@ -301,19 +270,12 @@ impl RenderOnce for AuthKit21 {
                 is_checking.set(true);
             }
         };
-        let pick = {
-            let step = step;
-            move |way: WayOut| step.set(Step::Sent(way))
-        };
-        let go_back = {
-            let step = step;
-            move |_: ()| step.set(Step::Locked)
-        };
+        let pick = { move |way: WayOut| step.set(Step::Sent(way)) };
+        let go_back = { move |_: ()| step.set(Step::Locked) };
 
         let current = step();
         let clock = clock_of(seconds());
         let shown_step = Drawing::new({
-            let current = current;
             move || {
                 match current {
                 Step::Locked => {

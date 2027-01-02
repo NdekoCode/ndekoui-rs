@@ -50,14 +50,8 @@ impl RenderOnce for Stepper15 {
         let is_first_step = current_step() as i32 == FIRST_STEP;
         let is_finished = current_step() > STEPS.len();
         let current_step_value = current_step();
-        let go_to_previous_step = {
-            let current_step = current_step;
-            move |_| current_step.with_mut(|current| *current -= 1)
-        };
-        let go_to_next_step = {
-            let current_step = current_step;
-            move |_| current_step.with_mut(|current| *current += 1)
-        };
+        let go_to_previous_step = { move |_| current_step.with_mut(|current| *current -= 1) };
+        let go_to_next_step = { move |_| current_step.with_mut(|current| *current += 1) };
         div()
             .look(Look::new().flex().flex_col().items_center().gap_8())
             .child(

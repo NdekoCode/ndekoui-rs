@@ -88,20 +88,13 @@ impl RenderOnce for DescriptionBlock {
         let shows_add = is_reading && is_empty;
         let joined = paragraphs.join("\n\n");
         let start_editing = {
-            let draft = draft;
-            let is_editing = is_editing;
             move |text: String| {
                 draft.set(text);
                 is_editing.set(true);
             }
         };
-        let cancel = {
-            let is_editing = is_editing;
-            move || is_editing.set(false)
-        };
+        let cancel = { move || is_editing.set(false) };
         let save = {
-            let draft = draft;
-            let is_editing = is_editing;
             move || {
                 let saved = paragraphs_of(&draft.peek());
                 on_save.call(saved);
@@ -109,7 +102,6 @@ impl RenderOnce for DescriptionBlock {
             }
         };
         let handle_key_down = {
-            let cancel = cancel;
             let save = save.clone();
             move |event: KeyDownEvent| {
                 if html::key_of(&event) == WebKey::Escape {
@@ -157,10 +149,7 @@ impl RenderOnce for DescriptionBlock {
                                 .look(Look::new().text_color(theme().muted_foreground))
                                 .variant(ButtonVariant::Ghost)
                                 .size(ButtonSize::Sm)
-                                .on_click({
-                                    let start_editing = start_editing;
-                                    move |_| start_editing(edit_text.clone())
-                                })
+                                .on_click({ move |_| start_editing(edit_text.clone()) })
                                 .child(PencilIcon::new())
                                 .child("Edit"),
                         )
@@ -181,7 +170,6 @@ impl RenderOnce for DescriptionBlock {
                                         .line_height(relative(1.625)),
                                 )
                                 .on_double_click({
-                                    let start_editing = start_editing;
                                     move |_| start_editing(double_click_text.clone())
                                 })
                                 .children(paragraphs.iter().map(|paragraph| {

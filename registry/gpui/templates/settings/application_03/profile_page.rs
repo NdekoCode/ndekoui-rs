@@ -309,18 +309,12 @@ impl RenderOnce for ProfilePage {
             .map(|section| nav_item_of(section, &changed_keys))
             .collect();
         let open_section = {
-            let has_switched = has_switched;
-            let section = section;
             move |next_section: ProfileSectionId| {
                 section.set(next_section);
                 has_switched.set(true);
             }
         };
         let save = {
-            let open_section = open_section;
-            let section = section;
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |()| {
                 let errors = settings.with_draft(errors_of);
                 let first_field = first_error_field_of(&errors);
@@ -337,9 +331,6 @@ impl RenderOnce for ProfilePage {
             }
         };
         let discard = {
-            let photo_error = photo_error;
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |()| {
                 settings.discard();
                 shown_errors.set(ProfileErrors::new());
@@ -347,21 +338,14 @@ impl RenderOnce for ProfilePage {
             }
         };
         let change_photo = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |photo: String| {
                 change_field(settings, shown_errors, "photo", move |draft| {
                     draft.photo = photo
                 });
             }
         };
-        let change_photo_error = {
-            let photo_error = photo_error;
-            move |error: Option<String>| photo_error.set(error)
-        };
+        let change_photo_error = { move |error: Option<String>| photo_error.set(error) };
         let change_name = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |name: String| {
                 change_field(settings, shown_errors, "name", move |draft| {
                     draft.name = name
@@ -369,8 +353,6 @@ impl RenderOnce for ProfilePage {
             }
         };
         let change_username = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |username: String| {
                 let lowered = username.to_lowercase();
                 change_field(settings, shown_errors, "username", move |draft| {
@@ -379,8 +361,6 @@ impl RenderOnce for ProfilePage {
             }
         };
         let change_title = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |title: String| {
                 change_field(settings, shown_errors, "title", move |draft| {
                     draft.title = title
@@ -388,15 +368,11 @@ impl RenderOnce for ProfilePage {
             }
         };
         let change_bio = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |bio: String| {
                 change_field(settings, shown_errors, "bio", move |draft| draft.bio = bio);
             }
         };
         let change_email = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |email: String| {
                 change_field(settings, shown_errors, "email", move |draft| {
                     draft.email = email
@@ -404,8 +380,6 @@ impl RenderOnce for ProfilePage {
             }
         };
         let change_phone = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |phone: String| {
                 change_field(settings, shown_errors, "phone", move |draft| {
                     draft.phone = phone
@@ -413,8 +387,6 @@ impl RenderOnce for ProfilePage {
             }
         };
         let change_show_email = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |show_email: bool| {
                 change_field(settings, shown_errors, "showEmail", move |draft| {
                     draft.show_email = show_email;
@@ -422,8 +394,6 @@ impl RenderOnce for ProfilePage {
             }
         };
         let change_language = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |language: &'static str| {
                 change_field(settings, shown_errors, "language", move |draft| {
                     draft.language = language;
@@ -431,8 +401,6 @@ impl RenderOnce for ProfilePage {
             }
         };
         let change_time_zone = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |time_zone: &'static str| {
                 change_field(settings, shown_errors, "timeZone", move |draft| {
                     draft.time_zone = time_zone;
@@ -440,8 +408,6 @@ impl RenderOnce for ProfilePage {
             }
         };
         let change_week_start = {
-            let settings = settings;
-            let shown_errors = shown_errors;
             move |week_start: &'static str| {
                 change_field(settings, shown_errors, "weekStart", move |draft| {
                     draft.week_start = week_start;
@@ -449,7 +415,6 @@ impl RenderOnce for ProfilePage {
             }
         };
         let change_time_format = {
-            let settings = settings;
             move |time_format: &'static str| {
                 change_field(settings, shown_errors, "timeFormat", move |draft| {
                     draft.time_format = time_format;

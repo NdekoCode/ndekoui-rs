@@ -45,8 +45,6 @@ impl RenderOnce for InviteForm {
         let email = use_signal(window, cx, String::new);
         let problem = use_signal(window, cx, || None::<&'static str>);
         let submit = {
-            let email = email;
-            let problem = problem;
             move |_: FormEvent| {
                 prevent_default();
                 let typed = email.peek().clone();
@@ -59,8 +57,6 @@ impl RenderOnce for InviteForm {
             }
         };
         let change = {
-            let email = email;
-            let problem = problem;
             move |text: String| {
                 email.set(text);
                 problem.set(None);
@@ -203,7 +199,6 @@ impl RenderOnce for ShareDialog {
         Dialog::new()
             .open(is_open)
             .on_open_change({
-                let store = store;
                 move |is_open: bool| act(store, |recorder| recorder.is_sharing = is_open)
             })
             .child(

@@ -139,7 +139,6 @@ impl RenderOnce for PromptTile {
         ]);
         let swap_key = tray_status_text(tray);
         let send_on_enter = {
-            let is_empty = is_empty;
             let on_send = on_send.clone();
             move |event: KeyDownEvent| {
                 let is_enter = html::key_of(&event).to_string() == "Enter";

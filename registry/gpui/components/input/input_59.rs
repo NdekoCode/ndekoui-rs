@@ -94,17 +94,9 @@ impl RenderOnce for Input59 {
         let input_id = use_id(window, cx);
         let tags = use_signal(window, cx, initial_tags);
         let draft = use_signal(window, cx, String::new);
-        let change_tags = {
-            let tags = tags;
-            move |next: Vec<String>| tags.set(next)
-        };
-        let change_draft = {
-            let draft = draft;
-            move |text: String| draft.set(text)
-        };
+        let change_tags = { move |next: Vec<String>| tags.set(next) };
+        let change_draft = { move |text: String| draft.set(text) };
         let handle_key_down = {
-            let draft = draft;
-            let tags = tags;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 if key == "Escape" {

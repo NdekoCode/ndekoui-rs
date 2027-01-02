@@ -83,11 +83,6 @@ impl RenderOnce for AuthKit02 {
         let is_checking = use_signal(window, cx, || false);
 
         let check = {
-            let has_failed = has_failed;
-            let is_checking = is_checking;
-            let password = password;
-            let password_error = password_error;
-            let step = step;
             move || {
                 is_checking.set(false);
                 let is_right = password.peek().as_str() == PREVIEW_PASSWORD;
@@ -99,23 +94,9 @@ impl RenderOnce for AuthKit02 {
                 password_error.set(Some(WRONG.to_string()));
             }
         };
-        use_after(
-            window,
-            cx,
-            {
-                let is_checking = is_checking;
-                move || *is_checking.read()
-            },
-            WORK_MS,
-            check,
-        );
+        use_after(window, cx, { move || *is_checking.read() }, WORK_MS, check);
 
         let open_password = {
-            let has_failed = has_failed;
-            let has_moved = has_moved;
-            let password = password;
-            let password_error = password_error;
-            let step = step;
             move || {
                 password.set(String::new());
                 password_error.set(None);
@@ -125,17 +106,12 @@ impl RenderOnce for AuthKit02 {
             }
         };
         let change_password = {
-            let password = password;
-            let password_error = password_error;
             move |text: String| {
                 password.set(text);
                 password_error.set(None);
             }
         };
         let submit_password = {
-            let is_checking = is_checking;
-            let password = password;
-            let password_error = password_error;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_checking.peek() {
@@ -148,18 +124,12 @@ impl RenderOnce for AuthKit02 {
             }
         };
         let change_draft = {
-            let draft = draft;
-            let draft_error = draft_error;
             move |text: String| {
                 draft.set(text);
                 draft_error.set(None);
             }
         };
         let submit_draft = {
-            let draft = draft;
-            let draft_error = draft_error;
-            let email = email;
-            let open_password = open_password;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = email_problem_of(&draft.peek());
@@ -174,9 +144,6 @@ impl RenderOnce for AuthKit02 {
             }
         };
         let switch_email = {
-            let draft = draft;
-            let draft_error = draft_error;
-            let step = step;
             move |_: ClickEvent| {
                 draft.set(String::new());
                 draft_error.set(None);
@@ -192,7 +159,6 @@ impl RenderOnce for AuthKit02 {
 
         let current = step();
         let shown_step = Drawing::new({
-            let current = current;
             move || match current {
                 Step::Password => Roots::new()
                     .child(

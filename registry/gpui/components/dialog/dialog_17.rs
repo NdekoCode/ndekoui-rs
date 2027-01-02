@@ -127,8 +127,6 @@ impl RenderOnce for Dialog17 {
         let coupon = use_presence(window, cx, is_coupon_shown(), FIELD_REVEAL_VARIANTS);
         let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);
         let show_coupon = {
-            let is_coupon_shown = is_coupon_shown;
-            let should_focus_coupon = should_focus_coupon;
             move |_| {
                 should_focus_coupon.set(true);
                 is_coupon_shown.set(true);
@@ -279,11 +277,9 @@ impl RenderOnce for Dialog17 {
                                                                         |parent, value| parent.value(value),
                                                                     )
                                                                     .on_input({
-                                                                        let payment = payment;
                                                                         move |event| payment.change_card_number(event)
                                                                     })
                                                                     .on_mounted({
-                                                                        let payment = payment;
                                                                         move |_| payment.mount_card_number()
                                                                     })
                                                                     .placeholder(payment.card_number_placeholder())
@@ -319,15 +315,12 @@ impl RenderOnce for Dialog17 {
                                                                                 |parent, value| parent.value(value),
                                                                             )
                                                                             .on_input({
-                                                                                let payment = payment;
                                                                                 move |event| payment.change_expiry_date(event)
                                                                             })
                                                                             .on_key_down({
-                                                                                let payment = payment;
                                                                                 move |event| payment.leave_expiry_date(event)
                                                                             })
                                                                             .on_mounted({
-                                                                                let payment = payment;
                                                                                 move |_| payment.mount_expiry_date()
                                                                             })
                                                                             .placeholder(payment.expiry_date_placeholder())
@@ -354,11 +347,9 @@ impl RenderOnce for Dialog17 {
                                                                                 |parent, value| parent.value(value),
                                                                             )
                                                                             .on_input({
-                                                                                let payment = payment;
                                                                                 move |event| payment.change_cvc(event)
                                                                             })
                                                                             .on_key_down({
-                                                                                let payment = payment;
                                                                                 move |event| payment.leave_cvc(event)
                                                                             })
                                                                             .on_mounted(move |_| payment.mount_cvc())

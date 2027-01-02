@@ -359,8 +359,6 @@ impl RenderOnce for RevokeButton {
         let armed = is_armed();
         let label = revoke_label_of(armed);
         let press = {
-            let is_armed = is_armed;
-            let timer = timer;
             move |_| {
                 if *is_armed.peek() {
                     on_revoke.call(());

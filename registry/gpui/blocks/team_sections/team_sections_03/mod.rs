@@ -185,14 +185,12 @@ impl RenderOnce for TeamSections03 {
                 move || press.call(next_id)
             }));
             steps.push(AutoplayStep::new(press_lead, {
-                let active_index = active_index;
                 move || active_index.set(next)
             }));
         }
         let options = AutoplayOptions::new().loop_after(0.0);
         let autoplay = use_autoplay(window, cx, steps, options);
         let pick = {
-            let message = message;
             move |member_id: String| {
                 let Some(picked) = member_index_of(&member_id) else {
                     return;

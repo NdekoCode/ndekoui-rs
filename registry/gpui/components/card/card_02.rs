@@ -715,15 +715,11 @@ impl RenderOnce for Card02 {
         let (line_pressed, press_line) = use_press::<&'static str>(window, cx);
         let (start_pressed, press_start) = use_press::<&'static str>(window, cx);
         let change_selected = {
-            let selected_ids = selected_ids;
             move |service_id: &'static str, is_selected: bool| {
                 selected_ids.with_mut(|current| with_service(current, service_id, is_selected));
             }
         };
         let start_project = {
-            let selected_ids = selected_ids;
-            let status = status;
-            let timeouts = timeouts;
             move || {
                 let is_draft = *status.peek() == ReceiptStatus::Draft;
                 let has_selection = !selected_ids.peek().is_empty();
@@ -742,7 +738,6 @@ impl RenderOnce for Card02 {
             }
         };
         let back_to_draft = {
-            let status = status;
             move || {
                 timeouts.clear_all();
                 status.set(ReceiptStatus::Draft);
@@ -756,30 +751,19 @@ impl RenderOnce for Card02 {
                     let press_line = press_line.clone();
                     move || press_line.call("motion")
                 }),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let change_selected = change_selected;
-                    move || change_selected("motion", true)
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || change_selected("motion", true) }),
                 AutoplayStep::new(1200.0, {
                     let press_line = press_line.clone();
                     move || press_line.call("copy")
                 }),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let change_selected = change_selected;
-                    move || change_selected("copy", true)
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || change_selected("copy", true) }),
                 AutoplayStep::new(1300.0, move || press_line.call("design")),
-                AutoplayStep::new(PRESS_LEAD, {
-                    let change_selected = change_selected;
-                    move || change_selected("design", false)
-                }),
+                AutoplayStep::new(PRESS_LEAD, { move || change_selected("design", false) }),
                 AutoplayStep::new(1400.0, move || press_start.call(START)),
                 AutoplayStep::new(PRESS_LEAD, start_project),
                 AutoplayStep::new(CONFIRMED_HOLD_MS, hold),
             ],
             AutoplayOptions::new().loop_after(1200.0).on_reset({
-                let back_to_draft = back_to_draft;
-                let selected_ids = selected_ids;
                 move || {
                     back_to_draft();
                     selected_ids.set(first_selection());

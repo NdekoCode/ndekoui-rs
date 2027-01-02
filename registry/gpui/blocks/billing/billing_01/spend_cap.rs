@@ -295,14 +295,12 @@ impl RenderOnce for CapEditor {
             cap_aria_text_of(value)
         });
         let thumb_content = {
-            let draft = draft;
             move |_index: usize| {
                 let amount = format_whole_money(draft().amount);
                 SliderThumbValue::new().child(amount).into_any_element()
             }
         };
         let change_amount = {
-            let draft = draft;
             move |values: Vec<f64>| {
                 let Some(amount) = values.first().copied() else {
                     return;
@@ -490,9 +488,6 @@ impl RenderOnce for SpendCapCard {
         let reached_presence = use_presence(window, cx, is_reached, height_presence);
         let editor_presence = use_presence(window, cx, editing, EDITOR_PRESENCE);
         use_cleanup_effect(window, cx, {
-            let draft = draft;
-            let is_editing = is_editing;
-            let status = status;
             move || {
                 let current = status();
                 let current_draft = draft();
@@ -519,9 +514,6 @@ impl RenderOnce for SpendCapCard {
             }
         });
         let start_editing = {
-            let cap = cap;
-            let draft = draft;
-            let is_editing = is_editing;
             move |_: ClickEvent| {
                 draft.set(cap);
                 is_editing.set(true);
@@ -529,18 +521,13 @@ impl RenderOnce for SpendCapCard {
             }
         };
         let cancel = {
-            let cap = cap;
-            let draft = draft;
             move |()| {
                 is_editing.set(false);
                 draft.set(cap);
                 focus_after_frame(CHANGE_BUTTON);
             }
         };
-        let save = {
-            let status = status;
-            move |()| status.set(SaveStatus::Saving)
-        };
+        let save = { move |()| status.set(SaveStatus::Saving) };
         html::tag()
             .look(Look::new().flex().flex_col().gap_4())
             .on_mounted(move |_| is_card_mounted.set(true))

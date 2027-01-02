@@ -169,7 +169,6 @@ fn demo_steps(forced: Signal<Option<Forced>>) -> Vec<AutoplayStep> {
                 pose: beat.pose,
             };
             AutoplayStep::new(beat.after, {
-                let forced = forced;
                 move || {
                     let forced = forced;
                     forced.set(Some(next));
@@ -204,19 +203,13 @@ impl RenderOnce for Button66 {
             demo_steps(forced),
             AutoplayOptions::new()
                 .loop_after(LOOP_AFTER_MS)
-                .on_reset({
-                    let forced = forced;
-                    move || forced.set(None)
-                })
+                .on_reset({ move || forced.set(None) })
                 .enabled(!hover.is_hovered()),
         );
         let shown = forced_while(autoplay.is_autoplaying(), forced());
         html::tag()
             .look(Look::new().container().w_full().max_w(rems(34.0)))
-            .on_pointer_enter({
-                let hover = hover;
-                move |event| hover.starts(event)
-            })
+            .on_pointer_enter({ move |event| hover.starts(event) })
             .on_pointer_leave(move |_| hover.ends())
             .child(
                 div()
@@ -293,38 +286,14 @@ impl RenderOnce for LivingButton {
         let look = cn([(recipe.look)(), pressed]);
         let follows_label = icon == LivingIconName::Arrow;
         html::tag()
-            .on_pointer_enter({
-                let handlers = handlers;
-                move |event| handlers.hover_starts(event)
-            })
-            .on_pointer_leave({
-                let handlers = handlers;
-                move |_| handlers.hover_ends()
-            })
-            .on_pointer_down({
-                let handlers = handlers;
-                move |_| handlers.pointer_presses()
-            })
-            .on_pointer_up({
-                let handlers = handlers;
-                move |_| handlers.pointer_releases()
-            })
-            .on_pointer_cancel({
-                let handlers = handlers;
-                move |_| handlers.pointer_releases()
-            })
-            .on_focus_in({
-                let handlers = handlers;
-                move |_| handlers.focus_starts()
-            })
-            .on_focus_out({
-                let handlers = handlers;
-                move |_| handlers.focus_ends()
-            })
-            .on_key_down({
-                let handlers = handlers;
-                move |event| handlers.key_presses(event)
-            })
+            .on_pointer_enter({ move |event| handlers.hover_starts(event) })
+            .on_pointer_leave({ move |_| handlers.hover_ends() })
+            .on_pointer_down({ move |_| handlers.pointer_presses() })
+            .on_pointer_up({ move |_| handlers.pointer_releases() })
+            .on_pointer_cancel({ move |_| handlers.pointer_releases() })
+            .on_focus_in({ move |_| handlers.focus_starts() })
+            .on_focus_out({ move |_| handlers.focus_ends() })
+            .on_key_down({ move |event| handlers.key_presses(event) })
             .on_key_up(move |event| handlers.key_releases(event))
             .child(
                 Button::new()

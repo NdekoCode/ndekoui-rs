@@ -259,14 +259,9 @@ impl RenderOnce for Notification29 {
         let cards = use_signal(window, cx, || CARDS.to_vec());
         let is_empty = cards.read().is_empty();
         let collapse = row_collapse_of(should_reduce_motion());
-        let dismiss = {
-            let cards = cards;
-            move |card_id: &'static str| cards.write().retain(|card| card.id != card_id)
-        };
-        let restore = {
-            let cards = cards;
-            move |_| cards.set(CARDS.to_vec())
-        };
+        let dismiss =
+            { move |card_id: &'static str| cards.write().retain(|card| card.id != card_id) };
+        let restore = { move |_| cards.set(CARDS.to_vec()) };
         let list = use_presence_list(window, cx, &cards.read(), key_of, PresenceMode::Sync);
         let rows = list.rows();
         let empty = use_presence(window, cx, is_empty, collapse);

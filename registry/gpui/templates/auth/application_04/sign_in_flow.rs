@@ -140,12 +140,6 @@ impl RenderRoots for SignInFlow {
         let resend_label = resend_label_of(resend_seconds, was_resent);
 
         use_cleanup_effect(window, cx, {
-            let code = code;
-            let code_error = code_error;
-            let countdown = countdown;
-            let has_moved = has_moved;
-            let is_sending = is_sending;
-            let step = step;
             move || {
                 if !is_sending() {
                     return;
@@ -172,9 +166,6 @@ impl RenderRoots for SignInFlow {
         });
 
         use_cleanup_effect(window, cx, {
-            let checking_code = checking_code;
-            let code_error = code_error;
-            let step = step;
             move || {
                 let Some(checking) = checking_code() else {
                     return;
@@ -199,7 +190,6 @@ impl RenderRoots for SignInFlow {
         });
 
         use_cleanup_effect(window, cx, {
-            let is_resent = is_resent;
             move || {
                 if !is_resent() {
                     return;
@@ -214,16 +204,12 @@ impl RenderRoots for SignInFlow {
         });
 
         let change_email = {
-            let email = email;
-            let email_error = email_error;
             move |value: String| {
                 email.set(value);
                 email_error.set(None);
             }
         };
         let mount_email = {
-            let email_node = email_node;
-            let has_moved = has_moved;
             move |event: FocusHandle| {
                 let node = event;
                 email_node.set(Some(node.clone()));
@@ -233,9 +219,6 @@ impl RenderRoots for SignInFlow {
             }
         };
         let submit_email = {
-            let email = email;
-            let email_error = email_error;
-            let is_sending = is_sending;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_sending.peek() {
@@ -255,20 +238,13 @@ impl RenderRoots for SignInFlow {
             }
         };
         let change_code = {
-            let code = code;
-            let code_error = code_error;
             move |value: String| {
                 code.set(value);
                 code_error.set(None);
             }
         };
-        let complete_code = {
-            let checking_code = checking_code;
-            move |value: String| checking_code.set(Some(value))
-        };
+        let complete_code = { move |value: String| checking_code.set(Some(value)) };
         let submit_code = {
-            let code = code;
-            let code_error = code_error;
             move |_: FormEvent| {
                 prevent_default();
                 if checking_code.peek().is_some() {
@@ -285,8 +261,6 @@ impl RenderRoots for SignInFlow {
             }
         };
         let resend_code = {
-            let code = code;
-            let code_error = code_error;
             move |_| {
                 code.set(String::new());
                 code_error.set(None);
@@ -295,15 +269,12 @@ impl RenderRoots for SignInFlow {
             }
         };
         let switch_email = {
-            let has_moved = has_moved;
-            let step = step;
             move |_| {
                 step.set(Step::Email);
                 has_moved.set(true);
             }
         };
         let sign_out = {
-            let code = code;
             move |_| {
                 code.set(String::new());
                 step.set(Step::Email);
@@ -311,7 +282,6 @@ impl RenderRoots for SignInFlow {
             }
         };
         let shown_step = Drawing::new({
-            let current_step = current_step;
             move || match current_step {
                 Step::Email => Roots::new()
                     .child(

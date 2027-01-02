@@ -39,7 +39,6 @@ impl RenderOnce for TopBar {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let art = studio.read().art();
         let size = studio.read().size;
         let file_name = studio.read().file_name();
@@ -82,10 +81,7 @@ impl RenderOnce for TopBar {
                             .placeholder("Name")
                             .maxlength(40)
                             .value(art.seed.clone())
-                            .on_value_change({
-                                let studio = studio;
-                                move |name: String| studio.write().rename(name)
-                            }),
+                            .on_value_change({ move |name: String| studio.write().rename(name) }),
                     ),
             )
             .child(

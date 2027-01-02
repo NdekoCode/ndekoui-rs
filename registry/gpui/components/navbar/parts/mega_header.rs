@@ -305,11 +305,7 @@ impl RenderOnce for MegaHeader {
                                                 .lg(|look| look.hidden()),
                                         )
                                         .on_mounted(move |event| menu_button.set(Some(event)))
-                                        .on_click({
-                                            let is_open = is_open;
-                                            let is_shown = is_shown;
-                                            move |_| is_open.set(!is_shown)
-                                        })
+                                        .on_click({ move |_| is_open.set(!is_shown) })
                                         .aria_label(menu_button_label_of(is_shown))
                                         .aria_expanded(is_shown)
                                         .child(
@@ -328,10 +324,10 @@ impl RenderOnce for MegaHeader {
                         .child(
                             div()
                                 .look(own_drawer_look)
-                                .child(MegaDrawer::new(menus, links).on_follow({
-                                    let is_open = is_open;
-                                    move |()| is_open.set(false)
-                                }))
+                                .child(
+                                    MegaDrawer::new(menus, links)
+                                        .on_follow({ move |()| is_open.set(false) }),
+                                )
                                 .child(
                                     div()
                                         .look(
@@ -348,10 +344,7 @@ impl RenderOnce for MegaHeader {
                                                 .look(first_action_look.clone())
                                                 .variant(ButtonVariant::Outline)
                                                 .href(actions.secondary.href)
-                                                .on_click({
-                                                    let is_open = is_open;
-                                                    move |_| is_open.set(false)
-                                                })
+                                                .on_click({ move |_| is_open.set(false) })
                                                 .child(actions.secondary.label),
                                         )
                                         .child(

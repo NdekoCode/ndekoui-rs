@@ -157,7 +157,6 @@ impl RenderOnce for Textarea16 {
         let rows = swap.rows();
         let own_counter_look = cn([counter_look(), counter_tone_of(remaining)]);
         let change_bio = {
-            let limit = limit;
             move |event: FormEvent| {
                 let next_length = js_length(&event.value());
                 let next_remaining = MAX_LENGTH.saturating_sub(next_length);

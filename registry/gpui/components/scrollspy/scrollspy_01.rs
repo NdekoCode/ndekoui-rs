@@ -153,7 +153,6 @@ impl RenderOnce for Scrollspy01 {
         let base = use_signal(window, cx, || id);
         let pages = use_named_scroll(window, cx, &base.peek());
         let go_to = {
-            let base = base;
             move |index: usize| {
                 let base = base.peek();
                 scroll_to_start(&base, &section_id_of(&base, index), TOP_GAP);
@@ -178,10 +177,7 @@ impl RenderOnce for Scrollspy01 {
                     .tabindex(0)
                     .role(Role::Region)
                     .aria_label("How to keep a starter")
-                    .on_scroll({
-                        let reading = reading;
-                        move |_| follow(&base.peek(), reading)
-                    })
+                    .on_scroll({ move |_| follow(&base.peek(), reading) })
                     .child(
                         div()
                             .look(Look::new().flex().flex_col().gap_6().pb_10())
@@ -250,11 +246,7 @@ impl RenderOnce for Scrollspy01 {
                                         current_of(reading.read().index == index),
                                         |parent, text| parent.aria_current(text),
                                     )
-                                    .on_click({
-                                        let go_to = go_to;
-                                        let index = index;
-                                        move |_| go_to(index)
-                                    })
+                                    .on_click({ move |_| go_to(index) })
                                     .child(PARTS[index].title)
                             })),
                     ),

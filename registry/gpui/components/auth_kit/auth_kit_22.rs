@@ -101,12 +101,6 @@ impl RenderOnce for AuthKit22 {
         let seconds = use_countdown(window, cx);
 
         let check = {
-            let error = error;
-            let is_open = is_open;
-            let password = password;
-            let proof = proof;
-            let seconds = seconds;
-            let wants_key = wants_key;
             move || {
                 let Some(given) = *proof.peek() else {
                     return;
@@ -125,20 +119,12 @@ impl RenderOnce for AuthKit22 {
         use_after(
             window,
             cx,
-            {
-                let proof = proof;
-                move || proof.read().is_some()
-            },
+            { move || proof.read().is_some() },
             WORK_MS,
             check,
         );
 
         let toggle_key = {
-            let error = error;
-            let is_open = is_open;
-            let password = password;
-            let seconds = seconds;
-            let wants_key = wants_key;
             move |_: ClickEvent| {
                 let is_trusted = *seconds.peek() > 0;
                 if is_trusted {
@@ -151,8 +137,6 @@ impl RenderOnce for AuthKit22 {
             }
         };
         let change_open = {
-            let is_open = is_open;
-            let proof = proof;
             move |next: bool| {
                 if !next {
                     proof.set(None);
@@ -161,17 +145,12 @@ impl RenderOnce for AuthKit22 {
             }
         };
         let change_password = {
-            let error = error;
-            let password = password;
             move |text: String| {
                 password.set(text);
                 error.set(None);
             }
         };
         let submit = {
-            let error = error;
-            let password = password;
-            let proof = proof;
             move |_: FormEvent| {
                 prevent_default();
                 if password.peek().is_empty() {
@@ -181,10 +160,7 @@ impl RenderOnce for AuthKit22 {
                 proof.set(Some(Proof::Password));
             }
         };
-        let use_passkey = {
-            let proof = proof;
-            move |_: ()| proof.set(Some(Proof::Passkey))
-        };
+        let use_passkey = { move |_: ()| proof.set(Some(Proof::Passkey)) };
 
         let is_trusted = seconds() > 0;
         let is_revealed = is_trusted && wants_key();
@@ -278,7 +254,6 @@ impl RenderOnce for AuthKit22 {
                                 Swap::new()
                                     .swap_key(is_revealed.to_string())
                                     .content({
-                                        let is_revealed = is_revealed;
                                         move || action_glyph_of(is_revealed)
                                     }),
                             )

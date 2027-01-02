@@ -272,7 +272,6 @@ impl RenderOnce for WeeklyReportPage {
         let shown_scope_value = shown_query.scope.value();
         let file_name = format!("tidewell-week-{}-{shown_scope_value}.csv", week.number);
         let change_week = {
-            let requested = requested;
             move |value: &'static str| {
                 let Some(week_id) = week_id_of(value) else {
                     return;
@@ -282,7 +281,6 @@ impl RenderOnce for WeeklyReportPage {
             }
         };
         let change_scope = {
-            let requested = requested;
             move |value: Option<String>| {
                 let Some(value) = value else {
                     return;

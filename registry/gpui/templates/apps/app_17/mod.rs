@@ -122,10 +122,7 @@ impl RenderOnce for App17 {
                     .at_container(px(768.0), |look| look.p_4()),
             )
             .tabindex(-1)
-            .on_key_down({
-                let desk = desk;
-                move |event: KeyDownEvent| act_on_key(&event, desk)
-            })
+            .on_key_down({ move |event: KeyDownEvent| act_on_key(&event, desk) })
             .child(
                 div()
                     .look(
@@ -159,7 +156,6 @@ impl RenderOnce for App17 {
                             .value(tab.label())
                             .segments(segments)
                             .on_value_change({
-                                let desk = desk;
                                 move |label: String| desk.write().open_tab(&label)
                             }),
                     )

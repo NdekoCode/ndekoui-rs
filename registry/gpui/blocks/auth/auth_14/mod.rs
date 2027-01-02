@@ -189,8 +189,6 @@ impl RenderOnce for Auth14 {
         let has_alerts = use_signal(window, cx, || true);
 
         let open_at = {
-            let is_dialog_open = is_dialog_open;
-            let stage = stage;
             move |next: Stage| {
                 stage.set(next);
                 is_dialog_open.set(true);
@@ -198,8 +196,6 @@ impl RenderOnce for Auth14 {
         };
 
         let turn_off = {
-            let is_on = is_on;
-            let is_turning_off = is_turning_off;
             move |_| {
                 is_on.set(false);
                 is_turning_off.set(false);
@@ -353,7 +349,6 @@ impl RenderOnce for Auth14 {
                                                 Swap::new()
                                                     .swap_key(on.to_string())
                                                     .content({
-                                                        let on = on;
                                                         move || {
                                                             Badge::new()
                                                                 .variant(state_badge_of(on))
@@ -376,7 +371,6 @@ impl RenderOnce for Auth14 {
                                                     .child(
                                                         Button::new()
                                                             .on_click({
-                                                                let open_at = open_at;
                                                                 move |_| open_at(Stage::Scan)
                                                             })
                                                             .child("Set up"),

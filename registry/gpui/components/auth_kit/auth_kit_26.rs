@@ -422,8 +422,6 @@ impl RenderOnce for AuthKit26 {
         let is_blocked = opening().is_some();
 
         let open = {
-            let opening = opening;
-            let timeouts = timeouts;
             move |organisation: &'static Organisation| {
                 opening.set(Some(organisation.id));
                 let finish = {
@@ -437,7 +435,6 @@ impl RenderOnce for AuthKit26 {
             }
         };
         let accept = {
-            let answers = answers;
             move |index: usize| {
                 answers.write()[index] = Answer::Joining;
                 timeouts.schedule(
@@ -509,13 +506,8 @@ impl RenderOnce for AuthKit26 {
                             .children(INVITATIONS.iter().enumerate().map(|(index, invitation)| {
                                 InvitationRow::new(invitation, current[index])
                                     .key(invitation.organisation.id)
-                                    .on_accept({
-                                        let accept = accept;
-                                        let index = index;
-                                        move |_| accept(index)
-                                    })
+                                    .on_accept({ move |_| accept(index) })
                                     .on_decline({
-                                        let answers = answers;
                                         move |_| answers.write()[index] = Answer::Declined
                                     })
                             })),
@@ -552,10 +544,7 @@ impl RenderOnce for AuthKit26 {
                                 Button::new()
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::Sm)
-                                    .on_click({
-                                        let answers = answers;
-                                        move |_| answers.write()[index] = Answer::Waiting
-                                    })
+                                    .on_click({ move |_| answers.write()[index] = Answer::Waiting })
                                     .child("Undo"),
                             )
                     }))

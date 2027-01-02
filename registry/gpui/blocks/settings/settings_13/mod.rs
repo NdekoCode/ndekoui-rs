@@ -61,7 +61,6 @@ impl RenderOnce for OfferRow {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { service, hub, .. } = self;
 
-        let hub = hub;
         div()
             .look(
                 Look::new()
@@ -129,7 +128,6 @@ impl RenderOnce for Offers {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { hub, .. } = self;
 
-        let hub = hub;
         let offered = hub.read().offered();
         let query = hub.read().query.clone();
         let kind = hub.read().kind.clone();
@@ -178,7 +176,6 @@ impl RenderOnce for Offers {
                                     .placeholder("Search a service")
                                     .value(query)
                                     .on_value_change({
-                                        let hub = hub;
                                         move |text: String| hub.write().query = text
                                     }),
                             ),
@@ -189,7 +186,6 @@ impl RenderOnce for Offers {
                             .value(kind)
                             .segments(kind_segments())
                             .on_value_change({
-                                let hub = hub;
                                 move |label: String| hub.write().kind = label
                             }),
                     ),
@@ -251,12 +247,8 @@ impl Settings13 {
 impl RenderOnce for Settings13 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let hub = use_signal(window, cx, Hub::new);
-        let is_working = use_memo(window, cx, {
-            let hub = hub;
-            move || hub.read().working.is_some()
-        });
+        let is_working = use_memo(window, cx, { move || hub.read().working.is_some() });
         use_cleanup_effect(window, cx, {
-            let hub = hub;
             move || {
                 if !is_working() {
                     return;

@@ -95,10 +95,7 @@ impl RenderOnce for ColorPicker03 {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
                             .disabled(is_same)
-                            .on_click({
-                                let color = color;
-                                move |_| color.set(first_color())
-                            })
+                            .on_click({ move |_| color.set(first_color()) })
                             .child(RotateCcwIcon::new())
                             .child("Reset"),
                     ),

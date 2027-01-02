@@ -122,8 +122,6 @@ impl RenderOnce for NumberInput {
         let typed = use_signal(window, cx, || None::<String>);
         let shown = typed().unwrap_or_else(|| value.round().to_string());
         let change = {
-            let field = field;
-            let store = store;
             move |text: String| {
                 let number = text.trim().parse::<i32>();
                 typed.set(Some(text));
@@ -134,7 +132,6 @@ impl RenderOnce for NumberInput {
             }
         };
         let press = {
-            let field = field;
             move |event: KeyDownEvent| {
                 hold_typing(&event);
                 let step = step_of(&event);

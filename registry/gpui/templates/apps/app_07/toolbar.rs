@@ -152,8 +152,6 @@ impl RenderOnce for Trail {
                                             parent.aria_current("page")
                                         })
                                         .on_click({
-                                            let folder = folder;
-                                            let store = store;
                                             move |_| {
                                                 act(store, |cabinet| {
                                                     cabinet.go_to(Place::Folder(folder))
@@ -191,7 +189,6 @@ impl RenderOnce for SearchField {
 
         let query = store.read().query.clone();
         let press = {
-            let store = store;
             move |event: KeyDownEvent| {
                 hold_typing(&event);
                 if html::key_of(&event) == WebKey::Escape {
@@ -328,10 +325,7 @@ impl RenderRoots for Selection {
                 Button::new()
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
-                    .on_click({
-                        let store = store;
-                        move |_| act(store, |cabinet| cabinet.start_moving())
-                    })
+                    .on_click({ move |_| act(store, |cabinet| cabinet.start_moving()) })
                     .child(FoldersIcon::new())
                     .child("Move"),
             )
@@ -339,10 +333,7 @@ impl RenderRoots for Selection {
                 Button::new()
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
-                    .on_click({
-                        let store = store;
-                        move |_| delete_selected(store)
-                    })
+                    .on_click({ move |_| delete_selected(store) })
                     .child(TrashIcon::new())
                     .child("Delete"),
             )
@@ -384,7 +375,6 @@ impl RenderOnce for Toolbar {
         let has_several = cabinet.selected.len() > 1;
         let segments = vec![Segment::new("grid", "Grid"), Segment::new("list", "List")];
         let change = {
-            let store = store;
             move |value: String| {
                 let look = look_from(&value);
                 act(store, |cabinet| cabinet.look = look);
@@ -419,10 +409,7 @@ impl RenderOnce for Toolbar {
                             .size(ButtonSize::IconSm)
                             .aria_label("Open the folders")
                             .data("sheet-open=folders", true)
-                            .on_click({
-                                let store = store;
-                                move |_| open_nav(store)
-                            })
+                            .on_click({ move |_| open_nav(store) })
                             .child(MenuIcon::new()),
                     )
                     .child(Trail::new(store))
@@ -430,20 +417,14 @@ impl RenderOnce for Toolbar {
                         Button::new()
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Sm)
-                            .on_click({
-                                let store = store;
-                                move |_| add_folder(store)
-                            })
+                            .on_click({ move |_| add_folder(store) })
                             .child(FolderPlusIcon::new())
                             .child("New folder"),
                     )
                     .child(
                         Button::new()
                             .size(ButtonSize::Sm)
-                            .on_click({
-                                let store = store;
-                                move |_| act(store, |cabinet| cabinet.start_upload())
-                            })
+                            .on_click({ move |_| act(store, |cabinet| cabinet.start_upload()) })
                             .child(UploadIcon::new())
                             .child("Upload"),
                     )

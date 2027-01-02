@@ -102,7 +102,6 @@ fn rotation_steps_of(active_index: Signal<usize>) -> Vec<AutoplayStep> {
     for index in 0..STORIES.len() {
         let next = index_after(index);
         steps.push(AutoplayStep::new(STORY_MS, {
-            let active_index = active_index;
             move || active_index.set(next)
         }));
     }
@@ -205,15 +204,12 @@ impl RenderOnce for Testimonials04 {
         let layer_rows = layers.rows();
 
         let show_by_person = {
-            let active_index = active_index;
-            let message = message;
             move |index: usize| {
                 active_index.set(index);
                 message.set(spoken_story_of(index));
             }
         };
         let pick = {
-            let show_by_person = show_by_person;
             move |story_id: String| {
                 let found = STORIES.iter().position(|story| story.id == story_id);
                 if let Some(index) = found {
@@ -222,8 +218,6 @@ impl RenderOnce for Testimonials04 {
             }
         };
         let show_previous = {
-            let active_index = active_index;
-            let show_by_person = show_by_person;
             move |_: ClickEvent| {
                 let previous = index_before(active_index());
                 show_by_person(previous);
@@ -234,7 +228,6 @@ impl RenderOnce for Testimonials04 {
             show_by_person(next);
         };
         let hold_under_pointer = {
-            let is_hovered = is_hovered;
             move |event: PointerEvent| {
                 if event.pointer_type() == "mouse" {
                     is_hovered.set(true);

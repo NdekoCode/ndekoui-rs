@@ -128,14 +128,12 @@ impl RenderOnce for Input43 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let today = use_today(window, cx);
         let unavailable = use_callback(window, cx, {
-            let today = today;
             move |date: CalendarDate| {
                 let now = *today.peek();
                 is_date_unavailable(date, now)
             }
         });
         let validate = use_callback(window, cx, {
-            let today = today;
             move |range: CalendarRange| {
                 let now = *today.peek();
                 validate_range(range, now)

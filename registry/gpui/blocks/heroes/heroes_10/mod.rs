@@ -98,9 +98,6 @@ impl RenderOnce for Heroes10 {
         let input_ref = use_signal(window, cx, || None::<FocusHandle>);
         let (pressed, press) = use_press::<&'static str>(window, cx);
         use_cleanup_effect(window, cx, {
-            let email = email;
-            let stack = stack;
-            let status = status;
             move || {
                 let is_busy = status() == MorphState::Busy;
                 if !is_busy {
@@ -119,9 +116,6 @@ impl RenderOnce for Heroes10 {
             }
         });
         let change_email = {
-            let email = email;
-            let error = error;
-            let has_tried_submit = has_tried_submit;
             move |value: String| {
                 let has_tried = *has_tried_submit.peek();
                 if has_tried {
@@ -131,11 +125,6 @@ impl RenderOnce for Heroes10 {
             }
         };
         let submit = {
-            let email = email;
-            let error = error;
-            let has_tried_submit = has_tried_submit;
-            let input_ref = input_ref;
-            let status = status;
             move || {
                 let next_error = email_error_of(&email.peek());
                 has_tried_submit.set(true);
@@ -148,9 +137,6 @@ impl RenderOnce for Heroes10 {
             }
         };
         let start_over = {
-            let email = email;
-            let error = error;
-            let status = status;
             move || {
                 email.set(String::new());
                 status.set(MorphState::Idle);
@@ -159,27 +145,19 @@ impl RenderOnce for Heroes10 {
             }
         };
         let start_another = {
-            let input_ref = input_ref;
-            let start_over = start_over;
             move |()| {
                 start_over();
                 focus_input(input_ref);
             }
         };
-        let add_demo_member = {
-            let stack = stack;
-            move || stack.with_mut(with_demo_join)
-        };
+        let add_demo_member = { move || stack.with_mut(with_demo_join) };
         let mut steps = vec![
             AutoplayStep::new(NEW_MEMBER_EVERY_MS, add_demo_member),
             AutoplayStep::new(NEW_MEMBER_EVERY_MS, add_demo_member),
         ];
         let typing = typing_steps(
             DEMO_EMAIL,
-            {
-                let email = email;
-                move |text: String| email.set(text)
-            },
+            { move |text: String| email.set(text) },
             DEMO_TYPING,
         );
         steps.extend(typing);

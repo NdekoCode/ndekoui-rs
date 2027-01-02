@@ -30,7 +30,6 @@ impl RenderOnce for ApprovalCard {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { approval, desk, .. } = self;
 
-        let desk = desk;
         div()
             .look(
                 Look::new()
@@ -85,10 +84,7 @@ impl RenderOnce for ApprovalCard {
                     .child(
                         Button::new()
                             .aria_keyshortcuts("A")
-                            .on_click({
-                                let desk = desk;
-                                move |_| desk.write().allow()
-                            })
+                            .on_click({ move |_| desk.write().allow() })
                             .child(approval.yes),
                     )
                     .child(

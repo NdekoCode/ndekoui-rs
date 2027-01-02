@@ -57,7 +57,6 @@ impl RenderOnce for Details {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Self { editor, .. } = self;
 
-        let editor = editor;
         let draft = editor.read().draft.clone();
         let name_error = editor.read().name_error.clone();
         let bio_error = editor.read().bio_error.clone();
@@ -80,7 +79,6 @@ impl RenderOnce for Details {
                             .invalid(name_error.is_some())
                             .child(FieldLabel::new().look(Look::new().mb_1p5()).child("Name"))
                             .child(Input::new().value(draft.name.clone()).on_value_change({
-                                let editor = editor;
                                 move |text: String| editor.write().change_name(text)
                             }))
                             .child(ErrorPresence::new().error(name_error)),
@@ -94,7 +92,6 @@ impl RenderOnce for Details {
                                     .value(draft.role.clone())
                                     .placeholder("What you do here")
                                     .on_value_change({
-                                        let editor = editor;
                                         move |text: String| editor.write().draft.role = text
                                     }),
                             ),
@@ -134,7 +131,6 @@ impl RenderOnce for Details {
                             .aria_invalid(has_bio_error)
                             .rows(3)
                             .on_value_change({
-                                let editor = editor;
                                 move |text: String| editor.write().change_bio(text)
                             }),
                     )
@@ -296,7 +292,6 @@ impl RenderOnce for Settings08 {
         let is_changed = editor.read().is_changed();
         let message = editor.read().spoken.clone();
         let save = {
-            let editor = editor;
             move |_: FormEvent| {
                 prevent_default();
                 let is_saved = editor.write().save();
@@ -368,10 +363,7 @@ impl RenderOnce for Settings08 {
                                             .r#type("button")
                                             .variant(ButtonVariant::Ghost)
                                             .disabled(!is_changed)
-                                            .on_click({
-                                                let editor = editor;
-                                                move |_| editor.write().discard()
-                                            })
+                                            .on_click({ move |_| editor.write().discard() })
                                             .child("Discard"),
                                     )
                                     .child(

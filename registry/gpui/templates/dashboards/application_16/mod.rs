@@ -140,8 +140,6 @@ impl RenderOnce for Application16 {
             focus_later("[data-menu-open]");
         };
         let navigate = {
-            let close_sidebar = close_sidebar;
-            let is_sheet_shown = is_sheet_shown;
             move |id: SectionId| {
                 active_id.set(id);
                 let glides = !should_reduce_motion();
@@ -154,7 +152,6 @@ impl RenderOnce for Application16 {
         let change_period = move |period: PeriodId| session.act(MarketingAction::PeriodSet(period));
         let sort_by = move |key: SortKey| session.act(MarketingAction::Sorted(key));
         let select_campaign = {
-            let selected_id = selected_id;
             move |id: &'static str| {
                 let is_selected = selected_id == Some(id);
                 if is_selected {

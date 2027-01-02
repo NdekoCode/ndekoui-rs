@@ -49,7 +49,6 @@ impl RenderOnce for SaveBar {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { matrix, .. } = self;
 
-        let matrix = matrix;
         div()
             .look(
                 Look::new()
@@ -84,10 +83,7 @@ impl RenderOnce for SaveBar {
             .child(
                 Button::new()
                     .variant(ButtonVariant::Ghost)
-                    .on_click({
-                        let matrix = matrix;
-                        move |_| matrix.write().discard()
-                    })
+                    .on_click({ move |_| matrix.write().discard() })
                     .child("Discard"),
             )
             .child(
@@ -126,7 +122,6 @@ impl RenderOnce for Settings11 {
         let reach = matrix.read().reach_text();
         let message = matrix.read().spoken.clone();
         let apply = {
-            let matrix = matrix;
             move |label: String| {
                 if let Some(preset) = Preset::named(&label) {
                     matrix.write().apply(preset);
@@ -204,7 +199,6 @@ impl RenderOnce for Settings11 {
                                             .id(pause_id)
                                             .checked(is_paused)
                                             .on_checked_change({
-                                                let matrix = matrix;
                                                 move |next: bool| matrix.write().is_paused = next
                                             }),
                                     ),

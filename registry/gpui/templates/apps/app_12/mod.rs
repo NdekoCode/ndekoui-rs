@@ -63,7 +63,6 @@ impl RenderOnce for App12 {
         let message = ledger.read().spoken.clone();
         let last = use_signal(window, cx, || ledger.peek().open_goal);
         let keep = {
-            let ledger = ledger;
             move || {
                 let now = ledger.peek().open_goal;
                 let before = std::mem::replace(&mut *last.write(), now);

@@ -48,8 +48,6 @@ impl RenderOnce for Input35 {
         let characters_left = MAX_LENGTH.saturating_sub(character_count);
         let character_word = character_word_of(characters_left);
         let change_code = {
-            let direction = direction;
-            let limit = limit;
             move |event: FormEvent| {
                 let next_length = js_length(&event.value());
                 let next_left = MAX_LENGTH.saturating_sub(next_length);

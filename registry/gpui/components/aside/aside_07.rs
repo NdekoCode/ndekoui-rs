@@ -462,10 +462,7 @@ impl RenderOnce for KeyboardShortcuts {
         let count_label = match_count_label(match_count);
         let trimmed = typed.trim();
         let empty_message = format!("No shortcut matches “{trimmed}”");
-        let change_query = {
-            let query = query;
-            move |next: String| query.set(next)
-        };
+        let change_query = { move |next: String| query.set(next) };
         let clear_query = move |_: ClickEvent| query.set(String::new());
         div()
             .look(Look::new().flex().flex_col().gap_5().p_5())

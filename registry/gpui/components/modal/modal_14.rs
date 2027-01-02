@@ -332,8 +332,6 @@ impl RenderRoots for PaymentRecordContent {
         let take_home = earned - fee;
         let payment_labels = payment_labels_of(is_paid());
         let toggle_paid = {
-            let is_paid = is_paid;
-            let payment = payment;
             move |_| {
                 let flip = {
                     let is_paid = is_paid;
@@ -346,10 +344,7 @@ impl RenderRoots for PaymentRecordContent {
                 payment.run(flip);
             }
         };
-        let export_invoice = {
-            let exporting = exporting;
-            move |_| exporting.run(|| {})
-        };
+        let export_invoice = { move |_| exporting.run(|| {}) };
         let rate = money(HOURLY_RATE);
         let rate_chip = format!("Hourly · {rate}");
         let worked = format!("{hours} h × {rate}");

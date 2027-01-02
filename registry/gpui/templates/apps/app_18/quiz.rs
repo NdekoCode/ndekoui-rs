@@ -149,7 +149,6 @@ impl RenderOnce for QuestionCard {
             ..
         } = self;
 
-        let course = course;
         let answer = course.read().answer_of(place);
         let is_checked = course.read().is_checked();
         let value = answer.map_or("", |choice| question.choices[choice]);
@@ -225,7 +224,6 @@ impl RenderOnce for Quiz {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { course, player, .. } = self;
 
-        let course = course;
         let current = course.read().current;
         let questions = course.read().lesson().questions;
         let is_checked = course.read().is_checked();
@@ -301,10 +299,7 @@ impl RenderOnce for Quiz {
                                 parent.child(
                                     Button::new()
                                         .variant(ButtonVariant::Outline)
-                                        .on_click({
-                                            let course = course;
-                                            move |_| course.write().retry()
-                                        })
+                                        .on_click({ move |_| course.write().retry() })
                                         .child(RotateCcwIcon::new())
                                         .child("Try again"),
                                 )

@@ -108,8 +108,6 @@ impl RenderOnce for Carousel04 {
         let is_end = index() == QUESTIONS.len();
         let has_answer = answers.read().get(index()).copied().flatten().is_some();
         let restart = {
-            let answers = answers;
-            let index = index;
             move |_: ClickEvent| {
                 answers.set(vec![None; QUESTIONS.len()]);
                 index.set(0);
@@ -148,10 +146,7 @@ impl RenderOnce for Carousel04 {
                 Carousel::new()
                     .aria_label("Questions")
                     .index(index())
-                    .on_index_change({
-                        let index = index;
-                        move |next: usize| index.set(next)
-                    })
+                    .on_index_change({ move |next: usize| index.set(next) })
                     .child(
                         CarouselContent::new()
                             .children(QUESTIONS.into_iter().enumerate().map(
@@ -180,9 +175,6 @@ impl RenderOnce for Carousel04 {
                                                         answers.read()[position] == Some(choice),
                                                     )
                                                     .on_click({
-                                                        let answers = answers;
-                                                        let index = index;
-                                                        let position = position;
                                                         move |_| {
                                                             answers.write()[position] =
                                                                 Some(choice);

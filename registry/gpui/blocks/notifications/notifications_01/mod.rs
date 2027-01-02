@@ -362,28 +362,24 @@ impl RenderOnce for Notifications01 {
         let bell_label = bell_label_of(unread_count);
         let unread_label = unread_label_of(unread_count);
         let open = {
-            let items = items;
             move |item_id: &'static str| {
                 let mut current = items.write();
                 mark_read(&mut current, item_id);
             }
         };
         let toggle = {
-            let items = items;
             move |item_id: &'static str| {
                 let mut current = items.write();
                 toggle_read(&mut current, item_id);
             }
         };
         let archive = {
-            let items = items;
             move |item_id: &'static str| {
                 let mut current = items.write();
                 current.retain(|item| item.id != item_id);
             }
         };
         let read_all = {
-            let items = items;
             move |_| {
                 let mut current = items.write();
                 mark_all_read(&mut current);

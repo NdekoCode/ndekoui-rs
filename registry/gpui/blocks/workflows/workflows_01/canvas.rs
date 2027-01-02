@@ -529,7 +529,6 @@ impl RenderRoots for Canvas {
         let step_keys = use_callback(window, cx, {
             let on_action = on_action.clone();
             let on_remove = on_remove.clone();
-            let orientation = orientation;
             move |(event, id): (KeyDownEvent, &'static str)| {
                 let key = html::key_of(&event);
                 let is_removal = key == WebKey::Delete || key == WebKey::Backspace;

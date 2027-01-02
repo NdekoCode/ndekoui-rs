@@ -15,7 +15,6 @@ fn current_minute() -> Moment {
 pub fn use_current_minute(window: &mut Window, cx: &mut App) -> Signal<Option<Moment>> {
     let minute = use_signal(window, cx, || None);
     use_effect(window, cx, {
-        let minute = minute;
         move || {
             minute.set(Some(current_minute()));
             spawn({

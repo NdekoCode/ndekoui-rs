@@ -125,11 +125,8 @@ impl RenderOnce for MemberRow {
         } = self;
 
         let presence = use_row_presence(window, cx, presence, motion);
-        let members = members;
         let member_id = member.id;
         let change_role = {
-            let member_id = member_id;
-            let members = members;
             move |role: RoleName| {
                 members.with_mut(|list| with_role(list, member_id, role));
             }
@@ -232,9 +229,7 @@ impl RenderOnce for InvitationRow {
         } = self;
 
         let presence = use_row_presence(window, cx, presence, motion);
-        let invitations = invitations;
         let revoke = {
-            let invitation = invitation;
             move |_| {
                 invitations.with_mut(|list| list.retain(|candidate| candidate.id != invitation.id));
             }

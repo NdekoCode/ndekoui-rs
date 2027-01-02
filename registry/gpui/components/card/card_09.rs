@@ -448,7 +448,6 @@ impl RenderOnce for DonePile {
             cx,
             (is_draining, range_id.clone(), reduces_motion),
             {
-                let has_dropped = has_dropped;
                 move |(is_draining, range_id, reduces_motion)| {
                     timeouts.clear_all();
                     if !is_draining {
@@ -716,18 +715,9 @@ impl RenderOnce for Card09 {
             window,
             cx,
             vec![
-                AutoplayStep::new(2600.0, {
-                    let range_id = range_id;
-                    move || range_id.set("month".to_string())
-                }),
-                AutoplayStep::new(3400.0, {
-                    let range_id = range_id;
-                    move || range_id.set("today".to_string())
-                }),
-                AutoplayStep::new(3000.0, {
-                    let range_id = range_id;
-                    move || range_id.set(FIRST_RANGE_ID.to_string())
-                }),
+                AutoplayStep::new(2600.0, { move || range_id.set("month".to_string()) }),
+                AutoplayStep::new(3400.0, { move || range_id.set("today".to_string()) }),
+                AutoplayStep::new(3000.0, { move || range_id.set(FIRST_RANGE_ID.to_string()) }),
             ],
             AutoplayOptions::new().loop_after(600.0),
         );

@@ -292,14 +292,8 @@ impl RenderOnce for Trace03 {
         let journal = use_signal(window, cx, Journal::new);
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
-        let is_live = use_memo(window, cx, {
-            let journal = journal;
-            move || journal.read().is_live
-        });
+        let is_live = use_memo(window, cx, { move || journal.read().is_live });
         use_cleanup_effect(window, cx, {
-            let base = base;
-            let is_live = is_live;
-            let journal = journal;
             move || {
                 if !*is_live.read() {
                     return;
@@ -320,7 +314,6 @@ impl RenderOnce for Trace03 {
             }
         });
         let toggle_live = {
-            let journal = journal;
             move |_: ClickEvent| {
                 let was_live = journal.peek().is_live;
                 journal.write().is_live = !was_live;
@@ -343,11 +336,7 @@ impl RenderOnce for Trace03 {
                                     .key(format!("{level:?}"))
                                     .look(chip_look())
                                     .aria_pressed(!journal.read().hidden.contains(&level))
-                                    .on_click({
-                                        let journal = journal;
-                                        let level = level;
-                                        move |_| journal.write().toggle_level(level)
-                                    })
+                                    .on_click({ move |_| journal.write().toggle_level(level) })
                                     .child(div().look(level.dot()).data("aria-hidden", true))
                                     .child(level.name())
                                     .child(
@@ -365,7 +354,6 @@ impl RenderOnce for Trace03 {
                                 .aria_label("Search the log")
                                 .value(journal.read().query.clone())
                                 .on_value_change({
-                                    let journal = journal;
                                     move |next: String| journal.write().query = next
                                 }),
                         ),
@@ -377,10 +365,7 @@ impl RenderOnce for Trace03 {
                                 Button::new()
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::Sm)
-                                    .on_click({
-                                        let journal = journal;
-                                        move |_| journal.write().clear()
-                                    })
+                                    .on_click({ move |_| journal.write().clear() })
                                     .child("Clear"),
                             )
                             .child(
@@ -427,11 +412,7 @@ impl RenderOnce for Trace03 {
                                 html::button()
                                     .look(line_look())
                                     .aria_expanded(journal.read().open == Some(line))
-                                    .on_click({
-                                        let journal = journal;
-                                        let line = line;
-                                        move |_| journal.write().toggle_line(line)
-                                    })
+                                    .on_click({ move |_| journal.write().toggle_line(line) })
                                     .child(
                                         div()
                                             .look(

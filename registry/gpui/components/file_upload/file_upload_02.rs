@@ -61,7 +61,6 @@ impl RenderOnce for FileUpload02 {
         let image_id = id_of(&files);
         let has_image = image_id.is_some();
         let remove_image = {
-            let actions = actions;
             move |_| {
                 let Some(id) = image_id.clone() else {
                     return;

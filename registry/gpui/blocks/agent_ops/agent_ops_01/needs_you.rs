@@ -115,8 +115,6 @@ impl RenderOnce for CalmMark {
         let element = use_signal(window, cx, || None::<FocusHandle>);
         let timeouts = use_timeouts(window, cx);
         use_effect(window, cx, {
-            let element = element;
-            let phase = phase;
             move || {
                 let Some(mounted) = element() else {
                     return;
@@ -288,7 +286,6 @@ impl RenderOnce for RequestItem {
                                     .size(ButtonSize::Sm)
                                     .aria_label(approve_label)
                                     .on_click({
-                                        let approval_id = approval_id;
                                         let on_decide = on_decide.clone();
                                         move |_| on_decide.call((approval_id, Decision::Approved))
                                     })

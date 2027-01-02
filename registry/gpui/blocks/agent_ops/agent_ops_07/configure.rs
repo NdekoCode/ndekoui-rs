@@ -285,7 +285,6 @@ impl RenderOnce for ToolRow {
         } = self;
 
         let set_on = {
-            let tool = tool;
             move |is_on: bool| {
                 on_action.call(BuilderAction::ToolSet { id: tool.id, is_on });
             }

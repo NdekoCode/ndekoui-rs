@@ -327,7 +327,6 @@ impl RenderOnce for DatePickerField {
         let is_open = use_signal(window, cx, || false);
         let trigger_label = long_date(start_of(date));
         let pick = {
-            let is_open = is_open;
             move |selection: DaySelection| {
                 let Some(picked) = picked_day_of(selection) else {
                     return;
@@ -415,9 +414,7 @@ impl RenderOnce for TimeSelectField {
             id, label, value, ..
         } = self;
 
-        let value = value;
         let pick = {
-            let value = value;
             move |next_value: Option<String>| {
                 if let Some(next_value) = next_value {
                     value.set(next_value);
@@ -584,9 +581,7 @@ impl RenderOnce for ColorField {
             ..
         } = self;
 
-        let color = color;
         let pick_color = {
-            let color = color;
             move |value: String| {
                 if let Some(picked) = EventColor::from_token(&value) {
                     color.set(picked);
@@ -759,17 +754,12 @@ impl RenderOnce for EventForm {
         let has_times = !all_day();
         let error_presence = use_presence(window, cx, has_error(), ERROR_FADE);
         let show_error = {
-            let error_text = error_text;
-            let has_error = has_error;
             move |message: String| {
                 error_text.set(message);
                 has_error.set(true);
             }
         };
         let pick_start_date = {
-            let end_date = end_date;
-            let has_error = has_error;
-            let start_date = start_date;
             move |date: CalendarDate| {
                 start_date.set(date);
                 if *end_date.peek() < date {
@@ -779,7 +769,6 @@ impl RenderOnce for EventForm {
             }
         };
         let pick_end_date = {
-            let end_date = end_date;
             move |date: CalendarDate| {
                 end_date.set(date);
                 has_error.set(false);
@@ -787,16 +776,7 @@ impl RenderOnce for EventForm {
         };
         let saved_id = event_id.clone();
         let handle_save = {
-            let all_day = all_day;
-            let color = color;
-            let description = description;
             let editor = editor.clone();
-            let end_date = end_date;
-            let end_time = end_time;
-            let location = location;
-            let start_date = start_date;
-            let start_time = start_time;
-            let title = title;
             move |_: FormEvent| {
                 prevent_default();
                 let times = times_of(

@@ -219,7 +219,6 @@ pub fn restart(timer: CopyValue<Option<Timer>>, task: impl FnOnce() + 'static, d
     stop(timer);
     let started = start_timeout(
         {
-            let timer = timer;
             move || {
                 timer.set(None);
                 task();
@@ -538,8 +537,6 @@ impl RenderOnce for RevokeButton {
         let faces = use_swap(window, cx, &armed, |armed: &bool| *armed);
         let face_rows = faces.rows();
         let press = {
-            let is_armed = is_armed;
-            let timer = timer;
             move |_| {
                 if *is_armed.peek() {
                     on_revoke.call(());

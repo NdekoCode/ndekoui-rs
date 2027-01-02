@@ -221,7 +221,6 @@ impl RenderOnce for OptionSwitch {
 
         let pressed_values = vec![value.to_string()];
         let change_value = {
-            let options = options;
             move |next_values: Vec<String>| {
                 let Some(picked) = picked_choice_of(options, &next_values) else {
                     return;

@@ -90,7 +90,6 @@ impl RenderOnce for MyStatus {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { office, .. } = self;
 
-        let office = office;
         let status = office.read().status;
         let room = room_of(office.read().my_room).name;
         DropdownMenu::new()
@@ -191,7 +190,6 @@ impl RenderRoots for CallTools {
             seconds, office, ..
         } = self;
 
-        let office = office;
         let has_mic = office.read().has_mic;
         let has_camera = office.read().has_camera;
         Roots::new()
@@ -216,10 +214,7 @@ impl RenderRoots for CallTools {
                     .aria_label(mic_label_of(has_mic))
                     .aria_pressed(has_mic)
                     .aria_keyshortcuts("M")
-                    .on_click({
-                        let office = office;
-                        move |_| office.write().toggle_mic()
-                    })
+                    .on_click({ move |_| office.write().toggle_mic() })
                     .map(|parent| {
                         if has_mic {
                             return parent.child(MicIcon::new());
@@ -234,10 +229,7 @@ impl RenderRoots for CallTools {
                     .aria_label(camera_label_of(has_camera))
                     .aria_pressed(has_camera)
                     .aria_keyshortcuts("V")
-                    .on_click({
-                        let office = office;
-                        move |_| office.write().toggle_camera()
-                    })
+                    .on_click({ move |_| office.write().toggle_camera() })
                     .child(VideoIcon::new()),
             )
             .child(
@@ -283,7 +275,6 @@ impl RenderOnce for CallBar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Self { office, .. } = self;
 
-        let office = office;
         let call = office.read().call;
         let can_call = office.read().can_call();
         div()

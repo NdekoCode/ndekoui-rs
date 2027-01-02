@@ -264,7 +264,6 @@ impl RenderOnce for Rating04 {
                                                     .step(RatingStep::Half)
                                                     .value(skill.own)
                                                     .on_value_change({
-                                                        let skills = skills;
                                                         move |next: f64| {
                                                             skills.write()[index].own = next
                                                         }

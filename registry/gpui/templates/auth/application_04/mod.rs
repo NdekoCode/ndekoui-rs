@@ -68,7 +68,6 @@ impl RenderOnce for Application04 {
         };
 
         let shown_flow = Drawing::new({
-            let current_flow = current_flow;
             move || match current_flow {
                 Flow::SignIn => SignInFlow::new()
                     .starts_focused(starts_focused)

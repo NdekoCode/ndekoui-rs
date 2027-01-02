@@ -494,7 +494,6 @@ impl RenderOnce for EmojiField {
         let count = items.len();
         use_reactive_effect(window, cx, (query.clone(), count), {
             let field = field.clone();
-            let is_repacking = is_repacking;
             move |(_, count)| {
                 field.repack(count);
                 is_repacking.set(true);
@@ -532,7 +531,6 @@ impl RenderOnce for EmojiField {
         }));
         let area = use_pointer_area(window, cx);
         let start_drag = {
-            let drag = drag;
             move |spot: PointerSpot| {
                 let point = Spot::from(spot.position);
                 drag.set(Some(Drag {
@@ -546,7 +544,6 @@ impl RenderOnce for EmojiField {
             }
         };
         let move_drag = {
-            let drag = drag;
             let field = field.clone();
             move |spot: PointerSpot| {
                 let Some(mut current) = drag.cloned() else {
@@ -586,7 +583,6 @@ impl RenderOnce for EmojiField {
             }
         };
         let end_drag = {
-            let drag = drag;
             let field = field.clone();
             move || {
                 let ended = drag.cloned();
@@ -615,7 +611,6 @@ impl RenderOnce for EmojiField {
             }
         };
         let move_focus = {
-            let active_glyph = active_glyph;
             let field = field.clone();
             move |event: KeyDownEvent, index: usize| {
                 let key = html::key_of(&event);
@@ -670,7 +665,6 @@ impl RenderOnce for EmojiField {
                     .tabindex(tab_index_of(item.glyph == focusable))
                     .on_click({
                         let field = field.clone();
-                        let drag = drag;
                         move |_| {
                             let was_dragged = drag.peek().is_some_and(|drag| drag.has_moved);
                             if !was_dragged {
@@ -682,11 +676,7 @@ impl RenderOnce for EmojiField {
                         let move_focus = move_focus.clone();
                         move |event| move_focus(event, index)
                     })
-                    .on_focus({
-                        let active_glyph = active_glyph;
-                        let item = item;
-                        move |_| active_glyph.set(item.glyph)
-                    })
+                    .on_focus({ move |_| active_glyph.set(item.glyph) })
                     .child(item.glyph)
             }))
             .when(is_empty, |parent| {

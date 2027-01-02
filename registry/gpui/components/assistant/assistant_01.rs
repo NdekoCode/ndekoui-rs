@@ -154,10 +154,6 @@ impl RenderOnce for Assistant01 {
         let has_draft = !draft.read().trim().is_empty();
 
         use_delay(window, cx, is_thinking, REPLY_MS, {
-            let is_open = is_open;
-            let is_thinking = is_thinking;
-            let messages = messages;
-            let unread = unread;
             move || {
                 let text = next_reply(&messages.peek()).to_string();
                 messages.write().push(Message {
@@ -172,8 +168,6 @@ impl RenderOnce for Assistant01 {
         });
 
         let send = {
-            let draft = draft;
-            let messages = messages;
             move |_: FormEvent| {
                 prevent_default();
                 let text = draft.peek().trim().to_string();
@@ -190,15 +184,12 @@ impl RenderOnce for Assistant01 {
             }
         };
         let hide = {
-            let is_open = is_open;
-            let launcher = launcher;
             move || {
                 is_open.set(false);
                 focus_on(&launcher.peek());
             }
         };
         let show = {
-            let unread = unread;
             move |_| {
                 unread.set(0);
                 is_open.set(true);
@@ -279,7 +270,6 @@ impl RenderOnce for Assistant01 {
                     .aria_label("Assistant")
                     .inert(!open)
                     .on_key_down({
-                        let hide = hide;
                         move |event: KeyDownEvent| {
                             if html::key_of(&event) == WebKey::Escape {
                                 hide();

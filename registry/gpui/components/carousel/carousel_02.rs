@@ -124,8 +124,6 @@ impl RenderOnce for StepTimer {
         let left = use_signal(window, cx, || seconds);
         let is_running = use_signal(window, cx, || false);
         use_cleanup_effect(window, cx, {
-            let is_running = is_running;
-            let left = left;
             move || {
                 let now = left();
                 let is_ticking = is_running() && now > 0;
@@ -143,8 +141,6 @@ impl RenderOnce for StepTimer {
             }
         });
         let toggle = {
-            let is_running = is_running;
-            let left = left;
             move |_: ClickEvent| {
                 if left() == 0 {
                     left.set(seconds);
@@ -250,11 +246,7 @@ impl RenderOnce for Carousel02 {
                         .look(part_look())
                         .aria_label(format!("Go to {}", step.title))
                         .when(position == index(), |parent| parent.aria_current("step"))
-                        .on_click({
-                            let index = index;
-                            let position = position;
-                            move |_| index.set(position)
-                        })
+                        .on_click({ move |_| index.set(position) })
                         .child(div().look(cn([part_fill_look(), fill_style_of(position, index())])))
                 }),
             ))
@@ -263,10 +255,7 @@ impl RenderOnce for Carousel02 {
                     .look(Look::new().mt_5())
                     .aria_label("Steps")
                     .index(index())
-                    .on_index_change({
-                        let index = index;
-                        move |next: usize| index.set(next)
-                    })
+                    .on_index_change({ move |next: usize| index.set(next) })
                     .child(
                         CarouselContent::new().children(STEPS.into_iter().map(|step| {
                             CarouselItem::new()

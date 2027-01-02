@@ -534,7 +534,6 @@ impl RenderOnce for FileUpload10 {
                                                         .variant(ButtonVariant::Outline)
                                                         .size(ButtonSize::Sm)
                                                         .on_click({
-                                                            let actions = actions;
                                                             move |_| actions.clear_files()
                                                         })
                                                         .child(
@@ -549,7 +548,6 @@ impl RenderOnce for FileUpload10 {
                                                 ),
                                         )
                                         .child(FileList::new(rows, motion).on_remove({
-                                            let actions = actions;
                                             move |id: String| actions.remove_file(&id)
                                         }))
                                         .when(can_add_more, |parent| {

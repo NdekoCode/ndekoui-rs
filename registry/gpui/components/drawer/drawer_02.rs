@@ -204,15 +204,12 @@ impl RenderOnce for Drawer02 {
         let picked = use_signal(window, cx, || None::<&'static str>);
         let held = use_signal(window, cx, || None::<&'static str>);
         let open_dock = {
-            let is_open = is_open;
-            let picked = picked;
             move |name: &'static str| {
                 picked.set(Some(name));
                 is_open.set(true);
             }
         };
         let hold = {
-            let held = held;
             move |name: &'static str| {
                 let is_held = held() == Some(name);
                 if is_held {
@@ -262,8 +259,6 @@ impl RenderOnce for Drawer02 {
                                 format!("{}, {}", dock.name, bikes_text_of(dock)),
                             )
                             .on_click({
-                                let dock = dock;
-                                let open_dock = open_dock;
                                 move |_| open_dock(dock.name)
                             })
                             .child(MapPinIcon::new().look(Look::new().size_3p5()))
@@ -326,7 +321,6 @@ impl RenderOnce for Drawer02 {
                                                     Button::new()
                                                         .disabled(dock.bikes == 0)
                                                         .on_click({
-                                                            let dock = dock;
                                                             move |_| hold(dock.name)
                                                         })
                                                         .child(reserve_label_of(held() == Some(dock.name))),
@@ -359,8 +353,6 @@ impl RenderOnce for Drawer02 {
                                                                         html::button()
                                                                             .look(row_look())
                                                                             .on_click({
-                                                                                let dock = dock;
-                                                                                let picked = picked;
                                                                                 move |_| picked.set(Some(dock.name))
                                                                             })
                                                                             .child(

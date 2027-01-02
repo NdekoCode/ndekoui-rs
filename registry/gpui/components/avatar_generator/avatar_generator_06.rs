@@ -120,7 +120,6 @@ impl RenderOnce for AvatarGenerator06 {
         let upload_problem = upload.errors.read().first().cloned().unwrap_or_default();
 
         use_cleanup_effect(window, cx, {
-            let state = state;
             move || match state() {
                 MorphState::Idle => {}
                 MorphState::Busy => {
@@ -147,10 +146,6 @@ impl RenderOnce for AvatarGenerator06 {
         });
 
         let save = {
-            let is_missing = is_missing;
-            let name = name;
-            let problem = problem;
-            let state = state;
             move |_: FormEvent| {
                 prevent_default();
                 let found = name_problem_of(&name.peek());
@@ -220,7 +215,6 @@ impl RenderOnce for AvatarGenerator06 {
                                         .aria_invalid(!problem().is_empty())
                                         .value(name())
                                         .on_value_change({
-                                            let problem = problem;
                                             move |next: String| {
                                                 name.set(next);
                                                 problem.set("");
@@ -258,10 +252,7 @@ impl RenderOnce for AvatarGenerator06 {
                                         html::button()
                                             .look(drop_zone_look())
                                             .data("dragging", *upload.is_dragging.read())
-                                            .on_click({
-                                                let actions = actions;
-                                                move |_| actions.open_file_dialog()
-                                            })
+                                            .on_click({ move |_| actions.open_file_dialog() })
                                             .child(
                                                 ImageUpIcon::new().look(
                                                     Look::new()
@@ -345,11 +336,7 @@ impl RenderOnce for AvatarGenerator06 {
                                             .label(format!("Avatar {}", index + 1))
                                             .shows_label(false)
                                             .is_selected(chosen() == art_at(page(), index))
-                                            .on_pick({
-                                                let chosen = chosen;
-                                                let page = page;
-                                                move |_| chosen.set(art_at(page(), index))
-                                            })
+                                            .on_pick({ move |_| chosen.set(art_at(page(), index)) })
                                     })),
                             )
                             .child(

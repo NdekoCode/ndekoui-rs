@@ -117,7 +117,6 @@ impl RenderOnce for AuthKit01 {
         let is_asking_passkey = current == Some(Way::Passkey);
 
         use_cleanup_effect(window, cx, {
-            let busy = busy;
             move || {
                 let Some(way) = busy() else {
                     return;
@@ -135,17 +134,12 @@ impl RenderOnce for AuthKit01 {
         });
 
         let change_email = {
-            let email = email;
-            let error = error;
             move |value: String| {
                 email.set(value);
                 error.set(None);
             }
         };
         let submit = {
-            let busy = busy;
-            let email = email;
-            let error = error;
             move |_: FormEvent| {
                 prevent_default();
                 if busy.peek().is_some() {
@@ -195,7 +189,6 @@ impl RenderOnce for AuthKit01 {
                             .size(ButtonSize::Lg)
                             .disabled(is_busy)
                             .on_click({
-                                let busy = busy;
                                 let provider = provider.clone();
                                 move |_| busy.set(Some(provider.way))
                             })

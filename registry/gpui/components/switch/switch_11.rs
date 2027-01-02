@@ -41,14 +41,8 @@ impl RenderOnce for Switch11 {
         let look = cn([side_icon_look(), light_tone]);
         let checked = is_dark();
         let look_2 = cn([side_icon_look(), dark_tone]);
-        let choose_light = {
-            let is_dark = is_dark;
-            move |_| is_dark.set(false)
-        };
-        let choose_dark = {
-            let is_dark = is_dark;
-            move |_| is_dark.set(true)
-        };
+        let choose_light = { move |_| is_dark.set(false) };
+        let choose_dark = { move |_| is_dark.set(true) };
         div()
             .look(Look::new().flex().items_center().gap_2())
             .child(

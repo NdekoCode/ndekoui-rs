@@ -118,7 +118,6 @@ impl RenderOnce for Button63 {
         let swap_rows = swap.rows();
         let text = text_when(is_copied(), "Install command copied");
         let copy_command = {
-            let is_copied = is_copied;
             move |_| {
                 spawn({
                     let is_copied = is_copied;

@@ -147,12 +147,10 @@ impl RenderRoots for Watchlist {
     fn render_roots(self, _: &mut Window, _: &mut App) -> Roots {
         let Self { desk, .. } = self;
 
-        let desk = desk;
         let rows = desk.read().watch_rows();
         let is_empty = rows.is_empty();
         let query = desk.read().query.clone();
         let walk = {
-            let desk = desk;
             move |event: KeyDownEvent| {
                 let step = step_of(&html::key_of(&event).to_string());
                 if step == 0 {
@@ -172,10 +170,7 @@ impl RenderRoots for Watchlist {
                         .aria_label("Search the watchlist")
                         .placeholder("Symbol or company")
                         .value(query)
-                        .on_value_change({
-                            let desk = desk;
-                            move |text: String| desk.write().query = text
-                        }),
+                        .on_value_change({ move |text: String| desk.write().query = text }),
                 ),
             )
             .child(
@@ -195,10 +190,9 @@ impl RenderRoots for Watchlist {
                     .aria_label("Symbols, arrow keys move between them")
                     .on_key_down(walk)
                     .children(rows.into_iter().map(|row| {
-                        WatchButton::new(row.clone()).key(row.index).on_open({
-                            let desk = desk;
-                            move |index: usize| desk.write().open_listing(index)
-                        })
+                        WatchButton::new(row.clone())
+                            .key(row.index)
+                            .on_open({ move |index: usize| desk.write().open_listing(index) })
                     }))
                     .when(is_empty, |parent| {
                         parent.child(

@@ -201,8 +201,6 @@ impl RenderOnce for Trading22 {
                     .size(ButtonSize::Sm)
                     .disabled(is_first)
                     .on_click({
-                        let fall = fall;
-                        let loan = loan;
                         move |_| {
                             fall.set(0.0);
                             loan.set(FIRST_LOAN);

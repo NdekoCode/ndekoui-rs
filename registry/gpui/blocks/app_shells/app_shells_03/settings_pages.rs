@@ -266,7 +266,6 @@ impl RenderOnce for ProfilePage {
                             .line("Shown on tasks, comments and timesheets")
                             .value(full_name)
                             .on_save({
-                                let settings = settings;
                                 move |next: String| settings.write().full_name = next
                             }),
                     )
@@ -276,7 +275,6 @@ impl RenderOnce for ProfilePage {
                             .line("A few words under your name in member lists")
                             .value(job_title)
                             .on_save({
-                                let settings = settings;
                                 move |next: String| settings.write().title = next
                             }),
                     )
@@ -287,7 +285,6 @@ impl RenderOnce for ProfilePage {
                             .value(email)
                             .input_type("email")
                             .on_save({
-                                let settings = settings;
                                 move |next: String| settings.write().email = next
                             }),
                     ),
@@ -360,7 +357,6 @@ impl RenderOnce for PreferencesPage {
                         .line("Used by timesheets, cycles and date pickers")
                         .value(week_start)
                         .on_value_change({
-                            let settings = settings;
                             move |next: &'static str| settings.write().week_start = next
                         }),
                 ),
@@ -374,7 +370,6 @@ impl RenderOnce for PreferencesPage {
                             .line("A notice when you open a task in progress without a timer")
                             .checked(remind_to_track)
                             .on_checked_change({
-                                let settings = settings;
                                 move |next: bool| settings.write().remind_to_track = next
                             }),
                     )
@@ -384,7 +379,6 @@ impl RenderOnce for PreferencesPage {
                             .line("After 10 minutes without keyboard or pointer activity")
                             .checked(stop_when_idle)
                             .on_checked_change({
-                                let settings = settings;
                                 move |next: bool| settings.write().stop_when_idle = next
                             }),
                     )
@@ -442,7 +436,6 @@ impl RenderOnce for NotificationsPage {
                             .line("When someone assigns you a task")
                             .checked(mail_assignments)
                             .on_checked_change({
-                                let settings = settings;
                                 move |next: bool| settings.write().mail_assignments = next
                             }),
                     )
@@ -452,7 +445,6 @@ impl RenderOnce for NotificationsPage {
                             .line("When someone writes your name in a comment")
                             .checked(mail_mentions)
                             .on_checked_change({
-                                let settings = settings;
                                 move |next: bool| settings.write().mail_mentions = next
                             }),
                     )
@@ -462,7 +454,6 @@ impl RenderOnce for NotificationsPage {
                             .line("Your hours and finished tasks, every Monday morning")
                             .checked(mail_weekly_summary)
                             .on_checked_change({
-                                let settings = settings;
                                 move |next: bool| {
                                     settings.write().mail_weekly_summary = next;
                                 }
@@ -478,7 +469,6 @@ impl RenderOnce for NotificationsPage {
                             .line("Every new comment on a task you own")
                             .checked(app_comments)
                             .on_checked_change({
-                                let settings = settings;
                                 move |next: bool| settings.write().app_comments = next
                             }),
                     )
@@ -533,20 +523,14 @@ impl RenderOnce for TeamGeneralPage {
                             .label("Name")
                             .line("Shown in the sidebar and in every switcher")
                             .value(team_name)
-                            .on_save({
-                                let settings = settings;
-                                move |next: String| settings.write().team_name = next
-                            }),
+                            .on_save({ move |next: String| settings.write().team_name = next }),
                     )
                     .child(
                         InlineTextRow::new(validate_team_key)
                             .label("Key")
                             .line("The prefix of task numbers, such as LAT-142")
                             .value(team_key)
-                            .on_save({
-                                let settings = settings;
-                                move |next: String| settings.write().team_key = next
-                            }),
+                            .on_save({ move |next: String| settings.write().team_key = next }),
                     ),
             )
             .child(
@@ -947,9 +931,6 @@ impl RenderOnce for PropertyList {
         let field_label = format!("Name of the new {kind}");
         let add_label = format!("Add {kind}");
         let start_adding = {
-            let draft = draft;
-            let error = error;
-            let is_adding = is_adding;
             move |_: ClickEvent| {
                 draft.set(String::new());
                 error.set(None);
@@ -957,17 +938,12 @@ impl RenderOnce for PropertyList {
             }
         };
         let change_draft = {
-            let draft = draft;
-            let error = error;
             move |next: String| {
                 draft.set(next);
                 error.set(None);
             }
         };
         let add_value = {
-            let draft = draft;
-            let error = error;
-            let kind = kind;
             move |_: FormEvent| {
                 prevent_default();
                 let name = draft.peek().trim().to_string();
@@ -1009,8 +985,6 @@ impl RenderOnce for PropertyList {
                                             .aria_invalid(has_error)
                                             .on_value_change(change_draft)
                                             .on_key_down({
-                                                let error = error;
-                                                let is_adding = is_adding;
                                                 move |event: KeyDownEvent| {
                                                     stop_on_escape(event, is_adding, error)
                                                 }

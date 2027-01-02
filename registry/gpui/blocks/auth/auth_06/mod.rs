@@ -59,9 +59,6 @@ impl RenderOnce for Auth06 {
         let team = use_signal(window, cx, || TEAM_TYPES[0].to_string());
 
         use_delay(window, cx, is_creating, CREATE_MS, {
-            let has_moved = has_moved;
-            let is_creating = is_creating;
-            let step = step;
             move || {
                 is_creating.set(false);
                 has_moved.set(true);
@@ -70,13 +67,6 @@ impl RenderOnce for Auth06 {
         });
 
         let submit = {
-            let email = email;
-            let email_error = email_error;
-            let is_creating = is_creating;
-            let person = person;
-            let person_error = person_error;
-            let workspace = workspace;
-            let workspace_error = workspace_error;
             move |_: FormEvent| {
                 prevent_default();
                 if is_creating() {
@@ -100,12 +90,6 @@ impl RenderOnce for Auth06 {
         };
 
         let start_again = {
-            let color = color;
-            let email = email;
-            let person = person;
-            let step = step;
-            let team = team;
-            let workspace = workspace;
             move |_| {
                 workspace.set(String::new());
                 person.set(String::new());
@@ -166,10 +150,6 @@ impl RenderOnce for Auth06 {
                                         StepSwap::new()
                                             .step_key(step())
                                             .content({
-                                                let color = color;
-                                                let person = person;
-                                                let team = team;
-                                                let workspace = workspace;
                                                 move || {
                                                     if is_form {
                                                         Roots::new()

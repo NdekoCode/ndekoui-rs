@@ -170,17 +170,12 @@ impl RenderOnce for Table19 {
         let page_value = current_page as f64;
         let total_value = total_pages as f64;
         let sort = {
-            let page_index = page_index;
-            let sorting = sorting;
             move |column: AccountColumn| {
                 sorting.with_mut(|current| *current = next_sorting(*current, column));
                 page_index.set(0);
             }
         };
         let change_page_size = {
-            let index = index;
-            let page_index = page_index;
-            let size = size;
             move |value: Option<String>| {
                 let Some(value) = value else {
                     return;
@@ -250,8 +245,6 @@ impl RenderOnce for Table19 {
                                             .size(ButtonSize::Icon)
                                             .variant(ButtonVariant::Outline)
                                             .on_click({
-                                                let index = index;
-                                                let page_index = page_index;
                                                 move |_| page_index.set(index.saturating_sub(1))
                                             })
                                             .disabled(cannot_go_back)
@@ -271,8 +264,6 @@ impl RenderOnce for Table19 {
                                             .size(ButtonSize::Icon)
                                             .variant(ButtonVariant::Ghost)
                                             .on_click({
-                                                let page_index = page_index;
-                                                let page_number = page_number;
                                                 move |_| page_index.set(index_of(page_number))
                                             })
                                             .when_some(

@@ -1146,10 +1146,11 @@ impl RenderOnce for Agent03 {
             .child(
                 div()
                     .look(Look::new().flex().h_7().items_center().justify_end())
-                    .child(ReplayButton::new().is_shown(can_replay).on_replay({
-                        let session = session;
-                        move |_| session.restart()
-                    })),
+                    .child(
+                        ReplayButton::new()
+                            .is_shown(can_replay)
+                            .on_replay({ move |_| session.restart() }),
+                    ),
             )
             .child(LiveRegion::new().message(spoken))
             .child(session.probe())
@@ -1363,7 +1364,6 @@ fn edge_path(
     let shown = use_signal(window, cx, || edge.shape);
     let running = use_signal(window, cx, || None::<Task>);
     use_reactive_effect(window, cx, (edge.shape, glide), {
-        let shown = shown;
         move |(shape, glide)| {
             let current = *shown.peek();
             if current == shape {

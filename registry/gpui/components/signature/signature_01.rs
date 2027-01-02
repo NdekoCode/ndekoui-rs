@@ -66,9 +66,6 @@ impl RenderOnce for Signature01 {
         let is_saved = use_signal(window, cx, || false);
         let problem = use_signal(window, cx, || "");
         let save = {
-            let is_saved = is_saved;
-            let problem = problem;
-            let strokes = strokes;
             move |_| {
                 if is_signed(&strokes.peek()) {
                     is_saved.set(true);
@@ -180,10 +177,7 @@ impl RenderOnce for Signature01 {
                                         .label("Pen")
                                         .value(weight())
                                         .segments(weight_segments())
-                                        .on_value_change({
-                                            let weight = weight;
-                                            move |next| weight.set(next)
-                                        }),
+                                        .on_value_change({ move |next| weight.set(next) }),
                                 ),
                         )
                         .child(
@@ -192,7 +186,6 @@ impl RenderOnce for Signature01 {
                                 .weight(weight_of(&weight.read()))
                                 .invalid(!problem().is_empty())
                                 .on_strokes_change({
-                                    let problem = problem;
                                     move |next| {
                                         strokes.set(next);
                                         problem.set("");

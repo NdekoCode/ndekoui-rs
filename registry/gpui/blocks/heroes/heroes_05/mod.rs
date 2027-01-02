@@ -34,7 +34,6 @@ fn close(script: CopyValue<Option<Script>>) {
 }
 
 async fn listen(progress: Signal<f64>, script: Script) {
-    let progress = progress;
     loop {
         let received = script.recv::<f64>().await;
         let Ok(next) = received else {
@@ -67,10 +66,6 @@ impl RenderOnce for Heroes05 {
         let progress = use_signal(window, cx, || 0.0_f64);
         let script = use_hook(window, cx, || CopyValue::new(None::<Script>));
         use_effect(window, cx, {
-            let is_mounted = is_mounted;
-            let mark = mark;
-            let progress = progress;
-            let script = script;
             move || {
                 let has_mounted = is_mounted();
                 if !has_mounted {

@@ -200,46 +200,23 @@ impl RenderOnce for Popover10 {
             character_ms: 110.0,
         };
         let mut steps = vec![
-            AutoplayStep::new(2600.0, {
-                let field = field;
-                move || field.glide_to(PARTY)
-            }),
-            AutoplayStep::new(1100.0, {
-                let field = field;
-                move || field.pick(PARTY)
-            }),
-            AutoplayStep::new(1900.0, {
-                let field = field;
-                move || field.glide_to(ROCKET)
-            }),
-            AutoplayStep::new(1100.0, {
-                let field = field;
-                move || field.pick(ROCKET)
-            }),
+            AutoplayStep::new(2600.0, { move || field.glide_to(PARTY) }),
+            AutoplayStep::new(1100.0, { move || field.pick(PARTY) }),
+            AutoplayStep::new(1900.0, { move || field.glide_to(ROCKET) }),
+            AutoplayStep::new(1100.0, { move || field.pick(ROCKET) }),
             AutoplayStep::new(1700.0, hold),
         ];
         steps.extend(typing_steps(
             "heart",
-            {
-                let query = query;
-                move |typed| query.set(typed)
-            },
+            { move |typed| query.set(typed) },
             typing,
         ));
-        steps.push(AutoplayStep::new(1100.0, {
-            let field = field;
-            move || field.pick(HEART)
-        }));
+        steps.push(AutoplayStep::new(1100.0, { move || field.pick(HEART) }));
         steps.push(AutoplayStep::new(1600.0, {
-            let query = query;
             move || query.set(String::new())
         }));
         steps.push(AutoplayStep::new(1800.0, hold));
         let start_over = {
-            let draft = draft;
-            let flights = flights;
-            let is_open = is_open;
-            let query = query;
             move || {
                 draft.set(rest_draft());
                 query.set(String::new());
@@ -258,8 +235,6 @@ impl RenderOnce for Popover10 {
         let message_field = format!("#{field_id}");
         let current_draft = draft();
         let land = use_callback(window, cx, {
-            let draft = draft;
-            let flights = flights;
             move |(id, glyph): (u32, &'static str)| {
                 flights.write().retain(|flight| flight.id != id);
                 let current = draft.cloned();
@@ -267,8 +242,6 @@ impl RenderOnce for Popover10 {
             }
         });
         let change_open = use_callback(window, cx, {
-            let focuses_on_open = focuses_on_open;
-            let is_open = is_open;
             move |(next, _reason): (bool, OpenChangeReason)| {
                 if next {
                     focuses_on_open.set(true);
@@ -307,7 +280,6 @@ impl RenderOnce for Popover10 {
         let selected_field = message_field.clone();
         let focused_search = search_id.clone();
         let focus_search_on_open = use_callback(window, cx, {
-            let focuses_on_open = focuses_on_open;
             move |_: Option<InteractionType>| {
                 let focuses = *focuses_on_open.peek();
                 if !focuses {
@@ -317,7 +289,6 @@ impl RenderOnce for Popover10 {
             }
         });
         let reach_field_from_search = {
-            let field = field;
             move |event: KeyDownEvent| {
                 if html::key_of(&event) != WebKey::ArrowDown {
                     return;
@@ -390,7 +361,6 @@ impl RenderOnce for Popover10 {
                                                 .placeholder("Search emoji")
                                                 .value(query())
                                                 .on_value_change({
-                                                    let query = query;
                                                     move |typed: String| query.set(typed)
                                                 })
                                                 .on_key_down(reach_field_from_search),

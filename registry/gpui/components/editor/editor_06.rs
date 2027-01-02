@@ -180,9 +180,6 @@ impl RenderOnce for Editor06 {
         let is_open = open_count_of(&current) > 0;
         let shown = SUGGESTIONS[active()];
         let change = {
-            let active = active;
-            let history = history;
-            let verdicts = verdicts;
             move |next: Verdicts| {
                 let before = *verdicts.peek();
                 history.write().push(before);
@@ -194,9 +191,6 @@ impl RenderOnce for Editor06 {
             }
         };
         let settle = {
-            let active = active;
-            let change = change;
-            let verdicts = verdicts;
             move |verdict: Verdict| {
                 let mut next = *verdicts.peek();
                 next[*active.peek()] = Some(verdict);
@@ -204,15 +198,12 @@ impl RenderOnce for Editor06 {
             }
         };
         let settle_all = {
-            let verdicts = verdicts;
             move |verdict: Verdict| {
                 let next = filled(&verdicts.peek(), verdict);
                 change(next);
             }
         };
         let step = {
-            let active = active;
-            let verdicts = verdicts;
             move |is_forward: bool| {
                 let next = step_from(&verdicts.peek(), *active.peek(), is_forward);
                 if let Some(index) = next {
@@ -221,8 +212,6 @@ impl RenderOnce for Editor06 {
             }
         };
         let undo = {
-            let active = active;
-            let history = history;
             move |_| {
                 let before = history.write().pop();
                 if let Some(before) = before {
@@ -335,10 +324,7 @@ impl RenderOnce for Editor06 {
                                                         .variant(ButtonVariant::Ghost)
                                                         .size(ButtonSize::IconSm)
                                                         .aria_label("Previous suggestion")
-                                                        .on_click({
-                                                            let step = step;
-                                                            move |_| step(false)
-                                                        })
+                                                        .on_click({ move |_| step(false) })
                                                         .child(ChevronUpIcon::new()),
                                                 )
                                                 .child(
@@ -357,10 +343,7 @@ impl RenderOnce for Editor06 {
                                         .child(
                                             Button::new()
                                                 .size(ButtonSize::Sm)
-                                                .on_click({
-                                                    let settle = settle;
-                                                    move |_| settle(Verdict::Accepted)
-                                                })
+                                                .on_click({ move |_| settle(Verdict::Accepted) })
                                                 .child(CheckIcon::new())
                                                 .child("Accept"),
                                         )
@@ -382,7 +365,6 @@ impl RenderOnce for Editor06 {
                                                 .variant(ButtonVariant::Ghost)
                                                 .size(ButtonSize::Sm)
                                                 .on_click({
-                                                    let settle_all = settle_all;
                                                     move |_| settle_all(Verdict::Accepted)
                                                 })
                                                 .child("Accept all"),

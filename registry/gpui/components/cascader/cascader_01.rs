@@ -121,8 +121,6 @@ impl RenderOnce for PlaceOption {
         let id = option_id_of(&base.peek(), &path);
         let path = use_signal(window, cx, || path);
         let step = {
-            let choice = choice;
-            let path = path;
             move |_: ClickEvent| {
                 let path = path.peek().clone();
                 choice.write().step(path);
@@ -179,8 +177,6 @@ impl RenderOnce for Cascader01 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let press_key = {
-            let base = base;
-            let choice = choice;
             move |event: KeyDownEvent| {
                 let is_handled = choice.write().press(&html::key_of(&event).to_string());
                 if !is_handled {
@@ -206,7 +202,6 @@ impl RenderOnce for Cascader01 {
                 Popover::new()
                     .open(choice.read().is_open)
                     .on_open_change({
-                        let choice = choice;
                         move |change: (bool, OpenChangeReason)| choice.write().change_open(change.0)
                     })
                     .child(

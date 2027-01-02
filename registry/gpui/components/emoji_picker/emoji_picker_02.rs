@@ -186,7 +186,6 @@ impl RenderOnce for EmojiPicker02 {
         let current = chosen();
         let current = current.as_deref();
         let choose = {
-            let is_open = is_open;
             move |glyph: &str| {
                 let next = next_choice_of(chosen.peek().as_deref(), glyph);
                 chosen.set(next);
@@ -288,7 +287,6 @@ impl RenderOnce for EmojiPicker02 {
                                             .aria_label(quick.word)
                                             .aria_pressed(current == Some(quick.glyph))
                                             .on_click({
-                                                let choose = choose;
                                                 let quick = quick.clone();
                                                 move |_| choose(quick.glyph)
                                             })
@@ -307,7 +305,6 @@ impl RenderOnce for EmojiPicker02 {
                                     .aria_label("Every emoji")
                                     .aria_expanded(is_open())
                                     .on_click({
-                                        let is_open = is_open;
                                         move |_| is_open.toggle()
                                     })
                                     .child(PlusIcon::new()),

@@ -460,7 +460,6 @@ impl RenderOnce for TeamPage {
                                             .placeholder("Search people")
                                             .aria_label("Search members and invitations")
                                             .on_value_change({
-                                                let query = query;
                                                 move |text: String| query.set(text)
                                             }),
                                     ),

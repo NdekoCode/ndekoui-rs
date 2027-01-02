@@ -318,9 +318,7 @@ impl RenderOnce for PropertyMenu {
                             .key(option.value)
                             .checked(selected.contains(&option.value))
                             .on_checked_change({
-                                let key = key;
                                 let on_toggle = on_toggle.clone();
-                                let option = option;
                                 move |checked: bool| {
                                     on_toggle.call((key, option.value, checked));
                                 }

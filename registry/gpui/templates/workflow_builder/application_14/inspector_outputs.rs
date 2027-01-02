@@ -221,7 +221,6 @@ impl RenderOnce for BranchFields {
         let rows = list.rows();
         let outputs = step.outputs;
         let remove = {
-            let add_node = add_node;
             move |output_id: String| {
                 on_remove.call(output_id);
                 if let Some(node) = add_node() {

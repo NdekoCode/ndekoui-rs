@@ -1705,10 +1705,7 @@ impl RenderOnce for AskFilter {
         let no_match_line = kept_no_match.cloned();
 
         let has_rendered = use_hook(window, cx, || CopyValue::new(false));
-        use_effect(window, cx, {
-            let has_rendered = has_rendered;
-            move || has_rendered.set(true)
-        });
+        use_effect(window, cx, { move || has_rendered.set(true) });
         let starts_drawn = !has_rendered.cloned();
 
         let slide = use_layout_slide(window, cx);
@@ -1734,9 +1731,6 @@ impl RenderOnce for AskFilter {
         let empty_presence = use_presence(window, cx, is_empty, row_motion);
 
         let apply_text = use_callback(window, cx, {
-            let dismissed = dismissed;
-            let query = query;
-            let reading = reading;
             move |next: String| {
                 let next_filters = parse_filters(&next);
                 let next_keys = keys_of(&next_filters);
@@ -1751,13 +1745,9 @@ impl RenderOnce for AskFilter {
             }
         });
         let remove = use_callback(window, cx, {
-            let dismissed = dismissed;
             move |key: String| dismissed.with_mut(|current| current.push(key))
         });
         let reset = use_callback(window, cx, {
-            let dismissed = dismissed;
-            let query = query;
-            let reading = reading;
             move |text: String| {
                 query.set(text);
                 dismissed.set(Vec::new());
@@ -1765,12 +1755,9 @@ impl RenderOnce for AskFilter {
             }
         });
         let answer_week = use_callback(window, cx, {
-            let reading = reading;
             move |next: WeekReading| reading.set(Some(next))
         });
         let clear_filters = {
-            let autosize = autosize;
-            let reading = reading;
             move |_: ClickEvent| {
                 query.set(String::new());
                 dismissed.set(Vec::new());
@@ -1939,7 +1926,6 @@ impl RenderOnce for AskFilter {
                                                                 .variant(ButtonVariant::Outline)
                                                                 .size(ButtonSize::Sm)
                                                                 .on_click({
-                                                                    let reading = reading;
                                                                     move |_| reading.set(Some(WeekReading::Calendar))
                                                                 })
                                                                 .child(calendar_label),
@@ -2050,28 +2036,23 @@ fn question_of(round: usize) -> DemoQuestion {
 fn steps_of(filter: AskFilterHandle, question: DemoQuestion) -> Vec<AutoplayStep> {
     let removed_chip = PressKey::Chip(question.removes.to_string());
     let mut steps = vec![AutoplayStep::new(1800.0, {
-        let filter = filter;
         move || filter.act(|actions| actions.type_text.call(String::new()))
     })];
     let prefixes = prefixes_of(question.text);
     for (index, typed) in prefixes.into_iter().enumerate() {
         let after = key_delay_of(index, 700, 52) as f64;
         steps.push(AutoplayStep::new(after, {
-            let filter = filter;
             move || filter.act(|actions| actions.type_text.call(typed.clone()))
         }));
     }
     steps.extend([
         AutoplayStep::new(1100.0, {
-            let filter = filter;
             move || filter.act(|actions| actions.press.call(PressKey::Week(WeekReading::Rolling)))
         }),
         AutoplayStep::new(PRESS_LEAD, {
-            let filter = filter;
             move || filter.act(|actions| actions.answer_week.call(WeekReading::Rolling))
         }),
         AutoplayStep::new(1900.0, {
-            let filter = filter;
             move || filter.act(|actions| actions.press.call(removed_chip.clone()))
         }),
         AutoplayStep::new(PRESS_LEAD, move || {
@@ -2106,7 +2087,6 @@ impl RenderOnce for Prompt08 {
         let question = question_of(round());
         let steps = steps_of(filter, question);
         let options = AutoplayOptions::new().loop_after(2400.0).on_reset({
-            let filter = filter;
             move || {
                 filter.act(|actions| actions.reset.call(START_QUERY.to_string()));
                 round.with_mut(|current| *current += 1);
@@ -2165,8 +2145,6 @@ impl RenderOnce for Prompt08 {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
                             .on_click({
-                                let example_round = example_round;
-                                let query = query;
                                 move |_| {
                                     query.set(example.to_string());
                                     example_round.with_mut(|current| *current += 1);

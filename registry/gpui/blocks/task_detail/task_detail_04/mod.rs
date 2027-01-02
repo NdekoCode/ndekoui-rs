@@ -254,7 +254,6 @@ fn answer(
         author_id: reply.author_id,
     };
     let start_typing = {
-        let timeouts = timeouts;
         move || {
             typing.set(Some(shown));
             let arrive = {
@@ -312,21 +311,18 @@ impl RenderOnce for TaskDetail04 {
             }
         };
         let toggle = {
-            let work = work;
             move |subtask_id: String| {
                 let next = toggled_subtask(&work.peek(), &subtask_id);
                 work.set(next);
             }
         };
         let add = {
-            let work = work;
             move |title: String| {
                 let next = added_subtask(&work.peek(), &title);
                 work.set(next);
             }
         };
         let post = {
-            let typing = typing;
             move |body: String| {
                 let next = posted_comment(&work.peek(), &body);
                 work.set(next);

@@ -27,13 +27,11 @@ pub fn use_event_list(
     let events = use_signal(window, cx, initial_events);
     let read_events = use_hook(window, cx, || ReadSignal::from(events));
     let add = use_callback(window, cx, {
-        let events = events;
         move |event: CalendarEvent| {
             events.write().push(event);
         }
     });
     let update = use_callback(window, cx, {
-        let events = events;
         move |updated_event: CalendarEvent| {
             replace_event(&mut events.write(), updated_event);
         }

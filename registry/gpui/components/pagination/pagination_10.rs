@@ -110,7 +110,6 @@ impl RenderOnce for Pagination10 {
         let href_3 = href_of(next_page);
         let href_4 = href_of(total_pages as i32);
         let show_page = {
-            let total_pages = total_pages;
             move |target: i32| {
                 let at_least_first = FIRST_PAGE.max(target);
                 let next_current = (total_pages as i32).min(at_least_first);
@@ -118,7 +117,6 @@ impl RenderOnce for Pagination10 {
             }
         };
         let go_to_page = {
-            let show_page = show_page;
             move |_: ClickEvent, target: i32| {
                 prevent_default();
                 show_page(target);
@@ -227,7 +225,6 @@ impl RenderOnce for Pagination10 {
                                     .aria_label("Go to first page")
                                     .is_disabled(is_first_page)
                                     .on_click({
-                                        let go_to_page = go_to_page;
                                         move |event: ClickEvent| go_to_page(event, FIRST_PAGE)
                                     })
                                     .child(ChevronFirstIcon::new()),
@@ -241,7 +238,6 @@ impl RenderOnce for Pagination10 {
                                     .aria_label("Go to previous page")
                                     .is_disabled(is_first_page)
                                     .on_click({
-                                        let go_to_page = go_to_page;
                                         move |event: ClickEvent| go_to_page(event, previous_page)
                                     })
                                     .child(ChevronLeftIcon::new()),
@@ -255,7 +251,6 @@ impl RenderOnce for Pagination10 {
                                     .aria_label("Go to next page")
                                     .is_disabled(is_last_page)
                                     .on_click({
-                                        let go_to_page = go_to_page;
                                         move |event: ClickEvent| go_to_page(event, next_page)
                                     })
                                     .child(ChevronRightIcon::new()),

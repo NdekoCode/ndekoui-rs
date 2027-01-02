@@ -47,9 +47,6 @@ impl RenderOnce for InviteForm {
         let role = use_signal(window, cx, || ROLES[1].to_string());
 
         let invite = {
-            let email = email;
-            let error = error;
-            let role = role;
             move |_: FormEvent| {
                 prevent_default();
                 let address = email.peek().trim().to_string();
@@ -161,11 +158,7 @@ impl RenderOnce for MemberRow {
                                 .look(Look::new().min_w(rems(7.0)))
                                 .label(format!("Role of {}", member.name))
                                 .value(member.role.clone())
-                                .on_change({
-                                    let console = console;
-                                    let id = id;
-                                    move |next: String| console.change_role(id, &next)
-                                }),
+                                .on_change({ move |next: String| console.change_role(id, &next) }),
                         )
                         .child(
                             Button::new()
@@ -216,10 +209,7 @@ impl RenderRoots for MembersPage {
                             ChoiceSelect::new(&ROLE_FILTERS)
                                 .label("Filter by role")
                                 .value(role())
-                                .on_change({
-                                    let role = role;
-                                    move |next: String| role.set(next)
-                                }),
+                                .on_change({ move |next: String| role.set(next) }),
                         ),
                     ),
             )

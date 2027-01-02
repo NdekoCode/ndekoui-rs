@@ -129,8 +129,6 @@ impl RenderOnce for OpenTasksCard {
                                         .hover(|look| look.bg(theme().foreground.opacity(0.03))),
                                 )
                                 .child(Checkbox::new().checked(task.is_done).on_checked_change({
-                                    let task = task;
-                                    let tasks = tasks;
                                     move |checked: bool| {
                                         tasks.with_mut(|current| {
                                             *current = with_done(current, task.id, checked);

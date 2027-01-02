@@ -228,10 +228,7 @@ impl RenderOnce for CallRow {
                         html::button()
                             .look(toggle_look())
                             .aria_expanded(is_open())
-                            .on_click({
-                                let is_open = is_open;
-                                move |_| is_open.toggle()
-                            })
+                            .on_click({ move |_| is_open.toggle() })
                             .child(
                                 div()
                                     .look(

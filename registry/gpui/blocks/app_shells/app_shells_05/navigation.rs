@@ -53,16 +53,11 @@ impl RenderOnce for PinnedItem {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { id, shell, .. } = self;
 
-        let shell = shell;
         let label = page_of(id).label;
         SidebarMenuItem::new()
             .child(
                 SidebarMenuButton::new()
-                    .on_click({
-                        let id = id;
-                        let shell = shell;
-                        move |_| shell.write().open(id)
-                    })
+                    .on_click({ move |_| shell.write().open(id) })
                     .child(PinIcon::new())
                     .child(
                         div()
@@ -103,7 +98,6 @@ impl RenderOnce for RootItem {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { page, shell, .. } = self;
 
-        let shell = shell;
         let current = shell.read().page().id;
         let is_inside = shell.read().is_inside(page.id);
         let children = children_of(page.id);
@@ -112,11 +106,7 @@ impl RenderOnce for RootItem {
             .child(
                 SidebarMenuButton::new()
                     .is_active(current == page.id)
-                    .on_click({
-                        let page = page;
-                        let shell = shell;
-                        move |_| shell.write().open(page.id)
-                    })
+                    .on_click({ move |_| shell.write().open(page.id) })
                     .child(icon_of(page.id).draw().into_any_element())
                     .child(
                         div()
@@ -130,11 +120,7 @@ impl RenderOnce for RootItem {
                         SidebarMenuSubItem::new().key(child.id).child(
                             SidebarMenuSubButton::new()
                                 .is_active(shell.read().is_inside(child.id))
-                                .on_click({
-                                    let child = child;
-                                    let shell = shell;
-                                    move |_| shell.write().open(child.id)
-                                })
+                                .on_click({ move |_| shell.write().open(child.id) })
                                 .child(
                                     div()
                                         .look(Look::new().min_w_0().flex_1().truncate())

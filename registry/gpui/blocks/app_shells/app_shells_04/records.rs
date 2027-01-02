@@ -53,7 +53,6 @@ impl RenderOnce for RecordRow {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { record, desk, .. } = self;
 
-        let desk = desk;
         let id = record.id;
         div()
             .look(row_look())
@@ -118,7 +117,6 @@ impl RenderRoots for RecordsPage {
     fn render_roots(self, _: &mut Window, _: &mut App) -> Roots {
         let Self { desk, .. } = self;
 
-        let desk = desk;
         let view = desk.read().view();
         let shown = desk.read().shown();
         let query = desk.read().query.clone();
@@ -201,7 +199,6 @@ impl RenderRoots for RecordsPage {
                                     .placeholder("Search this view")
                                     .value(query)
                                     .on_value_change({
-                                        let desk = desk;
                                         move |text: String| desk.write().query = text
                                     }),
                             ),

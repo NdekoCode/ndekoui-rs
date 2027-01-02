@@ -174,7 +174,6 @@ impl RenderOnce for Detail {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { payment, desk, .. } = self;
 
-        let desk = desk;
         let (status, variant) = payment.status();
         let has_moved_money = payment.state == State::Paid;
         let has_refund = payment.refunded > 0;
@@ -228,10 +227,7 @@ impl RenderOnce for Detail {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Close the payment")
-                            .on_click({
-                                let desk = desk;
-                                move |_| close_payment(desk)
-                            })
+                            .on_click({ move |_| close_payment(desk) })
                             .child(XIcon::new()),
                     ),
             )

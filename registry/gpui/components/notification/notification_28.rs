@@ -421,10 +421,7 @@ impl RenderOnce for Notification28 {
         let is_focus_within = use_signal(window, cx, || false);
         let is_pinned_open = use_signal(window, cx, || false);
         let is_live = use_signal(window, cx, || false);
-        use_effect(window, cx, {
-            let is_live = is_live;
-            move || is_live.set(true)
-        });
+        use_effect(window, cx, { move || is_live.set(true) });
         let is_held = is_hovered() || is_focus_within();
         let is_expanded = is_held || is_pinned_open();
         let count = toasts.read().len();
@@ -442,7 +439,6 @@ impl RenderOnce for Notification28 {
         let rows = list.rows();
         let empty = use_presence(window, cx, !has_toasts, EMPTY_MOTION);
         let send_toast = {
-            let toasts = toasts;
             move |_| {
                 let id = *next_id.peek();
                 let sent_before = id - 1;
@@ -455,12 +451,8 @@ impl RenderOnce for Notification28 {
                 next_id.set(id + 1);
             }
         };
-        let dismiss = {
-            let toasts = toasts;
-            move |toast_id: u32| toasts.write().retain(|toast| toast.id != toast_id)
-        };
+        let dismiss = { move |toast_id: u32| toasts.write().retain(|toast| toast.id != toast_id) };
         let hover_starts = {
-            let is_hovered = is_hovered;
             move |event: PointerEvent| {
                 if event.pointer_type() == "mouse" {
                     is_hovered.set(true);
@@ -483,10 +475,7 @@ impl RenderOnce for Notification28 {
                     .aria_label("Notifications")
                     .on_pointer_enter(hover_starts)
                     .on_pointer_leave(move |_| is_hovered.set(false))
-                    .on_focus_in({
-                        let is_focus_within = is_focus_within;
-                        move |_| is_focus_within.set(true)
-                    })
+                    .on_focus_in({ move |_| is_focus_within.set(true) })
                     .on_focus_out(move |_| is_focus_within.set(false))
                     .children(rows.into_iter().map(|row| {
                         ToastRow::new(row.item, row.presence, stack)

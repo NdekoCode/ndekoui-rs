@@ -934,9 +934,6 @@ impl RenderOnce for AgentQuestion {
         let hand_off = use_focus_hand_off(window, cx, phase);
         let active_ids = active_ids_of(&choice_ids.read(), &other);
         use_reactive_effect(window, cx, (reset_token, default_choice_ids.clone()), {
-            let answer = answer;
-            let choice_ids = choice_ids;
-            let nudges = nudges;
             move |(reset_token, default_choice_ids)| {
                 let seen = *seen_token.peek();
                 if seen == reset_token {
@@ -962,10 +959,6 @@ impl RenderOnce for AgentQuestion {
         let submitted_ids = active_ids.clone();
         let answer_choices = choices.clone();
         let submit = use_callback(window, cx, {
-            let answer = answer;
-            let hand_off = hand_off;
-            let notice = notice;
-            let nudges = nudges;
             move |_: ()| {
                 let has_answer = !submitted_ids.is_empty() || !trimmed.is_empty();
                 if !has_answer {
@@ -986,9 +979,6 @@ impl RenderOnce for AgentQuestion {
             }
         });
         let reopen = use_callback(window, cx, {
-            let answer = answer;
-            let hand_off = hand_off;
-            let notice = notice;
             move |_: ()| {
                 hand_off.mark_if_focus_inside();
                 answer.set(None);
@@ -1139,8 +1129,6 @@ impl RenderOnce for QuestionDemo {
         let card = use_agent_question_handle(window, cx);
         let (pressed, press) = use_press::<AgentQuestionPress>(window, cx);
         let reset_demo = {
-            let other = other;
-            let round = round;
             move || {
                 other.set(String::new());
                 *round.write() += 1;
@@ -1155,41 +1143,26 @@ impl RenderOnce for QuestionDemo {
                 let press = press.clone();
                 move || press.call(AgentQuestionPress::Choice("staging"))
             }),
-            AutoplayStep::new(PRESS_LEAD, {
-                let card = card;
-                move || card.pick("staging")
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || card.pick("staging") }),
             AutoplayStep::new(1100.0, {
                 let press = press.clone();
                 move || press.call(AgentQuestionPress::Submit)
             }),
-            AutoplayStep::new(PRESS_LEAD, {
-                let card = card;
-                move || card.submit()
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || card.submit() }),
             AutoplayStep::new(2200.0, {
                 let press = press.clone();
                 move || press.call(AgentQuestionPress::Reopen)
             }),
-            AutoplayStep::new(PRESS_LEAD, {
-                let card = card;
-                move || card.reopen()
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || card.reopen() }),
         ];
         steps.extend(typing_steps(
             OTHER_ANSWER,
-            {
-                let other = other;
-                move |text| other.set(text)
-            },
+            { move |text| other.set(text) },
             typing,
         ));
         steps.extend([
             AutoplayStep::new(900.0, move || press.call(AgentQuestionPress::Submit)),
-            AutoplayStep::new(PRESS_LEAD, {
-                let card = card;
-                move || card.submit()
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || card.submit() }),
             AutoplayStep::new(2400.0, hold),
         ]);
         let options = AutoplayOptions::new()

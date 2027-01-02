@@ -31,16 +31,12 @@ impl RenderOnce for Search {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { shell, .. } = self;
 
-        let shell = shell;
         let page = shell.read().page();
         let is_pinned = shell.read().is_pinned();
         let is_searching = shell.read().is_searching;
         CommandDialog::new()
             .open(is_searching)
-            .on_open_change({
-                let shell = shell;
-                move |next: bool| shell.write().is_searching = next
-            })
+            .on_open_change({ move |next: bool| shell.write().is_searching = next })
             .title("Search the kitchen")
             .description("Go to a page or run an action")
             .child(CommandInput::new().placeholder("Go to a page or run an action"))
@@ -57,11 +53,7 @@ impl RenderOnce for Search {
                                 CommandItem::new()
                                     .key(page.id)
                                     .value(path_text_of(page))
-                                    .on_select({
-                                        let page = page;
-                                        let shell = shell;
-                                        move |_: String| shell.write().open(page.id)
-                                    })
+                                    .on_select({ move |_: String| shell.write().open(page.id) })
                                     .child(icon_of(page.id).draw().into_any_element())
                                     .child(
                                         div()
@@ -77,7 +69,6 @@ impl RenderOnce for Search {
                                 CommandItem::new()
                                     .value("Pin or unpin this page")
                                     .on_select({
-                                        let shell = shell;
                                         move |_: String| {
                                             shell.write().toggle_pin(page.id);
                                             shell.write().is_searching = false;

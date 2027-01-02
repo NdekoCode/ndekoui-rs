@@ -117,8 +117,6 @@ impl RenderOnce for Popover06 {
         let tip_number_value = tip_number as f64;
         let text = TIPS.len();
         let show_previous_tip = {
-            let is_first_tip = is_first_tip;
-            let tip_index = tip_index;
             move |_| {
                 if is_first_tip {
                     return;
@@ -127,7 +125,6 @@ impl RenderOnce for Popover06 {
             }
         };
         let show_next_tip = {
-            let is_last_tip = is_last_tip;
             move |_| {
                 if is_last_tip {
                     return;

@@ -352,8 +352,6 @@ impl RenderOnce for OrderTicket {
         let price_text = use_signal(window, cx, || format!("{last:.2}"));
         let was_sent = use_signal(window, cx, || false);
         use_reactive_effect(window, cx, (picked_price,), {
-            let kind = kind;
-            let price_text = price_text;
             move |(picked_price,)| {
                 let Some(picked) = picked_price else {
                     return;
@@ -384,7 +382,6 @@ impl RenderOnce for OrderTicket {
         let has_price_problem = price_problem.is_some();
         let has_price = kind() != OrderKind::Market;
         let send = {
-            let order = order;
             move |_: FormEvent| {
                 prevent_default();
                 was_sent.set(true);
@@ -404,10 +401,7 @@ impl RenderOnce for OrderTicket {
                         .value(side().id())
                         .segments(side_segments())
                         .label("Side")
-                        .on_value_change({
-                            let side = side;
-                            move |id: String| side.set(Side::from_id(&id))
-                        }),
+                        .on_value_change({ move |id: String| side.set(Side::from_id(&id)) }),
                 )
                 .child(
                     div()
@@ -419,7 +413,6 @@ impl RenderOnce for OrderTicket {
                                 .segments(kind_segments())
                                 .label("Order type")
                                 .on_value_change({
-                                    let kind = kind;
                                     move |id: String| kind.set(OrderKind::from_id(&id))
                                 }),
                         )
@@ -449,7 +442,6 @@ impl RenderOnce for OrderTicket {
                                         .size(ButtonSize::Icon)
                                         .aria_label("One share less")
                                         .on_click({
-                                            let quantity_text = quantity_text;
                                             move |_| {
                                                 let next =
                                                     stepped_quantity_of(&quantity_text.peek(), -1);
@@ -463,7 +455,6 @@ impl RenderOnce for OrderTicket {
                                         .look(Look::new().text_center().tabular())
                                         .value(quantity_text())
                                         .on_value_change({
-                                            let quantity_text = quantity_text;
                                             move |text: String| quantity_text.set(text)
                                         }),
                                 )
@@ -474,7 +465,6 @@ impl RenderOnce for OrderTicket {
                                         .size(ButtonSize::Icon)
                                         .aria_label("One share more")
                                         .on_click({
-                                            let quantity_text = quantity_text;
                                             move |_| {
                                                 let next =
                                                     stepped_quantity_of(&quantity_text.peek(), 1);
@@ -497,8 +487,6 @@ impl RenderOnce for OrderTicket {
                                 .size(ButtonSize::Sm)
                                 .disabled(part_of(most, share) == 0)
                                 .on_click({
-                                    let most = most;
-                                    let quantity_text = quantity_text;
                                     move |_| quantity_text.set(part_of(most, share).to_string())
                                 })
                                 .child(label)

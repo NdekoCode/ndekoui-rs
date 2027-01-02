@@ -106,10 +106,7 @@ impl RenderOnce for RoomRow {
                     row_tone_of(is_open, is_unread),
                 ]))
                 .when(is_open, |parent| parent.aria_current("page"))
-                .on_click({
-                    let store = store;
-                    move |_| show_room(store, id)
-                })
+                .on_click({ move |_| show_room(store, id) })
                 .map(|parent| {
                     if let Some(person) = room.person {
                         return parent
@@ -228,11 +225,7 @@ impl RenderOnce for Profile {
                     .children(PRESENCES.into_iter().map(|choice| {
                         DropdownMenuItem::new()
                             .key(presence_name_of(choice))
-                            .on_click({
-                                let choice = choice;
-                                let store = store;
-                                move |_| act(store, |chat| chat.presence = choice)
-                            })
+                            .on_click({ move |_| act(store, |chat| chat.presence = choice) })
                             .child(div().look(cn([
                                 Look::new().size_2().rounded_full(),
                                 presence_tone_of(choice),
@@ -369,7 +362,6 @@ impl RenderOnce for Hits {
                         ]))
                         .on_click({
                             let hit = hit.clone();
-                            let store = store;
                             move |_| act(store, |chat| chat.go_to_hit(hit.id))
                         })
                         .child(
@@ -434,7 +426,6 @@ impl RenderOnce for Sidebar {
         let (direct, channels): (Vec<Room>, Vec<Room>) =
             rooms.into_iter().partition(|room| room.person.is_some());
         let press = {
-            let store = store;
             move |event: KeyDownEvent| {
                 hold_typing(&event);
                 if html::key_of(&event) == WebKey::Escape {
@@ -480,7 +471,6 @@ impl RenderOnce for Sidebar {
                             .placeholder("Search messages")
                             .value(query)
                             .on_value_change({
-                                let store = store;
                                 move |text: String| act(store, |chat| chat.query = text)
                             })
                             .on_key_down(press),

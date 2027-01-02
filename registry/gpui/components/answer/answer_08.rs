@@ -1170,10 +1170,7 @@ impl RenderOnce for Answer08 {
         let line = announcement_of(&state.run);
         let announcement = spoken_unless(is_autoplaying, &line).to_string();
         let is_copy_pressed = session.pressed() == Some("copy");
-        let change_tab = {
-            let session = session;
-            move |next: QueryTab| session.act(QueryAction::Tab(next))
-        };
+        let change_tab = { move |next: QueryTab| session.act(QueryAction::Tab(next)) };
         div()
             .look(cn([
                 Look::new()
@@ -1197,10 +1194,11 @@ impl RenderOnce for Answer08 {
             .child(
                 div()
                     .look(Look::new().flex().h_7().items_center().justify_end())
-                    .child(ReplayButton::new().is_shown(can_replay).on_replay({
-                        let session = session;
-                        move |_| session.restart()
-                    })),
+                    .child(
+                        ReplayButton::new()
+                            .is_shown(can_replay)
+                            .on_replay({ move |_| session.restart() }),
+                    ),
             )
             .child(LiveRegion::new().message(announcement))
             .child(session.probe())

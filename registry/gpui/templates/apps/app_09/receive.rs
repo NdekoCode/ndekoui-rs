@@ -30,7 +30,6 @@ impl RenderOnce for ReceivePage {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { wallet, .. } = self;
 
-        let wallet = wallet;
         let token = &TOKENS[wallet.read().receive_token];
         PageCard::new()
             .title("Receive")

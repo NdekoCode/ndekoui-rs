@@ -142,7 +142,6 @@ fn rename_focused_row(tree: TreeInstance) {
 
 fn tree_config(nodes: Signal<FlatNodes>) -> TreeConfig<NodeItem> {
     let get_item = {
-        let nodes = nodes;
         move |node_id: &str| {
             let nodes = nodes.read();
             nodes.get(node_id).cloned()
@@ -220,10 +219,7 @@ impl RenderOnce for RenameField {
         Input::new()
             .look(rename_field_look())
             .value(value)
-            .on_value_change({
-                let tree = tree;
-                move |value: String| tree.set_renaming_value(value)
-            })
+            .on_value_change({ move |value: String| tree.set_renaming_value(value) })
             .on_blur(move |_| tree.abort_renaming())
             .on_click(move |_: ClickEvent| stop_propagation())
             .on_focus(move |_| {
@@ -295,8 +291,6 @@ impl RenderOnce for Tree06 {
         let nodes = use_signal(window, cx, || flatten_branches(&LIBRARY));
         let notice = use_signal(window, cx, String::new);
         let on_rename = {
-            let nodes = nodes;
-            let notice = notice;
             move |row: TreeItemInstance, typed_name: String| {
                 rename_row(nodes, notice, row, typed_name)
             }
@@ -332,10 +326,7 @@ impl RenderOnce for Tree06 {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
                             .aria_keyshortcuts("F2")
-                            .on_click({
-                                let tree = tree;
-                                move |_| rename_focused_row(tree)
-                            })
+                            .on_click({ move |_| rename_focused_row(tree) })
                             .child(PencilIcon::new())
                             .child("Rename")
                             .child(Kbd::new().child("F2")),

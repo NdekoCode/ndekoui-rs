@@ -199,10 +199,11 @@ impl RenderRoots for PlanStep {
                             .gap_2p5()
                             .text_size(px(13.0)),
                     )
-                    .child(Switch::new().checked(is_yearly()).on_checked_change({
-                        let is_yearly = is_yearly;
-                        move |next: bool| is_yearly.set(next)
-                    }))
+                    .child(
+                        Switch::new()
+                            .checked(is_yearly())
+                            .on_checked_change({ move |next: bool| is_yearly.set(next) }),
+                    )
                     .child("Pay by the year and save on each month"),
             )
             .child(

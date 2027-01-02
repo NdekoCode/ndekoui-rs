@@ -286,7 +286,6 @@ impl RenderOnce for AuthKit36 {
             );
         };
         let set_password = {
-            let has_password = has_password;
             move |_: ClickEvent| {
                 has_password.set(true);
                 toast::success("Password set", ToastOptions::new());
@@ -319,7 +318,6 @@ impl RenderOnce for AuthKit36 {
                                         is_last_way(current[index], link_count, has_password()),
                                     )
                                     .on_toggle({
-                                        let toggle = toggle;
                                         move |_: ()| toggle(index)
                                     })
                             }),

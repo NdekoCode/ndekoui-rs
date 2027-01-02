@@ -276,16 +276,12 @@ impl RenderOnce for DataGrid05 {
         let columns = shown_columns(grouping());
         let has_closed = !closed.read().is_empty();
         let choose = {
-            let closed = closed;
-            let grouping = grouping;
             move |value: String| {
                 grouping.set(grouping_of(&value));
                 closed.set(Vec::new());
             }
         };
         let fold_all = {
-            let closed = closed;
-            let grouping = grouping;
             move |_| {
                 let next = closed_after_all(&closed.peek(), grouping());
                 closed.set(next);

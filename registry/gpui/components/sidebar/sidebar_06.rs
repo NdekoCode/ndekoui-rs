@@ -278,7 +278,6 @@ impl RenderOnce for FoundFiles {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { query, active, .. } = self;
 
-        let active = active;
         let files = files_matching(&query);
         if files.is_empty() {
             return div()
@@ -291,11 +290,7 @@ impl RenderOnce for FoundFiles {
                 SidebarMenuItem::new().key(file.path).child(
                     SidebarMenuButton::new()
                         .is_active(active() == file.path)
-                        .on_click({
-                            let active = active;
-                            let file = file;
-                            move |_| active.set(file.path)
-                        })
+                        .on_click({ move |_| active.set(file.path) })
                         .child(FileIcon::new())
                         .child(
                             div()
@@ -365,12 +360,9 @@ impl RenderOnce for Sidebar06 {
                                             .placeholder("Filter files")
                                             .value(query())
                                             .on_value_change({
-                                                let query = query;
                                                 move |text: String| query.set(text)
                                             })
                                             .on_key_down({
-                                                let has_query = has_query;
-                                                let query = query;
                                                 move |event: KeyDownEvent| {
                                                     let is_escape =
                                                         html::key_of(&event) == WebKey::Escape;
@@ -396,10 +388,7 @@ impl RenderOnce for Sidebar06 {
                                             .child(
                                                 SidebarGroupAction::new()
                                                     .label("Close every folder")
-                                                    .on_click({
-                                                        let tree = tree;
-                                                        move |_| tree.collapse_all()
-                                                    })
+                                                    .on_click({ move |_| tree.collapse_all() })
                                                     .child(ListCollapseIcon::new()),
                                             )
                                             .child(

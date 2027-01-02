@@ -116,8 +116,6 @@ fn year_day(day: Moment, count: usize, context: YearDayContext) -> AnyElement {
     let is_selected = is_selected_day(day, selected_day);
     let looks = cn([year_day_look(), density_look_of(count)]);
     let select_day = {
-        let day = day;
-        let roving = roving;
         move |_: ClickEvent| {
             roving.remember_day(day);
             on_day_select.call(day);
@@ -141,10 +139,7 @@ fn year_day(day: Moment, count: usize, context: YearDayContext) -> AnyElement {
         })
         .aria_pressed(is_selectable && is_selected)
         .on_click(select_day)
-        .on_focus({
-            let roving = roving;
-            move |_| roving.remember_day(day)
-        })
+        .on_focus({ move |_| roving.remember_day(day) })
         .on_key_down(move |key_event| roving.handle_key_down(key_event))
         .child(number)
         .into_any_element()

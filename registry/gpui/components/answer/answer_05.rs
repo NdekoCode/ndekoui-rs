@@ -1670,7 +1670,6 @@ impl RenderOnce for ArenaTabs {
 
         let step_models = models.clone();
         let on_step = use_callback(window, cx, {
-            let active_id = active_id;
             let on_active_change = on_active_change.clone();
             move |step: isize| {
                 let next = stepped_id_of(&step_models, active_id, step);
@@ -1953,12 +1952,8 @@ impl RenderOnce for Answer05 {
         );
         let stage_rows = stage_list.rows();
         let run_again = use_callback(window, cx, {
-            let active_tab_id = active_tab_id;
-            let count = count;
             let restart_pair = restart_pair.clone();
             let restart_trio = restart_trio.clone();
-            let round = round;
-            let vote = vote;
             move |()| {
                 *round.write() += 1;
                 vote.set(None);
@@ -1969,9 +1964,6 @@ impl RenderOnce for Answer05 {
         });
         let vote_contenders = contenders.clone();
         let on_vote = use_callback(window, cx, {
-            let standings = standings;
-            let vote = vote;
-            let voted_rounds = voted_rounds;
             move |next: ArenaVote| {
                 if !can_vote {
                     return;
@@ -1983,9 +1975,6 @@ impl RenderOnce for Answer05 {
             }
         });
         let change_count = {
-            let active_tab_id = active_tab_id;
-            let standings = standings;
-            let voted_rounds = voted_rounds;
             move |value: String| {
                 let next = count_from(&value);
                 count.set(next);

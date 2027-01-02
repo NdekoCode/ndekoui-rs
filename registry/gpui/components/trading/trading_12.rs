@@ -177,9 +177,6 @@ impl RenderOnce for Trading12 {
         let percent = price.map_or(0.0, |price| percent_change_of(last, price));
         let slider_value = percent.clamp(-REACH, REACH);
         let change_direction = {
-            let direction = direction;
-            let last = last;
-            let price_text = price_text;
             move |id: String| {
                 let next = direction_from(&id);
                 direction.set(next);
@@ -188,9 +185,6 @@ impl RenderOnce for Trading12 {
             }
         };
         let slide = {
-            let direction = direction;
-            let last = last;
-            let price_text = price_text;
             move |values: Vec<f64>| {
                 let percent = values.first().copied().unwrap_or(0.0);
                 let mut next = Direction::Above;
@@ -202,10 +196,6 @@ impl RenderOnce for Trading12 {
             }
         };
         let create = {
-            let alerts = alerts;
-            let direction = direction;
-            let is_ready = is_ready;
-            let price = price;
             move |_: FormEvent| {
                 prevent_default();
                 let Some(price) = price.filter(|_| is_ready) else {
@@ -331,8 +321,6 @@ impl RenderOnce for Trading12 {
                                         .checked(alert.is_on)
                                         .aria_label(format!("{SYMBOL}: {}", alert_words_of(&alert)))
                                         .on_checked_change({
-                                            let alert = alert;
-                                            let alerts = alerts;
                                             move |is_on: bool| {
                                                 for kept in alerts.write().iter_mut() {
                                                     if kept.id == alert.id {
@@ -381,7 +369,6 @@ impl RenderOnce for Trading12 {
                                             alert_words_of(&alert)
                                         ))
                                         .on_click({
-                                            let alerts = alerts;
                                             move |_| {
                                                 alerts.write().retain(|kept| kept.id != alert.id)
                                             }

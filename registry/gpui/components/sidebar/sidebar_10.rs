@@ -108,17 +108,12 @@ impl RenderOnce for PageRow {
             ..
         } = self;
 
-        let active = active;
-        let favourites = favourites;
         let is_starred = favourites.read().iter().any(|id| id == page.id);
         SidebarMenuItem::new()
             .child(
                 SidebarMenuButton::new()
                     .is_active(active() == page.id)
-                    .on_click({
-                        let page = page;
-                        move |_| active.set(page.id.to_string())
-                    })
+                    .on_click({ move |_| active.set(page.id.to_string()) })
                     .child(glyph(page.icon))
                     .child(
                         div()
@@ -163,7 +158,6 @@ impl RenderOnce for Sidebar10 {
         let get_key = use_callback(window, cx, |id: String| id);
         let get_label = use_callback(window, cx, |id: String| page_of(&id).label.to_string());
         let render_item = use_callback(window, cx, {
-            let active = active;
             move |id: String| {
                 let page = page_of(&id);
                 html::button()

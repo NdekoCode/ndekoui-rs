@@ -138,10 +138,7 @@ impl RenderOnce for ModelTurn {
                     Button::new()
                         .variant(ButtonVariant::Outline)
                         .size(ButtonSize::Sm)
-                        .on_click({
-                            let version = version;
-                            move |_| on_open.call(version)
-                        })
+                        .on_click({ move |_| on_open.call(version) })
                         .child(FileTextIcon::new())
                         .child(format!("Open version {version}")),
                 )
@@ -170,7 +167,6 @@ impl RenderOnce for EmptyThread {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let project = studio.read().project_name();
         div()
             .look(
@@ -219,11 +215,7 @@ impl RenderOnce for EmptyThread {
                         Button::new()
                             .key(suggestion)
                             .variant(ButtonVariant::Outline)
-                            .on_click({
-                                let studio = studio;
-                                let suggestion = suggestion;
-                                move |_| studio.write().use_suggestion(suggestion)
-                            })
+                            .on_click({ move |_| studio.write().use_suggestion(suggestion) })
                             .child(suggestion)
                     })),
             )
@@ -252,7 +244,6 @@ impl RenderRoots for Thread {
     fn render_roots(self, _: &mut Window, _: &mut App) -> Roots {
         let Self { studio, .. } = self;
 
-        let studio = studio;
         let title = studio.read().chat_title();
         let project = studio.read().project_name();
         let turns = studio.read().turns();
@@ -278,10 +269,7 @@ impl RenderRoots for Thread {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Open projects and files")
-                            .on_click({
-                                let studio = studio;
-                                move |_| studio.write().is_side_open = true
-                            })
+                            .on_click({ move |_| studio.write().is_side_open = true })
                             .child(PanelLeftIcon::new()),
                     )
                     .child(
@@ -322,10 +310,7 @@ impl RenderRoots for Thread {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .aria_label("Open the canvas")
-                            .on_click({
-                                let studio = studio;
-                                move |_| studio.write().is_canvas_open = true
-                            })
+                            .on_click({ move |_| studio.write().is_canvas_open = true })
                             .child(PanelRightIcon::new()),
                     ),
             )
@@ -356,7 +341,6 @@ impl RenderRoots for Thread {
                                                 return parent.child(PersonTurn::new(turn));
                                             }
                                             parent.child(ModelTurn::new(turn).on_open({
-                                                let studio = studio;
                                                 move |version: usize| {
                                                     studio.write().show_version(version)
                                                 }

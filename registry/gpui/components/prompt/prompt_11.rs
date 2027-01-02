@@ -522,12 +522,8 @@ impl RenderOnce for DeckCard {
         let was_dragged = use_hook(window, cx, || CopyValue::new(false));
         let is_front = rank == 0;
         let pose = pose_of(rank, side);
-        let start_drag = use_callback(window, cx, {
-            let was_dragged = was_dragged;
-            move |_: PanInfo| was_dragged.set(true)
-        });
+        let start_drag = use_callback(window, cx, { move |_: PanInfo| was_dragged.set(true) });
         let end_drag = use_callback(window, cx, {
-            let was_dragged = was_dragged;
             move |info: PanInfo| {
                 let forgotten = was_dragged;
                 start_timeout(move || forgotten.set(false), 0);
@@ -551,7 +547,6 @@ impl RenderOnce for DeckCard {
         );
         let placed_x = use_hook(window, cx, || CopyValue::new(pose.x));
         use_reactive_effect(window, cx, (pose.x, glide), {
-            let drag = drag;
             move |(target, glide)| {
                 let is_placed = *placed_x.peek() == target;
                 if is_placed {
@@ -724,12 +719,8 @@ impl RenderOnce for PromptDeck {
         let empty = use_presence(window, cx, is_empty, fade_presence());
         let empty_text = empty_text_of(count);
         let has_prompts = count > 0;
-        use_effect(window, cx, {
-            let is_live = is_live;
-            move || is_live.set(true)
-        });
+        use_effect(window, cx, { move || is_live.set(true) });
         use_reactive_effect(window, cx, (reset_token,), {
-            let index = index;
             move |(token,)| {
                 let is_seen = *seen_token.peek() == token;
                 if is_seen {
@@ -740,9 +731,6 @@ impl RenderOnce for PromptDeck {
             }
         });
         use_effect(window, cx, {
-            let card_buttons = card_buttons;
-            let index = index;
-            let should_focus_front = should_focus_front;
             move || {
                 let front_index = index();
                 let should_focus = *should_focus_front.peek();
@@ -767,11 +755,9 @@ impl RenderOnce for PromptDeck {
             },
         );
         let note_card_focus = use_callback(window, cx, {
-            let card_focus = card_focus;
             move |is_focused: bool| card_focus.set(is_focused)
         });
         let take_empty_focus = {
-            let should_focus_front = should_focus_front;
             move |event: FocusHandle| {
                 let should_focus = *should_focus_front.peek();
                 if !should_focus {
@@ -782,11 +768,6 @@ impl RenderOnce for PromptDeck {
             }
         };
         let dismiss_front = use_callback(window, cx, {
-            let card_focus = card_focus;
-            let index = index;
-            let notice = notice;
-            let should_focus_front = should_focus_front;
-            let sides = sides;
             move |side: DeckSide| {
                 let front_index = *index.peek();
                 let Some(front) = prompts.get(front_index) else {
@@ -802,8 +783,6 @@ impl RenderOnce for PromptDeck {
             }
         });
         let previous = {
-            let index = index;
-            let notice = notice;
             move || {
                 let front_index = *index.peek();
                 if front_index == 0 {
@@ -819,15 +798,12 @@ impl RenderOnce for PromptDeck {
             }
         };
         let show_again = {
-            let index = index;
-            let notice = notice;
             move || {
                 index.set(0);
                 notice.set("The ideas are back".to_string());
             }
         };
         let pick = use_callback(window, cx, {
-            let notice = notice;
             move |()| {
                 let front_index = *index.peek();
                 let Some(front) = prompts.get(front_index).copied() else {
@@ -1096,8 +1072,6 @@ impl RenderOnce for Prompt11 {
         let deck = use_deck_handle(window, cx);
         let (pressed, press) = use_press::<DemoPress>(window, cx);
         use_cleanup_effect(window, cx, {
-            let draft = draft;
-            let job = job;
             move || {
                 let Some(text) = job() else {
                     return;
@@ -1128,47 +1102,31 @@ impl RenderOnce for Prompt11 {
             }
         });
         let take_idea = use_callback(window, cx, {
-            let job = job;
             move |prompt: DeckPrompt| {
                 let text = prompt.prompt.to_string();
                 job.set(Some(text));
             }
         });
         let edit_draft = use_callback(window, cx, {
-            let draft = draft;
-            let job = job;
             move |text: String| {
                 job.set(None);
                 draft.set(text);
             }
         });
         let send_draft = use_callback(window, cx, {
-            let draft = draft;
-            let job = job;
             move |()| {
                 job.set(None);
                 draft.set(String::new());
             }
         });
         let steps = vec![
-            AutoplayStep::new(1800.0, {
-                let deck = deck;
-                move || deck.next()
-            }),
-            AutoplayStep::new(1600.0, {
-                let deck = deck;
-                move || deck.next()
-            }),
+            AutoplayStep::new(1800.0, { move || deck.next() }),
+            AutoplayStep::new(1600.0, { move || deck.next() }),
             AutoplayStep::new(1500.0, move || press.call(DemoPress::Front)),
-            AutoplayStep::new(PRESS_LEAD, {
-                let deck = deck;
-                move || deck.pick()
-            }),
+            AutoplayStep::new(PRESS_LEAD, { move || deck.pick() }),
             AutoplayStep::new(3600.0, hold),
         ];
         let options = AutoplayOptions::new().loop_after(1600.0).on_reset({
-            let draft = draft;
-            let round = round;
             move || {
                 job.set(None);
                 draft.set(String::new());

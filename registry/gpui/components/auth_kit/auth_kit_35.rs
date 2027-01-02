@@ -126,7 +126,6 @@ impl RenderOnce for OwnershipBlock {
         let picked = use_signal(window, cx, || None::<String>);
         let has_picked = picked.read().is_some();
         let transfer = {
-            let picked = picked;
             move |_: ClickEvent| {
                 let chosen = picked.peek().clone();
                 if let Some(name) = chosen {
@@ -258,7 +257,6 @@ impl RenderOnce for AuthKit35 {
         let hint = hint_of(heir().as_deref(), is_typed);
         let is_blocked = heir.read().is_none() || !is_typed;
         let delete = {
-            let phase = phase;
             move |_: ClickEvent| {
                 phase.set(Phase::Deleting);
                 timeouts.schedule(
@@ -271,8 +269,6 @@ impl RenderOnce for AuthKit35 {
             }
         };
         let keep = {
-            let phase = phase;
-            let typed = typed;
             move |_: ClickEvent| {
                 typed.set(String::new());
                 phase.set(Phase::Editing);
@@ -351,10 +347,7 @@ impl RenderOnce for AuthKit35 {
             .child(
                 OwnershipBlock::new()
                     .when_some(heir(), |parent, heir| parent.heir(heir))
-                    .on_transfer({
-                        let heir = heir;
-                        move |name: String| heir.set(Some(name))
-                    }),
+                    .on_transfer({ move |name: String| heir.set(Some(name)) }),
             )
             .child(
                 div()

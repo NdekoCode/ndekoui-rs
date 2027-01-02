@@ -98,8 +98,6 @@ impl RenderOnce for LayerRow {
         let id = shape.id;
         let icon = icon_of(Tool::Draw(shape.kind));
         let pick = {
-            let id = id;
-            let store = store;
             move |event: ClickEvent| {
                 let adds = event.modifiers().shift;
                 act(store, |studio| studio.select(id, adds));
@@ -127,11 +125,7 @@ impl RenderOnce for LayerRow {
                     .size(ButtonSize::IconSm)
                     .aria_label(format!("Lock {}", shape.name))
                     .aria_pressed(shape.is_locked)
-                    .on_click({
-                        let id = id;
-                        let store = store;
-                        move |_| act(store, |studio| studio.toggle_locked(id))
-                    })
+                    .on_click({ move |_| act(store, |studio| studio.toggle_locked(id)) })
                     .map(|parent| {
                         if shape.is_locked {
                             return parent.child(LockIcon::new());

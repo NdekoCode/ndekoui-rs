@@ -95,7 +95,6 @@ impl RenderOnce for GhostSelect {
         let item_labels = items.iter().map(item_label_of);
         let item_labels = item_labels.collect::<Vec<_>>();
         let render_value = {
-            let items = items;
             move |value: String| {
                 let text = label_of(items, &value);
                 MorphingLabel::new()

@@ -172,10 +172,7 @@ impl RenderOnce for Gantt01 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let zoom = use_signal(window, cx, Zoom::default);
         let selected = use_signal(window, cx, || "floor");
-        let on_select = use_callback(window, cx, {
-            let selected = selected;
-            move |id: &'static str| selected.set(id)
-        });
+        let on_select = use_callback(window, cx, { move |id: &'static str| selected.set(id) });
         let shown = plan_named(&PLANS, selected());
         div()
             .look(frame_look())
@@ -222,7 +219,6 @@ impl RenderOnce for Gantt01 {
                             .value(zoom().label())
                             .segments(zooms())
                             .on_value_change({
-                                let zoom = zoom;
                                 move |next: String| zoom.set(Zoom::from_label(&next))
                             }),
                     ),

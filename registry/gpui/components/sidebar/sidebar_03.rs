@@ -224,15 +224,12 @@ impl RenderOnce for SectionItem {
             ..
         } = self;
 
-        let active = active;
-        let open_ids = open_ids;
         let is_open = open_ids.read().contains(&section.id);
         let holds_active = section_of(active()) == section;
         let is_quiet = holds_active && !is_open;
         let trigger_look = sidebar_menu_button_variants(SidebarMenuButtonSize::Default);
         let own_chevron_look = cn([chevron_look(), turn_of(is_open)]);
         let toggle = {
-            let section = section;
             move |_: bool| {
                 let next = toggled(&open_ids.peek(), section.id);
                 open_ids.set(next);
@@ -271,7 +268,6 @@ impl RenderOnce for SectionItem {
                                 SidebarMenuSubButton::new()
                                     .is_active(active() == leaf.id)
                                     .on_click({
-                                        let active = active;
                                         let leaf = leaf.clone();
                                         move |_| active.set(leaf.id)
                                     })
@@ -310,8 +306,6 @@ impl RenderOnce for Sidebar03 {
         let is_all_open = open_ids.read().len() == SECTIONS.len();
         let section = section_of(active());
         let toggle_all = {
-            let is_all_open = is_all_open;
-            let open_ids = open_ids;
             move |_: ClickEvent| {
                 if is_all_open {
                     open_ids.set(Vec::new());
@@ -379,7 +373,6 @@ impl RenderOnce for Sidebar03 {
                                                     .key(leaf.id)
                                                     .look(leaf_tile_look())
                                                     .on_click({
-                                                        let active = active;
                                                         let leaf = leaf.clone();
                                                         move |_| active.set(leaf.id)
                                                     })

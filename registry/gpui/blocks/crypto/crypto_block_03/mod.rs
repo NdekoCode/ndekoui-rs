@@ -175,7 +175,6 @@ impl RenderOnce for CryptoBlock03 {
         let words = state_words_of(count);
 
         use_cleanup_effect(window, cx, {
-            let confirmations = confirmations;
             move || {
                 let count = confirmations();
                 if count >= NEEDED {

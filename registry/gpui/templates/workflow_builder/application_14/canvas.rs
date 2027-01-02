@@ -276,7 +276,6 @@ impl RenderOnce for Canvas {
             }
         };
         let settle_rename = {
-            let renaming_id = renaming_id;
             move |(id, name, is_from_key): (String, Option<String>, bool)| {
                 renaming_id.set(None);
                 if let Some(name) = name {
@@ -287,16 +286,10 @@ impl RenderOnce for Canvas {
                 }
             }
         };
-        let start_rename = {
-            let renaming_id = renaming_id;
-            move |id: String| renaming_id.set(Some(id))
-        };
+        let start_rename = { move |id: String| renaming_id.set(Some(id)) };
         let removable_id = selected_id.clone();
         let handle_keys = {
-            let is_frame_focused = is_frame_focused;
             let on_remove = on_remove.clone();
-            let renaming_id = renaming_id;
-            let viewport = viewport;
             move |event: KeyDownEvent| {
                 let is_typing = renaming_id.peek().is_some();
                 let history_key = history_key_of(&event, is_typing);
@@ -406,7 +399,6 @@ impl RenderOnce for Canvas {
             .aria_label(frame_label)
             .on_key_down(handle_keys)
             .on_focus({
-                let is_frame_focused = is_frame_focused;
                 move |_| is_frame_focused.set(true)
             })
             .on_blur(move |_| is_frame_focused.set(false))

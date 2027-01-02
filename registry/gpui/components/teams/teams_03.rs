@@ -276,10 +276,11 @@ impl RenderOnce for MemberDetails {
                                 DropdownMenuItem::new()
                                     .close_on_click(false)
                                     .on_click(copy_email)
-                                    .child(Swap::new().swap_key(copied.to_string()).content({
-                                        let copied = copied;
-                                        move || copy_glyph_of(copied)
-                                    }))
+                                    .child(
+                                        Swap::new()
+                                            .swap_key(copied.to_string())
+                                            .content({ move || copy_glyph_of(copied) }),
+                                    )
                                     .child(copy_label_of(copied)),
                             )
                             .child(DropdownMenuSeparator::new())

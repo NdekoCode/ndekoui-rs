@@ -44,7 +44,6 @@ impl RenderOnce for DeletionNotice {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { organization, .. } = self;
 
-        let organization = organization;
         div()
             .look(
                 Look::new()

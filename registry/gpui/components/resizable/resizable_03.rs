@@ -160,8 +160,6 @@ impl RenderOnce for Resizable03 {
         let progress = progress_text_of(&passages.read());
         let focus_label = focus_label_of(layout.is_collapsed(SOURCE_PANEL));
         let approve = {
-            let passages = passages;
-            let picked = picked;
             move |_: ClickEvent| {
                 let index = picked();
                 let was_approved = passages.read()[index].is_approved;
@@ -200,10 +198,7 @@ impl RenderOnce for Resizable03 {
                                                             tone_of(picked() == index),
                                                         ]))
                                                         .aria_pressed(picked() == index)
-                                                        .on_click({
-                                                            let picked = picked;
-                                                            move |_| picked.set(index)
-                                                        })
+                                                        .on_click({ move |_| picked.set(index) })
                                                         .child(passage.source),
                                                 )
                                             },
@@ -309,10 +304,7 @@ impl RenderOnce for Resizable03 {
                         Button::new()
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
-                            .on_click({
-                                let layout = layout;
-                                move |_| layout.toggle(SOURCE_PANEL)
-                            })
+                            .on_click({ move |_| layout.toggle(SOURCE_PANEL) })
                             .child(focus_label),
                     )
                     .child(
