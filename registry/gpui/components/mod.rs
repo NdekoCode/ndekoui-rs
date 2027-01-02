@@ -83,3 +83,4 @@ pub mod tour;
 pub mod trace;
 pub mod trading;
 pub mod tree;
+pub mod user_menu;
