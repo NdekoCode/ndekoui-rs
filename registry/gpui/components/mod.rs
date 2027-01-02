@@ -82,3 +82,4 @@ pub mod tooltip;
 pub mod tour;
 pub mod trace;
 pub mod trading;
+pub mod tree;
