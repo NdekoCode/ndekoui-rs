@@ -1055,9 +1055,10 @@ pub static PAGES: &[DocsPage] = &[
                 )],
             ]),
             Block::Paragraph(&[
-                Inline::Text(
-                    "A file that only a formatter rewrote looks like one you changed. Compare it with ",
-                ),
+                Inline::Code("cargo fmt"),
+                Inline::Text(" does not count as a change, in either edition. A "),
+                Inline::Code("rustfmt.toml"),
+                Inline::Text(" of your own can: compare those files with "),
                 Inline::Code("--diff"),
                 Inline::Text("."),
             ]),

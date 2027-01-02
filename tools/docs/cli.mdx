@@ -77,7 +77,7 @@ ndekoui keeps a list of every version of each file it published. That is how the
 - A file you changed is never replaced without a yes. In a terminal, the command shows the differences and asks, and Enter keeps your file. Without a terminal, as in a script, your file stays.
 - A file you changed that has no newer version is listed, and left alone.
 
-A file that only a formatter rewrote looks like one you changed. Compare it with `--diff`.
+`cargo fmt` does not count as a change, in either edition. A `rustfmt.toml` of your own can: compare those files with `--diff`.
 
 | Option | What it does |
 | --- | --- |

@@ -602,6 +602,16 @@ const COMMANDS = [
       b.expectUnchanged(updated, 'A second update');
       BUILDS[flavour](b, context, name);
 
+      // A project that its owner formats, in the older edition: nothing in it is theirs.
+      b.local(['add', 'dialog-01', '--overwrite']);
+      b.write({ 'Cargo.toml': b.read('Cargo.toml').replace('edition = "2024"', 'edition = "2021"') });
+      const ours = b.read(dialog);
+      b.format();
+      b.expect(b.read(dialog) !== ours, 'cargo fmt changed nothing, so this proves nothing');
+      b.expect(!b.local(['update']).includes(dialog), 'A formatted file is taken for a changed one');
+      b.expectIncludes(update(['dialog-01', '--dry-run']), `replace  ${dialog}`, 'An old copy that was formatted');
+      b.write({ [dialog]: `${ours}// mine\n` });
+
       // Yes to the changed file, then to the whole.
       const answered = ask('what\ny\n\n');
       b.expectIncludes(answered, 'Type y or n', 'An answer that is neither');

@@ -1,8 +1,12 @@
 //! Which items a project has, and whether each file is still the registry's.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::env;
+use std::io::Write;
+use std::process::{Command, Stdio};
 
 use crate::install;
+use crate::modules;
 use crate::project::Project;
 use crate::registries::Registries;
 use crate::registry::{Item, ItemFile};
@@ -128,16 +132,52 @@ fn state_of(
     let Some(text) = install::read_text(&path, &file.target)? else {
         return Ok(State::Missing);
     };
+    let known = older.flatten();
+    if let Some(state) = published(&text, file, known) {
+        return Ok(state);
+    }
+    let formatted = modules::is_rust_target(&file.target)
+        .then(|| in_registry_format(&text))
+        .flatten();
+    if let Some(state) = formatted.and_then(|text| published(&text, file, known)) {
+        return Ok(state);
+    }
+    let has_nothing_newer = older.is_some() && known.is_none();
+    if has_nothing_newer {
+        return Ok(State::Edited);
+    }
+    Ok(State::Changed)
+}
+
+/// None when the text is no version that the registry published.
+fn published(text: &str, file: &ItemFile, older: Option<&BTreeSet<String>>) -> Option<State> {
     let hash = install::sha256_hex(text.as_bytes());
     if hash == file.sha256 {
-        return Ok(State::Current);
+        return Some(State::Current);
     }
-    Ok(match older {
-        None => State::Changed,
-        Some(None) => State::Edited,
-        Some(Some(hashes)) if hashes.contains(&hash) => State::Old,
-        Some(Some(_)) => State::Changed,
-    })
+    let is_old = older.is_some_and(|hashes| hashes.contains(&hash));
+    is_old.then_some(State::Old)
+}
+
+/// The text as the registry formats it: `cargo fmt` orders imports otherwise in the 2021 edition.
+/// None without rustfmt, or when the text is not Rust.
+fn in_registry_format(text: &str) -> Option<String> {
+    let mut rustfmt = Command::new("rustfmt")
+        .args(["--edition", "2024"])
+        // Away from the project, whose rustfmt.toml has other rules.
+        .current_dir(env::temp_dir())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let mut input = rustfmt.stdin.take()?;
+    // rustfmt reads to the end before it writes, so neither waits for the other.
+    let is_sent = input.write_all(text.as_bytes()).is_ok();
+    drop(input);
+    let output = rustfmt.wait_with_output().ok()?;
+    let is_formatted = is_sent && output.status.success();
+    is_formatted.then(|| String::from_utf8(output.stdout).ok())?
 }
 
 /// Several items share a file, so a shared file alone does not say which of them the project has.
