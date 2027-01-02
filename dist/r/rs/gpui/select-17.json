@@ -1,0 +1,33 @@
+{
+  "name": "select-17",
+  "type": "registry:component",
+  "title": "Select with icon",
+  "description": "A clock icon before the value in the trigger.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_17.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_17.rs",
+      "sha256": "4ebbe1afcaca0d1f6fede03b1f7c01800feb9e4d3bc4a8d9ae6f0aae717be200",
+      "content": "use ndekoui_gpui::icons::ClockIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    ItemLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,\n};\n\n#[derive(Clone)]\nstruct Shift {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst SHIFTS: [Shift; 3] = [\n    Shift {\n        value: \"morning\",\n        label: \"6:00 AM to 2:00 PM\",\n    },\n    Shift {\n        value: \"afternoon\",\n        label: \"2:00 PM to 10:00 PM\",\n    },\n    Shift {\n        value: \"night\",\n        label: \"10:00 PM to 6:00 AM\",\n    },\n];\n\nfn shift_item_label(row: &Shift) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\nfn shifts_item_labels() -> Vec<ItemLabel> {\n    SHIFTS.iter().map(shift_item_label).collect()\n}\n\npub struct Select17 {\n    key: Key,\n}\n\ncomponent!(Select17);\nndekoui_gpui::default_new!(Select17);\n\n#[allow(dead_code)]\nimpl Select17 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select17 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let items = shifts_item_labels();\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Shift\"))\n            .child(\n                Select::new()\n                    .items(items)\n                    .default_value(\"morning\")\n                    .child(\n                        SelectTrigger::new()\n                            .child(\n                                ClockIcon::new()\n                                    .look(Look::new().text_color(theme().muted_foreground)),\n                            )\n                            .child(SelectValue::new().placeholder(\"Pick a shift\")),\n                    )\n                    .child(SelectContent::new().children(SHIFTS.iter().map(|shift| {\n                        SelectItem::new()\n                            .key(shift.value)\n                            .value(shift.value)\n                            .child(shift.label)\n                    }))),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

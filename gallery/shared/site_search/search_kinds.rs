@@ -4,7 +4,7 @@ pub enum SearchKind {
     Component,
     Block,
     Template,
-    Motion,
+    Guide,
 }
 
 pub const SEARCH_KINDS: [SearchKind; 5] = [
@@ -12,7 +12,7 @@ pub const SEARCH_KINDS: [SearchKind; 5] = [
     SearchKind::Component,
     SearchKind::Block,
     SearchKind::Template,
-    SearchKind::Motion,
+    SearchKind::Guide,
 ];
 
 impl SearchKind {
@@ -22,7 +22,7 @@ impl SearchKind {
             Self::Component => "component",
             Self::Block => "block",
             Self::Template => "template",
-            Self::Motion => "motion",
+            Self::Guide => "guide",
         }
     }
 
@@ -32,15 +32,12 @@ impl SearchKind {
             Self::Component => "Components",
             Self::Block => "Blocks",
             Self::Template => "Templates",
-            Self::Motion => "Motion",
+            Self::Guide => "Docs",
         }
     }
 
     pub fn singular(self) -> &'static str {
-        match self {
-            Self::Motion => "motion page",
-            _ => self.as_str(),
-        }
+        self.as_str()
     }
 
     pub fn plural(self) -> &'static str {
@@ -49,7 +46,7 @@ impl SearchKind {
             Self::Component => "components",
             Self::Block => "blocks",
             Self::Template => "templates",
-            Self::Motion => "motion pages",
+            Self::Guide => "guides",
         }
     }
 }
@@ -66,7 +63,7 @@ pub const SEARCH_TABS: [SearchTab; 6] = [
     SearchTab::Kind(SearchKind::Component),
     SearchTab::Kind(SearchKind::Block),
     SearchTab::Kind(SearchKind::Template),
-    SearchTab::Kind(SearchKind::Motion),
+    SearchTab::Kind(SearchKind::Guide),
 ];
 
 impl SearchTab {

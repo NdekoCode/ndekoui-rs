@@ -1,0 +1,32 @@
+{
+  "name": "button-37",
+  "type": "registry:component",
+  "title": "Preview with link",
+  "description": "A preview button joined to a button that opens the link.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_37.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_37.rs",
+      "sha256": "5bf99e1095f4bd631b5ceca23609030720665308b30aa991ed7c553f28676ff4",
+      "content": "use ndekoui_gpui::icons::SquareArrowOutUpRightIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nfn segment_look() -> Look {\n    Look::new()\n        .rounded_none()\n        .first(|look| look.rounded_l(theme().radius_md))\n        .last(|look| look.rounded_r(theme().radius_md))\n        .focus_visible(|look| look.z(10))\n}\n\npub struct Button37 {\n    key: Key,\n}\n\ncomponent!(Button37);\nndekoui_gpui::default_new!(Button37);\n\n#[allow(dead_code)]\nimpl Button37 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button37 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(\n                Look::new()\n                    .flex()\n                    .children_look(|look| look.not_first(|look| look.ml_neg_px())),\n            )\n            .child(\n                Button::new()\n                    .look(segment_look())\n                    .variant(ButtonVariant::Outline)\n                    .child(\"Preview\"),\n            )\n            .child(\n                Button::new()\n                    .look(segment_look())\n                    .variant(ButtonVariant::Outline)\n                    .size(ButtonSize::Icon)\n                    .aria_label(\"Open link\")\n                    .child(SquareArrowOutUpRightIcon::new()),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

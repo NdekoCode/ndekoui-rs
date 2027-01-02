@@ -1,0 +1,36 @@
+{
+  "name": "banner-01",
+  "type": "registry:component",
+  "title": "Cookie consent",
+  "description": "A raised notice that asks to accept or decline cookies.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/banner/banner_01.rs",
+      "type": "registry:component",
+      "target": "src/components/banner/banner_01.rs",
+      "sha256": "2c88c6f16219643494ad002d353af353cca971b085f8c7e332d4b5201b39e589",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\npub struct Banner01 {\n    key: Key,\n}\n\ncomponent!(Banner01);\nndekoui_gpui::default_new!(Banner01);\n\n#[allow(dead_code)]\nimpl Banner01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Banner01 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(\n                Look::new()\n                    .surface_raised()\n                    .container()\n                    .w_full()\n                    .rounded(theme().radius_xl)\n                    .px_4()\n                    .py_3(),\n            )\n            .role(Role::Region)\n            .aria_label(\"Cookie consent\")\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .flex()\n                            .flex_col()\n                            .justify_between()\n                            .gap_3()\n                            .at_container(\n                                px(576.0),\n                                |look| look.flex_row().items_center(),\n                            ),\n                    )\n                    .child(\n                        div()\n                            .look(Look::new().text_size(px(13.0)))\n                            .child(\n                                \"We use cookies to improve your experience, measure site usage and show content that fits you.\",\n                            ),\n                    )\n                    .child(\n                        div()\n                            .look(Look::new().flex().flex_wrap().gap_2())\n                            .child(Button::new().size(ButtonSize::Sm).child(\"Accept\"))\n                            .child(\n                                Button::new()\n                                    .variant(ButtonVariant::Outline)\n                                    .size(ButtonSize::Sm)\n                                    .child(\"Decline\"),\n                            ),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "banner"
+  ]
+}

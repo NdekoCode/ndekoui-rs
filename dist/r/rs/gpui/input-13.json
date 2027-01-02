@@ -1,0 +1,32 @@
+{
+  "name": "input-13",
+  "type": "registry:component",
+  "title": "Input with inline add-ons",
+  "description": "A price between a currency sign and its code.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_13.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_13.rs",
+      "sha256": "6f02d37ca90f5bad07ac11e5718aa24d02a9173157de725a86a3e68d12340ad7",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\npub struct Input13 {\n    key: Key,\n}\n\ncomponent!(Input13);\nndekoui_gpui::default_new!(Input13);\n\n#[allow(dead_code)]\nimpl Input13 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input13 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Price\"))\n            .child(\n                div()\n                    .look(Look::new().relative())\n                    .child(\n                        Input::new()\n                            .look(Look::new().peer(\"peer\").pl_6().pr_11().tabular())\n                            .placeholder(\"0.00\"),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .pointer_events_none()\n                                    .absolute()\n                                    .top_0()\n                                    .bottom_0()\n                                    .left_0()\n                                    .flex()\n                                    .items_center()\n                                    .pl_2p5()\n                                    .text_size(px(13.0))\n                                    .select_none()\n                                    .peer_data(\"peer\", \"disabled\", |look| look.opacity(0.5)),\n                            )\n                            .child(\"€\"),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .pointer_events_none()\n                                    .absolute()\n                                    .top_0()\n                                    .bottom_0()\n                                    .right_0()\n                                    .flex()\n                                    .items_center()\n                                    .pr_2p5()\n                                    .text_size(px(13.0))\n                                    .select_none()\n                                    .peer_data(\"peer\", \"disabled\", |look| look.opacity(0.5)),\n                            )\n                            .child(\"EUR\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

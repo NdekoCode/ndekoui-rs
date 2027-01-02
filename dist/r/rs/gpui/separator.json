@@ -1,0 +1,35 @@
+{
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "Separator",
+  "description": "A one device pixel line.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/separator.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/separator.rs",
+      "sha256": "0ba3fc2da3f7dd6196232a9e56e07ca64c576d021dca04a0e1af8e6e61fd688d",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::Orientation;\nuse ndekoui_gpui::prelude::*;\n\nfn separator(orientation: Orientation) -> Look {\n    let theme = theme();\n    let line = Look::new().flex_shrink_0().bg(theme.border);\n    match orientation {\n        Orientation::Horizontal => line.h(theme.hairline).w_full(),\n        Orientation::Vertical => line.w(theme.hairline).self_stretch(),\n    }\n}\n\nfn spoken_of(orientation: Orientation) -> gpui::Orientation {\n    match orientation {\n        Orientation::Horizontal => gpui::Orientation::Horizontal,\n        Orientation::Vertical => gpui::Orientation::Vertical,\n    }\n}\n\npub struct Separator {\n    key: Key,\n    orientation: Orientation,\n    look: Look,\n}\n\ncomponent!(Separator);\nndekoui_gpui::default_new!(Separator);\n\nimpl Separator {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            orientation: Orientation::default(),\n            look: Look::new(),\n        }\n    }\n\n    pub fn orientation(mut self, orientation: Orientation) -> Self {\n        self.orientation = orientation;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for Separator {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        div()\n            .id(\"separator\")\n            .look(cn([separator(self.orientation), self.look]))\n            .role(Role::Splitter)\n            .aria_orientation(spoken_of(self.orientation))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

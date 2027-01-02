@@ -1,0 +1,33 @@
+{
+  "name": "input-33",
+  "type": "registry:component",
+  "title": "Input with inset label",
+  "description": "The label and the value inside one outline.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_33.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_33.rs",
+      "sha256": "736dbd69bbc17fc6876dd81d4ce1ccbce12b37143534884fa6c2402c4a00cea3",
+      "content": "use ndekoui_gpui::input::Input as InputPrimitive;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\n\nfn inset_field_look() -> Look {\n    Look::new()\n        .min_w_0()\n        .rounded(theme().radius_md)\n        .border_1()\n        .border_color(transparent_black())\n        .bg(theme().card)\n        .text_base()\n        .line_height(rems(1.5))\n        .text_color(theme().foreground)\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.05)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().foreground.opacity(0.12))\n        .transition(Moves::COLORS | Moves::SHADOW, 150, Curve::Default)\n        .w_full()\n        .max_w_80()\n        .gap_1()\n        .py_2()\n        .selection(|look| {\n            look.bg(theme().primary)\n                .text_color(theme().primary_foreground)\n        })\n        .placeholder(|look| look.text_color(theme().muted_foreground))\n        .focus_within(|look| {\n            look.border_color(theme().foreground.opacity(0.3))\n                .ring(px(3.0), theme().ring.opacity(0.25))\n        })\n        .focus_visible(|look| {\n            look.border_color(theme().foreground.opacity(0.3))\n                .ring(px(3.0), theme().ring.opacity(0.25))\n        })\n        .disabled(|look| look.pointer_events_none().cursor_not_allowed().opacity(0.5))\n        .when_data(\"aria-invalid\", |look| {\n            look.border_color(theme().destructive.opacity(0.6))\n                .ring_color(theme().destructive.opacity(0.2))\n        })\n        .when_data(\"invalid\", |look| {\n            look.border_color(theme().destructive.opacity(0.6))\n                .ring_color(theme().destructive.opacity(0.2))\n        })\n        .md(|look| look.text_size(px(13.0)))\n        .dark(|look| {\n            look.bg(theme().foreground.opacity(0.04))\n                .ring_color(theme().foreground.opacity(0.15))\n                .focus_within(|look| look.border_color(theme().foreground.opacity(0.25)))\n                .focus_visible(|look| {\n                    look.border_color(theme().foreground.opacity(0.25))\n                        .ring_color(theme().ring.opacity(0.25))\n                })\n                .when_data(\"aria-invalid\", |look| {\n                    look.ring_color(theme().destructive.opacity(0.4))\n                })\n                .when_data(\"invalid\", |look| {\n                    look.ring_color(theme().destructive.opacity(0.4))\n                })\n        })\n}\n\npub struct Input33 {\n    key: Key,\n}\n\ncomponent!(Input33);\nndekoui_gpui::default_new!(Input33);\n\n#[allow(dead_code)]\nimpl Input33 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input33 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(inset_field_look())\n            .child(\n                FieldLabel::new()\n                    .look(Look::new().px_2p5().text_xs().line_height(rems(1.0)))\n                    .child(\"Email\"),\n            )\n            .child(\n                InputPrimitive::new()\n                    .look(\n                        Look::new()\n                            .h_5()\n                            .w_full()\n                            .bg(transparent_black())\n                            .px_2p5()\n                            .placeholder(|look| look.text_color(theme().muted_foreground)),\n                    )\n                    .r#type(\"email\")\n                    .placeholder(\"you@example.com\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

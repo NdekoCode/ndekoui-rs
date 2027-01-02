@@ -1,0 +1,32 @@
+{
+  "name": "select-48",
+  "type": "registry:component",
+  "title": "Native multiple select",
+  "description": "A browser list where several options can be picked.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select-native.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_48.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_48.rs",
+      "sha256": "01b199cda989777b6d10d46504c466aa4e4199a144d65dd70016abbe2bf2bea3",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::{SelectNative, SelectOption};\n\npub struct Select48 {\n    key: Key,\n}\n\ncomponent!(Select48);\nndekoui_gpui::default_new!(Select48);\n\n#[allow(dead_code)]\nimpl Select48 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select48 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Frameworks\"))\n            .child(\n                SelectNative::new()\n                    .id(id)\n                    .multiple(true)\n                    .child(\n                        SelectOption::new()\n                            .value(\"react\")\n                            .selected(true)\n                            .child(\"React\"),\n                    )\n                    .child(SelectOption::new().value(\"nextjs\").child(\"Next.js\"))\n                    .child(\n                        SelectOption::new()\n                            .value(\"astro\")\n                            .selected(true)\n                            .child(\"Astro\"),\n                    )\n                    .child(SelectOption::new().value(\"gatsby\").child(\"Gatsby\"))\n                    .child(SelectOption::new().value(\"vue\").child(\"Vue\"))\n                    .child(SelectOption::new().value(\"angular\").child(\"Angular\")),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

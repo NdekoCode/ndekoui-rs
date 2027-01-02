@@ -1,0 +1,32 @@
+{
+  "name": "textarea-17",
+  "type": "registry:component",
+  "title": "Fixed-height textarea",
+  "description": "A field that keeps its height and scrolls instead of growing.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/textarea.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/textarea/textarea_17.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_17.rs",
+      "sha256": "40ec25534971b66352a340642a977cf54c89d37c875a80b1678fbe05c9761ef6",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\npub struct Textarea17 {\n    key: Key,\n}\n\ncomponent!(Textarea17);\nndekoui_gpui::default_new!(Textarea17);\n\n#[allow(dead_code)]\nimpl Textarea17 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Textarea17 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Meeting notes\"))\n            .child(\n                Textarea::new()\n                    .look(Look::new().h_24())\n                    .id(id)\n                    .placeholder(\"Decisions, owners and next steps\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

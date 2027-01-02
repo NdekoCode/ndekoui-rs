@@ -4,6 +4,7 @@ use ndekoui_dioxus::icons::ArrowRightIcon;
 use super::content::docs_path_of;
 use super::introduction::{HIGHLIGHTS, Highlight};
 use crate::docs::docs_example_at;
+use crate::docs::motion::motion_example_path_of;
 use crate::site::tray::{Tray, TrayCell};
 
 const LINK: &str = "group focus-visible:ring-ring/25 flex w-fit items-center gap-1 rounded-md text-base font-medium outline-none focus-visible:ring-[3px]";
@@ -12,7 +13,7 @@ const LINK: &str = "group focus-visible:ring-ring/25 flex w-fit items-center gap
 fn HighlightCell(highlight: &'static Highlight) -> Element {
     let slug = highlight.slug;
     let example = highlight.example;
-    let example_path = format!("/view/docs/{slug}/{example}");
+    let example_path = motion_example_path_of(slug, example).unwrap_or_default();
     let Some(entry) = docs_example_at(&example_path) else {
         return rsx! {};
     };
@@ -33,7 +34,7 @@ fn HighlightCell(highlight: &'static Highlight) -> Element {
 #[component]
 pub fn MotionHighlights() -> Element {
     rsx! {
-        Tray { class: "not-prose sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2",
+        Tray { class: "sm:grid-cols-2 lg:grid-cols-3",
             for highlight in HIGHLIGHTS.iter() {
                 HighlightCell { key: "{highlight.slug}", highlight }
             }

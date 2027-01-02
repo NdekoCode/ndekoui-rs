@@ -1,0 +1,36 @@
+{
+  "name": "avatar-18",
+  "type": "registry:component",
+  "title": "64px avatar stack",
+  "description": "Four overlapping avatars at 64px.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/avatar/avatar_18.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_18.rs",
+      "sha256": "78dfae9da74a87474ea356d036785bc1c52e633c58142517c809cb2e7f302ae5",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n#[derive(Clone)]\nstruct Member {\n    name: &'static str,\n}\n\nconst MEMBERS: [Member; 4] = [\n    Member {\n        name: \"Jordan Hayes\",\n    },\n    Member { name: \"Anna Novak\" },\n    Member {\n        name: \"Lina Haddad\",\n    },\n    Member { name: \"Ama Mensah\" },\n];\n\nconst VISIBLE: i32 = 4;\n\npub struct Avatar18 {\n    key: Key,\n}\n\ncomponent!(Avatar18);\nndekoui_gpui::default_new!(Avatar18);\n\n#[allow(dead_code)]\nimpl Avatar18 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Avatar18 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let hidden = MEMBERS.len() as i32 - VISIBLE;\n        div()\n            .look(\n                Look::new()\n                    .flex()\n                    .children_look(|look| look.not_first(|look| look.ml(rems(-1.2))))\n                    .from_child(5, |look| look.not_last(|look| look.hidden())),\n            )\n            .children(MEMBERS.iter().map(|member| {\n                Avatar::new()\n                    .key(member.name)\n                    .look(Look::new().ring(px(2.0), theme().card).size_16())\n                    .seed(member.name)\n                    .role(Role::Image)\n                    .aria_label(member.name)\n            }))\n            .when(hidden > 0, |parent| {\n                parent.child(\n                    Avatar::new()\n                        .look(\n                            Look::new()\n                                .ring(px(2.0), theme().card)\n                                .h_16()\n                                .w_auto()\n                                .min_w_16()\n                                .px_1()\n                                .text_base()\n                                .line_height(rems(1.5)),\n                        )\n                        .role(Role::Image)\n                        .aria_label(format!(\"{hidden} more members\"))\n                        .child(format!(\"+{hidden}\")),\n                )\n            })\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

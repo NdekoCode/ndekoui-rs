@@ -1,0 +1,32 @@
+{
+  "name": "input-46",
+  "type": "registry:component",
+  "title": "Spaced code input",
+  "description": "Four separate code slots.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/otp-field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_46.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_46.rs",
+      "sha256": "9700f537443ba4f304117ba86bdfdd5ccf55bf2cb101a405384adb1f2ead95f4",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::otp_field::{OtpField, OtpFieldInput};\n\nconst CODE_LENGTH: i32 = 4;\n\nconst SLOTS: [usize; 4] = [0, 1, 2, 3];\n\nfn slot_label_of(index: i32) -> Option<String> {\n    if index == 0 {\n        return None;\n    }\n    let position = index + 1;\n    Some(format!(\"Character {position} of {CODE_LENGTH}\"))\n}\n\npub struct Input46 {\n    key: Key,\n}\n\ncomponent!(Input46);\nndekoui_gpui::default_new!(Input46);\n\n#[allow(dead_code)]\nimpl Input46 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input46 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let number_value = usize::try_from(CODE_LENGTH).unwrap_or_default();\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Verification code\"))\n            .child(\n                OtpField::new()\n                    .length(number_value)\n                    .children(SLOTS.into_iter().map(|index| {\n                        OtpFieldInput::new()\n                            .key(index)\n                            .when_some(slot_label_of(index as i32), |parent, aria_label| {\n                                parent.aria_label(aria_label)\n                            })\n                    })),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

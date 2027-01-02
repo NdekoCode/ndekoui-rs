@@ -1,5 +1,6 @@
 use crate::bundle_pages::BUNDLE_PAGES;
 use crate::component_pages::COMPONENT_PAGES;
+use crate::docs::motion::MOTION_CATEGORIES;
 
 pub const BLOCKS: &str = "blocks";
 
@@ -52,6 +53,11 @@ pub fn component_categories() -> Vec<CatalogueGroup> {
         count_item(&mut categories, page.category, || {
             page.category_name.to_string()
         });
+    }
+    for motion in MOTION_CATEGORIES {
+        for _ in motion.motions {
+            count_item(&mut categories, motion.slug, || motion.name.to_string());
+        }
     }
     categories
 }

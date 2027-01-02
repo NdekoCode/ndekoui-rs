@@ -1,0 +1,29 @@
+[package]
+name = "ndekoui-gpui-gallery"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+check = ["gpui/test-support", "gpui_platform/test-support"]
+
+[[bin]]
+name = "ndekoui-gpui-gallery"
+path = "src/main.rs"
+
+[[bin]]
+name = "pictures"
+required-features = ["check"]
+
+[dependencies]
+gpui.workspace = true
+gpui-base.workspace = true
+ndekoui-gpui.workspace = true
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+gpui_platform = { workspace = true, features = ["font-kit", "runtime_shaders"] }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+gpui_platform.workspace = true
+web-sys = { version = "0.3", features = ["Location", "Window", "XmlHttpRequest"] }

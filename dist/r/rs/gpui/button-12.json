@@ -1,0 +1,31 @@
+{
+  "name": "button-12",
+  "type": "registry:component",
+  "title": "Cancel and save",
+  "description": "A ghost cancel next to the primary save.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_12.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_12.rs",
+      "sha256": "7750b1de00e78f2d90e9ca4d73a7dcd3bb5bc7479c19cb9c3ec0f36f25cc29ac",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\npub struct Button12 {\n    key: Key,\n}\n\ncomponent!(Button12);\nndekoui_gpui::default_new!(Button12);\n\n#[allow(dead_code)]\nimpl Button12 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button12 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(Look::new().flex().flex_wrap().items_center().gap_2())\n            .child(Button::new().variant(ButtonVariant::Ghost).child(\"Cancel\"))\n            .child(Button::new().child(\"Save\"))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "seeded",
+  "type": "registry:lib",
+  "title": "Seeded",
+  "description": "A number drawn from a text, the same on the server and in the browser, and a pick from a list by its bits.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/gpui/lib/seeded.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/seeded.rs",
+      "sha256": "e73f3b65a83f695f6028eccc5471065f244154a6995986db21c235d1c6e11a2f",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_gpui::seeded::{hash_of, picked_from};\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}

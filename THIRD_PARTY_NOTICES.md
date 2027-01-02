@@ -56,6 +56,10 @@ SOFTWARE.
 
 [React Spectrum](https://github.com/adobe/react-spectrum), Copyright 2019 and 2020 Adobe: the date, list and press parts (`aria_*`, `description.rs` and `live_announcer.rs` in `crates`) and the scroll lock of `motion-dialog`. They were rewritten in Rust. The full text is in `LICENSES/Apache-2.0.txt`.
 
+## SIL Open Font License 1.1
+
+[Geist](https://github.com/vercel/geist-font), Copyright (c) 2023 Vercel, in collaboration with basement.studio: the fonts of the GPUI gallery (`gpui/gallery/fonts`). The full text is in `gpui/gallery/fonts/OFL.txt`.
+
 ## CC0 1.0
 
 [Simple Icons](https://github.com/simple-icons/simple-icons): the other brand marks (`registry/<flavour>/lib/brand_logos.rs`) and the Leptos mark of the site.

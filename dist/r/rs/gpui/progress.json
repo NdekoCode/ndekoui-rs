@@ -1,0 +1,35 @@
+{
+  "name": "progress",
+  "type": "registry:ui",
+  "title": "Progress",
+  "description": "A thin bar with an optional label and value.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/progress.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/progress.rs",
+      "sha256": "99887bdf7d6e642ffe3c8615515944170347b8bfd17eaff49cc6cb5b46ef10f6",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of the parts\")]\n\nuse gpui::Role;\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::progress::{ProgressState, ProgressStatus};\n\nconst DEFAULT_MIN: f64 = 0.0;\nconst DEFAULT_MAX: f64 = 100.0;\nconst PERCENT: f64 = 100.0;\n\nfn root() -> Look {\n    Look::new().flex().w_full().flex_col().gap_2()\n}\n\nfn track() -> Look {\n    Look::new()\n        .bg(theme().foreground.opacity(0.1))\n        .h_1p5()\n        .w_full()\n        .overflow_hidden()\n        .rounded_full()\n}\n\nfn fill(share: Option<f64>) -> Look {\n    let fill = Look::new().bg(theme().primary).h_full().rounded_full();\n    let Some(share) = share else {\n        return fill.w(relative(1.0 / 3.0)).animate(Animation::Pulse);\n    };\n    fill.w(relative(share as f32))\n        .transition(Moves::SIZE, 500, Curve::OutStrong)\n}\n\nfn label() -> Look {\n    Look::new()\n        .text_size(px(13.0))\n        .font_weight(FontWeight::MEDIUM)\n}\n\nfn value() -> Look {\n    Look::new()\n        .text_color(theme().muted_foreground)\n        .text_size(rems(0.75))\n        .line_height(relative(4.0 / 3.0))\n        .tabular()\n}\n\nfn share_of(state: &ProgressState, min: f64, max: f64) -> Option<f64> {\n    let percentage = state.percentage?;\n    let has_range = max > min;\n    if !has_range {\n        return Some(1.0);\n    }\n    Some(percentage / PERCENT)\n}\n\n/// The words a look can wait for: `progressing`, `complete`, `indeterminate`.\nfn told(part: Boxed, status: ProgressStatus) -> Boxed {\n    part.data(\"progressing\", status == ProgressStatus::Progressing)\n        .data(\"complete\", status == ProgressStatus::Complete)\n        .data(\"indeterminate\", status == ProgressStatus::Indeterminate)\n}\n\npub struct Progress {\n    key: Key,\n    value: Option<f64>,\n    min: f64,\n    max: f64,\n    label: Option<SharedString>,\n    look: Look,\n    children: Vec<AnyElement>,\n}\n\ncomponent!(Progress);\nndekoui_gpui::default_new!(Progress);\n\nimpl Progress {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            value: None,\n            min: DEFAULT_MIN,\n            max: DEFAULT_MAX,\n            label: None,\n            look: Look::new(),\n            children: Vec::new(),\n        }\n    }\n\n    pub fn value(mut self, value: f64) -> Self {\n        self.value = Some(value);\n        self\n    }\n\n    pub fn min(mut self, min: f64) -> Self {\n        self.min = min;\n        self\n    }\n\n    pub fn max(mut self, max: f64) -> Self {\n        self.max = max;\n        self\n    }\n\n    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {\n        self.label = Some(label.into());\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl ParentElement for Progress {\n    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {\n        self.children.extend(elements);\n    }\n}\n\nimpl RenderOnce for Progress {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let state = ProgressState::new(self.value, self.min, self.max, None);\n        let status = state.status;\n        let share = share_of(&state, self.min, self.max);\n        let filled = div().id(\"indicator\").look(fill(share));\n        let bar = div().id(\"track\").look(track()).child(told(filled, status));\n        let root = div()\n            .id(\"progress\")\n            .look(cn([root(), self.look]))\n            .role(Role::ProgressIndicator)\n            .aria_min_numeric_value(self.min)\n            .aria_max_numeric_value(self.max)\n            .aria_value(state.default_value_text())\n            .when_some(state.value, |root, value| root.aria_numeric_value(value))\n            .when_some(self.label, |root, label| root.aria_label(label))\n            .children(self.children)\n            .child(told(bar, status));\n        provide(state, told(root, status))\n    }\n}\n\npub struct ProgressLabel {\n    key: Key,\n    look: Look,\n    children: Vec<AnyElement>,\n}\n\ncomponent!(ProgressLabel);\nndekoui_gpui::default_new!(ProgressLabel);\n\nimpl ProgressLabel {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            look: Look::new(),\n            children: Vec::new(),\n        }\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl ParentElement for ProgressLabel {\n    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {\n        self.children.extend(elements);\n    }\n}\n\nimpl RenderOnce for ProgressLabel {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let state = use_context::<ProgressState>(window, cx);\n        let text = div()\n            .id(\"progress-label\")\n            .look(cn([label(), self.look]))\n            .children(self.children);\n        told(text, state.status)\n    }\n}\n\npub struct ProgressValue {\n    key: Key,\n    look: Look,\n}\n\ncomponent!(ProgressValue);\nndekoui_gpui::default_new!(ProgressValue);\n\nimpl ProgressValue {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            look: Look::new(),\n        }\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for ProgressValue {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let state = use_context::<ProgressState>(window, cx);\n        let text = div()\n            .id(\"progress-value\")\n            .look(cn([value(), self.look]))\n            .children(state.value_display());\n        told(text, state.status)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

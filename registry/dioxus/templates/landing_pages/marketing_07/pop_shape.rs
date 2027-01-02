@@ -21,7 +21,7 @@ const SHAPE: &str = "pointer-events-none absolute opacity-90";
 fn kind_class_of(kind: ShapeKind) -> &'static str {
     match kind {
         ShapeKind::Circle => "rounded-full",
-        ShapeKind::Ring => "rounded-full border-[7px] bg-transparent",
+        ShapeKind::Ring => "rounded-full border-[7px] border-current bg-transparent",
         ShapeKind::Square => "rounded-2xl",
         ShapeKind::Pill => "rounded-full",
     }
@@ -29,7 +29,7 @@ fn kind_class_of(kind: ShapeKind) -> &'static str {
 
 fn paint_of(kind: ShapeKind, color: &str) -> String {
     if kind == ShapeKind::Ring {
-        return format!("border-color:{color}");
+        return format!("color:{color}");
     }
     format!("background-color:{color}")
 }

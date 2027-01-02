@@ -1,0 +1,27 @@
+{
+  "name": "use-is-narrow",
+  "type": "registry:hook",
+  "title": "Use is narrow",
+  "description": "The use-is-narrow hook used by ndekoui components.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/gpui/hooks/use_is_narrow.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_is_narrow.rs",
+      "sha256": "2ed924591234fda54a79e061112b2f8e1307a294ce3f77706a0abffe857852b9",
+      "content": "#[allow(unused_imports, reason = \"a project may not use it yet\")]\npub use ndekoui_gpui::is_narrow::{NarrowBox, use_is_narrow};\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

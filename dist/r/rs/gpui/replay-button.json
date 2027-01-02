@@ -1,0 +1,35 @@
+{
+  "name": "replay-button",
+  "type": "registry:ui",
+  "title": "Replay Button",
+  "description": "A Replay button that rises in once a demo run has ended.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/motion-presets.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/replay_button.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/replay_button.rs",
+      "sha256": "2230bc564e329e47b4540ababc78d26e61835569104bbdd370efdd4252896e29",
+      "content": "use ndekoui_gpui::control::nothing;\nuse ndekoui_gpui::icons::RotateCcwIcon;\nuse ndekoui_gpui::motion::use_presence;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::motion_presets::rise_presence_of;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nconst LABEL: &str = \"Replay the run\";\n\npub struct ReplayButton {\n    key: Key,\n    is_shown: bool,\n    on_replay: Option<EventHandler>,\n    label: SharedString,\n}\n\ncomponent!(ReplayButton);\nndekoui_gpui::default_new!(ReplayButton);\n\nimpl ReplayButton {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            is_shown: false,\n            on_replay: None,\n            label: LABEL.into(),\n        }\n    }\n\n    pub fn is_shown(mut self, is_shown: bool) -> Self {\n        self.is_shown = is_shown;\n        self\n    }\n\n    pub fn on_replay(mut self, on_replay: impl Fn(()) + 'static) -> Self {\n        self.on_replay = Some(EventHandler::new(on_replay));\n        self\n    }\n\n    #[allow(dead_code, reason = \"a project may keep the default words\")]\n    pub fn label(mut self, label: impl Into<SharedString>) -> Self {\n        self.label = label.into();\n        self\n    }\n}\n\nimpl RenderOnce for ReplayButton {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let should_reduce_motion = prefers_reduced_motion(cx);\n        let motion = rise_presence_of(should_reduce_motion);\n        let presence = use_presence(window, cx, self.is_shown, motion);\n        if !presence.is_mounted() {\n            return nothing();\n        }\n        let on_replay = self.on_replay;\n        let button = Button::new()\n            .variant(ButtonVariant::Ghost)\n            .size(ButtonSize::Sm)\n            .look(Look::new().text_color(theme().muted_foreground))\n            .on_click(move |_| {\n                if let Some(on_replay) = &on_replay {\n                    on_replay.call(());\n                }\n            })\n            .child(RotateCcwIcon::new())\n            .child(self.label);\n        div()\n            .look(cn([Look::new().flex(), presence.look()]))\n            .child(button)\n            .child(presence.probe())\n            .into_any_element()\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

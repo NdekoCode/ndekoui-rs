@@ -204,7 +204,7 @@ fn CommentField(
                 oninput: move |event| on_change.call(event.value()),
                 onkeydown: handle_keys,
                 onmounted: focus_on_mount,
-                class: "placeholder:text-muted-foreground/75 resize-none bg-transparent px-1.5 py-1 text-base leading-normal outline-none md:text-[13px]",
+                class: "placeholder:text-muted-foreground resize-none bg-transparent px-1.5 py-1 text-base leading-normal outline-none md:text-[13px]",
             }
             div { class: "flex items-center justify-end gap-2",
                 Button {

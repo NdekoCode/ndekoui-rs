@@ -1,0 +1,32 @@
+{
+  "name": "stepper-07",
+  "type": "registry:component",
+  "title": "Labelled bars",
+  "description": "Bars with a title under each, clickable to jump to a step.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/stepper.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/stepper/stepper_07.rs",
+      "type": "registry:component",
+      "target": "src/components/stepper/stepper_07.rs",
+      "sha256": "e7d2cebaa80e0574bac90056281b9102537270270078ac56281dec33b818222c",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::stepper::{\n    Stepper, StepperIndicator, StepperItem, StepperTitle, StepperTrigger,\n};\n\n#[derive(Clone)]\nstruct Step {\n    step: usize,\n    title: &'static str,\n}\n\nconst STEPS: [Step; 4] = [\n    Step {\n        step: 1,\n        title: \"Account\",\n    },\n    Step {\n        step: 2,\n        title: \"Workspace\",\n    },\n    Step {\n        step: 3,\n        title: \"Invite team\",\n    },\n    Step {\n        step: 4,\n        title: \"Choose plan\",\n    },\n];\n\nfn bar_look() -> Look {\n    Look::new()\n        .bg(theme().foreground.opacity(0.1))\n        .w_full()\n        .after(|look| {\n            look.bg(theme().primary)\n                .absolute()\n                .inset_0()\n                .origin(0.0, 0.5)\n                .scale_x(0.0)\n                .rounded_inherit()\n                .transition(Moves::MOVE, 200, Curve::OutStrong)\n        })\n        .when_data(\"state=active\", |look| {\n            look.bg(theme().foreground.opacity(0.1))\n                .after(|look| look.scale_x(1.0).transition_duration(300))\n        })\n        .when_data(\"state=completed\", |look| {\n            look.bg(theme().foreground.opacity(0.1))\n                .after(|look| look.scale_x(1.0).transition_duration(300))\n        })\n}\n\npub struct Stepper07 {\n    key: Key,\n}\n\ncomponent!(Stepper07);\nndekoui_gpui::default_new!(Stepper07);\n\n#[allow(dead_code)]\nimpl Stepper07 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Stepper07 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Stepper::new()\n            .look(Look::new().max_w(rems(36.0)).items_start().gap_4())\n            .default_value(2)\n            .children(STEPS.iter().map(|row| {\n                StepperItem::new()\n                    .key(row.step)\n                    .look(Look::new().flex_1())\n                    .step(row.step)\n                    .child(\n                        StepperTrigger::new()\n                            .look(\n                                Look::new()\n                                    .w_full()\n                                    .flex_col()\n                                    .items_start()\n                                    .gap_2()\n                                    .rounded(theme().radius_md),\n                            )\n                            .child(\n                                StepperIndicator::new()\n                                    .look(cn([bar_look(), Look::new().h_1()]))\n                                    .child(\n                                        div()\n                                            .look(Look::new().sr_only())\n                                            .child(row.step.to_string()),\n                                    ),\n                            )\n                            .child(StepperTitle::new().child(row.title)),\n                    )\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "stepper"
+  ]
+}

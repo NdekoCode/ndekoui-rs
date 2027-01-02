@@ -1,0 +1,32 @@
+{
+  "name": "breadcrumb-04",
+  "type": "registry:component",
+  "title": "Breadcrumb with icons",
+  "description": "Each parent page carries an icon before its name.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/breadcrumb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/breadcrumb/breadcrumb_04.rs",
+      "type": "registry:component",
+      "target": "src/components/breadcrumb/breadcrumb_04.rs",
+      "sha256": "bc40940b26ac1a4243328f1196b41930c20ed0cd3840532aa5443e0059f9f1c3",
+      "content": "use ndekoui_gpui::icons::{ComponentIcon, HomeIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::breadcrumb::{\n    Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,\n};\n\npub struct Breadcrumb04 {\n    key: Key,\n}\n\ncomponent!(Breadcrumb04);\nndekoui_gpui::default_new!(Breadcrumb04);\n\n#[allow(dead_code)]\nimpl Breadcrumb04 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Breadcrumb04 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Breadcrumb::new().child(\n            BreadcrumbList::new()\n                .child(\n                    BreadcrumbItem::new().child(\n                        BreadcrumbLink::new()\n                            .look(Look::new().flex().items_center().gap_1p5())\n                            .href(\"#\")\n                            .child(HomeIcon::new().look(Look::new().size_4()))\n                            .child(\"Home\"),\n                    ),\n                )\n                .child(BreadcrumbSeparator::new())\n                .child(\n                    BreadcrumbItem::new().child(\n                        BreadcrumbLink::new()\n                            .look(Look::new().flex().items_center().gap_1p5())\n                            .href(\"#\")\n                            .child(ComponentIcon::new().look(Look::new().size_4()))\n                            .child(\"Components\"),\n                    ),\n                )\n                .child(BreadcrumbSeparator::new())\n                .child(BreadcrumbItem::new().child(BreadcrumbPage::new().child(\"Breadcrumb\"))),\n        )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "breadcrumb"
+  ]
+}

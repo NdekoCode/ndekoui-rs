@@ -1,0 +1,46 @@
+{
+  "name": "input-34",
+  "type": "registry:component",
+  "title": "Input with character limit",
+  "description": "A counter at the end of the field that slides as you type.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-character-limit.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_34.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_34.rs",
+      "sha256": "eb48d1e743d4db338623880cfac09bddb13868a1e10956da480b234ec2af6e60",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::character_limit::js_length;\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::text_field::FormEvent;\n\nuse crate::components::hooks::use_character_limit::{CharacterLimitOptions, use_character_limit};\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nuse super::parts::sliding_count::{SlidingCount, direction_of};\n\nconst MAX_LENGTH: usize = 50;\n\nfn counter_look() -> Look {\n    Look::new()\n        .text_color(theme().muted_foreground)\n        .pointer_events_none()\n        .absolute()\n        .top_0()\n        .bottom_0()\n        .right_0()\n        .flex()\n        .items_center()\n        .pr_2p5()\n        .text_xs()\n        .line_height(rems(1.0))\n        .tabular()\n        .peer_data(\"peer\", \"disabled\", |look| look.opacity(0.5))\n}\n\npub struct Input34 {\n    key: Key,\n}\n\ncomponent!(Input34);\nndekoui_gpui::default_new!(Input34);\n\n#[allow(dead_code)]\nimpl Input34 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input34 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let direction = use_signal(window, cx, || 1.0);\n        let limit = use_character_limit(\n            window,\n            cx,\n            CharacterLimitOptions {\n                max_length: MAX_LENGTH,\n                ..Default::default()\n            },\n        );\n        let character_count = (limit.character_count)();\n        let change_headline = move |event: FormEvent| {\n            let next_length = js_length(&event.value());\n            let previous = *limit.character_count.peek();\n            direction.set(direction_of(previous, next_length));\n            limit.handle_change(&event);\n        };\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Headline\"))\n            .child(\n                div()\n                    .look(Look::new().relative())\n                    .child(\n                        Input::new()\n                            .look(Look::new().peer(\"peer\").pr(rems(3.5)))\n                            .placeholder(\"Say what your team ships\")\n                            .value(limit.value.to_string())\n                            .maxlength(MAX_LENGTH)\n                            .on_input(change_headline),\n                    )\n                    .child(\n                        div()\n                            .look(counter_look())\n                            .data(\"aria-hidden\", true)\n                            .child(\n                                div().look(Look::new().relative().flex()).child(\n                                    SlidingCount::new()\n                                        .look(Look::new().flex())\n                                        .count(character_count)\n                                        .direction(direction()),\n                                ),\n                            )\n                            .child(format!(\"/{MAX_LENGTH}\")),\n                    )\n                    .child(\n                        div()\n                            .look(Look::new().sr_only())\n                            .role(Role::Status)\n                            .child(format!(\"{character_count} of {MAX_LENGTH} characters used\")),\n                    ),\n            )\n    }\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/input/parts/sliding_count.rs",
+      "type": "registry:component",
+      "target": "src/components/input/parts/sliding_count.rs",
+      "sha256": "91db14c724c366dfef808ba2037c524439df88e9efd9e9a4ab66a17bcaeefd2b",
+      "content": "use ndekoui_gpui::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_gpui::prelude::*;\n\nconst DIGIT_SHIFT_PX: f64 = 8.0;\n\nconst DIGIT_TRANSITION: Transition = Transition::tween(0.18, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: DIGIT_TRANSITION,\n    delay: 0.0,\n    exit_transition: DIGIT_TRANSITION,\n    exit_delay: 0.0,\n};\n\npub fn direction_of(previous: usize, next: usize) -> f64 {\n    if next < previous {\n        return -1.0;\n    }\n    1.0\n}\n\nfn digit_variants_of(direction: f64) -> PresenceMotion {\n    let offset = direction * DIGIT_SHIFT_PX;\n    let enter = Target {\n        opacity: Some(0.0),\n        y: Some(offset),\n        ..Target::NONE\n    };\n    let visible = Target {\n        opacity: Some(1.0),\n        y: Some(0.0),\n        ..Target::NONE\n    };\n    let exit = Target {\n        opacity: Some(0.0),\n        y: Some(-offset),\n        ..Target::NONE\n    };\n    PresenceMotion {\n        initial: enter,\n        animate: visible,\n        exit,\n        transition: DIGIT_TRANSITION,\n        delay: 0.0,\n        exit_transition: DIGIT_TRANSITION,\n        exit_delay: 0.0,\n    }\n}\n\nfn variants_of(should_reduce_motion: bool, direction: f64) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    digit_variants_of(direction)\n}\n\npub struct SlidingCount {\n    key: Key,\n    count: usize,\n    direction: f64,\n    look: Look,\n}\n\ncomponent!(SlidingCount);\nndekoui_gpui::default_new!(SlidingCount);\n\n#[allow(dead_code)]\nimpl SlidingCount {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            count: 0,\n            direction: 0.0,\n            look: Look::new(),\n        }\n    }\n\n    pub fn count(mut self, count: usize) -> Self {\n        self.count = count;\n        self\n    }\n\n    pub fn direction(mut self, direction: f64) -> Self {\n        self.direction = direction;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for SlidingCount {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let Self {\n            count,\n            direction,\n            look,\n            ..\n        } = self;\n\n        let should_reduce_motion = use_prefers_reduced_motion(window, cx);\n        let motion = variants_of(should_reduce_motion(), direction);\n        let swap = use_swap(window, cx, &count, |count: &usize| *count);\n        let rows = swap.rows();\n        div()\n            .children(rows.into_iter().map(|row| {\n                CountSlide::new(row.presence, motion)\n                    .key(row.key)\n                    .look(look.clone())\n                    .count(row.item)\n            }))\n            .into_any_element()\n    }\n}\n\nstruct CountSlide {\n    key: Key,\n    count: usize,\n    presence: PresenceRow,\n    motion: PresenceMotion,\n    look: Look,\n}\n\ncomponent!(CountSlide);\n\nimpl CountSlide {\n    #[track_caller]\n    pub fn new(presence: PresenceRow, motion: PresenceMotion) -> Self {\n        Self {\n            key: Key::here(),\n            count: 0,\n            presence,\n            motion,\n            look: Look::new(),\n        }\n    }\n\n    pub fn count(mut self, count: usize) -> Self {\n        self.count = count;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for CountSlide {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let Self {\n            count,\n            presence,\n            motion,\n            look,\n            ..\n        } = self;\n\n        let presence = use_row_presence(window, cx, presence, motion);\n        div()\n            .look(cn([look, presence.look()]))\n            .child(count.to_string())\n            .carried(presence)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

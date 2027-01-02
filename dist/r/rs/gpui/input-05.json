@@ -1,0 +1,32 @@
+{
+  "name": "input-05",
+  "type": "registry:component",
+  "title": "Input with brand focus",
+  "description": "A field whose border and halo take the brand colour on focus.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_05.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_05.rs",
+      "sha256": "f526c5106320695abb6595182d56222228a96f6c3039f85966ead1cdd1b589bb",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\npub struct Input05 {\n    key: Key,\n}\n\ncomponent!(Input05);\nndekoui_gpui::default_new!(Input05);\n\n#[allow(dead_code)]\nimpl Input05 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input05 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Email\"))\n            .child(\n                Input::new()\n                    .look(\n                        Look::new()\n                            .focus_visible(|look| {\n                                look.border_color(theme().primary.opacity(0.6))\n                                    .ring_color(theme().primary.opacity(0.25))\n                            })\n                            .dark(|look| {\n                                look.focus_visible(|look| {\n                                    look.border_color(theme().primary.opacity(0.6))\n                                        .ring_color(theme().primary.opacity(0.3))\n                                })\n                            }),\n                    )\n                    .r#type(\"email\")\n                    .placeholder(\"you@example.com\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

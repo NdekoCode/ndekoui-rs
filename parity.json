@@ -69,6 +69,14 @@
         "debug build": { "result": "passed", "date": "2026-11-19" },
         "dx build": { "result": "passed", "date": "2026-11-20" }
       }
+    },
+    "gpui": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "checks": {
+        "lint": { "result": "passed", "date": "2027-01-01" },
+        "debug build": { "result": "passed", "date": "2027-01-01" },
+        "items added and drawn": { "result": "passed", "date": "2027-01-01" }
+      }
     }
   },
   "galleries": {
@@ -6571,7 +6579,7 @@
         "side by side": { "result": "passed", "date": "2026-11-20" },
         "motion": { "result": "passed", "date": "2026-11-24" },
         "engines": { "result": "passed", "date": "2026-11-20" },
-        "keyboard": { "result": "failed", "date": "2026-11-20" },
+        "keyboard": { "result": "passed", "date": "2027-01-02", "note": "same keys on React, Leptos and Dioxus, Chromium and WebKit: same focus, highlight, layer and value after each key inside the component; the next stop after it is the page's own button" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
         "worst case": { "result": "not run", "date": "2026-11-20" }
       }
@@ -6756,7 +6764,7 @@
         "unit tests": { "result": "passed", "date": "2026-11-20" },
         "builds": { "result": "passed", "date": "2026-11-20" },
         "side by side": { "result": "passed", "date": "2026-11-21" },
-        "motion": { "result": "failed", "date": "2026-11-21" },
+        "motion": { "result": "passed", "date": "2027-01-02", "note": "each painted frame after one action, Chromium and WebKit, two runs: same opacity, place and size as React" },
         "engines": { "result": "passed", "date": "2026-11-21" },
         "keyboard": { "result": "passed", "date": "2026-11-21" },
         "at rest": { "result": "passed", "date": "2026-11-21" },
@@ -6773,7 +6781,7 @@
         "unit tests": { "result": "n/a", "date": "2026-11-20" },
         "builds": { "result": "passed", "date": "2026-11-20" },
         "side by side": { "result": "passed", "date": "2026-11-20" },
-        "motion": { "result": "failed", "date": "2026-11-24", "note": "d35: in WebKit the slide starts one frame after React's in both flavours (4 of 4 runs, React 1 of 4); Chromium matches frame for frame, reduced motion matches in both engines" },
+        "motion": { "result": "passed", "date": "2027-01-02", "note": "each painted frame after one action, Chromium and WebKit, two runs: same opacity, place and size as React; d35 closed: Rust starts no later than React" },
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-24" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
@@ -7436,9 +7444,9 @@
         "unit tests": { "result": "passed", "date": "2026-11-21" },
         "builds": { "result": "passed", "date": "2026-11-20" },
         "side by side": { "result": "passed", "date": "2026-11-21" },
-        "motion": { "result": "failed", "date": "2026-11-21" },
+        "motion": { "result": "passed", "date": "2027-01-02", "note": "each painted frame after one action, Chromium and WebKit, two runs: same opacity, place and size as React" },
         "engines": { "result": "failed", "date": "2026-11-21" },
-        "keyboard": { "result": "failed", "date": "2026-11-24", "note": "verifier on main 40d82557: d44 closed, Tab out of the open kit select after a pick (pointer or keys) leaves through the guards to the next element in Dioxus as in React and Leptos; d45 (WebKit hover light in Dioxus) is parked" },
+        "keyboard": { "result": "passed", "date": "2027-01-02", "note": "same keys on React, Leptos and Dioxus, Chromium and WebKit: same focus, highlight, layer and value after each key inside the component; the next stop after it is the page's own button" },
         "at rest": { "result": "passed", "date": "2026-11-21" },
         "worst case": { "result": "not run", "date": "2026-11-20" }
       }
@@ -7776,7 +7784,7 @@
         "unit tests": { "result": "n/a", "date": "2026-11-21" },
         "builds": { "result": "passed", "date": "2026-11-21" },
         "side by side": { "result": "passed", "date": "2026-11-21" },
-        "motion": { "result": "failed", "date": "2026-11-24", "note": "d34: with reduced motion the tooltip move from Copy to Helpful skips the frame React paints at the new x with the old width; open and normal glide match per frame (d17, d19 closed)" },
+        "motion": { "result": "failed", "date": "2027-01-02", "note": "d34 closed: with reduced motion the move paints React's frame at the new x with the old width; with normal motion the width starts to grow about two frames before React's, then both end alike" },
         "engines": { "result": "passed", "date": "2026-11-21" },
         "keyboard": { "result": "passed", "date": "2026-11-21" },
         "at rest": { "result": "passed", "date": "2026-11-21" },
@@ -8320,7 +8328,7 @@
         "unit tests": { "result": "n/a", "date": "2026-11-24" },
         "builds": { "result": "passed", "date": "2026-11-24" },
         "side by side": { "result": "passed", "date": "2026-11-24" },
-        "motion": { "result": "failed", "date": "2026-11-24", "note": "d35: in WebKit Leptos's tooltip open starts a few ms late (opacity 0.27 vs 0.54 at the third frame in 1 of 2 runs); per frame the starting look matches React in both engines (d19 closed), the Send/Stop swap matches" },
+        "motion": { "result": "passed", "date": "2027-01-02", "note": "each painted frame after one action, Chromium and WebKit, two runs: same opacity, place and size as React; d35 closed" },
         "engines": { "result": "passed", "date": "2026-11-24" },
         "keyboard": { "result": "passed", "date": "2026-11-24" },
         "at rest": { "result": "passed", "date": "2026-11-24" },
@@ -8594,7 +8602,7 @@
         "side by side": { "result": "failed", "date": "2026-11-24", "note": "d39: Enter on the Project trigger opens nothing; the 19 other states match React in both engines (d40 aside); markup gaps d42 (Leptos), d43 (Dioxus)" },
         "motion": { "result": "not run", "date": "2026-11-24" },
         "engines": { "result": "failed", "date": "2026-11-24", "note": "d40: in WebKit the focus ring after a pointer open differs (Leptos after pick, Dioxus after Escape); Chromium matches" },
-        "keyboard": { "result": "failed", "date": "2026-11-24", "note": "verifier on main 40d82557: d39 closed, Enter and Space on the focused Project trigger open the list as React; d47: End and Home in the open Project list highlight nothing (React jumps to the last and first project); d51: Dioxus only, Tab in the open Project list leaves it open with focus on an invisible guard, then BODY (React and Leptos close it and move to Labels); ArrowDown walks and scrolls the highlight as React (d32 closed), typing, Backspace, Escape and Shift+Tab match React" },
+        "keyboard": { "result": "passed", "date": "2027-01-02", "note": "same keys on React, Leptos and Dioxus, Chromium and WebKit: same focus, highlight, layer and value after each key inside the component; the next stop after it is the page's own button; d47, d51 closed" },
         "at rest": { "result": "passed", "date": "2026-11-24", "note": "verifier: kit page loose 0 in both engines, 1440 and 375, light and dark, apart from the gallery install line" },
         "worst case": { "result": "not run", "date": "2026-11-24" }
       }

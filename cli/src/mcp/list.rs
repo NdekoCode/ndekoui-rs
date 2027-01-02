@@ -22,7 +22,7 @@ pub struct ListArguments {
     #[serde(default = "default_limit")]
     #[schemars(range(min = 1, max = MAX_LIMIT))]
     limit: usize,
-    /// The framework of the items: leptos or dioxus. Defaults to the framework of the project the server runs in.
+    /// The framework of the items: leptos, dioxus or gpui. Defaults to the framework of the project the server runs in.
     framework: Option<Flavour>,
 }
 

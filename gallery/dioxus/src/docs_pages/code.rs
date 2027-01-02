@@ -8,7 +8,7 @@ use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
 use crate::site::code_files::{CodeFile, CodeSource};
 use crate::site::copy_button::CopyButton;
 use crate::site::framework_code::FrameworkCode;
-use crate::site::frameworks::INSTALL_NOTE;
+use crate::site::frameworks::install_note_of;
 use crate::site::tray_style::{TRAY, TRAY_CELL};
 
 const CODE_SURFACE: &str =
@@ -141,7 +141,16 @@ pub fn CommandTabs(
         Tabs { value: runner(), on_value_change: choose, class: tray_class,
             TabsList { class: "p-0.5 pb-2",
                 for choice in RUNNERS {
-                    TabsTrigger { key: "{choice.id}", value: choice.id, "{choice.id}" }
+                    TabsTrigger { key: "{choice.id}", value: choice.id,
+                        img {
+                            src: choice.mark,
+                            alt: "",
+                            width: "14",
+                            height: "14",
+                            class: "me-1.5 size-3.5 shrink-0",
+                        }
+                        "{choice.id}"
+                    }
                 }
             }
             for choice in RUNNERS {
@@ -163,6 +172,6 @@ pub fn CommandTabs(
 pub fn InstallationCli(item: &'static str, runner: Signal<String>) -> Element {
     let line = format!("{ADD_COMMAND} {item}");
     rsx! {
-        CommandTabs { line, runner, note: INSTALL_NOTE }
+        CommandTabs { line, runner, note: install_note_of(item) }
     }
 }

@@ -1,0 +1,33 @@
+{
+  "name": "button-24",
+  "type": "registry:component",
+  "title": "Bookmark toggle",
+  "description": "A toggle that tints when bookmarked, with a tooltip that follows the state.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/toggle.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/tooltip.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_24.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_24.rs",
+      "sha256": "df38dadae064ebb7d8dcf9bafec99967c698bb5a596ebde3b27793f15e97f588",
+      "content": "use ndekoui_gpui::icons::BookmarkIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::toggle::{ToggleSize, ToggleVariant, toggle_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\nfn bookmark_toggle_look() -> Look {\n    Look::new()\n        .size_8()\n        .px_0()\n        .hover(|look| {\n            look.bg(theme().primary.opacity(0.1))\n                .text_color(theme().primary_ink)\n        })\n        .when_data(\"pressed\", |look| {\n            look.bg(theme().primary.opacity(0.1))\n                .text_color(theme().primary_ink)\n        })\n}\n\nfn bookmark_hint_of(is_bookmarked: bool) -> &'static str {\n    if is_bookmarked {\n        return \"Remove bookmark\";\n    }\n    \"Bookmark this\"\n}\n\nfn pressed_mark_of(is_pressed: bool) -> Option<&'static str> {\n    is_pressed.then_some(\"\")\n}\n\npub struct Button24 {\n    key: Key,\n}\n\ncomponent!(Button24);\nndekoui_gpui::default_new!(Button24);\n\n#[allow(dead_code)]\nimpl Button24 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button24 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_bookmarked = use_signal(window, cx, || false);\n        let toggle_looks = toggle_variants(ToggleVariant::Default, ToggleSize::Default);\n        let look = cn([toggle_looks, bookmark_toggle_look()]);\n        let pressed_mark = pressed_mark_of(is_bookmarked());\n        let hint = bookmark_hint_of(is_bookmarked());\n        Tooltip::new()\n            .child(\n                TooltipTrigger::new()\n                    .look(look)\n                    .on_click(move |_| is_bookmarked.toggle())\n                    .aria_label(\"Bookmark this\")\n                    .aria_pressed(is_bookmarked())\n                    .data(\"pressed\", pressed_mark.is_some())\n                    .child(BookmarkIcon::new()),\n            )\n            .child(TooltipContent::new().child(hint))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

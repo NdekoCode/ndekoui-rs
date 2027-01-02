@@ -1,0 +1,32 @@
+{
+  "name": "switch-01",
+  "type": "registry:component",
+  "title": "Basic switch",
+  "description": "A switch named for screen readers only.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/switch.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/switch/switch_01.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_01.rs",
+      "sha256": "779061057aca1be697b09cda9fccb2713b974dac4f2d08e1465ac29dae843f09",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\npub struct Switch01 {\n    key: Key,\n}\n\ncomponent!(Switch01);\nndekoui_gpui::default_new!(Switch01);\n\n#[allow(dead_code)]\nimpl Switch01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Switch01 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().items_center().gap_2())\n            .child(Switch::new().id(id.clone()))\n            .child(\n                Label::new()\n                    .look(Look::new().sr_only())\n                    .r#for(id)\n                    .child(\"Enable notifications\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

@@ -12,7 +12,7 @@ pub fn Select03() -> impl IntoView {
         <div class="flex w-full max-w-xs flex-col gap-2">
             <Label attr:r#for=id.clone()>"Shift"</Label>
             <div class="group relative">
-                <SelectNative attr:id=id.clone() class="ps-8">
+                <SelectNative id=id.clone() class="ps-8">
                     <option value="morning">"6:00 AM to 2:00 PM"</option>
                     <option value="afternoon">"2:00 PM to 10:00 PM"</option>
                     <option value="night">"10:00 PM to 6:00 AM"</option>

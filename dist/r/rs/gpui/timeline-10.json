@@ -1,0 +1,35 @@
+{
+  "name": "timeline-10",
+  "type": "registry:component",
+  "title": "Activity feed",
+  "description": "Who did what and how long ago, with an icon per action.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/timeline.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/timeline/timeline_10.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/timeline_10.rs",
+      "sha256": "953f46c0ab194dada56eb113cae97fb306d0a5baacf5b14ec37e1e50adb29c3c",
+      "content": "use ndekoui_gpui::html;\nuse ndekoui_gpui::icons::{BookOpenIcon, Icon, MessageCircleIcon, PencilIcon, PlusIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::timeline::{Timeline, TimelineContent, TimelineItem};\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum ActionType {\n    Post,\n    Reply,\n    Edit,\n    Create,\n}\n\n#[derive(Clone)]\nstruct Activity {\n    id: u32,\n    user: &'static str,\n    action: ActionType,\n    seconds_ago: i32,\n}\n\nstruct Action {\n    icon: Icon,\n    text: &'static str,\n}\n\nfn action_of(action_type: ActionType) -> &'static Action {\n    match action_type {\n        ActionType::Post => &Action {\n            icon: BookOpenIcon,\n            text: \"wrote a new post\",\n        },\n        ActionType::Reply => &Action {\n            icon: MessageCircleIcon,\n            text: \"replied to a comment\",\n        },\n        ActionType::Edit => &Action {\n            icon: PencilIcon,\n            text: \"edited a post\",\n        },\n        ActionType::Create => &Action {\n            icon: PlusIcon,\n            text: \"created a new project\",\n        },\n    }\n}\n\nconst ITEMS: &[Activity] = &[\n    Activity {\n        id: 1,\n        user: \"Matt\",\n        action: ActionType::Post,\n        seconds_ago: 59,\n    },\n    Activity {\n        id: 2,\n        user: \"Matt\",\n        action: ActionType::Reply,\n        seconds_ago: 180,\n    },\n    Activity {\n        id: 3,\n        user: \"Matt\",\n        action: ActionType::Edit,\n        seconds_ago: 300,\n    },\n    Activity {\n        id: 4,\n        user: \"Matt\",\n        action: ActionType::Create,\n        seconds_ago: 600,\n    },\n];\n\nconst SECONDS_PER_MINUTE: i32 = 60;\n\nconst SECONDS_PER_HOUR: i32 = 3600;\n\nconst SECONDS_PER_DAY: i32 = 86400;\n\nfn link_look() -> Look {\n    Look::new()\n        .rounded(theme().radius_sm)\n        .hover(|look| look.underline())\n        .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25)))\n}\n\nfn count_of(value: i32, unit: &str) -> String {\n    if value == 1 {\n        return format!(\"1 {unit} ago\");\n    }\n    format!(\"{value} {unit}s ago\")\n}\n\nfn relative_time_of(seconds_ago: i32) -> String {\n    if seconds_ago < SECONDS_PER_MINUTE {\n        return count_of(seconds_ago, \"second\");\n    }\n    if seconds_ago < SECONDS_PER_HOUR {\n        let minutes = (f64::from(seconds_ago) / f64::from(SECONDS_PER_MINUTE)).floor();\n        return count_of(minutes as i32, \"minute\");\n    }\n    if seconds_ago < SECONDS_PER_DAY {\n        let hours = (f64::from(seconds_ago) / f64::from(SECONDS_PER_HOUR)).floor();\n        return count_of(hours as i32, \"hour\");\n    }\n    let days = (f64::from(seconds_ago) / f64::from(SECONDS_PER_DAY)).floor();\n    count_of(days as i32, \"day\")\n}\n\npub struct Timeline10 {\n    key: Key,\n}\n\ncomponent!(Timeline10);\nndekoui_gpui::default_new!(Timeline10);\n\n#[allow(dead_code)]\nimpl Timeline10 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Timeline10 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(Look::new().flex().w_full().flex_col().gap_3())\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .text_color(theme().muted_foreground)\n                            .text_xs()\n                            .line_height(rems(1.0))\n                            .font_weight(FontWeight::MEDIUM),\n                    )\n                    .child(\"Activity\"),\n            )\n            .child(Timeline::new().children(ITEMS.iter().map(|item| {\n                let action = action_of(item.action);\n                TimelineItem::new()\n                    .key(item.id.to_string())\n                    .look(Look::new().flex_row().items_center().gap_3().m_0().py_2p5())\n                    .step(item.id)\n                    .child(\n                        (action.icon)\n                            .draw()\n                            .look(Look::new().text_color(theme().muted_foreground).size_4())\n                            .into_any_element(),\n                    )\n                    .child(Avatar::new().look(Look::new().size_6()).seed(item.user))\n                    .child(\n                        TimelineContent::new()\n                            .look(Look::new().text_color(theme().foreground))\n                            .child(\n                                html::anchor()\n                                    .look(cn([\n                                        link_look(),\n                                        Look::new().font_weight(FontWeight::MEDIUM),\n                                    ]))\n                                    .href(\"#\")\n                                    .child(item.user),\n                            )\n                            .child(\" \")\n                            .child(action.text)\n                            .child(\" \")\n                            .child(\n                                html::anchor()\n                                    .look(cn([\n                                        link_look(),\n                                        Look::new().text_color(theme().muted_foreground),\n                                    ]))\n                                    .href(\"#\")\n                                    .child(relative_time_of(item.seconds_ago)),\n                            ),\n                    )\n                    .into_any_element()\n            })))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "timeline"
+  ]
+}

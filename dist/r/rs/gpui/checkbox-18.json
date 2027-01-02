@@ -1,0 +1,33 @@
+{
+  "name": "checkbox-18",
+  "type": "registry:component",
+  "title": "Checkbox tree",
+  "description": "Nested checkboxes where a parent shows when only some children are on.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/checkbox-tree.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/checkbox/checkbox_18.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_18.rs",
+      "sha256": "3bea69189e19005152f1329b093c12e8500581e61006c3ebdead20e55b8e70b6",
+      "content": "use ndekoui_gpui::drawing::Roots;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::checkbox_tree::{\n    CheckboxTree, CheckboxTreeNode, CheckboxTreeRenderProps,\n};\nuse crate::components::ui::label::Label;\n\nfn projects() -> CheckboxTreeNode {\n    let mobile = vec![\n        CheckboxTreeNode::leaf(\"ios\", \"iOS release\"),\n        CheckboxTreeNode::leaf(\"android\", \"Android release\").checked(),\n    ];\n    let children = vec![\n        CheckboxTreeNode::leaf(\"website\", \"Website redesign\").checked(),\n        CheckboxTreeNode::parent(\"mobile\", \"Mobile app\", mobile),\n        CheckboxTreeNode::leaf(\"brand\", \"Brand refresh\"),\n    ];\n    CheckboxTreeNode::parent(\"all\", \"All projects\", children)\n}\n\npub struct Checkbox18 {\n    key: Key,\n}\n\ncomponent!(Checkbox18);\nndekoui_gpui::default_new!(Checkbox18);\n\n#[allow(dead_code)]\nimpl Checkbox18 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Checkbox18 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        let render_node = use_callback(window, cx, move |props: CheckboxTreeRenderProps| {\n            let node_id = format!(\"{id}-{}\", props.node.id);\n            Roots::new()\n                .child(\n                    div()\n                        .look(Look::new().flex().items_center().gap_2())\n                        .child(\n                            Checkbox::new()\n                                .id(node_id.clone())\n                                .checked(props.checked)\n                                .indeterminate(props.indeterminate)\n                                .on_checked_change({\n                                    let callback = props.on_checked_change.clone();\n                                    move |event| callback.call(event)\n                                }),\n                        )\n                        .child(Label::new().r#for(node_id).child(props.node.label.clone())),\n                )\n                .when_some(props.children, |parent, children| {\n                    parent.child(\n                        div()\n                            .look(Look::new().ml_6().flex().flex_col().gap_y_3())\n                            .child(children),\n                    )\n                })\n                .into_any_element()\n        });\n        div().look(Look::new().flex().flex_col().gap_y_3()).child(\n            CheckboxTree::new()\n                .tree(projects())\n                .render_node(move |event| render_node.call(event)),\n        )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

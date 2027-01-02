@@ -28,6 +28,16 @@ const GROUPS: [QuestionGroup; 2] = [
                 question: "Where do the components come from?",
                 answer: "They are the Rust port of ndekoui's React components, on the same data and design language.",
             },
+            Question {
+                id: "react",
+                question: "Should I use this edition or the React one?",
+                answer: "Use Rust when your server is in Rust already, or when you ship a desktop or mobile app from the same code. Choose React instead when your app is in React today, when you count on npm packages, or when your team writes TypeScript. The Why Rust page of the docs compares the two.",
+            },
+            Question {
+                id: "versions",
+                question: "Which versions does it support?",
+                answer: "Leptos 0.8, Dioxus 0.7 and GPUI 0.3, with Tailwind CSS 4 for the first two. Leptos 0.9 and Dioxus 0.8 are still pre-releases: the components will follow once they are stable.",
+            },
         ],
     },
     QuestionGroup {
@@ -41,13 +51,13 @@ const GROUPS: [QuestionGroup; 2] = [
             },
             Question {
                 id: "frameworks",
-                question: "Does it work with both Leptos and Dioxus?",
-                answer: "Yes. Every item exists in both, and the command is the same: it reads your project's Cargo.toml and adds the version that fits. On this site, the switch beside the name draws every page in the framework you choose, and each code window shows both.",
+                question: "Does it work with Leptos, Dioxus and GPUI?",
+                answer: "Yes. Every item exists for the three. The command is the same for all three: it reads your project's Cargo.toml and adds the version that fits. On this site, the switch beside the name draws every page with Leptos or with Dioxus. Choose GPUI there, and each item is drawn by GPUI itself, with its GPUI code.",
             },
             Question {
                 id: "stack",
                 question: "Which libraries does it build on?",
-                answer: "Leptos or Dioxus, with our own headless parts for behaviour and accessibility, our own motion module for animation, Tailwind CSS 4 for styling and Hugeicons for icons.",
+                answer: "Leptos and Dioxus, with our own headless parts for behaviour and accessibility, our own motion module for animation, Tailwind CSS 4 for styling and Hugeicons for icons. The GPUI version takes its behaviour from gpui-base and is styled in Rust, without Tailwind.",
             },
             Question {
                 id: "colours",

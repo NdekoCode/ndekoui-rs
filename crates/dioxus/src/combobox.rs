@@ -435,8 +435,13 @@ impl Combobox {
         });
     }
 
+    /// Read in a memo: while the list is open, a pick leaves the highlight where it is.
     fn selected_index(self) -> Option<usize> {
-        let chosen = self.values.read().clone();
+        let chosen = if self.is_open() {
+            self.values.peek().clone()
+        } else {
+            self.values.read().clone()
+        };
         let items = self.items.read();
         let values = self.item_values.read();
         let holds_chosen = |item: &PageItem| {
@@ -858,6 +863,7 @@ fn navigation_options(
     let inside_popup = (combobox.input_inside_popup)();
     settings.typeable_trigger = !inside_popup;
     let items = list_items(combobox);
+    let selected = use_memo(move || combobox.selected_index());
     ListNavigationOptions {
         open: combobox.is_open(),
         mounted: (combobox.popup_in_page)(),
@@ -866,7 +872,7 @@ fn navigation_options(
         item_attribute: ITEM_ATTRIBUTE,
         items,
         active: (combobox.active)(),
-        selected: combobox.selected_index(),
+        selected: selected(),
         settings,
         highlights_on_hover,
         resets_on_pointer_leave: true,

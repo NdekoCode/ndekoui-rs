@@ -1,0 +1,38 @@
+{
+  "name": "input-57",
+  "type": "registry:component",
+  "title": "Range input",
+  "description": "Minimum and maximum prices side by side in one outline.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_57.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_57.rs",
+      "sha256": "f902b58d17cedd7e6490dcd400838c96add9126b9bcaa195d194d6cba51fc54f",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::input::Input as InputPrimitive;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\n\nfn group_look() -> Look {\n    Look::new()\n        .w_full()\n        .min_w_0()\n        .rounded(theme().radius_md)\n        .border_1()\n        .border_color(transparent_black())\n        .bg(theme().card)\n        .text_base()\n        .line_height(rems(1.5))\n        .text_color(theme().foreground)\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.05)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().foreground.opacity(0.12))\n        .transition(Moves::COLORS | Moves::SHADOW, 150, Curve::Default)\n        .flex()\n        .h_8()\n        .items_stretch()\n        .overflow_hidden()\n        .selection(|look| {\n            look.bg(theme().primary)\n                .text_color(theme().primary_foreground)\n        })\n        .placeholder(|look| look.text_color(theme().muted_foreground))\n        .focus_within(|look| {\n            look.border_color(theme().foreground.opacity(0.3))\n                .ring(px(3.0), theme().ring.opacity(0.25))\n        })\n        .focus_visible(|look| {\n            look.border_color(theme().foreground.opacity(0.3))\n                .ring(px(3.0), theme().ring.opacity(0.25))\n        })\n        .disabled(|look| look.pointer_events_none().cursor_not_allowed().opacity(0.5))\n        .when_data(\"aria-invalid\", |look| {\n            look.border_color(theme().destructive.opacity(0.6))\n                .ring_color(theme().destructive.opacity(0.2))\n        })\n        .when_data(\"invalid\", |look| {\n            look.border_color(theme().destructive.opacity(0.6))\n                .ring_color(theme().destructive.opacity(0.2))\n        })\n        .md(|look| look.text_size(px(13.0)))\n        .dark(|look| {\n            look.bg(theme().foreground.opacity(0.04))\n                .ring_color(theme().foreground.opacity(0.15))\n                .focus_within(|look| look.border_color(theme().foreground.opacity(0.25)))\n                .focus_visible(|look| {\n                    look.border_color(theme().foreground.opacity(0.25))\n                        .ring_color(theme().ring.opacity(0.25))\n                })\n                .when_data(\"aria-invalid\", |look| {\n                    look.ring_color(theme().destructive.opacity(0.4))\n                })\n                .when_data(\"invalid\", |look| {\n                    look.ring_color(theme().destructive.opacity(0.4))\n                })\n        })\n}\n\nfn number_input_look() -> Look {\n    Look::new()\n        .h_full()\n        .min_w_0()\n        .flex_1()\n        .bg(transparent_black())\n        .px_2p5()\n        .tabular()\n        .placeholder(|look| look.text_color(theme().muted_foreground))\n}\n\npub struct Input57 {\n    key: Key,\n}\n\ncomponent!(Input57);\nndekoui_gpui::default_new!(Input57);\n\n#[allow(dead_code)]\nimpl Input57 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input57 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let label_id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_1p5())\n            .role(Role::Group)\n            .child(Label::new().id(label_id).child(\"Price range\"))\n            .child(\n                div()\n                    .look(group_look())\n                    .child(\n                        InputPrimitive::new()\n                            .look(number_input_look())\n                            .r#type(\"number\")\n                            .placeholder(\"From\")\n                            .aria_label(\"Minimum price\"),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .bg(theme().foreground.opacity(0.12))\n                                    .w(theme().hairline)\n                                    .flex_shrink_0()\n                                    .dark(|look| look.bg(theme().foreground.opacity(0.15))),\n                            )\n                            .data(\"aria-hidden\", true),\n                    )\n                    .child(\n                        InputPrimitive::new()\n                            .look(number_input_look())\n                            .r#type(\"number\")\n                            .placeholder(\"To\")\n                            .aria_label(\"Maximum price\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

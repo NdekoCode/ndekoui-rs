@@ -1,0 +1,12 @@
+pub mod pagination_01;
+pub mod pagination_02;
+pub mod pagination_03;
+pub mod pagination_04;
+pub mod pagination_05;
+pub mod pagination_06;
+pub mod pagination_07;
+pub mod pagination_08;
+pub mod pagination_09;
+pub mod pagination_10;
+pub mod pagination_11;
+pub mod pagination_12;

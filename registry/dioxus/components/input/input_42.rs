@@ -22,7 +22,7 @@ pub fn Input42() -> Element {
                 DateInput { field_slot: "start", unstyled: true }
                 span {
                     aria_hidden: "true",
-                    class: "text-muted-foreground/75 px-1.5",
+                    class: "text-muted-foreground px-1.5",
                     "–"
                 }
                 DateInput { field_slot: "end", unstyled: true }

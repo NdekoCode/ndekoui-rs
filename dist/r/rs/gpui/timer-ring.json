@@ -1,0 +1,36 @@
+{
+  "name": "timer-ring",
+  "type": "registry:ui",
+  "title": "Timer Ring",
+  "description": "A small ring that fills or empties over a set time, inline or around a button.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/timer_ring.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/timer_ring.rs",
+      "sha256": "5af21159b5fa2c09cf8006d3ae270a5e8f2d0eafbcb63610d5e03ffa863f4e7f",
+      "content": "use std::f32::consts::{FRAC_PI_2, TAU};\n\nuse gpui::{Bounds, Canvas, PathBuilder, Pixels, Point, canvas, point};\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::time::now_ms;\n\nconst VIEW_SIDE: f32 = 36.0;\n\nconst GROUND_STRENGTH: f32 = 0.2;\n\nconst MS_PER_SECOND: f64 = 1000.0;\n\n/// An arc of a whole turn starts and ends at the same place, so it is drawn in parts.\nconst ARC_PARTS: usize = 4;\n\n#[allow(dead_code, reason = \"an app uses only some of the sizes\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum TimerRingSize {\n    #[default]\n    Inline,\n    Around,\n}\n\nimpl TimerRingSize {\n    fn look(self) -> Look {\n        match self {\n            Self::Inline => Look::new().size_3p5(),\n            Self::Around => Look::new().absolute().inset_0().size_full(),\n        }\n    }\n\n    fn stroke_width(self) -> f32 {\n        match self {\n            Self::Inline => 5.0,\n            Self::Around => 2.5,\n        }\n    }\n}\n\n/// The arc on its way from one share of the ring to another.\n#[derive(Clone, Copy, Debug, PartialEq)]\nstruct Travel {\n    from: f64,\n    to: f64,\n    seconds: f64,\n    started_at: f64,\n    is_running: bool,\n}\n\nimpl Travel {\n    fn start(from: f64, to: f64, seconds: f64) -> Self {\n        Self {\n            from: from.clamp(0.0, 1.0),\n            to: to.clamp(0.0, 1.0),\n            seconds,\n            started_at: now_ms(),\n            is_running: true,\n        }\n    }\n\n    /// Stops where it is, or goes on from there with the time that was left.\n    fn held(self, is_running: bool) -> Self {\n        let left = 1.0 - self.progress();\n        let rest = Self::start(self.share(), self.to, self.seconds * left);\n        Self { is_running, ..rest }\n    }\n\n    fn progress(&self) -> f64 {\n        if !self.is_running {\n            return 0.0;\n        }\n        let length = self.seconds * MS_PER_SECOND;\n        let is_instant = length <= 0.0;\n        if is_instant {\n            return 1.0;\n        }\n        let elapsed = now_ms() - self.started_at;\n        (elapsed / length).clamp(0.0, 1.0)\n    }\n\n    fn share(&self) -> f64 {\n        let distance = self.to - self.from;\n        self.from + distance * self.progress()\n    }\n\n    fn is_moving(&self) -> bool {\n        let is_going_somewhere = self.from != self.to;\n        let has_time_left = self.progress() < 1.0;\n        self.is_running && is_going_somewhere && has_time_left\n    }\n}\n\n#[track_caller]\nfn use_travel(window: &mut Window, cx: &mut App, ring: &TimerRing) -> Travel {\n    let share = ring.share.clamp(0.0, 1.0);\n    let seconds = ring.seconds;\n    let kept = use_hook(window, cx, || {\n        let from = ring.from.unwrap_or(share);\n        CopyValue::new(Travel::start(from, share, seconds))\n    });\n    let mut travel = kept.get();\n    let has_new_goal = travel.to != share;\n    if has_new_goal {\n        travel = Travel::start(travel.share(), share, seconds);\n    }\n    let was_held_or_let_go = travel.is_running != ring.is_running;\n    if was_held_or_let_go {\n        travel = travel.held(ring.is_running);\n    }\n    kept.set(travel);\n    travel\n}\n\nfn place_on(center: Point<Pixels>, radius: Pixels, share: f32) -> Point<Pixels> {\n    let angle = share * TAU - FRAC_PI_2;\n    let x = center.x + radius * angle.cos();\n    let y = center.y + radius * angle.sin();\n    point(x, y)\n}\n\nfn paint_arc(window: &mut Window, bounds: Bounds<Pixels>, width: f32, share: f32, color: Hsla) {\n    let is_empty = share <= 0.0;\n    if is_empty {\n        return;\n    }\n    let scale = bounds.size.width / VIEW_SIDE;\n    let radius = scale * ((VIEW_SIDE - width) / 2.0);\n    let center = bounds.center();\n    let radii = point(radius, radius);\n    let mut path = PathBuilder::stroke(scale * width);\n    path.move_to(place_on(center, radius, 0.0));\n    for part in 1..=ARC_PARTS {\n        let reached = share * part as f32 / ARC_PARTS as f32;\n        let end = place_on(center, radius, reached);\n        path.arc_to(radii, px(0.0), false, true, end);\n    }\n    if let Ok(path) = path.build() {\n        window.paint_path(path, color);\n    }\n}\n\nfn arcs(travel: Travel, width: f32) -> Canvas<()> {\n    let arcs = canvas(\n        |_, _, _| (),\n        move |bounds, (), window, _cx| {\n            let color = window.text_style().color;\n            let share = travel.share() as f32;\n            paint_arc(window, bounds, width, 1.0, color.opacity(GROUND_STRENGTH));\n            paint_arc(window, bounds, width, share, color);\n        },\n    );\n    arcs.size_full()\n}\n\npub struct TimerRing {\n    key: Key,\n    share: f64,\n    from: Option<f64>,\n    seconds: f64,\n    is_running: bool,\n    size: TimerRingSize,\n    look: Look,\n}\n\ncomponent!(TimerRing);\nndekoui_gpui::default_new!(TimerRing);\n\nimpl TimerRing {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            share: 0.0,\n            from: None,\n            seconds: 0.0,\n            is_running: true,\n            size: TimerRingSize::default(),\n            look: Look::new(),\n        }\n    }\n\n    pub fn share(mut self, share: f64) -> Self {\n        self.share = share;\n        self\n    }\n\n    pub fn from(mut self, from: f64) -> Self {\n        self.from = Some(from);\n        self\n    }\n\n    pub fn seconds(mut self, seconds: f64) -> Self {\n        self.seconds = seconds;\n        self\n    }\n\n    pub fn is_running(mut self, is_running: bool) -> Self {\n        self.is_running = is_running;\n        self\n    }\n\n    pub fn size(mut self, size: TimerRingSize) -> Self {\n        self.size = size;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for TimerRing {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let travel = use_travel(window, cx, &self);\n        if travel.is_moving() {\n            window.request_animation_frame();\n        }\n        let resting = Look::new().flex_shrink_0();\n        let look = cn([resting, self.size.look(), self.look]);\n        div()\n            .look(look)\n            .child(arcs(travel, self.size.stroke_width()))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

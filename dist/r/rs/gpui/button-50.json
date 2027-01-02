@@ -1,0 +1,32 @@
+{
+  "name": "button-50",
+  "type": "registry:component",
+  "title": "Back link",
+  "description": "A link-style button with a back chevron.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_50.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_50.rs",
+      "sha256": "869b33701bca8b4ad939663edef060a883562745846a372167befab5fcc3cfcb",
+      "content": "use ndekoui_gpui::icons::ChevronLeftIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\npub struct Button50 {\n    key: Key,\n}\n\ncomponent!(Button50);\nndekoui_gpui::default_new!(Button50);\n\n#[allow(dead_code)]\nimpl Button50 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button50 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .look(Look::new().gap_1())\n            .variant(ButtonVariant::Link)\n            .child(ChevronLeftIcon::new().look(Look::new().opacity(0.6)))\n            .child(\"Go back\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "slider-02",
+  "type": "registry:component",
+  "title": "Disabled slider",
+  "description": "A dimmed slider and label that cannot be moved.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/slider.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/slider/slider_02.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_02.rs",
+      "sha256": "7645088c86e2b284577658666f8ee2fb92acef17043510d0c9eb3e7ffda71ea8",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\npub struct Slider02 {\n    key: Key,\n}\n\ncomponent!(Slider02);\nndekoui_gpui::default_new!(Slider02);\n\n#[allow(dead_code)]\nimpl Slider02 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Slider02 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let default_value = vec![25.0];\n        let thumb_labels = vec![\"Brightness\".to_string()];\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())\n            .child(\n                Label::new()\n                    .look(Look::new().opacity(0.5))\n                    .child(\"Brightness\"),\n            )\n            .child(\n                Slider::new()\n                    .default_value(default_value)\n                    .disabled(true)\n                    .thumb_labels(thumb_labels),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

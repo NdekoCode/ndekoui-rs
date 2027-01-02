@@ -1,0 +1,34 @@
+{
+  "name": "tabs-11",
+  "type": "registry:component",
+  "title": "Folder tabs with icons",
+  "description": "Folder tabs with an icon before each label.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/scroll-area.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/tabs.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/tabs/tabs_11.rs",
+      "type": "registry:component",
+      "target": "src/components/tabs/tabs_11.rs",
+      "sha256": "ef64a8fb3caf1f9ecb482fec54c05bb480d76b15ab5eb15132316ff8a16773a7",
+      "content": "use ndekoui_gpui::icons::{BoxIcon, HouseIcon, Icon, PanelsTopLeftIcon};\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::tabs::TabsList as TabsListPrimitive;\n\nuse crate::components::ui::animated_size::AnimatedSize;\nuse crate::components::ui::scroll_area::ScrollArea;\nuse crate::components::ui::tabs::{Tabs, TabsPanel, TabsTab};\n\nstruct Tab {\n    value: &'static str,\n    label: &'static str,\n    icon: Icon,\n    content: &'static str,\n}\n\nconst TABS: [Tab; 3] = [\n    Tab {\n        value: \"overview\",\n        label: \"Overview\",\n        icon: HouseIcon,\n        content: \"Open tasks, recent activity and the next deadlines.\",\n    },\n    Tab {\n        value: \"projects\",\n        label: \"Projects\",\n        icon: PanelsTopLeftIcon,\n        content: \"Three active projects, sorted by their latest update.\",\n    },\n    Tab {\n        value: \"packages\",\n        label: \"Packages\",\n        icon: BoxIcon,\n        content: \"Packages published from this workspace, with their latest version.\",\n    },\n];\n\nfn list_look() -> Look {\n    Look::new()\n        .relative()\n        .mb_2p5()\n        .flex()\n        .w_fit()\n        .min_w_full()\n        .gap_0p5()\n        .before(|look| {\n            look.pointer_events_none()\n                .absolute()\n                .left_0()\n                .right_0()\n                .bottom_0()\n                .h(theme().hairline)\n                .bg(theme().border)\n        })\n}\n\nfn folder_tab_look() -> Look {\n    Look::new()\n        .h_8()\n        .rounded_t(theme().radius_lg)\n        .px_3()\n        .hairline_x()\n        .hairline_t()\n        .border_color(theme().border)\n        .bg(theme().foreground.opacity(0.03))\n        .when_data(\"active\", |look| look.bg(theme().card))\n}\n\npub struct Tabs11 {\n    key: Key,\n}\n\ncomponent!(Tabs11);\nndekoui_gpui::default_new!(Tabs11);\n\n#[allow(dead_code)]\nimpl Tabs11 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Tabs11 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Tabs::new()\n            .look(Look::new().w_full().min_w_0())\n            .default_value(\"overview\")\n            .child(\n                ScrollArea::new().child(TabsListPrimitive::new().look(list_look()).children(\n                    TABS.iter().map(|tab| {\n                        TabsTab::new()\n                            .key(tab.value)\n                            .look(folder_tab_look())\n                            .value(tab.value)\n                            .child(\n                                (tab.icon)\n                                    .draw()\n                                    .look(Look::new().ml_neg_0p5().opacity(0.6))\n                                    .into_any_element(),\n                            )\n                            .child(tab.label)\n                    }),\n                )),\n            )\n            .child(AnimatedSize::new().children(TABS.iter().map(|tab| {\n                TabsPanel::new().key(tab.value).value(tab.value).child(\n                    div()\n                        .look(\n                            Look::new()\n                                .text_color(theme().muted_foreground)\n                                .px_4()\n                                .pb_4()\n                                .text_center()\n                                .text_xs()\n                                .line_height(rems(1.0)),\n                        )\n                        .child(tab.content),\n                )\n            })))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tabs"
+  ]
+}

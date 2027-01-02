@@ -1,0 +1,66 @@
+{
+  "name": "timeline-06",
+  "type": "registry:component",
+  "title": "Timeline with icons",
+  "description": "Each event has its own icon in a circle that fills once the event is done.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/timeline.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/timeline/timeline_06.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/timeline_06.rs",
+      "sha256": "2f75ad68e93251e3165e6dad41c0ebb061b653c3b8d7084773ec0bf7af1795d7",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::icons::{BoxIcon, HomeIcon, Icon, ReceiptIcon, RouteIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::timeline::{\n    Timeline, TimelineContent, TimelineHeader, TimelineIndicator, TimelineItem, TimelineSeparator,\n    TimelineTitle,\n};\n\nuse super::parts::ago_time::AgoTime;\nuse super::parts::markers::{marker_look, marker_rail_look, marker_row_look};\nuse super::parts::step_state::{StepStateNote, current_step_of, step_state_of};\n\nstruct OrderEvent {\n    title: &'static str,\n    detail: &'static str,\n    icon: Icon,\n    at: Option<&'static str>,\n}\n\nconst ORDER: [OrderEvent; 4] = [\n    OrderEvent {\n        title: \"Order placed\",\n        detail: \"Order OF-20931: two bags of oat granola and a tin of cocoa, 31.50 EUR.\",\n        icon: ReceiptIcon,\n        at: Some(\"2026-11-11T13:00:00\"),\n    },\n    OrderEvent {\n        title: \"Packed\",\n        detail: \"Packed in the Oatfield kitchen and sealed in a paper box.\",\n        icon: BoxIcon,\n        at: Some(\"2026-11-11T19:00:00\"),\n    },\n    OrderEvent {\n        title: \"Out for delivery\",\n        detail: \"On the van since this afternoon, eleven stops before yours.\",\n        icon: RouteIcon,\n        at: Some(\"2026-11-12T14:10:00\"),\n    },\n    OrderEvent {\n        title: \"Delivered\",\n        detail: \"Expected today between 15:30 and 17:30, left with a neighbour if nobody is in.\",\n        icon: HomeIcon,\n        at: None,\n    },\n];\n\nconst DONE_COUNT: u32 = 3;\n\nfn icon_tile_look() -> Look {\n    Look::new()\n        .bg(theme().foreground.opacity(0.06))\n        .text_color(theme().muted_foreground)\n        .scale(0.9)\n        .border_0()\n        .group_data(\"timeline-item\", \"completed\", |look| {\n            look.bg(theme().primary)\n                .text_color(theme().primary_foreground)\n                .scale(1.0)\n        })\n}\n\nfn icon_tile_looks() -> Look {\n    cn([marker_look(), icon_tile_look()])\n}\n\nfn order_event_of(order_event: &'static OrderEvent, step: u32) -> AnyElement {\n    let state = step_state_of(step, DONE_COUNT);\n    let current = current_step_of(state);\n    let glyph = (order_event.icon)\n        .draw()\n        .look(Look::new().size_3p5())\n        .into_any_element();\n    TimelineItem::new()\n        .key(order_event.title)\n        .look(marker_row_look())\n        .step(step)\n        .role(Role::ListItem)\n        .when_some(current, |parent, text| parent.aria_current(text))\n        .child(\n            TimelineHeader::new()\n                .child(\n                    TimelineIndicator::new()\n                        .look(icon_tile_looks())\n                        .child(glyph),\n                )\n                .child(TimelineSeparator::new().look(marker_rail_look()))\n                .child(\n                    TimelineTitle::new()\n                        .look(Look::new().mt_0p5())\n                        .child(order_event.title)\n                        .child(StepStateNote::new(state)),\n                ),\n        )\n        .child(\n            TimelineContent::new()\n                .child(order_event.detail)\n                .when_some(order_event.at, |parent, at| {\n                    parent.child(AgoTime::new().look(Look::new().mt_2()).at(at))\n                }),\n        )\n        .into_any_element()\n}\n\npub struct Timeline06 {\n    key: Key,\n}\n\ncomponent!(Timeline06);\nndekoui_gpui::default_new!(Timeline06);\n\n#[allow(dead_code)]\nimpl Timeline06 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Timeline06 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Timeline::new()\n            .look(Look::new().var(\"marker\", rems(1.5)))\n            .default_value(DONE_COUNT)\n            .role(Role::List)\n            .aria_label(\"Oatfield order OF-20931\")\n            .children(\n                ORDER\n                    .iter()\n                    .zip(1u32..)\n                    .map(|(order_event, step)| order_event_of(order_event, step)),\n            )\n    }\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/timeline/parts/ago_time.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/parts/ago_time.rs",
+      "sha256": "dd2bfb90f09074cd56cf8692f7eeed3dde21bcfcfcebdee38adec7b5c4d6fbf1",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::timeline::TimelineDate;\n\nuse super::dates::{ago_label_of, stamp_label_of};\n\npub struct AgoTime {\n    key: Key,\n    at: &'static str,\n    look: Look,\n}\n\ncomponent!(AgoTime);\nndekoui_gpui::default_new!(AgoTime);\n\n#[allow(dead_code)]\nimpl AgoTime {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            at: \"\",\n            look: Look::new(),\n        }\n    }\n\n    pub fn at(mut self, at: &'static str) -> Self {\n        self.at = at;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for AgoTime {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let Self { at, look, .. } = self;\n\n        let title = stamp_label_of(at);\n        let label = ago_label_of(at);\n        let looks = cn([Look::new().mb_0(), look]);\n        TimelineDate::new().look(looks).title(title).child(label)\n    }\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/timeline/parts/dates.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/parts/dates.rs",
+      "sha256": "b2f1dcb04faa696f2aa62491c758a3e8bfa586167c24ba7dcc81d54959ebb539",
+      "content": "use ndekoui_gpui::date::CalendarDate;\n\nconst NOW: &str = \"2026-11-12T15:00:00\";\n\nconst MINUTES_PER_HOUR: i64 = 60;\n\nconst MINUTES_PER_DAY: i64 = 1440;\n\nconst MONTH_NAMES: [&str; 12] = [\n    \"January\",\n    \"February\",\n    \"March\",\n    \"April\",\n    \"May\",\n    \"June\",\n    \"July\",\n    \"August\",\n    \"September\",\n    \"October\",\n    \"November\",\n    \"December\",\n];\n\nfn day_of(iso: &str) -> Option<CalendarDate> {\n    let day_text = iso.get(..10)?;\n    CalendarDate::parse_iso(day_text)\n}\n\nfn month_name_of(day: CalendarDate) -> &'static str {\n    let index = day.month() - 1;\n    MONTH_NAMES[index as usize]\n}\n\nfn clock_of(iso: &str) -> &str {\n    let clock = iso.get(11..16);\n    clock.unwrap_or_default()\n}\n\nfn minute_of_day(iso: &str) -> i64 {\n    let hours_text = iso.get(11..13).unwrap_or_default();\n    let minutes_text = iso.get(14..16).unwrap_or_default();\n    let hours: i64 = hours_text.parse().unwrap_or_default();\n    let minutes: i64 = minutes_text.parse().unwrap_or_default();\n    hours * MINUTES_PER_HOUR + minutes\n}\n\npub fn day_label_of(iso_day: &str) -> String {\n    let Some(day) = day_of(iso_day) else {\n        return iso_day.to_string();\n    };\n    let month_name = month_name_of(day);\n    let short_month = &month_name[..3];\n    let day_number = day.day();\n    let year = day.year();\n    format!(\"{short_month} {day_number}, {year}\")\n}\n\npub fn stamp_label_of(iso_time: &str) -> String {\n    let Some(day) = day_of(iso_time) else {\n        return iso_time.to_string();\n    };\n    let month_name = month_name_of(day);\n    let day_number = day.day();\n    let year = day.year();\n    let clock = clock_of(iso_time);\n    format!(\"{month_name} {day_number}, {year} at {clock}\")\n}\n\nfn minutes_between(earlier: &str, later: &str) -> i64 {\n    let Some(earlier_day) = day_of(earlier) else {\n        return 0;\n    };\n    let Some(later_day) = day_of(later) else {\n        return 0;\n    };\n    let days = later_day.days_since(earlier_day);\n    let day_minutes = days * MINUTES_PER_DAY;\n    let later_minute = minute_of_day(later);\n    let earlier_minute = minute_of_day(earlier);\n    let clock_minutes = later_minute - earlier_minute;\n    day_minutes + clock_minutes\n}\n\nfn ago_of(count: i64, unit: &str) -> String {\n    if count == 1 {\n        return format!(\"1 {unit} ago\");\n    }\n    format!(\"{count} {unit}s ago\")\n}\n\npub fn ago_label_of(iso_time: &str) -> String {\n    let minutes = minutes_between(iso_time, NOW);\n    if minutes < 1 {\n        return \"Just now\".to_string();\n    }\n    if minutes < MINUTES_PER_HOUR {\n        return ago_of(minutes, \"minute\");\n    }\n    if minutes < MINUTES_PER_DAY {\n        let hours = minutes / MINUTES_PER_HOUR;\n        return ago_of(hours, \"hour\");\n    }\n    let days = minutes / MINUTES_PER_DAY;\n    ago_of(days, \"day\")\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/timeline/parts/markers.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/parts/markers.rs",
+      "sha256": "314a38948d6b96838baa5b0c3d51afe35c60ce082bf5096eab919773193a2f3e",
+      "content": "use ndekoui_gpui::prelude::*;\n\npub fn marker_row_look() -> Look {\n    Look::new().group_data(\"timeline\", \"orientation=vertical\", |look| {\n        look.using(|look, vars| look.ml(vars.px(\"marker\") + px(16.0)))\n    })\n}\n\npub fn marker_look() -> Look {\n    Look::new()\n        .flex()\n        .using(|look, vars| look.size(vars.px(\"marker\")))\n        .items_center()\n        .justify_center()\n        .group_data(\"timeline\", \"orientation=vertical\", |look| {\n            look.using(|look, vars| look.left(-(vars.px(\"marker\") * 0.5) + px(-16.0)))\n        })\n}\n\npub fn marker_rail_look() -> Look {\n    Look::new().group_data(\"timeline\", \"orientation=vertical\", |look| {\n        look.using(|look, vars| {\n            look.left(-(vars.px(\"marker\") * 0.5) + px(-16.0))\n                .h_calc(1.0, -vars.px(\"marker\") + px(-4.0))\n                .translate_y(vars.px(\"marker\") + px(2.0))\n        })\n    })\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/timeline/parts/step_state.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/parts/step_state.rs",
+      "sha256": "7a6d5bb545526f31042391ecd3c7906246a9cd7bca7728cf6b21070842bab3e0",
+      "content": "use ndekoui_gpui::prelude::*;\n\n#[derive(Clone, Copy, PartialEq)]\npub enum StepState {\n    Done,\n    Current,\n    Ahead,\n}\n\nfn state_word_of(state: StepState) -> &'static str {\n    match state {\n        StepState::Done => \"done\",\n        StepState::Current => \"in progress\",\n        StepState::Ahead => \"to come\",\n    }\n}\n\npub fn step_state_of(step: u32, done_count: u32) -> StepState {\n    if step <= done_count {\n        return StepState::Done;\n    }\n    if step == done_count + 1 {\n        return StepState::Current;\n    }\n    StepState::Ahead\n}\n\npub fn current_step_of(state: StepState) -> Option<&'static str> {\n    if state == StepState::Current {\n        return Some(\"step\");\n    }\n    None\n}\n\npub struct StepStateNote {\n    key: Key,\n    state: StepState,\n}\n\ncomponent!(StepStateNote);\n\n#[allow(dead_code)]\nimpl StepStateNote {\n    #[track_caller]\n    pub fn new(state: StepState) -> Self {\n        Self {\n            key: Key::here(),\n            state,\n        }\n    }\n}\n\nimpl RenderOnce for StepStateNote {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let Self { state, .. } = self;\n\n        let word = state_word_of(state);\n        div().look(Look::new().sr_only()).child(format!(\", {word}\"))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "timeline"
+  ]
+}

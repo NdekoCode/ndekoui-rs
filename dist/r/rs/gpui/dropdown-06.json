@@ -1,0 +1,33 @@
+{
+  "name": "dropdown-06",
+  "type": "registry:component",
+  "title": "Checkbox menu",
+  "description": "Options that toggle on and off while the menu stays open.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dropdown-menu.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/dropdown/dropdown_06.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_06.rs",
+      "sha256": "269d462798471d068ed19aba9a58e7468027cb230c9b4d0b93bb21c031977cff",
+      "content": "use ndekoui_gpui::icons::ChevronDownIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger,\n};\n\npub struct Dropdown06 {\n    key: Key,\n}\n\ncomponent!(Dropdown06);\nndekoui_gpui::default_new!(Dropdown06);\n\n#[allow(dead_code)]\nimpl Dropdown06 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Dropdown06 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let has_nextjs = use_signal(window, cx, || false);\n        let has_sveltekit = use_signal(window, cx, || true);\n        let has_remix = use_signal(window, cx, || false);\n        let has_astro = use_signal(window, cx, || false);\n        let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);\n        let checked = has_nextjs();\n        let checked_2 = has_sveltekit();\n        let checked_3 = has_remix();\n        let checked_4 = has_astro();\n        DropdownMenu::new()\n            .child(\n                DropdownMenuTrigger::new()\n                    .look(look)\n                    .child(\"Frameworks\")\n                    .child(ChevronDownIcon::new().look(Look::new().mr_neg_1().opacity(0.6))),\n            )\n            .child(\n                DropdownMenuContent::new()\n                    .child(\n                        DropdownMenuCheckboxItem::new()\n                            .checked(checked)\n                            .on_checked_change(move |value: bool| has_nextjs.set(value))\n                            .child(\"Next.js\"),\n                    )\n                    .child(\n                        DropdownMenuCheckboxItem::new()\n                            .checked(checked_2)\n                            .on_checked_change(move |value: bool| has_sveltekit.set(value))\n                            .child(\"SvelteKit\"),\n                    )\n                    .child(\n                        DropdownMenuCheckboxItem::new()\n                            .checked(checked_3)\n                            .on_checked_change(move |value: bool| has_remix.set(value))\n                            .disabled(true)\n                            .child(\"Remix\"),\n                    )\n                    .child(\n                        DropdownMenuCheckboxItem::new()\n                            .checked(checked_4)\n                            .on_checked_change(move |value: bool| has_astro.set(value))\n                            .child(\"Astro\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

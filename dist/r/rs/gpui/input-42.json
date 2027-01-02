@@ -1,0 +1,35 @@
+{
+  "name": "input-42",
+  "type": "registry:component",
+  "title": "Date range picker",
+  "description": "Start and end dates with a range calendar.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/calendar-rac.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/datefield-rac.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_42.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_42.rs",
+      "sha256": "1903ced7a85f794fd86ad14c0968f31d4cc74c8d98d92668d9c287fe1b53db9e",
+      "content": "use ndekoui_gpui::aria_date_field::Label;\nuse ndekoui_gpui::aria_date_picker::{Button, DateRangePicker, Dialog, Group, Popover};\nuse ndekoui_gpui::icons::CalendarIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::calendar_rac::RangeCalendar;\nuse crate::components::ui::datefield_rac::{DATE_INPUT_STYLE, DateInput};\nuse crate::components::ui::label::label_recipe;\n\nfn calendar_button_look() -> Look {\n    Look::new()\n        .text_color(theme().muted_foreground)\n        .absolute()\n        .top_0()\n        .bottom_0()\n        .right_1()\n        .z(10)\n        .my_auto()\n        .flex()\n        .size_6()\n        .items_center()\n        .justify_center()\n        .rounded(theme().radius_md)\n        .transition(Moves::COLORS | Moves::SHADOW, 150, Curve::Default)\n        .when_data(\"hovered\", |look| {\n            look.bg(theme().foreground.opacity(0.05))\n                .text_color(theme().foreground)\n        })\n        .when_data(\"focus-visible\", |look| {\n            look.ring(px(3.0), theme().ring.opacity(0.25))\n        })\n}\n\nfn popover_look() -> Look {\n    Look::new()\n        .surface_raised()\n        .z(50)\n        .rounded(theme().radius_xl)\n        .p_2()\n        .transition(Moves::OPACITY | Moves::MOVE, 150, Curve::OutStrong)\n        .when_data(\"entering\", |look| look.scale(0.95).opacity(0.0))\n        .when_data(\"exiting\", |look| {\n            look.scale(0.95).opacity(0.0).transition_duration(100)\n        })\n}\n\npub struct Input42 {\n    key: Key,\n}\n\ncomponent!(Input42);\nndekoui_gpui::default_new!(Input42);\n\n#[allow(dead_code)]\nimpl Input42 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input42 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let group = cn([DATE_INPUT_STYLE(), Look::new().pr_8()]);\n        DateRangePicker::new()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_1p5())\n            .child(Label::new().look(label_recipe()).child(\"Trip dates\"))\n            .child(\n                Group::new()\n                    .look(group)\n                    .child(DateInput::new().field_slot(\"start\").unstyled(true))\n                    .child(\n                        div()\n                            .look(Look::new().text_color(theme().muted_foreground).px_1p5())\n                            .data(\"aria-hidden\", true)\n                            .child(\"–\"),\n                    )\n                    .child(DateInput::new().field_slot(\"end\").unstyled(true))\n                    .child(\n                        Button::new()\n                            .look(calendar_button_look())\n                            .child(CalendarIcon::new().look(Look::new().size_4())),\n                    ),\n            )\n            .child(\n                Popover::new().look(popover_look()).offset(6.0).child(\n                    Dialog::new()\n                        .look(Look::new().overflow_scroll())\n                        .child(RangeCalendar::new()),\n                ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "use-pagination",
+  "type": "registry:hook",
+  "title": "Use pagination",
+  "description": "The use-pagination hook used by ndekoui components.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/gpui/hooks/use_pagination.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_pagination.rs",
+      "sha256": "6d98ab4517e644540a087678abf559959da0b4668aa671151f1e7030d8f43526",
+      "content": "#![allow(dead_code, reason = \"a project calls it where it draws one\")]\n\nuse ndekoui_gpui::pagination::page_window;\n\npub use ndekoui_gpui::pagination::PageWindow;\n\npub fn use_pagination(\n    current_page: i64,\n    total_pages: i64,\n    pagination_items_to_display: i64,\n) -> PageWindow {\n    page_window(current_page, total_pages, pagination_items_to_display)\n}\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

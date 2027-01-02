@@ -1,5 +1,6 @@
 mod code_items;
 mod dx_tree;
+mod gpui_items;
 mod imported_needs;
 
 use std::cmp::Ordering;
@@ -16,6 +17,8 @@ use crate::workspace::{self, is_unchanged};
 use dx_tree::TREE;
 
 const OUTPUT: &str = "dist/r/rs";
+// NOTE: Beside the flavours' folders, where every name is an item's.
+const GPUI_MISSING: &str = "dist/r/rs/gpui-missing.json";
 const NATIVE: &str = "native";
 const NATIVE_REGISTRY: &str = "registry/native.json";
 const NATIVE_START: usize = 1_000_000;
@@ -39,15 +42,17 @@ type FlavourItems = (Flavour, Vec<Item>);
 enum Flavour {
     Leptos,
     Dioxus,
+    Gpui,
 }
 
-const FLAVOURS: [Flavour; 2] = [Flavour::Leptos, Flavour::Dioxus];
+const FLAVOURS: [Flavour; 3] = [Flavour::Leptos, Flavour::Dioxus, Flavour::Gpui];
 
 impl Flavour {
     fn name(self) -> &'static str {
         match self {
             Self::Leptos => "leptos",
             Self::Dioxus => "dioxus",
+            Self::Gpui => "gpui",
         }
     }
 
@@ -55,13 +60,16 @@ impl Flavour {
         match self {
             Self::Leptos => "ndekoui-leptos",
             Self::Dioxus => "ndekoui-dioxus",
+            Self::Gpui => "ndekoui-gpui",
         }
     }
 
-    fn stylesheet_folder(self) -> &'static str {
+    /// None where the runtime crate holds the themes.
+    fn stylesheet_folder(self) -> Option<&'static str> {
         match self {
-            Self::Leptos => "style/",
-            Self::Dioxus => "",
+            Self::Leptos => Some("style/"),
+            Self::Dioxus => Some(""),
+            Self::Gpui => None,
         }
     }
 }
@@ -84,6 +92,7 @@ struct SourceFile {
     content: String,
 }
 
+#[derive(Clone)]
 struct ItemFile {
     path: String,
     file_type: String,
@@ -92,12 +101,14 @@ struct ItemFile {
     content: String,
 }
 
+#[derive(Clone)]
 struct CrateNeed {
     name: String,
     version: String,
     features: Vec<String>,
 }
 
+#[derive(Clone)]
 struct Item {
     info: ItemInfo,
     files: Vec<ItemFile>,
@@ -197,17 +208,31 @@ pub fn run(options: &[String]) -> Result<(), String> {
         commit: followed_commit,
         crates: &crates,
     };
+    let gpui_crates = gpui_items::Crates::read(&settings.workspace)?;
+    let mut missing = Vec::new();
     let mut flavours = Vec::new();
     for flavour in FLAVOURS {
         let mut items = theme_items(&infos, &sources, flavour)?;
-        let code = code_items::items(&inputs, &mut ndekoui, flavour)?;
-        items.extend(code);
+        let is_gpui = matches!(flavour, Flavour::Gpui);
+        if is_gpui {
+            let twins = code_items::items(&inputs, &mut ndekoui, Flavour::Dioxus)?;
+            let code = gpui_items::items(&settings.workspace, &gpui_crates, &twins)?;
+            missing = gpui_items::missing(&twins, &code);
+            gpui_items::give_every_crate(&mut items, &gpui_crates);
+            items.extend(code);
+            gpui_items::keep_known_needs(&mut items);
+        } else {
+            let code = code_items::items(&inputs, &mut ndekoui, flavour)?;
+            items.extend(code);
+        }
         items.sort_by(by_place);
         imported_needs::add(&mut items);
         check_needs(&items)?;
         flavours.push((flavour, items));
     }
     let mut outputs = build(&flavours)?;
+    let missing_bytes = gpui_items::missing_json(&missing)?;
+    outputs.insert(GPUI_MISSING.to_string(), missing_bytes);
     let registry_count = outputs.len();
     let release = release_of(&crates)?;
     let dioxus = dioxus_items(&flavours);
@@ -224,6 +249,8 @@ pub fn run(options: &[String]) -> Result<(), String> {
     let commits = ndekoui.commits();
     println!("{OUTPUT}: {registry_count} files, {counts} from ndekoui {commits}");
     println!("{TREE}: {tree_count} files for dx components");
+    let missing_count = missing.len();
+    println!("{missing_count} items are missing in GPUI, listed in {GPUI_MISSING}");
     println!("{changed} files changed");
     Ok(())
 }
@@ -253,7 +280,7 @@ fn item_counts(flavours: &[FlavourItems]) -> String {
         let part = format!("{count} {flavour_name} items");
         parts.push(part);
     }
-    parts.join(" and ")
+    parts.join(", ")
 }
 
 fn read_entries(repository: &Path, commit: &str) -> Result<Vec<Value>, String> {
@@ -442,10 +469,14 @@ fn theme_items(
         let source = sources
             .get(name)
             .ok_or_else(|| format!("{name} has no file"))?;
-        let file = theme_file(info, source, flavour);
+        let mut files = Vec::new();
+        if let Some(folder) = flavour.stylesheet_folder() {
+            let file = theme_file(info, source, folder);
+            files.push(file);
+        }
         let item = Item {
             info: info.clone(),
-            files: vec![file],
+            files,
             crates: Vec::new(),
         };
         items.push(item);
@@ -453,8 +484,7 @@ fn theme_items(
     Ok(items)
 }
 
-fn theme_file(info: &ItemInfo, source: &SourceFile, flavour: Flavour) -> ItemFile {
-    let folder = flavour.stylesheet_folder();
+fn theme_file(info: &ItemInfo, source: &SourceFile, folder: &str) -> ItemFile {
     let file_name = &source.file_name;
     let target = format!("{folder}{file_name}");
     ItemFile {

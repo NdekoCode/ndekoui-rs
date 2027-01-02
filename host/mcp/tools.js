@@ -6,7 +6,7 @@ import { wordsJoined } from './words.js';
 // that both answer alike.
 const SOURCE_BUDGET = 60_000;
 const LANGUAGES = { rs: 'rust', css: 'css', toml: 'toml', json: 'json', svg: 'svg' };
-const TITLES = { leptos: 'Leptos', dioxus: 'Dioxus' };
+const TITLES = { leptos: 'Leptos', dioxus: 'Dioxus', gpui: 'GPUI' };
 
 const HELD_HINT = 'Call get_item again with file set to one of filesNotSent to read it.';
 const NO_MATCH_HINT = 'No match. Try fewer or broader words, or call list_items to browse.';
@@ -45,7 +45,7 @@ function catalogueOf(framework) {
   const catalogue = catalogues[framework];
   if (!catalogue) {
     throw new Refusal(
-      'Pass framework, leptos or dioxus: the one the Cargo.toml of the project depends on. The address of the server can also name it, as in https://rs.ndekocode.dev/mcp?framework=leptos.',
+      'Pass framework, leptos, dioxus or gpui: the one the Cargo.toml of the project depends on. The address of the server can also name it, as in https://rs.ndekocode.dev/mcp?framework=leptos.',
     );
   }
   return catalogue;

@@ -1,0 +1,36 @@
+{
+  "name": "alert-07",
+  "type": "registry:component",
+  "title": "Info alert",
+  "description": "A card with an info orb for a quick note.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/status-orb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/alert/alert_07.rs",
+      "type": "registry:component",
+      "target": "src/components/alert/alert_07.rs",
+      "sha256": "f83fdbd38b1b3c86b5e35c19d8d51941672b8e2a93801618a525200164650b8e",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\npub struct Alert07 {\n    key: Key,\n}\n\ncomponent!(Alert07);\nndekoui_gpui::default_new!(Alert07);\n\n#[allow(dead_code)]\nimpl Alert07 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Alert07 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(\n                Look::new()\n                    .bg(theme().card)\n                    .ring(theme().hairline, theme().border)\n                    .flex()\n                    .items_start()\n                    .gap_3()\n                    .rounded(theme().radius_xl)\n                    .px_4()\n                    .py_2p5()\n                    .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04))\n                        .blur_radius(px(2.0))]),\n            )\n            .role(Role::Status)\n            .child(\n                StatusOrb::new()\n                    .tone(StatusOrbTone::Info)\n                    .size(StatusOrbSize::Sm),\n            )\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .py_0p5()\n                            .text_size(px(13.0))\n                            .line_height(rems(1.25)),\n                    )\n                    .child(\"Invoices are now sent on the first day of each month.\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "alert"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "input-14",
+  "type": "registry:component",
+  "title": "Input with start add-on",
+  "description": "The protocol in its own segment, inside the outline of the address.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_14.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_14.rs",
+      "sha256": "aa5decf6549d545ceeb9fdc9829d35d39e54ddfa88382e3725ebffa63479c325",
+      "content": "use ndekoui_gpui::input::Input as InputPrimitive;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\n\nfn group_look() -> Look {\n    Look::new()\n        .w_full()\n        .min_w_0()\n        .rounded(theme().radius_md)\n        .border_1()\n        .border_color(transparent_black())\n        .bg(theme().card)\n        .text_base()\n        .line_height(rems(1.5))\n        .text_color(theme().foreground)\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.05)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().foreground.opacity(0.12))\n        .transition(Moves::COLORS | Moves::SHADOW, 150, Curve::Default)\n        .flex()\n        .h_8()\n        .items_stretch()\n        .overflow_hidden()\n        .selection(|look| {\n            look.bg(theme().primary)\n                .text_color(theme().primary_foreground)\n        })\n        .placeholder(|look| look.text_color(theme().muted_foreground))\n        .focus_within(|look| {\n            look.border_color(theme().foreground.opacity(0.3))\n                .ring(px(3.0), theme().ring.opacity(0.25))\n        })\n        .focus_visible(|look| {\n            look.border_color(theme().foreground.opacity(0.3))\n                .ring(px(3.0), theme().ring.opacity(0.25))\n        })\n        .disabled(|look| look.pointer_events_none().cursor_not_allowed().opacity(0.5))\n        .when_data(\"aria-invalid\", |look| {\n            look.border_color(theme().destructive.opacity(0.6))\n                .ring_color(theme().destructive.opacity(0.2))\n        })\n        .when_data(\"invalid\", |look| {\n            look.border_color(theme().destructive.opacity(0.6))\n                .ring_color(theme().destructive.opacity(0.2))\n        })\n        .md(|look| look.text_size(px(13.0)))\n        .dark(|look| {\n            look.bg(theme().foreground.opacity(0.04))\n                .ring_color(theme().foreground.opacity(0.15))\n                .focus_within(|look| look.border_color(theme().foreground.opacity(0.25)))\n                .focus_visible(|look| {\n                    look.border_color(theme().foreground.opacity(0.25))\n                        .ring_color(theme().ring.opacity(0.25))\n                })\n                .when_data(\"aria-invalid\", |look| {\n                    look.ring_color(theme().destructive.opacity(0.4))\n                })\n                .when_data(\"invalid\", |look| {\n                    look.ring_color(theme().destructive.opacity(0.4))\n                })\n        })\n}\n\nfn bare_input_look() -> Look {\n    Look::new()\n        .h_full()\n        .min_w_0()\n        .flex_1()\n        .bg(transparent_black())\n        .px_2p5()\n        .placeholder(|look| look.text_color(theme().muted_foreground))\n}\n\nfn separator_look() -> Look {\n    Look::new()\n        .bg(theme().foreground.opacity(0.12))\n        .w(theme().hairline)\n        .flex_shrink_0()\n        .dark(|look| look.bg(theme().foreground.opacity(0.15)))\n}\n\npub struct Input14 {\n    key: Key,\n}\n\ncomponent!(Input14);\nndekoui_gpui::default_new!(Input14);\n\n#[allow(dead_code)]\nimpl Input14 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input14 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Website\"))\n            .child(\n                div()\n                    .look(group_look())\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .flex()\n                                    .items_center()\n                                    .px_2p5()\n                                    .select_none(),\n                            )\n                            .child(\"https://\"),\n                    )\n                    .child(div().look(separator_look()).data(\"aria-hidden\", true))\n                    .child(\n                        InputPrimitive::new()\n                            .look(bare_input_look())\n                            .placeholder(\"acme.dev\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

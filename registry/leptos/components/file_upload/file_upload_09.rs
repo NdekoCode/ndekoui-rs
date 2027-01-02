@@ -246,7 +246,7 @@ pub fn FileUpload09() -> impl IntoView {
                     <p class="text-muted-foreground mb-2 text-xs">
                         "Drag and drop or click to browse"
                     </p>
-                    <p class="text-muted-foreground/75 text-xs tabular-nums">
+                    <p class="text-muted-foreground text-xs tabular-nums">
                         "All files · Max " {MAX_FILES} " files · Up to " {max_size_text}
                     </p>
                 </div>

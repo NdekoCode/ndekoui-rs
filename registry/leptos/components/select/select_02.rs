@@ -10,7 +10,7 @@ pub fn Select02() -> impl IntoView {
     view! {
         <div class="flex w-full max-w-xs flex-col gap-2">
             <Label attr:r#for=id.clone()>"Team size"</Label>
-            <SelectNative attr:id=id.clone()>
+            <SelectNative id=id.clone()>
                 <option value="" disabled=true selected=true>"Pick a team size"</option>
                 <option value="small">"1 to 5 people"</option>
                 <option value="medium">"6 to 10 people"</option>

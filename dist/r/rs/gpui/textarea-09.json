@@ -1,0 +1,32 @@
+{
+  "name": "textarea-09",
+  "type": "registry:component",
+  "title": "Disabled textarea",
+  "description": "A dimmed field and label that cannot be edited.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/textarea.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/textarea/textarea_09.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_09.rs",
+      "sha256": "fafa40f7f11e77e24efef95123ad0df2529aa8beaa335b424b3ca6d3fe377a16",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\npub struct Textarea09 {\n    key: Key,\n}\n\ncomponent!(Textarea09);\nndekoui_gpui::default_new!(Textarea09);\n\n#[allow(dead_code)]\nimpl Textarea09 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Textarea09 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(\n                Look::new()\n                    .group(\"group\")\n                    .flex()\n                    .w_full()\n                    .max_w_80()\n                    .flex_col()\n                    .gap_2(),\n            )\n            .child(\n                Label::new()\n                    .look(Look::new().group_data(\"group\", \"has-disabled\", |look| look.opacity(0.5)))\n                    .r#for(id.clone())\n                    .child(\"Comment\"),\n            )\n            .child(\n                Textarea::new()\n                    .id(id)\n                    .disabled(true)\n                    .placeholder(\"Comments are closed\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

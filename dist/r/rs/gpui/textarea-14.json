@@ -1,0 +1,31 @@
+{
+  "name": "textarea-14",
+  "type": "registry:component",
+  "title": "Textarea with floating label",
+  "description": "A label that rises to the top edge on focus or once filled.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/textarea.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/textarea/textarea_14.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_14.rs",
+      "sha256": "7b96dd38ba1aaeaa6efdd61e2c10641841a3418ea9fad85cebf92d7fa35719a3",
+      "content": "use ndekoui_gpui::html;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::textarea::Textarea;\n\nconst FILLED: &str = \"filled\";\n\nfn raised_label_look(look: Look) -> Look {\n    look.translate_y(relative(-0.5))\n        .scale(0.85)\n        .bg(theme().card)\n        .text_color(theme().foreground)\n}\n\nfn floating_label_look() -> Look {\n    Look::new()\n        .pointer_events_none()\n        .absolute()\n        .left_1p5()\n        .top_0()\n        .z(10)\n        .origin(0.0, 0.5)\n        .px_1()\n        .text_size(px(13.0))\n        .line_height(rems(1.25))\n        .text_color(theme().muted_foreground)\n        .translate_y(rems(0.5))\n        .transition(Moves::MOVE | Moves::COLORS, 150, Curve::Standard)\n        .group_focus_within(\"group\", raised_label_look)\n        .group_data(\"group\", FILLED, raised_label_look)\n}\n\npub struct Textarea14 {\n    key: Key,\n}\n\ncomponent!(Textarea14);\nndekoui_gpui::default_new!(Textarea14);\n\n#[allow(dead_code)]\nimpl Textarea14 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Textarea14 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        let is_filled = use_signal(window, cx, || false);\n\n        div()\n            .look(Look::new().group(\"group\").relative().w_full().max_w_80())\n            .data(FILLED, is_filled())\n            .child(\n                Textarea::new()\n                    .id(id.clone())\n                    .placeholder(\" \")\n                    .on_value_change(move |text: String| is_filled.set(!text.is_empty())),\n            )\n            .child(\n                html::label()\n                    .r#for(id)\n                    .look(floating_label_look())\n                    .child(\"Describe the issue\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

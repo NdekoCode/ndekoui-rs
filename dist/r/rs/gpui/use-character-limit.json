@@ -1,0 +1,27 @@
+{
+  "name": "use-character-limit",
+  "type": "registry:hook",
+  "title": "Use character limit",
+  "description": "The use-character-limit hook used by ndekoui components.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/gpui/hooks/use_character_limit.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_character_limit.rs",
+      "sha256": "d61c0a7a943266b44a937813dca1b44911074eeee1d7b149f4cc8cfee639d031",
+      "content": "#![allow(dead_code, reason = \"a project calls it where it draws one\")]\n\nuse ndekoui_gpui::character_limit::{fits_limit, js_length};\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::text_field::FormEvent;\n\n#[derive(Clone, Debug, Default, PartialEq, Eq)]\npub struct CharacterLimitOptions {\n    pub max_length: usize,\n    pub initial_value: String,\n}\n\n#[derive(Clone, Copy, PartialEq)]\npub struct CharacterLimit {\n    pub value: Signal<String>,\n    pub character_count: Memo<usize>,\n    pub max_length: usize,\n}\n\nimpl CharacterLimit {\n    pub fn handle_change(&self, event: &FormEvent) {\n        let next_value = &event.value();\n        let fits = fits_limit(next_value, self.max_length);\n        if fits {\n            self.value.set(next_value.to_string());\n        }\n    }\n}\n\n#[track_caller]\npub fn use_character_limit(\n    window: &mut Window,\n    cx: &mut App,\n    options: CharacterLimitOptions,\n) -> CharacterLimit {\n    let value = use_signal(window, cx, || options.initial_value);\n    let character_count = use_memo(window, cx, move || js_length(&value.read()));\n    CharacterLimit {\n        value,\n        character_count,\n        max_length: options.max_length,\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

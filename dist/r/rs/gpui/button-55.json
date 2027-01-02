@@ -1,0 +1,33 @@
+{
+  "name": "button-55",
+  "type": "registry:component",
+  "title": "Label to icon on hover",
+  "description": "On hover the label slides out and a download icon slides in to take its place.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_55.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_55.rs",
+      "sha256": "c7243f6c9859a6ff7d40114a3657650ddc9f4d90900c83e830d273e78a25f746",
+      "content": "use ndekoui_gpui::icons::DownloadIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::Button;\n\nfn slide_look() -> Look {\n    Look::new().transition(Moves::MOVE | Moves::OPACITY, 150, Curve::OutStrong)\n}\n\nfn label_slide_look() -> Look {\n    Look::new()\n        .transition_duration(200)\n        .group_hover(\"button\", |look| {\n            look.translate_x(rems(-0.75))\n                .opacity(0.0)\n                .transition_duration(150)\n        })\n}\n\nfn icon_slide_look() -> Look {\n    Look::new()\n        .translate_x(rems(0.75))\n        .opacity(0.0)\n        .transition_duration(150)\n        .group_hover(\"button\", |look| {\n            look.translate_x(px(0.0))\n                .opacity(1.0)\n                .transition_duration(200)\n        })\n}\n\npub struct Button55 {\n    key: Key,\n}\n\ncomponent!(Button55);\nndekoui_gpui::default_new!(Button55);\n\n#[allow(dead_code)]\nimpl Button55 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button55 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = cn([slide_look(), label_slide_look()]);\n        let look_2 = cn([\n            slide_look(),\n            icon_slide_look(),\n            Look::new()\n                .absolute()\n                .inset_0()\n                .flex()\n                .items_center()\n                .justify_center(),\n        ]);\n        Button::new()\n            .look(Look::new().overflow_hidden())\n            .child(div().look(look).child(\"Download\"))\n            .child(\n                div()\n                    .look(look_2)\n                    .data(\"aria-hidden\", true)\n                    .child(DownloadIcon::new()),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

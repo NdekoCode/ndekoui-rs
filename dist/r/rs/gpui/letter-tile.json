@@ -1,0 +1,32 @@
+{
+  "name": "letter-tile",
+  "type": "registry:ui",
+  "title": "Letter Tile",
+  "description": "A letter on a tile for a lettered choice or a product whose mark cannot be shown, tinted by a series colour or left neutral.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/agent-run.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/letter_tile.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/letter_tile.rs",
+      "sha256": "9776ac8f29ef834b5126949197c7602426e384e2aaa5f28e2ae52bd96b510c4c",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::agent_run::{SeriesSlot, series_color_of};\n\n#[allow(dead_code, reason = \"an app uses only some of the sizes\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum LetterTileSize {\n    Sm,\n    #[default]\n    Md,\n    Lg,\n}\n\nimpl LetterTileSize {\n    pub fn look(self) -> Look {\n        let look = Look::new();\n        match self {\n            Self::Sm => look.size_4().rounded(px(4.0)).text_size(px(9.0)),\n            Self::Md => look.size_5().rounded(px(5.0)).text_size(px(10.0)),\n            Self::Lg => look\n                .size_7()\n                .rounded(theme().radius_md)\n                .text_size(rems(0.75)),\n        }\n    }\n}\n\nfn letter_tile() -> Look {\n    Look::new()\n        .flex()\n        .flex_shrink_0()\n        .items_center()\n        .justify_center()\n        .line_height(relative(1.0))\n        .font_weight(FontWeight::SEMIBOLD)\n        .select_none()\n}\n\nfn material_of(series: Option<SeriesSlot>) -> Look {\n    let Some(slot) = series else {\n        return Look::new().keycap_3d().text_color(theme().foreground);\n    };\n    Look::new().gem_plate(series_color_of(slot))\n}\n\npub struct LetterTile {\n    key: Key,\n    initial: SharedString,\n    series: Option<SeriesSlot>,\n    size: LetterTileSize,\n    look: Look,\n}\n\ncomponent!(LetterTile);\nndekoui_gpui::default_new!(LetterTile);\n\nimpl LetterTile {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            initial: SharedString::default(),\n            series: None,\n            size: LetterTileSize::default(),\n            look: Look::new(),\n        }\n    }\n\n    pub fn initial(mut self, initial: impl Into<SharedString>) -> Self {\n        self.initial = initial.into();\n        self\n    }\n\n    pub fn series(mut self, series: SeriesSlot) -> Self {\n        self.series = Some(series);\n        self\n    }\n\n    pub fn size(mut self, size: LetterTileSize) -> Self {\n        self.size = size;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for LetterTile {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let look = cn([\n            letter_tile(),\n            material_of(self.series),\n            self.size.look(),\n            self.look,\n        ]);\n        div().look(look).child(self.initial)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

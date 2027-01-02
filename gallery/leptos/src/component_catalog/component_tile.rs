@@ -8,11 +8,11 @@ use crate::site::lazy_preview::LazyPreview;
 use crate::site::tile_header::TileHeader;
 use crate::site::tray_style::TRAY_CELL;
 
-const TILE: &str = "flex min-w-0 scroll-mt-20 flex-col";
+pub const TILE: &str = "flex min-w-0 scroll-mt-20 flex-col";
 
-const STAGE: &str = "min-h-48 flex-1";
+pub const STAGE: &str = "min-h-48 flex-1";
 
-fn stage_padding_of(width: PreviewWidth) -> &'static str {
+pub fn stage_padding_of(width: PreviewWidth) -> &'static str {
     match width {
         PreviewWidth::Compact => "px-4 py-10",
         PreviewWidth::Wide => "px-3 py-8 sm:p-8",

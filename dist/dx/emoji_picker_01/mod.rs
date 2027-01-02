@@ -10,7 +10,7 @@ const FRAME: &str = "surface-raised w-76 max-w-full overflow-hidden rounded-xl";
 
 const COMPOSER: &str = "bg-card hairline-ring ring-border flex items-center gap-2 rounded-xl py-1.5 pr-1.5 pl-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-const FIELD: &str = "placeholder:text-muted-foreground/75 min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]";
+const FIELD: &str = "placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]";
 
 const SENT: &str = "bg-primary/10 text-foreground ml-auto w-fit max-w-full rounded-xl px-3 py-2 text-[13px] wrap-break-word transition-[opacity,translate] duration-200 ease-(--ease-out-strong) starting:translate-y-1 starting:opacity-0";
 

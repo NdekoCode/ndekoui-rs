@@ -1,0 +1,31 @@
+{
+  "name": "motion-scroll-progress",
+  "type": "registry:component",
+  "title": "Scroll progress",
+  "description": "A component that visualizes scroll progress with animated indicators.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/core/scroll_progress.rs",
+      "type": "registry:component",
+      "target": "src/components/core/scroll_progress.rs",
+      "sha256": "686f3ec5e7e007305ff75a16bd0e4a4ff64194e7215befc732d17234749834da",
+      "content": "use ndekoui_gpui::frames::use_page_scroll;\nuse ndekoui_gpui::motion::{ScrollContainer, SpringOptions, use_spring_value};\nuse ndekoui_gpui::prelude::*;\n\nconst DEFAULT_STIFFNESS: f64 = 200.0;\n\nconst DEFAULT_DAMPING: f64 = 50.0;\n\nconst DEFAULT_REST_DELTA: f64 = 0.001;\n\nfn spring_of(options: SpringOptions) -> SpringOptions {\n    SpringOptions {\n        stiffness: options.stiffness.or(Some(DEFAULT_STIFFNESS)),\n        damping: options.damping.or(Some(DEFAULT_DAMPING)),\n        rest_delta: options.rest_delta.or(Some(DEFAULT_REST_DELTA)),\n        ..options\n    }\n}\n\npub struct ScrollProgress {\n    key: Key,\n    look: Look,\n    spring_options: SpringOptions,\n    container_ref: Option<ScrollContainer>,\n}\n\ncomponent!(ScrollProgress);\nndekoui_gpui::default_new!(ScrollProgress);\n\nimpl ScrollProgress {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            look: Look::new(),\n            spring_options: SpringOptions::NONE,\n            container_ref: None,\n        }\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n\n    pub fn spring_options(mut self, spring_options: SpringOptions) -> Self {\n        self.spring_options = spring_options;\n        self\n    }\n\n    pub fn container_ref(mut self, container: ScrollContainer) -> Self {\n        self.container_ref = Some(container);\n        self\n    }\n}\n\nimpl RenderOnce for ScrollProgress {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let should_reduce_motion = prefers_reduced_motion(cx);\n        let container = use_page_scroll(window, cx, self.container_ref);\n        let progress = use_spring_value(\n            window,\n            cx,\n            container.y_progress(),\n            spring_of(self.spring_options),\n            should_reduce_motion,\n        );\n        let look = Look::new().left_0().right_0().top_0().h_1();\n        let filled = Look::new().origin(0.0, 0.5).scale_x(progress.get() as f32);\n        div().look(cn([look, self.look, filled]))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

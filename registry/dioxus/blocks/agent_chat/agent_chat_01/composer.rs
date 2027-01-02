@@ -20,7 +20,7 @@ const SHELL: &str = "bg-card hairline-ring ring-foreground/12 rounded-2xl shadow
 
 const FIELD_SHELL: &str = "has-[textarea:focus-visible]:ring-ring/25 flex items-end gap-2 p-2 transition-[box-shadow] duration-150 has-[textarea:focus-visible]:ring-[3px]";
 
-const TEXTAREA: &str = "placeholder:text-muted-foreground/75 min-h-12 flex-1 resize-none bg-transparent px-1.5 py-1 text-base leading-normal outline-none md:text-[13px]";
+const TEXTAREA: &str = "placeholder:text-muted-foreground min-h-12 flex-1 resize-none bg-transparent px-1.5 py-1 text-base leading-normal outline-none md:text-[13px]";
 
 const MORPH_HIDDEN: Target = Target {
     opacity: Some(0.0),

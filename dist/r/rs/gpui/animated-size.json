@@ -1,0 +1,31 @@
+{
+  "name": "animated-size",
+  "type": "registry:ui",
+  "title": "Animated Size",
+  "description": "A container that animates its height or width to fit content that changes.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/animated_size.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/animated_size.rs",
+      "sha256": "e33bf4d13efef0430211a91db6c5bb73882077b3bffc878898e1230448385f0c",
+      "content": "use ndekoui_gpui::control::Attributes;\nuse ndekoui_gpui::motion::{\n    Carry, Transition, prefers_reduced_motion, use_measured_size, use_size_look,\n};\nuse ndekoui_gpui::prelude::*;\n\npub use ndekoui_gpui::motion::SizeAxis;\n\nconst SIZE_SPRING: Transition = Transition::spring(0.3, 0.0);\n\nconst INSTANT: Transition = Transition::Instant;\n\n#[allow(dead_code, reason = \"an app draws only some of the elements\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum AnimatedSizeAs {\n    #[default]\n    Div,\n    Span,\n}\n\nfn transition_of(should_reduce_motion: bool) -> Transition {\n    if should_reduce_motion {\n        return INSTANT;\n    }\n    SIZE_SPRING\n}\n\nfn outer_look_of(r#as: AnimatedSizeAs, is_width_animated: bool) -> Look {\n    let mut look = Look::new().m(px(-4.0)).overflow_hidden();\n    if is_width_animated {\n        look = look.flex().items_start();\n    }\n    if r#as == AnimatedSizeAs::Span {\n        look = look.w_fit().hugs();\n    }\n    look\n}\n\nfn inner_look_of(is_width_animated: bool) -> Look {\n    let look = Look::new().p_1();\n    if is_width_animated {\n        return look.flex_none();\n    }\n    look\n}\n\npub struct AnimatedSize {\n    key: Key,\n    axis: SizeAxis,\n    r#as: AnimatedSizeAs,\n    look: Look,\n    content_look: Look,\n    attributes: Attributes,\n    children: Vec<AnyElement>,\n}\n\ncomponent!(AnimatedSize);\nndekoui_gpui::default_new!(AnimatedSize);\nndekoui_gpui::attributes!(AnimatedSize);\n\nimpl AnimatedSize {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            axis: SizeAxis::default(),\n            r#as: AnimatedSizeAs::default(),\n            look: Look::new(),\n            content_look: Look::new(),\n            attributes: Attributes::new(\"animated-size\"),\n            children: Vec::new(),\n        }\n    }\n\n    pub fn axis(mut self, axis: SizeAxis) -> Self {\n        self.axis = axis;\n        self\n    }\n\n    pub fn r#as(mut self, r#as: AnimatedSizeAs) -> Self {\n        self.r#as = r#as;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n\n    /// Out of reach of the pointer while it is hidden.\n    pub fn inert(mut self, inert: bool) -> Self {\n        self.attributes.mark(\"inert\".into(), inert);\n        if inert {\n            self.look = self.look.pointer_events_none();\n        }\n        self\n    }\n\n    pub fn content_look(mut self, content_look: Look) -> Self {\n        self.content_look = content_look;\n        self\n    }\n}\n\nimpl ParentElement for AnimatedSize {\n    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {\n        self.children.extend(elements);\n    }\n}\n\nimpl RenderOnce for AnimatedSize {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let measured = use_measured_size(window, cx);\n        let should_reduce_motion = prefers_reduced_motion(cx);\n        let transition = transition_of(should_reduce_motion);\n        let size = use_size_look(window, cx, self.axis, measured.size(), &transition);\n        let is_width_animated = self.axis.moves_width();\n        let outer = outer_look_of(self.r#as, is_width_animated);\n        let inner = inner_look_of(is_width_animated);\n        let content = div()\n            .look(cn([inner, self.content_look]))\n            .children(self.children)\n            .carried(measured);\n        self.attributes\n            .draw(cn([outer, self.look, size]))\n            .child(content)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

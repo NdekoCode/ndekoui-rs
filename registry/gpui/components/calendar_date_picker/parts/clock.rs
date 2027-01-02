@@ -1,0 +1,11 @@
+use ndekoui_gpui::date::CalendarDate;
+use ndekoui_gpui::time::now_ms;
+
+const MS_PER_DAY: f64 = 86_400_000.0;
+
+pub fn clock_today() -> CalendarDate {
+    let now = now_ms();
+    let days = now / MS_PER_DAY;
+    let whole_days = days.floor() as i64;
+    CalendarDate::from_days_since_epoch(whole_days)
+}

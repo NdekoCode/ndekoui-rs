@@ -1,0 +1,19 @@
+{
+  "name": "utils",
+  "type": "registry:lib",
+  "title": "cn",
+  "description": "Class merging that knows the hairline utilities of the ndekoui theme.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [],
+  "categories": [
+    "foundations"
+  ]
+}

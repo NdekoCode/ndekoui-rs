@@ -149,7 +149,7 @@ impl Frameworks {
         match &self.project {
             Ok(flavour) => Ok(*flavour),
             Err(reason) => Err(format!(
-                "Pass framework, leptos or dioxus: the server found no framework of its own. {reason}"
+                "Pass framework, leptos, dioxus or gpui: the server found no framework of its own. {reason}"
             )),
         }
     }

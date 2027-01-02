@@ -1,0 +1,31 @@
+{
+  "name": "motion-transition-panel",
+  "type": "registry:component",
+  "title": "Transition panel",
+  "description": "A panel component with smooth transitions between different states.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/core/transition_panel.rs",
+      "type": "registry:component",
+      "target": "src/components/core/transition_panel.rs",
+      "sha256": "0836aff2e193ee5e7bd27a006ee479edccff90a5a6b4fa53ac105a7f7bc4f7bb",
+      "content": "use ndekoui_gpui::motion::{\n    Carry, CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence,\n    use_swap, without_moves,\n};\nuse ndekoui_gpui::prelude::*;\n\nconst DEFAULT_TRANSITION: Transition =\n    Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));\n\n#[derive(Clone, Copy, Debug, PartialEq)]\npub struct TransitionPanelVariants {\n    pub enter: Target,\n    pub center: Target,\n    pub exit: Target,\n}\n\nimpl Default for TransitionPanelVariants {\n    fn default() -> Self {\n        Self {\n            enter: Target::NONE,\n            center: Target::NONE,\n            exit: Target::NONE,\n        }\n    }\n}\n\nfn panel_motion(\n    variants: TransitionPanelVariants,\n    transition: Transition,\n    should_reduce_motion: bool,\n) -> PresenceMotion {\n    let motion = PresenceMotion {\n        initial: variants.enter,\n        animate: variants.center,\n        exit: variants.exit,\n        transition,\n        delay: 0.0,\n        exit_transition: transition,\n        exit_delay: 0.0,\n    };\n    if should_reduce_motion {\n        return without_moves(motion);\n    }\n    motion\n}\n\nfn key_of_index(index: &usize) -> usize {\n    *index\n}\n\npub struct TransitionPanel {\n    key: Key,\n    active_index: usize,\n    panel: Option<Callback<usize, AnyElement>>,\n    look: Look,\n    transition: Transition,\n    variants: TransitionPanelVariants,\n}\n\ncomponent!(TransitionPanel);\nndekoui_gpui::default_new!(TransitionPanel);\n\nimpl TransitionPanel {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            active_index: 0,\n            panel: None,\n            look: Look::new(),\n            transition: DEFAULT_TRANSITION,\n            variants: TransitionPanelVariants::default(),\n        }\n    }\n\n    pub fn active_index(mut self, active_index: usize) -> Self {\n        self.active_index = active_index;\n        self\n    }\n\n    pub fn panel(mut self, panel: impl Fn(usize) -> AnyElement + 'static) -> Self {\n        self.panel = Some(Callback::new(panel));\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n\n    pub fn transition(mut self, transition: Transition) -> Self {\n        self.transition = transition;\n        self\n    }\n\n    pub fn variants(mut self, variants: TransitionPanelVariants) -> Self {\n        self.variants = variants;\n        self\n    }\n}\n\nimpl RenderOnce for TransitionPanel {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let should_reduce_motion = prefers_reduced_motion(cx);\n        let motion = panel_motion(self.variants, self.transition, should_reduce_motion);\n        let swap = use_swap(window, cx, &self.active_index, key_of_index);\n        let mut panels = Vec::new();\n        for row in swap.rows() {\n            let content = self.panel.as_ref().map(|panel| panel.call(row.item));\n            let panel = MovingPanel {\n                key: Key::here().named(row.key),\n                presence: row.presence,\n                motion,\n                content,\n            };\n            panels.push(panel);\n        }\n        let look = Look::new().relative();\n        div().look(cn([look, self.look])).children(panels)\n    }\n}\n\nstruct MovingPanel {\n    key: Key,\n    presence: PresenceRow,\n    motion: PresenceMotion,\n    content: Option<AnyElement>,\n}\n\ncomponent!(MovingPanel);\n\nimpl RenderOnce for MovingPanel {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let presence = use_row_presence(window, cx, self.presence, self.motion);\n        div()\n            .look(presence.look())\n            .children(self.content)\n            .carried(presence)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

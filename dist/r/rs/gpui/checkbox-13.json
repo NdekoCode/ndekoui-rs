@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-13",
+  "type": "registry:component",
+  "title": "Trailing checkbox with description",
+  "description": "A label, a sublabel and a description with the box at the end.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/checkbox/checkbox_13.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_13.rs",
+      "sha256": "c5bb49faf5d95f960db23c71a05f568c075d31181a406420e50fd6b5eb0ef3e1",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\npub struct Checkbox13 {\n    key: Key,\n}\n\ncomponent!(Checkbox13);\nndekoui_gpui::default_new!(Checkbox13);\n\n#[allow(dead_code)]\nimpl Checkbox13 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Checkbox13 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().items_start().gap_2())\n            .child(Checkbox::new().look(Look::new().order(1)).id(id.clone()))\n            .child(\n                div()\n                    .look(Look::new().grid().flex_grow_1().gap_1p5())\n                    .child(\n                        Label::new().r#for(id).child(\"Share usage data\").child(\n                            div()\n                                .look(\n                                    Look::new()\n                                        .text_color(theme().muted_foreground)\n                                        .text_xs()\n                                        .line_height(relative(1.0))\n                                        .font_weight(FontWeight::NORMAL),\n                                )\n                                .child(\"(Optional)\"),\n                        ),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .text_xs()\n                                    .line_height(rems(1.0)),\n                            )\n                            .child(\"Helps us find slow screens. Project content is never sent.\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

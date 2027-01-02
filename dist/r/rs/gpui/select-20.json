@@ -1,0 +1,32 @@
+{
+  "name": "select-20",
+  "type": "registry:component",
+  "title": "Select with error",
+  "description": "An invalid field with the message that says how to fix it.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_20.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_20.rs",
+      "sha256": "27fde8cbed7dd67f44adab8ccb10541e16d708f5ab53ba03687e28879dae63e7",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{ErrorMatch, Field, FieldError, FieldLabel};\nuse crate::components::ui::select::{\n    ItemLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,\n};\n\n#[derive(Clone)]\nstruct Framework {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst FRAMEWORKS: [Framework; 4] = [\n    Framework {\n        value: \"react\",\n        label: \"React\",\n    },\n    Framework {\n        value: \"nextjs\",\n        label: \"Next.js\",\n    },\n    Framework {\n        value: \"astro\",\n        label: \"Astro\",\n    },\n    Framework {\n        value: \"gatsby\",\n        label: \"Gatsby\",\n    },\n];\n\nfn framework_item_label(row: &Framework) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\nfn frameworks_item_labels() -> Vec<ItemLabel> {\n    FRAMEWORKS.iter().map(framework_item_label).collect()\n}\n\npub struct Select20 {\n    key: Key,\n}\n\ncomponent!(Select20);\nndekoui_gpui::default_new!(Select20);\n\n#[allow(dead_code)]\nimpl Select20 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select20 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let items = frameworks_item_labels();\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .invalid(true)\n            .child(FieldLabel::new().child(\"Framework\"))\n            .child(\n                Select::new()\n                    .items(items)\n                    .default_value(\"gatsby\")\n                    .child(\n                        SelectTrigger::new()\n                            .child(SelectValue::new().placeholder(\"Pick a framework\")),\n                    )\n                    .child(\n                        SelectContent::new().children(FRAMEWORKS.iter().map(|framework| {\n                            SelectItem::new()\n                                .key(framework.value)\n                                .value(framework.value)\n                                .child(framework.label)\n                        })),\n                    ),\n            )\n            .child(\n                FieldError::new()\n                    .matching(ErrorMatch::Always)\n                    .child(\"Gatsby is not available on the free plan. Pick another framework.\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

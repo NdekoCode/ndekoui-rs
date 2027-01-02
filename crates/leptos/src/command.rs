@@ -732,7 +732,7 @@ pub fn CommandSeparator(
         let has_search = state.search.with(|search| !search.is_empty());
         has_search && !always_render
     };
-    view! { <div class=move || class.get() cmdk-separator="" role="separator" hidden=is_hidden></div> }
+    view! { <div class=move || class.get() cmdk-separator="" role="presentation" hidden=is_hidden></div> }
 }
 
 #[component]

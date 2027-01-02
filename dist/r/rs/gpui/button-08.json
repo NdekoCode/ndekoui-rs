@@ -1,0 +1,32 @@
+{
+  "name": "button-08",
+  "type": "registry:component",
+  "title": "Back button",
+  "description": "A ghost button whose arrow nudges back on hover.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_08.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_08.rs",
+      "sha256": "853db0bdbadb5b7f845af76f40aee8dc696174ba1ce2e1a19d397146c9201e6e",
+      "content": "use ndekoui_gpui::icons::ArrowLeftIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\npub struct Button08 {\n    key: Key,\n}\n\ncomponent!(Button08);\nndekoui_gpui::default_new!(Button08);\n\n#[allow(dead_code)]\nimpl Button08 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button08 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .variant(ButtonVariant::Ghost)\n            .child(\n                ArrowLeftIcon::new().look(\n                    Look::new()\n                        .ml_neg_1()\n                        .opacity(0.6)\n                        .transition(Moves::MOVE, 150, Curve::Default)\n                        .group_hover(\"button\", |look| look.translate_x(rems(-0.125))),\n                ),\n            )\n            .child(\"Back\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

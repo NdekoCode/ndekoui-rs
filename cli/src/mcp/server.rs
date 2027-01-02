@@ -23,7 +23,7 @@ use super::theme::{self, ThemeArguments};
 pub const NAME: &str = "ndeko-ui-rs";
 const TITLE: &str = "ndekoui for Rust";
 const INSTRUCTIONS: &str = concat!(
-    "ndekoui for Rust brings ndekoui, an open-source component library on Tailwind CSS 4, to Leptos and Dioxus. Its pieces share one theme and install with the ndekoui command.\n",
+    "ndekoui for Rust brings ndekoui, an open-source component library, to Leptos and Dioxus on Tailwind CSS 4, and to GPUI. Its pieces share one theme and install with the ndekoui command.\n",
     "Find pieces with search_items, or browse with list_categories and list_items. Before writing UI around them, read get_design_guidelines once. Read one with get_item, then install with the command from get_install_command. Each tool reads the framework of the project the server runs in, unless the call names one.\n",
     "The server is read-only: it returns data and commands, and never changes a project.",
 );

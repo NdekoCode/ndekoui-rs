@@ -1,0 +1,32 @@
+{
+  "name": "slider-10",
+  "type": "registry:component",
+  "title": "Slider with value bubble",
+  "description": "End labels and a bubble that shows the value while dragging.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/slider.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/slider/slider_10.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_10.rs",
+      "sha256": "5f1053cd6c82687fa2b026e7a46893f5b450610d6676b0a03f04f68c6a61d803",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::{Slider, SliderThumbValue};\n\nfn bubble_look() -> Look {\n    Look::new()\n        .mb_2p5()\n        .rounded(theme().radius_lg)\n        .bg(transparent_black())\n        .px_2()\n        .py_1()\n        .text_color(theme().popover_foreground)\n        .var(\"bubble-top\", theme().popover)\n        .var(\"bubble-bottom\", mix(theme().popover, theme().primary, 0.91))\n        .gradient(\n            180.0,\n            &[\n                (theme().popover, 0.0),\n                (mix(theme().popover, theme().primary, 0.91), 1.0),\n            ],\n        )\n        .ring(theme().hairline, theme().border)\n        .shadow_css(&[\n            BoxShadow::new(px(0.0), px(4.0), black().opacity(0.06))\n                .blur_radius(px(6.0))\n                .spread_radius(px(-1.0)),\n            BoxShadow::new(px(0.0), px(2.0), black().opacity(0.06))\n                .blur_radius(px(4.0))\n                .spread_radius(px(-2.0)),\n        ])\n}\n\nconst INITIAL_STRENGTH: f64 = 50.0;\n\nfn first_value_of(values: &[f64]) -> f64 {\n    let first = values.first();\n    first.copied().unwrap_or_default()\n}\n\npub struct Slider10 {\n    key: Key,\n}\n\ncomponent!(Slider10);\nndekoui_gpui::default_new!(Slider10);\n\n#[allow(dead_code)]\nimpl Slider10 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Slider10 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let strength = use_signal(window, cx, || INITIAL_STRENGTH);\n        let slider_value = vec![strength()];\n        let thumb_labels = vec![\"Noise reduction\".to_string()];\n        let change_strength = move |values: Vec<f64>| {\n            let next_strength = first_value_of(&values);\n            strength.set(next_strength);\n        };\n        let render_strength = move |_index: usize| {\n            SliderThumbValue::new()\n                .look(bubble_look())\n                .child(strength.to_string())\n                .into_any_element()\n        };\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())\n            .child(Label::new().child(\"Noise reduction\"))\n            .child(\n                div()\n                    .look(Look::new().flex().flex_col().gap_2())\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .flex()\n                                    .w_full()\n                                    .items_center()\n                                    .justify_between()\n                                    .gap_2()\n                                    .text_xs()\n                                    .line_height(rems(1.0))\n                                    .font_weight(FontWeight::MEDIUM),\n                            )\n                            .data(\"aria-hidden\", true)\n                            .child(div().child(\"Low\"))\n                            .child(div().child(\"High\")),\n                    )\n                    .child(\n                        Slider::new()\n                            .value(slider_value)\n                            .on_value_change(change_strength)\n                            .step(10.0)\n                            .thumb_labels(thumb_labels)\n                            .thumb_content(Callback::new(render_strength)),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

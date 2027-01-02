@@ -39,7 +39,7 @@ const SURFACE: &str = "m-0 rounded-md transition-[box-shadow,background-color] d
 
 const OPEN_SURFACE: &str = "bg-card shadow-[0_1px_2px_rgb(0_0_0/0.05)] hairline-ring ring-foreground/12 dark:bg-foreground/[0.04] dark:ring-foreground/15 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25 has-focus-visible:ring-offset-0";
 
-const INPUT: &str = "h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground/75 md:text-[13px] [&::-webkit-search-cancel-button]:appearance-none";
+const INPUT: &str = "h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground md:text-[13px] [&::-webkit-search-cancel-button]:appearance-none";
 
 const REGION: &str = "[role=search]";
 

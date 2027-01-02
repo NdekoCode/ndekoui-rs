@@ -57,7 +57,7 @@ fn first_shapes() -> Vec<Shape> {
 fn style_of(shape: &Shape) -> String {
     let flip = flip_of(shape.is_flipped);
     format!(
-        "translate:{}px {}px;rotate:{}deg;scale:{flip} 1;background:color-mix(in oklab,var(--series-{}) 28%,var(--card))",
+        "translate:{}px {}px;rotate:{}deg;scale:{flip} 1;background-color:color-mix(in oklab,var(--series-{}) 28%,var(--card))",
         shape.x, shape.y, shape.turn, shape.series
     )
 }

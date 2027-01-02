@@ -1,0 +1,32 @@
+{
+  "name": "input-01",
+  "type": "registry:component",
+  "title": "Simple input",
+  "description": "An email field with its label above.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_01.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_01.rs",
+      "sha256": "5fa1761da79e6d36834242ac4298bfdcba8e91ad61780b46c61fa93486c7f4ff",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\npub struct Input01 {\n    key: Key,\n}\n\ncomponent!(Input01);\nndekoui_gpui::default_new!(Input01);\n\n#[allow(dead_code)]\nimpl Input01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input01 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Email\"))\n            .child(Input::new().r#type(\"email\").placeholder(\"you@example.com\"))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

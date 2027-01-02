@@ -1,0 +1,32 @@
+{
+  "name": "select-25",
+  "type": "registry:component",
+  "title": "Select with groups",
+  "description": "Options gathered under frontend and backend headings.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_25.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_25.rs",
+      "sha256": "3cbb7edbce11c323e4f38d8c0ece8bae69e07255d6d53707ef0910ac0afa741f",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    ItemLabel, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger,\n    SelectValue,\n};\n\n#[derive(Clone)]\nstruct Technology {\n    value: &'static str,\n    label: &'static str,\n}\n\nstruct Group {\n    label: &'static str,\n    items: &'static [Technology],\n}\n\nconst GROUPS: &[Group] = &[\n    Group {\n        label: \"Frontend\",\n        items: &[\n            Technology {\n                value: \"react\",\n                label: \"React\",\n            },\n            Technology {\n                value: \"vue\",\n                label: \"Vue\",\n            },\n            Technology {\n                value: \"angular\",\n                label: \"Angular\",\n            },\n        ],\n    },\n    Group {\n        label: \"Backend\",\n        items: &[\n            Technology {\n                value: \"nodejs\",\n                label: \"Node.js\",\n            },\n            Technology {\n                value: \"python\",\n                label: \"Python\",\n            },\n            Technology {\n                value: \"java\",\n                label: \"Java\",\n            },\n        ],\n    },\n];\n\nfn technology_item_label(row: &Technology) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\nfn groups_item_labels() -> Vec<ItemLabel> {\n    let rows = GROUPS.iter().flat_map(|group| group.items.iter());\n    rows.map(technology_item_label).collect()\n}\n\npub struct Select25 {\n    key: Key,\n}\n\ncomponent!(Select25);\nndekoui_gpui::default_new!(Select25);\n\n#[allow(dead_code)]\nimpl Select25 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select25 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let items = groups_item_labels();\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Technology\"))\n            .child(\n                Select::new()\n                    .items(items)\n                    .default_value(\"react\")\n                    .child(\n                        SelectTrigger::new()\n                            .child(SelectValue::new().placeholder(\"Pick a technology\")),\n                    )\n                    .child(SelectContent::new().children(GROUPS.iter().map(|group| {\n                        SelectGroup::new()\n                            .key(group.label)\n                            .child(SelectLabel::new().child(group.label))\n                            .children(group.items.iter().map(|technology| {\n                                SelectItem::new()\n                                    .key(technology.value)\n                                    .value(technology.value)\n                                    .child(technology.label)\n                            }))\n                    }))),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

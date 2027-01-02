@@ -22,7 +22,7 @@ const PRESENTED = '/present';
 const GROUP = /^\/(blocks|templates)\/([^/]+)$/;
 const DESCRIPTION_LENGTH = 300;
 const HOME_DESCRIPTION =
-  'Free, open-source Rust components for Leptos and Dioxus: components, blocks and templates that animate every change of state, built with Tailwind CSS 4 and installed with cargo.';
+  'Free, open-source Rust components for Leptos, Dioxus and GPUI: components, blocks and templates that animate every change of state, built with Tailwind CSS 4 and installed with cargo.';
 
 const base = process.argv[2];
 const pages = new Map();
@@ -113,7 +113,7 @@ function groupDescription(kind, group) {
     (address) => address.startsWith(prefix) && address.endsWith(PRESENTED)
   );
   const titles = members.map((address) => pages.get(address).title.replace(' - ndekoui', ''));
-  return `Free ${kind} for Leptos and Dioxus: ${titles.join(', ')}.`;
+  return `Free ${kind} for Leptos, Dioxus and GPUI: ${titles.join(', ')}.`;
 }
 
 function shortened(text) {

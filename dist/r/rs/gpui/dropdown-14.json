@@ -1,0 +1,33 @@
+{
+  "name": "dropdown-14",
+  "type": "registry:component",
+  "title": "Add block menu",
+  "description": "Block types on key cap tiles with a one line description.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dropdown-menu.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/dropdown/dropdown_14.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_14.rs",
+      "sha256": "9738d589d598745a14a4afe5526db0a83570e826585b1f254e8662fcaff8414c",
+      "content": "use ndekoui_gpui::icons::{\n    Heading1Icon, Heading2Icon, Icon, MinusIcon, PlusIcon, TextQuoteIcon, TypeIcon,\n};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuGroupLabel, DropdownMenuItem,\n    DropdownMenuTrigger,\n};\n\nstruct BlockKind {\n    title: &'static str,\n    description: &'static str,\n    icon: Icon,\n}\n\nconst BLOCK_KINDS: &[BlockKind] = &[\n    BlockKind {\n        title: \"Text\",\n        description: \"Start writing with plain text\",\n        icon: TypeIcon,\n    },\n    BlockKind {\n        title: \"Quote\",\n        description: \"Capture a quote\",\n        icon: TextQuoteIcon,\n    },\n    BlockKind {\n        title: \"Divider\",\n        description: \"Visually divide blocks\",\n        icon: MinusIcon,\n    },\n    BlockKind {\n        title: \"Heading 1\",\n        description: \"Big section heading\",\n        icon: Heading1Icon,\n    },\n    BlockKind {\n        title: \"Heading 2\",\n        description: \"Medium section subheading\",\n        icon: Heading2Icon,\n    },\n];\n\npub struct Dropdown14 {\n    key: Key,\n}\n\ncomponent!(Dropdown14);\nndekoui_gpui::default_new!(Dropdown14);\n\n#[allow(dead_code)]\nimpl Dropdown14 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Dropdown14 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = button_variants(ButtonVariant::Ghost, ButtonSize::Icon);\n        DropdownMenu::new()\n            .child(\n                DropdownMenuTrigger::new()\n                    .look(look)\n                    .aria_label(\"Add block\")\n                    .child(PlusIcon::new()),\n            )\n            .child(\n                DropdownMenuContent::new().look(Look::new().w_64()).child(\n                    DropdownMenuGroup::new()\n                        .child(DropdownMenuGroupLabel::new().child(\"Add block\"))\n                        .children(BLOCK_KINDS.iter().map(|block| {\n                            DropdownMenuItem::new()\n                                .key(block.title)\n                                .look(Look::new().h_auto().py_1p5())\n                                .label(block.title)\n                                .child(\n                                    div()\n                                        .look(\n                                            Look::new()\n                                                .keycap_3d()\n                                                .flex()\n                                                .size_8()\n                                                .flex_shrink_0()\n                                                .items_center()\n                                                .justify_center()\n                                                .rounded(theme().radius_md),\n                                        )\n                                        .data(\"aria-hidden\", true)\n                                        .child((block.icon).draw().into_any_element()),\n                                )\n                                .child(\n                                    div()\n                                        .look(Look::new().flex().min_w_0().flex_col().gap_0p5())\n                                        .child(\n                                            div()\n                                                .look(Look::new().font_weight(FontWeight::MEDIUM))\n                                                .child(block.title),\n                                        )\n                                        .child(\n                                            div()\n                                                .look(\n                                                    Look::new()\n                                                        .text_color(theme().muted_foreground)\n                                                        .truncate()\n                                                        .text_xs()\n                                                        .line_height(rems(1.0)),\n                                                )\n                                                .child(block.description),\n                                        ),\n                                )\n                        })),\n                ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

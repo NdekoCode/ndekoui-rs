@@ -1,0 +1,35 @@
+{
+  "name": "motion-magnetic",
+  "type": "registry:component",
+  "title": "Magnetic",
+  "description": "A component that creates a magnetic attraction effect on hover.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/core/magnetic.rs",
+      "type": "registry:component",
+      "target": "src/components/core/magnetic.rs",
+      "sha256": "f736554d13153085ea08a6dbbf92593992cc5dc6d876350b1e0a6e92360d498f",
+      "content": "use gpui::{Bounds, Hitbox, MouseMoveEvent, Pixels, Point, point};\nuse ndekoui_gpui::look::parent_box;\nuse ndekoui_gpui::motion::{Carry, Mover, SpringOptions, SpringValue, use_spring_follow};\nuse ndekoui_gpui::prelude::*;\n\nconst PULL_SPRING: SpringOptions = SpringOptions::physical(26.7, 4.1, 0.2);\n\n#[allow(dead_code, reason = \"an app uses only some of the areas\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum MagneticActionArea {\n    #[default]\n    Itself,\n    Parent,\n    Global,\n}\n\nfn pull_of(distance: Point<Pixels>, intensity: f64, range: f64) -> (f64, f64) {\n    let distance_x = f64::from(distance.x);\n    let distance_y = f64::from(distance.y);\n    let absolute = distance_x.hypot(distance_y);\n    if absolute > range {\n        return (0.0, 0.0);\n    }\n    let scale = 1.0 - absolute / range;\n    let pull_x = distance_x * intensity * scale;\n    let pull_y = distance_y * intensity * scale;\n    (pull_x, pull_y)\n}\n\n#[derive(Clone, Copy)]\nstruct Magnet {\n    x: SpringValue,\n    y: SpringValue,\n    intensity: f64,\n    range: f64,\n    area: MagneticActionArea,\n    is_still: bool,\n    was_pulled: CopyValue<bool>,\n    parent: CopyValue<Bounds<Pixels>>,\n}\n\nimpl Magnet {\n    fn shift(self) -> Point<Pixels> {\n        point(px(self.x.get() as f32), px(self.y.get() as f32))\n    }\n\n    fn feels(self, pointer: Point<Pixels>, own: &Hitbox, window: &Window) -> bool {\n        match self.area {\n            MagneticActionArea::Itself => own.is_hovered(window),\n            MagneticActionArea::Parent => self.parent.get().contains(&pointer),\n            MagneticActionArea::Global => true,\n        }\n    }\n\n    fn follow(self, pointer: Point<Pixels>, own: &Hitbox, window: &Window) {\n        let is_pulled = !self.is_still && self.feels(pointer, own, window);\n        let was_pulled = self.was_pulled.get();\n        self.was_pulled.set(is_pulled);\n        if is_pulled {\n            let distance = pointer - own.bounds.center();\n            let (pull_x, pull_y) = pull_of(distance, self.intensity, self.range);\n            self.x.aim(pull_x);\n            self.y.aim(pull_y);\n            return;\n        }\n        if was_pulled {\n            self.x.aim(0.0);\n            self.y.aim(0.0);\n        }\n    }\n}\n\nimpl Mover for Magnet {\n    fn placed(&self, _: Bounds<Pixels>, _: &mut Window, _: &mut App) -> Point<Pixels> {\n        self.parent.set(parent_box());\n        self.shift()\n    }\n\n    fn listens(&self) -> bool {\n        true\n    }\n\n    fn listen(&self, hitbox: Hitbox, window: &mut Window, _: &mut App) {\n        let magnet = *self;\n        window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, _| {\n            if phase.capture() {\n                magnet.follow(event.position, &hitbox, window);\n            }\n        });\n    }\n}\n\npub struct Magnetic {\n    key: Key,\n    children: Vec<AnyElement>,\n    intensity: f64,\n    range: f64,\n    action_area: MagneticActionArea,\n    spring_options: SpringOptions,\n}\n\ncomponent!(Magnetic);\nndekoui_gpui::default_new!(Magnetic);\n\nimpl Magnetic {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            children: Vec::new(),\n            intensity: 0.6,\n            range: 100.0,\n            action_area: MagneticActionArea::default(),\n            spring_options: PULL_SPRING,\n        }\n    }\n\n    pub fn intensity(mut self, intensity: f64) -> Self {\n        self.intensity = intensity;\n        self\n    }\n\n    pub fn range(mut self, range: f64) -> Self {\n        self.range = range;\n        self\n    }\n\n    pub fn action_area(mut self, action_area: MagneticActionArea) -> Self {\n        self.action_area = action_area;\n        self\n    }\n\n    pub fn spring_options(mut self, spring_options: SpringOptions) -> Self {\n        self.spring_options = spring_options;\n        self\n    }\n}\n\nimpl ParentElement for Magnetic {\n    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {\n        self.children.extend(elements);\n    }\n}\n\nimpl RenderOnce for Magnetic {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let magnet = Magnet {\n            x: use_spring_follow(window, cx, 0.0, self.spring_options),\n            y: use_spring_follow(window, cx, 0.0, self.spring_options),\n            intensity: self.intensity,\n            range: self.range,\n            area: self.action_area,\n            is_still: prefers_reduced_motion(cx),\n            was_pulled: use_hook(window, cx, || CopyValue::new(false)),\n            parent: use_hook(window, cx, || CopyValue::new(Bounds::default())),\n        };\n        div().children(self.children).carried(magnet)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "dropdown-10",
+  "type": "registry:component",
+  "title": "Account menu",
+  "description": "Shows who is signed in above the account actions.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dropdown-menu.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/dropdown/dropdown_10.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_10.rs",
+      "sha256": "7d46b37209b0bcf2369a6ebcb776889ca40a85b39e925a31c4bfb355fd467eb8",
+      "content": "use ndekoui_gpui::icons::CircleUserRoundIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel,\n    DropdownMenuSeparator, DropdownMenuTrigger,\n};\n\npub struct Dropdown10 {\n    key: Key,\n}\n\ncomponent!(Dropdown10);\nndekoui_gpui::default_new!(Dropdown10);\n\n#[allow(dead_code)]\nimpl Dropdown10 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Dropdown10 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = button_variants(ButtonVariant::Outline, ButtonSize::Icon);\n        DropdownMenu::new()\n            .child(\n                DropdownMenuTrigger::new()\n                    .look(look)\n                    .aria_label(\"Open account menu\")\n                    .child(CircleUserRoundIcon::new()),\n            )\n            .child(\n                DropdownMenuContent::new()\n                    .look(Look::new().max_w_64())\n                    .child(\n                        DropdownMenuLabel::new()\n                            .look(Look::new().flex().flex_col().gap_0p5())\n                            .child(\"Signed in as\")\n                            .child(\n                                div()\n                                    .look(\n                                        Look::new()\n                                            .text_color(theme().foreground)\n                                            .truncate()\n                                            .font_weight(FontWeight::NORMAL),\n                                    )\n                                    .child(\"keith.kennedy@example.com\"),\n                            ),\n                    )\n                    .child(DropdownMenuSeparator::new())\n                    .child(\n                        DropdownMenuGroup::new()\n                            .child(DropdownMenuItem::new().child(\"Profile\"))\n                            .child(DropdownMenuItem::new().child(\"Settings\"))\n                            .child(DropdownMenuItem::new().child(\"Billing\")),\n                    )\n                    .child(DropdownMenuSeparator::new())\n                    .child(DropdownMenuItem::new().child(\"Log out\")),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

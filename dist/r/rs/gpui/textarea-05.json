@@ -1,0 +1,32 @@
+{
+  "name": "textarea-05",
+  "type": "registry:component",
+  "title": "Textarea with brand focus",
+  "description": "A field whose border and halo take the brand colour on focus.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/textarea.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/textarea/textarea_05.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_05.rs",
+      "sha256": "151fb1ed6b67be35a8a08f1fb8b240d14ffc7e90a7a483973ce3888bc583b062",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\npub struct Textarea05 {\n    key: Key,\n}\n\ncomponent!(Textarea05);\nndekoui_gpui::default_new!(Textarea05);\n\n#[allow(dead_code)]\nimpl Textarea05 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Textarea05 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Project brief\"))\n            .child(\n                Textarea::new()\n                    .look(\n                        Look::new()\n                            .focus_visible(|look| {\n                                look.border_color(theme().primary.opacity(0.6))\n                                    .ring_color(theme().primary.opacity(0.2))\n                            })\n                            .dark(|look| {\n                                look.focus_visible(|look| {\n                                    look.border_color(theme().primary.opacity(0.6))\n                                        .ring_color(theme().primary.opacity(0.3))\n                                })\n                            }),\n                    )\n                    .id(id)\n                    .placeholder(\"Describe the goal in a few lines\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

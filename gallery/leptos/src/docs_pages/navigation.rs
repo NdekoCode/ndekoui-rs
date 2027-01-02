@@ -2,7 +2,7 @@ use leptos::html::Nav;
 use leptos::prelude::*;
 use web_sys::{Element, ScrollIntoViewOptions, ScrollLogicalPosition, Storage};
 
-use super::content::{NavGroup, NavItem, docs_path_of, shown_groups, shown_items_of};
+use super::content::{NavGroup, NavItem, docs_path_of, guide_groups, shown_items_of};
 use crate::components::ui::scroll_area::ScrollArea;
 use crate::components::ui::select_native::SelectNative;
 
@@ -98,7 +98,7 @@ pub fn NavigationDesktop(slug: &'static str) -> impl IntoView {
             keep_place(&rail);
         }
     };
-    let groups = shown_groups().into_iter();
+    let groups = guide_groups();
     let groups = groups.map(|group| group_view(group, slug));
     let groups = groups.collect_view();
     view! {
@@ -136,7 +136,7 @@ fn option_group_view(group: &'static NavGroup, slug: &str) -> impl IntoView {
 }
 
 fn options_view(slug: &'static str) -> impl IntoView {
-    let groups = shown_groups().into_iter();
+    let groups = guide_groups();
     let groups = groups.map(|group| option_group_view(group, slug));
     groups.collect_view()
 }
@@ -150,7 +150,7 @@ pub fn NavigationMobile(slug: &'static str) -> impl IntoView {
     view! {
         <div class="block w-full pt-8 md:hidden">
             <SelectNative
-                attr:aria-label="Docs pages"
+                aria_label="Docs pages"
                 on:change=open_page
                 class="h-10 w-full rounded-full ps-4 text-sm font-medium"
             >

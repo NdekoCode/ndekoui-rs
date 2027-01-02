@@ -1,0 +1,32 @@
+[workspace]
+resolver = "3"
+members = ["gallery", "runtime", "translate"]
+
+[workspace.package]
+version = "0.2.1"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/NdekoCode/ndekoui-rs"
+publish = false
+
+[workspace.dependencies]
+gpui = "=0.3.0"
+gpui-base = "=1.2.0"
+gpui_platform = { version = "=0.3.0", default-features = false }
+ndekoui-core = { path = "../crates/core" }
+ndekoui-gpui = { path = "runtime" }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+# One library for every web program: each program keeps only what its items use.
+[profile.web]
+inherits = "release"
+opt-level = "z"
+codegen-units = 64
+panic = "abort"
+strip = true

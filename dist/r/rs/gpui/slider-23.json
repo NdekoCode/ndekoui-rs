@@ -1,0 +1,39 @@
+{
+  "name": "slider-23",
+  "type": "registry:component",
+  "title": "Vertical slider with input",
+  "description": "An upright level with a number field below it.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/slider.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-slider-with-input.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/slider/slider_23.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_23.rs",
+      "sha256": "4c46cbc6a3b1f5b5ea6b36102b927a771f15a9420f4900d97ddc24d7ceb89a73",
+      "content": "use gpui::KeyDownEvent;\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::text_field::FormEvent;\nuse ndekoui_gpui::{Orientation, html};\n\nuse crate::components::hooks::use_slider_with_input::{\n    SliderWithInputOptions, use_slider_with_input,\n};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\nconst MIN_LEVEL: i32 = 0;\n\nconst MAX_LEVEL: i32 = 100;\n\npub struct Slider23 {\n    key: Key,\n}\n\ncomponent!(Slider23);\nndekoui_gpui::default_new!(Slider23);\n\n#[allow(dead_code)]\nimpl Slider23 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Slider23 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let input_id = use_id(window, cx);\n        let slider = use_slider_with_input(\n            window,\n            cx,\n            SliderWithInputOptions {\n                min_value: f64::from(MIN_LEVEL),\n                max_value: f64::from(MAX_LEVEL),\n                initial_value: Some(vec![25.0]),\n                default_value: None,\n            },\n        );\n        let slider_value = slider.slider_value;\n        let input_values = slider.input_values;\n        let value_change_handler = { move |value: Vec<f64>| slider.handle_slider_change(value) };\n        let value = slider_value();\n        let min_level_value = f64::from(MIN_LEVEL);\n        let max_level_value = f64::from(MAX_LEVEL);\n        let thumb_labels = vec![\"Tank level\".to_string()];\n        let value_2 = input_values()[0].clone();\n        let commit_level = { move || slider.validate_and_update_value(&input_values()[0], 0) };\n        let commit_on_enter = move |event: KeyDownEvent| {\n            if html::key_of(&event).to_string() != \"Enter\" {\n                return;\n            }\n            commit_level();\n        };\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())\n            .child(Label::new().r#for(input_id.clone()).child(\"Tank level\"))\n            .child(\n                div()\n                    .look(Look::new().flex().flex_col().items_center().gap_4())\n                    .child(\n                        div()\n                            .look(Look::new().flex().h_40().justify_center())\n                            .child(\n                                Slider::new()\n                                    .value(value)\n                                    .on_value_change(value_change_handler)\n                                    .min(min_level_value)\n                                    .max(max_level_value)\n                                    .orientation(Orientation::Vertical)\n                                    .thumb_labels(thumb_labels),\n                            ),\n                    )\n                    .child(\n                        Input::new()\n                            .look(Look::new().w_12().text_center().tabular())\n                            .id(input_id)\n                            .r#type(\"text\")\n                            .value(value_2)\n                            .on_input(move |event: FormEvent| slider.handle_input_change(&event, 0))\n                            .on_blur(move |_| commit_level())\n                            .on_key_down(commit_on_enter),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "select-02",
+  "type": "registry:component",
+  "title": "Native select with placeholder",
+  "description": "A disabled first option asks for a choice until one is made.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select-native.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_02.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_02.rs",
+      "sha256": "303c424b9a46cba52892c16bbe551f6159161da235b0c44b4fdb8731f55bea03",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::{SelectNative, SelectOption};\n\npub struct Select02 {\n    key: Key,\n}\n\ncomponent!(Select02);\nndekoui_gpui::default_new!(Select02);\n\n#[allow(dead_code)]\nimpl Select02 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select02 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Team size\"))\n            .child(\n                SelectNative::new()\n                    .id(id)\n                    .child(\n                        SelectOption::new()\n                            .value(\"\")\n                            .disabled(true)\n                            .selected(true)\n                            .child(\"Pick a team size\"),\n                    )\n                    .child(SelectOption::new().value(\"small\").child(\"1 to 5 people\"))\n                    .child(SelectOption::new().value(\"medium\").child(\"6 to 10 people\"))\n                    .child(\n                        SelectOption::new()\n                            .value(\"large\")\n                            .child(\"More than 10 people\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

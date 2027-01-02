@@ -1,0 +1,30 @@
+{
+  "name": "use-demo-run",
+  "type": "registry:hook",
+  "title": "Use demo run",
+  "description": "The use-demo-run hook used by ndekoui components.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/agent-run.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-agent-run.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/hooks/use_demo_run.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_demo_run.rs",
+      "sha256": "e138d6ae1fbe6a578c26ba5a6bf01b956f782dcd7e8c7ded7512ea18876f36c6",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of it\")]\n\nuse ndekoui_gpui::autoplay::{Autoplay, AutoplayOptions, use_autoplay};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::hooks::use_agent_run::{RunScriptOptions, RunScriptStep, use_run_script};\nuse crate::components::lib::agent_run::{RunSnapshot, RunStore};\n\n#[derive(Clone)]\npub struct DemoRunOptions {\n    pub initial: RunSnapshot,\n    pub hold_while: fn(&RunSnapshot) -> bool,\n    pub loop_after: Option<u64>,\n}\n\nimpl DemoRunOptions {\n    pub fn new(initial: RunSnapshot) -> Self {\n        Self {\n            initial,\n            hold_while: never_hold,\n            loop_after: None,\n        }\n    }\n\n    pub fn hold_while(self, hold_while: fn(&RunSnapshot) -> bool) -> Self {\n        Self { hold_while, ..self }\n    }\n\n    pub fn loop_after(self, milliseconds: u64) -> Self {\n        Self {\n            loop_after: Some(milliseconds),\n            ..self\n        }\n    }\n}\n\n#[derive(Clone)]\npub struct DemoRun {\n    view: Autoplay,\n    pub is_in_view: bool,\n    pub store: RunStore,\n    pub snapshot: RunSnapshot,\n    pub restart: Callback<()>,\n    pub is_finished: bool,\n}\n\nimpl DemoRun {\n    /// Goes in the piece, as one of its children: it tells when the piece is in view.\n    pub fn probe(&self) -> impl IntoElement + use<> {\n        self.view.probe()\n    }\n}\n\nfn never_hold(_snapshot: &RunSnapshot) -> bool {\n    false\n}\n\n#[track_caller]\npub fn use_demo_run(\n    window: &mut Window,\n    cx: &mut App,\n    script: Vec<RunScriptStep>,\n    options: DemoRunOptions,\n) -> DemoRun {\n    let DemoRunOptions {\n        initial,\n        hold_while,\n        loop_after,\n    } = options;\n    let follow_only = AutoplayOptions::new().enabled(false);\n    let view = use_autoplay(window, cx, Vec::new(), follow_only);\n    let is_in_view = view.is_in_view();\n    let is_held = use_signal(window, cx, || false);\n    let is_free = !is_held.get();\n    let run_options = RunScriptOptions {\n        initial,\n        is_active: is_in_view && is_free,\n        loop_after,\n    };\n    let run = use_run_script(window, cx, script, run_options);\n    let should_hold = hold_while(&run.snapshot);\n    use_reactive_effect(window, cx, should_hold, move |should_hold| {\n        let is_same = *is_held.peek() == should_hold;\n        if !is_same {\n            is_held.set(should_hold);\n        }\n    });\n    DemoRun {\n        view,\n        is_in_view,\n        store: run.store,\n        snapshot: run.snapshot,\n        restart: run.restart,\n        is_finished: run.is_finished,\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

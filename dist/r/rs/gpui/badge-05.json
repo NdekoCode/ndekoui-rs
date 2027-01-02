@@ -1,0 +1,33 @@
+{
+  "name": "badge-05",
+  "type": "registry:component",
+  "title": "Link badge",
+  "description": "A badge that is a link and deepens its tint on hover.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/badge/badge_05.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_05.rs",
+      "sha256": "899c9e8349f4e067ec54be37b97ac067b1d1b17fe7a8a6b766448f8bf7ce59bd",
+      "content": "use ndekoui_gpui::html;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::recipes::focus_ring;\nuse crate::components::ui::badge::{BadgeVariant, badge_variants};\n\npub struct Badge05 {\n    key: Key,\n}\n\ncomponent!(Badge05);\nndekoui_gpui::default_new!(Badge05);\n\n#[allow(dead_code)]\nimpl Badge05 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Badge05 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = cn([\n            badge_variants(BadgeVariant::Default),\n            cn([\n                Look::new()\n                    .transition(Moves::COLORS, 150, Curve::Default)\n                    .hover(|look| look.bg(theme().primary.opacity(0.15))),\n                focus_ring(),\n            ]),\n        ]);\n        html::anchor().look(look).href(\"#\").child(\"Changelog\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

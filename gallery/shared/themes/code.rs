@@ -25,10 +25,11 @@ fn value_pieces_of(value: &str) -> Vec<Piece> {
 
 fn declaration_pieces_of(line: &str) -> Option<Vec<Piece>> {
     let (property, rest) = line.split_once(": ")?;
-    let value = rest.strip_suffix(';')?;
+    let value = rest.strip_suffix([';', ','])?;
+    let end = &rest[value.len()..];
     let mut pieces = vec![plain(property), soft(": ")];
     pieces.extend(value_pieces_of(value));
-    pieces.push(plain(";"));
+    pieces.push(plain(end));
     Some(pieces)
 }
 

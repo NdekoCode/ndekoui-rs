@@ -427,7 +427,7 @@ fn DaySection(
                 class="text-muted-foreground flex items-center gap-1.5 px-4 pt-3 pb-1 text-xs"
             >
                 {day_label_of(day)}
-                <SlidingCount value=count format=count_label_of class="text-muted-foreground/75" />
+                <SlidingCount value=count format=count_label_of class="text-muted-foreground" />
             </h4>
             <ul>
                 <For each=move || rows.rows() key=|row| row.key let:row>

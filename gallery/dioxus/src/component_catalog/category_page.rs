@@ -5,11 +5,13 @@ use super::catalog::{Category, categories, category_intro_of};
 use super::catalog_rail::CatalogRail;
 use super::category_list::CategoryList;
 use super::component_tile::ComponentTile;
+use super::motion_tile::MotionTile;
 use super::{aria_current_of, category_path_of};
 use crate::components::ui::button::{Button, ButtonVariant};
+use crate::docs::motion::motion_width_of;
 use crate::kit::page::count_label_of;
-use crate::site::framework_switch::FrameworkSupport;
 use crate::site::page_heading::PageHeading;
+use crate::site::preview_note::ListSupport;
 use crate::site::scroll::use_scroll_to_named_target;
 use crate::site::tile_rows::without_holes;
 use crate::site::tray::Tray;
@@ -55,12 +57,21 @@ fn SuggestComponent(category_name: &'static str) -> Element {
 #[component]
 pub fn CategoryPage(category: Category) -> Element {
     use_scroll_to_named_target();
-    let Category { slug, name, pages } = category;
-    let count = count_label_of(pages.len(), "component", "components");
-    let widths: Vec<_> = pages.iter().map(|page| page.width).collect();
-    let placed = pages.iter().zip(without_holes(&widths));
+    let count = count_label_of(category.count(), "component", "components");
+    let Category {
+        slug,
+        name,
+        pages,
+        motions,
+    } = category;
+    let page_widths = pages.iter().map(|page| page.width);
+    let motion_widths = motions.iter().map(|slug| motion_width_of(slug));
+    let widths: Vec<_> = page_widths.chain(motion_widths).collect();
+    let mut placed = without_holes(&widths).into_iter();
+    let placed_pages: Vec<_> = pages.iter().zip(placed.by_ref()).collect();
+    let placed_motions = motions.iter().copied().zip(placed);
     rsx! {
-        document::Title { "{name} components for Leptos, Dioxus and Tailwind CSS - ndekoui" }
+        document::Title { "{name} components for Leptos, Dioxus, GPUI and Tailwind CSS - ndekoui" }
         div { class: "grid gap-10 lg:grid-cols-[12.5rem_minmax(0,1fr)]",
             CatalogRail { current_slug: slug }
             div { class: "flex min-w-0 flex-col gap-8",
@@ -69,7 +80,7 @@ pub fn CategoryPage(category: Category) -> Element {
                     lead: "{count}.",
                     description: category_intro_of(slug),
                     action: rsx! {
-                        FrameworkSupport {}
+                        ListSupport {}
                     },
                 }
                 CategoryList {
@@ -81,8 +92,11 @@ pub fn CategoryPage(category: Category) -> Element {
                     }
                 }
                 Tray { class: "sm:grid-cols-6",
-                    for (page, width) in placed {
+                    for (page, width) in placed_pages {
                         ComponentTile { key: "{page.name}", page, width }
+                    }
+                    for (slug, width) in placed_motions {
+                        MotionTile { key: "{slug}", slug, width }
                     }
                     SuggestComponent { category_name: name }
                 }

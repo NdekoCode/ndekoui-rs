@@ -144,7 +144,7 @@ async function compare(method, params) {
 }
 
 const questions = guidelines();
-for (const framework of ['leptos', 'dioxus']) {
+for (const framework of ['leptos', 'dioxus', 'gpui']) {
   for (const [name, args] of [...searches(), ...lists(), ...reads()]) {
     questions.push([name, { ...args, framework }]);
   }

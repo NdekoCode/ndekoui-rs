@@ -32,15 +32,12 @@ pub(crate) const NO_TRANSITION_STYLE: &str = "transition: none;";
 pub fn MenuPortal(children: ChildrenFn) -> impl IntoView {
     let menu = use_menu().menu;
     let is_mounted = move || menu.transition.is_mounted();
-    let is_submenu = menu.level == MenuLevel::Submenu;
+    // A menu bar or a menu may only hold items and groups: the owner of the portal is a group.
     view! {
         <Show when=is_mounted>
             {
                 let children = children.clone();
-                if is_submenu {
-                    return view! { <Portal owner_role=GROUP>{children()}</Portal> }.into_any();
-                }
-                view! { <Portal>{children()}</Portal> }.into_any()
+                view! { <Portal owner_role=GROUP>{children()}</Portal> }
             }
         </Show>
     }

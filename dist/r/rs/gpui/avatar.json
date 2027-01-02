@@ -1,0 +1,36 @@
+{
+  "name": "avatar",
+  "type": "registry:ui",
+  "title": "Avatar",
+  "description": "A picture, or a gradient drawn from a name for someone without one, opaque in stacks.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/mesh.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/avatar.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/avatar.rs",
+      "sha256": "c9b423f928632830c32e13fd33122bd47035a080f1b04250233ba862f2b28e09",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of the parts\")]\n\nuse gpui::{ImageSource, ImgResourceLoader, Role};\npub use ndekoui_gpui::avatar::ImageLoadingStatus;\nuse ndekoui_gpui::avatar::{is_fallback_shown, starts_past_delay};\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::control::{entering, nothing};\nuse ndekoui_gpui::effect::{Timer, start_timeout};\nuse ndekoui_gpui::motion::use_transition_status;\nuse ndekoui_gpui::paint::source_of;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::mesh::mesh_of;\n\nconst FADE_MS: u64 = 200;\n\nfn avatar() -> Look {\n    let theme = theme();\n    Look::new()\n        .relative()\n        .flex()\n        .size_8()\n        .flex_shrink_0()\n        .items_center()\n        .justify_center()\n        .overflow_hidden()\n        .rounded_full()\n        .text_size(rems(0.75))\n        .line_height(relative(4.0 / 3.0))\n        .font_weight(FontWeight::MEDIUM)\n        .text_color(theme.muted_foreground)\n        .select_none()\n        .ring(theme.hairline, theme.foreground.opacity(0.1))\n}\n\nfn avatar_image() -> Look {\n    Look::new()\n        .size_full()\n        .rounded_inherit()\n        .transition(Moves::OPACITY, FADE_MS, Curve::Default)\n}\n\nfn avatar_fallback() -> Look {\n    Look::new()\n        .flex()\n        .size_full()\n        .items_center()\n        .justify_center()\n        .rounded_inherit()\n        .bg(theme().muted)\n}\n\nfn fill_of(seed: Option<&SharedString>) -> Look {\n    let Some(seed) = seed else {\n        return Look::new().bg(theme().muted);\n    };\n    mesh_of(seed).look()\n}\n\n#[derive(Clone, Copy)]\nstruct AvatarScope {\n    status: Signal<ImageLoadingStatus>,\n}\n\ncontrol! {\n    Avatar as \"avatar\" {\n        texts { seed }\n    }\n}\n\nimpl RenderOnce for Avatar {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let scope = AvatarScope {\n            status: use_signal(window, cx, ImageLoadingStatus::default),\n        };\n        let look = cn([avatar(), fill_of(self.seed.as_ref()), self.look]);\n        let root = self.attributes.draw(look).children(self.children);\n        provide(scope, root)\n    }\n}\n\nfn status_of(source: &ImageSource, window: &mut Window, cx: &mut App) -> ImageLoadingStatus {\n    let ImageSource::Resource(resource) = source else {\n        return ImageLoadingStatus::Loaded;\n    };\n    match window.use_asset::<ImgResourceLoader>(resource, cx) {\n        None => ImageLoadingStatus::Loading,\n        Some(Ok(_)) => ImageLoadingStatus::Loaded,\n        Some(Err(_)) => ImageLoadingStatus::Error,\n    }\n}\n\ncontrol! {\n    AvatarImage as \"avatar-image\" {\n        texts { src, alt }\n        events { on_loading_status_change(ImageLoadingStatus) }\n    }\n}\n\nimpl RenderOnce for AvatarImage {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let avatar = use_context::<AvatarScope>(window, cx);\n        let src = self.src.filter(|src| !src.is_empty());\n        let source = src.as_deref().map(source_of);\n        let mut status = ImageLoadingStatus::Error;\n        if let Some(source) = &source {\n            status = status_of(source, window, cx);\n        }\n        let on_change = self.on_loading_status_change;\n        use_reactive_effect(window, cx, status, move |status| {\n            if let Some(on_change) = &on_change {\n                on_change.call(status);\n            }\n            avatar.status.set(status);\n        });\n        use_drop(window, cx, move || {\n            avatar.status.set(ImageLoadingStatus::Idle);\n        });\n        let is_loaded = status.is_loaded();\n        let presence = use_transition_status(window, cx, is_loaded, FADE_MS as f64);\n        let shown = source.filter(|_| presence.is_mounted());\n        let Some(source) = shown else {\n            return nothing();\n        };\n        let look = entering(presence, avatar_image(), |look| look.opacity(0.0));\n        let mut attributes = self.attributes;\n        let alt = self.alt.filter(|alt| !alt.is_empty());\n        if alt.is_some() {\n            attributes.set_default_role(Role::Image);\n        }\n        attributes.set_default_label(alt);\n        let picture = img(source)\n            .size_full()\n            .object_fit(ObjectFit::Cover)\n            .look(Look::new().size_full().rounded_inherit());\n        attributes\n            .draw(cn([look, self.look]))\n            .child(picture)\n            .into_any_element()\n    }\n}\n\ncontrol! {\n    AvatarFallback as \"avatar-fallback\" {\n        props { delay: u32 = 0 }\n    }\n}\n\nimpl RenderOnce for AvatarFallback {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let avatar = use_context::<AvatarScope>(window, cx);\n        let delay = self.delay;\n        let has_delay_passed = use_signal(window, cx, || starts_past_delay(delay));\n        let timer = use_hook(window, cx, || CopyValue::new(None::<Timer>));\n        let stop = move || {\n            let started = timer.with_mut(Option::take);\n            if let Some(started) = started {\n                started.clear();\n            }\n        };\n        use_reactive_effect(window, cx, delay, move |delay| {\n            stop();\n            if starts_past_delay(delay) {\n                has_delay_passed.set(true);\n                return;\n            }\n            let pass = move || has_delay_passed.set(true);\n            timer.set(Some(start_timeout(pass, delay.into())));\n        });\n        use_drop(window, cx, stop);\n        let is_shown = is_fallback_shown(avatar.status.get(), delay, has_delay_passed.get());\n        if !is_shown {\n            return nothing();\n        }\n        self.attributes\n            .draw(cn([avatar_fallback(), self.look]))\n            .children(self.children)\n            .into_any_element()\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

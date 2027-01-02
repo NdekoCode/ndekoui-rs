@@ -1,0 +1,32 @@
+{
+  "name": "button-57",
+  "type": "registry:component",
+  "title": "Rolling label",
+  "description": "Each letter rolls up on hover and its copy rolls in from below, one after the other.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_57.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_57.rs",
+      "sha256": "2d587ba42ad923f8343f75a0afd9c3701e92663b08b82db673c144492779501a",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nconst LABEL: &str = \"Start a project\";\n\nfn is_joined_script(letter: char) -> bool {\n    let code = u32::from(letter);\n    let is_arabic_to_myanmar = (0x0600..=0x109F).contains(&code);\n    let is_khmer_to_mongolian = (0x1780..=0x18AF).contains(&code);\n    let is_arabic_form_a = (0xFB50..=0xFDFF).contains(&code);\n    let is_arabic_form_b = (0xFE70..=0xFEFF).contains(&code);\n    let is_from_asia = is_arabic_to_myanmar || is_khmer_to_mongolian;\n    let is_arabic_form = is_arabic_form_a || is_arabic_form_b;\n    is_from_asia || is_arabic_form\n}\n\nfn rolling_pieces_of(label: &str) -> Vec<String> {\n    let is_joined = label.chars().any(is_joined_script);\n    if is_joined {\n        return vec![label.to_string()];\n    }\n    label.chars().map(String::from).collect()\n}\n\nconst LETTER_STAGGER_MS: i32 = 12;\n\nfn roll_look() -> Look {\n    Look::new()\n        .transition(Moves::MOVE, 300, Curve::OutStrong)\n        .whitespace_nowrap()\n}\n\nfn letter_delay_of(index: i32) -> Look {\n    let delay = index * LETTER_STAGGER_MS;\n    Look::new().transition_delay(delay as u64)\n}\n\npub struct Button57 {\n    key: Key,\n}\n\ncomponent!(Button57);\nndekoui_gpui::default_new!(Button57);\n\n#[allow(dead_code)]\nimpl Button57 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button57 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let pieces = rolling_pieces_of(LABEL);\n        Button::new()\n            .variant(ButtonVariant::Outline)\n            .aria_label(LABEL)\n            .child(\n                div()\n                    .look(Look::new().relative().flex().overflow_hidden())\n                    .data(\"aria-hidden\", true)\n                    .children((0..).zip(pieces).map(|(index, letter)| {\n                        div()\n                            .id(index)\n                            .look(Look::new().relative().flex().flex_col())\n                            .child(\n                                div()\n                                    .look(cn([\n                                        cn([\n                                            roll_look(),\n                                            Look::new().group_hover(\"button\", |look| {\n                                                look.translate_y(relative(-1.0))\n                                            }),\n                                        ]),\n                                        letter_delay_of(index),\n                                    ]))\n                                    .child(letter.clone()),\n                            )\n                            .child(\n                                div()\n                                    .look(cn([\n                                        cn([\n                                            roll_look(),\n                                            Look::new()\n                                                .absolute()\n                                                .left_0()\n                                                .right_0()\n                                                .top_full()\n                                                .group_hover(\"button\", |look| {\n                                                    look.translate_y(relative(-1.0))\n                                                }),\n                                        ]),\n                                        letter_delay_of(index),\n                                    ]))\n                                    .child(letter),\n                            )\n                    })),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

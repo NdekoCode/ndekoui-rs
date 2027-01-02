@@ -9,15 +9,17 @@ use serde::{Deserialize, Serialize};
 pub enum Flavour {
     Leptos,
     Dioxus,
+    Gpui,
 }
 
 impl Flavour {
-    pub const ALL: [Flavour; 2] = [Flavour::Leptos, Flavour::Dioxus];
+    pub const ALL: [Flavour; 3] = [Flavour::Leptos, Flavour::Dioxus, Flavour::Gpui];
 
     pub fn name(self) -> &'static str {
         match self {
             Flavour::Leptos => "leptos",
             Flavour::Dioxus => "dioxus",
+            Flavour::Gpui => "gpui",
         }
     }
 
@@ -25,6 +27,7 @@ impl Flavour {
         match self {
             Flavour::Leptos => "Leptos",
             Flavour::Dioxus => "Dioxus",
+            Flavour::Gpui => "GPUI",
         }
     }
 
@@ -32,6 +35,15 @@ impl Flavour {
         match self {
             Flavour::Leptos => "ndekoui-leptos",
             Flavour::Dioxus => "ndekoui-dioxus",
+            Flavour::Gpui => "ndekoui-gpui",
+        }
+    }
+
+    /// The crates of crates.io that the items may add beside ndekoui's own.
+    pub fn outside_crates(self) -> &'static [&'static str] {
+        match self {
+            Flavour::Leptos | Flavour::Dioxus => &[],
+            Flavour::Gpui => &["gpui", "gpui-base", "gpui_platform"],
         }
     }
 }

@@ -1,0 +1,32 @@
+{
+  "name": "input-56",
+  "type": "registry:component",
+  "title": "Timestamp input",
+  "description": "Hours, minutes and seconds typed into a mask.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_56.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_56.rs",
+      "sha256": "9cc9eb78b8be8e6105095c5ba8bfdc872ef9d5f5f74df33d9c9251001c13274f",
+      "content": "use ndekoui_gpui::input_mask::use_mask_input;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nconst TIMESTAMP_MASK: &str = \"99:99:99\";\n\nconst TIMESTAMP_PLACEHOLDER: &str = \"-\";\n\npub struct Input56 {\n    key: Key,\n}\n\ncomponent!(Input56);\nndekoui_gpui::default_new!(Input56);\n\n#[allow(dead_code)]\nimpl Input56 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input56 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let timestamp = use_mask_input(window, cx, TIMESTAMP_MASK, TIMESTAMP_PLACEHOLDER);\n\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Timestamp\"))\n            .child(\n                Input::new()\n                    .look(Look::new().tabular())\n                    .placeholder(\"00:00:00\")\n                    .on_mounted(move |focus| timestamp.on_mounted(focus)),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

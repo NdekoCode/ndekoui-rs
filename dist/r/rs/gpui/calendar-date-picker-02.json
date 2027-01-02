@@ -1,0 +1,46 @@
+{
+  "name": "calendar-date-picker-02",
+  "type": "registry:component",
+  "title": "Range calendar",
+  "description": "A react-aria range of four days, tinted between its two ends.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/calendar-rac.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/calendar_date_picker/calendar_date_picker_02.rs",
+      "type": "registry:component",
+      "target": "src/components/calendar_date_picker/calendar_date_picker_02.rs",
+      "sha256": "684ade97e318b57754ad104da0de91648c1af3cede3ec63cde03893fb3442c47",
+      "content": "use ndekoui_gpui::aria_calendar::{CalendarDate, CalendarRange};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::calendar_rac::RangeCalendar;\n\nuse super::parts::clock::clock_today;\nuse super::parts::settling_days::settling_days_look;\n\nfn card_look() -> Look {\n    Look::new()\n        .bg(theme().card)\n        .ring(theme().hairline, theme().border)\n        .rounded(theme().radius_xl)\n        .p_2()\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0))])\n}\n\nfn three_days_from(today: CalendarDate) -> CalendarRange {\n    let end = today.add_days(3);\n    CalendarRange::between(today, end)\n}\n\npub struct CalendarDatePicker02 {\n    key: Key,\n}\n\ncomponent!(CalendarDatePicker02);\nndekoui_gpui::default_new!(CalendarDatePicker02);\n\n#[allow(dead_code)]\nimpl CalendarDatePicker02 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for CalendarDatePicker02 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let today = use_hook(window, cx, clock_today);\n        let range = use_signal(window, cx, || Some(three_days_from(today)));\n        let look = cn([card_look(), settling_days_look()]);\n\n        RangeCalendar::new()\n            .look(look)\n            .value(range)\n            .on_change(move |next| range.set(Some(next)))\n            .today(today)\n    }\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/calendar_date_picker/parts/settling_days.rs",
+      "type": "registry:component",
+      "target": "src/components/calendar_date_picker/parts/settling_days.rs",
+      "sha256": "e256118dc876ec6c3a35744c1699749d4431f401d8348868a2061ba78ac8e044",
+      "content": "use ndekoui_gpui::prelude::*;\n\npub fn settling_days_look() -> Look {\n    Look::new().descendants(\"td\", |look| {\n        look.descendants(\"div\", |look| {\n            look.transition(\n                Moves::COLORS | Moves::SIZE | Moves::SHADOW | Moves::MOVE,\n                150,\n                Curve::OutStrong,\n            )\n        })\n        .descendants(\"pressed\", |look| look.scale(0.9))\n    })\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/calendar_date_picker/parts/clock.rs",
+      "type": "registry:component",
+      "target": "src/components/calendar_date_picker/parts/clock.rs",
+      "sha256": "3809773b6bbaa658a2abca6006feed3c439a3ecc8c424fafeb3f0d5ec7cca8a4",
+      "content": "use ndekoui_gpui::date::CalendarDate;\nuse ndekoui_gpui::time::now_ms;\n\nconst MS_PER_DAY: f64 = 86_400_000.0;\n\npub fn clock_today() -> CalendarDate {\n    let now = now_ms();\n    let days = now / MS_PER_DAY;\n    let whole_days = days.floor() as i64;\n    CalendarDate::from_days_since_epoch(whole_days)\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "calendar-date-picker"
+  ]
+}

@@ -7,7 +7,7 @@ use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
 use crate::site::code_files::{CodeFile, CodeSource};
 use crate::site::copy_button::CopyButton;
 use crate::site::framework_code::FrameworkCode;
-use crate::site::frameworks::INSTALL_NOTE;
+use crate::site::frameworks::install_note_of;
 use crate::site::tray_style::{TRAY, TRAY_CELL};
 
 const CODE_SURFACE: &str =
@@ -123,6 +123,7 @@ pub fn CommandTabs(
     let triggers = RUNNERS.iter().map(|runner| {
         view! {
             <TabsTrigger value=runner.id>
+                <img src=runner.mark alt="" width="14" height="14" class="me-1.5 size-3.5 shrink-0" />
                 {runner.id}
             </TabsTrigger>
         }
@@ -153,5 +154,5 @@ pub fn CommandTabs(
 #[component]
 pub fn InstallationCli(item: &'static str, runner: RwSignal<String>) -> impl IntoView {
     let line = format!("{ADD_COMMAND} {item}");
-    view! { <CommandTabs line runner note=INSTALL_NOTE /> }
+    view! { <CommandTabs line runner note=install_note_of(item) /> }
 }

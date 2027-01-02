@@ -1,0 +1,32 @@
+{
+  "name": "carousel",
+  "type": "registry:ui",
+  "title": "Carousel",
+  "description": "Slides that snap, moved by drag, arrows, dots or the keyboard.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/motion-carousel.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/live-region.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/carousel.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/carousel.rs",
+      "sha256": "28f21bfdcb93e18939ff134bbc8b7eac5ce3e28912e3eabe4ac07b4f886b2599",
+      "content": "#![allow(\n    dead_code,\n    unused_imports,\n    reason = \"a project uses only some of the parts\"\n)]\n\nuse ndekoui_gpui::control::Attributes;\nuse ndekoui_gpui::icons::{ChevronLeftIcon, ChevronRightIcon};\nuse ndekoui_gpui::layer::{BareButton, bare_button};\nuse ndekoui_gpui::prelude::*;\n\npub use crate::components::core::carousel::{\n    Carousel, CarouselAutoplayToggle, CarouselContent, CarouselItem, CarouselProgress,\n    CarouselThumbnail, CarouselThumbnails, use_carousel,\n};\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::live_region::LiveRegion;\n\nfn positions_of(items_count: usize, last_index: usize) -> usize {\n    if items_count == 0 {\n        return 0;\n    }\n    last_index + 1\n}\n\nndekoui_gpui::control! { CarouselArrows as \"carousel-arrows\" {} }\n\nimpl RenderOnce for CarouselArrows {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let carousel = use_carousel(window, cx);\n        let can_go_previous = carousel.can_go_previous();\n        let can_go_next = carousel.can_go_next();\n        let previous = Button::new()\n            .variant(ButtonVariant::Outline)\n            .size(ButtonSize::IconSm)\n            .aria_label(\"Previous slide\")\n            .disabled(!can_go_previous)\n            .focusable_when_disabled(true)\n            .on_click(move |_| carousel.previous())\n            .child(ChevronLeftIcon::new());\n        let next = Button::new()\n            .variant(ButtonVariant::Outline)\n            .size(ButtonSize::IconSm)\n            .aria_label(\"Next slide\")\n            .disabled(!can_go_next)\n            .focusable_when_disabled(true)\n            .on_click(move |_| carousel.next())\n            .child(ChevronRightIcon::new());\n        let row = Look::new().flex().items_center().gap_1();\n        self.attributes\n            .draw(cn([row, self.look]))\n            .child(previous)\n            .child(next)\n    }\n}\n\nfn dot() -> Look {\n    let theme = theme();\n    let ring = theme.ring.opacity(0.25);\n    Look::new()\n        .group(\"dot\")\n        .flex()\n        .h_6()\n        .cursor_pointer()\n        .items_center()\n        .px_1()\n        .focus_visible(move |look| look.rounded(theme.radius_sm).ring(px(3.0), ring))\n}\n\nfn dot_mark(is_active: bool) -> Look {\n    let foreground = theme().foreground;\n    let mark = Look::new().size_1p5().rounded_full().transition(\n        Moves::MOVE | Moves::COLORS,\n        200,\n        Curve::OutStrong,\n    );\n    if is_active {\n        return mark.bg(foreground).scale(1.25);\n    }\n    let resting = foreground.opacity(0.2);\n    let hovered = foreground.opacity(0.4);\n    mark.bg(resting)\n        .group_hover(\"dot\", move |look| look.bg(hovered))\n}\n\n/// One dot, with a focus of its own.\nstruct CarouselDot {\n    key: Key,\n    position: usize,\n}\n\ncomponent!(CarouselDot);\n\nimpl RenderOnce for CarouselDot {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let carousel = use_carousel(window, cx);\n        let position = self.position;\n        let is_active = carousel.index() == position;\n        let mut attributes = Attributes::new(\"carousel-dot\");\n        let label = format!(\"Go to slide {}\", position + 1);\n        attributes.set_label(label.into());\n        let button = BareButton {\n            attributes,\n            look: dot(),\n            disabled: false,\n            focusable_when_disabled: false,\n        };\n        bare_button(window, cx, button, move |_, _, _| {\n            carousel.set_index(position);\n        })\n        .aria_selected(is_active)\n        .child(div().look(dot_mark(is_active)))\n    }\n}\n\nndekoui_gpui::control! { CarouselDots as \"carousel-dots\" {} }\n\nimpl RenderOnce for CarouselDots {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let carousel = use_carousel(window, cx);\n        let positions = positions_of(carousel.items_count(), carousel.last_index());\n        let dots = (0..positions).map(|position| CarouselDot {\n            key: Key::here().named(position),\n            position,\n        });\n        let row = Look::new().flex().items_center();\n        self.attributes.draw(cn([row, self.look])).children(dots)\n    }\n}\n\nndekoui_gpui::control! { CarouselCount as \"carousel-count\" {} }\n\nimpl RenderOnce for CarouselCount {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let carousel = use_carousel(window, cx);\n        let positions = positions_of(carousel.items_count(), carousel.last_index());\n        let shown = carousel.index() + 1;\n        let text = SharedString::from(format!(\"{shown} of {positions}\"));\n        let count = Look::new()\n            .text_size(rems(0.75))\n            .line_height(relative(4.0 / 3.0))\n            .tabular()\n            .text_color(theme().muted_foreground);\n        self.attributes\n            .draw(cn([count, self.look]))\n            .child(text.clone())\n            .child(LiveRegion::new().message(text))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

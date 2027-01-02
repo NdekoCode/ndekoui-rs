@@ -1,0 +1,32 @@
+{
+  "name": "radio-14",
+  "type": "registry:component",
+  "title": "Radio chips",
+  "description": "Small cards in a row for picking a server location.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/radio-group.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/radio/radio_14.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_14.rs",
+      "sha256": "29fa457d0c468475078384c1a8397146a76108d09e53dc57bbd3bcf045be9c94",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\n#[derive(Clone)]\nstruct Location {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst LOCATIONS: [Location; 3] = [\n    Location {\n        value: \"usa\",\n        label: \"USA\",\n    },\n    Location {\n        value: \"uk\",\n        label: \"UK\",\n    },\n    Location {\n        value: \"france\",\n        label: \"France\",\n    },\n];\n\nfn location_chip_look() -> Look {\n    Look::new()\n        .relative()\n        .flex()\n        .items_center()\n        .gap_2()\n        .rounded(theme().radius_lg)\n        .bg(theme().card)\n        .p_3()\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().border)\n        .transition(Moves::SHADOW, 150, Curve::Default)\n        .has_data(\"checked\", |look| {\n            look.shadow_css(&[\n                BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0)),\n                BoxShadow::new(px(0.0), px(6.0), theme().primary.opacity(0.35))\n                    .blur_radius(px(16.0))\n                    .spread_radius(px(-8.0)),\n            ])\n            .ring_color(theme().primary.opacity(0.45))\n        })\n}\n\npub struct Radio14 {\n    key: Key,\n}\n\ncomponent!(Radio14);\nndekoui_gpui::default_new!(Radio14);\n\n#[allow(dead_code)]\nimpl Radio14 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Radio14 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().flex_col().gap_3())\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .text_color(theme().foreground)\n                            .text_size(px(13.0))\n                            .line_height(relative(1.0))\n                            .font_weight(FontWeight::MEDIUM),\n                    )\n                    .child(\"Server location\"),\n            )\n            .child(\n                RadioGroup::new()\n                    .look(Look::new().flex().flex_wrap().gap_2())\n                    .default_value(\"usa\")\n                    .children(LOCATIONS.iter().map(|location| {\n                        let item_id = format!(\"{id}-{}\", location.value);\n                        div()\n                            .id(location.value)\n                            .look(location_chip_look())\n                            .child(\n                                RadioGroupItem::new()\n                                    .look(Look::new().after(|look| look.absolute().inset_0()))\n                                    .value(location.value)\n                                    .id(item_id.clone()),\n                            )\n                            .child(Label::new().r#for(item_id).child(location.label))\n                            .into_any_element()\n                    })),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

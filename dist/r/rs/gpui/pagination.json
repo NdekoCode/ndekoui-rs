@@ -1,0 +1,37 @@
+{
+  "name": "pagination",
+  "type": "registry:ui",
+  "title": "Pagination",
+  "description": "Pages as pill links, the current one outlined.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/pagination.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/pagination.rs",
+      "sha256": "bfaac5716e3b5b30a92985650d15f39ef86292804922772ba54d834fdf865ec5",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of the parts\")]\n\nuse gpui::{ClickEvent, Role};\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::icons::{ChevronLeftIcon, ChevronRightIcon, EllipsisIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse super::button::{Button, ButtonSize, ButtonVariant};\n\nconst DEFAULT_LABEL: &str = \"Pagination\";\n\nconst PREVIOUS_LABEL: &str = \"Go to previous page\";\n\nconst NEXT_LABEL: &str = \"Go to next page\";\n\nconst PREVIOUS_TEXT: &str = \"Previous\";\n\nconst NEXT_TEXT: &str = \"Next\";\n\nfn pagination() -> Look {\n    Look::new().mx_auto().flex().w_full().justify_center()\n}\n\nfn content() -> Look {\n    Look::new().flex().flex_row().items_center().gap_1()\n}\n\nfn previous() -> Look {\n    Look::new().gap_1().pl_2p5()\n}\n\nfn next() -> Look {\n    Look::new().gap_1().pr_2p5()\n}\n\nfn ellipsis() -> Look {\n    Look::new()\n        .flex()\n        .size_8()\n        .items_center()\n        .justify_center()\n        .text_color(theme().muted_foreground)\n}\n\nfn variant_of(is_active: bool) -> ButtonVariant {\n    if is_active {\n        return ButtonVariant::Outline;\n    }\n    ButtonVariant::Ghost\n}\n\ncontrol! {\n    Pagination as \"pagination\" {}\n}\n\nimpl RenderOnce for Pagination {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let mut attributes = self.attributes;\n        attributes.set_default_role(Role::Navigation);\n        attributes.set_default_label(Some(DEFAULT_LABEL.into()));\n        attributes\n            .draw(cn([pagination(), self.look]))\n            .children(self.children)\n    }\n}\n\ncontrol! {\n    PaginationContent as \"pagination-content\" {}\n}\n\nimpl RenderOnce for PaginationContent {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let mut attributes = self.attributes;\n        attributes.set_default_role(Role::List);\n        attributes\n            .draw(cn([content(), self.look]))\n            .children(self.children)\n    }\n}\n\ncontrol! {\n    PaginationItem as \"pagination-item\" {}\n}\n\nimpl RenderOnce for PaginationItem {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let mut attributes = self.attributes;\n        attributes.set_default_role(Role::ListItem);\n        attributes.draw(self.look).children(self.children)\n    }\n}\n\ncontrol! {\n    PaginationLink as \"pagination-link\" {\n        props { size: ButtonSize = ButtonSize::Icon }\n        options { is_active: bool, is_disabled: bool }\n        texts { href }\n        events { on_click(ClickEvent) }\n    }\n}\n\nimpl RenderOnce for PaginationLink {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let is_active = self.is_active.unwrap_or(false);\n        let is_disabled = self.is_disabled.unwrap_or(false);\n        let mut attributes = self.attributes;\n        attributes.set_default_role(Role::Link);\n        Button::new()\n            .attributes(attributes)\n            .variant(variant_of(is_active))\n            .size(self.size)\n            .disabled(is_disabled)\n            .data(\"aria-current\", is_active)\n            .data(\"active=true\", is_active)\n            .look(cn([Look::new().tabular(), self.look]))\n            .when_some(self.href, |button, href| button.href(href))\n            .when_some(self.on_click, |button, on_click| {\n                button.on_click(move |event| on_click.call(event))\n            })\n            .children(self.children)\n    }\n}\n\nmacro_rules! pagination_steps {\n    ($($name:ident as $slot:literal from $own:ident says $text:ident, $label:ident;)*) => {\n        $(\n            control! {\n                $name as $slot {\n                    props { is_disabled: bool = false }\n                    texts { href, label }\n                    events { on_click(ClickEvent) }\n                }\n            }\n\n            impl $name {\n                fn link(self) -> PaginationLink {\n                    let mut attributes = self.attributes;\n                    attributes.set_default_label(Some($label.into()));\n                    PaginationLink::new()\n                        .attributes(attributes)\n                        .is_disabled(self.is_disabled)\n                        .size(ButtonSize::Default)\n                        .look(cn([$own(), self.look]))\n                        .when_some(self.href, |link, href| link.href(href))\n                        .when_some(self.on_click, |link, on_click| {\n                            link.on_click(move |event| on_click.call(event))\n                        })\n                }\n\n                fn text(&self) -> SharedString {\n                    let label = self.label.clone();\n                    label.unwrap_or($text.into())\n                }\n            }\n        )*\n    };\n}\n\npagination_steps! {\n    PaginationPrevious as \"pagination-previous\" from previous says PREVIOUS_TEXT, PREVIOUS_LABEL;\n    PaginationNext as \"pagination-next\" from next says NEXT_TEXT, NEXT_LABEL;\n}\n\nimpl RenderOnce for PaginationPrevious {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let text = self.text();\n        self.link().child(ChevronLeftIcon::new()).child(text)\n    }\n}\n\nimpl RenderOnce for PaginationNext {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let text = self.text();\n        self.link().child(text).child(ChevronRightIcon::new())\n    }\n}\n\ncontrol! {\n    PaginationEllipsis as \"pagination-ellipsis\" {}\n}\n\nimpl RenderOnce for PaginationEllipsis {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let dots = EllipsisIcon::new().look(Look::new().size_4());\n        self.attributes\n            .draw(cn([ellipsis(), self.look]))\n            .child(dots)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

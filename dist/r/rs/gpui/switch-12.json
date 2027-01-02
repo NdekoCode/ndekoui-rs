@@ -1,0 +1,32 @@
+{
+  "name": "switch-12",
+  "type": "registry:component",
+  "title": "Segmented switch",
+  "description": "A wide track whose raised half slides under the chosen icon.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/switch/switch_12.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_12.rs",
+      "sha256": "bc5f243f6d5ccfdb473f2bc5b8ea7e95ffe89d1e83ca6aa809d8eed9720d2234",
+      "content": "use ndekoui_gpui::icons::{MoonIcon, SunIcon};\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::switch::{Switch as SwitchRootPrimitive, SwitchThumb as SwitchThumbPrimitive};\n\nfn track_look() -> Look {\n    Look::new()\n        .group(\"switch\")\n        .relative()\n        .grid()\n        .h_8()\n        .flex_shrink_0()\n        .cursor_pointer()\n        .grid_cols(2)\n        .items_center()\n        .rounded_full()\n        .bg(theme().foreground.opacity(0.05))\n        .p_0p5()\n        .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25)))\n        .when_data(\"disabled\", |look| look.cursor_not_allowed().opacity(0.5))\n}\n\nfn thumb_look() -> Look {\n    Look::new()\n        .pointer_events_none()\n        .absolute()\n        .top_0p5()\n        .bottom_0p5()\n        .left_0p5()\n        .w_calc(0.5, px(-2.0))\n        .rounded_full()\n        .bg(theme().card)\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.08)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().foreground.opacity(0.1))\n        .transition(Moves::MOVE, 300, Curve::OutQuint)\n        .when_data(\"checked\", |look| look.translate_x(relative(1.0)))\n        .dark(|look| {\n            look.bg(theme().foreground.opacity(0.09))\n                .ring_color(theme().foreground.opacity(0.15))\n        })\n}\n\nfn option_look() -> Look {\n    Look::new()\n        .pointer_events_none()\n        .relative()\n        .flex()\n        .h_full()\n        .w_9()\n        .items_center()\n        .justify_center()\n        .text_color(theme().muted_foreground)\n        .transition(Moves::COLORS, 200, Curve::Default)\n}\n\npub struct Switch12 {\n    key: Key,\n}\n\ncomponent!(Switch12);\nndekoui_gpui::default_new!(Switch12);\n\n#[allow(dead_code)]\nimpl Switch12 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Switch12 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = cn([\n            option_look(),\n            Look::new().group_data(\"switch\", \"unchecked\", |look| {\n                look.text_color(theme().foreground)\n            }),\n        ]);\n        let look_2 = cn([\n            option_look(),\n            Look::new().group_data(\"switch\", \"checked\", |look| {\n                look.text_color(theme().foreground)\n            }),\n        ]);\n        SwitchRootPrimitive::new()\n            .look(track_look())\n            .default_checked(true)\n            .aria_label(\"Dark mode\")\n            .child(SwitchThumbPrimitive::new().look(thumb_look()))\n            .child(div().look(look).child(SunIcon::new()))\n            .child(div().look(look_2).child(MoonIcon::new()))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

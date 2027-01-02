@@ -20,7 +20,7 @@ Usage:
   cargo xtask sync-icons --hugeicons <tarball> [--check] [--ndekoui <path>]
   cargo xtask sync-merge --tailwind-merge <tarball> [--check] [--ndekoui <path>]
   cargo xtask build-registry [--check] [--ndekoui <path>]
-  cargo xtask build-site --leptos <built gallery> --dioxus <built gallery> --out <new folder>";
+  cargo xtask build-site --leptos <built gallery> --dioxus <built gallery> --gpui <built pages> --out <new folder>";
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = env::args().skip(1).collect();

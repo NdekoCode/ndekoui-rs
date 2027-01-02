@@ -6,8 +6,11 @@ mod category_page;
 mod category_thumbnail;
 mod component_tile;
 mod index_page;
+mod motion_tile;
 
 use dioxus::prelude::*;
+
+pub use self::catalog_rail::CatalogRail;
 
 use self::catalog::category_named;
 use self::category_page::CategoryPage;
@@ -18,7 +21,7 @@ const COMPONENTS_PATH: &str = "/components";
 
 const CATEGORY_PREFIX: &str = "/components/";
 
-fn category_path_of(slug: &str) -> String {
+pub fn category_path_of(slug: &str) -> String {
     format!("{CATEGORY_PREFIX}{slug}")
 }
 

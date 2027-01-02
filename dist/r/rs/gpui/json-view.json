@@ -1,0 +1,36 @@
+{
+  "name": "json-view",
+  "type": "registry:ui",
+  "title": "JSON View",
+  "description": "Arguments and results shown as small highlighted JSON.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/json_view.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/json_view.rs",
+      "sha256": "46527d7619bf4693c1f4934dba252b2c084d82052292ac5f3dcf34bfa413ea1a",
+      "content": "use std::ops::Range;\n\nuse gpui::{HighlightStyle, StyledText};\nuse ndekoui_gpui::json::{JsonTokenKind, JsonValue};\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_gpui::json::{json_text_of, json_tokens_of};\nuse ndekoui_gpui::prelude::*;\n\nfn json_view() -> Look {\n    let theme = theme();\n    let ink = theme.foreground;\n    Look::new()\n        .overflow_x_scroll()\n        .rounded(theme.radius_lg)\n        .bg(ink.opacity(0.03))\n        .p_2p5()\n        .font_family(MONO)\n        .text_size(rems(0.75))\n        .line_height(relative(1.625))\n        .whitespace_nowrap()\n        .dark(move |look| look.bg(ink.opacity(0.05)))\n}\n\nfn ink_of(kind: JsonTokenKind) -> Option<Hsla> {\n    let theme = theme();\n    match kind {\n        JsonTokenKind::Key => Some(theme.foreground),\n        JsonTokenKind::String => Some(theme.primary_ink),\n        JsonTokenKind::Number => Some(theme.muted_foreground),\n        JsonTokenKind::Literal => Some(theme.muted_foreground),\n        JsonTokenKind::Mark => Some(theme.muted_foreground.opacity(0.6)),\n        JsonTokenKind::Space => None,\n    }\n}\n\nfn inks_of(source: &str) -> Vec<(Range<usize>, HighlightStyle)> {\n    let mut inks = Vec::new();\n    let mut start = 0;\n    for token in json_tokens_of(source) {\n        let end = start + token.text.len();\n        if let Some(ink) = ink_of(token.kind) {\n            inks.push((start..end, ink.into()));\n        }\n        start = end;\n    }\n    inks\n}\n\npub struct JsonView {\n    key: Key,\n    value: Option<JsonValue>,\n    look: Look,\n}\n\ncomponent!(JsonView);\nndekoui_gpui::default_new!(JsonView);\n\n#[allow(dead_code, reason = \"a project uses only some of them\")]\nimpl JsonView {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            value: None,\n            look: Look::new(),\n        }\n    }\n\n    pub fn value(mut self, value: impl Into<Option<JsonValue>>) -> Self {\n        self.value = value.into();\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for JsonView {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let source = json_text_of(self.value.as_ref());\n        let inks = inks_of(&source);\n        let code = StyledText::new(source).with_highlights(inks);\n        div()\n            .id(\"json-view\")\n            .look(cn([json_view(), self.look]))\n            .child(div().flex_shrink_0().child(code))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

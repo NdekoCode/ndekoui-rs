@@ -1,0 +1,42 @@
+{
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "A checkbox whose mark scales in.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "gpui-base",
+      "version": "=1.2.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/checkbox.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/checkbox.rs",
+      "sha256": "25b481c80a49b3849d0f5798c950f8d760c95004065a0b549af63a3ff8fdee37",
+      "content": "use std::rc::Rc;\n\nuse gpui::{Pixels, Role};\nuse gpui_base::A11yDisabledExt;\nuse ndekoui_gpui::checkable::CheckableState;\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::control::{\n    Act, Form, Pressable, entering, is_enter_press, is_in_label, mark_checkable, name_from_label,\n    use_focus_handle, use_held,\n};\nuse ndekoui_gpui::icons::{CheckIcon, MinusIcon};\nuse ndekoui_gpui::motion::use_transition_status;\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::table::tell_cell_of_checkbox;\n\nuse crate::components::ui::label::use_labelled;\n\nconst GLYPH_STROKE: f32 = 2.5;\n\nconst LEAVE_MS: f64 = 100.0;\n\nconst RADIUS: Pixels = px(4.0);\n\nfn edge_of_checked(fill: Hsla) -> Hsla {\n    if theme().is_dark {\n        return mix(white(), fill, 0.15);\n    }\n    mix(black(), fill, 0.15)\n}\n\nfn filled(look: Look) -> Look {\n    let theme = theme();\n    look.text_color(theme.primary_foreground)\n        .using(move |look, vars| {\n            let fill = vars.color_or(\"primary\", theme.primary);\n            look.bg(fill).ring_color(edge_of_checked(fill))\n        })\n}\n\nfn checkbox() -> Look {\n    let theme = theme();\n    let ink = theme.foreground;\n    let destructive = theme.destructive;\n    let shade = BoxShadow::new(px(0.0), px(1.0), black().opacity(0.05)).blur_radius(px(2.0));\n    let halo = theme.ring.opacity(0.25);\n    Look::new()\n        .peer(\"peer\")\n        .flex()\n        .size_4()\n        .flex_shrink_0()\n        .cursor_pointer()\n        .items_center()\n        .justify_center()\n        .rounded(RADIUS)\n        .bg(theme.card)\n        .shadow_css(&[shade])\n        .ring(theme.hairline, ink.opacity(0.2))\n        .transition(Moves::COLORS | Moves::SHADOW, 150, Curve::Default)\n        .focus_visible(move |look| look.ring(px(3.0), halo))\n        .when_data(\"invalid\", move |look| {\n            look.ring_color(destructive.opacity(0.5))\n        })\n        .disabled(|look| look.cursor_not_allowed().opacity(0.5))\n        .when_data(\"checked\", filled)\n        .when_data(\"indeterminate\", filled)\n        .dark(move |look| {\n            look.bg(ink.opacity(0.04))\n                .ring_color(ink.opacity(0.25))\n                .focus_visible(move |look| look.ring_color(halo))\n                .when_data(\"checked\", filled)\n                .when_data(\"indeterminate\", filled)\n        })\n}\n\nfn faded(look: Look) -> Look {\n    look.scale(0.6).opacity(0.0)\n}\n\nfn mark() -> Look {\n    Look::new()\n        .relative()\n        .flex()\n        .items_center()\n        .justify_center()\n        .transition(Moves::MOVE | Moves::OPACITY, 150, Curve::OutStrong)\n        .ending(|look| faded(look).transition_duration(100))\n}\n\nfn glyph() -> Look {\n    Look::new()\n        .size_3()\n        .transition(Moves::MOVE | Moves::OPACITY, 150, Curve::OutStrong)\n}\n\nfn check_glyph() -> Look {\n    glyph().in_data(\"indeterminate\", faded)\n}\n\nfn minus_glyph() -> Look {\n    faded(glyph().absolute()).in_data(\"indeterminate\", |look| look.scale(1.0).opacity(1.0))\n}\n\ncontrol! {\n    Checkbox as \"checkbox\" {\n        props {\n            default_checked: bool = false,\n            indeterminate: bool = false,\n            disabled: bool = false,\n            read_only: bool = false,\n            required: bool = false,\n        }\n        options { checked: bool }\n        texts { name, value }\n        events { on_checked_change(bool) }\n    }\n}\n\nfn draw_mark(window: &mut Window, cx: &mut App, state: CheckableState) -> Option<Boxed> {\n    let presence = use_transition_status(window, cx, state.shows_indicator(), LEAVE_MS);\n    if !presence.is_mounted() {\n        return None;\n    }\n    let look = entering(presence, mark(), faded);\n    let check = CheckIcon::new()\n        .stroke_width(GLYPH_STROKE)\n        .look(check_glyph());\n    let minus = MinusIcon::new()\n        .stroke_width(GLYPH_STROKE)\n        .look(minus_glyph());\n    let drawn = div()\n        .id(\"checkbox-indicator\")\n        .look(look)\n        .data(\"ending-style\", presence.ending_style())\n        .child(check)\n        .child(minus);\n    Some(drawn)\n}\n\nimpl RenderOnce for Checkbox {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let default_checked = self.default_checked;\n        let checked = use_held(\n            window,\n            cx,\n            self.checked,\n            || default_checked,\n            self.on_checked_change,\n        );\n        let state = CheckableState {\n            checked: checked.get(),\n            indeterminate: self.indeterminate,\n            disabled: self.disabled,\n            read_only: self.read_only,\n            required: self.required,\n        };\n        let is_locked = state.ignores_clicks();\n        let toggle: Act = Rc::new(move |_, _| {\n            if !is_locked {\n                checked.change(!checked.peek());\n            }\n        });\n        let mut attributes = self.attributes;\n        if let Some(id) = attributes.name() {\n            let toggle = toggle.clone();\n            use_labelled(window, cx, id, move |window, cx| toggle(window, cx));\n        }\n        tell_cell_of_checkbox(window, cx);\n        let is_in_label = is_in_label(window, cx);\n        let label = name_from_label(window, cx, toggle.clone());\n        attributes.set_default_label(label);\n        attributes.set_default_role(Role::CheckBox);\n        let form = try_use_context::<Form>(window, cx);\n        let held_focus = use_focus_handle(window, cx);\n        let focus = attributes.focus_of(window, cx, &held_focus, !self.disabled);\n        let pressable = Pressable {\n            focus,\n            is_disabled: self.disabled,\n            is_focusable_when_disabled: false,\n        };\n        let element = attributes.draw(cn([checkbox(), self.look]));\n        let element = mark_checkable(element, state);\n        let mark = draw_mark(window, cx, state);\n        pressable\n            .press(element, window, move |event, window, cx| {\n                if is_in_label {\n                    cx.stop_propagation();\n                }\n                if !is_enter_press(event) {\n                    toggle(window, cx);\n                    return;\n                }\n                if let Some(form) = &form {\n                    form.submit();\n                }\n            })\n            .children(mark)\n            .a11y_disabled(self.disabled)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

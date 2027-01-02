@@ -1,0 +1,32 @@
+{
+  "name": "slider-24",
+  "type": "registry:component",
+  "title": "Vertical range slider",
+  "description": "An upright range with a value bubble beside each thumb.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/slider.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/slider/slider_24.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_24.rs",
+      "sha256": "51d698e94e999cb8f37d7e6771d67c99d8b5d0ea70b5aa2f773d80d63679ccf8",
+      "content": "use ndekoui_gpui::Orientation;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\nconst INITIAL_DIFFICULTIES: [f64; 2] = [2.0, 7.0];\nconst MAX_DIFFICULTY: f64 = 10.0;\n\nfn value_bubble_look() -> Look {\n    Look::new()\n        .pointer_events_none()\n        .absolute()\n        .left_full()\n        .top_1_2()\n        .ml_2p5()\n        .translate_y(relative(-0.5))\n        .origin(0.0, 0.5)\n        .whitespace_nowrap()\n        .rounded(theme().radius_lg)\n        .px_2()\n        .py_1()\n        .text_xs()\n        .line_height(rems(1.0))\n        .font_weight(FontWeight::MEDIUM)\n        .tabular()\n        .text_color(theme().popover_foreground)\n        .var(\"bubble-top\", theme().popover)\n        .var(\"bubble-bottom\", mix(theme().popover, theme().primary, 0.91))\n        .gradient(\n            180.0,\n            &[\n                (theme().popover, 0.0),\n                (mix(theme().popover, theme().primary, 0.91), 1.0),\n            ],\n        )\n        .ring(theme().hairline, theme().border)\n        .shadow_css(&[\n            BoxShadow::new(px(0.0), px(4.0), black().opacity(0.06))\n                .blur_radius(px(6.0))\n                .spread_radius(px(-1.0)),\n            BoxShadow::new(px(0.0), px(2.0), black().opacity(0.06))\n                .blur_radius(px(4.0))\n                .spread_radius(px(-2.0)),\n        ])\n        .scale(0.95)\n        .opacity(0.0)\n        .transition(Moves::OPACITY | Moves::MOVE, 150, Curve::OutStrong)\n        .group_data(\"thumb\", \"dragging\", |look| look.scale(1.0).opacity(1.0))\n        .group_data(\"thumb\", \"has-focus-visible\", |look| {\n            look.scale(1.0).opacity(1.0)\n        })\n}\n\nfn difficulty_text_at(difficulties: &[f64], index: usize) -> String {\n    let found = difficulties.get(index);\n    let difficulty = found.copied().unwrap_or_default();\n    difficulty.to_string()\n}\n\nfn thumb_labels() -> Vec<String> {\n    vec![\n        \"Lowest difficulty\".to_string(),\n        \"Highest difficulty\".to_string(),\n    ]\n}\n\npub struct Slider24 {\n    key: Key,\n}\n\ncomponent!(Slider24);\nndekoui_gpui::default_new!(Slider24);\n\n#[allow(dead_code)]\nimpl Slider24 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Slider24 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let difficulties = use_signal(window, cx, || INITIAL_DIFFICULTIES.to_vec());\n        let value = difficulties();\n        let change_difficulties =\n            { move |next_difficulties: Vec<f64>| difficulties.set(next_difficulties) };\n        let render_difficulty = move |index: usize| {\n            let difficulty = difficulty_text_at(&difficulties.read(), index);\n            div()\n                .look(value_bubble_look())\n                .data(\"aria-hidden\", true)\n                .child(difficulty)\n                .into_any_element()\n        };\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())\n            .child(Label::new().child(\"Difficulty range\"))\n            .child(\n                div()\n                    .look(Look::new().flex().h_40().justify_center())\n                    .child(\n                        Slider::new()\n                            .value(value)\n                            .on_value_change(change_difficulties)\n                            .max(MAX_DIFFICULTY)\n                            .orientation(Orientation::Vertical)\n                            .thumb_labels(thumb_labels())\n                            .thumb_content(Callback::new(render_difficulty)),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

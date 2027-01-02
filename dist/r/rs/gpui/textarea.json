@@ -1,0 +1,42 @@
+{
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "Textarea",
+  "description": "A field that grows with its content.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "gpui-base",
+      "version": "=1.2.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/textarea.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/textarea.rs",
+      "sha256": "72ccc4211ce8729ae2bb1e1555ae432e655ed9d37d670b81f5f272dfde62ae24",
+      "content": "use gpui::{DefiniteLength, FocusHandle, KeyDownEvent, Length, Pixels};\nuse gpui_base::input::TextareaMode;\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::field_scope::mark_field;\nuse ndekoui_gpui::html;\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::text_field::{FormEvent, TextSettings, focus_act, paint_text, use_text_field};\n\nuse crate::components::lib::recipes::control_recipe;\nuse crate::components::ui::label::use_labelled;\n\nconst LINE: f32 = 19.5;\n\nconst MOST_LINES: f32 = 12.0;\n\nconst PADDINGS: f32 = 16.0;\n\n/// What the editor keeps free at the right of its lines, inside the padding of the box.\nconst EDITOR_MARGIN: f32 = 10.0;\n\nfn textarea() -> Look {\n    Look::new()\n        .min_h_16()\n        .max_h(px(LINE * MOST_LINES))\n        .px_2p5()\n        .py_2()\n        .line_height(relative(1.5))\n        .cursor_text()\n}\n\n/// The text grows with what is typed, then scrolls once it reaches the height of the look.\nfn most_lines(look: &Look, rem: Pixels) -> usize {\n    let height = look.clone().style().max_size.height;\n    let Some(Length::Definite(DefiniteLength::Absolute(height))) = height else {\n        return usize::MAX;\n    };\n    let height = height.to_pixels(rem);\n    let room = f32::from(height) - PADDINGS;\n    let lines = (room / LINE).floor();\n    lines.max(1.0) as usize\n}\n\n/// The room kept for the caret is taken from the padding: the lines are as long as on the web.\nfn give_editor_its_margin(look: &mut Look, rem: Pixels) {\n    let right = look.style().padding.right;\n    let Some(DefiniteLength::Absolute(right)) = right else {\n        return;\n    };\n    let room = f32::from(right.to_pixels(rem)) - EDITOR_MARGIN;\n    look.style().padding.right = Some(px(room.max(0.0)).into());\n}\n\n/// The editor cuts a long placeholder, this one goes on with the next line.\nfn placeholder_look(look: &Look) -> Look {\n    let ink = look\n        .placeholder_look()\n        .and_then(|look| look.clone().text_style().color);\n    let mut over = Look::new()\n        .absolute()\n        .inset_0()\n        .text_color(ink.unwrap_or(theme().muted_foreground));\n    over.style().padding = look.clone().style().padding.clone();\n    over\n}\n\ncontrol! {\n    Textarea as \"textarea\" {\n        props {\n            disabled: bool = false,\n            readonly: bool = false,\n            required: bool = false,\n        }\n        texts { value, default_value, placeholder }\n        events {\n            on_value_change(String),\n            on_input(FormEvent),\n            on_change(FormEvent),\n            on_focus(()),\n            on_blur(()),\n            on_key_down(KeyDownEvent),\n            on_key_up(KeyDownEvent),\n            on_mounted(FocusHandle),\n        }\n        numbers { maxlength, rows }\n    }\n}\n\nimpl RenderOnce for Textarea {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let name = self.attributes.name();\n        let max_length = self.maxlength.map(|most| most as usize);\n        let placeholder = self.placeholder.unwrap_or_default();\n        let settings = TextSettings {\n            value: self.value,\n            default_value: self.default_value,\n            placeholder: placeholder.clone(),\n            label: self.attributes.label(),\n            name: name.clone(),\n            role: self.attributes.chosen_role(),\n            is_disabled: self.disabled,\n            is_readonly: self.readonly,\n            is_required: self.required,\n            max_length,\n            on_value_change: self.on_value_change,\n            on_input: self.on_input,\n            on_change: self.on_change,\n            on_focus: self.on_focus,\n            on_blur: self.on_blur,\n            on_key_down: self.on_key_down,\n            on_mounted: self.on_mounted,\n            wraps_placeholder: true,\n            ..TextSettings::default()\n        };\n        let text = use_text_field::<TextareaMode>(window, cx, settings);\n        text.answer_to(self.attributes.names());\n        let take_focus = focus_act(&text.focus);\n        if let Some(name) = name {\n            let take_focus = take_focus.clone();\n            use_labelled(window, cx, name, move |window, cx| take_focus(window, cx));\n        }\n        let mut look = cn([control_recipe(), textarea(), self.look]);\n        let shows_placeholder = text.value.is_empty() && !placeholder.is_empty();\n        let placeholder = shows_placeholder.then(|| {\n            div()\n                .look(placeholder_look(&look))\n                .data(\"aria-hidden\", true)\n                .child(placeholder)\n        });\n        give_editor_its_margin(&mut look, window.rem_size());\n        paint_text(&text.state, &look, cx);\n        let lines = most_lines(&look, window.rem_size());\n        let kept_lines = use_hook(window, cx, || CopyValue::new(0));\n        let has_changed = *kept_lines.peek() != lines;\n        if has_changed {\n            kept_lines.set(lines);\n            text.state\n                .update(cx, |state, cx| state.set_auto_grow(1, lines, cx));\n        }\n        let is_disabled = text.field.disabled;\n        let is_focused = text.focus.is_focused(window);\n        let element = mark_field(self.attributes.silent().draw(look), text.field);\n        element\n            .data(\"readonly\", self.readonly)\n            .data(\"focus\", is_focused)\n            .data(\"focus-visible\", is_focused)\n            .when_some(self.on_key_up, |element, on_key_up| {\n                element.on_key_up(move |event, window, cx| {\n                    control::handle(window, cx, || on_key_up.call(html::let_go(event)));\n                })\n            })\n            .on_mouse_down(MouseButton::Left, move |_, window, cx| {\n                let is_taken = window.default_prevented();\n                if is_taken || is_disabled {\n                    return;\n                }\n                window.prevent_default();\n                take_focus(window, cx);\n            })\n            .child(TypedText::new(text.state))\n            .children(placeholder)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

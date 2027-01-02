@@ -1,0 +1,31 @@
+{
+  "name": "accordion-03",
+  "type": "registry:component",
+  "title": "Accordion with leading chevron",
+  "description": "The chevron sits before the question and the answer lines up with the text.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/accordion.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/accordion/accordion_03.rs",
+      "type": "registry:component",
+      "target": "src/components/accordion/accordion_03.rs",
+      "sha256": "2a055b9535eefc1447ce32fe84e1ad5b025df8d9b2ef3bc2caa40e37601a533a",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::accordion::{\n    Accordion, AccordionContent, AccordionItem, AccordionTrigger,\n};\n\n#[derive(Clone)]\nstruct Question {\n    value: &'static str,\n    title: &'static str,\n    content: &'static str,\n}\n\nconst QUESTIONS: [Question; 4] = [\n    Question {\n        value: \"free-plan\",\n        title: \"What is included in the free plan?\",\n        content: \"Three projects, unlimited tasks and 30 days of activity history. Invite as many teammates as you need; billing starts only when you create a fourth project.\",\n    },\n    Question {\n        value: \"change-plan\",\n        title: \"Can I change my plan later?\",\n        content: \"Yes. An upgrade applies right away and the difference is prorated on the next invoice. A downgrade takes effect at the end of the current billing period.\",\n    },\n    Question {\n        value: \"export\",\n        title: \"How do I export my data?\",\n        content: \"Open Settings, then Export. You receive a ZIP archive with every project as a CSV file and every attachment in its original format, usually within a few minutes.\",\n    },\n    Question {\n        value: \"access\",\n        title: \"Who can see my projects?\",\n        content: \"Only the members you invite. Each project keeps its own access list, and a guest sees only the projects they were added to.\",\n    },\n];\n\npub struct Accordion03 {\n    key: Key,\n}\n\ncomponent!(Accordion03);\nndekoui_gpui::default_new!(Accordion03);\n\n#[allow(dead_code)]\nimpl Accordion03 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Accordion03 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let default_value = vec![\"export\".to_string()];\n        Accordion::new()\n            .default_value(default_value)\n            .children(QUESTIONS.iter().map(|question| {\n                AccordionItem::new()\n                    .key(question.value)\n                    .value(question.value)\n                    .child(\n                        AccordionTrigger::new()\n                            .chevron_first(true)\n                            .look(Look::new().justify_start().gap_3())\n                            .child(question.title),\n                    )\n                    .child(\n                        AccordionContent::new()\n                            .look(Look::new().pl_7())\n                            .child(question.content),\n                    )\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "accordion"
+  ]
+}

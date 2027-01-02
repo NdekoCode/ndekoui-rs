@@ -2294,9 +2294,9 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
     DocsExample {
         slug: "toolbar-expandable",
         example: "toolbar-expandable",
-        title: "Toolbar Dynamic",
-        page_title: "Toolbar Dynamic",
-        anchor: "toolbar-dynamic",
+        title: "Toolbar Expandable",
+        page_title: "Toolbar Expandable",
+        anchor: "toolbar-expandable",
         demo: toolbar_expandable_demo,
     },
     DocsExample {

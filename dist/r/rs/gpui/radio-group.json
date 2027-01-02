@@ -1,0 +1,30 @@
+{
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio Group",
+  "description": "Native radio semantics, drawn on the theme.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/radio_group.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/radio_group.rs",
+      "sha256": "b56e166ee55746379bb29503451d4e6d3a43e8e05a325a267400ddb1dd065bd5",
+      "content": "use ndekoui_gpui::control;\nuse ndekoui_gpui::control::entering;\nuse ndekoui_gpui::motion::use_transition_status;\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::radio_group::{Radio, RadioGroup as RadioGroupPrimitive, RadioGroupScope};\n\nconst LEAVE_MS: f64 = 100.0;\n\nfn radio_group() -> Look {\n    Look::new().grid().gap_3()\n}\n\nfn edge_of_checked(fill: Hsla) -> Hsla {\n    if theme().is_dark {\n        return mix(white(), fill, 0.15);\n    }\n    mix(black(), fill, 0.15)\n}\n\nfn filled(look: Look) -> Look {\n    look.using(|look, vars| {\n        let fill = vars.color_or(\"primary\", theme().primary);\n        look.bg(fill).ring_color(edge_of_checked(fill))\n    })\n}\n\nfn item() -> Look {\n    let theme = theme();\n    let ink = theme.foreground;\n    let shade = BoxShadow::new(px(0.0), px(1.0), black().opacity(0.05)).blur_radius(px(2.0));\n    let halo = theme.ring.opacity(0.25);\n    Look::new()\n        .peer(\"peer\")\n        .flex()\n        .size_4()\n        .flex_shrink_0()\n        .cursor_pointer()\n        .items_center()\n        .justify_center()\n        .rounded_full()\n        .bg(theme.card)\n        .shadow_css(&[shade])\n        .ring(theme.hairline, ink.opacity(0.2))\n        .transition(Moves::COLORS | Moves::SHADOW, 150, Curve::Default)\n        .focus_visible(move |look| look.ring(px(3.0), halo))\n        .disabled(|look| look.cursor_not_allowed().opacity(0.5))\n        .when_data(\"checked\", filled)\n        .dark(move |look| {\n            look.bg(ink.opacity(0.04))\n                .ring_color(ink.opacity(0.25))\n                .focus_visible(move |look| look.ring_color(halo))\n                .when_data(\"checked\", filled)\n        })\n}\n\nfn faded(look: Look) -> Look {\n    look.scale(0.6).opacity(0.0)\n}\n\nfn indicator() -> Look {\n    Look::new()\n        .size_1p5()\n        .rounded_full()\n        .bg(white())\n        .transition(Moves::MOVE | Moves::OPACITY, 150, Curve::OutStrong)\n        .ending(|look| faded(look).transition_duration(100))\n}\n\ncontrol! {\n    RadioGroup as \"radio-group\" {\n        props {\n            disabled: bool = false,\n            read_only: bool = false,\n            required: bool = false,\n        }\n        texts { value, default_value, name }\n        events { on_value_change(String), on_mouse_leave(()) }\n    }\n}\n\nimpl RenderOnce for RadioGroup {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        RadioGroupPrimitive::new()\n            .attributes(self.attributes)\n            .look(cn([radio_group(), self.look]))\n            .disabled(self.disabled)\n            .read_only(self.read_only)\n            .required(self.required)\n            .when_some(self.value, RadioGroupPrimitive::value)\n            .when_some(self.default_value, RadioGroupPrimitive::default_value)\n            .when_some(self.name, RadioGroupPrimitive::name)\n            .when_some(self.on_value_change, |group, on_value_change| {\n                group.on_value_change(move |value| on_value_change.call(value))\n            })\n            .when_some(self.on_mouse_leave, |group, on_mouse_leave| {\n                group.on_mouse_leave(move |()| on_mouse_leave.call(()))\n            })\n            .children(self.children)\n    }\n}\n\ncontrol! {\n    RadioGroupItem as \"radio-group-item\" {\n        props {\n            disabled: bool = false,\n            read_only: bool = false,\n            required: bool = false,\n        }\n        texts { value }\n    }\n}\n\nfn draw_dot(window: &mut Window, cx: &mut App, is_checked: bool) -> Option<Boxed> {\n    let presence = use_transition_status(window, cx, is_checked, LEAVE_MS);\n    if !presence.is_mounted() {\n        return None;\n    }\n    let look = entering(presence, indicator(), faded);\n    let dot = div()\n        .id(\"radio-group-indicator\")\n        .look(look)\n        .data(\"slot=radio-group-indicator\", true)\n        .data(\"ending-style\", presence.ending_style());\n    Some(dot)\n}\n\nimpl RenderOnce for RadioGroupItem {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let group = use_context::<RadioGroupScope>(window, cx);\n        let value = self.value.unwrap_or_default();\n        let is_checked = group.picked.get().as_ref() == Some(&value);\n        let dot = draw_dot(window, cx, is_checked);\n        Radio::new()\n            .attributes(self.attributes)\n            .look(cn([item(), self.look]))\n            .disabled(self.disabled)\n            .read_only(self.read_only)\n            .required(self.required)\n            .value(value)\n            .children(dot)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

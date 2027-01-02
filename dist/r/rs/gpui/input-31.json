@@ -1,0 +1,32 @@
+{
+  "name": "input-31",
+  "type": "registry:component",
+  "title": "Input with overlapping label",
+  "description": "A small label sitting on the top edge of the field.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_31.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_31.rs",
+      "sha256": "36cced65ba576ba693faab56aeaf6f2a3d141e814a0f34835c4263d85f1a1045",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::recipes::ControlSize;\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\npub struct Input31 {\n    key: Key,\n}\n\ncomponent!(Input31);\nndekoui_gpui::default_new!(Input31);\n\n#[allow(dead_code)]\nimpl Input31 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input31 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().relative().w_full().max_w_80())\n            .child(\n                FieldLabel::new()\n                    .look(\n                        Look::new()\n                            .bg(theme().card)\n                            .absolute()\n                            .left_2()\n                            .top_0()\n                            .z(10)\n                            .translate_y(relative(-0.5))\n                            .px_1()\n                            .text_xs()\n                            .line_height(rems(1.0)),\n                    )\n                    .child(\"Email\"),\n            )\n            .child(\n                Input::new()\n                    .size(ControlSize::Lg)\n                    .r#type(\"email\")\n                    .placeholder(\"you@example.com\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

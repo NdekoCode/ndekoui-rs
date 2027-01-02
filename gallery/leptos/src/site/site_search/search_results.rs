@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{
-    ArrowRightIcon, BlocksIcon, BookOpenIcon, BoxIcon, ComponentIcon, HistoryIcon, Icon, IconProps,
-    LayoutGridIcon, MotionIcon, PanelsTopLeftIcon, XIcon,
+    ArrowRightIcon, BlocksIcon, BookIcon, BookOpenIcon, BoxIcon, ComponentIcon, HistoryIcon, Icon,
+    IconProps, LayoutGridIcon, PanelsTopLeftIcon, XIcon,
 };
 
 use super::search_copy::{
@@ -21,7 +21,7 @@ fn kind_icon_of(kind: SearchKind) -> Icon {
         SearchKind::Component => ComponentIcon,
         SearchKind::Block => BlocksIcon,
         SearchKind::Template => PanelsTopLeftIcon,
-        SearchKind::Motion => MotionIcon,
+        SearchKind::Guide => BookIcon,
     }
 }
 

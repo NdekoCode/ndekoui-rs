@@ -1,0 +1,34 @@
+{
+  "name": "tabs-09",
+  "type": "registry:component",
+  "title": "Pill tabs with icons",
+  "description": "A primary pill slides between tabs that carry an icon.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/scroll-area.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/tabs.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/tabs/tabs_09.rs",
+      "type": "registry:component",
+      "target": "src/components/tabs/tabs_09.rs",
+      "sha256": "902735e4a7a20b82df3a8fcbfaa2fab7171a95554814a7bff280a574e13dcc55",
+      "content": "use ndekoui_gpui::icons::{BoxIcon, HouseIcon, Icon, PanelsTopLeftIcon};\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::tabs::{TabsIndicator as TabsIndicatorPrimitive, TabsList as TabsListPrimitive};\n\nuse crate::components::ui::animated_size::AnimatedSize;\nuse crate::components::ui::scroll_area::ScrollArea;\nuse crate::components::ui::tabs::{Tabs, TabsPanel, TabsTab};\n\nstruct Tab {\n    value: &'static str,\n    label: &'static str,\n    icon: Icon,\n    content: &'static str,\n}\n\nconst TABS: [Tab; 3] = [\n    Tab {\n        value: \"overview\",\n        label: \"Overview\",\n        icon: HouseIcon,\n        content: \"Open tasks, recent activity and the next deadlines.\",\n    },\n    Tab {\n        value: \"projects\",\n        label: \"Projects\",\n        icon: PanelsTopLeftIcon,\n        content: \"Three active projects, sorted by their latest update.\",\n    },\n    Tab {\n        value: \"packages\",\n        label: \"Packages\",\n        icon: BoxIcon,\n        content: \"Packages published from this workspace, with their latest version.\",\n    },\n];\n\nfn indicator_look() -> Look {\n    Look::new()\n        .pointer_events_none()\n        .absolute()\n        .top_0()\n        .left_0()\n        .using(|look, vars| {\n            look.h(vars.px(\"active-tab-height\"))\n                .w(vars.px(\"active-tab-width\"))\n                .translate_x(vars.px(\"active-tab-left\"))\n        })\n        .rounded_full()\n        .bg(theme().primary)\n        .transition(Moves::MOVE | Moves::SIZE, 200, Curve::OutStrong)\n}\n\nfn tab_look() -> Look {\n    Look::new()\n        .h_7()\n        .rounded_full()\n        .px_3()\n        .when_data(\"active\", |look| look.text_color(theme().primary_foreground))\n}\n\npub struct Tabs09 {\n    key: Key,\n}\n\ncomponent!(Tabs09);\nndekoui_gpui::default_new!(Tabs09);\n\n#[allow(dead_code)]\nimpl Tabs09 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Tabs09 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Tabs::new()\n            .look(Look::new().w_full().min_w_0())\n            .default_value(\"overview\")\n            .child(\n                ScrollArea::new().child(\n                    TabsListPrimitive::new()\n                        .look(\n                            Look::new()\n                                .relative()\n                                .mb_2p5()\n                                .flex()\n                                .items_center()\n                                .gap_1(),\n                        )\n                        .children(TABS.iter().map(|tab| {\n                            TabsTab::new()\n                                .key(tab.value)\n                                .look(tab_look())\n                                .value(tab.value)\n                                .child(\n                                    (tab.icon)\n                                        .draw()\n                                        .look(Look::new().ml_neg_0p5().opacity(0.6))\n                                        .into_any_element(),\n                                )\n                                .child(tab.label)\n                        }))\n                        .child(TabsIndicatorPrimitive::new().look(indicator_look())),\n                ),\n            )\n            .child(AnimatedSize::new().children(TABS.iter().map(|tab| {\n                TabsPanel::new().key(tab.value).value(tab.value).child(\n                    div()\n                        .look(\n                            Look::new()\n                                .text_color(theme().muted_foreground)\n                                .px_4()\n                                .pb_4()\n                                .text_center()\n                                .text_xs()\n                                .line_height(rems(1.0)),\n                        )\n                        .child(tab.content),\n                )\n            })))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tabs"
+  ]
+}

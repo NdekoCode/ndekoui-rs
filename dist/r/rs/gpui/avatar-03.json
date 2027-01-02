@@ -1,0 +1,32 @@
+{
+  "name": "avatar-03",
+  "type": "registry:component",
+  "title": "Placeholder avatar",
+  "description": "A user icon for an account with no photo and no name yet.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/avatar/avatar_03.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_03.rs",
+      "sha256": "4bbb4113e2461982db4019171a909acdd5ab45851a1817452c75ac10c263ac2f",
+      "content": "use ndekoui_gpui::icons::UserRoundIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::{Avatar, AvatarFallback};\n\npub struct Avatar03 {\n    key: Key,\n}\n\ncomponent!(Avatar03);\nndekoui_gpui::default_new!(Avatar03);\n\n#[allow(dead_code)]\nimpl Avatar03 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Avatar03 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Avatar::new().child(\n            AvatarFallback::new()\n                .child(UserRoundIcon::new().look(Look::new().size_4().opacity(0.6))),\n        )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

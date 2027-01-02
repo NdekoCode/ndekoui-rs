@@ -1,0 +1,32 @@
+{
+  "name": "tooltip-01",
+  "type": "registry:component",
+  "title": "Basic tooltip",
+  "description": "A short hint that says what the button does not show.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/tooltip.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/tooltip/tooltip_01.rs",
+      "type": "registry:component",
+      "target": "src/components/tooltip/tooltip_01.rs",
+      "sha256": "fba919cf2d7bbb615f9198315678fcf20bface01107057c2aba55bdacfe43a3d",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\npub struct Tooltip01 {\n    key: Key,\n}\n\ncomponent!(Tooltip01);\nndekoui_gpui::default_new!(Tooltip01);\n\n#[allow(dead_code)]\nimpl Tooltip01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Tooltip01 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let number_value = 0u32;\n        let look = button_variants(ButtonVariant::Outline, ButtonSize::Sm);\n        Tooltip::new()\n            .child(\n                TooltipTrigger::new()\n                    .look(look)\n                    .delay(number_value)\n                    .child(\"Publish\"),\n            )\n            .child(TooltipContent::new().child(\"Anyone with the link can view it\"))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tooltip"
+  ]
+}

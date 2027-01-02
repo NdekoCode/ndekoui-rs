@@ -1,0 +1,40 @@
+{
+  "name": "ctas-01",
+  "type": "registry:block",
+  "title": "Call to action band",
+  "description": "One lifted band with a title, a short line and a single primary action, stacked on phones.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/wash.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/blocks/ctas/ctas_01/mod.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/ctas_01/mod.rs",
+      "sha256": "5d37229d081cbf656562215100e1300bc8cfc88c8ef7bc6d5b875f100217c284",
+      "content": "pub mod data;\n\nuse ndekoui_gpui::icons::ArrowRightIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize};\nuse crate::components::ui::wash::Wash;\n\nuse self::data::BAND;\n\npub struct Ctas01 {\n    key: Key,\n}\n\ncomponent!(Ctas01);\nndekoui_gpui::default_new!(Ctas01);\n\n#[allow(dead_code)]\nimpl Ctas01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Ctas01 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(\n                Look::new()\n                    .px_4()\n                    .py_12()\n                    .sm(|look| look.px_6().py_16())\n                    .lg(|look| look.px_8()),\n            )\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .surface_brand()\n                            .relative()\n                            .mx_auto()\n                            .flex()\n                            .max_w(rems(72.0))\n                            .flex_col()\n                            .items_start()\n                            .gap_6()\n                            .rounded(theme().radius_2xl)\n                            .p_6()\n                            .sm(|look| look.p_10())\n                            .md(|look| look.flex_row().items_center().justify_between().gap_10()),\n                    )\n                    .child(Wash::new())\n                    .child(\n                        div()\n                            .look(Look::new().flex().max_w(rems(36.0)).flex_col().gap_2())\n                            .child(\n                                div()\n                                    .look(\n                                        Look::new()\n                                            .text_2xl()\n                                            .line_height(rems(2.0))\n                                            .font_weight(FontWeight::SEMIBOLD)\n                                            .balance()\n                                            .sm(|look| look.text_3xl().line_height(rems(2.25))),\n                                    )\n                                    .child(BAND.title),\n                            )\n                            .child(\n                                div()\n                                    .look(\n                                        Look::new()\n                                            .text_color(theme().muted_foreground)\n                                            .text_base()\n                                            .line_height(rems(1.5)),\n                                    )\n                                    .child(BAND.description),\n                            ),\n                    )\n                    .child(\n                        Button::new()\n                            .look(Look::new().flex_shrink_0())\n                            .size(ButtonSize::Lg)\n                            .href(\"#\")\n                            .child(BAND.action)\n                            .child(ArrowRightIcon::new()),\n                    ),\n            )\n    }\n}\n"
+    },
+    {
+      "path": "registry/gpui/blocks/ctas/ctas_01/data.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/ctas_01/data.rs",
+      "sha256": "cddeb57459226f4b509446a616c0a1baa58472c43f5b5a897966dfc243981fc5",
+      "content": "#[derive(Clone)]\npub struct Band {\n    pub title: &'static str,\n    pub description: &'static str,\n    pub action: &'static str,\n}\n\npub const BAND: Band = Band {\n    title: \"Bring Monday’s plan onto one board\",\n    description: \"Import cards from a spreadsheet or start from a template. Your first board stays free for as long as you use it.\",\n    action: \"Create your first board\",\n};\n"
+    }
+  ],
+  "categories": [
+    "blocks",
+    "ctas"
+  ]
+}

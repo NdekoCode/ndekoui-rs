@@ -6,6 +6,7 @@ use std::path::{Component, Path, PathBuf};
 use sha2::{Digest, Sha256};
 
 use crate::registry::{Item, ItemFile};
+use crate::writes::Writes;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Action {
@@ -74,17 +75,12 @@ pub fn plan(root: &Path, items: Vec<Item>, overwrite: bool) -> Result<Vec<Step>,
     Ok(steps)
 }
 
-pub fn apply(steps: &[Step]) -> Result<(), String> {
+pub fn apply(steps: &[Step], writes: &mut Writes) -> Result<(), String> {
     for step in steps {
         if !step.action.writes() {
             continue;
         }
-        if let Some(folder) = step.path.parent() {
-            fs::create_dir_all(folder)
-                .map_err(|error| format!("Cannot create the folder of {}: {error}", step.target))?;
-        }
-        fs::write(&step.path, &step.content)
-            .map_err(|error| format!("Cannot write {}: {error}", step.target))?;
+        writes.write(&step.path, &step.target, &step.content)?;
     }
     Ok(())
 }
@@ -188,7 +184,7 @@ fn action_for(path: &Path, file: &ItemFile, overwrite: bool) -> Result<Action, S
     Ok(Action::Keep)
 }
 
-fn sha256_hex(bytes: &[u8]) -> String {
+pub fn sha256_hex(bytes: &[u8]) -> String {
     let digest = Sha256::digest(bytes);
     let mut pairs = Vec::new();
     for byte in digest.iter() {

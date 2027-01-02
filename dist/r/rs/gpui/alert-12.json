@@ -1,0 +1,36 @@
+{
+  "name": "alert-12",
+  "type": "registry:component",
+  "title": "Tinted error alert with list",
+  "description": "The unmet password rules on the soft destructive pair.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/status-orb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/alert/alert_12.rs",
+      "type": "registry:component",
+      "target": "src/components/alert/alert_12.rs",
+      "sha256": "2fac66a6f373fd3cb40208487494c4c4633e989222141430fb6e95494aaa79a0",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\nfn requirement(text: &'static str) -> impl IntoElement {\n    let dot = Look::new()\n        .absolute()\n        .left_0()\n        .top_2()\n        .size_1()\n        .rounded_full()\n        .using(|look, vars| look.bg(vars.current()));\n    div()\n        .look(Look::new().relative().pl(px(18.0)))\n        .child(div().look(dot))\n        .child(text)\n}\n\npub struct Alert12 {\n    key: Key,\n}\n\ncomponent!(Alert12);\nndekoui_gpui::default_new!(Alert12);\n\n#[allow(dead_code)]\nimpl Alert12 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Alert12 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(\n                Look::new()\n                    .bg(theme().destructive.opacity(0.1))\n                    .text_color(theme().destructive_ink)\n                    .ring(theme().hairline, theme().destructive.opacity(0.25))\n                    .flex()\n                    .items_start()\n                    .gap_3()\n                    .rounded(theme().radius_xl)\n                    .px_4()\n                    .py_3(),\n            )\n            .role(Role::Alert)\n            .child(\n                StatusOrb::new()\n                    .tone(StatusOrbTone::Error)\n                    .size(StatusOrbSize::Sm),\n            )\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .flex()\n                            .flex_grow_1()\n                            .flex_col()\n                            .gap_1()\n                            .py_0p5()\n                            .text_size(px(13.0))\n                            .line_height(rems(1.25)),\n                    )\n                    .child(\n                        div()\n                            .look(Look::new().font_weight(FontWeight::MEDIUM))\n                            .child(\"Password does not meet the requirements:\"),\n                    )\n                    .child(\n                        div()\n                            .look(Look::new().opacity(0.8))\n                            .role(Role::List)\n                            .child(requirement(\"At least 8 characters\"))\n                            .child(requirement(\"At least one special character\")),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "alert"
+  ]
+}

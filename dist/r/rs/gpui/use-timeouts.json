@@ -1,0 +1,27 @@
+{
+  "name": "use-timeouts",
+  "type": "registry:hook",
+  "title": "Use timeouts",
+  "description": "The use-timeouts hook used by ndekoui components.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/gpui/hooks/use_timeouts.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_timeouts.rs",
+      "sha256": "82c6d6f672d6ef4c8d563ad2fc9302f94bd9c32261780eee60e368980bed56a3",
+      "content": "use ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::time::wait_ms;\n\n#[derive(Clone, Copy)]\nstruct PendingTimer {\n    number: u64,\n    task: Task,\n}\n\n#[derive(Clone, Copy, PartialEq)]\npub struct Timeouts {\n    pending: CopyValue<Vec<PendingTimer>>,\n    next_number: CopyValue<u64>,\n}\n\nimpl Timeouts {\n    pub fn schedule(&self, task: impl FnOnce() + 'static, delay: u64) {\n        let Ok(mut next) = self.next_number.try_write() else {\n            return;\n        };\n        let number = take_number(&mut next);\n        drop(next);\n        let pending = self.pending;\n        let waiting = async move {\n            wait_ms(delay).await;\n            forget(pending, number);\n            task();\n        };\n        let spawned = spawn(waiting);\n        let timer = PendingTimer {\n            number,\n            task: spawned,\n        };\n        let Ok(mut timers) = pending.try_write() else {\n            spawned.cancel();\n            return;\n        };\n        timers.push(timer);\n    }\n\n    pub fn clear_all(&self) {\n        let Ok(mut timers) = self.pending.try_write() else {\n            return;\n        };\n        let cleared = std::mem::take(&mut *timers);\n        drop(timers);\n        for timer in cleared {\n            timer.task.cancel();\n        }\n    }\n}\n\nfn take_number(next: &mut u64) -> u64 {\n    let number = *next;\n    *next += 1;\n    number\n}\n\nfn forget(pending: CopyValue<Vec<PendingTimer>>, number: u64) {\n    let Ok(mut timers) = pending.try_write() else {\n        return;\n    };\n    timers.retain(|timer| timer.number != number);\n}\n\n#[track_caller]\npub fn use_timeouts(window: &mut Window, cx: &mut App) -> Timeouts {\n    let timeouts = use_hook(window, cx, || Timeouts {\n        pending: CopyValue::new(Vec::new()),\n        next_number: CopyValue::new(0),\n    });\n    use_drop(window, cx, move || timeouts.clear_all());\n    timeouts\n}\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

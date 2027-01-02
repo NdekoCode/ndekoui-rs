@@ -50,9 +50,10 @@ const DIGIT_CLASS: &str = "relative inline-flex overflow-y-clip";
 
 const STRIP_CLASS: &str = "absolute inset-x-0 top-0 text-center whitespace-pre transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none";
 
+/// A format that cannot be written shows the number plainly.
 fn formatter_of(locale: NumberLocale, format: &NumberFormatOptions) -> NumberFormat {
     let formatter = NumberFormat::new(locale, format);
-    formatter.unwrap_or_else(|error| panic!("MotionNumber's format is invalid: {error}"))
+    formatter.unwrap_or_else(|_| NumberFormat::plain(locale))
 }
 
 fn drawn_text_of(text: Option<String>) -> Option<String> {

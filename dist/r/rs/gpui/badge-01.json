@@ -1,0 +1,31 @@
+{
+  "name": "badge-01",
+  "type": "registry:component",
+  "title": "Badge",
+  "description": "The default badge on the soft brand pair.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/badge/badge_01.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_01.rs",
+      "sha256": "aa4ebb9e3e2be6e19789503690424e536c41983addf0550a4b1e27924c2e49f1",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\npub struct Badge01 {\n    key: Key,\n}\n\ncomponent!(Badge01);\nndekoui_gpui::default_new!(Badge01);\n\n#[allow(dead_code)]\nimpl Badge01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Badge01 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Badge::new().child(\"Beta\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

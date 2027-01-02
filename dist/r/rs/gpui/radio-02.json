@@ -1,0 +1,32 @@
+{
+  "name": "radio-02",
+  "type": "registry:component",
+  "title": "Coloured radio group",
+  "description": "A radio group whose picked option takes the info hue.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/radio-group.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/radio/radio_02.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_02.rs",
+      "sha256": "e113425d789f32612d5fe931d1a665279365486af456f6e813e783dbf322dc7a",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\n#[derive(Clone)]\nstruct DensityOption {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst DENSITY_OPTIONS: [DensityOption; 3] = [\n    DensityOption {\n        value: \"comfortable\",\n        label: \"Comfortable\",\n    },\n    DensityOption {\n        value: \"compact\",\n        label: \"Compact\",\n    },\n    DensityOption {\n        value: \"spacious\",\n        label: \"Spacious\",\n    },\n];\n\npub struct Radio02 {\n    key: Key,\n}\n\ncomponent!(Radio02);\nndekoui_gpui::default_new!(Radio02);\n\n#[allow(dead_code)]\nimpl Radio02 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Radio02 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        RadioGroup::new()\n            .look(\n                Look::new()\n                    .var(\"primary\", theme().info)\n                    .var(\"ring\", theme().info),\n            )\n            .default_value(\"comfortable\")\n            .aria_label(\"Row density\")\n            .children(DENSITY_OPTIONS.iter().map(|option| {\n                let item_id = format!(\"{id}-{}\", option.value);\n                div()\n                    .id(option.value)\n                    .look(Look::new().flex().items_center().gap_2())\n                    .child(\n                        RadioGroupItem::new()\n                            .value(option.value)\n                            .id(item_id.clone()),\n                    )\n                    .child(Label::new().r#for(item_id).child(option.label))\n                    .into_any_element()\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

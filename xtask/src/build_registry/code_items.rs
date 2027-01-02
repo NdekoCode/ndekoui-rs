@@ -430,7 +430,7 @@ fn files(
     Ok(files)
 }
 
-fn reached_parts(
+pub(super) fn reached_parts(
     workspace: &Path,
     flavour: Flavour,
     owner: &str,
@@ -670,6 +670,27 @@ fn placed_file(
     })
 }
 
+/// The file of a module such as `ui/button`, when it is written.
+pub(super) fn shared_file(
+    workspace: &Path,
+    flavour: Flavour,
+    owner: &str,
+    module: &str,
+) -> Result<Option<ItemFile>, String> {
+    let placed = module.split_once('/');
+    let (folder, name) = placed.ok_or_else(|| format!("{module} is not in a shared folder"))?;
+    let place = PLACES.iter().find(|place| place.folder == folder);
+    let place = place.ok_or_else(|| format!("build-registry has no place for {folder}"))?;
+    let modules = same_paths(name.to_string());
+    let path = registry_path(flavour, place, &modules);
+    let is_written = workspace.join(&path).is_file();
+    if !is_written {
+        return Ok(None);
+    }
+    let file = placed_file(workspace, owner, place, &modules, path)?;
+    Ok(Some(file))
+}
+
 fn plain_file(
     workspace: &Path,
     owner: &str,
@@ -889,7 +910,7 @@ fn check_names(
     Ok(())
 }
 
-fn check_outside_crates(files: &[ItemFile]) -> Result<(), String> {
+pub(super) fn check_outside_crates(files: &[ItemFile]) -> Result<(), String> {
     for file in files {
         for line in file.content.lines() {
             let imported = import_root(line);
@@ -915,11 +936,11 @@ fn import_root(line: &str) -> Option<&str> {
     path.split([':', ';']).next()
 }
 
-fn crate_identifier(crate_name: &str) -> String {
+pub(super) fn crate_identifier(crate_name: &str) -> String {
     crate_name.replace('-', "_")
 }
 
-fn files_name_crate(files: &[ItemFile], identifier: &str) -> bool {
+pub(super) fn files_name_crate(files: &[ItemFile], identifier: &str) -> bool {
     for file in files {
         let names_it = names_crate(&file.content, identifier);
         if names_it {

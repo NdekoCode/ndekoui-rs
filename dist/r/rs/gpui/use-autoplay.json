@@ -1,0 +1,30 @@
+{
+  "name": "use-autoplay",
+  "type": "registry:hook",
+  "title": "Use autoplay",
+  "description": "The use-autoplay hook used by ndekoui components.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/use-agent-run.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/hooks/use_autoplay.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_autoplay.rs",
+      "sha256": "590cd0ca8c95a69c4ef36e4d0b7b86458f3462f45e456d3aaa9808583e6a0bcd",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_gpui::autoplay::{\n    Autoplay, AutoplayGateContext, AutoplayOptions, AutoplayStep, TypingOptions, typing_steps,\n    use_autoplay,\n};\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

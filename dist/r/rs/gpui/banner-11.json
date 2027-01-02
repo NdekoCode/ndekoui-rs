@@ -1,0 +1,34 @@
+{
+  "name": "banner-11",
+  "type": "registry:component",
+  "title": "Newsletter banner",
+  "description": "A centred line that invites a newsletter subscription.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/status-orb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/banner/banner_11.rs",
+      "type": "registry:component",
+      "target": "src/components/banner/banner_11.rs",
+      "sha256": "537f4edf57186032a2965ef701f7df288c1b54a4fdb31b915d678db75c8ad46c",
+      "content": "use ndekoui_gpui::html;\nuse ndekoui_gpui::icons::MailIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::recipes::focus_ring;\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\npub struct Banner11 {\n    key: Key,\n}\n\ncomponent!(Banner11);\nndekoui_gpui::default_new!(Banner11);\n\n#[allow(dead_code)]\nimpl Banner11 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Banner11 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = cn([\n            Look::new()\n                .text_color(theme().primary_ink)\n                .rounded(theme().radius_sm)\n                .font_weight(FontWeight::MEDIUM)\n                .underline()\n                .hover(|look| look.text_decoration_none()),\n            focus_ring(),\n        ]);\n        div()\n            .look(\n                Look::new()\n                    .bg(theme().card)\n                    .ring(theme().hairline, theme().border)\n                    .w_full()\n                    .rounded(theme().radius_xl)\n                    .px_4()\n                    .py_2p5()\n                    .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04))\n                        .blur_radius(px(2.0))]),\n            )\n            .child(\n                div()\n                    .look(Look::new().flex().items_center().justify_center().gap_3())\n                    .child(\n                        StatusOrb::new()\n                            .tone(StatusOrbTone::Brand)\n                            .size(StatusOrbSize::Sm)\n                            .glyph(MailIcon::new().stroke_width(2.25).into_any_element()),\n                    )\n                    .child(\n                        html::inline()\n                            .look(Look::new().text_size(px(13.0)))\n                            .child(\"Subscribe to our newsletter and get 10% off your first order\")\n                            .child(\" \")\n                            .child(\n                                div()\n                                    .look(Look::new().text_color(theme().muted_foreground).mx_1())\n                                    .data(\"aria-hidden\", true)\n                                    .child(\"·\"),\n                            )\n                            .child(\" \")\n                            .child(html::anchor().look(look).href(\"#\").child(\"Subscribe\")),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "banner"
+  ]
+}

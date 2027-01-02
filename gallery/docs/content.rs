@@ -1,5 +1,7 @@
 use crate::docs::docs_example_at;
+use crate::docs::motion::{motion_example_path_of, motion_path_of};
 
+use super::gpui::{GPUI, GPUI_ITEM};
 use super::introduction::INTRODUCTION;
 use super::of_this_gallery;
 use super::pages::{NAVIGATION, PAGES};
@@ -8,7 +10,13 @@ const DOCS_ROUTE: &str = "/docs";
 
 const TITLE_LEVEL: u8 = 1;
 
+const SECTION_LEVEL: u8 = 2;
+
 const STEP_LEVEL: u8 = 3;
+
+const INSTALLATION_SLUG: &str = "installation";
+
+const PROPS_ID: &str = "component-api";
 
 #[allow(dead_code, reason = "each gallery reads its own side")]
 #[derive(PartialEq)]
@@ -31,7 +39,6 @@ pub enum Inline {
         children: &'static [Inline],
     },
     Break,
-    MotionCount,
 }
 
 #[derive(PartialEq)]
@@ -83,8 +90,6 @@ pub enum Block {
     },
     Section(&'static [Block]),
     Preview(Example),
-    MotionHighlights,
-    MotionIndex,
     ByFlavour(ByFlavour<&'static [Block]>),
 }
 
@@ -115,16 +120,18 @@ pub struct Heading {
     pub label: &'static str,
 }
 
+/// An animated component has its page among the components, a guide among the docs.
 pub fn docs_path_of(slug: &str) -> String {
     if slug.is_empty() {
         return DOCS_ROUTE.to_string();
     }
-    format!("{DOCS_ROUTE}/{slug}")
+    let motion_path = motion_path_of(slug);
+    motion_path.unwrap_or_else(|| format!("{DOCS_ROUTE}/{slug}"))
 }
 
 pub fn example_path_of(slug: &str, example: &Example) -> String {
-    let name = example.name;
-    format!("/view/docs/{slug}/{name}")
+    let path = motion_example_path_of(slug, example.name);
+    path.unwrap_or_default()
 }
 
 pub fn is_example_shown(slug: &str, example: &Example) -> bool {
@@ -161,14 +168,13 @@ fn is_page_shown(page: &DocsPage) -> bool {
     is_section_shown(page.slug, page.blocks)
 }
 
-// NOTE: the introduction is written by hand, so it stands in for the one the converter writes in `PAGES`.
+// NOTE: two pages are written by hand: the introduction, which stands in for the one the converter writes in `PAGES`, and the GPUI page.
 pub fn docs_page_at(path: &str) -> Option<&'static DocsPage> {
     if path == DOCS_ROUTE {
         return Some(&INTRODUCTION);
     }
-    let is_docs_path = path.starts_with(DOCS_ROUTE);
-    if !is_docs_path {
-        return None;
+    if path == docs_path_of(GPUI.slug) {
+        return Some(&GPUI);
     }
     let page = PAGES.iter().find(|page| docs_path_of(page.slug) == path)?;
     if !is_page_shown(page) {
@@ -193,24 +199,52 @@ fn is_item_shown(item: &NavItem) -> bool {
 
 pub fn shown_items_of(group: &'static NavGroup) -> Vec<&'static NavItem> {
     let items = group.items.iter();
-    items.filter(|item| is_item_shown(item)).collect()
+    let mut items: Vec<_> = items.filter(|item| is_item_shown(item)).collect();
+    let installation = items.iter().position(|item| item.slug == INSTALLATION_SLUG);
+    if let Some(place) = installation {
+        items.insert(place + 1, &GPUI_ITEM);
+    }
+    items
 }
 
-pub fn shown_groups() -> Vec<&'static NavGroup> {
-    let groups = NAVIGATION.iter();
-    groups
-        .filter(|group| !shown_items_of(group).is_empty())
-        .collect()
+// NOTE: the first group of the navigation holds the guides, the others name the animated components.
+pub fn guide_groups() -> impl Iterator<Item = &'static NavGroup> {
+    NAVIGATION.iter().take(1)
 }
 
-// NOTE: the first group holds the guides, the others the motion components.
-pub fn motion_groups() -> Vec<&'static NavGroup> {
-    shown_groups().into_iter().skip(1).collect()
+fn first_shown_in(slug: &str, blocks: &'static [Block]) -> Option<&'static Example> {
+    blocks.iter().find_map(|block| match block {
+        Block::Preview(example) => is_example_shown(slug, example).then_some(example),
+        Block::Section(blocks) => first_shown_in(slug, blocks),
+        _ => None,
+    })
 }
 
-pub fn motion_count() -> usize {
-    let groups = motion_groups().into_iter();
-    groups.map(|group| shown_items_of(group).len()).sum()
+/// The example an animated component shows on its tile: the first one of its page.
+pub fn first_example_of(slug: &str) -> Option<&'static Example> {
+    let page = PAGES.iter().find(|page| page.slug == slug)?;
+    first_shown_in(slug, page.blocks)
+}
+
+fn opens_props(block: &Block) -> bool {
+    matches!(block, Block::Heading { id, .. } if *id == PROPS_ID)
+}
+
+fn opens_section(block: &Block) -> bool {
+    matches!(block, Block::Heading { level, .. } if *level == SECTION_LEVEL)
+}
+
+/// The props of an animated component: what its page says between their heading and the next section.
+pub fn props_of(slug: &str) -> &'static [Block] {
+    let Some(page) = PAGES.iter().find(|page| page.slug == slug) else {
+        return &[];
+    };
+    let Some(opening) = page.blocks.iter().position(opens_props) else {
+        return &[];
+    };
+    let blocks = &page.blocks[opening + 1..];
+    let end = blocks.iter().position(opens_section);
+    &blocks[..end.unwrap_or(blocks.len())]
 }
 
 pub fn headings_of(page: &DocsPage, shows_manual: bool) -> Vec<Heading> {
@@ -269,9 +303,7 @@ fn collect_headings(
             | Block::Source { .. }
             | Block::Command { .. }
             | Block::Install { .. }
-            | Block::Preview(_)
-            | Block::MotionHighlights
-            | Block::MotionIndex => {}
+            | Block::Preview(_) => {}
         }
     }
 }

@@ -1,0 +1,36 @@
+{
+  "name": "alert-06",
+  "type": "registry:component",
+  "title": "Tinted success alert",
+  "description": "The same confirmation drawn on the soft success pair.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/status-orb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/alert/alert_06.rs",
+      "type": "registry:component",
+      "target": "src/components/alert/alert_06.rs",
+      "sha256": "fd5d225012f4d6e2dbcb062a9345b3d8da6f4dc55f18d0d09927cc8ccbb49c73",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\npub struct Alert06 {\n    key: Key,\n}\n\ncomponent!(Alert06);\nndekoui_gpui::default_new!(Alert06);\n\n#[allow(dead_code)]\nimpl Alert06 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Alert06 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(\n                Look::new()\n                    .bg(theme().success.opacity(0.1))\n                    .text_color(theme().success_foreground)\n                    .ring(theme().hairline, theme().success.opacity(0.25))\n                    .flex()\n                    .items_start()\n                    .gap_3()\n                    .rounded(theme().radius_xl)\n                    .px_4()\n                    .py_2p5(),\n            )\n            .role(Role::Status)\n            .child(\n                StatusOrb::new()\n                    .tone(StatusOrbTone::Success)\n                    .size(StatusOrbSize::Sm),\n            )\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .py_0p5()\n                            .text_size(px(13.0))\n                            .line_height(rems(1.25)),\n                    )\n                    .child(\"Your changes have been saved.\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "alert"
+  ]
+}

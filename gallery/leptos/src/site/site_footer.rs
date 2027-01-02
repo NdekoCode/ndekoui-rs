@@ -122,7 +122,7 @@ pub fn SiteFooter() -> impl IntoView {
                                 "ndekoui"
                             </a>
                             <p class="text-muted-foreground text-[13px] text-pretty">
-                                "Open-source components for Leptos and Dioxus that animate every change of state, installed with one command."
+                                "Open-source components for Leptos, Dioxus and GPUI that animate every change of state, installed with one command."
                             </p>
                         </div>
                         <div class="flex items-center gap-2">

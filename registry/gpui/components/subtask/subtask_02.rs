@@ -1,0 +1,353 @@
+use gpui::{KeyDownEvent, Role};
+use ndekoui_gpui::control::prevent_default;
+use ndekoui_gpui::html::WebKey;
+use ndekoui_gpui::icons::{PlusIcon, XIcon};
+use ndekoui_gpui::motion::{
+    PresenceMode, PresenceMotion, PresenceRow, use_presence_list, use_row_presence,
+};
+use ndekoui_gpui::prelude::*;
+use ndekoui_gpui::text_field::FormEvent;
+use ndekoui_gpui::{control, html};
+
+use crate::components::ui::checkbox::Checkbox;
+use crate::components::ui::kbd::Kbd;
+
+use super::parts::motion_parts::{RollingCount, height_presence_of};
+use super::parts::subtask_data::{Subtask, first_subtasks, is_done, with_toggled};
+use super::parts::subtask_parts::{StatusId, StrikeTitle};
+
+const FIRST_COUNT: usize = 3;
+
+const FIRST_FREE_NUMBER: u32 = 230;
+
+fn row_look() -> Look {
+    Look::new()
+        .group("row")
+        .flex()
+        .h_9()
+        .items_center()
+        .gap_3()
+        .rounded(theme().radius_lg)
+        .pl_2()
+        .pr_1()
+        .hover(|look| look.bg(theme().foreground.opacity(0.03)))
+}
+
+fn remove_look() -> Look {
+    Look::new()
+        .text_color(theme().muted_foreground)
+        .flex()
+        .size_7()
+        .flex_shrink_0()
+        .cursor_pointer()
+        .items_center()
+        .justify_center()
+        .rounded(theme().radius_md)
+        .opacity(0.0)
+        .transition(Moves::OPACITY, 150, Curve::Default)
+        .group_focus_within("row", |look| look.opacity(1.0))
+        .group_hover("row", |look| look.opacity(1.0))
+        .hover(|look| {
+            look.bg(theme().foreground.opacity(0.05))
+                .text_color(theme().foreground)
+        })
+        .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25)))
+}
+
+fn add_form_look() -> Look {
+    Look::new()
+        .hairline_border()
+        .border_color(theme().foreground.opacity(0.2))
+        .mt_1()
+        .flex()
+        .h_9()
+        .items_center()
+        .gap_3()
+        .rounded(theme().radius_lg)
+        .border_dashed()
+        .pl_2()
+        .pr_1p5()
+        .transition(Moves::COLORS, 150, Curve::Default)
+        .focus_within(|look| look.border_color(theme().foreground.opacity(0.35)))
+}
+
+fn title_input_look() -> Look {
+    Look::new()
+        .h_8()
+        .min_w_0()
+        .flex_1()
+        .bg(transparent_black())
+        .text_base()
+        .line_height(rems(1.5))
+        .placeholder(|look| look.text_color(theme().muted_foreground))
+        .md(|look| look.text_size(px(13.0)))
+}
+
+fn next_number_of(subtasks: &[Subtask]) -> u32 {
+    let numbers = subtasks.iter().map(|subtask| subtask.number);
+    let highest = numbers.fold(FIRST_FREE_NUMBER, u32::max);
+    highest + 1
+}
+
+fn new_subtask_of(subtasks: &[Subtask], title: &str) -> Subtask {
+    let number = next_number_of(subtasks);
+    Subtask {
+        id: format!("new-{number}"),
+        number,
+        title: title.to_string(),
+        status: StatusId::Todo,
+        assignee_id: None,
+    }
+}
+
+fn without(subtasks: &[Subtask], subtask_id: &str) -> Vec<Subtask> {
+    let left = subtasks.iter().filter(|item| item.id != subtask_id);
+    left.cloned().collect()
+}
+
+fn kbd_look_of(can_add: bool) -> Look {
+    if can_add {
+        return Look::new().transition(Moves::OPACITY, 150, Curve::Default);
+    }
+    cn([
+        Look::new().transition(Moves::OPACITY, 150, Curve::Default),
+        Look::new().opacity(0.0),
+    ])
+}
+
+fn done_label_of(title: &str) -> String {
+    format!("Done: {title}")
+}
+
+fn remove_label_of(title: &str) -> String {
+    format!("Remove {title}")
+}
+
+struct EditableRow {
+    key: Key,
+    subtask: Subtask,
+    presence: PresenceRow,
+    motion: PresenceMotion,
+    on_toggle: EventHandler<String>,
+    on_remove: EventHandler<Subtask>,
+}
+
+component!(EditableRow);
+
+impl EditableRow {
+    #[track_caller]
+    pub fn new(subtask: Subtask, presence: PresenceRow, motion: PresenceMotion) -> Self {
+        Self {
+            key: Key::here(),
+            subtask,
+            presence,
+            motion,
+            on_toggle: Callback::new(|_| {}),
+            on_remove: Callback::new(|_| {}),
+        }
+    }
+
+    pub fn on_toggle(mut self, on_toggle: impl Fn(String) + 'static) -> Self {
+        self.on_toggle = Callback::new(on_toggle);
+        self
+    }
+
+    pub fn on_remove(mut self, on_remove: impl Fn(Subtask) + 'static) -> Self {
+        self.on_remove = Callback::new(on_remove);
+        self
+    }
+}
+
+impl RenderOnce for EditableRow {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let Self {
+            subtask,
+            presence,
+            motion,
+            on_toggle,
+            on_remove,
+            ..
+        } = self;
+
+        let presence = use_row_presence(window, cx, presence, motion);
+        let is_checked = is_done(&subtask);
+        let toggled_id = subtask.id.clone();
+        let removed = subtask.clone();
+        div()
+            .look(cn([Look::new().overflow_hidden(), presence.look()]))
+            .child(
+                div()
+                    .look(row_look())
+                    .child(
+                        Checkbox::new()
+                            .checked(is_checked)
+                            .on_checked_change(move |_| on_toggle.call(toggled_id.clone()))
+                            .aria_label(done_label_of(&subtask.title)),
+                    )
+                    .child(
+                        StrikeTitle::new()
+                            .look(Look::new().flex_1())
+                            .title(subtask.title.clone())
+                            .is_done(is_checked),
+                    )
+                    .child(
+                        html::button()
+                            .look(remove_look())
+                            .on_click(move |_| on_remove.call(removed.clone()))
+                            .aria_label(remove_label_of(&subtask.title))
+                            .child(XIcon::new().look(Look::new().size_3p5())),
+                    ),
+            )
+            .carried(presence)
+    }
+}
+
+pub struct Subtask02 {
+    key: Key,
+}
+
+component!(Subtask02);
+ndekoui_gpui::default_new!(Subtask02);
+
+#[allow(dead_code)]
+impl Subtask02 {
+    #[track_caller]
+    pub fn new() -> Self {
+        Self { key: Key::here() }
+    }
+}
+
+impl RenderOnce for Subtask02 {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let subtasks = use_signal(window, cx, || first_subtasks(FIRST_COUNT));
+        let title = use_signal(window, cx, String::new);
+        let announcement = use_signal(window, cx, String::new);
+        let should_reduce_motion = use_prefers_reduced_motion(window, cx);
+        let motion = height_presence_of(should_reduce_motion());
+        let typed = title();
+        let can_add = !typed.trim().is_empty();
+        let shown = subtasks();
+        let count = shown.len();
+        let list = use_presence_list(
+            window,
+            cx,
+            &shown,
+            |subtask: &Subtask| subtask.id.clone(),
+            PresenceMode::Sync,
+        );
+        let rows = list.rows();
+        let add = move |_: FormEvent| {
+            prevent_default();
+            let trimmed = title.peek().trim().to_string();
+            if trimmed.is_empty() {
+                return;
+            }
+            let subtask = new_subtask_of(&subtasks.peek(), &trimmed);
+            subtasks.write().push(subtask);
+            title.set(String::new());
+            announcement.set(format!("Added {trimmed}"));
+        };
+        let handle_key_down = move |event: KeyDownEvent| {
+            if html::key_of(&event) == WebKey::Escape {
+                title.set(String::new());
+            }
+        };
+        div()
+            .look(Look::new().w_full().max_w(rems(28.0)))
+            .role(Role::Region)
+            .aria_label("Sub-tasks")
+            .child(
+                div()
+                    .look(
+                        Look::new()
+                            .flex()
+                            .items_center()
+                            .justify_between()
+                            .gap_3()
+                            .px_2(),
+                    )
+                    .child(
+                        div()
+                            .look(
+                                Look::new()
+                                    .text_sm()
+                                    .line_height(rems(1.25))
+                                    .font_weight(FontWeight::MEDIUM),
+                            )
+                            .child("Sub-tasks"),
+                    )
+                    .child(
+                        html::inline()
+                            .look(
+                                Look::new()
+                                    .text_color(theme().muted_foreground)
+                                    .text_xs()
+                                    .line_height(rems(1.0)),
+                            )
+                            .child(RollingCount::new().value(count))
+                            .child(" in this task"),
+                    ),
+            )
+            .child(
+                div()
+                    .look(Look::new().mt_2())
+                    .role(Role::List)
+                    .children(rows.into_iter().map(|row| {
+                        EditableRow::new(row.item, row.presence, motion)
+                            .key(row.key)
+                            .on_toggle({
+                                move |subtask_id: String| {
+                                    let next = with_toggled(&subtasks.peek(), &subtask_id);
+                                    subtasks.set(next);
+                                }
+                            })
+                            .on_remove({
+                                move |subtask: Subtask| {
+                                    let next = without(&subtasks.peek(), &subtask.id);
+                                    subtasks.set(next);
+                                    announcement.set(format!("Removed {}", subtask.title));
+                                }
+                            })
+                    })),
+            )
+            .child(control::form(
+                add,
+                div()
+                    .look(add_form_look())
+                    .child(
+                        PlusIcon::new().look(
+                            Look::new()
+                                .text_color(theme().muted_foreground)
+                                .size_4()
+                                .flex_shrink_0(),
+                        ),
+                    )
+                    .child(
+                        html::input()
+                            .look(title_input_look())
+                            .value(typed)
+                            .on_input(move |event| title.set(event.value()))
+                            .on_key_down(handle_key_down)
+                            .aria_label("New sub-task title")
+                            .placeholder("Add a sub-task"),
+                    )
+                    .child(
+                        Kbd::new()
+                            .look(kbd_look_of(can_add))
+                            .data("aria-hidden", true)
+                            .child("Enter"),
+                    )
+                    .child(
+                        html::button()
+                            .look(Look::new().sr_only())
+                            .r#type("submit")
+                            .child("Add sub-task"),
+                    ),
+            ))
+            .child(
+                div()
+                    .look(Look::new().sr_only())
+                    .child(announcement.to_string()),
+            )
+    }
+}

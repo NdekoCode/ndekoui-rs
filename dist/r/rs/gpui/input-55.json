@@ -1,0 +1,32 @@
+{
+  "name": "input-55",
+  "type": "registry:component",
+  "title": "Masked input",
+  "description": "A license plate field that follows a fixed pattern.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_55.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_55.rs",
+      "sha256": "7f2f56bcdd2e627f21109ff8e817316239397d5ebd990cbfb024909ecd6f1e06",
+      "content": "use ndekoui_gpui::input_mask::use_mask_input;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nconst PLATE_MASK: &str = \"AA99 AAA\";\n\nconst PLATE_PLACEHOLDER: &str = \"\";\n\npub struct Input55 {\n    key: Key,\n}\n\ncomponent!(Input55);\nndekoui_gpui::default_new!(Input55);\n\n#[allow(dead_code)]\nimpl Input55 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input55 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let plate = use_mask_input(window, cx, PLATE_MASK, PLATE_PLACEHOLDER);\n\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"License plate\"))\n            .child(\n                Input::new()\n                    .placeholder(\"AB12 CDE\")\n                    .on_mounted(move |focus| plate.on_mounted(focus)),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

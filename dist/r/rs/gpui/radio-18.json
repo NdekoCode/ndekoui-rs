@@ -1,0 +1,31 @@
+{
+  "name": "radio-18",
+  "type": "registry:component",
+  "title": "Score scale",
+  "description": "A joined scale from 0 to 5 with its two ends named below.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/radio-group.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/radio/radio_18.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_18.rs",
+      "sha256": "256734264401ad840e2b7409a3210c8aedda8523e90c53fb71630e507a8ed4e4",
+      "content": "use ndekoui_gpui::html;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\nconst SCORES: [&str; 6] = [\"0\", \"1\", \"2\", \"3\", \"4\", \"5\"];\n\nfn score_segment_look() -> Look {\n    Look::new()\n        .relative()\n        .flex()\n        .h_8()\n        .flex_1()\n        .cursor_pointer()\n        .items_center()\n        .justify_center()\n        .bg(theme().card)\n        .text_size(px(13.0))\n        .font_weight(FontWeight::MEDIUM)\n        .text_color(theme().foreground)\n        .tabular()\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.05)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().foreground.opacity(0.12))\n        .transition(Moves::SHADOW | Moves::COLORS, 150, Curve::Default)\n        .first(|look| look.rounded_l_full())\n        .last(|look| look.rounded_r_full())\n        .has_data(\"checked\", |look| {\n            look.z(10)\n                .text_color(theme().primary_ink)\n                .ring_color(theme().primary.opacity(0.45))\n        })\n        .has_focus_visible(|look| look.z(10).ring(px(3.0), theme().ring.opacity(0.25)))\n}\n\npub struct Radio18 {\n    key: Key,\n}\n\ncomponent!(Radio18);\nndekoui_gpui::default_new!(Radio18);\n\n#[allow(dead_code)]\nimpl Radio18 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Radio18 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(Look::new().flex().w_full().flex_col().gap_3())\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .text_color(theme().foreground)\n                            .text_size(px(13.0))\n                            .line_height(relative(1.0))\n                            .font_weight(FontWeight::MEDIUM),\n                    )\n                    .child(\"How likely are you to recommend us?\"),\n            )\n            .child(\n                RadioGroup::new()\n                    .look(\n                        Look::new()\n                            .flex()\n                            .gap_0()\n                            .children_look(|look| look.not_first(|look| look.ml_neg_px())),\n                    )\n                    .children(SCORES.into_iter().map(|score| {\n                        html::label()\n                            .key(score)\n                            .look(score_segment_look())\n                            .child(\n                                RadioGroupItem::new()\n                                    .look(Look::new().sr_only())\n                                    .value(score),\n                            )\n                            .child(score)\n                    })),\n            )\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .text_color(theme().muted_foreground)\n                            .flex()\n                            .justify_between()\n                            .text_xs()\n                            .line_height(rems(1.0)),\n                    )\n                    .child(div().child(\"Not likely\"))\n                    .child(div().child(\"Very likely\")),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

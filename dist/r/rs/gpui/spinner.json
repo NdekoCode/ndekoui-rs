@@ -1,0 +1,36 @@
+{
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "A loader with an accessible name.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/spinner.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/spinner.rs",
+      "sha256": "3a76c336408ef35c9fde4bb90d1da78c3534c5e672170d684546eca6b552e918",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::control::Attributes;\nuse ndekoui_gpui::icons::LoaderIcon;\nuse ndekoui_gpui::prelude::*;\n\nfn spinner() -> Look {\n    Look::new()\n        .flex()\n        .flex_shrink_0()\n        .text_color(theme().muted_foreground)\n}\n\npub struct Spinner {\n    key: Key,\n    look: Look,\n    attributes: Attributes,\n}\n\ncomponent!(Spinner);\nndekoui_gpui::default_new!(Spinner);\nndekoui_gpui::attributes!(Spinner);\n\nimpl Spinner {\n    #[track_caller]\n    pub fn new() -> Self {\n        let spinner = Self {\n            key: Key::here(),\n            look: Look::new(),\n            attributes: Attributes::new(\"spinner\"),\n        };\n        spinner.role(Role::Status).aria_label(\"Loading\")\n    }\n\n    pub fn label(self, label: impl Into<SharedString>) -> Self {\n        self.aria_label(label)\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for Spinner {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let turning = Look::new().size_4().animate(Animation::Spin);\n        self.attributes\n            .draw(cn([spinner(), self.look]))\n            .child(LoaderIcon::new().look(turning))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

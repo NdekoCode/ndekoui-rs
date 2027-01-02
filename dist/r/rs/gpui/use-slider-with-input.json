@@ -1,0 +1,27 @@
+{
+  "name": "use-slider-with-input",
+  "type": "registry:hook",
+  "title": "Use slider with input",
+  "description": "The use-slider-with-input hook used by ndekoui components.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/gpui/hooks/use_slider_with_input.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_slider_with_input.rs",
+      "sha256": "d281c553d16132bda7cd015c667c7ca4f6f881bea6d549af7c13d3325dbfd8a4",
+      "content": "#![allow(dead_code, reason = \"a project calls it where it draws one\")]\n\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::slider_input::{\n    allowed_value, is_decimal_draft, shows_reset, texts_of, typed_number,\n};\nuse ndekoui_gpui::text_field::FormEvent;\n\n#[derive(Clone, Debug, PartialEq)]\npub struct SliderWithInputOptions {\n    pub min_value: f64,\n    pub max_value: f64,\n    pub initial_value: Option<Vec<f64>>,\n    pub default_value: Option<Vec<f64>>,\n}\n\nimpl Default for SliderWithInputOptions {\n    fn default() -> Self {\n        Self {\n            min_value: 0.0,\n            max_value: 100.0,\n            initial_value: None,\n            default_value: None,\n        }\n    }\n}\n\n#[derive(Clone, Copy, PartialEq)]\npub struct SliderWithInput {\n    pub slider_value: Signal<Vec<f64>>,\n    pub input_values: Signal<Vec<String>>,\n    pub show_reset: Memo<bool>,\n    defaults: CopyValue<Vec<f64>>,\n    min_value: f64,\n    max_value: f64,\n}\n\nimpl SliderWithInput {\n    pub fn validate_and_update_value(&self, raw_value: &str, index: usize) {\n        let current = self.slider_value.peek().clone();\n        let texts = self.input_values;\n        let Some(typed) = typed_number(raw_value) else {\n            let current_texts = texts_of(&current);\n            let restored = current_texts.get(index).cloned().unwrap_or_default();\n            replace_at(&mut texts.write(), index, restored);\n            return;\n        };\n        let allowed = allowed_value(typed, index, &current, self.min_value, self.max_value);\n        let allowed_texts = texts_of(&[allowed]);\n        let allowed_text = allowed_texts.into_iter().next().unwrap_or_default();\n        replace_at(&mut self.slider_value.write(), index, allowed);\n        replace_at(&mut texts.write(), index, allowed_text);\n    }\n\n    pub fn handle_input_change(&self, event: &FormEvent, index: usize) {\n        let draft = &event.value();\n        let is_draft = is_decimal_draft(draft);\n        if !is_draft {\n            return;\n        }\n        let mut texts = self.input_values.write();\n        replace_at(&mut texts, index, draft.to_string());\n    }\n\n    pub fn handle_slider_change(&self, next_values: Vec<f64>) {\n        let next_texts = texts_of(&next_values);\n        self.slider_value.set(next_values);\n        self.input_values.set(next_texts);\n    }\n\n    pub fn reset_to_default(&self) {\n        let defaults = self.defaults.peek().clone();\n        self.handle_slider_change(defaults);\n    }\n}\n\nfn replace_at<Item>(items: &mut [Item], index: usize, item: Item) {\n    if let Some(slot) = items.get_mut(index) {\n        *slot = item;\n    }\n}\n\n#[track_caller]\npub fn use_slider_with_input(\n    window: &mut Window,\n    cx: &mut App,\n    options: SliderWithInputOptions,\n) -> SliderWithInput {\n    let minimum = vec![options.min_value];\n    let initial = options.initial_value.unwrap_or_else(|| minimum.clone());\n    let defaults = options.default_value.unwrap_or(minimum);\n    let values = use_signal(window, cx, || initial.clone());\n    let texts = use_signal(window, cx, || texts_of(&initial));\n    let stored_defaults = use_hook(window, cx, || CopyValue::new(defaults));\n    let show_reset = use_memo(window, cx, move || {\n        let current = values.read();\n        let defaults = stored_defaults.read();\n        shows_reset(&current, &defaults)\n    });\n    SliderWithInput {\n        slider_value: values,\n        input_values: texts,\n        show_reset,\n        defaults: stored_defaults,\n        min_value: options.min_value,\n        max_value: options.max_value,\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

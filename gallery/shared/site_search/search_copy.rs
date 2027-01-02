@@ -99,10 +99,10 @@ pub const STARTING_POINTS: &[StartingPoint] = &[
         kind: Some(SearchKind::Template),
     },
     StartingPoint {
-        title: "Motion",
-        description: "Animated components and how to use them",
+        title: "Docs",
+        description: "Installation, themes, the command and GPUI",
         href: "/docs",
-        kind: Some(SearchKind::Motion),
+        kind: Some(SearchKind::Guide),
     },
 ];
 

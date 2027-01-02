@@ -1,0 +1,32 @@
+{
+  "name": "input-37",
+  "type": "registry:component",
+  "title": "Time input",
+  "description": "A time typed segment by segment.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/datefield-rac.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_37.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_37.rs",
+      "sha256": "c5bc68396e0cbc60cd457bfe66fbe6c9744ce5b9b91ce342080497cf43507e17",
+      "content": "use ndekoui_gpui::aria_date_field::Label;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::datefield_rac::{DateInput, TimeField};\nuse crate::components::ui::label::label_recipe;\n\npub struct Input37 {\n    key: Key,\n}\n\ncomponent!(Input37);\nndekoui_gpui::default_new!(Input37);\n\n#[allow(dead_code)]\nimpl Input37 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input37 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        TimeField::new()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_1p5())\n            .child(Label::new().look(label_recipe()).child(\"Meeting time\"))\n            .child(DateInput::new())\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

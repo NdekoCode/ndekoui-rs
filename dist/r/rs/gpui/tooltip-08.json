@@ -1,0 +1,34 @@
+{
+  "name": "tooltip-08",
+  "type": "registry:component",
+  "title": "Hover card with stats",
+  "description": "A deployment link that previews its status and figures.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/chip.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/hover-card.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/tooltip/tooltip_08.rs",
+      "type": "registry:component",
+      "target": "src/components/tooltip/tooltip_08.rs",
+      "sha256": "87bec8bbb151c0702d8dbaedd2feb63a87553c0aeca07a0d56b8df192b0a46b0",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::chip::Chip;\nuse crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTrigger};\n\nfn link_look() -> Look {\n    Look::new()\n        .flex()\n        .items_center()\n        .gap_2()\n        .rounded(theme().radius_sm)\n        .text_size(px(13.0))\n        .font_weight(FontWeight::MEDIUM)\n        .text_color(theme().foreground)\n        .hover(|look| look.underline())\n        .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25)))\n}\n\n#[derive(Clone)]\nstruct Stat {\n    label: &'static str,\n    value: &'static str,\n}\n\nconst STATS: [Stat; 3] = [\n    Stat {\n        label: \"Code coverage\",\n        value: \"94.3%\",\n    },\n    Stat {\n        label: \"Last deploy\",\n        value: \"Today at 15:42\",\n    },\n    Stat {\n        label: \"Performance score\",\n        value: \"98/100\",\n    },\n];\n\npub struct Tooltip08 {\n    key: Key,\n}\n\ncomponent!(Tooltip08);\nndekoui_gpui::default_new!(Tooltip08);\n\n#[allow(dead_code)]\nimpl Tooltip08 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Tooltip08 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        HoverCard::new()\n            .child(\n                HoverCardTrigger::new()\n                    .look(link_look())\n                    .href(\"#\")\n                    .child(\n                        div()\n                            .look(Look::new().bg(theme().success).size_2().rounded_full())\n                            .data(\"aria-hidden\", true),\n                    )\n                    .child(\"Production\")\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .font_weight(FontWeight::NORMAL)\n                                    .tabular(),\n                            )\n                            .child(\"4f2a9c1\"),\n                    ),\n            )\n            .child(\n                HoverCardContent::new()\n                    .look(Look::new().w_56().p_3())\n                    .child(\n                        div()\n                            .look(Look::new().grid().gap_3().text_xs().line_height(rems(1.0)))\n                            .child(\n                                div()\n                                    .look(Look::new().grid().gap_1())\n                                    .child(\n                                        div()\n                                            .look(Look::new().text_color(theme().muted_foreground))\n                                            .child(\"Status\"),\n                                    )\n                                    .child(div().child(\n                                        Chip::new().color(theme().success).child(\"Completed\"),\n                                    )),\n                            )\n                            .children(STATS.iter().map(|stat| {\n                                div()\n                                    .id(stat.label)\n                                    .look(Look::new().grid().gap_0p5())\n                                    .child(\n                                        div()\n                                            .look(Look::new().text_color(theme().muted_foreground))\n                                            .child(stat.label),\n                                    )\n                                    .child(\n                                        div()\n                                            .look(\n                                                Look::new()\n                                                    .font_weight(FontWeight::MEDIUM)\n                                                    .tabular(),\n                                            )\n                                            .child(stat.value),\n                                    )\n                            })),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tooltip"
+  ]
+}

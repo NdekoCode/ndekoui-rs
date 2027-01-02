@@ -315,7 +315,7 @@ fn DaySection(
                 id: "{heading_id}",
                 class: "text-muted-foreground flex items-center gap-1.5 px-3 pt-3 pb-1 text-xs",
                 "{day_label_of(day)}"
-                span { class: "text-muted-foreground/75 tabular-nums", "{count}" }
+                span { class: "text-muted-foreground tabular-nums", "{count}" }
             }
             ul {
                 for row in rows {

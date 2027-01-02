@@ -1,0 +1,21 @@
+{
+  "name": "words",
+  "type": "registry:lib",
+  "title": "Words",
+  "description": "Counted nouns such as 1 file and 3 files, the words of a phrase, the space before a word, and a word added to a text typed so far.",
+  "flavour": "gpui",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/gpui/lib/words.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/words.rs",
+      "sha256": "cc14df8138e9ff4fdcac5175360b145d9c3a4da0b4f7cf76d44892b0881017b1",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of the helpers\")]\n\nconst OTHER_SPACES: [char; 8] = [\n    '\\u{00a0}', '\\u{1680}', '\\u{2028}', '\\u{2029}', '\\u{202f}', '\\u{205f}', '\\u{3000}', '\\u{feff}',\n];\n\nfn is_space(character: char) -> bool {\n    let is_ascii_space = matches!(\n        character,\n        '\\t' | '\\n' | '\\u{000b}' | '\\u{000c}' | '\\r' | ' '\n    );\n    let is_typographic_space = ('\\u{2000}'..='\\u{200a}').contains(&character);\n    let is_other_space = OTHER_SPACES.contains(&character);\n    is_ascii_space || is_typographic_space || is_other_space\n}\n\npub fn noun_of(count: usize, singular: &str, plural: Option<&str>) -> String {\n    if count == 1 {\n        return singular.to_string();\n    }\n    match plural {\n        Some(plural) => plural.to_string(),\n        None => format!(\"{singular}s\"),\n    }\n}\n\npub fn count_of(count: usize, singular: &str, plural: Option<&str>) -> String {\n    let noun = noun_of(count, singular, plural);\n    format!(\"{count} {noun}\")\n}\n\npub fn words_of(phrase: &str) -> Vec<String> {\n    let trimmed = phrase.trim_matches(is_space);\n    if trimmed.is_empty() {\n        return Vec::new();\n    }\n    let words = trimmed.split(is_space);\n    let filled = words.filter(|word| !word.is_empty());\n    filled.map(String::from).collect()\n}\n\npub fn leading_space_of(index: usize) -> &'static str {\n    if index == 0 {\n        return \"\";\n    }\n    \" \"\n}\n\nfn needs_space_before(text: &str) -> bool {\n    let last = text.chars().next_back();\n    let Some(last) = last else {\n        return false;\n    };\n    let ends_with_space = is_space(last);\n    !ends_with_space\n}\n\npub fn append_word(text: &str, word: &str) -> String {\n    if needs_space_before(text) {\n        return format!(\"{text} {word}\");\n    }\n    format!(\"{text}{word}\")\n}\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}

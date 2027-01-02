@@ -26,10 +26,9 @@ pub fn MenuPortal(children: Element) -> Element {
         return rsx! {};
     }
     let is_open = menu.is_open();
-    let is_submenu = menu.level == MenuLevel::Submenu;
-    let owner_role = is_submenu.then_some(GROUP);
+    // A menu bar or a menu may only hold items and groups: the owner of the portal is a group.
     rsx! {
-        Portal { guards: is_open, owner_role, {children} }
+        Portal { guards: is_open, owner_role: GROUP, {children} }
     }
 }
 

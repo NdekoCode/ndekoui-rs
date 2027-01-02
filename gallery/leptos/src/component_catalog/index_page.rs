@@ -5,13 +5,16 @@ use super::catalog::{
 };
 use super::category_path_of;
 use super::category_thumbnail::CategoryThumbnail;
+use crate::docs_pages::MotionHighlights;
 use crate::kit::page::count_label_of;
 use crate::site::category_tray::{CategoryCell, CategoryTray};
 use crate::site::framework_switch::FrameworkSupport;
 use crate::site::page_heading::{GroupHeading, PageHeading};
 use crate::site::scroll::scroll_to_named_target;
 
-const PAGE_TITLE: &str = "Leptos and Dioxus components for Tailwind CSS - ndekoui";
+const PAGE_TITLE: &str = "Leptos, Dioxus, GPUI and Tailwind CSS components - ndekoui";
+
+const HIGHLIGHTS_TITLE_ID: &str = "see-them-move";
 
 const CELLS_PER_ROW: usize = 4;
 
@@ -27,7 +30,7 @@ fn cell_of(category: Category) -> CategoryCell {
     CategoryCell {
         href: category_path_of(category.slug),
         name: category.name.to_string(),
-        count: count_label_of(category.pages.len(), "component", "components"),
+        count: count_label_of(category.count(), "component", "components"),
         picture: picture.into_any(),
     }
 }
@@ -66,6 +69,17 @@ pub fn ComponentsIndexPage() -> impl IntoView {
                 action=support
             />
             {sections}
+            <section
+                aria-labelledby=HIGHLIGHTS_TITLE_ID
+                class="flex scroll-mt-24 flex-col gap-6"
+            >
+                <GroupHeading
+                    id=HIGHLIGHTS_TITLE_ID
+                    title="See them move"
+                    description="Six of the animated components, playing. Open one for all its examples and its props."
+                />
+                <MotionHighlights />
+            </section>
         </div>
     }
 }

@@ -1,0 +1,31 @@
+{
+  "name": "tabs-17",
+  "type": "registry:component",
+  "title": "Vertical segmented tabs",
+  "description": "A segmented column of tabs next to a content card.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/tabs.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/tabs/tabs_17.rs",
+      "type": "registry:component",
+      "target": "src/components/tabs/tabs_17.rs",
+      "sha256": "5731af4ad4f99b8fe4d5dc0cf153b8f6e4ecf320626ed8988e497dac650ffe2c",
+      "content": "use ndekoui_gpui::Orientation;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsPanel, TabsTab};\n\n#[derive(Clone)]\nstruct Tab {\n    value: &'static str,\n    label: &'static str,\n    content: &'static str,\n}\n\nconst TABS: [Tab; 3] = [\n    Tab {\n        value: \"overview\",\n        label: \"Overview\",\n        content: \"Open tasks, recent activity and the next deadlines.\",\n    },\n    Tab {\n        value: \"projects\",\n        label: \"Projects\",\n        content: \"Three active projects, sorted by their latest update.\",\n    },\n    Tab {\n        value: \"packages\",\n        label: \"Packages\",\n        content: \"Packages published from this workspace, with their latest version.\",\n    },\n];\n\nfn panel_card_look() -> Look {\n    Look::new()\n        .flex_grow_1()\n        .rounded(theme().radius_xl)\n        .bg(theme().card)\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().border)\n}\n\npub struct Tabs17 {\n    key: Key,\n}\n\ncomponent!(Tabs17);\nndekoui_gpui::default_new!(Tabs17);\n\n#[allow(dead_code)]\nimpl Tabs17 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Tabs17 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Tabs::new()\n            .look(Look::new().w_full())\n            .default_value(\"overview\")\n            .orientation(Orientation::Vertical)\n            .child(\n                TabsList::new()\n                    .look(Look::new().flex_col().self_start())\n                    .variant(TabsListVariant::Segmented)\n                    .children(TABS.iter().map(|tab| {\n                        TabsTab::new()\n                            .key(tab.value)\n                            .look(Look::new().w_full())\n                            .value(tab.value)\n                            .child(tab.label)\n                    })),\n            )\n            .child(\n                div()\n                    .look(panel_card_look())\n                    .children(TABS.iter().map(|tab| {\n                        TabsPanel::new().key(tab.value).value(tab.value).child(\n                            div()\n                                .look(\n                                    Look::new()\n                                        .text_color(theme().muted_foreground)\n                                        .px_4()\n                                        .py_3()\n                                        .text_xs()\n                                        .line_height(rems(1.0)),\n                                )\n                                .child(tab.content),\n                        )\n                    })),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tabs"
+  ]
+}

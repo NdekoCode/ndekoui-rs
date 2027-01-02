@@ -18,7 +18,7 @@ const ROW: &str =
 
 const ADD_FORM: &str = "hairline-border border-foreground/20 focus-within:border-foreground/35 flex h-9 items-center gap-3 rounded-lg border-dashed ps-2 pe-1.5 transition-colors";
 
-const TITLE_INPUT: &str = "placeholder:text-muted-foreground/75 h-8 min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]";
+const TITLE_INPUT: &str = "placeholder:text-muted-foreground h-8 min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]";
 
 fn kbd_class_of(can_add: bool) -> String {
     if can_add {

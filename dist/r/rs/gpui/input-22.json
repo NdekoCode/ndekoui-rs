@@ -1,0 +1,33 @@
+{
+  "name": "input-22",
+  "type": "registry:component",
+  "title": "Input with button",
+  "description": "An email field next to an outline Subscribe pill.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_22.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_22.rs",
+      "sha256": "4fcb8d54e6e4428d3ff4f26bbca4d616f3a7b48e9923fdade845fd670d06a977",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\npub struct Input22 {\n    key: Key,\n}\n\ncomponent!(Input22);\nndekoui_gpui::default_new!(Input22);\n\n#[allow(dead_code)]\nimpl Input22 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input22 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Newsletter\"))\n            .child(\n                div()\n                    .look(Look::new().flex().gap_2())\n                    .child(\n                        Input::new()\n                            .look(Look::new().flex_1())\n                            .r#type(\"email\")\n                            .placeholder(\"you@example.com\"),\n                    )\n                    .child(\n                        Button::new()\n                            .variant(ButtonVariant::Outline)\n                            .r#type(\"submit\")\n                            .child(\"Subscribe\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

@@ -2,10 +2,8 @@ use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
 use super::code::{CodeBlock, CommandTabs, FileCode, InstallationCli};
-use super::content::{Block, Inline, is_link_ready, is_section_shown, motion_count};
+use super::content::{Block, Inline, is_link_ready, is_section_shown};
 use super::example::ExamplePreview;
-use super::motion_highlights::MotionHighlights;
-use super::motion_index::MotionIndex;
 use super::of_this_gallery;
 use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
 use crate::site::tray_style::{TRAY, TRAY_CELL};
@@ -36,11 +34,10 @@ fn inline_view(inline: &'static Inline) -> AnyView {
         Inline::Strong(children) => view! { <strong>{inlines_view(children)}</strong> }.into_any(),
         Inline::Link { href, children } => link_view(href, children),
         Inline::Break => view! { <br /> }.into_any(),
-        Inline::MotionCount => motion_count().into_any(),
     }
 }
 
-fn inlines_view(inlines: &'static [Inline]) -> AnyView {
+pub fn inlines_view(inlines: &'static [Inline]) -> AnyView {
     let views = inlines.iter().map(inline_view);
     views.collect_view().into_any()
 }
@@ -69,7 +66,7 @@ fn row_view(cells: &'static [&'static [Inline]]) -> impl IntoView {
     view! { <tr class="h-10">{cells.collect_view()}</tr> }
 }
 
-fn table_view(
+pub fn table_view(
     titles: &'static [&'static str],
     rows: &'static [&'static [&'static [Inline]]],
 ) -> AnyView {
@@ -164,8 +161,6 @@ fn block_view(context: PageContext, block: &'static Block) -> AnyView {
         Block::Preview(example) => {
             view! { <ExamplePreview slug=context.slug example /> }.into_any()
         }
-        Block::MotionHighlights => view! { <MotionHighlights /> }.into_any(),
-        Block::MotionIndex => view! { <MotionIndex /> }.into_any(),
         Block::ByFlavour(sides) => blocks_view(context, of_this_gallery(sides)),
     }
 }

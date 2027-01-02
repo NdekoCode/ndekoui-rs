@@ -1,0 +1,19 @@
+{
+  "name": "use-prefers-reduced-motion",
+  "type": "registry:hook",
+  "title": "Use prefers reduced motion",
+  "description": "The use-prefers-reduced-motion hook used by ndekoui components.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [],
+  "categories": [
+    "hooks"
+  ]
+}

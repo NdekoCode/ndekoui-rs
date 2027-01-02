@@ -1,0 +1,32 @@
+{
+  "name": "button-53",
+  "type": "registry:component",
+  "title": "Directional pad",
+  "description": "Four icon buttons around a centre to pan a camera.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_53.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_53.rs",
+      "sha256": "8886f0192c74a7027b253647c0d421844f3163a0c7c37ba5667d20b89c52ecf4",
+      "content": "use ndekoui_gpui::icons::{\n    ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon, CircleIcon,\n};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\npub struct Button53 {\n    key: Key,\n}\n\ncomponent!(Button53);\nndekoui_gpui::default_new!(Button53);\n\n#[allow(dead_code)]\nimpl Button53 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button53 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(Look::new().grid().w_fit().grid_cols(3).gap_1())\n            .child(\n                Button::new()\n                    .look(Look::new().col_start(2))\n                    .variant(ButtonVariant::Outline)\n                    .size(ButtonSize::Icon)\n                    .aria_label(\"Pan camera up\")\n                    .child(ChevronUpIcon::new()),\n            )\n            .child(\n                Button::new()\n                    .look(Look::new().col_start(1))\n                    .variant(ButtonVariant::Outline)\n                    .size(ButtonSize::Icon)\n                    .aria_label(\"Pan camera left\")\n                    .child(ChevronLeftIcon::new()),\n            )\n            .child(\n                div()\n                    .look(Look::new().flex().items_center().justify_center())\n                    .data(\"aria-hidden\", true)\n                    .child(CircleIcon::new().look(Look::new().opacity(0.6))),\n            )\n            .child(\n                Button::new()\n                    .variant(ButtonVariant::Outline)\n                    .size(ButtonSize::Icon)\n                    .aria_label(\"Pan camera right\")\n                    .child(ChevronRightIcon::new()),\n            )\n            .child(\n                Button::new()\n                    .look(Look::new().col_start(2))\n                    .variant(ButtonVariant::Outline)\n                    .size(ButtonSize::Icon)\n                    .aria_label(\"Pan camera down\")\n                    .child(ChevronDownIcon::new()),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

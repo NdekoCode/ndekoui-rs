@@ -1,0 +1,32 @@
+{
+  "name": "slider-06",
+  "type": "registry:component",
+  "title": "Slider with reference labels",
+  "description": "A storage limit with its minimum, middle and maximum below.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/slider.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/slider/slider_06.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_06.rs",
+      "sha256": "85ede13ec3c8b5c4f26ecc3c1f743bb22812f072813f634cc73beca28e4fa621",
+      "content": "use ndekoui_gpui::number_format::{MeasureUnit, NumberFormatOptions, NumberStyle};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\nconst GIGABYTES: NumberFormatOptions = NumberFormatOptions {\n    style: NumberStyle::Unit(MeasureUnit::Gigabyte),\n    ..NumberFormatOptions::new()\n};\n\npub struct Slider06 {\n    key: Key,\n}\n\ncomponent!(Slider06);\nndekoui_gpui::default_new!(Slider06);\n\n#[allow(dead_code)]\nimpl Slider06 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Slider06 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let default_value = vec![15.0];\n        let thumb_labels = vec![\"Storage limit\".to_string()];\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())\n            .child(Label::new().child(\"Storage limit\"))\n            .child(\n                div()\n                    .look(Look::new().flex().flex_col().gap_2())\n                    .child(\n                        Slider::new()\n                            .default_value(default_value)\n                            .min(5.0)\n                            .max(35.0)\n                            .format(GIGABYTES)\n                            .thumb_labels(thumb_labels),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .flex()\n                                    .w_full()\n                                    .items_center()\n                                    .justify_between()\n                                    .gap_1()\n                                    .text_xs()\n                                    .line_height(rems(1.0))\n                                    .font_weight(FontWeight::MEDIUM)\n                                    .tabular(),\n                            )\n                            .data(\"aria-hidden\", true)\n                            .child(div().child(\"5 GB\"))\n                            .child(div().child(\"20 GB\"))\n                            .child(div().child(\"35 GB\")),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

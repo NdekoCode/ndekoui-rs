@@ -19,7 +19,7 @@ use crate::components::lib::recipes::{
 };
 use crate::components::ui::selected_mark::SelectedMark;
 
-const TRIGGER: &str = "data-popup-open:border-foreground/30 data-placeholder:text-muted-foreground/75 flex cursor-pointer items-center justify-between gap-2 text-left";
+const TRIGGER: &str = "data-popup-open:border-foreground/30 data-placeholder:text-muted-foreground flex cursor-pointer items-center justify-between gap-2 text-left";
 
 const TRIGGER_ICONS: &str =
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";

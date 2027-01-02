@@ -1,0 +1,32 @@
+{
+  "name": "button-19",
+  "type": "registry:component",
+  "title": "Responsive add button",
+  "description": "An add button that keeps only its icon on small screens.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_19.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_19.rs",
+      "sha256": "4838a7ac0852238ec0cbe5f0a8b6905430466fa78b0956cbafa8baec93dd8497",
+      "content": "use ndekoui_gpui::icons::PlusIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\npub struct Button19 {\n    key: Key,\n}\n\ncomponent!(Button19);\nndekoui_gpui::default_new!(Button19);\n\n#[allow(dead_code)]\nimpl Button19 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button19 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .look(Look::new().max_sm(|look| look.aspect_square().p_0()))\n            .variant(ButtonVariant::Outline)\n            .child(PlusIcon::new().look(Look::new().opacity(0.6).sm(|look| look.ml_neg_1())))\n            .child(\n                div()\n                    .look(Look::new().max_sm(|look| look.sr_only()))\n                    .child(\"Add item\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

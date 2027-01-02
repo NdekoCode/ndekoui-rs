@@ -18,7 +18,7 @@ const TAG: &str = "bg-foreground/[0.06] text-foreground inline-flex h-6 max-w-fu
 
 const REMOVE: &str = "text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:ring-ring/40 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors duration-150 outline-none focus-visible:ring-2";
 
-const FIELD: &str = "placeholder:text-muted-foreground/75 h-6 min-w-24 flex-1 bg-transparent px-1.5 text-base outline-none md:text-[13px]";
+const FIELD: &str = "placeholder:text-muted-foreground h-6 min-w-24 flex-1 bg-transparent px-1.5 text-base outline-none md:text-[13px]";
 
 const HINT: &str = "text-muted-foreground text-xs";
 

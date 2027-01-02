@@ -1,0 +1,35 @@
+{
+  "name": "motion-orbiting-circles",
+  "type": "registry:component",
+  "title": "Orbiting circles",
+  "description": "Icons or avatars on concentric orbits around a centre, driven by CSS, with radius, speed, direction and a pause.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/core/orbiting_circles.rs",
+      "type": "registry:component",
+      "target": "src/components/core/orbiting_circles.rs",
+      "sha256": "a181855cbde29f69501baaad0c3e3d40a15e67ba3acd1eb772a01a201d023ae7",
+      "content": "use std::f64::consts::TAU;\n\nuse gpui::Pixels;\nuse ndekoui_gpui::frames::use_running_time;\nuse ndekoui_gpui::prelude::*;\n\nconst FULL_TURN: f64 = 360.0;\n\nconst MS_PER_SECOND: f64 = 1000.0;\n\nconst MIN_SPEED: f64 = 0.01;\n\n/// The part of a turn done at this moment, backwards when it is reversed.\nfn turned(elapsed_ms: f64, seconds: f64, is_reversed: bool) -> f64 {\n    let turns = elapsed_ms / (seconds * MS_PER_SECOND);\n    let share = turns.fract();\n    if is_reversed {\n        return -share;\n    }\n    share\n}\n\n/// The middle of a slot, from the top left corner of the ring.\nfn slot_place_of(\n    index: usize,\n    count: usize,\n    start_angle: f64,\n    turned: f64,\n    radius: f64,\n) -> (Pixels, Pixels) {\n    let own_share = index as f64 / count as f64;\n    let share = start_angle / FULL_TURN + own_share + turned;\n    let angle = share * TAU;\n    let x = radius + angle.cos() * radius;\n    let y = radius + angle.sin() * radius;\n    (px(x as f32), px(y as f32))\n}\n\nfn ring_look(diameter: Pixels, path: bool) -> Look {\n    let look = Look::new()\n        .absolute()\n        .top(relative(0.5))\n        .left(relative(0.5))\n        .translate(relative(-0.5), relative(-0.5))\n        .size(diameter)\n        .rounded_full();\n    if path {\n        return look.hairline_ring().ring_color(theme().border);\n    }\n    look\n}\n\n/// The items keep upright while the ring turns.\npub struct OrbitingCircles {\n    key: Key,\n    items: Vec<AnyElement>,\n    radius: f64,\n    duration: f64,\n    speed: f64,\n    reverse: bool,\n    start_angle: f64,\n    icon_size: f64,\n    path: bool,\n    paused: bool,\n    look: Look,\n}\n\ncomponent!(OrbitingCircles);\nndekoui_gpui::default_new!(OrbitingCircles);\n\nimpl OrbitingCircles {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            items: Vec::new(),\n            radius: 120.0,\n            duration: 24.0,\n            speed: 1.0,\n            reverse: false,\n            start_angle: -90.0,\n            icon_size: 40.0,\n            path: true,\n            paused: false,\n            look: Look::new(),\n        }\n    }\n\n    pub fn items(mut self, items: Vec<AnyElement>) -> Self {\n        self.items = items;\n        self\n    }\n\n    pub fn radius(mut self, radius: f64) -> Self {\n        self.radius = radius;\n        self\n    }\n\n    pub fn duration(mut self, duration: f64) -> Self {\n        self.duration = duration;\n        self\n    }\n\n    pub fn speed(mut self, speed: f64) -> Self {\n        self.speed = speed;\n        self\n    }\n\n    pub fn reverse(mut self, reverse: bool) -> Self {\n        self.reverse = reverse;\n        self\n    }\n\n    pub fn start_angle(mut self, start_angle: f64) -> Self {\n        self.start_angle = start_angle;\n        self\n    }\n\n    pub fn icon_size(mut self, icon_size: f64) -> Self {\n        self.icon_size = icon_size;\n        self\n    }\n\n    pub fn path(mut self, path: bool) -> Self {\n        self.path = path;\n        self\n    }\n\n    pub fn paused(mut self, paused: bool) -> Self {\n        self.paused = paused;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for OrbitingCircles {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_still = prefers_reduced_motion(cx);\n        let is_turning = !self.paused && !is_still;\n        let elapsed = use_running_time(window, cx, is_turning);\n        let seconds = self.duration / self.speed.max(MIN_SPEED);\n        let mut turned = turned(elapsed, seconds, self.reverse);\n        if is_still {\n            turned = 0.0;\n        }\n        let radius = self.radius;\n        let start_angle = self.start_angle;\n        let count = self.items.len();\n        let icon_size = px(self.icon_size as f32);\n        let slots = self.items.into_iter().enumerate();\n        let slots = slots.map(move |(index, item)| {\n            let (x, y) = slot_place_of(index, count, start_angle, turned, radius);\n            div()\n                .absolute()\n                .left(x - icon_size / 2.0)\n                .top(y - icon_size / 2.0)\n                .size(icon_size)\n                .flex()\n                .items_center()\n                .justify_center()\n                .child(item)\n        });\n        let diameter = px(radius as f32 * 2.0);\n        div()\n            .look(cn([ring_look(diameter, self.path), self.look]))\n            .children(slots)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

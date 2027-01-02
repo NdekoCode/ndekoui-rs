@@ -1,0 +1,19 @@
+{
+  "name": "icons",
+  "type": "registry:lib",
+  "title": "Icons",
+  "description": "One icon module: Hugeicons behind semantic names, stroke 1.75 by default.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [],
+  "categories": [
+    "foundations"
+  ]
+}

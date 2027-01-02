@@ -99,7 +99,7 @@ fn TypedQuestion(text: RwSignal<String>, is_live: Signal<bool>) -> impl IntoView
     view! {
         <span
             aria-hidden="true"
-            class="text-muted-foreground/75 pointer-events-none absolute inset-0 px-2 py-1.5 text-base leading-normal select-none"
+            class="text-muted-foreground pointer-events-none absolute inset-0 px-2 py-1.5 text-base leading-normal select-none"
         >
             {shown_text}
             <span class=caret_class />

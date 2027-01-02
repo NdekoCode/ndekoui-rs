@@ -65,11 +65,12 @@ struct NumberParts {
     should_reduce_motion: Signal<bool>,
 }
 
+/// A format that cannot be written shows the number plainly.
 fn formatter_of(locale: Option<NumberLocale>, format: Option<NumberFormatOptions>) -> NumberFormat {
     let locale = locale.unwrap_or_default();
     let options = format.unwrap_or_default();
     let formatter = NumberFormat::new(locale, &options);
-    formatter.unwrap_or_else(|error| panic!("MotionNumber's format is invalid: {error}"))
+    formatter.unwrap_or_else(|_| NumberFormat::plain(locale))
 }
 
 fn drawn_text_of(text: Option<String>) -> Option<String> {

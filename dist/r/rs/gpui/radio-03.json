@@ -1,0 +1,32 @@
+{
+  "name": "radio-03",
+  "type": "registry:component",
+  "title": "Disabled radio group",
+  "description": "A radio group and its labels dimmed because they cannot be changed.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/radio-group.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/radio/radio_03.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_03.rs",
+      "sha256": "991d2b527842ee8560f3702727d9ef67f46b162b0d3a339eca97f144b649ab97",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\n#[derive(Clone)]\nstruct BillingOption {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst BILLING_OPTIONS: [BillingOption; 3] = [\n    BillingOption {\n        value: \"monthly\",\n        label: \"Monthly\",\n    },\n    BillingOption {\n        value: \"quarterly\",\n        label: \"Quarterly\",\n    },\n    BillingOption {\n        value: \"yearly\",\n        label: \"Yearly\",\n    },\n];\n\npub struct Radio03 {\n    key: Key,\n}\n\ncomponent!(Radio03);\nndekoui_gpui::default_new!(Radio03);\n\n#[allow(dead_code)]\nimpl Radio03 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Radio03 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        RadioGroup::new()\n            .look(Look::new().group(\"group\"))\n            .default_value(\"quarterly\")\n            .disabled(true)\n            .aria_label(\"Billing cycle\")\n            .children(BILLING_OPTIONS.iter().map(|option| {\n                let item_id = format!(\"{id}-{}\", option.value);\n                div()\n                    .id(option.value)\n                    .look(Look::new().flex().items_center().gap_2())\n                    .child(\n                        RadioGroupItem::new()\n                            .value(option.value)\n                            .id(item_id.clone()),\n                    )\n                    .child(Label::new().r#for(item_id).child(option.label))\n                    .into_any_element()\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

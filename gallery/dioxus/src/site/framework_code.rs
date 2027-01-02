@@ -1,8 +1,8 @@
 use dioxus::prelude::*;
 
 use super::code_files::{CodeFile, CodeSource};
-use super::framework_switch::{DRAWN_WITH, FrameworkTabs};
-use super::frameworks::Framework;
+use super::framework_switch::{FrameworkTabs, use_chosen_framework};
+use super::frameworks::{Framework, NOT_IN_GPUI};
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::skeleton::Skeleton;
 
@@ -29,12 +29,15 @@ try {
 "#;
 
 async fn files_at(source: CodeSource, framework: Framework) -> Option<Vec<CodeFile>> {
+    if let Some(files) = source.files_read(framework) {
+        return Some(files);
+    }
     let script = document::eval(READ_TEXT);
     let address = source.address(framework);
     script.send(address).ok()?;
     let answer = script.join::<Option<String>>().await;
     let answer = answer.ok().flatten()?;
-    source.files_in(answer)
+    source.files_in(framework, answer)
 }
 
 #[component]
@@ -69,14 +72,23 @@ fn CodeError(on_retry: EventHandler<()>) -> Element {
 }
 
 #[component]
+fn NotWritten() -> Element {
+    rsx! {
+        p { class: "p-4 text-[13px] text-pretty text-white/80", {NOT_IN_GPUI} }
+    }
+}
+
+#[component]
 fn LoadedCode(
     source: CodeSource,
     framework: Framework,
     draw: Callback<Vec<CodeFile>, Element>,
     on_retry: EventHandler<()>,
 ) -> Element {
+    let read = use_hook(|| source.files_read(framework));
     let files = use_resource(move || files_at(source, framework));
-    match files.cloned() {
+    let shown = files.cloned().or(read.map(Some));
+    match shown {
         None => rsx! {
             CodeLoading {}
         },
@@ -93,22 +105,28 @@ pub fn FrameworkCode(
     draw: Callback<Vec<CodeFile>, Element>,
     surface: &'static str,
 ) -> Element {
-    let mut chosen = use_signal(|| DRAWN_WITH);
+    let site_choice = use_chosen_framework();
+    let mut picked = use_signal(|| None::<Framework>);
+    let chosen = picked().unwrap_or(site_choice());
     let mut attempt = use_signal(|| 0_u32);
-    let showings = [(chosen(), attempt())];
+    let written = source.written_for(chosen);
+    let showings = written.map(|source| (source, attempt()));
     rsx! {
         div { class: "flex min-w-0 flex-col gap-2",
             FrameworkTabs {
-                chosen: chosen(),
-                on_choose: move |framework| chosen.set(framework),
+                chosen,
+                on_choose: move |framework| picked.set(Some(framework)),
                 label: "Framework of the code",
             }
             div { class: surface,
-                for (framework, attempt_number) in showings {
+                if written.is_none() {
+                    NotWritten {}
+                }
+                for (source, attempt_number) in showings {
                     LoadedCode {
-                        key: "{framework.slug()}-{attempt_number}",
+                        key: "{chosen.slug()}-{attempt_number}",
                         source,
-                        framework,
+                        framework: chosen,
                         draw,
                         on_retry: move |()| attempt += 1,
                     }

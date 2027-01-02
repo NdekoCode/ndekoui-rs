@@ -286,7 +286,7 @@ fn OtherRow(
                 placeholder=placeholder
                 autocomplete="off"
                 on:input=change_text
-                class="placeholder:text-muted-foreground/75 min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]"
+                class="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]"
             />
         </label>
     }

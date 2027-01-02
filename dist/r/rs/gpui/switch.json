@@ -1,0 +1,41 @@
+{
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "description": "A switch whose thumb stretches while pressed.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "gpui-base",
+      "version": "=1.2.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/switch.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/switch.rs",
+      "sha256": "37c7845fa8b7a5c78cdc5d2cca60d77f3595b36bf41225f3fb98b08327e1b67c",
+      "content": "use std::rc::Rc;\n\nuse gpui::Role;\nuse gpui_base::A11yDisabledExt;\nuse ndekoui_gpui::checkable::CheckableState;\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::control::{\n    Act, Pressable, is_in_label, mark_checkable, name_from_label, use_focus_handle, use_held,\n};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::use_labelled;\n\nconst GROUP: &str = \"switch\";\n\nfn filled(look: Look) -> Look {\n    look.using(|look, vars| look.bg(vars.color_or(\"primary\", theme().primary)))\n}\n\nfn switch() -> Look {\n    let theme = theme();\n    let ink = theme.foreground;\n    Look::new()\n        .group(GROUP)\n        .peer(\"peer\")\n        .flex()\n        .h_5()\n        .w_8()\n        .flex_shrink_0()\n        .cursor_pointer()\n        .items_center()\n        .rounded_full()\n        .bg(ink.opacity(0.15))\n        .p_0p5()\n        .transition(Moves::COLORS, 200, Curve::Default)\n        .focus_visible(move |look| look.ring(px(3.0), theme.ring.opacity(0.25)))\n        .when_data(\"checked\", filled)\n        .disabled(|look| look.cursor_not_allowed().opacity(0.5))\n        .dark(move |look| look.bg(ink.opacity(0.2)).when_data(\"checked\", filled))\n}\n\nfn thumb() -> Look {\n    let shade = BoxShadow::new(px(0.0), px(1.0), black().opacity(0.2)).blur_radius(px(2.0));\n    let line = BoxShadow::new(px(0.0), px(0.0), black().opacity(0.04));\n    let line = line.spread_radius(theme().hairline);\n    Look::new()\n        .h_4()\n        .w_4()\n        .flex_shrink_0()\n        .rounded_full()\n        .bg(white())\n        .shadow_css(&[shade, line])\n        .transition(Moves::MOVE | Moves::SIZE, 200, Curve::OutStrong)\n        .when_data(\"checked\", |look| look.translate_x(px(12.0)))\n        .group_active(GROUP, |look| {\n            look.w_5()\n                .when_data(\"checked\", |look| look.translate_x(px(8.0)))\n        })\n}\n\ncontrol! {\n    Switch as \"switch\" {\n        props {\n            default_checked: bool = false,\n            disabled: bool = false,\n            read_only: bool = false,\n            required: bool = false,\n        }\n        options { checked: bool }\n        texts { name, value }\n        events { on_checked_change(bool) }\n    }\n}\n\nimpl RenderOnce for Switch {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let default_checked = self.default_checked;\n        let checked = use_held(\n            window,\n            cx,\n            self.checked,\n            || default_checked,\n            self.on_checked_change,\n        );\n        let state = CheckableState {\n            checked: checked.get(),\n            indeterminate: false,\n            disabled: self.disabled,\n            read_only: self.read_only,\n            required: self.required,\n        };\n        let is_locked = state.ignores_clicks();\n        let toggle: Act = Rc::new(move |_, _| {\n            if !is_locked {\n                checked.change(!checked.peek());\n            }\n        });\n        let mut attributes = self.attributes;\n        if let Some(id) = attributes.name() {\n            let toggle = toggle.clone();\n            use_labelled(window, cx, id, move |window, cx| toggle(window, cx));\n        }\n        let is_in_label = is_in_label(window, cx);\n        let label = name_from_label(window, cx, toggle.clone());\n        attributes.set_default_label(label);\n        attributes.set_default_role(Role::Switch);\n        let held_focus = use_focus_handle(window, cx);\n        let focus = attributes.focus_of(window, cx, &held_focus, !self.disabled);\n        let pressable = Pressable {\n            focus,\n            is_disabled: self.disabled,\n            is_focusable_when_disabled: false,\n        };\n        let element = attributes.draw(cn([switch(), self.look]));\n        let element = mark_checkable(element, state);\n        let thumb = div()\n            .id(\"switch-thumb\")\n            .look(thumb())\n            .data(\"slot=switch-thumb\", true)\n            .data(\"checked\", state.checked);\n        pressable\n            .press(element, window, move |_, window, cx| {\n                if is_in_label {\n                    cx.stop_propagation();\n                }\n                toggle(window, cx);\n            })\n            .child(thumb)\n            .a11y_disabled(self.disabled)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

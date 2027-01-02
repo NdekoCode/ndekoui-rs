@@ -1,0 +1,32 @@
+{
+  "name": "input-32",
+  "type": "registry:component",
+  "title": "Floating label",
+  "description": "A label that moves up to the edge when the field is focused or filled.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_32.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_32.rs",
+      "sha256": "44bd0b16098d7764d6771c0bbb6412c77446a1a93b072b1334e00f22a18134e8",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::recipes::ControlSize;\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nfn raised_label_look(look: Look) -> Look {\n    look.bg(theme().card)\n        .text_color(theme().foreground)\n        .translate_y_calc(-0.5, px(-18.0))\n        .scale(0.9)\n}\n\nfn floating_label_look() -> Look {\n    Look::new()\n        .text_color(theme().muted_foreground)\n        .pointer_events_none()\n        .absolute()\n        .left_2()\n        .top(relative(0.5))\n        .z(10)\n        .origin(0.0, 0.5)\n        .translate_y(relative(-0.5))\n        .rounded(theme().radius_sm)\n        .px_1()\n        .transition(Moves::MOVE | Moves::COLORS, 150, Curve::Out)\n        .group_focus_within(\"group\", raised_label_look)\n        .group_data(\"group\", \"filled\", raised_label_look)\n}\n\npub struct Input32 {\n    key: Key,\n}\n\ncomponent!(Input32);\nndekoui_gpui::default_new!(Input32);\n\n#[allow(dead_code)]\nimpl Input32 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input32 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().relative().w_full().max_w_80())\n            .child(FieldLabel::new().look(floating_label_look()).child(\"Email\"))\n            .child(\n                Input::new()\n                    .size(ControlSize::Lg)\n                    .r#type(\"email\")\n                    .placeholder(\" \"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

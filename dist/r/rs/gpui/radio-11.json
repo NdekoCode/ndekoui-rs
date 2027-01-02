@@ -1,0 +1,33 @@
+{
+  "name": "radio-11",
+  "type": "registry:component",
+  "title": "Radio tiles",
+  "description": "A two-column grid of tool tiles where one is picked.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/radio-group.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/radio/radio_11.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_11.rs",
+      "sha256": "56ce973770f92feecb97be48fe7e7246734d2145383219180b008f603531b0e1",
+      "content": "use ndekoui_gpui::icons::{BrushIcon, EraserIcon, Icon, ScissorsIcon, SwatchBookIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\nstruct Tool {\n    value: &'static str,\n    label: &'static str,\n    icon: Icon,\n}\n\nconst TOOLS: &[Tool] = &[\n    Tool {\n        value: \"palette\",\n        label: \"Palette\",\n        icon: SwatchBookIcon,\n    },\n    Tool {\n        value: \"brush\",\n        label: \"Brush\",\n        icon: BrushIcon,\n    },\n    Tool {\n        value: \"eraser\",\n        label: \"Eraser\",\n        icon: EraserIcon,\n    },\n    Tool {\n        value: \"cut\",\n        label: \"Cut\",\n        icon: ScissorsIcon,\n    },\n];\n\nfn choice_card_look() -> Look {\n    Look::new()\n        .relative()\n        .flex()\n        .flex_col()\n        .gap_4()\n        .rounded(theme().radius_xl)\n        .bg(theme().card)\n        .p_4()\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().border)\n        .transition(Moves::SHADOW, 150, Curve::Default)\n        .has_data(\"checked\", |look| {\n            look.shadow_css(&[\n                BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0)),\n                BoxShadow::new(px(0.0), px(6.0), theme().primary.opacity(0.35))\n                    .blur_radius(px(16.0))\n                    .spread_radius(px(-8.0)),\n            ])\n            .ring_color(theme().primary.opacity(0.45))\n        })\n}\n\npub struct Radio11 {\n    key: Key,\n}\n\ncomponent!(Radio11);\nndekoui_gpui::default_new!(Radio11);\n\n#[allow(dead_code)]\nimpl Radio11 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Radio11 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        RadioGroup::new()\n            .look(Look::new().w_full().grid_cols(2))\n            .default_value(\"palette\")\n            .aria_label(\"Tool\")\n            .children(TOOLS.iter().map(|tool| {\n                let item_id = format!(\"{id}-{}\", tool.value);\n                div()\n                    .id(tool.value)\n                    .look(choice_card_look())\n                    .child(\n                        div()\n                            .look(Look::new().flex().justify_between().gap_2())\n                            .child(\n                                RadioGroupItem::new()\n                                    .look(\n                                        Look::new()\n                                            .order(1)\n                                            .after(|look| look.absolute().inset_0()),\n                                    )\n                                    .value(tool.value)\n                                    .id(item_id.clone()),\n                            )\n                            .child(\n                                (tool.icon)\n                                    .draw()\n                                    .look(Look::new().text_color(theme().muted_foreground).size_4())\n                                    .into_any_element(),\n                            ),\n                    )\n                    .child(Label::new().r#for(item_id).child(tool.label))\n                    .into_any_element()\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

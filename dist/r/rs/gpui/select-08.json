@@ -1,0 +1,32 @@
+{
+  "name": "select-08",
+  "type": "registry:component",
+  "title": "Disabled native select",
+  "description": "A field and its label dimmed while the choice is locked.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select-native.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_08.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_08.rs",
+      "sha256": "4c308437b69bf2d359231435c747779bfa84f0515c9b85866915968ca27d05e6",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::{SelectNative, SelectOption};\n\npub struct Select08 {\n    key: Key,\n}\n\ncomponent!(Select08);\nndekoui_gpui::default_new!(Select08);\n\n#[allow(dead_code)]\nimpl Select08 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select08 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(\n                Look::new()\n                    .group(\"group\")\n                    .flex()\n                    .w_full()\n                    .max_w_80()\n                    .flex_col()\n                    .gap_2(),\n            )\n            .child(\n                Label::new()\n                    .look(Look::new().group_data(\"group\", \"has-disabled\", |look| look.opacity(0.5)))\n                    .r#for(id.clone())\n                    .child(\"Framework\"),\n            )\n            .child(\n                SelectNative::new()\n                    .id(id)\n                    .disabled(true)\n                    .child(SelectOption::new().value(\"react\").child(\"React\"))\n                    .child(SelectOption::new().value(\"nextjs\").child(\"Next.js\"))\n                    .child(SelectOption::new().value(\"astro\").child(\"Astro\"))\n                    .child(SelectOption::new().value(\"gatsby\").child(\"Gatsby\")),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

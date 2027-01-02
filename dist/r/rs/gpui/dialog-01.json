@@ -1,0 +1,32 @@
+{
+  "name": "dialog-01",
+  "type": "registry:component",
+  "title": "Confirmation dialog",
+  "description": "An alert dialog that asks before an invoice goes out.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/alert-dialog.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/dialog/dialog_01.rs",
+      "type": "registry:component",
+      "target": "src/components/dialog/dialog_01.rs",
+      "sha256": "d78e09626dce53f35a4604e13eecc4d4aa1b9459af8eae395c5103ece8bf81f5",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::alert_dialog::{\n    AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,\n    AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,\n};\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\n\npub struct Dialog01 {\n    key: Key,\n}\n\ncomponent!(Dialog01);\nndekoui_gpui::default_new!(Dialog01);\n\n#[allow(dead_code)]\nimpl Dialog01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Dialog01 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);\n        AlertDialog::new()\n            .child(AlertDialogTrigger::new().look(look).child(\"Send invoice\"))\n            .child(\n                AlertDialogContent::new()\n                    .child(\n                        AlertDialogHeader::new()\n                            .child(\n                                AlertDialogTitle::new().child(\"Send invoice INV-2041?\"),\n                            )\n                            .child(\n                                AlertDialogDescription::new()\n                                    .child(\n                                        \"Fernhill Studio receives it by email and can pay online right away. You can still edit it until it is paid.\",\n                                    ),\n                            ),\n                    )\n                    .child(\n                        AlertDialogFooter::new()\n                            .child(AlertDialogCancel::new().child(\"Cancel\"))\n                            .child(AlertDialogAction::new().child(\"Send invoice\")),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dialog"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "select-49",
+  "type": "registry:component",
+  "title": "Listbox",
+  "description": "An always open list where one option is picked.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/selected-mark.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_49.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_49.rs",
+      "sha256": "0fa8fa4012bb5c372f9533032f98078b5f8c87aad4224a5094a5e0c1918ac97a",
+      "content": "use ndekoui_gpui::aria_list_box::{ListBox, ListBoxItem, SelectionMode};\nuse ndekoui_gpui::drawing::Roots;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::recipes::{control_recipe, menu_item};\nuse crate::components::ui::label::Label;\nuse crate::components::ui::selected_mark::SelectedMark;\n\n#[derive(Clone)]\nstruct Framework {\n    id: &'static str,\n    label: &'static str,\n    is_disabled: bool,\n}\n\nstatic FRAMEWORKS: [Framework; 4] = [\n    Framework {\n        id: \"react\",\n        label: \"React\",\n        is_disabled: false,\n    },\n    Framework {\n        id: \"vue\",\n        label: \"Vue\",\n        is_disabled: false,\n    },\n    Framework {\n        id: \"angular\",\n        label: \"Angular\",\n        is_disabled: true,\n    },\n    Framework {\n        id: \"svelte\",\n        label: \"Svelte\",\n        is_disabled: false,\n    },\n];\n\nfn list_box_look() -> Look {\n    Look::new().flex().flex_col().gap_0p5().p_1()\n}\n\nfn list_box_focus_look() -> Look {\n    Look::new().has_focus_visible(|look| {\n        look.border_color(theme().foreground.opacity(0.3))\n            .ring(px(3.0), theme().ring.opacity(0.25))\n    })\n}\n\nfn option_look() -> Look {\n    Look::new()\n        .cursor_pointer()\n        .pr_8()\n        .when_data(\"focused\", |look| look.bg(theme().foreground.opacity(0.05)))\n        .when_data(\"hovered\", |look| look.bg(theme().foreground.opacity(0.05)))\n}\n\nfn mark_look() -> Look {\n    Look::new().absolute().right_1p5().transition(\n        Moves::MOVE | Moves::OPACITY,\n        150,\n        Curve::OutStrong,\n    )\n}\n\nfn mark_state_of(is_selected: bool) -> Look {\n    if is_selected {\n        return Look::new().scale(1.0).opacity(1.0);\n    }\n    Look::new()\n        .scale(0.75)\n        .opacity(0.0)\n        .transition_duration(100)\n}\n\nfn mark_look_of(is_selected: bool) -> Look {\n    let state = mark_state_of(is_selected);\n    cn([mark_look(), state])\n}\n\npub struct Select49 {\n    key: Key,\n}\n\ncomponent!(Select49);\nndekoui_gpui::default_new!(Select49);\n\n#[allow(dead_code)]\nimpl Select49 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select49 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let list_box = cn([control_recipe(), list_box_look(), list_box_focus_look()]);\n        let option = cn([menu_item(), option_look()]);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().child(\"Framework\"))\n            .child(\n                ListBox::new()\n                    .look(list_box)\n                    .aria_label(\"Framework\")\n                    .selection_mode(SelectionMode::Single)\n                    .default_selected_keys(vec![\"svelte\"])\n                    .children(FRAMEWORKS.iter().map(|framework| {\n                        ListBoxItem::new()\n                            .look(option.clone())\n                            .id(framework.id)\n                            .text_value(framework.label)\n                            .is_disabled(framework.is_disabled)\n                            .render(Callback::new(move |is_selected: bool| {\n                                Roots::new()\n                                    .child(framework.label)\n                                    .child(SelectedMark::new().look(mark_look_of(is_selected)))\n                            }))\n                    })),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "button-09",
+  "type": "registry:component",
+  "title": "Continue button",
+  "description": "A primary pill whose arrow nudges forward on hover.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_09.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_09.rs",
+      "sha256": "86c8c9ded859a84ba1c9c9b4aa6c884ed371283abb9b2b72ac1496521633c3fb",
+      "content": "use ndekoui_gpui::icons::ArrowRightIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::Button;\n\npub struct Button09 {\n    key: Key,\n}\n\ncomponent!(Button09);\nndekoui_gpui::default_new!(Button09);\n\n#[allow(dead_code)]\nimpl Button09 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button09 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new().child(\"Continue\").child(\n            ArrowRightIcon::new().look(\n                Look::new()\n                    .mr_neg_1()\n                    .opacity(0.6)\n                    .transition(Moves::MOVE, 150, Curve::Default)\n                    .group_hover(\"button\", |look| look.translate_x(rems(0.125))),\n            ),\n        )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

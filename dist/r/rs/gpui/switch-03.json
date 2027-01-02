@@ -1,0 +1,32 @@
+{
+  "name": "switch-03",
+  "type": "registry:component",
+  "title": "Coloured switch",
+  "description": "A switch that turns the success hue when it is on.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/switch.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/switch/switch_03.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_03.rs",
+      "sha256": "ba412d97f46f0b0324307e1bf5981bdc0ae09f2a010fe0791e940a901c4254f1",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\npub struct Switch03 {\n    key: Key,\n}\n\ncomponent!(Switch03);\nndekoui_gpui::default_new!(Switch03);\n\n#[allow(dead_code)]\nimpl Switch03 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Switch03 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(\n                Look::new()\n                    .flex()\n                    .items_center()\n                    .gap_2()\n                    .var(\"primary\", theme().success)\n                    .var(\"ring\", theme().success),\n            )\n            .child(Switch::new().id(id.clone()).default_checked(true))\n            .child(\n                Label::new()\n                    .look(Look::new().sr_only())\n                    .r#for(id)\n                    .child(\"Accept new orders\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

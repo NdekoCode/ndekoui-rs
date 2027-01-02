@@ -20,10 +20,18 @@ fn layout_classes(multiple: bool) -> &'static str {
     SINGLE_SELECT
 }
 
+/// What a form needs is asked by name: an `attr:` stays on the box around the select when the app
+/// is compiled with `erase_components`, as cargo-leptos does while you work.
 #[component]
 pub fn SelectNative(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] multiple: Signal<bool>,
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] name: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] required: Signal<bool>,
+    #[prop(into, optional)] aria_label: MaybeProp<String>,
+    #[prop(into, optional)] aria_describedby: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -42,6 +50,12 @@ pub fn SelectNative(
                 <select
                     data-slot="select-native"
                     multiple=multiple
+                    id=move || id.get()
+                    name=move || name.get()
+                    disabled=disabled
+                    required=required
+                    aria-label=move || aria_label.get()
+                    aria-describedby=move || aria_describedby.get()
                     class={classes}
                     {..attrs}
                 >

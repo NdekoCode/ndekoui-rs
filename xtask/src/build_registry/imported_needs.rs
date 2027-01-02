@@ -25,7 +25,7 @@ pub(super) fn add(items: &mut [Item]) {
     }
 }
 
-fn module_owners(items: &[Item]) -> BTreeMap<String, String> {
+pub(super) fn module_owners(items: &[Item]) -> BTreeMap<String, String> {
     let mut owners = BTreeMap::new();
     for item in items {
         for module in own_modules(item) {
@@ -79,7 +79,7 @@ fn closure(name: &str, needs: &BTreeMap<String, Vec<String>>) -> BTreeSet<String
     brought
 }
 
-fn imported_modules(item: &Item) -> BTreeSet<String> {
+pub(super) fn imported_modules(item: &Item) -> BTreeSet<String> {
     let mut modules = BTreeSet::new();
     for file in &item.files {
         for (start, _) in file.content.match_indices(COMPONENTS_PATH) {

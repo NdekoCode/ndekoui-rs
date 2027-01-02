@@ -1,0 +1,39 @@
+#[path = "../../../../../registry/gpui/components/timeline/timeline_01.rs"]
+pub mod timeline_01;
+#[path = "../../../../../registry/gpui/components/timeline/timeline_02.rs"]
+pub mod timeline_02;
+#[path = "../../../../../registry/gpui/components/timeline/timeline_03.rs"]
+pub mod timeline_03;
+#[path = "../../../../../registry/gpui/components/timeline/timeline_04.rs"]
+pub mod timeline_04;
+#[path = "../../../../../registry/gpui/components/timeline/timeline_05.rs"]
+pub mod timeline_05;
+#[path = "../../../../../registry/gpui/components/timeline/timeline_06.rs"]
+pub mod timeline_06;
+#[path = "../../../../../registry/gpui/components/timeline/timeline_07.rs"]
+pub mod timeline_07;
+#[path = "../../../../../registry/gpui/components/timeline/timeline_08.rs"]
+pub mod timeline_08;
+#[path = "../../../../../registry/gpui/components/timeline/timeline_09.rs"]
+pub mod timeline_09;
+#[path = "../../../../../registry/gpui/components/timeline/timeline_10.rs"]
+pub mod timeline_10;
+#[path = "../../../../../registry/gpui/components/timeline/timeline_11.rs"]
+pub mod timeline_11;
+#[path = "../../../../../registry/gpui/components/timeline/timeline_12.rs"]
+pub mod timeline_12;
+
+#[allow(dead_code)]
+#[path = "../../../../../registry/gpui/components/timeline/parts"]
+pub mod parts {
+    #[path = "ago_time.rs"]
+    pub mod ago_time;
+    #[path = "by_width.rs"]
+    pub mod by_width;
+    #[path = "dates.rs"]
+    pub mod dates;
+    #[path = "markers.rs"]
+    pub mod markers;
+    #[path = "step_state.rs"]
+    pub mod step_state;
+}

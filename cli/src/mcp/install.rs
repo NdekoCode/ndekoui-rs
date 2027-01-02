@@ -14,7 +14,7 @@ pub struct InstallArguments {
     /// Registry names of the items, such as button, accordion-01 or heroes-02
     #[schemars(length(min = 1, max = MAX_NAMES))]
     names: Vec<String>,
-    /// The framework of the items: leptos or dioxus. Defaults to the framework of the project the server runs in.
+    /// The framework of the items: leptos, dioxus or gpui. Defaults to the framework of the project the server runs in.
     framework: Option<Flavour>,
 }
 

@@ -1,0 +1,29 @@
+{
+  "name": "demonstration",
+  "type": "registry:lib",
+  "title": "Demonstration",
+  "description": "What a piece needs to show itself: a press that reads from across the page, typed text key by key, and a status that stays silent until a person takes over.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/use-timeouts.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/lib/demonstration.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/demonstration.rs",
+      "sha256": "234cca6ea284ce2a8fece71e360b02127f37fc85fa4b6773dca73c928cd8745b",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of the helpers\")]\n\nuse ndekoui_gpui::demonstration::PRESS_MS;\nuse ndekoui_gpui::prelude::*;\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_gpui::demonstration::{\n    PRESS_LEAD_MS, hidden_if, hold, key_delay_of, prefixes_of, spoken_unless,\n};\n\nuse crate::components::hooks::use_timeouts::use_timeouts;\n\nconst PRESSED_SCALE: f32 = 0.94;\n\npub fn pressed_solid() -> Look {\n    let fill = theme().primary.opacity(0.85);\n    Look::new().scale(PRESSED_SCALE).bg(fill)\n}\n\npub fn pressed_quiet() -> Look {\n    let foreground = theme().foreground;\n    Look::new()\n        .scale(PRESSED_SCALE)\n        .bg(foreground.opacity(0.07))\n        .text_color(foreground)\n        .dark(move |look| look.bg(foreground.opacity(0.1)))\n}\n\npub fn pressed_solid_of(is_pressed: bool) -> Look {\n    if is_pressed {\n        return pressed_solid();\n    }\n    Look::new()\n}\n\npub fn pressed_quiet_of(is_pressed: bool) -> Look {\n    if is_pressed {\n        return pressed_quiet();\n    }\n    Look::new()\n}\n\n#[track_caller]\npub fn use_press<Key>(window: &mut Window, cx: &mut App) -> (Signal<Option<Key>>, Callback<Key>)\nwhere\n    Key: Clone + PartialEq + 'static,\n{\n    let pressed = use_signal(window, cx, || None::<Key>);\n    let timeouts = use_timeouts(window, cx);\n    let press = Callback::new(move |key: Key| {\n        let held = key.clone();\n        pressed.set(Some(key));\n        let release = move || {\n            pressed.with_mut(|current| let_go_of(current, &held));\n        };\n        timeouts.schedule(release, PRESS_MS);\n    });\n    (pressed, press)\n}\n\nfn let_go_of<Key: PartialEq>(current: &mut Option<Key>, key: &Key) {\n    let is_held = current.as_ref() == Some(key);\n    if is_held {\n        *current = None;\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}

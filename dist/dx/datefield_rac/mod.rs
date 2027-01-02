@@ -53,7 +53,7 @@ pub fn TimeField(
 
 pub const SEGMENT: &str = concat!(
     "inline rounded-[4px] p-0.5 tabular-nums text-foreground caret-transparent outline-none ",
-    "data-placeholder:text-muted-foreground/75 data-[type=literal]:px-0 data-[type=literal]:text-muted-foreground/75 ",
+    "data-placeholder:text-muted-foreground data-[type=literal]:px-0 data-[type=literal]:text-muted-foreground ",
     "data-focused:bg-primary/10 data-focused:text-foreground data-focused:data-placeholder:text-foreground ",
     "data-invalid:text-destructive-ink data-invalid:data-placeholder:text-destructive-ink data-invalid:data-focused:bg-destructive data-invalid:data-focused:text-white data-invalid:data-focused:data-placeholder:text-white ",
     "data-disabled:cursor-not-allowed data-disabled:opacity-50",

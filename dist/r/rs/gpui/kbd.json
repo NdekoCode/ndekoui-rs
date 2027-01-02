@@ -1,0 +1,30 @@
+{
+  "name": "kbd",
+  "type": "registry:ui",
+  "title": "Kbd",
+  "description": "A key cap for shortcuts.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/kbd.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/kbd.rs",
+      "sha256": "5d043a5dc6ca4419bdc2dd450240004d77682ce012d7c5dc97e560a94b84d459",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of the parts\")]\n\nuse ndekoui_gpui::control::Attributes;\nuse ndekoui_gpui::prelude::*;\n\nfn kbd() -> Look {\n    let theme = theme();\n    Look::new()\n        .keycap_3d()\n        .flex()\n        .flex_shrink_0()\n        .h_5()\n        .min_w_5()\n        .items_center()\n        .justify_center()\n        .gap_1()\n        .rounded(px(5.0))\n        .px_1()\n        .font_family(FONT)\n        .text_size(px(11.0))\n        .text_color(theme.muted_foreground)\n        .font_weight(FontWeight::MEDIUM)\n        .tabular()\n        .select_none()\n        .svg_default(|look| look.size_3())\n}\n\nfn kbd_group() -> Look {\n    Look::new().flex().items_center().gap_1()\n}\n\npub struct Kbd {\n    key: Key,\n    look: Look,\n    attributes: Attributes,\n    children: Vec<AnyElement>,\n}\n\ncomponent!(Kbd);\nndekoui_gpui::default_new!(Kbd);\nndekoui_gpui::attributes!(Kbd);\n\nimpl Kbd {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            look: Look::new(),\n            attributes: Attributes::new(\"kbd\"),\n            children: Vec::new(),\n        }\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl ParentElement for Kbd {\n    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {\n        self.children.extend(elements);\n    }\n}\n\nimpl RenderOnce for Kbd {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        self.attributes\n            .draw(cn([kbd(), self.look]))\n            .children(self.children)\n    }\n}\n\npub struct KbdGroup {\n    key: Key,\n    look: Look,\n    attributes: Attributes,\n    children: Vec<AnyElement>,\n}\n\ncomponent!(KbdGroup);\nndekoui_gpui::default_new!(KbdGroup);\nndekoui_gpui::attributes!(KbdGroup);\n\nimpl KbdGroup {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            look: Look::new(),\n            attributes: Attributes::new(\"kbd-group\"),\n            children: Vec::new(),\n        }\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl ParentElement for KbdGroup {\n    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {\n        self.children.extend(elements);\n    }\n}\n\nimpl RenderOnce for KbdGroup {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        self.attributes\n            .draw(cn([kbd_group(), self.look]))\n            .children(self.children)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

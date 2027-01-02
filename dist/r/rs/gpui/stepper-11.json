@@ -1,0 +1,32 @@
+{
+  "name": "stepper-11",
+  "type": "registry:component",
+  "title": "Inline titles",
+  "description": "Titles beside each step, stacked under it when space runs out.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/stepper.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/stepper/stepper_11.rs",
+      "type": "registry:component",
+      "target": "src/components/stepper/stepper_11.rs",
+      "sha256": "80b0e4f5ae2acd766d0c6558675a4b1a246c7c77aa3c7728a25bfdf51b078a71",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::stepper::{\n    Stepper, StepperIndicator, StepperItem, StepperSeparator, StepperTitle, StepperTrigger,\n};\n\n#[derive(Clone)]\nstruct Step {\n    step: usize,\n    title: &'static str,\n}\n\nconst STEPS: [Step; 3] = [\n    Step {\n        step: 1,\n        title: \"Account\",\n    },\n    Step {\n        step: 2,\n        title: \"Workspace\",\n    },\n    Step {\n        step: 3,\n        title: \"Invite team\",\n    },\n];\n\nfn connector_look() -> Look {\n    Look::new()\n        .relative()\n        .group_data(\"step\", \"state=completed\", |look| {\n            look.bg(theme().foreground.opacity(0.1))\n                .after(|look| look.scale_x(1.0).transition_duration(300))\n        })\n        .after(|look| {\n            look.bg(theme().primary)\n                .absolute()\n                .inset_0()\n                .origin(0.0, 0.5)\n                .scale_x(0.0)\n                .rounded_full()\n                .transition(Moves::MOVE, 200, Curve::OutStrong)\n        })\n}\n\npub struct Stepper11 {\n    key: Key,\n}\n\ncomponent!(Stepper11);\nndekoui_gpui::default_new!(Stepper11);\n\n#[allow(dead_code)]\nimpl Stepper11 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Stepper11 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Stepper::new()\n            .look(Look::new().container())\n            .default_value(2)\n            .children(STEPS.iter().map(|row| {\n                StepperItem::new()\n                    .key(row.step)\n                    .look(\n                        Look::new()\n                            .not_last(|look| look.flex_1())\n                            .below_container(px(512.0), |look| look.items_start()),\n                    )\n                    .step(row.step)\n                    .child(\n                        StepperTrigger::new()\n                            .look(\n                                Look::new()\n                                    .rounded(theme().radius_md)\n                                    .below_container(px(512.0), |look| look.flex_col()),\n                            )\n                            .child(StepperIndicator::new())\n                            .child(\n                                div()\n                                    .look(\n                                        Look::new()\n                                            .text_center()\n                                            .at_container(px(512.0), |look| look.text_left()),\n                                    )\n                                    .child(StepperTitle::new().child(row.title)),\n                            ),\n                    )\n                    .when(row.step < STEPS.len(), |parent| {\n                        parent.child(\n                            StepperSeparator::new().look(cn([\n                                connector_look(),\n                                Look::new()\n                                    .below_container(px(512.0), |look| look.mt_3p5())\n                                    .at_container(px(512.0), |look| look.mx_4()),\n                            ])),\n                        )\n                    })\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "stepper"
+  ]
+}

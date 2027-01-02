@@ -1,0 +1,32 @@
+{
+  "name": "radio-01",
+  "type": "registry:component",
+  "title": "Basic radio group",
+  "description": "Three options stacked, one of them always picked.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/radio-group.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/radio/radio_01.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_01.rs",
+      "sha256": "0d84074141ae445f8d946f466601714d11db98696deb061545604b71f4bf73ad",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\n#[derive(Clone)]\nstruct VisibilityOption {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst VISIBILITY_OPTIONS: [VisibilityOption; 3] = [\n    VisibilityOption {\n        value: \"everyone\",\n        label: \"Everyone\",\n    },\n    VisibilityOption {\n        value: \"members\",\n        label: \"Members only\",\n    },\n    VisibilityOption {\n        value: \"private\",\n        label: \"Only me\",\n    },\n];\n\npub struct Radio01 {\n    key: Key,\n}\n\ncomponent!(Radio01);\nndekoui_gpui::default_new!(Radio01);\n\n#[allow(dead_code)]\nimpl Radio01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Radio01 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        RadioGroup::new()\n            .default_value(\"everyone\")\n            .aria_label(\"Project visibility\")\n            .children(VISIBILITY_OPTIONS.iter().map(|option| {\n                let item_id = format!(\"{id}-{}\", option.value);\n                div()\n                    .id(option.value)\n                    .look(Look::new().flex().items_center().gap_2())\n                    .child(\n                        RadioGroupItem::new()\n                            .value(option.value)\n                            .id(item_id.clone()),\n                    )\n                    .child(Label::new().r#for(item_id).child(option.label))\n                    .into_any_element()\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

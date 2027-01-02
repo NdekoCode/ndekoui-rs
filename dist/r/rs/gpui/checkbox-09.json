@@ -1,0 +1,37 @@
+{
+  "name": "checkbox-09",
+  "type": "registry:component",
+  "title": "Stacked checkbox group",
+  "description": "Three checkboxes in a column for picking notifications.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/checkbox/checkbox_09.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_09.rs",
+      "sha256": "1134bed3b63cb4a5cab858b8c94e71d5c2a2ea1860df830eb1b792d7b8b213c9",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n#[derive(Clone)]\nstruct Event {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst EVENTS: [Event; 3] = [\n    Event {\n        value: \"comments\",\n        label: \"Comments\",\n    },\n    Event {\n        value: \"mentions\",\n        label: \"Mentions\",\n    },\n    Event {\n        value: \"status\",\n        label: \"Status changes\",\n    },\n];\n\npub struct Checkbox09 {\n    key: Key,\n}\n\ncomponent!(Checkbox09);\nndekoui_gpui::default_new!(Checkbox09);\n\n#[allow(dead_code)]\nimpl Checkbox09 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Checkbox09 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().grid().gap_3())\n            .role(Role::Group)\n            .aria_label(\"Notify me about\")\n            .children(EVENTS.iter().map(|event| {\n                let item_id = format!(\"{id}-{}\", event.value);\n                div()\n                    .id(event.value)\n                    .look(Look::new().flex().items_center().gap_2())\n                    .child(Checkbox::new().id(item_id.clone()).value(event.value))\n                    .child(Label::new().r#for(item_id).child(event.label))\n                    .into_any_element()\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

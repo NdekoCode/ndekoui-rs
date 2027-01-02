@@ -693,7 +693,7 @@ pub fn CommandSeparator(
     let has_search = !state.search.read().is_empty();
     let is_hidden = has_search && !always_render;
     rsx! {
-        div { class, "cmdk-separator": "", role: "separator", hidden: is_hidden, ..attributes }
+        div { class, "cmdk-separator": "", role: "presentation", hidden: is_hidden, ..attributes }
     }
 }
 

@@ -167,13 +167,16 @@ impl Presence {
             return;
         };
         let pin = self.pin.get_untracked();
+        let look = motion.style(&current);
+        let mut painted = with_pin(look, pin.as_ref());
         let mut next = current;
         while let PresenceStep::Read(reading) = next.step(motion) {
             let value = read(&element, reading);
             next = next.measured(value);
             let look = motion.style(&next);
             let style = with_pin(look, pin.as_ref());
-            let _ = element.set_attribute(STYLE, &style);
+            repaint(&element, &painted, &style);
+            painted = style;
         }
         self.state.set(next);
     }
@@ -199,7 +202,12 @@ impl Presence {
         let look = motion.style(&current);
         let pin = self.pin.get_untracked();
         let style = with_pin(look, pin.as_ref());
-        let _ = element.set_attribute(STYLE, &style);
+        // Written again only when it changed: the item may add its own declarations beside the look.
+        let written = element.get_attribute(STYLE).unwrap_or_default();
+        let is_painted = written.contains(&style);
+        if !is_painted {
+            let _ = element.set_attribute(STYLE, &style);
+        }
         let properties = motion.moving_properties(&current);
         date_transitions(&element, &properties, start)
     }
@@ -329,6 +337,19 @@ fn is_waiting_in(running: &RunningWait, current: PresenceState) -> bool {
         return false;
     };
     *started_in == current
+}
+
+/// Replaces the painted look with the next one: the declarations the item adds beside it stay.
+fn repaint(element: &Element, painted: &str, style: &str) {
+    let written = element.get_attribute(STYLE).unwrap_or_default();
+    let own = written.replacen(painted, "", 1);
+    let has_own = !own.is_empty();
+    if has_own {
+        let kept = format!("{own};{style}");
+        let _ = element.set_attribute(STYLE, &kept);
+        return;
+    }
+    let _ = element.set_attribute(STYLE, style);
 }
 
 fn read(element: &Element, reading: PresenceReading) -> f64 {

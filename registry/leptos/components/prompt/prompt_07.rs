@@ -42,7 +42,7 @@ const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
 
 const INLINE_FOCUS: &str = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25";
 
-const INLINE_FIELD: &str = "placeholder:text-muted-foreground/80 col-start-1 row-start-1 h-6 w-full min-w-0 rounded-md px-1.5 text-[13px] transition-[background-color,box-shadow] duration-150";
+const INLINE_FIELD: &str = "placeholder:text-muted-foreground col-start-1 row-start-1 h-6 w-full min-w-0 rounded-md px-1.5 text-[13px] transition-[background-color,box-shadow] duration-150";
 
 const INLINE_CHOICE: &str =
     "inline-flex h-6 w-auto gap-1 px-1.5 align-baseline text-[13px] shadow-none md:text-[13px]";

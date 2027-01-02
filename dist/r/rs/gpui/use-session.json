@@ -1,0 +1,31 @@
+{
+  "name": "use-session",
+  "type": "registry:hook",
+  "title": "Use session",
+  "description": "The use-session hook used by ndekoui components.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/use-agent-run.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-autoplay.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/hooks/use_session.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_session.rs",
+      "sha256": "0504bd55fa4506be8eacf12fe8901924ab4240a239df3315355c690d79d2295b",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_gpui::session::{\n    PRESS_LEAD_MS, Session, SessionConfig, SessionStep, StepBy, use_session,\n};\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

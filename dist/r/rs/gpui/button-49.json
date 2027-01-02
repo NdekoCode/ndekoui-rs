@@ -1,0 +1,34 @@
+{
+  "name": "button-49",
+  "type": "registry:component",
+  "title": "Show more button",
+  "description": "Switches between show more and show less, and turns its chevron.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_49.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_49.rs",
+      "sha256": "10c3dbba8575335ee639e671801ba64896e8b37c6167188583a44bdd272ba0ba",
+      "content": "use ndekoui_gpui::icons::ChevronDownIcon;\nuse ndekoui_gpui::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst LABEL_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn label_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    LABEL_VARIANTS\n}\n\nfn toggle_label_of(is_expanded: bool) -> &'static str {\n    if is_expanded {\n        return \"Show less\";\n    }\n    \"Show more\"\n}\n\npub struct Button49 {\n    key: Key,\n}\n\ncomponent!(Button49);\nndekoui_gpui::default_new!(Button49);\n\n#[allow(dead_code)]\nimpl Button49 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button49 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_expanded = use_signal(window, cx, || false);\n        let should_reduce_motion = use_prefers_reduced_motion(window, cx);\n        let label_variants = label_variants_of(should_reduce_motion());\n        let label = toggle_label_of(is_expanded());\n        let swap = use_swap(window, cx, &label, |label: &&'static str| *label);\n        let swap_rows = swap.rows();\n        let toggle_expanded = { move |_| is_expanded.toggle() };\n        Button::new()\n            .look(Look::new().gap_1())\n            .variant(ButtonVariant::Ghost)\n            .on_click(toggle_expanded)\n            .aria_expanded(is_expanded())\n            .child(\n                AnimatedSize::new()\n                    .axis(SizeAxis::Width)\n                    .r#as(AnimatedSizeAs::Span)\n                    .content_look(Look::new().relative().flex())\n                    .children(swap_rows.into_iter().map(|row| {\n                        SwapRow::new(row.presence, label_variants)\n                            .key(row.key)\n                            .label(row.item)\n                    })),\n            )\n            .child(\n                ChevronDownIcon::new().look(\n                    Look::new()\n                        .mr_neg_1()\n                        .transition(Moves::MOVE, 200, Curve::OutStrong)\n                        .group_data(\"button\", \"aria-expanded\", |look| look.rotate(180.0)),\n                ),\n            )\n    }\n}\n\nstruct SwapRow {\n    key: Key,\n    label: &'static str,\n    presence: PresenceRow,\n    motion: PresenceMotion,\n}\n\ncomponent!(SwapRow);\n\nimpl SwapRow {\n    #[track_caller]\n    pub fn new(presence: PresenceRow, motion: PresenceMotion) -> Self {\n        Self {\n            key: Key::here(),\n            label: \"\",\n            presence,\n            motion,\n        }\n    }\n\n    pub fn label(mut self, label: &'static str) -> Self {\n        self.label = label;\n        self\n    }\n}\n\nimpl RenderOnce for SwapRow {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let Self {\n            label,\n            presence,\n            motion,\n            ..\n        } = self;\n\n        let presence = use_row_presence(window, cx, presence, motion);\n        div()\n            .look(cn([Look::new().flex(), presence.look()]))\n            .child(label)\n            .carried(presence)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

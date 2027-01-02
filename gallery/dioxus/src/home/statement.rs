@@ -73,7 +73,7 @@ fn tokens() -> Vec<Token> {
     let parts = [
         words_of("One design language", STRONG),
         vec![Token::Icons],
-        words_of("for Leptos, Dioxus and Tailwind CSS,", SOFT),
+        words_of("for Leptos, Dioxus, GPUI and Tailwind CSS,", SOFT),
         words_of("yours to copy", STRONG),
         words_of("or to ask", SOFT),
         words_of("your editor for.", STRONG),
@@ -87,6 +87,7 @@ fn IconPill() -> Element {
         span { class: "bg-foreground/[0.06] mx-1 inline-flex translate-y-[-0.08em] items-center gap-3 rounded-full px-4 py-2 align-middle text-[0.62em] [&_img]:size-[1.15em]",
             FrameworkMark { framework: Framework::Leptos }
             FrameworkMark { framework: Framework::Dioxus }
+            FrameworkMark { framework: Framework::Gpui }
             CodeIcon { class: "size-[1.15em]" }
             CommandIcon { class: "size-[1.15em]" }
         }

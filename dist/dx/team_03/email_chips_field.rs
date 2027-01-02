@@ -65,7 +65,7 @@ const CHIP: &str = "h-6 max-w-56 gap-1 pr-0.5 pl-2 text-[13px]";
 
 const REMOVE: &str = "hover:bg-foreground/10 focus-visible:ring-ring/25 flex size-5 cursor-pointer items-center justify-center rounded-[5px] outline-none focus-visible:ring-[3px]";
 
-const INPUT: &str = "placeholder:text-muted-foreground/75 h-6 min-w-40 flex-1 bg-transparent px-1 text-base outline-none md:text-[13px]";
+const INPUT: &str = "placeholder:text-muted-foreground h-6 min-w-40 flex-1 bg-transparent px-1 text-base outline-none md:text-[13px]";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ChipGlyph {

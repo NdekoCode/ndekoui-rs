@@ -1,0 +1,69 @@
+use ndekoui_gpui::prelude::*;
+
+use crate::components::core::image_trail::{ImageTrail, ImageTrailImage};
+
+const SCENES: [&str; 4] = [
+    "/images/scenes/scene-03.svg",
+    "/images/scenes/scene-05.svg",
+    "/images/scenes/scene-07.svg",
+    "/images/scenes/scene-01.svg",
+];
+
+fn image_of(src: &&str) -> ImageTrailImage {
+    ImageTrailImage {
+        src: src.to_string(),
+    }
+}
+
+fn images() -> Vec<ImageTrailImage> {
+    SCENES.iter().map(image_of).collect()
+}
+
+pub struct ImageTrailSmall {
+    key: Key,
+}
+
+component!(ImageTrailSmall);
+ndekoui_gpui::default_new!(ImageTrailSmall);
+
+#[allow(dead_code)]
+impl ImageTrailSmall {
+    #[track_caller]
+    pub fn new() -> Self {
+        Self { key: Key::here() }
+    }
+}
+
+impl RenderOnce for ImageTrailSmall {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        div().look(Look::new().w_full().px_4().py_8()).child(
+            ImageTrail::new()
+                .look(
+                    Look::new()
+                        .bg(theme().foreground.opacity(0.025))
+                        .h_72()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .justify_center()
+                        .rounded(theme().radius_2xl),
+                )
+                .images(images())
+                .max_visible(10_usize)
+                .distance(36.0)
+                .lifetime(500_u64)
+                .image_look(Look::new().size_16().rounded(theme().radius_lg))
+                .child(
+                    div()
+                        .look(
+                            Look::new()
+                                .text_color(theme().foreground)
+                                .text_lg()
+                                .line_height(rems(1.75))
+                                .font_weight(FontWeight::MEDIUM),
+                        )
+                        .child("Short trail, small tiles"),
+                ),
+        )
+    }
+}

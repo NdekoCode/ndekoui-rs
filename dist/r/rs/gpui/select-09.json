@@ -1,0 +1,32 @@
+{
+  "name": "select-09",
+  "type": "registry:component",
+  "title": "Required native select",
+  "description": "An asterisk after the label marks a field the form needs.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select-native.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_09.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_09.rs",
+      "sha256": "b8fa08d1004dbce0cef1bab9a4a9c8e97f92f61fb216fae7a13ef603f945b665",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::{SelectNative, SelectOption};\n\npub struct Select09 {\n    key: Key,\n}\n\ncomponent!(Select09);\nndekoui_gpui::default_new!(Select09);\n\n#[allow(dead_code)]\nimpl Select09 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select09 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(\n                Label::new()\n                    .look(Look::new().gap_1())\n                    .r#for(id.clone())\n                    .child(\"Framework\")\n                    .child(\n                        div()\n                            .look(Look::new().text_color(theme().destructive_ink))\n                            .data(\"aria-hidden\", true)\n                            .child(\"*\"),\n                    ),\n            )\n            .child(\n                SelectNative::new()\n                    .id(id)\n                    .required(true)\n                    .child(SelectOption::new().value(\"react\").child(\"React\"))\n                    .child(SelectOption::new().value(\"nextjs\").child(\"Next.js\"))\n                    .child(SelectOption::new().value(\"astro\").child(\"Astro\"))\n                    .child(SelectOption::new().value(\"gatsby\").child(\"Gatsby\")),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

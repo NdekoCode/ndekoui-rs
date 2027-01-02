@@ -1,0 +1,39 @@
+{
+  "name": "chat-thinking-bar",
+  "type": "registry:ui",
+  "title": "Chat Thinking Bar",
+  "description": "A live Thinking line with a way to open the reasoning or to get the answer now.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/chat-loader.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/chat_thinking_bar.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/chat_thinking_bar.rs",
+      "sha256": "018ad7284d847690b20248379c26f172dbddb392c69ac2c0d1fcdabc1be5025a",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::icons::ChevronRightIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::chat_loader::TextLoader;\n\nconst LABEL_GROUP: &str = \"thinking\";\n\nfn bar_look() -> Look {\n    Look::new()\n        .flex()\n        .w_full()\n        .items_center()\n        .justify_between()\n        .gap_3()\n}\n\nfn label_look() -> Look {\n    let halo = theme().ring.opacity(0.25);\n    Look::new()\n        .group(LABEL_GROUP)\n        .ml(px(-4.0))\n        .flex()\n        .cursor_pointer()\n        .items_center()\n        .gap(px(2.0))\n        .rounded(theme().radius_md)\n        .px_1()\n        .focus_visible(move |look| look.ring(px(3.0), halo))\n}\n\nfn chevron_look() -> Look {\n    let ink = theme().foreground;\n    Look::new()\n        .size(px(14.0))\n        .text_color(theme().muted_foreground)\n        .transition(Moves::COLORS, 150, Curve::Default)\n        .group_hover(LABEL_GROUP, move |look| look.text_color(ink))\n}\n\nfn label_button(text: SharedString, on_click: Callback<()>) -> impl IntoElement {\n    div()\n        .id(\"label\")\n        .role(Role::Button)\n        .aria_label(text.clone())\n        .tab_index(0)\n        .on_click(move |_, _, _| on_click.call(()))\n        .look(label_look())\n        .child(TextLoader::new().text(text))\n        .child(ChevronRightIcon::new().look(chevron_look()))\n}\n\nfn stop_button(label: SharedString, on_stop: Callback<()>) -> impl IntoElement {\n    Button::new()\n        .r#type(\"button\")\n        .variant(ButtonVariant::Ghost)\n        .size(ButtonSize::Sm)\n        .on_click(move |_| on_stop.call(()))\n        .look(Look::new().text_color(theme().muted_foreground))\n        .child(label)\n}\n\npub struct ThinkingBar {\n    key: Key,\n    look: Look,\n    text: SharedString,\n    on_stop: Option<Callback<()>>,\n    stop_label: SharedString,\n    on_click: Option<Callback<()>>,\n}\n\ncomponent!(ThinkingBar);\nndekoui_gpui::default_new!(ThinkingBar);\n\nimpl ThinkingBar {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            look: Look::new(),\n            text: SharedString::from(\"Thinking\"),\n            on_stop: None,\n            stop_label: SharedString::from(\"Answer now\"),\n            on_click: None,\n        }\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n\n    pub fn text(mut self, text: impl Into<SharedString>) -> Self {\n        self.text = text.into();\n        self\n    }\n\n    pub fn on_stop(mut self, on_stop: impl Fn(()) + 'static) -> Self {\n        self.on_stop = Some(Callback::new(on_stop));\n        self\n    }\n\n    pub fn stop_label(mut self, stop_label: impl Into<SharedString>) -> Self {\n        self.stop_label = stop_label.into();\n        self\n    }\n\n    pub fn on_click(mut self, on_click: impl Fn(()) + 'static) -> Self {\n        self.on_click = Some(Callback::new(on_click));\n        self\n    }\n}\n\nimpl RenderOnce for ThinkingBar {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let label = match self.on_click {\n            Some(on_click) => label_button(self.text, on_click).into_any_element(),\n            None => TextLoader::new().text(self.text).into_any_element(),\n        };\n        let stop_label = self.stop_label;\n        let stop = self.on_stop.map(|on_stop| stop_button(stop_label, on_stop));\n        div()\n            .look(cn([bar_look(), self.look]))\n            .child(label)\n            .children(stop)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "chat"
+  ]
+}

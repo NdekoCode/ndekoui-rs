@@ -8,6 +8,7 @@ use crate::flavour::Flavour;
 use crate::install::{self, TargetProblem};
 use crate::project::Project;
 use crate::registry::{Item, ItemFile};
+use crate::writes::Writes;
 
 const DX_SETTINGS: &str = "Dioxus.toml";
 const DX_INPUT: &str = "tailwind.css";
@@ -15,7 +16,7 @@ const TRUNK_SETTINGS: &str = "Trunk.toml";
 const TRUNK_PAGE: &str = "index.html";
 const TAILWIND_IMPORT: &str = "@import \"tailwindcss\";";
 const DARK_VARIANT: &str = "@custom-variant dark (&:is(.dark *));";
-const THEME_FILE_TYPE: &str = "registry:theme";
+pub const THEME_TYPE: &str = "registry:theme";
 const PRESET_PREFIX: &str = "theme-";
 const STYLESHEET_EXTENSION: &str = ".css";
 
@@ -57,6 +58,10 @@ pub fn find(project: &Project, given: Option<&str>) -> Result<Input, String> {
     match project.flavour {
         Flavour::Leptos => leptos_input(project),
         Flavour::Dioxus => dioxus_input(project),
+        Flavour::Gpui => Err(
+            "A GPUI project has no Tailwind input: its themes are in the ndekoui-gpui crate."
+                .to_string(),
+        ),
     }
 }
 
@@ -120,18 +125,13 @@ pub fn wire(root: &Path, input: &Input, theme_files: &[String]) -> Result<Wiring
     })
 }
 
-pub fn apply(wiring: &Wiring) -> Result<(), String> {
+pub fn apply(wiring: &Wiring, writes: &mut Writes) -> Result<(), String> {
     let has_lines = !wiring.added.is_empty();
     if !has_lines {
         return Ok(());
     }
-    let shown = wiring.path.display();
-    if let Some(folder) = wiring.path.parent() {
-        fs::create_dir_all(folder)
-            .map_err(|error| format!("Cannot create the folder of {shown}: {error}"))?;
-    }
-    fs::write(&wiring.path, &wiring.content)
-        .map_err(|error| format!("Cannot write {shown}: {error}"))
+    let shown = wiring.path.display().to_string();
+    writes.write(&wiring.path, &shown, &wiring.content)
 }
 
 fn leptos_input(project: &Project) -> Result<Input, String> {
@@ -436,7 +436,7 @@ fn imported_presets(text: &str) -> Vec<String> {
 }
 
 pub fn is_theme_file(file: &ItemFile) -> bool {
-    file.file_type == THEME_FILE_TYPE
+    file.file_type == THEME_TYPE
 }
 
 pub fn is_preset_file(name: &str) -> bool {

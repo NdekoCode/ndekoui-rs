@@ -1,6 +1,7 @@
 mod add;
 mod crates;
 mod flavour;
+mod gpui;
 mod init;
 mod install;
 mod launcher;
@@ -11,6 +12,7 @@ mod project;
 mod registry;
 mod report;
 mod tailwind;
+mod writes;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -30,7 +32,7 @@ struct Cli {
 enum Command {
     /// Copy items, and the items they need, into the project
     Add(add::AddArgs),
-    /// Set the project up: lay the theme down beside its Tailwind input
+    /// Set the project up: lay the theme down beside its Tailwind input, or add GPUI's crates
     Init(init::InitArgs),
     /// List the items of the registry, with their titles
     List(list::ListArgs),

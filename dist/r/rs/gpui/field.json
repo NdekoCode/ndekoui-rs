@@ -1,0 +1,36 @@
+{
+  "name": "field",
+  "type": "registry:ui",
+  "title": "Field",
+  "description": "Label, description and error wired to a control.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/field.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/field.rs",
+      "sha256": "c8713b052be34636ed6199bf4d5b6a471cfd4667ad8aead8b668f88f088d595b",
+      "content": "use std::rc::Rc;\n\nuse gpui::Role;\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::control::{LabelScope, entering, nothing, text_of, use_label_scope};\npub use ndekoui_gpui::field::DescriptionElement;\nuse ndekoui_gpui::field::{FieldState, ValidityData};\npub use ndekoui_gpui::field_scope::{ErrorMatch, ValidationMode};\nuse ndekoui_gpui::field_scope::{\n    FieldScope, FieldSettings, Validate, error_shows, mark_field, use_field_scope,\n};\nuse ndekoui_gpui::motion::use_transition_status;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::label_recipe;\n\nconst LEAVE_MS: f64 = 150.0;\n\nfn field() -> Look {\n    Look::new().group(\"group\").flex().flex_col().gap_1p5()\n}\n\nfn small_text() -> Look {\n    Look::new()\n        .text_size(rems(0.75))\n        .line_height(relative(4.0 / 3.0))\n}\n\nfn field_description() -> Look {\n    small_text().text_color(theme().muted_foreground)\n}\n\nfn raised(look: Look) -> Look {\n    look.translate_y(px(-2.0)).opacity(0.0)\n}\n\nfn field_error() -> Look {\n    small_text()\n        .text_color(theme().destructive_ink)\n        .transition(Moves::OPACITY | Moves::MOVE, 200, Curve::OutStrong)\n        .ending(|look| look.opacity(0.0).transition_duration(150))\n}\n\ncontrol! {\n    Field as \"field\" {\n        props {\n            disabled: bool = false,\n            invalid: bool = false,\n            validation_mode: ValidationMode = ValidationMode::default(),\n            validation_debounce_time: u32 = 0,\n        }\n        options { validate: Validate }\n    }\n}\n\nimpl RenderOnce for Field {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let settings = FieldSettings {\n            is_disabled: self.disabled,\n            is_invalid: self.invalid,\n            mode: self.validation_mode,\n            debounce_ms: self.validation_debounce_time,\n            validate: self.validate,\n        };\n        let scope = use_field_scope(window, cx, settings);\n        let labelled = use_label_scope(window, cx);\n        let element = self.attributes.draw(cn([field(), self.look]));\n        let element = mark_field(element, scope.state()).children(self.children);\n        provide(scope, provide(labelled, element))\n    }\n}\n\nfn state_of(field: Option<FieldScope>) -> FieldState {\n    let state = field.map(FieldScope::state);\n    state.unwrap_or_default()\n}\n\nfn validity_of(field: Option<FieldScope>) -> ValidityData {\n    let validity = field.map(FieldScope::validity);\n    validity.unwrap_or_default()\n}\n\ncontrol! {\n    FieldLabel as \"field-label\" {}\n}\n\nimpl RenderOnce for FieldLabel {\n    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let field = try_use_context::<FieldScope>(window, cx);\n        let labelled = try_use_context::<LabelScope>(window, cx);\n        let written = text_of(&mut self.children);\n        let given = self.attributes.label();\n        if let Some(labelled) = labelled {\n            labelled.set_text(given.or(written));\n        }\n        let element = self.attributes.draw(cn([label_recipe(), self.look]));\n        mark_field(element, state_of(field))\n            .on_click(move |_, window, cx| {\n                if let Some(labelled) = labelled {\n                    labelled.press(window, cx);\n                }\n            })\n            .children(self.children)\n    }\n}\n\ncontrol! {\n    FieldDescription as \"field-description\" {\n        props { element: DescriptionElement = DescriptionElement::default() }\n    }\n}\n\nimpl RenderOnce for FieldDescription {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let field = try_use_context::<FieldScope>(window, cx);\n        let element = self.attributes.draw(cn([field_description(), self.look]));\n        mark_field(element, state_of(field)).children(self.children)\n    }\n}\n\ncontrol! {\n    FieldError as \"field-error\" {\n        props { matching: ErrorMatch = ErrorMatch::default() }\n    }\n}\n\nfn lines_of(errors: &[String]) -> Vec<AnyElement> {\n    errors\n        .iter()\n        .map(|error| div().child(error.clone()).into_any_element())\n        .collect()\n}\n\nimpl RenderOnce for FieldError {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let field = try_use_context::<FieldScope>(window, cx);\n        let state = state_of(field);\n        let data = validity_of(field);\n        let is_shown = error_shows(self.matching, state.disabled, data.validity);\n        // The words stay while the error leaves.\n        let last_errors = use_hook(window, cx, || CopyValue::new(Rc::<[String]>::from([])));\n        if is_shown {\n            last_errors.set(data.errors.into());\n        }\n        let presence = use_transition_status(window, cx, is_shown, LEAVE_MS);\n        if !presence.is_mounted() {\n            return nothing();\n        }\n        let mut content = self.children;\n        if content.is_empty() {\n            content = lines_of(&last_errors.get());\n        }\n        let look = entering(presence, field_error(), raised);\n        let mut attributes = self.attributes;\n        attributes.set_default_role(Role::Alert);\n        let element = attributes.draw(cn([look, self.look]));\n        mark_field(element, state)\n            .data(\"ending-style\", presence.ending_style())\n            .children(content)\n            .into_any_element()\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "textarea-19",
+  "type": "registry:component",
+  "title": "Auto-growing textarea",
+  "description": "A field that starts at one line and grows up to five.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/textarea.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/textarea/textarea_19.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_19.rs",
+      "sha256": "41803ada748e4826bb732e97b195e2b5ae7c8eb44d9931ab61410d8c161de86a",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\npub struct Textarea19 {\n    key: Key,\n}\n\ncomponent!(Textarea19);\nndekoui_gpui::default_new!(Textarea19);\n\n#[allow(dead_code)]\nimpl Textarea19 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Textarea19 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Message\"))\n            .child(\n                Textarea::new()\n                    .look(\n                        Look::new()\n                            .using(|look, vars| look.max_h(vars.lh(6.0)))\n                            .min_h_8()\n                            .py_1p5(),\n                    )\n                    .id(id)\n                    .placeholder(\"Write a message\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

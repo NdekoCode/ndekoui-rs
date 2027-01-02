@@ -1,0 +1,31 @@
+{
+  "name": "button-01",
+  "type": "registry:component",
+  "title": "Primary button",
+  "description": "The default pill for the main action of a surface.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_01.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_01.rs",
+      "sha256": "7b595f5a52e8f4655b3670d330fb741541a81cb5fb3efff25173718fc69b4420",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::Button;\n\npub struct Button01 {\n    key: Key,\n}\n\ncomponent!(Button01);\nndekoui_gpui::default_new!(Button01);\n\n#[allow(dead_code)]\nimpl Button01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button01 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new().child(\"Create project\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "avatar-08",
+  "type": "registry:component",
+  "title": "Verified avatar",
+  "description": "An avatar with a verified seal on its top corner.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/avatar/avatar_08.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_08.rs",
+      "sha256": "9faa6bb00694b0c3e828fa8137e97e7d41f87ae05249f7302069f4b7fbd71da1",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::paint;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\npub struct Avatar08 {\n    key: Key,\n}\n\ncomponent!(Avatar08);\nndekoui_gpui::default_new!(Avatar08);\n\n#[allow(dead_code)]\nimpl Avatar08 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Avatar08 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(Look::new().relative().flex())\n            .child(\n                Avatar::new()\n                    .seed(\"Kelly King\")\n                    .role(Role::Image)\n                    .aria_label(\"Kelly King\"),\n            )\n            .child(\n                div()\n                    .look(Look::new().absolute().right_neg_1p5().top_neg_1p5())\n                    .child(div().look(Look::new().sr_only()).child(\"Verified\"))\n                    .child(\n                        paint::vector(24.0, 24.0)\n                            .look(cn([Look::new().h(px(20.0)), Look::new().w(px(20.0))]))\n                            .data(\"aria-hidden\", true)\n                            .shape(\n                                paint::path(\n                                        \"M3.046 8.277A4.402 4.402 0 0 1 8.303 3.03a4.4 4.4 0 0 1 7.411 0 4.397 4.397 0 0 1 5.19 3.068c.207.713.23 1.466.067 2.19a4.4 4.4 0 0 1 0 7.415 4.403 4.403 0 0 1-3.06 5.187 4.398 4.398 0 0 1-2.186.072 4.398 4.398 0 0 1-7.422 0 4.398 4.398 0 0 1-5.257-5.248 4.4 4.4 0 0 1 0-7.437Z\",\n                                    )\n                                    .look(Look::new().fill(theme().card)),\n                            )\n                            .shape(\n                                paint::path(\n                                        \"M4.674 8.954a3.602 3.602 0 0 1 4.301-4.293 3.6 3.6 0 0 1 6.064 0 3.598 3.598 0 0 1 4.3 4.302 3.6 3.6 0 0 1 0 6.067 3.6 3.6 0 0 1-4.29 4.302 3.6 3.6 0 0 1-6.074 0 3.598 3.598 0 0 1-4.3-4.293 3.6 3.6 0 0 1 0-6.085Z\",\n                                    )\n                                    .look(Look::new().fill(theme().primary)),\n                            )\n                            .shape(\n                                paint::path(\n                                        \"M15.707 9.293a1 1 0 0 1 0 1.414l-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 1 1 1.414-1.414L11 12.586l3.293-3.293a1 1 0 0 1 1.414 0Z\",\n                                    )\n                                    .look(Look::new().fill(theme().primary_foreground)),\n                            ),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

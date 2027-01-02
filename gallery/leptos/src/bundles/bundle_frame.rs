@@ -15,6 +15,7 @@ use crate::components::ui::tooltip::{
 };
 use crate::site::code_dialog::CodeDialog;
 use crate::site::install_command::InstallCommand;
+use crate::site::preview_note::{PreviewNote, use_preview};
 use crate::site::tray_style::{TRAY, TRAY_CORNERS};
 
 const STAGE: &str = "bg-background overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[width] duration-300 ease-(--ease-out-quint)";
@@ -140,6 +141,11 @@ pub fn BundleFrame(
     let frame_class = move || cn(&[TRAY_CORNERS, STAGE, viewport.get().width_class()]);
     let preview_style = format!("height: {height}px");
     let switch_label = format!("Preview width of {title}");
+    let gallery_preview = use_preview(item_name);
+    let address = Memo::new(move |_| {
+        let gpui_page = gallery_preview.get().gpui_page();
+        gpui_page.unwrap_or_else(|| src.clone())
+    });
     view! {
         <div class=cn(&[TRAY, "flex flex-col gap-1.5"])>
             <div class="flex flex-col gap-0.5 px-3.5 pt-2 pb-1">
@@ -162,7 +168,7 @@ pub fn BundleFrame(
                 <div node_ref=frame class=frame_class>
                     <iframe
                         node_ref=preview
-                        src=src
+                        src=move || address.get()
                         title=title
                         style=preview_style
                         class="bg-background block w-full"
@@ -170,6 +176,7 @@ pub fn BundleFrame(
                     ></iframe>
                 </div>
             </div>
+            <PreviewNote preview=gallery_preview class="px-3.5 pt-1 pb-1.5 text-xs text-pretty" />
         </div>
     }
 }

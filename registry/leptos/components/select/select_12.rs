@@ -453,7 +453,7 @@ pub fn Select12() -> impl IntoView {
     view! {
         <div class="flex w-full max-w-xs flex-col gap-2">
             <Label attr:r#for=id.clone()>"Time zone"</Label>
-            <SelectNative attr:id=id.clone()>{options}</SelectNative>
+            <SelectNative id=id.clone()>{options}</SelectNative>
         </div>
     }
 }

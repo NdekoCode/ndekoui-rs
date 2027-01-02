@@ -1,0 +1,32 @@
+{
+  "name": "switch-05",
+  "type": "registry:component",
+  "title": "Square switch",
+  "description": "A switch with a rounded square track and thumb.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/switch.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/switch/switch_05.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_05.rs",
+      "sha256": "245bab78916c31501b1672e8f129dbfb3137aff8ca56363bd6452aee7ed99831",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\nfn square_switch_look() -> Look {\n    Look::new()\n        .rounded(theme().radius_sm)\n        .descendants(\"slot=switch-thumb\", |look| look.rounded(px(4.0)))\n}\n\npub struct Switch05 {\n    key: Key,\n}\n\ncomponent!(Switch05);\nndekoui_gpui::default_new!(Switch05);\n\n#[allow(dead_code)]\nimpl Switch05 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Switch05 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().items_center().gap_2())\n            .child(Switch::new().look(square_switch_look()).id(id.clone()))\n            .child(\n                Label::new()\n                    .look(Look::new().sr_only())\n                    .r#for(id)\n                    .child(\"Snap to grid\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

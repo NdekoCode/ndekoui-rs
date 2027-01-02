@@ -1,0 +1,36 @@
+{
+  "name": "pagination-01",
+  "type": "registry:component",
+  "title": "Previous and next",
+  "description": "Two ghost pills at both ends that step through the pages.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/pagination.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/pagination/pagination_01.rs",
+      "type": "registry:component",
+      "target": "src/components/pagination/pagination_01.rs",
+      "sha256": "713d6b59d214bfa0a8e106d7bb2f1d976ec5712eef3b21c75668dea3ac7370c2",
+      "content": "use gpui::ClickEvent;\nuse ndekoui_gpui::control::prevent_default;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::pagination::{\n    Pagination, PaginationContent, PaginationItem, PaginationNext, PaginationPrevious,\n};\n\nconst FIRST_PAGE: i32 = 1;\n\nconst TOTAL_PAGES: i32 = 10;\n\nfn clamp_page(page: i32) -> i32 {\n    let at_least_first = FIRST_PAGE.max(page);\n    TOTAL_PAGES.min(at_least_first)\n}\n\nfn href_of(page: i32) -> String {\n    format!(\"#/page/{page}\")\n}\n\npub struct Pagination01 {\n    key: Key,\n}\n\ncomponent!(Pagination01);\nndekoui_gpui::default_new!(Pagination01);\n\n#[allow(dead_code)]\nimpl Pagination01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Pagination01 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let current_page = use_signal(window, cx, || FIRST_PAGE);\n        let previous_page = current_page() - 1;\n        let next_page = current_page() + 1;\n        let is_first_page = current_page() == FIRST_PAGE;\n        let is_last_page = current_page() == TOTAL_PAGES;\n        let href = href_of(previous_page);\n        let href_2 = href_of(next_page);\n        let go_to_page = move |_: ClickEvent, page: i32| {\n            prevent_default();\n            let target = clamp_page(page);\n            current_page.set(target);\n        };\n        Pagination::new().child(\n            PaginationContent::new()\n                .look(Look::new().w_full().justify_between().gap_3())\n                .child(\n                    PaginationItem::new().child(\n                        PaginationPrevious::new()\n                            .look(Look::new().rounded_full())\n                            .href(href)\n                            .is_disabled(is_first_page)\n                            .on_click({\n                                move |event: ClickEvent| go_to_page(event, previous_page)\n                            }),\n                    ),\n                )\n                .child(\n                    PaginationItem::new().child(\n                        PaginationNext::new()\n                            .look(Look::new().rounded_full())\n                            .href(href_2)\n                            .is_disabled(is_last_page)\n                            .on_click(move |event: ClickEvent| go_to_page(event, next_page)),\n                    ),\n                ),\n        )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "pagination"
+  ]
+}

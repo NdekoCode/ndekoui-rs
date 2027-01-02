@@ -1,0 +1,31 @@
+{
+  "name": "motion-text-shimmer",
+  "type": "registry:component",
+  "title": "Text shimmer",
+  "description": "A component that applies a shimmering effect to text.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/core/text_shimmer.rs",
+      "type": "registry:component",
+      "target": "src/components/core/text_shimmer.rs",
+      "sha256": "a39ad591f58b7f6d011cc302bf4e08b86fe19b2893baf2aab3c9c6c06a56f718",
+      "content": "use ndekoui_gpui::frames::use_running_time;\nuse ndekoui_gpui::letters::{LetterMove, Letters};\nuse ndekoui_gpui::look::color_var;\nuse ndekoui_gpui::prelude::*;\n\n/// The light travels on an image 2.5 times as wide as the text: from a quarter of the text before its start to a\n/// quarter after its end.\nconst LIGHT_START: f32 = -0.25;\n\nconst LIGHT_TRAVEL: f32 = 1.5;\n\nconst MILLISECONDS_PER_SECOND: f64 = 1000.0;\n\n/// The colour at a distance from the middle of the light, which fades to nothing at `spread`.\nfn lit_color(base: Hsla, light: Hsla, distance: f32, spread: f32) -> Hsla {\n    let is_lit = distance < spread;\n    if !is_lit {\n        return base;\n    }\n    let strength = 1.0 - distance / spread;\n    base.blend(light.opacity(strength))\n}\n\npub struct TextShimmer {\n    key: Key,\n    text: SharedString,\n    look: Look,\n    duration: f64,\n    spread: f64,\n}\n\ncomponent!(TextShimmer);\nndekoui_gpui::default_new!(TextShimmer);\n\nimpl TextShimmer {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            text: SharedString::default(),\n            look: Look::new(),\n            duration: 2.0,\n            spread: 2.0,\n        }\n    }\n\n    pub fn text(mut self, text: impl Into<SharedString>) -> Self {\n        self.text = text.into();\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n\n    pub fn duration(mut self, duration: f64) -> Self {\n        self.duration = duration;\n        self\n    }\n\n    pub fn spread(mut self, spread: f64) -> Self {\n        self.spread = spread;\n        self\n    }\n}\n\nimpl RenderOnce for TextShimmer {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let should_reduce_motion = prefers_reduced_motion(cx);\n        let elapsed = use_running_time(window, cx, !should_reduce_motion);\n        let turns = elapsed / (self.duration * MILLISECONDS_PER_SECOND);\n        let progress = turns.fract() as f32;\n        let length = self.text.encode_utf16().count();\n        let spread = length as f32 * self.spread as f32;\n        let base = theme().muted_foreground;\n        let light = theme().foreground;\n        let tint = move |x: Pixels, width: Pixels| {\n            let base = color_var(\"base-color\", base);\n            let light = color_var(\"base-gradient-color\", light);\n            let middle = width * (LIGHT_START + LIGHT_TRAVEL * progress);\n            let distance = f32::from(x - middle).abs();\n            lit_color(base, light, distance, spread)\n        };\n        let letters = Letters::new(self.text, Vec::new(), |_| LetterMove::REST).tint(tint);\n        let look = Look::new().relative().w_fit();\n        div().look(cn([look, self.look])).child(letters)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

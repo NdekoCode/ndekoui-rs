@@ -1,0 +1,185 @@
+use super::model::{Day, Energy, Habit, HabitKind, Mood};
+
+const fn habit(
+    kind: HabitKind,
+    name: &'static str,
+    unit: &'static str,
+    step: u32,
+    target: u32,
+    weekly: usize,
+) -> Habit {
+    Habit {
+        kind,
+        name,
+        unit,
+        step,
+        target,
+        weekly,
+    }
+}
+
+pub const HABITS: [Habit; 5] = [
+    habit(HabitKind::Water, "Water", "glasses", 1, 8, 6),
+    habit(HabitKind::Walk, "Walk", "minutes", 10, 30, 5),
+    habit(HabitKind::Read, "Read", "pages", 5, 20, 4),
+    habit(HabitKind::Stretch, "Stretch", "minutes", 5, 10, 3),
+    habit(
+        HabitKind::Screens,
+        "Evening without screens",
+        "minutes",
+        15,
+        45,
+        4,
+    ),
+];
+
+fn day(
+    name: &'static str,
+    date: u32,
+    amounts: [u32; 5],
+    sleep: f64,
+    mood: Mood,
+    energy: Energy,
+    note: &str,
+) -> Day {
+    Day {
+        name,
+        date,
+        amounts,
+        sleep,
+        mood: Some(mood),
+        energy,
+        note: note.to_string(),
+    }
+}
+
+pub fn first_days() -> Vec<Day> {
+    vec![
+        day(
+            "Tuesday",
+            3,
+            [6, 20, 10, 0, 30],
+            6.5,
+            Mood::Tired,
+            Energy::Low,
+            "",
+        ),
+        day(
+            "Wednesday",
+            4,
+            [8, 30, 0, 10, 45],
+            7.0,
+            Mood::Calm,
+            Energy::Fair,
+            "",
+        ),
+        day(
+            "Thursday",
+            5,
+            [7, 0, 20, 0, 15],
+            6.0,
+            Mood::Low,
+            Energy::Low,
+            "Long day, late dinner.",
+        ),
+        day(
+            "Friday",
+            6,
+            [8, 40, 25, 0, 45],
+            7.5,
+            Mood::Good,
+            Energy::Fair,
+            "",
+        ),
+        day(
+            "Saturday",
+            7,
+            [5, 60, 40, 10, 60],
+            8.5,
+            Mood::Bright,
+            Energy::High,
+            "Market, then the lake.",
+        ),
+        day(
+            "Sunday",
+            8,
+            [8, 30, 30, 10, 45],
+            8.0,
+            Mood::Calm,
+            Energy::High,
+            "",
+        ),
+        day(
+            "Monday",
+            9,
+            [8, 20, 10, 0, 30],
+            7.0,
+            Mood::Good,
+            Energy::Fair,
+            "",
+        ),
+        day(
+            "Tuesday",
+            10,
+            [8, 30, 20, 10, 45],
+            7.5,
+            Mood::Good,
+            Energy::Fair,
+            "Walked home from work.",
+        ),
+        day(
+            "Wednesday",
+            11,
+            [9, 40, 0, 0, 45],
+            7.0,
+            Mood::Calm,
+            Energy::Fair,
+            "",
+        ),
+        day(
+            "Thursday",
+            12,
+            [8, 30, 20, 10, 60],
+            8.0,
+            Mood::Good,
+            Energy::High,
+            "",
+        ),
+        day(
+            "Friday",
+            13,
+            [6, 10, 25, 0, 0],
+            6.0,
+            Mood::Tired,
+            Energy::Low,
+            "Out with friends, worth it.",
+        ),
+        day(
+            "Saturday",
+            14,
+            [8, 70, 30, 10, 45],
+            8.5,
+            Mood::Bright,
+            Energy::High,
+            "First swim of the year.",
+        ),
+        day(
+            "Sunday",
+            15,
+            [8, 30, 20, 15, 60],
+            8.0,
+            Mood::Calm,
+            Energy::High,
+            "",
+        ),
+        Day {
+            name: "Monday",
+            date: 16,
+            amounts: [4, 20, 0, 10, 0],
+            sleep: 7.5,
+            mood: None,
+            energy: Energy::Fair,
+            note: String::new(),
+        },
+    ]
+}

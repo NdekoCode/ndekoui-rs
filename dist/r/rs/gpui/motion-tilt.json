@@ -1,0 +1,35 @@
+{
+  "name": "motion-tilt",
+  "type": "registry:component",
+  "title": "Tilt",
+  "description": "A component that applies 3D tilt effects to elements based on cursor position.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/core/tilt.rs",
+      "type": "registry:component",
+      "target": "src/components/core/tilt.rs",
+      "sha256": "dfc45bc651f173309d5257de4b98252a0b40b237ccc81deaf15a26caae5429a7",
+      "content": "use gpui::{Bounds, Hitbox, MouseMoveEvent, Pixels, Point, point};\nuse ndekoui_gpui::motion::{Carry, Mover, SpringOptions, SpringValue, use_spring_follow};\nuse ndekoui_gpui::prelude::*;\n\nconst HALF: f64 = 0.5;\n\nconst DEPTH: f64 = 1000.0;\n\nfn along(position: f64, from: f64, to: f64) -> f64 {\n    let clamped = position.clamp(-HALF, HALF);\n    let progress = clamped + HALF;\n    from + (to - from) * progress\n}\n\nfn signed_factor_of(rotation_factor: f64, is_revese: bool) -> f64 {\n    if is_revese {\n        return -rotation_factor;\n    }\n    rotation_factor\n}\n\n/// An element that leans in space, seen from `depth` pixels away. GPUI draws every box upright:\n/// the box gets the size that the lean gives it, and the edges stand where their middles would.\n#[derive(Clone, Copy)]\npub(crate) struct Lean {\n    pub rotate_x: f64,\n    pub rotate_y: f64,\n    pub depth: f64,\n}\n\nimpl Lean {\n    pub(crate) fn look(self) -> Look {\n        let across = self.rotate_y.to_radians().cos();\n        let down = self.rotate_x.to_radians().cos();\n        Look::new().scale_x(across as f32).scale_y(down as f32)\n    }\n\n    pub(crate) fn shift(self, bounds: Bounds<Pixels>) -> Point<Pixels> {\n        let half_width = f64::from(bounds.size.width) / 2.0;\n        let half_height = f64::from(bounds.size.height) / 2.0;\n        let across = half_width * half_width * self.rotate_y.to_radians().sin() / self.depth;\n        let down = half_height * half_height * self.rotate_x.to_radians().sin() / self.depth;\n        point(px(-across as f32), px(down as f32))\n    }\n}\n\nstruct Follow {\n    x: SpringValue,\n    y: SpringValue,\n    lean: Lean,\n    place: CopyValue<Bounds<Pixels>>,\n    was_over: CopyValue<bool>,\n    is_still: bool,\n}\n\nimpl Mover for Follow {\n    fn placed(&self, bounds: Bounds<Pixels>, _: &mut Window, _: &mut App) -> Point<Pixels> {\n        self.place.set(bounds);\n        self.lean.shift(bounds)\n    }\n\n    fn listens(&self) -> bool {\n        true\n    }\n\n    fn listen(&self, hitbox: Hitbox, window: &mut Window, _: &mut App) {\n        let x = self.x;\n        let y = self.y;\n        let was_over = self.was_over;\n        let is_still = self.is_still;\n        let place = self.place.get();\n        window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, _| {\n            if !phase.capture() {\n                return;\n            }\n            let is_over = hitbox.is_hovered(window);\n            let has_left = was_over.get() && !is_over;\n            was_over.set(is_over);\n            if has_left {\n                x.aim(0.0);\n                y.aim(0.0);\n            }\n            if is_still || !is_over {\n                return;\n            }\n            let from_center = event.position - place.center();\n            x.aim(f64::from(from_center.x / place.size.width));\n            y.aim(f64::from(from_center.y / place.size.height));\n        });\n    }\n}\n\npub struct Tilt {\n    key: Key,\n    children: Vec<AnyElement>,\n    look: Look,\n    style: Look,\n    rotation_factor: f64,\n    is_revese: bool,\n    spring_options: SpringOptions,\n}\n\ncomponent!(Tilt);\nndekoui_gpui::default_new!(Tilt);\n\nimpl Tilt {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            children: Vec::new(),\n            look: Look::new(),\n            style: Look::new(),\n            rotation_factor: 15.0,\n            is_revese: false,\n            spring_options: SpringOptions::NONE,\n        }\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n\n    pub fn style(mut self, style: Look) -> Self {\n        self.style = style;\n        self\n    }\n\n    pub fn rotation_factor(mut self, rotation_factor: f64) -> Self {\n        self.rotation_factor = rotation_factor;\n        self\n    }\n\n    pub fn is_revese(mut self, is_revese: bool) -> Self {\n        self.is_revese = is_revese;\n        self\n    }\n\n    pub fn spring_options(mut self, spring_options: SpringOptions) -> Self {\n        self.spring_options = spring_options;\n        self\n    }\n}\n\nimpl ParentElement for Tilt {\n    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {\n        self.children.extend(elements);\n    }\n}\n\nimpl RenderOnce for Tilt {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let x = use_spring_follow(window, cx, 0.0, self.spring_options);\n        let y = use_spring_follow(window, cx, 0.0, self.spring_options);\n        let place = use_hook(window, cx, || CopyValue::new(Bounds::default()));\n        let was_over = use_hook(window, cx, || CopyValue::new(false));\n        let factor = signed_factor_of(self.rotation_factor, self.is_revese);\n        let lean = Lean {\n            rotate_x: along(y.get(), -factor, factor),\n            rotate_y: along(x.get(), factor, -factor),\n            depth: DEPTH,\n        };\n        let follow = Follow {\n            x,\n            y,\n            lean,\n            place,\n            was_over,\n            is_still: prefers_reduced_motion(cx),\n        };\n        div()\n            .look(cn([self.look, self.style, lean.look()]))\n            .children(self.children)\n            .carried(follow)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "name": "image-cropper-11",
+  "type": "registry:component",
+  "title": "Crop preview",
+  "description": "A button crops the selection and shows the result beside it.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/cropper.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/image_cropper/image_cropper_11.rs",
+      "type": "registry:component",
+      "target": "src/components/image_cropper/image_cropper_11.rs",
+      "sha256": "264ce2ecc0ac9dae1913baa1348232419220df5c9b0fdd7ba00272659826b9bb",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::cropper::CropArea;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::Button;\nuse crate::components::ui::cropper::{Cropper, CropperCropArea, CropperDescription, CropperImage};\n\nuse super::parts::cropped_image::{Cropped, cropped_picture};\nuse super::parts::placeholder_image::use_placeholder_image;\n\nstruct CroppedPreview {\n    key: Key,\n    cropped: Option<Cropped>,\n}\n\ncomponent!(CroppedPreview);\n\nimpl CroppedPreview {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            cropped: None,\n        }\n    }\n\n    pub fn cropped(mut self, cropped: Option<Cropped>) -> Self {\n        self.cropped = cropped;\n        self\n    }\n}\n\nimpl RenderOnce for CroppedPreview {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let Self { cropped, .. } = self;\n\n        let Some(cropped) = cropped else {\n            return div()\n                .look(\n                    Look::new()\n                        .bg(theme().foreground.opacity(0.04))\n                        .text_color(theme().muted_foreground)\n                        .flex()\n                        .aspect_square()\n                        .w_full()\n                        .flex_shrink_0()\n                        .items_center()\n                        .justify_center()\n                        .rounded(theme().radius_lg)\n                        .p_2()\n                        .text_center()\n                        .text_xs()\n                        .line_height(rems(1.0)),\n                )\n                .child(\"Image preview\")\n                .into_any_element();\n        };\n        div()\n            .look(\n                Look::new()\n                    .ring(theme().hairline, theme().border)\n                    .aspect_square()\n                    .w_full()\n                    .flex_shrink_0()\n                    .rounded(theme().radius_lg),\n            )\n            .role(Role::Image)\n            .aria_label(\"Cropped result\")\n            .child(cropped_picture(cropped, theme().radius_lg))\n            .into_any_element()\n    }\n}\n\npub struct ImageCropper11 {\n    key: Key,\n}\n\ncomponent!(ImageCropper11);\nndekoui_gpui::default_new!(ImageCropper11);\n\n#[allow(dead_code)]\nimpl ImageCropper11 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for ImageCropper11 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let image = use_placeholder_image();\n        let crop_area = use_signal(window, cx, || None::<CropArea>);\n        let cropped = use_signal(window, cx, || None::<Cropped>);\n        let can_crop = crop_area().is_some();\n        let image_to_crop = image.clone();\n        let crop_preview = move |_| {\n            let url = image_to_crop.clone();\n            let ready = url.zip(crop_area());\n            let Some((source, area)) = ready else {\n                return;\n            };\n            cropped.set(Some(Cropped { source, area }));\n        };\n\n        div()\n            .look(\n                Look::new()\n                    .flex()\n                    .w_full()\n                    .flex_col()\n                    .gap_4()\n                    .md(|look| look.flex_row()),\n            )\n            .map(|parent| {\n                if let Some(image) = image {\n                    return parent.child(\n                        Cropper::new()\n                            .look(Look::new().h_64().md(|look| look.flex_1()))\n                            .image(image)\n                            .on_crop_change(move |area: Option<CropArea>| crop_area.set(area))\n                            .child(CropperDescription::new())\n                            .child(CropperImage::new())\n                            .child(CropperCropArea::new()),\n                    );\n                }\n                parent.child(\n                    div().look(\n                        Look::new()\n                            .bg(theme().foreground.opacity(0.04))\n                            .h_64()\n                            .w_full()\n                            .rounded(theme().radius_xl)\n                            .md(|look| look.flex_1()),\n                    ),\n                )\n            })\n            .child(\n                div()\n                    .look(Look::new().flex().w(rems(7.0)).flex_col().gap_4())\n                    .child(\n                        Button::new()\n                            .on_click(crop_preview)\n                            .disabled(!can_crop)\n                            .child(\"Crop preview\"),\n                    )\n                    .child(CroppedPreview::new().cropped(cropped())),\n            )\n    }\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/image_cropper/parts/cropped_image.rs",
+      "type": "registry:component",
+      "target": "src/components/image_cropper/parts/cropped_image.rs",
+      "sha256": "dabf31cf840fcfd6db0205456f3f6845ab67e9989cbd6c8857a30bc50e071a5e",
+      "content": "use gpui::{Bounds, Corners, ImageSource, ImgResourceLoader, canvas, point, size};\nuse ndekoui_gpui::cropper::CropArea;\nuse ndekoui_gpui::paint::{natural_size, source_of};\nuse ndekoui_gpui::prelude::*;\n\n/// The part of a picture that was kept.\n#[derive(Clone, PartialEq)]\npub struct Cropped {\n    pub source: String,\n    pub area: CropArea,\n}\n\nfn paint_cropped(\n    cropped: &Cropped,\n    corner: Pixels,\n    bounds: Bounds<Pixels>,\n    window: &mut Window,\n    cx: &mut App,\n) {\n    let ImageSource::Resource(resource) = source_of(&cropped.source) else {\n        return;\n    };\n    let Some(Ok(image)) = window.use_asset::<ImgResourceLoader>(&resource, cx) else {\n        return;\n    };\n    let area = cropped.area;\n    let (natural_width, natural_height) = natural_size(&cropped.source, &image);\n    let scale = f32::from(bounds.size.width) / area.width as f32;\n    let left = px(area.x as f32 * scale);\n    let top = px(area.y as f32 * scale);\n    let width = px(natural_width * scale);\n    let height = px(natural_height * scale);\n    let origin = bounds.origin - point(left, top);\n    let whole = Bounds::new(origin, size(width, height));\n    let corners = Corners::all(corner);\n    let _ = window.paint_image(bounds, whole, corners, image, 0, false);\n}\n\n/// Fills its box with the kept part.\npub fn cropped_picture(cropped: Cropped, corner: Pixels) -> impl IntoElement {\n    let paint = move |bounds, (), window: &mut Window, cx: &mut App| {\n        paint_cropped(&cropped, corner, bounds, window, cx);\n    };\n    canvas(|_, _, _| (), paint).size_full()\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/image_cropper/parts/placeholder_image.rs",
+      "type": "registry:component",
+      "target": "src/components/image_cropper/parts/placeholder_image.rs",
+      "sha256": "f2d71330e652e400d6e78160ed67712d5f7cf71838f4b5dd5373fa26cfa2f37c",
+      "content": "use ndekoui_gpui::prelude::*;\n\n/// The picture to crop before someone picks one: two assets of the app, one for each theme.\npub fn use_placeholder_image() -> Option<String> {\n    let is_dark = theme().card.l < 0.5;\n    if is_dark {\n        return Some(\"images/crop-placeholder-dark.svg\".to_string());\n    }\n    Some(\"images/crop-placeholder.svg\".to_string())\n}\n"
+    },
+    {
+      "path": "registry/files/public/images/crop-placeholder.svg",
+      "type": "registry:file",
+      "target": "public/images/crop-placeholder.svg",
+      "sha256": "8e90919fe18e552edf6eea74ba5c0e7dd23a50500ef8cf7e38d126eb1593caba",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1200 800\" width=\"1200\" height=\"800\">\n  <defs>\n    <linearGradient id=\"wash\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"0\" x2=\"1200\" y2=\"800\">\n      <stop offset=\"0\" stop-color=\"#cc3d00\"/>\n      <stop offset=\"1\" stop-color=\"#0284c5\"/>\n    </linearGradient>\n  </defs>\n  <rect width=\"1200\" height=\"800\" fill=\"#ffffff\"/>\n  <rect width=\"1200\" height=\"800\" fill=\"url(#wash)\" fill-opacity=\"0.35\"/>\n  <circle cx=\"840\" cy=\"280\" r=\"150\" fill=\"#cc3d00\" fill-opacity=\"0.45\"/>\n  <circle cx=\"360\" cy=\"640\" r=\"260\" fill=\"#0284c5\" fill-opacity=\"0.3\"/>\n</svg>\n"
+    },
+    {
+      "path": "registry/files/public/images/crop-placeholder-dark.svg",
+      "type": "registry:file",
+      "target": "public/images/crop-placeholder-dark.svg",
+      "sha256": "bfa553d4cbde5fbe8db03e322b8a033c2300ff6db67342540710c30bb72b9133",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1200 800\" width=\"1200\" height=\"800\">\n  <defs>\n    <linearGradient id=\"wash\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"0\" x2=\"1200\" y2=\"800\">\n      <stop offset=\"0\" stop-color=\"#cc3d00\"/>\n      <stop offset=\"1\" stop-color=\"#3abff8\"/>\n    </linearGradient>\n  </defs>\n  <rect width=\"1200\" height=\"800\" fill=\"#18181b\"/>\n  <rect width=\"1200\" height=\"800\" fill=\"url(#wash)\" fill-opacity=\"0.35\"/>\n  <circle cx=\"840\" cy=\"280\" r=\"150\" fill=\"#cc3d00\" fill-opacity=\"0.45\"/>\n  <circle cx=\"360\" cy=\"640\" r=\"260\" fill=\"#3abff8\" fill-opacity=\"0.3\"/>\n</svg>\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "image-cropper"
+  ]
+}

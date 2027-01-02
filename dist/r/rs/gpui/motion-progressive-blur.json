@@ -1,0 +1,31 @@
+{
+  "name": "motion-progressive-blur",
+  "type": "registry:component",
+  "title": "Progressive blur",
+  "description": "A component that applies progressive blur effects to elements.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/core/progressive_blur.rs",
+      "type": "registry:component",
+      "target": "src/components/core/progressive_blur.rs",
+      "sha256": "6e32e67ac204b25a5bedf4f40f6ac15a7beabbf6d48be71830200c60b01dcb42",
+      "content": "use ndekoui_gpui::paint::transparent;\nuse ndekoui_gpui::prelude::*;\n\n#[allow(dead_code, reason = \"an app uses only some of the directions\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum ProgressiveBlurDirection {\n    Top,\n    Right,\n    #[default]\n    Bottom,\n    Left,\n}\n\nimpl ProgressiveBlurDirection {\n    fn angle(self) -> f32 {\n        match self {\n            Self::Top => 0.0,\n            Self::Right => 90.0,\n            Self::Bottom => 180.0,\n            Self::Left => 270.0,\n        }\n    }\n}\n\nconst MIN_LAYERS: usize = 2;\n\n/// The blur, in pixels, that a half solid veil stands for.\nconst HALF_VEIL_BLUR: f64 = 2.0;\n\nfn blurs_of(blur_levels: &[f64], blur_layers: usize, blur_intensity: f64) -> Vec<f64> {\n    if !blur_levels.is_empty() {\n        return blur_levels.to_vec();\n    }\n    let layer_count = blur_layers.max(MIN_LAYERS);\n    let layers = 0..layer_count;\n    layers.map(|index| index as f64 * blur_intensity).collect()\n}\n\n/// GPUI cannot blur what is behind an element: each blurred band is a veil of the page colour,\n/// denser where the blur is stronger.\nfn veil_stops(blurs: &[f64]) -> Vec<(Hsla, f32)> {\n    let band_count = blurs.len() + 1;\n    let mut stops = vec![(transparent(), 0.0)];\n    for (index, blur) in blurs.iter().enumerate() {\n        let density = blur / (blur + HALF_VEIL_BLUR);\n        let place = (index + 1) as f32 / band_count as f32;\n        let color = theme().background.opacity(density as f32);\n        stops.push((color, place));\n    }\n    let last = stops[blurs.len()].0;\n    stops.push((last, 1.0));\n    stops\n}\n\npub struct ProgressiveBlur {\n    key: Key,\n    direction: ProgressiveBlurDirection,\n    blur_layers: usize,\n    look: Look,\n    blur_intensity: f64,\n    blur_levels: &'static [f64],\n    layer_style: Look,\n}\n\ncomponent!(ProgressiveBlur);\nndekoui_gpui::default_new!(ProgressiveBlur);\n\nimpl ProgressiveBlur {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            direction: ProgressiveBlurDirection::default(),\n            blur_layers: 8,\n            look: Look::new(),\n            blur_intensity: 0.25,\n            blur_levels: &[],\n            layer_style: Look::new(),\n        }\n    }\n\n    pub fn direction(mut self, direction: ProgressiveBlurDirection) -> Self {\n        self.direction = direction;\n        self\n    }\n\n    pub fn blur_layers(mut self, blur_layers: usize) -> Self {\n        self.blur_layers = blur_layers;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n\n    pub fn blur_intensity(mut self, blur_intensity: f64) -> Self {\n        self.blur_intensity = blur_intensity;\n        self\n    }\n\n    pub fn blur_levels(mut self, blur_levels: &'static [f64]) -> Self {\n        self.blur_levels = blur_levels;\n        self\n    }\n\n    pub fn layer_style(mut self, layer_style: Look) -> Self {\n        self.layer_style = layer_style;\n        self\n    }\n}\n\nimpl RenderOnce for ProgressiveBlur {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let blurs = blurs_of(self.blur_levels, self.blur_layers, self.blur_intensity);\n        let veil = Look::new()\n            .absolute()\n            .inset_0()\n            .rounded_inherit()\n            .pointer_events_none()\n            .gradient(self.direction.angle(), &veil_stops(&blurs));\n        div()\n            .look(cn([Look::new().relative(), self.look]))\n            .child(div().look(cn([veil, self.layer_style])))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

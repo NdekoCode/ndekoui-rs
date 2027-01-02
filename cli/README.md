@@ -1,6 +1,6 @@
 # ndekoui
 
-The command of [ndekoui-rs](https://rs.ndekocode.dev), a UI library for Leptos and for Dioxus with Tailwind CSS 4. It copies the source of an item into your project, with everything the item needs.
+The command of [ndekoui-rs](https://rs.ndekocode.dev), a UI library for Leptos and Dioxus with Tailwind CSS 4, and for GPUI. It copies the source of an item into your project, with everything the item needs.
 
 ```bash
 cargo install ndekoui
@@ -10,7 +10,7 @@ ndekoui add button
 
 The first command runs once per machine. The other two run in your project. With Node.js there is nothing to install: `npx ndekoui add button` fetches the command and runs it. `pnpm dlx`, `yarn dlx` and `bunx` work too.
 
-- `ndekoui init` sets a Leptos or Dioxus project up.
+- `ndekoui init` sets a Leptos, Dioxus or GPUI project up.
 - `ndekoui add <item>` copies an item. It reads your `Cargo.toml` and takes the version for your framework.
 - `ndekoui list` shows the items.
 - `ndekoui mcp init` connects Claude Code, Cursor, VS Code or Codex to the catalogue.

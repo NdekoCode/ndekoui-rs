@@ -2175,6 +2175,164 @@ fn workspace_switcher_thumb() -> Element {
     }
 }
 
+fn border_thumb() -> Element {
+    rsx! {
+        div { class: "relative h-20 w-32",
+            span { class: "bg-card hairline-ring ring-foreground/12 shadow-[0_1px_2px_rgb(0_0_0/0.05)] absolute inset-0 flex flex-col gap-1.5 rounded-xl p-3",
+                StrongLine { class: "w-12" }
+                Line { class: "w-20" }
+                Line { class: "w-14" }
+            }
+            span { class: "bg-primary absolute -top-px left-6 block h-0.5 w-14 rounded-full" }
+            span { class: "bg-primary/40 absolute top-6 -right-px block h-9 w-0.5 rounded-full" }
+        }
+    }
+}
+
+fn number_thumb() -> Element {
+    rsx! {
+        div { class: "text-foreground flex items-center text-3xl font-semibold tabular-nums",
+            span {
+                "1"
+            }
+            span { class: "bg-card hairline-ring ring-foreground/12 mx-1 flex h-14 w-8 flex-col items-center justify-center overflow-hidden rounded-lg leading-8 shadow-[0_1px_2px_rgb(0_0_0/0.05)]",
+                span { class: "text-foreground/25",
+                    "7"
+                }
+                span { class: "text-primary",
+                    "8"
+                }
+                span { class: "text-foreground/25",
+                    "9"
+                }
+            }
+            span {
+                "4"
+            }
+        }
+    }
+}
+
+fn scroll_thumb() -> Element {
+    rsx! {
+        div { class: "relative h-24 w-32",
+            span { class: "bg-card hairline-ring ring-foreground/12 shadow-[0_1px_2px_rgb(0_0_0/0.05)] absolute inset-0 flex flex-col gap-1.5 overflow-hidden rounded-lg p-3 pt-4",
+                StrongLine { class: "w-12" }
+                Line { class: "w-20" }
+                Line { class: "w-16" }
+                Line { class: "w-20" }
+                Line { class: "w-10" }
+            }
+            span { class: "bg-foreground/10 absolute inset-x-0 top-0 block h-1 rounded-t-lg" }
+            span { class: "bg-primary absolute top-0 left-0 block h-1 w-16 rounded-tl-lg" }
+            span { class: "bg-foreground/25 absolute top-5 right-1 block h-7 w-1 rounded-full" }
+        }
+    }
+}
+
+fn marquee_thumb() -> Element {
+    rsx! {
+        div { class: "flex w-40 flex-col gap-2 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_20%,black_80%,transparent)]",
+            div { class: "flex -translate-x-4 gap-2",
+                span { class: "bg-card hairline-ring ring-foreground/12 shadow-[0_1px_2px_rgb(0_0_0/0.05)] flex h-7 w-16 shrink-0 items-center gap-1.5 rounded-lg px-2",
+                    span { class: "bg-(--series-1) block size-2.5 shrink-0 rounded-full" }
+                    Line { class: "w-7" }
+                }
+                span { class: "bg-card hairline-ring ring-foreground/12 shadow-[0_1px_2px_rgb(0_0_0/0.05)] flex h-7 w-16 shrink-0 items-center gap-1.5 rounded-lg px-2",
+                    span { class: "bg-(--series-2) block size-2.5 shrink-0 rounded-full" }
+                    Line { class: "w-7" }
+                }
+                span { class: "bg-card hairline-ring ring-foreground/12 shadow-[0_1px_2px_rgb(0_0_0/0.05)] flex h-7 w-16 shrink-0 items-center gap-1.5 rounded-lg px-2",
+                    span { class: "bg-(--series-3) block size-2.5 shrink-0 rounded-full" }
+                    Line { class: "w-7" }
+                }
+            }
+            div { class: "flex -translate-x-10 gap-2",
+                span { class: "bg-card hairline-ring ring-foreground/12 shadow-[0_1px_2px_rgb(0_0_0/0.05)] flex h-7 w-16 shrink-0 items-center gap-1.5 rounded-lg px-2",
+                    span { class: "bg-(--series-4) block size-2.5 shrink-0 rounded-full" }
+                    Line { class: "w-7" }
+                }
+                span { class: "bg-card hairline-ring ring-foreground/12 shadow-[0_1px_2px_rgb(0_0_0/0.05)] flex h-7 w-16 shrink-0 items-center gap-1.5 rounded-lg px-2",
+                    span { class: "bg-(--series-5) block size-2.5 shrink-0 rounded-full" }
+                    Line { class: "w-7" }
+                }
+                span { class: "bg-card hairline-ring ring-foreground/12 shadow-[0_1px_2px_rgb(0_0_0/0.05)] flex h-7 w-16 shrink-0 items-center gap-1.5 rounded-lg px-2",
+                    span { class: "bg-(--series-1) block size-2.5 shrink-0 rounded-full" }
+                    Line { class: "w-7" }
+                }
+            }
+        }
+    }
+}
+
+fn image_thumb() -> Element {
+    rsx! {
+        div { class: "bg-foreground/[0.06] hairline-ring ring-foreground/12 relative h-20 w-32 overflow-hidden rounded-lg",
+            span { class: "bg-foreground/15 absolute -bottom-6 left-2 block size-16 rotate-45 rounded-md" }
+            span { class: "bg-foreground/25 absolute -right-2 -bottom-8 block size-16 rotate-45 rounded-md" }
+            span { class: "bg-primary/20 absolute inset-y-0 left-0 block w-1/2" }
+            span { class: "bg-primary absolute inset-y-0 left-1/2 block w-0.5 -translate-x-1/2" }
+            span { class: "bg-card hairline-ring ring-foreground/15 absolute top-1/2 left-1/2 block size-4 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_1px_3px_rgb(0_0_0/0.18)]" }
+        }
+    }
+}
+
+fn cursor_thumb() -> Element {
+    rsx! {
+        div { class: "relative h-20 w-32",
+            span { class: "bg-card hairline-ring ring-foreground/12 shadow-[0_1px_2px_rgb(0_0_0/0.05)] absolute inset-x-5 inset-y-2 flex -rotate-3 flex-col gap-1.5 rounded-lg p-3",
+                StrongLine { class: "w-10" }
+                Line { class: "w-14" }
+            }
+            span { class: "bg-foreground absolute right-5 bottom-1 block size-5 [clip-path:polygon(0_0,100%_38%,52%_52%,38%_100%)]" }
+            span { class: "bg-primary absolute right-0 -bottom-2 block h-3.5 w-7 rounded-full" }
+        }
+    }
+}
+
+fn device_thumb() -> Element {
+    rsx! {
+        div { class: "relative h-24 w-36",
+            span { class: "bg-card hairline-ring ring-foreground/12 shadow-[0_1px_2px_rgb(0_0_0/0.05)] absolute top-1 right-0 bottom-3 left-5 flex flex-col overflow-hidden rounded-lg",
+                span { class: "bg-foreground/[0.06] flex h-4 items-center gap-1 px-1.5",
+                    span { class: "bg-foreground/20 block size-1.5 rounded-full" }
+                    span { class: "bg-foreground/20 block size-1.5 rounded-full" }
+                    span { class: "bg-foreground/20 block size-1.5 rounded-full" }
+                }
+                span { class: "flex flex-col gap-1.5 p-3 ps-8",
+                    StrongLine { class: "w-10" }
+                    Line { class: "w-16" }
+                }
+            }
+            span { class: "bg-card ring-foreground/25 absolute bottom-0 left-0 flex h-20 w-10 flex-col items-center gap-1.5 rounded-[10px] pt-1.5 shadow-[0_1px_3px_rgb(0_0_0/0.14)] ring-2",
+                span { class: "bg-foreground/25 block h-1 w-3.5 rounded-full" }
+                span { class: "bg-primary/25 block h-7 w-7 rounded-md" }
+                Line { class: "w-6" }
+            }
+        }
+    }
+}
+
+fn transition_thumb() -> Element {
+    rsx! {
+        div { class: "flex w-36 flex-col items-center gap-2.5",
+            div { class: "relative h-16 w-full",
+                span { class: "bg-card hairline-ring ring-foreground/12 absolute inset-y-0 left-0 block w-20 -rotate-2 rounded-lg opacity-50" }
+                span { class: "bg-card hairline-ring ring-foreground/12 shadow-[0_1px_2px_rgb(0_0_0/0.05)] absolute inset-y-0 right-0 flex w-24 flex-col gap-1.5 rounded-lg p-3",
+                    StrongLine { class: "w-10" }
+                    Line { class: "w-16" }
+                    Line { class: "w-12" }
+                }
+            }
+            div { class: "flex items-center gap-1",
+                span { class: "bg-foreground/15 block size-1.5 rounded-full" }
+                span { class: "bg-primary block h-1.5 w-4 rounded-full" }
+                span { class: "bg-foreground/15 block size-1.5 rounded-full" }
+            }
+        }
+    }
+}
+
 fn thumbnail_of(slug: &str) -> Option<fn() -> Element> {
     let thumbnail = match slug {
         "ai-studio" => ai_studio_thumb,
@@ -2266,6 +2424,14 @@ fn thumbnail_of(slug: &str) -> Option<fn() -> Element> {
         "tooltip" => tooltip_thumb,
         "tree" => tree_thumb,
         "voice" => voice_thumb,
+        "border" => border_thumb,
+        "number" => number_thumb,
+        "scroll" => scroll_thumb,
+        "marquee" => marquee_thumb,
+        "image" => image_thumb,
+        "cursor" => cursor_thumb,
+        "device" => device_thumb,
+        "transition" => transition_thumb,
         _ => return None,
     };
     Some(thumbnail)

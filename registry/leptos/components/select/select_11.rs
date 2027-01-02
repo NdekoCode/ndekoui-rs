@@ -10,7 +10,7 @@ pub fn Select11() -> impl IntoView {
     view! {
         <div class="flex w-full max-w-xs flex-col gap-2">
             <Label attr:r#for=id.clone()>"Technology"</Label>
-            <SelectNative attr:id=id.clone()>
+            <SelectNative id=id.clone()>
                 <optgroup label="Frontend">
                     <option value="react">"React"</option>
                     <option value="vue">"Vue"</option>

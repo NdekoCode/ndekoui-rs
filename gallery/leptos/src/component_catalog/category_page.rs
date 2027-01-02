@@ -5,12 +5,13 @@ use super::catalog::{Category, categories, category_intro_of};
 use super::catalog_rail::CatalogRail;
 use super::category_list::CategoryList;
 use super::component_tile::ComponentTile;
+use super::motion_tile::MotionTile;
 use super::{aria_current_of, category_path_of};
-use crate::component_pages::ComponentPage;
 use crate::components::ui::button::{Button, ButtonVariant};
+use crate::docs::motion::motion_width_of;
 use crate::kit::page::count_label_of;
-use crate::site::framework_switch::FrameworkSupport;
 use crate::site::page_heading::PageHeading;
+use crate::site::preview_note::ListSupport;
 use crate::site::scroll::scroll_to_named_target;
 use crate::site::tile_rows::without_holes;
 use crate::site::tray::Tray;
@@ -32,11 +33,22 @@ fn link_of(category: Category, current_slug: &str) -> impl IntoView + use<> {
     }
 }
 
-fn tiles_of(pages: &'static [ComponentPage]) -> impl IntoView {
-    let widths: Vec<_> = pages.iter().map(|page| page.width).collect();
-    let placed = pages.iter().zip(without_holes(&widths));
-    let tiles = placed.map(|(page, width)| view! { <ComponentTile page width /> });
-    tiles.collect_view()
+fn tiles_of(category: Category) -> impl IntoView {
+    let Category { pages, motions, .. } = category;
+    let page_widths = pages.iter().map(|page| page.width);
+    let motion_widths = motions.iter().map(|slug| motion_width_of(slug));
+    let widths: Vec<_> = page_widths.chain(motion_widths).collect();
+    let mut placed = without_holes(&widths).into_iter();
+    let placed_pages = pages.iter().zip(placed.by_ref());
+    let tiles = placed_pages.map(|(page, width)| view! { <ComponentTile page width /> });
+    let tiles = tiles.collect_view();
+    let placed_motions = motions.iter().copied().zip(placed);
+    let motion_tiles = placed_motions.map(|(slug, width)| view! { <MotionTile slug width /> });
+    let motion_tiles = motion_tiles.collect_view();
+    view! {
+        {tiles}
+        {motion_tiles}
+    }
 }
 
 #[component]
@@ -60,15 +72,15 @@ fn SuggestComponent(category_name: &'static str) -> impl IntoView {
 #[component]
 pub fn CategoryPage(category: Category) -> impl IntoView {
     let page_title = format!(
-        "{} components for Leptos, Dioxus and Tailwind CSS - ndekoui",
+        "{} components for Leptos, Dioxus, GPUI and Tailwind CSS - ndekoui",
         category.name
     );
     document().set_title(&page_title);
-    let count = count_label_of(category.pages.len(), "component", "components");
+    let count = count_label_of(category.count(), "component", "components");
     let links = categories().into_iter();
     let links = links.map(|item| link_of(item, category.slug));
     let links = links.collect_view();
-    let support = || view! { <FrameworkSupport /> };
+    let support = || view! { <ListSupport /> };
     Effect::new(move |_| scroll_to_named_target());
     view! {
         <div class="grid gap-10 lg:grid-cols-[12.5rem_minmax(0,1fr)]">
@@ -88,7 +100,7 @@ pub fn CategoryPage(category: Category) -> impl IntoView {
                     {links}
                 </CategoryList>
                 <Tray class="sm:grid-cols-6">
-                    {tiles_of(category.pages)} <SuggestComponent category_name=category.name />
+                    {tiles_of(category)} <SuggestComponent category_name=category.name />
                 </Tray>
             </div>
         </div>

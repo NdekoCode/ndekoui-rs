@@ -51,7 +51,7 @@ fn place_centred_on(link: &HtmlElement, list: &HtmlElement) -> Place {
 }
 
 fn open_link_of(list: &HtmlElement) -> Option<HtmlElement> {
-    let link = list.query_selector("[aria-current]").ok().flatten()?;
+    let link = list.query_selector("[aria-current=page]").ok().flatten()?;
     link.dyn_into::<HtmlElement>().ok()
 }
 

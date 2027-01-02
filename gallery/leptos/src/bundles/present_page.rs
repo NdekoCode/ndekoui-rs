@@ -10,6 +10,7 @@ use crate::components::review::parts::use_container_width::use_container_width;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::tooltip::{Side, use_tooltip_handle};
 use crate::site::framework_switch::FrameworkSwitch;
+use crate::site::preview_note::{PreviewNote, use_preview};
 
 fn stage_padding_of(layout: PresentationLayout) -> &'static str {
     match layout {
@@ -61,6 +62,11 @@ pub fn BundlePresentPage(page: &'static BundlePage) -> impl IntoView {
     let back_name = format!("Back to {group_name}");
     let switch_label = format!("Preview width of {}", page.title);
     let frame_title = format!("{} preview", page.title);
+    let preview = use_preview(page.name);
+    let address = Memo::new(move |_| {
+        let gpui_page = preview.get().gpui_page();
+        gpui_page.unwrap_or_else(|| view_path_of(page))
+    });
     view! {
         <div class="bg-foreground/[0.025] flex h-dvh flex-col">
             <header class="flex h-12 shrink-0 items-center gap-2 px-2 sm:px-4">
@@ -74,7 +80,10 @@ pub fn BundlePresentPage(page: &'static BundlePage) -> impl IntoView {
                     <ArrowLeftIcon />
                     <span class="hidden sm:inline">{group_name}</span>
                 </Button>
-                <h1 class="min-w-0 truncate text-[13px] font-medium">{page.title}</h1>
+                <div class="flex min-w-0 flex-col">
+                    <h1 class="truncate text-[13px] font-medium">{page.title}</h1>
+                    <PreviewNote preview class="truncate text-[11px] leading-4" />
+                </div>
                 <div class="ms-auto flex shrink-0 items-center gap-1">
                     <ViewportSwitch viewport hint label=switch_label class="hidden sm:flex" />
                     <FrameworkSwitch is_compact=true />
@@ -84,7 +93,7 @@ pub fn BundlePresentPage(page: &'static BundlePage) -> impl IntoView {
             <main class=stage_class>
                 <div node_ref=frame class=frame_class>
                     <iframe
-                        src=view_path_of(page)
+                        src=move || address.get()
                         title=frame_title
                         class="bg-background block w-full flex-1"
                     ></iframe>

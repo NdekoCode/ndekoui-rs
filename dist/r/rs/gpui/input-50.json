@@ -1,0 +1,32 @@
+{
+  "name": "input-50",
+  "type": "registry:component",
+  "title": "Security code input",
+  "description": "A card security code field.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_50.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_50.rs",
+      "sha256": "b111860dcc36da04c8338cc7677d466a8dad046a76a2704beb9d277cdf79128b",
+      "content": "use ndekoui_gpui::payment_inputs::use_payment_inputs;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\npub struct Input50 {\n    key: Key,\n}\n\ncomponent!(Input50);\nndekoui_gpui::default_new!(Input50);\n\n#[allow(dead_code)]\nimpl Input50 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input50 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        let cvc_id = format!(\"{id}-cvc\");\n        let payment = use_payment_inputs(window, cx);\n        let attributes = payment.cvc_attributes(&cvc_id);\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Security code\"))\n            .child(\n                Input::new()\n                    .look(Look::new().tabular())\n                    .id(cvc_id)\n                    .when_some(payment.cvc(), |parent, value| parent.value(value))\n                    .on_input(move |event| payment.change_cvc(event))\n                    .on_key_down(move |event| payment.leave_cvc(event))\n                    .placeholder(payment.cvc_placeholder())\n                    .attributes(attributes),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "table-09",
+  "type": "registry:component",
+  "title": "Vertical table",
+  "description": "Field names on the left and one record's values on the right.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/table.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/table/table_09.rs",
+      "type": "registry:component",
+      "target": "src/components/table/table_09.rs",
+      "sha256": "abf92c2ac7acd0ef33aae97ea314fe5811ff312b7c7eb3f1b31a708d9e49b49f",
+      "content": "use ndekoui_gpui::number_format::{\n    Currency, NumberFormat, NumberFormatOptions, NumberLocale, NumberStyle,\n};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::table::{Table, TableBody, TableCell, TableHead, TableRow};\n\nfn row_look() -> Look {\n    Look::new()\n        .children_look(|look| {\n            look.border_color(theme().border)\n                .not_last(|look| look.hairline_r())\n        })\n        .hover(|look| look.bg(transparent_black()))\n}\n\nfn key_cell_look() -> Look {\n    Look::new()\n        .bg(theme().foreground.opacity(0.025))\n        .text_color(theme().foreground)\n        .h_auto()\n        .w_32()\n        .py_2()\n        .text_size(px(13.0))\n        .font_weight(FontWeight::MEDIUM)\n}\n\nfn currency(value: f64) -> String {\n    let options = NumberFormatOptions {\n        style: NumberStyle::Currency(Currency::Usd),\n        ..NumberFormatOptions::new()\n    };\n    let format = NumberFormat::new(NumberLocale::EnUs, &options);\n    let Ok(format) = format else {\n        return value.to_string();\n    };\n    format.format(value)\n}\n\npub struct Table09 {\n    key: Key,\n}\n\ncomponent!(Table09);\nndekoui_gpui::default_new!(Table09);\n\n#[allow(dead_code)]\nimpl Table09 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Table09 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let text = currency(1000.0);\n        div()\n            .look(\n                Look::new()\n                    .bg(theme().card)\n                    .ring(theme().hairline, theme().border)\n                    .mx_auto()\n                    .w_full()\n                    .max_w(rems(32.0))\n                    .overflow_hidden()\n                    .rounded(theme().radius_xl)\n                    .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04))\n                        .blur_radius(px(2.0))]),\n            )\n            .child(\n                Table::new().child(\n                    TableBody::new()\n                        .child(\n                            TableRow::new()\n                                .look(row_look())\n                                .child(TableHead::new().look(key_cell_look()).child(\"Name\"))\n                                .child(\n                                    TableCell::new()\n                                        .look(Look::new().py_2())\n                                        .child(\"Kenji Watanabe\"),\n                                ),\n                        )\n                        .child(\n                            TableRow::new()\n                                .look(row_look())\n                                .child(TableHead::new().look(key_cell_look()).child(\"Email\"))\n                                .child(\n                                    TableCell::new()\n                                        .look(Look::new().py_2())\n                                        .child(\"kenji.watanabe@example.com\"),\n                                ),\n                        )\n                        .child(\n                            TableRow::new()\n                                .look(row_look())\n                                .child(TableHead::new().look(key_cell_look()).child(\"Location\"))\n                                .child(\n                                    TableCell::new()\n                                        .look(Look::new().py_2())\n                                        .child(\"Osaka, Japan\"),\n                                ),\n                        )\n                        .child(\n                            TableRow::new()\n                                .look(row_look())\n                                .child(TableHead::new().look(key_cell_look()).child(\"Status\"))\n                                .child(TableCell::new().look(Look::new().py_2()).child(\n                                    Badge::new().variant(BadgeVariant::Success).child(\"Active\"),\n                                )),\n                        )\n                        .child(\n                            TableRow::new()\n                                .look(row_look())\n                                .child(TableHead::new().look(key_cell_look()).child(\"Balance\"))\n                                .child(\n                                    TableCell::new()\n                                        .look(Look::new().py_2().tabular())\n                                        .child(text),\n                                ),\n                        ),\n                ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "table"
+  ]
+}

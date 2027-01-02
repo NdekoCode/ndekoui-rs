@@ -1,0 +1,32 @@
+{
+  "name": "breadcrumb-06",
+  "type": "registry:component",
+  "title": "Dot separators",
+  "description": "A trail separated by middle dots.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/breadcrumb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/breadcrumb/breadcrumb_06.rs",
+      "type": "registry:component",
+      "target": "src/components/breadcrumb/breadcrumb_06.rs",
+      "sha256": "6aa6d2048df7626a564f9727c7d0d258e980f4c8581b291c56930e46a366b3b2",
+      "content": "use ndekoui_gpui::icons::HomeIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::breadcrumb::{\n    Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,\n};\n\npub struct Breadcrumb06 {\n    key: Key,\n}\n\ncomponent!(Breadcrumb06);\nndekoui_gpui::default_new!(Breadcrumb06);\n\n#[allow(dead_code)]\nimpl Breadcrumb06 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Breadcrumb06 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Breadcrumb::new().child(\n            BreadcrumbList::new()\n                .child(\n                    BreadcrumbItem::new().child(\n                        BreadcrumbLink::new()\n                            .href(\"#\")\n                            .aria_label(\"Home\")\n                            .child(HomeIcon::new().look(Look::new().size_4())),\n                    ),\n                )\n                .child(BreadcrumbSeparator::new().child(\"·\"))\n                .child(\n                    BreadcrumbItem::new()\n                        .child(BreadcrumbLink::new().href(\"#\").child(\"Components\")),\n                )\n                .child(BreadcrumbSeparator::new().child(\"·\"))\n                .child(BreadcrumbItem::new().child(BreadcrumbPage::new().child(\"Breadcrumb\"))),\n        )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "breadcrumb"
+  ]
+}

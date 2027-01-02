@@ -11,6 +11,8 @@ mod preview;
 mod preview_chart;
 mod preview_parts;
 mod workbench;
+#[path = "../../shared/themes/written.rs"]
+mod written;
 
 use dioxus::prelude::*;
 
@@ -20,7 +22,7 @@ use crate::kit::page::count_label_of;
 use crate::site::page_heading::PageHeading;
 use crate::site::scroll::use_scroll_to_named_target;
 
-const PAGE_TITLE: &str = "Themes for Leptos, Dioxus and Tailwind CSS - ndekoui";
+const PAGE_TITLE: &str = "Themes for Leptos, Dioxus and GPUI - ndekoui";
 
 const SHORT_CODE: &str = "[&_.overflow-auto]:max-h-80";
 

@@ -54,6 +54,9 @@ pub struct LinearModalImage {
 
 const OPEN: Transition = Transition::spring(0.36, 0.0);
 
+// A full surface: the button sits on a picture of any colour.
+const CLOSE_CLASS: &str = "absolute top-3 right-3 hover:bg-muted dark:bg-card dark:hover:bg-muted";
+
 const CLOSE: Transition = Transition::spring(0.28, 0.0);
 
 const CONTENT_IN: Transition = Transition::tween(0.2, CubicBezier::new(0.23, 1.0, 0.32, 1.0));
@@ -273,7 +276,7 @@ fn FeatureStory(feature: LinearModalFeature, is_open: bool, close_label: String)
                 onmounted: picture_mounted,
             }
             DialogClose {
-                class: cn(&[&close_button, "absolute top-3 right-3"]),
+                class: cn(&[&close_button, CLOSE_CLASS]),
                 "data-slot": "button",
                 aria_label: close_label,
                 XIcon {}

@@ -1,0 +1,32 @@
+{
+  "name": "button-46",
+  "type": "registry:component",
+  "title": "Full-width social icons",
+  "description": "The four sign in icon buttons sharing the full width.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_46.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_46.rs",
+      "sha256": "e82a38862bd1a7cc65e8e460dd19adb99dcd52ea9a1b06d69430d538d7856d84",
+      "content": "use ndekoui_gpui::icons::{FacebookBrandIcon, GithubIcon, GoogleBrandIcon, Icon, TwitterXIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nstruct Provider {\n    name: &'static str,\n    icon: Icon,\n}\n\nconst PROVIDERS: [Provider; 4] = [\n    Provider {\n        name: \"Google\",\n        icon: GoogleBrandIcon,\n    },\n    Provider {\n        name: \"Facebook\",\n        icon: FacebookBrandIcon,\n    },\n    Provider {\n        name: \"X\",\n        icon: TwitterXIcon,\n    },\n    Provider {\n        name: \"GitHub\",\n        icon: GithubIcon,\n    },\n];\n\npub struct Button46 {\n    key: Key,\n}\n\ncomponent!(Button46);\nndekoui_gpui::default_new!(Button46);\n\n#[allow(dead_code)]\nimpl Button46 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button46 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(Look::new().flex().flex_wrap().gap_2())\n            .children(PROVIDERS.iter().map(|provider| {\n                Button::new()\n                    .key(provider.name)\n                    .look(Look::new().flex_1())\n                    .variant(ButtonVariant::Outline)\n                    .size(ButtonSize::Icon)\n                    .aria_label(format!(\"Sign in with {}\", provider.name))\n                    .child((provider.icon).draw().into_any_element())\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

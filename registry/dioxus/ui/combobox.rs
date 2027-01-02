@@ -27,11 +27,11 @@ const ITEM_INDICATOR: &str = "absolute right-1.5 flex items-center transition-[s
 
 const INPUT_GROUP: &str = "focus-within:border-foreground/30 focus-within:ring-ring/25 dark:focus-within:ring-ring/25 flex min-h-8 cursor-text flex-wrap items-center gap-1 px-1.5 py-1 focus-within:ring-[3px]";
 
-const INPUT: &str = "placeholder:text-muted-foreground/75 h-6 min-w-12 flex-1 bg-transparent px-1 text-base outline-none md:text-[13px]";
+const INPUT: &str = "placeholder:text-muted-foreground h-6 min-w-12 flex-1 bg-transparent px-1 text-base outline-none md:text-[13px]";
 
 const TRIGGER: &str = "text-muted-foreground hover:bg-foreground/5 focus-visible:ring-ring/25 ms-auto flex size-6 shrink-0 items-center justify-center rounded-md transition-colors duration-150 outline-none focus-visible:ring-[3px]";
 
-const SELECT_TRIGGER: &str = "data-popup-open:border-foreground/30 data-placeholder:text-muted-foreground/75 flex cursor-pointer items-center justify-between gap-2 text-left";
+const SELECT_TRIGGER: &str = "data-popup-open:border-foreground/30 data-placeholder:text-muted-foreground flex cursor-pointer items-center justify-between gap-2 text-left";
 
 const SELECT_TRIGGER_ICONS: &str =
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";

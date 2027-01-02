@@ -1,0 +1,27 @@
+{
+  "name": "speech-envelope",
+  "type": "registry:lib",
+  "title": "Speech envelope",
+  "description": "A simulated voice level that rises and falls like speech, the same for the same time and seed.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/gpui/lib/speech_envelope.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/speech_envelope.rs",
+      "sha256": "0e0583bcdff69debf9513ee3ed16c804809b3193a6b33f42c3aa947b54d48962",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_gpui::speech_envelope::{noise_at, speech_level_at};\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}

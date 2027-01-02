@@ -1,0 +1,31 @@
+{
+  "name": "badge-02",
+  "type": "registry:component",
+  "title": "Pill badge",
+  "description": "A badge with fully rounded ends.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/badge/badge_02.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_02.rs",
+      "sha256": "9e72692db57e43d49079c514ea4c509e43b6293d39695ec252ad87d6d31d359c",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\npub struct Badge02 {\n    key: Key,\n}\n\ncomponent!(Badge02);\nndekoui_gpui::default_new!(Badge02);\n\n#[allow(dead_code)]\nimpl Badge02 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Badge02 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Badge::new().look(Look::new().rounded_full()).child(\"Beta\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

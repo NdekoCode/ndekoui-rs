@@ -1,0 +1,32 @@
+{
+  "name": "slider-22",
+  "type": "registry:component",
+  "title": "Vertical slider",
+  "description": "One thumb on an upright track.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/slider.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/slider/slider_22.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_22.rs",
+      "sha256": "168938942d1ca56f809eb43870eb8ee1799a940793d6abd38493105d42544dd3",
+      "content": "use ndekoui_gpui::Orientation;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\npub struct Slider22 {\n    key: Key,\n}\n\ncomponent!(Slider22);\nndekoui_gpui::default_new!(Slider22);\n\n#[allow(dead_code)]\nimpl Slider22 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Slider22 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let default_value = vec![5.0];\n        let thumb_labels = vec![\"Gain\".to_string()];\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())\n            .child(Label::new().child(\"Gain\"))\n            .child(\n                div()\n                    .look(Look::new().flex().h_40().justify_center())\n                    .child(\n                        Slider::new()\n                            .default_value(default_value)\n                            .max(10.0)\n                            .orientation(Orientation::Vertical)\n                            .thumb_labels(thumb_labels),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

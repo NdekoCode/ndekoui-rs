@@ -1,0 +1,33 @@
+{
+  "name": "input-10",
+  "type": "registry:component",
+  "title": "Input with end icon",
+  "description": "A mail icon at the end of an email field.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_10.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_10.rs",
+      "sha256": "65c4035a681ebe54fce6549c70e846aa43871b9a4a06c911f636ff6035b9e3e1",
+      "content": "use ndekoui_gpui::icons::MailIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\npub struct Input10 {\n    key: Key,\n}\n\ncomponent!(Input10);\nndekoui_gpui::default_new!(Input10);\n\n#[allow(dead_code)]\nimpl Input10 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input10 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Email\"))\n            .child(\n                div()\n                    .look(Look::new().relative())\n                    .child(\n                        Input::new()\n                            .look(Look::new().peer(\"peer\").pr_8())\n                            .r#type(\"email\")\n                            .placeholder(\"you@example.com\"),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .pointer_events_none()\n                                    .absolute()\n                                    .top_0()\n                                    .bottom_0()\n                                    .right_0()\n                                    .flex()\n                                    .w_8()\n                                    .items_center()\n                                    .justify_center()\n                                    .peer_data(\"peer\", \"disabled\", |look| look.opacity(0.5)),\n                            )\n                            .child(MailIcon::new().look(Look::new().size_4())),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

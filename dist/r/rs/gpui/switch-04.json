@@ -1,0 +1,32 @@
+{
+  "name": "switch-04",
+  "type": "registry:component",
+  "title": "Disabled switch",
+  "description": "A dimmed switch that cannot be changed.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/switch.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/switch/switch_04.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_04.rs",
+      "sha256": "892597fe1a4d6e59947300ab27faff4fd8e880e267e9d19e8b1a8e6e575183d6",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\npub struct Switch04 {\n    key: Key,\n}\n\ncomponent!(Switch04);\nndekoui_gpui::default_new!(Switch04);\n\n#[allow(dead_code)]\nimpl Switch04 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Switch04 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().items_center().gap_2())\n            .child(Switch::new().id(id.clone()).disabled(true))\n            .child(\n                Label::new()\n                    .look(Look::new().sr_only())\n                    .r#for(id)\n                    .child(\"Single sign-on\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

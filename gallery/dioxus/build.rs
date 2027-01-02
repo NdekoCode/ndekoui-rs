@@ -4,6 +4,8 @@ use std::fs;
 use std::path::Path;
 
 const INDEX: &str = "../../dist/r/rs/dioxus/index.json";
+const GPUI_INDEX: &str = "../../dist/r/rs/gpui/index.json";
+const GPUI_PAGES: &str = "../../gpui/gallery/pages.json";
 const OUTPUT: &str = "registry_items.rs";
 const PRIMITIVE_TYPE: &str = "registry:ui";
 
@@ -43,9 +45,49 @@ fn main() {
     )
     .expect("writing to a String cannot fail");
 
+    let gpui_path = Path::new(&manifest_dir).join(GPUI_INDEX);
+    let gpui_names = names_in(&gpui_path);
+    writeln!(
+        code,
+        "/// The items that have a GPUI version.\npub const GPUI_ITEMS: &[&str] = &{gpui_names:?};"
+    )
+    .expect("writing to a String cannot fail");
+
+    let pages_path = Path::new(&manifest_dir).join(GPUI_PAGES);
+    let page_names = keys_in(&pages_path);
+    writeln!(
+        code,
+        "/// The items and the examples that GPUI draws on a page of its own.\npub const GPUI_PAGES: &[&str] = &{page_names:?};"
+    )
+    .expect("writing to a String cannot fail");
+
     let out_dir = env::var("OUT_DIR").expect("Cargo sets OUT_DIR");
     let output_path = Path::new(&out_dir).join(OUTPUT);
     fs::write(output_path, code).expect("the build folder should be writable");
+}
+
+fn names_in(index_path: &Path) -> Vec<String> {
+    println!("cargo::rerun-if-changed={GPUI_INDEX}");
+    let Ok(text) = fs::read_to_string(index_path) else {
+        println!("cargo::warning=no GPUI registry: every item will say it has no GPUI version");
+        return Vec::new();
+    };
+    let index: serde_json::Value =
+        serde_json::from_str(&text).expect("the GPUI registry index should be JSON");
+    let items = index["items"]
+        .as_array()
+        .expect("the GPUI registry index should list its items");
+    let names = items.iter().map(|item| text_of(item, "name").to_string());
+    names.collect()
+}
+
+fn keys_in(pages_path: &Path) -> Vec<String> {
+    println!("cargo::rerun-if-changed={GPUI_PAGES}");
+    let text = fs::read_to_string(pages_path)
+        .expect("the GPUI pages should be listed: run `python3 gpui/tools/catalogue.py`");
+    let pages: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_str(&text).expect("the list of GPUI pages should be JSON");
+    pages.keys().cloned().collect()
 }
 
 fn text_of<'a>(item: &'a serde_json::Value, field: &str) -> &'a str {

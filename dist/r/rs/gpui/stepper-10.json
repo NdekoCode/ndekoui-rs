@@ -1,0 +1,32 @@
+{
+  "name": "stepper-10",
+  "type": "registry:component",
+  "title": "Stepper with descriptions",
+  "description": "A title and a description centred under each step.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/stepper.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/stepper/stepper_10.rs",
+      "type": "registry:component",
+      "target": "src/components/stepper/stepper_10.rs",
+      "sha256": "1b666b96546983259e6f0bde10f3a59b9aaff94c3d3bb78aeaa921f8b0db5aa9",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::stepper::{\n    Stepper, StepperDescription, StepperIndicator, StepperItem, StepperSeparator, StepperTitle,\n    StepperTrigger,\n};\n\n#[derive(Clone)]\nstruct Step {\n    step: usize,\n    title: &'static str,\n    description: &'static str,\n}\n\nconst STEPS: [Step; 3] = [\n    Step {\n        step: 1,\n        title: \"Account\",\n        description: \"Your name and email\",\n    },\n    Step {\n        step: 2,\n        title: \"Workspace\",\n        description: \"Name and web address\",\n    },\n    Step {\n        step: 3,\n        title: \"Invite team\",\n        description: \"Add a few teammates\",\n    },\n];\n\nfn separator_look() -> Look {\n    Look::new()\n        .absolute()\n        .right_0()\n        .top_3()\n        .left(relative(0.5))\n        .m_0()\n        .ml(rems(0.875))\n        .order(-1)\n        .translate_y(relative(-0.5))\n        .group_data(\"stepper\", \"orientation=horizontal\", |look| {\n            look.w_calc(1.0, px(-28.0)).flex_none()\n        })\n}\n\nfn connector_look() -> Look {\n    Look::new()\n        .relative()\n        .group_data(\"step\", \"state=completed\", |look| {\n            look.bg(theme().foreground.opacity(0.1))\n                .after(|look| look.scale_x(1.0).transition_duration(300))\n        })\n        .after(|look| {\n            look.bg(theme().primary)\n                .absolute()\n                .inset_0()\n                .origin(0.0, 0.5)\n                .scale_x(0.0)\n                .rounded_full()\n                .transition(Moves::MOVE, 200, Curve::OutStrong)\n        })\n}\n\npub struct Stepper10 {\n    key: Key,\n}\n\ncomponent!(Stepper10);\nndekoui_gpui::default_new!(Stepper10);\n\n#[allow(dead_code)]\nimpl Stepper10 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Stepper10 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Stepper::new()\n            .default_value(2)\n            .children(STEPS.iter().map(|row| {\n                StepperItem::new()\n                    .key(row.step)\n                    .look(Look::new().relative().flex_1().flex_col())\n                    .step(row.step)\n                    .child(\n                        StepperTrigger::new()\n                            .look(\n                                Look::new()\n                                    .flex_col()\n                                    .gap_3()\n                                    .rounded(theme().radius_md)\n                                    .text_center(),\n                            )\n                            .child(StepperIndicator::new())\n                            .child(\n                                div()\n                                    .look(Look::new().flex().flex_col().gap_0p5().px_2())\n                                    .child(StepperTitle::new().child(row.title))\n                                    .child(StepperDescription::new().child(row.description)),\n                            ),\n                    )\n                    .when(row.step < STEPS.len(), |parent| {\n                        parent.child(\n                            StepperSeparator::new().look(cn([connector_look(), separator_look()])),\n                        )\n                    })\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "stepper"
+  ]
+}

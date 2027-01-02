@@ -1,0 +1,32 @@
+{
+  "name": "badge-03",
+  "type": "registry:component",
+  "title": "Badge with icon",
+  "description": "A badge with a dimmed icon before its label.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/badge/badge_03.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_03.rs",
+      "sha256": "05bf47cecc446dda3a1364328fec3888966ce204472ae5811d2cd7efc3f67169",
+      "content": "use ndekoui_gpui::icons::ZapIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\npub struct Badge03 {\n    key: Key,\n}\n\ncomponent!(Badge03);\nndekoui_gpui::default_new!(Badge03);\n\n#[allow(dead_code)]\nimpl Badge03 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Badge03 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Badge::new()\n            .child(ZapIcon::new().look(Look::new().ml_neg_0p5().opacity(0.6)))\n            .child(\"Pro\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

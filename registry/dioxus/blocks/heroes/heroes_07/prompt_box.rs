@@ -95,7 +95,7 @@ fn TypedQuestion(text: String, is_live: bool) -> Element {
     rsx! {
         span {
             "aria-hidden": "true",
-            class: "text-muted-foreground/75 pointer-events-none absolute inset-0 px-2 py-1.5 text-base leading-normal select-none",
+            class: "text-muted-foreground pointer-events-none absolute inset-0 px-2 py-1.5 text-base leading-normal select-none",
             "{text}"
             span { class: caret_class }
         }

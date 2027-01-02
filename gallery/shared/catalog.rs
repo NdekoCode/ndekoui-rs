@@ -1,10 +1,18 @@
 use crate::component_pages::{COMPONENT_PAGES, ComponentPage};
+use crate::docs::motion::{MOTION_CATEGORIES, motion_count, motions_in};
 
 #[derive(Clone, Copy)]
 pub struct Category {
     pub slug: &'static str,
     pub name: &'static str,
     pub pages: &'static [ComponentPage],
+    pub motions: &'static [&'static str],
+}
+
+impl Category {
+    pub fn count(&self) -> usize {
+        self.pages.len() + self.motions.len()
+    }
 }
 
 impl PartialEq for Category {
@@ -176,7 +184,20 @@ const FAMILIES: &[CatalogFamily] = &[
     CatalogFamily {
         name: "Motion and effects",
         description: "Living scenes, quiet backgrounds and text that moves, for the site around the product.",
-        slugs: &["illustration", "background", "text-effect", "effect"],
+        slugs: &[
+            "illustration",
+            "background",
+            "text-effect",
+            "effect",
+            "border",
+            "number",
+            "scroll",
+            "marquee",
+            "image",
+            "cursor",
+            "device",
+            "transition",
+        ],
     },
 ];
 
@@ -192,12 +213,26 @@ fn category_of(pages: &'static [ComponentPage]) -> Category {
         slug: first.category,
         name: first.category_name,
         pages,
+        motions: motions_in(first.category),
     }
 }
 
 pub fn categories() -> Vec<Category> {
     let groups = COMPONENT_PAGES.chunk_by(is_same_category);
-    groups.map(category_of).collect()
+    let mut categories: Vec<Category> = groups.map(category_of).collect();
+    for motion in MOTION_CATEGORIES {
+        let is_known = categories.iter().any(|known| known.slug == motion.slug);
+        if is_known {
+            continue;
+        }
+        categories.push(Category {
+            slug: motion.slug,
+            name: motion.name,
+            pages: &[],
+            motions: motion.motions,
+        });
+    }
+    categories
 }
 
 pub fn category_named(slug: &str) -> Option<Category> {
@@ -228,7 +263,7 @@ pub fn family_anchor_of(name: &str) -> String {
 }
 
 pub fn component_count() -> usize {
-    COMPONENT_PAGES.len()
+    COMPONENT_PAGES.len() + motion_count()
 }
 
 pub fn category_intro_of(slug: &str) -> &'static str {
@@ -392,6 +427,22 @@ pub fn category_intro_of(slug: &str) -> &'static str {
         "loading" => {
             "Skeletons that share one light and hand over to the content without moving the layout."
         }
+        "border" => "Light that runs along an edge, or glows behind it, to point at one card.",
+        "number" => {
+            "Figures that roll, count or slide to their new value, and stay readable while they do."
+        }
+        "scroll" => {
+            "Sections that answer the scroll: they stick, stack, appear or show how far you are."
+        }
+        "marquee" => {
+            "Rows of logos, cards or words that keep moving, and pause when a person looks closer."
+        }
+        "image" => "Pictures that open, compare, follow the pointer or come closer.",
+        "cursor" => {
+            "Things that answer the pointer: a cursor of your own, a pull, a light, a tilt."
+        }
+        "device" => "Frames for a screen capture: two phones, a browser and a terminal.",
+        "transition" => "Panels, groups and toolbars that change size or content without a jump.",
         _ => GENERIC_INTRO,
     }
 }

@@ -1,0 +1,35 @@
+{
+  "name": "token-mark",
+  "type": "registry:ui",
+  "title": "Token mark",
+  "description": "A round mark drawn from a seed, the same for the same token, with an optional network badge.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/seeded.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/token_mark.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/token_mark.rs",
+      "sha256": "10a1a6a94ae3fe30a788d6a57edf16fe353f5822dbe375e69c7e1f6f1da3d27e",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::icons::ink;\nuse ndekoui_gpui::paint::oklch;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::seeded::{hash_of, picked_from};\n\nconst GLYPHS: [&str; 8] = [\n    \"M10 21 16 9l6 12M12.4 17h7.2\",\n    \"M9 13h14M9 19h14M16 9v14\",\n    \"M10 10h12v12H10zM16 10v12\",\n    \"M16 8a8 8 0 1 0 8 8M16 12v4h8\",\n    \"M9 21V11l7 6 7-6v10\",\n    \"M16 8l8 8-8 8-8-8zM16 13v6\",\n    \"M10 22c0-7 5-12 12-12M10 10c7 0 12 5 12 12\",\n    \"M8 16h4l3-6 3 12 2-6h4\",\n];\n\nconst GLYPH_SHIFT: u32 = 9;\n\n#[allow(dead_code, reason = \"an app uses only some of the sizes\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum TokenMarkSize {\n    Xs,\n    Sm,\n    #[default]\n    Md,\n    Lg,\n}\n\nimpl TokenMarkSize {\n    pub fn look(self) -> Look {\n        match self {\n            Self::Xs => Look::new().size_4(),\n            Self::Sm => Look::new().size_6(),\n            Self::Md => Look::new().size_8(),\n            Self::Lg => Look::new().size_11(),\n        }\n    }\n\n    pub fn badge_look(self) -> Look {\n        match self {\n            Self::Xs => Look::new().size_2(),\n            Self::Sm => Look::new().size_3(),\n            Self::Md => Look::new().size_3p5(),\n            Self::Lg => Look::new().size_5(),\n        }\n    }\n}\n\nfn fill_of(seed: &str) -> Hsla {\n    let hash = hash_of(seed);\n    let hue = hash % 360;\n    oklch(0.56, 0.14, hue as f32)\n}\n\nfn glyph_of(seed: &str) -> &'static str {\n    let hash = hash_of(seed);\n    let glyph = picked_from(&GLYPHS, hash, GLYPH_SHIFT);\n    glyph.copied().unwrap_or(GLYPHS[0])\n}\n\nfn token_mark() -> Look {\n    Look::new().relative().flex().flex_shrink_0()\n}\n\nfn disc(seed: &str) -> Look {\n    Look::new()\n        .size_full()\n        .rounded_full()\n        .bg(fill_of(seed))\n        .text_color(white())\n}\n\nfn badge() -> Look {\n    Look::new()\n        .absolute()\n        .right(px(-4.0))\n        .bottom(px(-4.0))\n        .ring(px(2.0), theme().card)\n}\n\nfn disc_of(seed: &str, look: Look) -> Boxed {\n    let glyph = glyph_of(seed);\n    let drawing = format!(\n        r#\"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\"><path d=\"{glyph}\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\"#\n    );\n    div().look(cn([disc(seed), look])).child(ink(drawing))\n}\n\npub struct TokenMark {\n    key: Key,\n    seed: SharedString,\n    badge: Option<SharedString>,\n    size: TokenMarkSize,\n    title: Option<SharedString>,\n    look: Look,\n}\n\ncomponent!(TokenMark);\nndekoui_gpui::default_new!(TokenMark);\n\nimpl TokenMark {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            seed: SharedString::default(),\n            badge: None,\n            size: TokenMarkSize::default(),\n            title: None,\n            look: Look::new(),\n        }\n    }\n\n    pub fn seed(mut self, seed: impl Into<SharedString>) -> Self {\n        self.seed = seed.into();\n        self\n    }\n\n    pub fn badge(mut self, badge: impl Into<SharedString>) -> Self {\n        self.badge = Some(badge.into());\n        self\n    }\n\n    pub fn size(mut self, size: TokenMarkSize) -> Self {\n        self.size = size;\n        self\n    }\n\n    pub fn title(mut self, title: impl Into<SharedString>) -> Self {\n        self.title = Some(title.into());\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for TokenMark {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let look = cn([token_mark(), self.size.look(), self.look]);\n        let badge = self.badge.map(|seed| {\n            let look = cn([badge(), self.size.badge_look()]);\n            disc_of(&seed, look)\n        });\n        div()\n            .id(\"token-mark\")\n            .look(look)\n            .when_some(self.title, |mark, title| {\n                mark.role(Role::Image).aria_label(title)\n            })\n            .child(disc_of(&self.seed, Look::new()))\n            .children(badge)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

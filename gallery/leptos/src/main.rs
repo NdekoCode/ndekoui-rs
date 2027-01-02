@@ -38,9 +38,10 @@ use crate::lazy_demo::{Demo, lazy_demo};
 use crate::mcp::McpPage;
 use crate::mcp::content::MCP_PAGE_PATH;
 use crate::registry::{RegistryItem, registry_item_of};
+use crate::site::framework_switch::provide_chosen_framework;
 use crate::site::not_found::NotFound;
-use crate::site::site_shell::SiteShell;
 use crate::site::palette::{PaletteRules, provide_palette};
+use crate::site::site_shell::SiteShell;
 use crate::site::theme::provide_theme;
 use crate::themes::ThemesPage;
 use crate::themes::model::share::THEMES_PATH;
@@ -191,6 +192,7 @@ fn page_at(path: &str) -> AnyView {
 fn App() -> impl IntoView {
     provide_theme();
     provide_palette();
+    provide_chosen_framework();
     let path = current_path();
     let page = page_at(&path);
     view! {
@@ -232,6 +234,7 @@ fn DocsViewPage(item: &'static RegistryItem, entry: &'static DocsExample) -> imp
         <ItemPresentation
             title=entry.title
             item_name=item.name
+            example=entry.example
             back_label=entry.page_title
             back_href
             width=PreviewWidth::Full

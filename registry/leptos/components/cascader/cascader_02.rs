@@ -230,7 +230,7 @@ pub fn Cascader02() -> impl IntoView {
                             let base = base.read_untracked();
                             finder.is_open.then(|| option_id_of(&base, finder.lit))
                         }
-                        class="placeholder:text-muted-foreground/75 h-full min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]"
+                        class="placeholder:text-muted-foreground h-full min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]"
                         prop:value=move || finder.read().query.clone()
                         on:input=move |event| finder.write().type_text(event_target_value(&event))
                         on:focus=move |_| finder.write().open()

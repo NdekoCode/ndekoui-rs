@@ -1,0 +1,17 @@
+pub mod badge_01;
+pub mod badge_02;
+pub mod badge_03;
+pub mod badge_04;
+pub mod badge_05;
+pub mod badge_06;
+pub mod badge_07;
+pub mod badge_08;
+pub mod badge_09;
+pub mod badge_10;
+pub mod badge_11;
+pub mod badge_12;
+pub mod badge_13;
+pub mod badge_14;
+pub mod badge_15;
+pub mod badge_16;
+pub mod parts;

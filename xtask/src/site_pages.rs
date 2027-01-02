@@ -50,19 +50,20 @@ const TITLE_END: &str = " - ndekoui";
 
 const LLMS_START: &str = "# ndekoui-rs
 
-> ndekoui-rs is an open-source UI library for Rust under the MIT licence: components, blocks, templates and primitives for Leptos and for Dioxus, styled with Tailwind CSS 4. Every item animates its changes of state, and its source is copied into the project with everything it needs.
+> ndekoui-rs is an open-source UI library for Rust under the MIT licence: components, blocks, templates and primitives for Leptos and Dioxus, styled with Tailwind CSS 4, and for GPUI. Every item animates its changes of state, and its source is copied into the project with everything it needs.
 
 ## Install
 
 - Install the command once per machine: `cargo install ndekoui`. With Node.js, put `npx` in front of a command instead: `npx ndekoui add button`.
-- Set a Leptos or Dioxus project up: `ndekoui init`
+- Set a Leptos, Dioxus or GPUI project up: `ndekoui init`
 - Add an item: `ndekoui add button`. The command reads `Cargo.toml` and takes the version for the framework of the project.
-- Connect an assistant through MCP: `ndekoui mcp init` sets Claude Code, Cursor, VS Code or Codex up, so that it searches the items, reads them and gets their install command. The same server is online at https://rs.ndekocode.dev/mcp, with `?framework=leptos` or `?framework=dioxus` at the end, for an assistant that connects to an address.
+- Connect an assistant through MCP: `ndekoui mcp init` sets Claude Code, Cursor, VS Code or Codex up, so that it searches the items, reads them and gets their install command. The same server is online at https://rs.ndekocode.dev/mcp, with `?framework=leptos`, `?framework=dioxus` or `?framework=gpui` at the end, for an assistant that connects to an address.
 
 ## When to use it
 
 - A Leptos app in the browser, on a server or in Tauri 2.
 - A Dioxus app for the web, the desktop or mobile.
+- A GPUI app for the desktop.
 - Not for a React app: the React edition is at https://ui.ndekocode.dev.
 ";
 

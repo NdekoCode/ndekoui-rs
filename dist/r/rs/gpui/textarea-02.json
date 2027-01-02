@@ -1,0 +1,32 @@
+{
+  "name": "textarea-02",
+  "type": "registry:component",
+  "title": "Required textarea",
+  "description": "A required field marked with an asterisk after its label.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/textarea.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/textarea/textarea_02.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_02.rs",
+      "sha256": "ef8b9c9b01f7251c006beeb5001b45a95cffb8b8b49819f8aa739e47484c1c16",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\npub struct Textarea02 {\n    key: Key,\n}\n\ncomponent!(Textarea02);\nndekoui_gpui::default_new!(Textarea02);\n\n#[allow(dead_code)]\nimpl Textarea02 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Textarea02 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(\n                Label::new()\n                    .look(Look::new().gap_1())\n                    .r#for(id.clone())\n                    .child(\"Message\")\n                    .child(\n                        div()\n                            .look(Look::new().text_color(theme().destructive_ink))\n                            .data(\"aria-hidden\", true)\n                            .child(\"*\"),\n                    ),\n            )\n            .child(\n                Textarea::new()\n                    .id(id)\n                    .placeholder(\"Tell us what happened\")\n                    .required(true),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

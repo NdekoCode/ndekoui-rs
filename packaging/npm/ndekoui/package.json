@@ -1,7 +1,7 @@
 {
   "name": "ndekoui",
   "version": "0.0.0",
-  "description": "Adds ndekoui components to a Leptos, Dioxus or React project",
+  "description": "Adds ndekoui components to a Leptos, Dioxus, GPUI or React project",
   "keywords": ["leptos", "dioxus", "react", "ui", "components", "tailwindcss", "cli"],
   "license": "MIT",
   "homepage": "https://rs.ndekocode.dev",

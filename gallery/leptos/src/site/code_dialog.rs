@@ -4,14 +4,19 @@ use ndekoui_leptos::icons::CodeIcon;
 use super::code_files::{CodeFile, CodeSource};
 use super::copy_button::CopyButton;
 use super::framework_code::FrameworkCode;
-use super::frameworks::INSTALL_NOTE;
+use super::frameworks::install_note_of;
 use super::install_command::install_command_of;
 use super::rust_tones::{Run, Tone, runs_of};
 use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 use crate::components::ui::dialog::{
     Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
 };
+use crate::docs::motion::motion_slug_of;
+use crate::docs_pages::MotionDocs;
 use crate::registry::registry_item_of;
+
+/// A narrow tile keeps its title whole by showing the words of its two buttons only.
+pub const WIDE_TILE_ICON: &str = "hidden @sm/tile-header:block";
 
 const CODE_SURFACE: &str =
     "relative rounded-xl bg-[hsl(240_6%_8%)] text-[13px] leading-relaxed ring-1 ring-white/10";
@@ -58,7 +63,7 @@ fn files_view(files: Vec<CodeFile>) -> AnyView {
     let files = files.into_iter();
     let files = files.map(|file| file_view(file, has_several_files));
     view! {
-        <div class="max-h-[50dvh] overflow-auto p-4">
+        <div class="max-h-[50dvh] overflow-auto p-4 group-has-data-[slot=component-docs]/code:max-h-[38dvh]">
             <div class="flex flex-col gap-6">{files.collect_view()}</div>
         </div>
     }
@@ -68,6 +73,8 @@ fn files_view(files: Vec<CodeFile>) -> AnyView {
 #[component]
 pub fn CodeDialog(title: &'static str, item_name: &'static str) -> impl IntoView {
     let trigger_label = format!("Code of {title}");
+    let has_docs = motion_slug_of(item_name).is_some();
+    let icon_class = has_docs.then_some(WIDE_TILE_ICON).unwrap_or_default();
     let trigger_class = button_variants(ButtonVariant::Outline, ButtonSize::Sm);
     let content = move || {
         let item = registry_item_of(item_name);
@@ -76,6 +83,7 @@ pub fn CodeDialog(title: &'static str, item_name: &'static str) -> impl IntoView
         });
         let install_command = install_command_of(item_name);
         let copied_command = install_command.clone();
+        let motion_docs = motion_slug_of(item_name).map(|slug| view! { <MotionDocs slug /> });
         view! {
             <DialogHeader>
                 <DialogTitle>{title}</DialogTitle>
@@ -88,23 +96,24 @@ pub fn CodeDialog(title: &'static str, item_name: &'static str) -> impl IntoView
                     </code>
                     <CopyButton value=copied_command label="Copy install command" />
                 </div>
-                <p class="text-muted-foreground text-xs text-pretty">{INSTALL_NOTE}</p>
+                <p class="text-muted-foreground text-xs text-pretty">{install_note_of(item_name)}</p>
             </div>
             <FrameworkCode
                 source=CodeSource::Item(item_name)
                 draw=files_view
                 surface=CODE_SURFACE
             />
+            {motion_docs}
         }
     };
     view! {
         <div class="flex shrink-0 items-center gap-0.5">
             <Dialog>
                 <DialogTrigger class=trigger_class attr:aria-label=trigger_label>
-                    <CodeIcon />
+                    <CodeIcon class=icon_class />
                     "Code"
                 </DialogTrigger>
-                <DialogContent class="max-w-3xl">{content}</DialogContent>
+                <DialogContent class="max-w-3xl" content_class="group/code">{content}</DialogContent>
             </Dialog>
         </div>
     }

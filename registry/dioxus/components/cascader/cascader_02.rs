@@ -219,7 +219,7 @@ pub fn Cascader02() -> Element {
                         aria_expanded: finder.read().is_open.to_string(),
                         aria_controls: finder.read().is_open.then(|| format!("{}-list", base.peek())),
                         aria_activedescendant: finder.read().is_open.then(|| option_id_of(&base.peek(), finder.read().lit)),
-                        class: "placeholder:text-muted-foreground/75 h-full min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]",
+                        class: "placeholder:text-muted-foreground h-full min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]",
                         value: finder.read().query.clone(),
                         oninput: move |event: FormEvent| finder.write().type_text(event.value()),
                         onfocus: move |_| finder.write().open(),

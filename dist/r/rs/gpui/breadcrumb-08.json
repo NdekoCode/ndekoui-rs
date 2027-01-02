@@ -1,0 +1,33 @@
+{
+  "name": "breadcrumb-08",
+  "type": "registry:component",
+  "title": "Breadcrumb with select",
+  "description": "The last step is a select that switches between databases.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/breadcrumb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/breadcrumb/breadcrumb_08.rs",
+      "type": "registry:component",
+      "target": "src/components/breadcrumb/breadcrumb_08.rs",
+      "sha256": "dbec92231ca961c5e00388797ecf557a25309beb53d7a2efbb10ebfbbaf90c47",
+      "content": "use ndekoui_gpui::icons::DatabaseIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::breadcrumb::{\n    Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator,\n};\nuse crate::components::ui::select::{\n    ItemLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,\n};\n\n#[derive(Clone)]\nstruct Database {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst DATABASES: [Database; 3] = [\n    Database {\n        value: \"orion\",\n        label: \"Orion\",\n    },\n    Database {\n        value: \"sigma\",\n        label: \"Sigma\",\n    },\n    Database {\n        value: \"dorado\",\n        label: \"Dorado\",\n    },\n];\n\nfn database_item_label(row: &Database) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\nfn databases_item_labels() -> Vec<ItemLabel> {\n    DATABASES.iter().map(database_item_label).collect()\n}\n\npub struct Breadcrumb08 {\n    key: Key,\n}\n\ncomponent!(Breadcrumb08);\nndekoui_gpui::default_new!(Breadcrumb08);\n\n#[allow(dead_code)]\nimpl Breadcrumb08 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Breadcrumb08 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let items = databases_item_labels();\n        Breadcrumb::new().child(\n            BreadcrumbList::new()\n                .child(\n                    BreadcrumbItem::new().child(BreadcrumbLink::new().href(\"#\").child(\"Databases\")),\n                )\n                .child(BreadcrumbSeparator::new())\n                .child(\n                    BreadcrumbItem::new().child(\n                        Select::new()\n                            .items(items)\n                            .default_value(\"orion\")\n                            .child(\n                                SelectTrigger::new()\n                                    .look(Look::new().w_fit().min_w(rems(9.0)))\n                                    .aria_label(\"Select database\")\n                                    .child(\n                                        DatabaseIcon::new()\n                                            .look(Look::new().text_color(theme().muted_foreground)),\n                                    )\n                                    .child(SelectValue::new()),\n                            )\n                            .child(SelectContent::new().children(DATABASES.iter().map(\n                                |database| {\n                                    SelectItem::new()\n                                        .key(database.value)\n                                        .value(database.value)\n                                        .child(database.label)\n                                },\n                            ))),\n                    ),\n                ),\n        )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "breadcrumb"
+  ]
+}

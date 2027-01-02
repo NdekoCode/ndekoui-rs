@@ -1,0 +1,32 @@
+{
+  "name": "button-42",
+  "type": "registry:component",
+  "title": "Next button",
+  "description": "A primary pill with a tinted cap holding the forward chevron.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_42.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_42.rs",
+      "sha256": "6109ea0638b5c43ff3fed5ea09ba043332b3117357a986f44f9a508049558640",
+      "content": "use ndekoui_gpui::icons::ChevronRightIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::Button;\n\npub struct Button42 {\n    key: Key,\n}\n\ncomponent!(Button42);\nndekoui_gpui::default_new!(Button42);\n\n#[allow(dead_code)]\nimpl Button42 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button42 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new().look(Look::new().pr_11()).child(\"Next\").child(\n            div()\n                .look(\n                    Look::new()\n                        .bg(theme().primary_foreground.opacity(0.15))\n                        .pointer_events_none()\n                        .absolute()\n                        .top_0()\n                        .bottom_0()\n                        .right_0()\n                        .flex()\n                        .w_8()\n                        .items_center()\n                        .justify_center()\n                        .rounded_r(theme().radius_md),\n                )\n                .child(ChevronRightIcon::new().look(Look::new().opacity(0.6))),\n        )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "input-06",
+  "type": "registry:component",
+  "title": "Input with error",
+  "description": "An invalid field with a message that says how to fix it.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_06.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_06.rs",
+      "sha256": "b8cc5561ae8c0a3aad547a0b5a23e64b660e189e3b9e7678b1aa7366d845fe74",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{ErrorMatch, Field, FieldError, FieldLabel};\nuse crate::components::ui::input::Input;\n\npub struct Input06 {\n    key: Key,\n}\n\ncomponent!(Input06);\nndekoui_gpui::default_new!(Input06);\n\n#[allow(dead_code)]\nimpl Input06 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input06 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .invalid(true)\n            .child(FieldLabel::new().child(\"Email\"))\n            .child(Input::new().r#type(\"email\").default_value(\"ada@lovelace\"))\n            .child(\n                FieldError::new()\n                    .matching(ErrorMatch::Always)\n                    .child(\"This address has no domain ending. Try ada@lovelace.dev.\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

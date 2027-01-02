@@ -452,7 +452,7 @@ pub fn Comment02() -> impl IntoView {
     let field_classes = cn(&[
         FIELD_BOX,
         FIELD_TEXT,
-        "placeholder:text-muted-foreground/75 relative resize-none bg-transparent outline-none",
+        "placeholder:text-muted-foreground relative resize-none bg-transparent outline-none",
     ]);
     let popup_list_id = list_id.clone();
     let options = move || {

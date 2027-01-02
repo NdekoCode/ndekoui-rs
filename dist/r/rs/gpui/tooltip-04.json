@@ -1,0 +1,33 @@
+{
+  "name": "tooltip-04",
+  "type": "registry:component",
+  "title": "Hover card with a title",
+  "description": "A term in a sentence that opens its definition on hover.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/hover-card.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/tooltip/tooltip_04.rs",
+      "type": "registry:component",
+      "target": "src/components/tooltip/tooltip_04.rs",
+      "sha256": "030a38967884d1f837f5b4368b375a9dc76800ab42682f43a40ec4bb384c86ce",
+      "content": "use ndekoui_gpui::html;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTrigger};\n\nfn link_look() -> Look {\n    Look::new()\n        .text_color(theme().primary_ink)\n        .rounded(theme().radius_sm)\n        .font_weight(FontWeight::MEDIUM)\n        .hover(|look| look.underline())\n        .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25)))\n}\n\npub struct Tooltip04 {\n    key: Key,\n}\n\ncomponent!(Tooltip04);\nndekoui_gpui::default_new!(Tooltip04);\n\n#[allow(dead_code)]\nimpl Tooltip04 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Tooltip04 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        html::inline()\n            .look(\n                Look::new()\n                    .text_color(theme().muted_foreground)\n                    .max_w_80()\n                    .text_size(px(13.0)),\n            )\n            .child(\"The Team plan bills\")\n            .child(\" \")\n            .child(\n                HoverCard::new()\n                    .child(\n                        HoverCardTrigger::new()\n                            .look(link_look())\n                            .href(\"#\")\n                            .child(\"by build minute\"),\n                    )\n                    .child(\n                        HoverCardContent::new()\n                            .look(Look::new().flex().flex_col().gap_1().p_3())\n                            .child(\n                                div()\n                                    .look(Look::new().font_weight(FontWeight::MEDIUM))\n                                    .child(\"Build minutes\"),\n                            )\n                            .child(\n                                div()\n                                    .look(\n                                        Look::new()\n                                            .text_color(theme().muted_foreground)\n                                            .text_xs()\n                                            .line_height(rems(1.0)),\n                                    )\n                                    .child(\n                                        \"Each build is billed for the minutes it runs, rounded up to the next minute. Time spent in the queue is free.\",\n                                    ),\n                            ),\n                    ),\n            )\n            .child(\", with the first 400 included every month.\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tooltip"
+  ]
+}

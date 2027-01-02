@@ -1,0 +1,36 @@
+{
+  "name": "breadcrumb",
+  "type": "registry:ui",
+  "title": "Breadcrumb",
+  "description": "Where the page sits, as links.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/breadcrumb.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/breadcrumb.rs",
+      "sha256": "11f93863e9edc5ea7a3d4c86610c75dafd08b2f5df82f92122988ba3b2e04809",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of the parts\")]\n\nuse gpui::{ClickEvent, Role};\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::control::{Pressable, use_focus_handle};\nuse ndekoui_gpui::icons::{ChevronRightIcon, EllipsisIcon};\nuse ndekoui_gpui::prelude::*;\n\nconst DEFAULT_LABEL: &str = \"Breadcrumb\";\n\nconst CURRENT: &str = \"aria-current\";\n\nfn list() -> Look {\n    Look::new()\n        .flex()\n        .flex_wrap()\n        .items_center()\n        .gap_1p5()\n        .text_size(px(13.0))\n        .line_height(relative(1.5))\n        .text_color(theme().muted_foreground)\n}\n\nfn item() -> Look {\n    Look::new().flex().items_center().gap_1p5()\n}\n\nfn link() -> Look {\n    let theme = theme();\n    Look::new()\n        .cursor_pointer()\n        .rounded(theme.radius_sm)\n        .transition(Moves::COLORS, 150, Curve::Default)\n        .hover(move |look| look.text_color(theme.foreground))\n        .focus_visible(move |look| look.ring(px(3.0), theme.ring.opacity(0.5)))\n}\n\nfn page() -> Look {\n    Look::new()\n        .font_weight(FontWeight::MEDIUM)\n        .text_color(theme().foreground)\n}\n\nfn separator() -> Look {\n    Look::new()\n        .text_color(theme().muted_foreground.opacity(0.7))\n        .svg_look(|look| look.size_3p5())\n}\n\nfn ellipsis() -> Look {\n    Look::new().flex().size_5().items_center().justify_center()\n}\n\nmacro_rules! breadcrumb_parts {\n    ($($name:ident as $slot:literal from $own:ident with $role:expr;)*) => {\n        $(\n            control! {\n                $name as $slot {}\n            }\n\n            impl RenderOnce for $name {\n                fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n                    let mut attributes = self.attributes;\n                    attributes.set_default_role($role);\n                    attributes\n                        .draw(cn([$own(), self.look]))\n                        .children(self.children)\n                }\n            }\n        )*\n    };\n}\n\nbreadcrumb_parts! {\n    BreadcrumbList as \"breadcrumb-list\" from list with Role::List;\n    BreadcrumbItem as \"breadcrumb-item\" from item with Role::ListItem;\n}\n\ncontrol! {\n    Breadcrumb as \"breadcrumb\" {}\n}\n\nimpl RenderOnce for Breadcrumb {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let mut attributes = self.attributes;\n        attributes.set_default_role(Role::Navigation);\n        attributes.set_default_label(Some(DEFAULT_LABEL.into()));\n        attributes.draw(self.look).children(self.children)\n    }\n}\n\ncontrol! {\n    BreadcrumbLink as \"breadcrumb-link\" {\n        texts { href }\n        events { on_click(ClickEvent) }\n    }\n}\n\nimpl RenderOnce for BreadcrumbLink {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_link = self.href.is_some();\n        let held_focus = use_focus_handle(window, cx);\n        let pressable = Pressable {\n            focus: self.attributes.focus_of(window, cx, &held_focus, is_link),\n            is_disabled: false,\n            is_focusable_when_disabled: false,\n        };\n        let mut attributes = self.attributes;\n        attributes.set_default_role(Role::Link);\n        let element = attributes.draw(cn([link(), self.look]));\n        pressable\n            .press(element, window, move |event, window, cx| {\n                let asked = control::handle(window, cx, || {\n                    if let Some(on_click) = &self.on_click {\n                        on_click.call(event.clone());\n                    }\n                });\n                if !asked.prevents_default {\n                    control::follow(self.href.as_deref(), cx);\n                }\n            })\n            .children(self.children)\n    }\n}\n\ncontrol! {\n    BreadcrumbPage as \"breadcrumb-page\" {}\n}\n\nimpl RenderOnce for BreadcrumbPage {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        self.attributes\n            .draw(cn([page(), self.look]))\n            .data(CURRENT, true)\n            .children(self.children)\n    }\n}\n\ncontrol! {\n    BreadcrumbSeparator as \"breadcrumb-separator\" {}\n}\n\nimpl RenderOnce for BreadcrumbSeparator {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let mut mark = self.children;\n        if mark.is_empty() {\n            mark.push(ChevronRightIcon::new().into_any_element());\n        }\n        self.attributes\n            .draw(cn([separator(), self.look]))\n            .children(mark)\n    }\n}\n\ncontrol! {\n    BreadcrumbEllipsis as \"breadcrumb-ellipsis\" {}\n}\n\nimpl RenderOnce for BreadcrumbEllipsis {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let dots = EllipsisIcon::new().look(Look::new().size_4());\n        self.attributes\n            .draw(cn([ellipsis(), self.look]))\n            .child(dots)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

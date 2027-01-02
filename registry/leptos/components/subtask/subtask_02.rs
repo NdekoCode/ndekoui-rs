@@ -24,7 +24,7 @@ const REMOVE: &str = "text-muted-foreground hover:bg-foreground/5 hover:text-for
 
 const ADD_FORM: &str = "hairline-border border-foreground/20 focus-within:border-foreground/35 mt-1 flex h-9 items-center gap-3 rounded-lg border-dashed ps-2 pe-1.5 transition-colors";
 
-const TITLE_INPUT: &str = "placeholder:text-muted-foreground/75 h-8 min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]";
+const TITLE_INPUT: &str = "placeholder:text-muted-foreground h-8 min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]";
 
 fn next_number_of(subtasks: &[Subtask]) -> u32 {
     let numbers = subtasks.iter().map(|subtask| subtask.number);

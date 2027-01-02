@@ -41,6 +41,9 @@ pub struct LinearModalImage {
 
 const OPEN: Transition = Transition::spring(0.36, 0.0);
 
+// A full surface: the button sits on a picture of any colour.
+const CLOSE_CLASS: &str = "absolute top-3 right-3 hover:bg-muted dark:bg-card dark:hover:bg-muted";
+
 const CLOSE: Transition = Transition::spring(0.28, 0.0);
 
 const CONTENT_IN: Transition = Transition::tween(0.2, CubicBezier::new(0.23, 1.0, 0.32, 1.0));
@@ -273,7 +276,7 @@ fn FeatureStory(
     let motion = Signal::derive(move || content_motion(should_reduce_motion.get()));
     let presence = use_presence(is_shown, motion);
     let close_button = button_variants(ButtonVariant::Outline, ButtonSize::IconSm);
-    let close_class = cn(&[&close_button, "absolute top-3 right-3"]);
+    let close_class = cn(&[&close_button, CLOSE_CLASS]);
     let description = StoredValue::new(feature.description);
     let points = StoredValue::new(feature.points);
     let has_points = points.with_value(|points| !points.is_empty());

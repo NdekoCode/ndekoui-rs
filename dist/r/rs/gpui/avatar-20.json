@@ -1,0 +1,37 @@
+{
+  "name": "avatar-20",
+  "type": "registry:component",
+  "title": "Avatar stack with more",
+  "description": "Four overlapping avatars and a button for the three others.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/avatar/avatar_20.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_20.rs",
+      "sha256": "f3e7b030fea4c31efebb67f3d293fc5731aaec0301e8ff7e8c9b83428d7367b2",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\n#[derive(Clone)]\nstruct Member {\n    name: &'static str,\n}\n\nconst MEMBERS: [Member; 7] = [\n    Member {\n        name: \"Jordan Hayes\",\n    },\n    Member { name: \"Anna Novak\" },\n    Member {\n        name: \"Lina Haddad\",\n    },\n    Member { name: \"Ama Mensah\" },\n    Member {\n        name: \"Tomás Rivera\",\n    },\n    Member { name: \"Mei Lin\" },\n    Member {\n        name: \"Kofi Boateng\",\n    },\n];\n\nconst VISIBLE: i32 = 4;\n\npub struct Avatar20 {\n    key: Key,\n}\n\ncomponent!(Avatar20);\nndekoui_gpui::default_new!(Avatar20);\n\n#[allow(dead_code)]\nimpl Avatar20 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Avatar20 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let hidden = MEMBERS.len() as i32 - VISIBLE;\n        div()\n            .look(\n                Look::new()\n                    .flex()\n                    .children_look(|look| look.not_first(|look| look.ml_neg_3()))\n                    .from_child(5, |look| look.not_last(|look| look.hidden())),\n            )\n            .children(MEMBERS.iter().map(|member| {\n                Avatar::new()\n                    .key(member.name)\n                    .look(Look::new().ring(px(2.0), theme().card).size_10())\n                    .seed(member.name)\n                    .role(Role::Image)\n                    .aria_label(member.name)\n            }))\n            .when(hidden > 0, |parent| {\n                parent.child(\n                    Button::new()\n                        .look(\n                            Look::new()\n                                .bg(theme().muted)\n                                .text_color(theme().muted_foreground)\n                                .ring(px(2.0), theme().card)\n                                .size_10()\n                                .text_xs()\n                                .line_height(rems(1.0))\n                                .hover(|look| {\n                                    look.bg(theme().muted).text_color(theme().foreground)\n                                }),\n                        )\n                        .variant(ButtonVariant::Secondary)\n                        .size(ButtonSize::IconLg)\n                        .aria_label(format!(\"Show {hidden} more members\"))\n                        .child(format!(\"+{hidden}\")),\n                )\n            })\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

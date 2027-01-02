@@ -1,0 +1,34 @@
+{
+  "name": "radio-06",
+  "type": "registry:component",
+  "title": "Review filter",
+  "description": "Filter reviews by star rating, each option with its count.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/radio-group.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/radio/radio_06.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_06.rs",
+      "sha256": "e2d598476163f27f7d83b03b5704d3925bdfead2ec1ac90f99a5d5ece2cebe7c",
+      "content": "use ndekoui_gpui::icons::StarIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\nconst STAR_POSITIONS: [usize; 5] = [1, 2, 3, 4, 5];\n\n#[derive(Clone)]\nstruct RatingFilter {\n    rating: i32,\n    count: &'static str,\n}\n\nconst RATING_FILTERS: [RatingFilter; 5] = [\n    RatingFilter {\n        rating: 5,\n        count: \"5,168\",\n    },\n    RatingFilter {\n        rating: 4,\n        count: \"4,726\",\n    },\n    RatingFilter {\n        rating: 3,\n        count: \"3,234\",\n    },\n    RatingFilter {\n        rating: 2,\n        count: \"1,842\",\n    },\n    RatingFilter {\n        rating: 1,\n        count: \"452\",\n    },\n];\n\nfn count_look() -> Look {\n    Look::new()\n        .text_color(theme().muted_foreground)\n        .text_xs()\n        .line_height(relative(1.0))\n        .font_weight(FontWeight::NORMAL)\n        .tabular()\n}\n\nfn stars_label_of(rating: i32) -> String {\n    if rating == 1 {\n        return \"1 star\".to_string();\n    }\n    format!(\"{rating} stars\")\n}\n\nfn star_tone_of(position: i32, rating: i32) -> Look {\n    if position <= rating {\n        return Look::new().text_color(theme().warning);\n    }\n    Look::new().text_color(theme().foreground.opacity(0.15))\n}\n\nstruct Stars {\n    key: Key,\n    rating: i32,\n}\n\ncomponent!(Stars);\n\nimpl Stars {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            rating: 0,\n        }\n    }\n\n    pub fn rating(mut self, rating: i32) -> Self {\n        self.rating = rating;\n        self\n    }\n}\n\nimpl RenderOnce for Stars {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let Self { rating, .. } = self;\n\n        div()\n            .look(Look::new().flex().items_center())\n            .data(\"aria-hidden\", true)\n            .children(STAR_POSITIONS.into_iter().map(|position| {\n                let tone = star_tone_of(position as i32, rating);\n                StarIcon::new()\n                    .key(position)\n                    .look(cn([Look::new().size_4(), tone]))\n                    .filled()\n                    .into_any_element()\n            }))\n    }\n}\n\npub struct Radio06 {\n    key: Key,\n}\n\ncomponent!(Radio06);\nndekoui_gpui::default_new!(Radio06);\n\n#[allow(dead_code)]\nimpl Radio06 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Radio06 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        let all_id = format!(\"{id}-all\");\n        RadioGroup::new()\n            .default_value(\"all\")\n            .aria_label(\"Filter reviews\")\n            .child(\n                div()\n                    .look(Look::new().flex().items_center().gap_2())\n                    .child(RadioGroupItem::new().value(\"all\").id(all_id.clone()))\n                    .child(\n                        Label::new()\n                            .r#for(all_id)\n                            .child(\"All reviews\")\n                            .child(div().look(count_look()).child(\"(12,921)\")),\n                    ),\n            )\n            .children(RATING_FILTERS.iter().map(|filter| {\n                let value = filter.rating.to_string();\n                let item_id = format!(\"{id}-{value}\");\n                div()\n                    .id(value.clone())\n                    .look(Look::new().flex().items_center().gap_2())\n                    .child(RadioGroupItem::new().value(value).id(item_id.clone()))\n                    .child(\n                        Label::new()\n                            .look(Look::new().gap_1())\n                            .r#for(item_id)\n                            .child(Stars::new().rating(filter.rating))\n                            .child(\n                                div()\n                                    .look(Look::new().sr_only())\n                                    .child(stars_label_of(filter.rating)),\n                            )\n                            .child(\n                                div()\n                                    .look(count_look())\n                                    .child(format!(\"({})\", filter.count)),\n                            ),\n                    )\n                    .into_any_element()\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

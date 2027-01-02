@@ -1,0 +1,33 @@
+{
+  "name": "input-25",
+  "type": "registry:component",
+  "title": "Search with shortcut",
+  "description": "A search field that shows its keyboard shortcut on a key cap.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/kbd.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_25.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_25.rs",
+      "sha256": "e89938873628cd01a4978c6d6b6574a00ece176c32edb651dad0cd0ed01230b9",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::kbd::Kbd;\n\npub struct Input25 {\n    key: Key,\n}\n\ncomponent!(Input25);\nndekoui_gpui::default_new!(Input25);\n\n#[allow(dead_code)]\nimpl Input25 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input25 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Search\"))\n            .child(\n                div()\n                    .look(Look::new().relative())\n                    .child(\n                        Input::new()\n                            .look(Look::new().pr_10())\n                            .r#type(\"search\")\n                            .placeholder(\"Search docs\"),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .pointer_events_none()\n                                    .absolute()\n                                    .top_0()\n                                    .bottom_0()\n                                    .right_0()\n                                    .flex()\n                                    .items_center()\n                                    .pr_1p5(),\n                            )\n                            .child(Kbd::new().child(\"⌘K\")),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

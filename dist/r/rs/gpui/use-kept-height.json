@@ -1,0 +1,27 @@
+{
+  "name": "use-kept-height",
+  "type": "registry:hook",
+  "title": "Use kept height",
+  "description": "The use-kept-height hook used by ndekoui components.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/gpui/hooks/use_kept_height.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_kept_height.rs",
+      "sha256": "99b40e6a3297aa45d942695c5ef10e039c638f83454b92974fc1c9148bad6b53",
+      "content": "#[allow(unused_imports, reason = \"a project may not use it yet\")]\npub use ndekoui_gpui::kept_height::{KeptBox, use_kept_height};\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

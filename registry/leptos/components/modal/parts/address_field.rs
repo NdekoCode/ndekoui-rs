@@ -35,7 +35,7 @@ const CHIP: &str = "h-6 max-w-full gap-1 pr-0.5 pl-1.5 text-xs";
 
 const REMOVE: &str = "hover:bg-foreground/10 focus-visible:ring-ring/25 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[5px] opacity-70 transition-[opacity,background-color] duration-150 outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-[3px]";
 
-const INPUT: &str = "placeholder:text-muted-foreground/75 h-7 min-w-36 flex-1 bg-transparent px-1.5 text-base outline-none disabled:cursor-not-allowed md:text-[13px]";
+const INPUT: &str = "placeholder:text-muted-foreground h-7 min-w-36 flex-1 bg-transparent px-1.5 text-base outline-none disabled:cursor-not-allowed md:text-[13px]";
 
 fn chip_of(entry: &AddressEntry) -> FieldChip {
     FieldChip {

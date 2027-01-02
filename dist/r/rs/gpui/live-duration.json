@@ -1,0 +1,33 @@
+{
+  "name": "live-duration",
+  "type": "registry:ui",
+  "title": "Live Duration",
+  "description": "A duration that ticks while its work runs and freezes when it ends, re-rendering only itself.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/agent-run.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-agent-run.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/live_duration.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/live_duration.rs",
+      "sha256": "fa75a957e3446c76e0dd4f2af78a7a673618c6f0d38d2947850ad929003c48bd",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::hooks::use_agent_run::{ClockGateContext, use_now};\nuse crate::components::lib::agent_run::{Timespan, elapsed_of, format_duration};\n\nconst TICK_MS: u64 = 100;\n\n/// Stops the clocks below while it is closed.\npub struct ClockGate {\n    key: Key,\n    is_active: Option<bool>,\n    children: Vec<AnyElement>,\n}\n\ncomponent!(ClockGate);\nndekoui_gpui::default_new!(ClockGate);\n\n#[allow(dead_code, reason = \"a project may never stop its clocks\")]\nimpl ClockGate {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            is_active: None,\n            children: Vec::new(),\n        }\n    }\n\n    pub fn is_active(mut self, is_active: bool) -> Self {\n        self.is_active = Some(is_active);\n        self\n    }\n}\n\nimpl ParentElement for ClockGate {\n    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {\n        self.children.extend(elements);\n    }\n}\n\n/// The gate takes no place around its only child.\nfn one_element(mut children: Vec<AnyElement>) -> AnyElement {\n    let is_alone = children.len() == 1;\n    if is_alone {\n        return children.remove(0);\n    }\n    div().children(children).into_any_element()\n}\n\nimpl RenderOnce for ClockGate {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let content = one_element(self.children);\n        let asked = self.is_active.unwrap_or(true);\n        let is_open = use_signal(window, cx, || asked);\n        let has_changed = *is_open.peek() != asked;\n        if has_changed {\n            is_open.set(asked);\n        }\n        if self.is_active.is_none() {\n            return content;\n        }\n        provide(ClockGateContext(is_open), content).into_any_element()\n    }\n}\n\n#[track_caller]\npub fn use_live_now(\n    window: &mut Window,\n    cx: &mut App,\n    interval_ms: u64,\n    is_running: bool,\n) -> ReadSignal<f64> {\n    use_now(window, cx, interval_ms, is_running)\n}\n\npub struct LiveDuration {\n    key: Key,\n    item: Option<Timespan>,\n    is_running: bool,\n    look: Look,\n}\n\ncomponent!(LiveDuration);\nndekoui_gpui::default_new!(LiveDuration);\n\n#[allow(dead_code, reason = \"a project uses only some of them\")]\nimpl LiveDuration {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            item: None,\n            is_running: false,\n            look: Look::new(),\n        }\n    }\n\n    pub fn item(mut self, item: Timespan) -> Self {\n        self.item = Some(item);\n        self\n    }\n\n    pub fn is_running(mut self, is_running: bool) -> Self {\n        self.is_running = is_running;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for LiveDuration {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let now = use_live_now(window, cx, TICK_MS, self.is_running);\n        let time = now.get();\n        let text = self\n            .item\n            .map(|item| format_duration(elapsed_of(item, time)));\n        div()\n            .look(cn([Look::new().tabular(), self.look]))\n            .children(text)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

@@ -2,542 +2,46 @@
 
 use super::content::{Block, ByFlavour, DocsPage, Example, Inline, NavGroup, NavItem};
 
-pub static NAVIGATION: &[NavGroup] = &[
-    NavGroup {
-        name: "Getting Started",
-        items: &[
-            NavItem {
-                name: "Introduction",
-                slug: "",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Installation",
-                slug: "installation",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Theming",
-                slug: "theming",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "CLI",
-                slug: "cli",
-                is_new: true,
-                is_updated: false,
-            },
-        ],
-    },
-    NavGroup {
-        name: "Core Components",
-        items: &[
-            NavItem {
-                name: "Accordion",
-                slug: "accordion",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Animated Background",
-                slug: "animated-background",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Animated Group",
-                slug: "animated-group",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Border Beam",
-                slug: "border-beam",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Border Trail",
-                slug: "border-trail",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Carousel",
-                slug: "carousel",
-                is_new: false,
-                is_updated: true,
-            },
-            NavItem {
-                name: "Code Tree Viewer",
-                slug: "code-tree-viewer",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Cursor",
-                slug: "cursor",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Dialog",
-                slug: "dialog",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Directional Drawer",
-                slug: "directional-drawer",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Disclosure",
-                slug: "disclosure",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "In View",
-                slug: "in-view",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Infinite Slider",
-                slug: "infinite-slider",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Post Card",
-                slug: "post-card",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Shine Border",
-                slug: "shine-border",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Terminal",
-                slug: "terminal",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Transition Panel",
-                slug: "transition-panel",
-                is_new: false,
-                is_updated: false,
-            },
-        ],
-    },
-    NavGroup {
-        name: "Text Effects",
-        items: &[
-            NavItem {
-                name: "Text Effect",
-                slug: "text-effect",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Text Loop",
-                slug: "text-loop",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Text Morph",
-                slug: "text-morph",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Text Roll",
-                slug: "text-roll",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Text Scramble",
-                slug: "text-scramble",
-                is_new: false,
-                is_updated: true,
-            },
-            NavItem {
-                name: "Text Shimmer",
-                slug: "text-shimmer",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Text Shimmer Wave",
-                slug: "text-shimmer-wave",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Word Roll",
-                slug: "word-roll",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Highlighter",
-                slug: "highlighter",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Text 3D Flip",
-                slug: "text-3d-flip",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Word Rotate",
-                slug: "word-rotate",
-                is_new: true,
-                is_updated: false,
-            },
-        ],
-    },
-    NavGroup {
-        name: "Number Effects",
-        items: &[
-            NavItem {
-                name: "Animated Number",
-                slug: "animated-number",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Motion Number",
-                slug: "motion-number",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Sliding Number",
-                slug: "sliding-number",
-                is_new: false,
-                is_updated: false,
-            },
-        ],
-    },
-    NavGroup {
-        name: "Interactive Elements",
-        items: &[
-            NavItem {
-                name: "Confetti",
-                slug: "confetti",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Dock",
-                slug: "dock",
-                is_new: false,
-                is_updated: true,
-            },
-            NavItem {
-                name: "Glow Effect",
-                slug: "glow-effect",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Hover Cards",
-                slug: "hover-cards",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Image Comparison",
-                slug: "image-comparison",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Magic Card",
-                slug: "magic-card",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Magnified Dock",
-                slug: "magnified-doc",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Scroll Progress",
-                slug: "scroll-progress",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Spinning Text",
-                slug: "spinning-text",
-                is_new: false,
-                is_updated: true,
-            },
-            NavItem {
-                name: "Spotlight",
-                slug: "spotlight",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Spotlight Cards",
-                slug: "spotlight-cards",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Tilt",
-                slug: "tilt",
-                is_new: false,
-                is_updated: false,
-            },
-        ],
-    },
-    NavGroup {
-        name: "Toolbars",
-        items: &[
-            NavItem {
-                name: "Toolbar Dynamic",
-                slug: "toolbar-dynamic",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Toolbar Expandable",
-                slug: "toolbar-expandable",
-                is_new: false,
-                is_updated: false,
-            },
-        ],
-    },
-    NavGroup {
-        name: "Advanced Effects",
-        items: &[
-            NavItem {
-                name: "Magnetic",
-                slug: "magnetic",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Morphing Dialog",
-                slug: "morphing-dialog",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Morphing Popover",
-                slug: "morphing-popover",
-                is_new: false,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Progressive Blur",
-                slug: "progressive-blur",
-                is_new: false,
-                is_updated: true,
-            },
-        ],
-    },
-    NavGroup {
-        name: "Scroll Effects",
-        items: &[
-            NavItem {
-                name: "Horizontal Scroll",
-                slug: "horizontal-scroll",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Scroll Animation",
-                slug: "scroll-animation",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Scroll Text",
-                slug: "scroll-text",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Scroll Text Marquee",
-                slug: "scroll-text-marquee",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Smooth Scroll",
-                slug: "smooth-scroll",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Stacking Cards",
-                slug: "stacking-cards",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Sticky Scroll",
-                slug: "sticky-scroll",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Timeline Animation",
-                slug: "timeline-animation",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Scroll Velocity",
-                slug: "scroll-velocity",
-                is_new: true,
-                is_updated: false,
-            },
-        ],
-    },
-    NavGroup {
-        name: "Image Effects",
-        items: &[
-            NavItem {
-                name: "Image Accordion",
-                slug: "image-accordion",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Image Reveal",
-                slug: "image-reveal",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Image Tabs",
-                slug: "image-tabs",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Image Trail",
-                slug: "image-trail",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Lens",
-                slug: "lens",
-                is_new: true,
-                is_updated: false,
-            },
-        ],
-    },
-    NavGroup {
-        name: "Layout Effects",
-        items: &[
-            NavItem {
-                name: "Animated Beam",
-                slug: "animated-beam",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Dotted Map",
-                slug: "dotted-map",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Globe",
-                slug: "globe",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Linear Modal",
-                slug: "linear-modal",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Marquee",
-                slug: "marquee",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Masonry Grid",
-                slug: "masonry-grid",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Orbiting Circles",
-                slug: "orbiting-circles",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Reorder List",
-                slug: "reorder-list",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Swap Grid",
-                slug: "swap-grid",
-                is_new: true,
-                is_updated: false,
-            },
-        ],
-    },
-    NavGroup {
-        name: "Device Mocks",
-        items: &[
-            NavItem {
-                name: "Android",
-                slug: "android",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "iPhone",
-                slug: "iphone",
-                is_new: true,
-                is_updated: false,
-            },
-            NavItem {
-                name: "Safari",
-                slug: "safari",
-                is_new: true,
-                is_updated: false,
-            },
-        ],
-    },
-];
+pub static NAVIGATION: &[NavGroup] = &[NavGroup {
+    name: "Getting Started",
+    items: &[
+        NavItem {
+            name: "Introduction",
+            slug: "",
+            is_new: false,
+            is_updated: false,
+        },
+        NavItem {
+            name: "Installation",
+            slug: "installation",
+            is_new: false,
+            is_updated: false,
+        },
+        NavItem {
+            name: "Why Rust",
+            slug: "why-rust",
+            is_new: true,
+            is_updated: false,
+        },
+        NavItem {
+            name: "Theming",
+            slug: "theming",
+            is_new: true,
+            is_updated: false,
+        },
+        NavItem {
+            name: "CLI",
+            slug: "cli",
+            is_new: true,
+            is_updated: false,
+        },
+    ],
+}];
 
 pub static PAGES: &[DocsPage] = &[
     DocsPage {
-        slug: "",
-        title: "Introduction - ndekoui",
+        slug: "why-rust",
+        title: "Why Rust - ndekoui",
         is_ported: ByFlavour {
             leptos: true,
             dioxus: true,
@@ -545,65 +49,119 @@ pub static PAGES: &[DocsPage] = &[
         blocks: &[
             Block::Heading {
                 level: 1,
-                id: "ndekoui",
-                label: "ndekoui",
-                children: &[Inline::Text("ndekoui")],
+                id: "why-rust",
+                label: "Why Rust",
+                children: &[Inline::Text("Why Rust")],
             },
-            Block::Paragraph(&[
-                Inline::Text(
-                    "Make your website look better with beautifully designed motion components.",
-                ),
-                Inline::Break,
-                Inline::Text(
-                    " Easy to use. Customizable. Open Source. Built for engineers, designers, and founders.",
-                ),
-            ]),
             Block::Paragraph(&[Inline::Text(
-                "ndekoui offers a collection of reusable animated components for Leptos and Dioxus, built with Tailwind CSS. Add smooth, engaging animations to your web projects, making them more interactive and enjoyable.",
+                "ndekoui exists twice: in React, and in Rust for Leptos, Dioxus and GPUI. The two look and move the same. Pick by the app you are building, and this page helps you decide.",
             )]),
             Block::Heading {
                 level: 2,
-                id: "vision",
-                label: "Vision",
-                children: &[Inline::Text("Vision")],
+                id: "choose-rust",
+                label: "Choose Rust",
+                children: &[Inline::Text("Choose Rust")],
             },
-            Block::Paragraph(&[Inline::Text(
-                "ndekoui provides ready-to-use, customizable animated components for marketing websites and web applications, built on its own primitives, data and design language.",
-            )]),
-            Block::Heading {
-                level: 3,
-                id: "easy-to-use-and-customize",
-                label: "Easy to Use and customize",
-                children: &[Inline::Text("Easy to Use and customize")],
-            },
-            Block::Paragraph(&[Inline::Text(
-                "Each component has comprehensive examples and detailed documentation. You can use them directly or easily modify them to align with your custom UI kit, design system, or specific requirements.",
-            )]),
-            Block::Heading {
-                level: 3,
-                id: "built-around-motion",
-                label: "Built around motion",
-                children: &[Inline::Text("Built around motion")],
-            },
-            Block::Paragraph(&[
-                Inline::Text(
-                    "The components play their motion with the browser, and their springs follow the curves that ",
-                ),
-                Inline::Link {
-                    href: "https://motion.dev/",
-                    children: &[Inline::Text("Motion")],
-                },
-                Inline::Text(" draws for the React edition of ndekoui."),
+            Block::List(&[
+                &[
+                    Inline::Strong(&[Inline::Text("Your server is already in Rust.")]),
+                    Inline::Text(
+                        " The page and the server share the same types, so a field you rename breaks the build instead of the page.",
+                    ),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text(
+                        "You want the compiler to read your interface too.",
+                    )]),
+                    Inline::Text(
+                        " A missing prop, a wrong variant or a value used after it moved stops at ",
+                    ),
+                    Inline::Code("cargo check"),
+                    Inline::Text("."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("You ship more than a website.")]),
+                    Inline::Text(
+                        " Leptos goes to the desktop and to phones through Tauri, Dioxus has its own web, desktop and mobile apps, and GPUI draws native desktop windows with no browser.",
+                    ),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("You want one toolchain.")]),
+                    Inline::Text(
+                        " Cargo builds the whole app. The items pull no npm package into your project.",
+                    ),
+                ],
             ]),
             Block::Heading {
-                level: 3,
-                id: "open-source-and-community-driven",
-                label: "Open source and community-driven",
-                children: &[Inline::Text("Open source and community-driven")],
+                level: 2,
+                id: "choose-react-instead",
+                label: "Choose React instead",
+                children: &[Inline::Text("Choose React instead")],
             },
-            Block::Paragraph(&[Inline::Text(
-                "ndekoui is open-source. Contributions are welcome to expand and improve the collection.",
-            )]),
+            Block::List(&[
+                &[
+                    Inline::Strong(&[Inline::Text("Your app is in React today.")]),
+                    Inline::Text(" Rewriting it to change its buttons is not worth it."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("You count on npm.")]),
+                    Inline::Text(
+                        " Editors, maps, payment forms and analytics come to React first, and many never come to Rust.",
+                    ),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Your team writes TypeScript.")]),
+                    Inline::Text(" Learning Rust while shipping a product slows both down."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("You want changes on screen at once.")]),
+                    Inline::Text(
+                        " A Rust project compiles after each edit, and a large one takes longer than a React one.",
+                    ),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("The first visit is all that counts.")]),
+                    Inline::Text(
+                        " An interface in Rust sends a WebAssembly file before it reacts, which suits an app better than a page people open once.",
+                    ),
+                ],
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("The React edition is at "),
+                Inline::Link {
+                    href: "https://ui.ndekocode.dev",
+                    children: &[Inline::Text("ui.ndekocode.dev")],
+                },
+                Inline::Text(", with the same names for the same items."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "choose-between-the-three",
+                label: "Choose between the three",
+                children: &[Inline::Text("Choose between the three")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Strong(&[Inline::Text("Leptos")]),
+                    Inline::Text(" for websites and web apps, with pages drawn on the server."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Dioxus")]),
+                    Inline::Text(" for one app on the web, the desktop and phones."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("GPUI")]),
+                    Inline::Text(" for a native desktop app. It is the youngest of the three."),
+                ],
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("The "),
+                Inline::Link {
+                    href: "/docs/installation",
+                    children: &[Inline::Text("installation page")],
+                },
+                Inline::Text(" lists the versions each one works with."),
+            ]),
         ],
     },
     DocsPage {
@@ -937,7 +495,7 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Text("The "),
                 Inline::Code("ndekoui"),
                 Inline::Text(
-                    " command sets a project up, adds items to it and connects AI editors. It is the same for Leptos and Dioxus. ",
+                    " command sets a project up, adds items to it and connects AI editors. It is the same for Leptos, Dioxus and GPUI. ",
                 ),
                 Inline::Link {
                     href: "/docs/installation",
@@ -1595,7 +1153,7 @@ pub static PAGES: &[DocsPage] = &[
                     "A modern Android phone, unbranded, drawn in SVG and CSS around a picture, a video or live UI: an aluminium frame with its side buttons, a punch-hole camera, thin even bezels, a drawn status bar and the gesture bar. It scales with its width and shares its API with the ",
                 ),
                 Inline::Link {
-                    href: "/docs/iphone",
+                    href: "/components/device/motion-iphone",
                     children: &[Inline::Text("iPhone")],
                 },
                 Inline::Text("."),
@@ -1666,7 +1224,7 @@ pub static PAGES: &[DocsPage] = &[
                 Block::Paragraph(&[
                     Inline::Text("The "),
                     Inline::Link {
-                        href: "/docs/safari#hero-arrangement",
+                        href: "/components/device/motion-safari#hero-arrangement",
                         children: &[Inline::Text("Safari")],
                     },
                     Inline::Text(
@@ -3067,7 +2625,7 @@ pub static PAGES: &[DocsPage] = &[
             )]),
             Block::Paragraph(&[
                 Inline::Link {
-                    href: "/docs/border-trail",
+                    href: "/components/border/motion-border-trail",
                     children: &[Inline::Text("Border Trail")],
                 },
                 Inline::Text(
@@ -3788,7 +3346,7 @@ pub static PAGES: &[DocsPage] = &[
                 Block::Paragraph(&[
                     Inline::Text("For a strip that keeps moving, use "),
                     Inline::Link {
-                        href: "/docs/infinite-slider",
+                        href: "/components/marquee/motion-infinite-slider",
                         children: &[Inline::Text("Infinite Slider")],
                     },
                     Inline::Text(": it loops without an end and slows down under the pointer."),
@@ -11033,7 +10591,7 @@ pub static PAGES: &[DocsPage] = &[
                 children: &[Inline::Text("Installation")],
             },
             Block::Paragraph(&[Inline::Text(
-                "ndekoui copies the Rust source of an item into your project, with the pieces it uses, and the files become your own code. It works with Leptos and Dioxus, and with Tailwind CSS 4.",
+                "ndekoui copies the Rust source of an item into your project, with the pieces it uses, and the files become your own code. It works with Leptos, Dioxus and GPUI. Leptos and Dioxus are styled with Tailwind CSS 4, GPUI in Rust.",
             )]),
             Block::Steps(&[
                 Block::Step {
@@ -11062,7 +10620,7 @@ pub static PAGES: &[DocsPage] = &[
                     line: "ndekoui init",
                 },
                 Block::Paragraph(&[
-                    Inline::Text("It tells Leptos from Dioxus by your "),
+                    Inline::Text("It tells Leptos, Dioxus and GPUI apart by your "),
                     Inline::Code("Cargo.toml"),
                     Inline::Text("."),
                 ]),
@@ -11095,6 +10653,37 @@ pub static PAGES: &[DocsPage] = &[
                     Inline::Text(" to see what would be written first."),
                 ]),
             ]),
+            Block::Heading {
+                level: 2,
+                id: "supported-versions",
+                label: "Supported versions",
+                children: &[Inline::Text("Supported versions")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Strong(&[Inline::Text("Leptos 0.8")]),
+                    Inline::Text(", checked with 0.8.24."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Dioxus 0.7")]),
+                    Inline::Text(", checked with 0.7.10."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("GPUI 0.3.0")]),
+                    Inline::Text(", the exact version the items name."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Tailwind CSS 4")]),
+                    Inline::Text(" for Leptos and Dioxus, checked with 4.3.4."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Rust 1.88")]),
+                    Inline::Text(" or later."),
+                ],
+            ]),
+            Block::Paragraph(&[Inline::Text(
+                "Leptos 0.9 and Dioxus 0.8 are still pre-releases, and the items do not compile with them as they are. We tried both, with 0.9.0-rc2 and 0.8.0-alpha.4. Leptos needs small changes, Dioxus a few more, and they will land once those versions are stable.",
+            )]),
             Block::Heading {
                 level: 2,
                 id: "connect-tailwind",
@@ -11351,7 +10940,7 @@ pub static PAGES: &[DocsPage] = &[
                 Block::Paragraph(&[
                     Inline::Text("The "),
                     Inline::Link {
-                        href: "/docs/safari#hero-arrangement",
+                        href: "/components/device/motion-safari#hero-arrangement",
                         children: &[Inline::Text("Safari")],
                     },
                     Inline::Text(
@@ -12087,7 +11676,7 @@ pub static PAGES: &[DocsPage] = &[
             },
             Block::Paragraph(&[
                 Inline::Link {
-                    href: "/docs/morphing-dialog",
+                    href: "/components/dialog/motion-morphing-dialog",
                     children: &[Inline::Text("Morphing Dialog")],
                 },
                 Inline::Text(
@@ -12135,14 +11724,14 @@ pub static PAGES: &[DocsPage] = &[
                     "The light belongs to one card and holds any content, buttons included. ",
                 ),
                 Inline::Link {
-                    href: "/docs/spotlight-cards",
+                    href: "/components/card/motion-spotlight-cards",
                     children: &[Inline::Text("Spotlight Cards")],
                 },
                 Inline::Text(
                     " shares one light across a grid of link cards and lights only the edges near the pointer once it is over the grid; ",
                 ),
                 Inline::Link {
-                    href: "/docs/spotlight",
+                    href: "/components/cursor/motion-spotlight",
                     children: &[Inline::Text("Spotlight")],
                 },
                 Inline::Text(" is a soft blob that follows the pointer inside any element."),
@@ -15770,12 +15359,12 @@ pub static PAGES: &[DocsPage] = &[
                 Block::Paragraph(&[
                     Inline::Text("The browser, the "),
                     Inline::Link {
-                        href: "/docs/iphone",
+                        href: "/components/device/motion-iphone",
                         children: &[Inline::Text("iPhone")],
                     },
                     Inline::Text(" and the "),
                     Inline::Link {
-                        href: "/docs/android",
+                        href: "/components/device/motion-android",
                         children: &[Inline::Text("Android")],
                     },
                     Inline::Text(" phone composed for a landing page."),
@@ -16970,7 +16559,7 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[
                 Inline::Text("For one large line of text, "),
                 Inline::Link {
-                    href: "/docs/scroll-text-marquee",
+                    href: "/components/marquee/motion-scroll-text-marquee",
                     children: &[Inline::Text("Scroll Text Marquee")],
                 },
                 Inline::Text(
@@ -17313,7 +16902,7 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[
                 Inline::Text("Where "),
                 Inline::Link {
-                    href: "/docs/border-beam",
+                    href: "/components/border/motion-border-beam",
                     children: &[Inline::Text("Border Beam")],
                 },
                 Inline::Text(
@@ -22063,7 +21652,7 @@ pub static PAGES: &[DocsPage] = &[
                 Block::Paragraph(&[
                     Inline::Text("Example of the "),
                     Inline::Link {
-                        href: "/docs/spotlight",
+                        href: "/components/cursor/motion-spotlight",
                         children: &[Inline::Text("Spotlight component")],
                     },
                     Inline::Text(" used with the Tilt component."),
@@ -22462,9 +22051,9 @@ pub static PAGES: &[DocsPage] = &[
         blocks: &[
             Block::Heading {
                 level: 1,
-                id: "toolbar-dynamic",
-                label: "Toolbar Dynamic",
-                children: &[Inline::Text("Toolbar Dynamic")],
+                id: "toolbar-expandable",
+                label: "Toolbar Expandable",
+                children: &[Inline::Text("Toolbar Expandable")],
             },
             Block::Paragraph(&[Inline::Text(
                 "A toolbar that changes its height as needed. It grows to show more content and shrinks to save space, keeping your screen neat.",
@@ -23040,14 +22629,14 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[
                 Inline::Text("Two other text pieces change their wording. "),
                 Inline::Link {
-                    href: "/docs/word-roll",
+                    href: "/components/text-effect/motion-word-roll",
                     children: &[Inline::Text("Word Roll")],
                 },
                 Inline::Text(
                     " rolls only the words that changed when your state changes, such as a billing period. ",
                 ),
                 Inline::Link {
-                    href: "/docs/text-loop",
+                    href: "/components/text-effect/motion-text-loop",
                     children: &[Inline::Text("Text Loop")],
                 },
                 Inline::Text(

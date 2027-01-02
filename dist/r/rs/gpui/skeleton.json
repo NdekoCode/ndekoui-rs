@@ -1,0 +1,30 @@
+{
+  "name": "skeleton",
+  "type": "registry:ui",
+  "title": "Skeleton",
+  "description": "A light placeholder while content loads.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/skeleton.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/skeleton.rs",
+      "sha256": "9267a29b23d9d2b9fe110d69c10143606739e913d37a8edc5cee7c4630f7cd99",
+      "content": "use ndekoui_gpui::control::Attributes;\nuse ndekoui_gpui::prelude::*;\n\nfn skeleton() -> Look {\n    let theme = theme();\n    Look::new()\n        .bg(theme.foreground.opacity(0.06))\n        .rounded(theme.radius_md)\n        .animate(Animation::Pulse)\n}\n\npub struct Skeleton {\n    key: Key,\n    look: Look,\n    attributes: Attributes,\n    children: Vec<AnyElement>,\n}\n\ncomponent!(Skeleton);\nndekoui_gpui::default_new!(Skeleton);\nndekoui_gpui::attributes!(Skeleton);\n\nimpl Skeleton {\n    #[track_caller]\n    pub fn new() -> Self {\n        let mut attributes = Attributes::new(\"skeleton\");\n        attributes.hide(true);\n        Self {\n            key: Key::here(),\n            look: Look::new(),\n            attributes,\n            children: Vec::new(),\n        }\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl ParentElement for Skeleton {\n    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {\n        self.children.extend(elements);\n    }\n}\n\nimpl RenderOnce for Skeleton {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        self.attributes\n            .draw(cn([skeleton(), self.look]))\n            .children(self.children)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

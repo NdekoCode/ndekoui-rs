@@ -1,0 +1,32 @@
+{
+  "name": "input-02",
+  "type": "registry:component",
+  "title": "Required input",
+  "description": "A field whose label carries a required mark.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_02.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_02.rs",
+      "sha256": "4474e22c1067853faa2468a0130b8008e05487bfc30aae150eaa1989d2a272d0",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\npub struct Input02 {\n    key: Key,\n}\n\ncomponent!(Input02);\nndekoui_gpui::default_new!(Input02);\n\n#[allow(dead_code)]\nimpl Input02 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input02 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(\n                FieldLabel::new().child(\"Email\").child(\n                    div()\n                        .look(Look::new().text_color(theme().destructive_ink).ml_neg_1())\n                        .data(\"aria-hidden\", true)\n                        .child(\"*\"),\n                ),\n            )\n            .child(\n                Input::new()\n                    .r#type(\"email\")\n                    .placeholder(\"you@example.com\")\n                    .required(true),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

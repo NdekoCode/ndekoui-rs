@@ -1,0 +1,42 @@
+{
+  "name": "motion-morphing-popover",
+  "type": "registry:component",
+  "title": "Morphing popover",
+  "description": "A popover component that morphs from its trigger with fluid animations.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "gpui-base",
+      "version": "=1.2.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dialog.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/core/morphing_popover.rs",
+      "type": "registry:component",
+      "target": "src/components/core/morphing_popover.rs",
+      "sha256": "659458290dbb74cee02a6545866fcd190efad39f8b0a0610dc5ac5bfc3fbfcba",
+      "content": "use gpui::{Role, deferred};\nuse gpui_base::POPUP_PRIORITY;\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::control::use_focus_handle;\nuse ndekoui_gpui::motion::{\n    Carry, MorphOptions, MorphSwap, PresenceMotion, Target, Transition, use_morph, use_morph_group,\n    use_presence, without_moves,\n};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::dialog::without_reason;\nuse ndekoui_gpui::layer::{\n    BareButton, Layer, LayerOptions, anchor_probe, bare_button, mark_trigger, parts, use_anchor,\n    use_layer, use_popup_focus,\n};\nuse ndekoui_gpui::popup::OpenChangeReason;\n\nconst DEFAULT_TRANSITION: Transition = Transition::spring(0.4, 0.1);\n\nconst FRAME: &str = \"popover-trigger\";\n\n#[derive(Clone, Copy, Debug, PartialEq)]\npub struct MorphingPopoverVariants {\n    pub initial: Target,\n    pub animate: Target,\n    pub exit: Target,\n}\n\nimpl Default for MorphingPopoverVariants {\n    fn default() -> Self {\n        Self {\n            initial: Target::NONE,\n            animate: Target::NONE,\n            exit: Target::NONE,\n        }\n    }\n}\n\n#[derive(Clone, Copy)]\nstruct PopoverContext {\n    layer: Layer,\n    motion: PresenceMotion,\n}\n\nfn content_motion(\n    variants: MorphingPopoverVariants,\n    transition: Transition,\n    should_reduce_motion: bool,\n) -> PresenceMotion {\n    let motion = PresenceMotion {\n        initial: variants.initial,\n        animate: variants.animate,\n        exit: variants.exit,\n        transition,\n        delay: 0.0,\n        exit_transition: transition,\n        exit_delay: 0.0,\n    };\n    if should_reduce_motion {\n        return without_moves(motion);\n    }\n    motion\n}\n\ncontrol! {\n    MorphingPopover as \"morphing-popover\" {\n        props {\n            transition: Transition = DEFAULT_TRANSITION,\n            default_open: bool = false,\n            variants: MorphingPopoverVariants = MorphingPopoverVariants::default(),\n        }\n        options { open: bool }\n        events { on_open_change(bool) }\n    }\n}\n\nimpl RenderOnce for MorphingPopover {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let layer = use_layer(\n            window,\n            cx,\n            LayerOptions {\n                open: self.open,\n                default_open: self.default_open,\n                on_open_change: without_reason(self.on_open_change),\n            },\n        );\n        let is_still = prefers_reduced_motion(cx);\n        let context = PopoverContext {\n            layer,\n            motion: content_motion(self.variants, self.transition, is_still),\n        };\n        let is_open = layer.is_open();\n        let group = use_morph_group(window, cx, is_open, self.transition, MorphSwap::Crossfade);\n        let root = Look::new()\n            .relative()\n            .flex()\n            .items_center()\n            .justify_center();\n        let root = self\n            .attributes\n            .draw(cn([root, self.look]))\n            .children(self.children);\n        provide(layer, provide(context, provide(group, root)))\n    }\n}\n\ncontrol! {\n    MorphingPopoverTrigger as \"morphing-popover-trigger\" {\n        props { as_child: bool = false }\n    }\n}\n\nimpl RenderOnce for MorphingPopoverTrigger {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let layer = use_context::<PopoverContext>(window, cx).layer;\n        let anchor = use_anchor(window, cx, layer);\n        let frame = use_morph(window, cx, MorphOptions::source(FRAME));\n        let mut look = cn([Look::new().relative(), self.look]);\n        if self.as_child {\n            look = cn([look, frame.look()]);\n        }\n        let button = BareButton {\n            attributes: self.attributes,\n            look,\n            disabled: false,\n            focusable_when_disabled: false,\n        };\n        let button = bare_button(window, cx, button, move |event, _, _| {\n            layer.set_opened_with(event.is_keyboard());\n            layer.change(true, OpenChangeReason::TriggerPress);\n        });\n        let button = mark_trigger(button, layer.is_open())\n            .children(self.children)\n            .child(anchor_probe(anchor));\n        if self.as_child {\n            return button.carried(frame);\n        }\n        div().look(frame.look()).child(button).carried(frame)\n    }\n}\n\ncontrol! { MorphingPopoverContent as \"morphing-popover-content\" {} }\n\nimpl RenderOnce for MorphingPopoverContent {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let PopoverContext { layer, motion } = use_context::<PopoverContext>(window, cx);\n        let presence = use_presence(window, cx, layer.is_open(), motion);\n        let frame = use_morph(window, cx, MorphOptions::layer(FRAME));\n        let inside = use_focus_handle(window, cx);\n        use_popup_focus(window, cx, layer, &inside, None);\n        let content = presence.is_mounted().then(|| {\n            let content = Look::new()\n                .surface_raised()\n                .absolute()\n                .overflow_hidden()\n                .rounded(theme().radius_xl)\n                .p_2();\n            let look = cn([content, self.look, frame.look(), presence.look()]);\n            let popup = layer\n                .described(self.attributes, Role::Dialog)\n                .draw(look)\n                .occlude()\n                .track_focus(&inside)\n                .on_key_down(move |event, _, cx| layer.close_on_escape(event, cx))\n                .on_mouse_down_out(move |event, _, _| layer.press_outside(event))\n                .children(self.children)\n                .child(presence.probe())\n                .carried(frame);\n            deferred(popup).with_priority(POPUP_PRIORITY)\n        });\n        let content = content.map(IntoElement::into_any_element);\n        parts(content.into_iter().collect())\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

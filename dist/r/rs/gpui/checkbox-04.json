@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-04",
+  "type": "registry:component",
+  "title": "Disabled checkbox",
+  "description": "A checkbox and its label dimmed because they cannot be changed.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/checkbox/checkbox_04.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_04.rs",
+      "sha256": "9a638aee328992da8342d7d2ee61e7b5ec49392009ca60ed1cb7f9324c1b964b",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\npub struct Checkbox04 {\n    key: Key,\n}\n\ncomponent!(Checkbox04);\nndekoui_gpui::default_new!(Checkbox04);\n\n#[allow(dead_code)]\nimpl Checkbox04 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Checkbox04 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().items_center().gap_2())\n            .child(Checkbox::new().id(id.clone()).disabled(true))\n            .child(\n                Label::new()\n                    .look(Look::new().peer_data(\"peer\", \"disabled\", |look| {\n                        look.cursor_not_allowed().opacity(0.5)\n                    }))\n                    .r#for(id)\n                    .child(\"Sync with calendar\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

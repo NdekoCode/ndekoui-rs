@@ -1,0 +1,34 @@
+{
+  "name": "file-upload-02",
+  "type": "registry:component",
+  "title": "Avatar upload button",
+  "description": "A round button that shows the chosen avatar, with a remove badge.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-file-upload.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/file_upload/file_upload_02.rs",
+      "type": "registry:component",
+      "target": "src/components/file_upload/file_upload_02.rs",
+      "sha256": "474af03509d1ea57e2d26764c7e84d4325e7bfce3138d858a7328b78ba1d6886",
+      "content": "use ndekoui_gpui::icons::{CircleUserRoundIcon, XIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::hooks::use_file_upload::{\n    FileUploadOptions, FileWithPreview, use_file_upload,\n};\nuse crate::components::ui::avatar::{Avatar, AvatarFallback, AvatarImage};\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nconst ACCEPTED_TYPES: &str = \"image/*\";\n\nfn avatar_action_of(has_image: bool) -> &'static str {\n    if has_image {\n        return \"Change image\";\n    }\n    \"Upload image\"\n}\n\nfn preview_of(files: &[FileWithPreview]) -> Option<String> {\n    let image = files.first()?;\n    image.preview.clone()\n}\n\nfn name_of(files: &[FileWithPreview]) -> Option<String> {\n    let image = files.first()?;\n    let name = image.file.name();\n    Some(name)\n}\n\nfn id_of(files: &[FileWithPreview]) -> Option<String> {\n    let image = files.first()?;\n    let id = image.id.clone();\n    Some(id)\n}\n\npub struct FileUpload02 {\n    key: Key,\n}\n\ncomponent!(FileUpload02);\nndekoui_gpui::default_new!(FileUpload02);\n\n#[allow(dead_code)]\nimpl FileUpload02 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for FileUpload02 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let options = FileUploadOptions {\n            accept: ACCEPTED_TYPES.to_owned(),\n            ..FileUploadOptions::default()\n        };\n        let (upload, actions) = use_file_upload(window, cx, options);\n        let files = upload.files.read();\n        let preview_url = preview_of(&files);\n        let file_name = name_of(&files);\n        let image_id = id_of(&files);\n        let has_image = image_id.is_some();\n        let remove_image = move |_| {\n            let Some(id) = image_id.clone() else {\n                return;\n            };\n            actions.remove_file(&id);\n        };\n        div()\n            .look(Look::new().flex().flex_col().items_center().gap_2())\n            .child(\n                div()\n                    .look(Look::new().relative().flex())\n                    .child(\n                        Button::new()\n                            .look(Look::new().size_16().overflow_hidden().p_0())\n                            .variant(ButtonVariant::Outline)\n                            .on_click(move |_| actions.open_file_dialog())\n                            .aria_label(avatar_action_of(has_image))\n                            .child(\n                                Avatar::new()\n                                    .look(\n                                        Look::new()\n                                            .size_full()\n                                            .bg(transparent_black())\n                                            .ring_width(px(0.0)),\n                                    )\n                                    .when_some(preview_url, |parent, url| {\n                                        parent.child(\n                                            AvatarImage::new()\n                                                .src(url)\n                                                .alt(\"Preview of uploaded image\"),\n                                        )\n                                    })\n                                    .child(\n                                        AvatarFallback::new()\n                                            .look(Look::new().bg(transparent_black()))\n                                            .child(\n                                                CircleUserRoundIcon::new()\n                                                    .look(Look::new().opacity(0.6)),\n                                            ),\n                                    ),\n                            ),\n                    )\n                    .when(has_image, |parent| {\n                        parent.child(\n                            Button::new()\n                                .look(\n                                    Look::new()\n                                        .border_color(theme().background)\n                                        .absolute()\n                                        .right_neg_1()\n                                        .top_neg_1()\n                                        .size_6()\n                                        .border_2()\n                                        .ring_width(px(0.0)),\n                                )\n                                .size(ButtonSize::Icon)\n                                .on_click(remove_image)\n                                .aria_label(\"Remove image\")\n                                .child(XIcon::new().look(Look::new().size_3p5())),\n                        )\n                    }),\n            )\n            .when_some(file_name, |parent, name| {\n                parent.child(\n                    div()\n                        .look(\n                            Look::new()\n                                .text_color(theme().muted_foreground)\n                                .text_xs()\n                                .line_height(rems(1.0)),\n                        )\n                        .child(name),\n                )\n            })\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "file-upload"
+  ]
+}

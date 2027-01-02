@@ -4,8 +4,10 @@ use super::SHORT_CODE;
 use super::contrast_table::ContrastTable;
 use super::css_lines::CssLines;
 use super::model::presets::Preset;
+use super::written::preset_code_of;
 use crate::site::code_preview::CodePreview;
 use crate::site::copy_field::CopyField;
+use crate::site::framework_switch::use_chosen_framework;
 use crate::site::install_command::install_command_of;
 use crate::site::tray::{Tray, TrayCell};
 use crate::site::tray_style::TRAY_CORNERS;
@@ -18,7 +20,8 @@ pub fn ThemeDetails(#[prop(into)] preset: Signal<&'static Preset>) -> impl IntoV
         format!("Copy the install command of {title}")
     });
     let checks = Signal::derive(move || preset.get().checks());
-    let stylesheet = Signal::derive(move || preset.get().stylesheet().to_string());
+    let framework = use_chosen_framework();
+    let code = Signal::derive(move || preset_code_of(preset.get(), framework.get()));
     view! {
         <section aria-labelledby="themes-details-title">
             <Tray>
@@ -37,8 +40,8 @@ pub fn ThemeDetails(#[prop(into)] preset: Signal<&'static Preset>) -> impl IntoV
                     <ContrastTable checks />
                 </TrayCell>
                 <div class=SHORT_CODE>
-                    <CodePreview code=stylesheet class=TRAY_CORNERS>
-                        <CssLines css=stylesheet />
+                    <CodePreview code=code class=TRAY_CORNERS>
+                        <CssLines css=code />
                     </CodePreview>
                 </div>
             </Tray>

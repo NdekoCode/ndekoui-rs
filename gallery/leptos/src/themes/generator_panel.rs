@@ -8,9 +8,11 @@ use super::miniature::ThemeMiniature;
 use super::model::css::CUSTOM_SCOPE;
 use super::model::generator::{GeneratedTheme, GeneratorChoice, RADII};
 use super::model::neutrals::{NEUTRAL_FAMILIES, NeutralFamily};
+use super::written::{code_note_of, code_title_of};
 use crate::components::ui::segments::{Segment, Segments};
 use crate::site::code_preview::CodePreview;
 use crate::site::copy_field::CopyField;
+use crate::site::framework_switch::use_chosen_framework;
 use crate::site::tray::{Tray, TrayCell};
 use crate::site::tray_style::TRAY_CORNERS;
 
@@ -60,7 +62,7 @@ fn note_view(note: &'static str) -> impl IntoView {
 pub fn ThemeGeneratorPanel(
     #[prop(into)] choice: Signal<GeneratorChoice>,
     #[prop(into)] theme: Signal<GeneratedTheme>,
-    #[prop(into)] stylesheet: Signal<String>,
+    #[prop(into)] code: Signal<String>,
     share_url: Signal<String>,
     #[prop(into)] on_change: Callback<GeneratorChoice>,
 ) -> impl IntoView {
@@ -93,6 +95,8 @@ pub fn ThemeGeneratorPanel(
         let current = choice.get_untracked();
         on_change.run(GeneratorChoice { radius, ..current });
     };
+
+    let framework = use_chosen_framework();
 
     view! {
         <Tray>
@@ -129,14 +133,14 @@ pub fn ThemeGeneratorPanel(
                 <ContrastTable checks />
             </TrayCell>
             <div class="flex flex-wrap items-baseline justify-between gap-x-4 px-5 pt-3 pb-1.5">
-                <span class="text-[13px] font-medium">"Stylesheet"</span>
+                <span class="text-[13px] font-medium">{move || code_title_of(framework.get())}</span>
                 <p class="text-muted-foreground text-xs">
-                    "Paste it after the ndekoui theme in your stylesheet."
+                    {move || code_note_of(framework.get())}
                 </p>
             </div>
             <div class=SHORT_CODE>
-                <CodePreview code=stylesheet class=TRAY_CORNERS>
-                    <CssLines css=stylesheet />
+                <CodePreview code=code class=TRAY_CORNERS>
+                    <CssLines css=code />
                 </CodePreview>
             </div>
             <TrayCell class="p-5">

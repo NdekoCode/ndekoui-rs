@@ -9,7 +9,7 @@ use super::task_glyphs::{IssueTypeGem, StatusGlyph};
 use super::task_grid::{DRAFT_TITLE_CELL, ID_CELL, PRIORITY_CELL, ROW_CLASS, TASK_GRID};
 use super::task_model::status_of;
 
-const TITLE_INPUT: &str = "placeholder:text-muted-foreground/75 h-7 min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]";
+const TITLE_INPUT: &str = "placeholder:text-muted-foreground h-7 min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]";
 
 fn new_task_label_of(status: StatusId) -> String {
     let name = status_of(status).name;

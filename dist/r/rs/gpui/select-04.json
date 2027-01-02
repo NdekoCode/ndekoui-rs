@@ -1,0 +1,32 @@
+{
+  "name": "select-04",
+  "type": "registry:component",
+  "title": "Native select with hint",
+  "description": "A line of help under the field, linked to it for screen readers.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select-native.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_04.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_04.rs",
+      "sha256": "c0bd668127a0a2438f144c95fdbd7d1e231dca75aa750e06f8ecd40718c0cd89",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::{SelectNative, SelectOption};\n\npub struct Select04 {\n    key: Key,\n}\n\ncomponent!(Select04);\nndekoui_gpui::default_new!(Select04);\n\n#[allow(dead_code)]\nimpl Select04 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select04 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Framework\"))\n            .child(\n                SelectNative::new()\n                    .id(id)\n                    .child(SelectOption::new().value(\"react\").child(\"React\"))\n                    .child(SelectOption::new().value(\"nextjs\").child(\"Next.js\"))\n                    .child(SelectOption::new().value(\"astro\").child(\"Astro\"))\n                    .child(SelectOption::new().value(\"gatsby\").child(\"Gatsby\")),\n            )\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .text_color(theme().muted_foreground)\n                            .text_xs()\n                            .line_height(rems(1.0)),\n                    )\n                    .child(\"We set up the starter project with this framework.\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

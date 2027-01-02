@@ -1,0 +1,10 @@
+pub mod assets;
+pub mod catalogue;
+pub mod components;
+pub mod docs;
+pub mod kit;
+pub mod palette;
+pub mod photos;
+pub mod stage;
+#[path = "../../../gallery/shared/themes/mod.rs"]
+pub mod themes;

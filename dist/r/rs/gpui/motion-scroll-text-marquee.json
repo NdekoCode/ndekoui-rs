@@ -1,0 +1,36 @@
+{
+  "name": "motion-scroll-text-marquee",
+  "type": "registry:component",
+  "title": "Scroll text marquee",
+  "description": "A large line of text that loops sideways and speeds up with the scroll.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/core/scroll_text_marquee.rs",
+      "type": "registry:component",
+      "target": "src/components/core/scroll_text_marquee.rs",
+      "sha256": "fa3ef48598ee61372c7ae94b77929a5a5b7ff61f5ee2a2c337bad7429aeeeaec",
+      "content": "use gpui::FontWeight;\nuse ndekoui_gpui::frames::{ScrollRunPlan, use_box, use_page_scroll, use_scroll_run};\nuse ndekoui_gpui::motion::{Carry, InViewOptions, ScrollContainer, use_in_view_within};\nuse ndekoui_gpui::prelude::*;\n\n#[allow(dead_code, reason = \"an app runs its text one way or the other\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum ScrollTextMarqueeDirection {\n    #[default]\n    Left,\n    Right,\n}\n\nconst COPY_GAP: f32 = 0.4;\n\nfn sign_of(direction: ScrollTextMarqueeDirection) -> f64 {\n    match direction {\n        ScrollTextMarqueeDirection::Left => -1.0,\n        ScrollTextMarqueeDirection::Right => 1.0,\n    }\n}\n\npub struct ScrollTextMarquee {\n    key: Key,\n    speed: f64,\n    direction: ScrollTextMarqueeDirection,\n    bidirectional: bool,\n    repeat: usize,\n    container_ref: Option<ScrollContainer>,\n    look: Look,\n    content: Option<Callback<(), Vec<AnyElement>>>,\n}\n\ncomponent!(ScrollTextMarquee);\nndekoui_gpui::default_new!(ScrollTextMarquee);\n\nimpl ScrollTextMarquee {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            speed: 60.0,\n            direction: ScrollTextMarqueeDirection::default(),\n            bidirectional: false,\n            repeat: 4,\n            container_ref: None,\n            look: Look::new(),\n            content: None,\n        }\n    }\n\n    pub fn speed(mut self, speed: f64) -> Self {\n        self.speed = speed;\n        self\n    }\n\n    pub fn direction(mut self, direction: ScrollTextMarqueeDirection) -> Self {\n        self.direction = direction;\n        self\n    }\n\n    pub fn bidirectional(mut self, bidirectional: bool) -> Self {\n        self.bidirectional = bidirectional;\n        self\n    }\n\n    pub fn repeat(mut self, repeat: usize) -> Self {\n        self.repeat = repeat;\n        self\n    }\n\n    pub fn container_ref(mut self, container: ScrollContainer) -> Self {\n        self.container_ref = Some(container);\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n\n    /// What runs. It is built once for each copy.\n    pub fn content(mut self, content: impl Fn() -> Vec<AnyElement> + 'static) -> Self {\n        self.content = Some(Callback::new(move |()| content()));\n        self\n    }\n}\n\nimpl RenderOnce for ScrollTextMarquee {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let should_reduce_motion = prefers_reduced_motion(cx);\n        let container = use_page_scroll(window, cx, self.container_ref);\n        let view = use_in_view_within(window, cx, InViewOptions::default());\n        let first_copy = use_box(window, cx);\n        let copy_width = first_copy.get().map(|copy| f64::from(copy.size.width));\n        let plan = ScrollRunPlan {\n            container,\n            speed: self.speed,\n            sign: sign_of(self.direction),\n            reverses: self.bidirectional,\n            is_running: view.is_in_view() && !should_reduce_motion,\n            length: copy_width.unwrap_or(0.0),\n        };\n        let offset = use_scroll_run(window, cx, plan);\n        let mut copies = Vec::new();\n        for index in 0..self.repeat {\n            let content = self.content.as_ref().map(|content| content.call(()));\n            let is_first = index == 0;\n            let look = Look::new()\n                .relative()\n                .flex()\n                .flex_shrink_0()\n                .using(|look, vars| look.pr(vars.em(COPY_GAP)));\n            let copy = div()\n                .look(look)\n                .children(content.unwrap_or_default())\n                .when(is_first, |copy| copy.child(first_copy.probe()));\n            copies.push(copy);\n        }\n        let track = div()\n            .relative()\n            .left(px(offset as f32))\n            .flex()\n            .flex_none()\n            .children(copies);\n        let look = Look::new()\n            .flex()\n            .overflow_hidden()\n            .text_size(px(48.0))\n            .line_height(relative(1.25))\n            .font_weight(FontWeight::SEMIBOLD)\n            .whitespace_nowrap()\n            .sm(|look| look.text_size(px(72.0)));\n        div().look(cn([look, self.look])).child(track).carried(view)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

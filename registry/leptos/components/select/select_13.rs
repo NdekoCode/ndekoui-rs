@@ -15,7 +15,7 @@ pub fn Select13() -> impl IntoView {
             >
                 "Framework"
             </Label>
-            <SelectNative attr:id=id.clone()>
+            <SelectNative id=id.clone()>
                 <option value="" disabled=true selected=true>"Pick a framework"</option>
                 <option value="react">"React"</option>
                 <option value="nextjs">"Next.js"</option>

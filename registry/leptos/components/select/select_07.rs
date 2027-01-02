@@ -11,7 +11,7 @@ pub fn Select07() -> impl IntoView {
         <div class="flex w-full max-w-xs flex-col gap-2">
             <Label attr:r#for=id.clone()>"Framework"</Label>
             <SelectNative
-                attr:id=id.clone()
+                id=id.clone()
                 class="bg-foreground/[0.05] dark:bg-foreground/[0.07] shadow-none ring-transparent dark:ring-transparent"
             >
                 <option value="react">"React"</option>

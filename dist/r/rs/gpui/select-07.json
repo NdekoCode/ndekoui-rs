@@ -1,0 +1,32 @@
+{
+  "name": "select-07",
+  "type": "registry:component",
+  "title": "Filled native select",
+  "description": "A grey fill without a hairline, for dense forms.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select-native.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_07.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_07.rs",
+      "sha256": "3f914dcfa0fc301cc6e14aaee6932d3303dd1b043e2749e773fd7a6de10d8208",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::{SelectNative, SelectOption};\n\npub struct Select07 {\n    key: Key,\n}\n\ncomponent!(Select07);\nndekoui_gpui::default_new!(Select07);\n\n#[allow(dead_code)]\nimpl Select07 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select07 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Framework\"))\n            .child(\n                SelectNative::new()\n                    .look(\n                        Look::new()\n                            .bg(theme().foreground.opacity(0.05))\n                            .shadow_none()\n                            .ring_color(transparent_black())\n                            .dark(|look| {\n                                look.bg(theme().foreground.opacity(0.07))\n                                    .ring_color(transparent_black())\n                            }),\n                    )\n                    .id(id)\n                    .child(SelectOption::new().value(\"react\").child(\"React\"))\n                    .child(SelectOption::new().value(\"nextjs\").child(\"Next.js\"))\n                    .child(SelectOption::new().value(\"astro\").child(\"Astro\"))\n                    .child(SelectOption::new().value(\"gatsby\").child(\"Gatsby\")),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

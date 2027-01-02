@@ -1,0 +1,36 @@
+{
+  "name": "accordion",
+  "type": "registry:ui",
+  "title": "Accordion",
+  "description": "Panels that open by animating their height.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/accordion.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/accordion.rs",
+      "sha256": "ae164cbba676e98a51161e90f9bbff37992f4d94501a98d0d866313e3c572b8d",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::Orientation;\nuse ndekoui_gpui::accordion::{\n    AccordionHeader, AccordionScope, AccordionTrigger as AccordionTriggerPrimitive, ItemScope,\n    is_item_open,\n};\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::control::{use_held, use_unfolding};\nuse ndekoui_gpui::icons::ChevronDownIcon;\nuse ndekoui_gpui::prelude::*;\n\nconst TRIGGER_GROUP: &str = \"accordion-trigger\";\n\nfn accordion() -> Look {\n    Look::new().flex().w_full().flex_col()\n}\n\nfn item() -> Look {\n    Look::new()\n        .hairline_b()\n        .border_color(theme().border)\n        .last(|look| look.border_b_0())\n}\n\nfn trigger() -> Look {\n    let theme = theme();\n    Look::new()\n        .group(TRIGGER_GROUP)\n        .flex()\n        .flex_1()\n        .cursor_pointer()\n        .items_center()\n        .justify_between()\n        .gap_4()\n        .rounded(theme.radius_md)\n        .py_3()\n        .text_left()\n        .text_size(px(13.0))\n        .line_height(relative(1.5))\n        .font_weight(FontWeight::MEDIUM)\n        .text_color(theme.foreground)\n        .transition(Moves::COLORS, 150, Curve::Default)\n        .focus_visible(move |look| look.ring(px(3.0), theme.ring.opacity(0.25)))\n        .disabled(|look| look.pointer_events_none().opacity(0.5))\n}\n\nfn chevron() -> Look {\n    Look::new()\n        .size_4()\n        .flex_shrink_0()\n        .text_color(theme().muted_foreground)\n        .transition(Moves::MOVE, 200, Curve::OutStrong)\n        .group_data(TRIGGER_GROUP, \"panel-open\", |look| look.rotate(180.0))\n}\n\nfn content() -> Look {\n    Look::new()\n        .pb_3()\n        .text_size(px(13.0))\n        .line_height(relative(1.5))\n        .text_color(theme().muted_foreground)\n}\n\ncontrol! {\n    Accordion as \"accordion\" {\n        props {\n            default_value: Vec<String> = Vec::new(),\n            multiple: bool = false,\n            disabled: bool = false,\n            hidden_until_found: bool = false,\n            keep_mounted: bool = false,\n        }\n        options { value: Vec<String>, orientation: Orientation }\n        events { on_value_change(Vec<String>) }\n    }\n}\n\nimpl RenderOnce for Accordion {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let default_value = self.default_value;\n        let values = use_held(\n            window,\n            cx,\n            self.value,\n            || default_value,\n            self.on_value_change,\n        );\n        let scope = AccordionScope {\n            values,\n            multiple: self.multiple,\n            disabled: self.disabled,\n            keep_mounted: self.keep_mounted,\n        };\n        let is_horizontal = self.orientation == Some(Orientation::Horizontal);\n        let element = self\n            .attributes\n            .draw(cn([accordion(), self.look]))\n            .data(\"orientation=horizontal\", is_horizontal)\n            .data(\"orientation=vertical\", !is_horizontal)\n            .data(\"disabled\", self.disabled)\n            .children(self.children);\n        provide(scope, element)\n    }\n}\n\ncontrol! {\n    AccordionItem as \"accordion-item\" {\n        props { disabled: bool = false }\n        texts { value }\n        events { on_open_change(bool) }\n    }\n}\n\nimpl RenderOnce for AccordionItem {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let accordion = use_context::<AccordionScope>(window, cx);\n        let made_value = use_id(window, cx);\n        let value = self.value.unwrap_or_else(|| made_value.into());\n        let is_open = is_item_open(&accordion.values.get(), &value);\n        let is_disabled = accordion.disabled || self.disabled;\n        let scope = ItemScope {\n            accordion,\n            value,\n            is_open,\n            is_disabled,\n            on_open_change: self.on_open_change,\n        };\n        let element = self\n            .attributes\n            .draw(cn([item(), self.look]))\n            .data(\"open\", is_open)\n            .data(\"closed\", !is_open)\n            .data(\"disabled\", is_disabled)\n            .children(self.children);\n        provide(scope, element)\n    }\n}\n\ncontrol! {\n    AccordionTrigger as \"accordion-trigger\" {\n        props {\n            disabled: bool = false,\n            chevron_first: bool = false,\n        }\n    }\n}\n\nimpl RenderOnce for AccordionTrigger {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let is_first = self.chevron_first;\n        let icon = || ChevronDownIcon::new().look(chevron());\n        let button = AccordionTriggerPrimitive::new()\n            .attributes(self.attributes)\n            .look(cn([trigger(), self.look]))\n            .disabled(self.disabled)\n            .when(is_first, |button| button.child(icon()))\n            .children(self.children)\n            .when(!is_first, |button| button.child(icon()));\n        AccordionHeader::new()\n            .look(Look::new().flex())\n            .child(button)\n    }\n}\n\ncontrol! {\n    AccordionContent as \"accordion-content\" {\n        options { hidden_until_found: bool, keep_mounted: bool }\n    }\n}\n\nimpl RenderOnce for AccordionContent {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let item = use_context::<ItemScope>(window, cx);\n        let is_kept = self.keep_mounted.unwrap_or(item.accordion.keep_mounted);\n        let unfolding = use_unfolding(window, cx, item.is_open);\n        let mut attributes = self.attributes;\n        attributes.set_default_role(Role::Region);\n        let panel = attributes\n            .draw(cn([content(), self.look]))\n            .data(\"open\", item.is_open)\n            .data(\"closed\", !item.is_open)\n            .data(\"disabled\", item.is_disabled)\n            .children(self.children);\n        unfolding.draw(panel, is_kept)\n    }\n}\n\n#[allow(unused_imports, reason = \"an app uses one of the two names\")]\npub use self::AccordionContent as AccordionPanel;\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

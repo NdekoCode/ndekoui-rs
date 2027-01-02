@@ -1,0 +1,32 @@
+{
+  "name": "switch-09",
+  "type": "registry:component",
+  "title": "Switch between labels",
+  "description": "Off and On on each side, the current one in full ink.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/switch.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/switch/switch_09.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_09.rs",
+      "sha256": "c551018b2de49c6d20c89f74a56599f325ce0285fc9af277cf6380d34fb95e87",
+      "content": "use ndekoui_gpui::html;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::switch::Switch;\n\nfn side_label_look() -> Look {\n    Look::new()\n        .cursor_pointer()\n        .text_size(px(13.0))\n        .font_weight(FontWeight::MEDIUM)\n        .transition(Moves::COLORS, 150, Curve::Default)\n}\n\nfn side_tone_of(is_active: bool) -> Look {\n    if is_active {\n        return Look::new().text_color(theme().foreground);\n    }\n    Look::new().text_color(theme().muted_foreground)\n}\n\npub struct Switch09 {\n    key: Key,\n}\n\ncomponent!(Switch09);\nndekoui_gpui::default_new!(Switch09);\n\n#[allow(dead_code)]\nimpl Switch09 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Switch09 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_on = use_signal(window, cx, || false);\n        let off_tone = side_tone_of(!is_on());\n        let on_tone = side_tone_of(is_on());\n        let look = cn([side_label_look(), off_tone]);\n        let checked = is_on();\n        let look_2 = cn([side_label_look(), on_tone]);\n        let turn_off = { move |_| is_on.set(false) };\n        let turn_on = { move |_| is_on.set(true) };\n        div()\n            .look(Look::new().flex().items_center().gap_2())\n            .child(\n                html::tag()\n                    .look(look)\n                    .data(\"aria-hidden\", true)\n                    .on_click(turn_off)\n                    .child(\"Off\"),\n            )\n            .child(\n                Switch::new()\n                    .checked(checked)\n                    .on_checked_change(move |value: bool| is_on.set(value))\n                    .aria_label(\"Email notifications\"),\n            )\n            .child(\n                html::tag()\n                    .look(look_2)\n                    .data(\"aria-hidden\", true)\n                    .on_click(turn_on)\n                    .child(\"On\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

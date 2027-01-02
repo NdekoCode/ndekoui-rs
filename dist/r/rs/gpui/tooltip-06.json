@@ -1,0 +1,34 @@
+{
+  "name": "tooltip-06",
+  "type": "registry:component",
+  "title": "Hover card with a cover",
+  "description": "A changelog link that previews a cover, a title and a summary.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/hover-card.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/tooltip/tooltip_06.rs",
+      "type": "registry:component",
+      "target": "src/components/tooltip/tooltip_06.rs",
+      "sha256": "83aa23ed7f43457407b2436165f1160ae5f8d4ef766c1fb5cfa83d18cf9be97d",
+      "content": "use ndekoui_gpui::icons::LayersIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTrigger};\n\nfn link_look() -> Look {\n    Look::new()\n        .text_color(theme().primary_ink)\n        .rounded(theme().radius_sm)\n        .text_size(px(13.0))\n        .font_weight(FontWeight::MEDIUM)\n        .hover(|look| look.underline())\n        .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25)))\n}\n\npub struct Tooltip06 {\n    key: Key,\n}\n\ncomponent!(Tooltip06);\nndekoui_gpui::default_new!(Tooltip06);\n\n#[allow(dead_code)]\nimpl Tooltip06 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Tooltip06 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        HoverCard::new()\n            .child(\n                HoverCardTrigger::new()\n                    .look(link_look())\n                    .href(\"#\")\n                    .child(\"What's new in 2.4\"),\n            )\n            .child(\n                HoverCardContent::new()\n                    .look(Look::new().flex().w_72().flex_col().gap_3().p_3())\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .bg(theme().foreground.opacity(0.04))\n                                    .flex()\n                                    .aspect_ratio(16.0 / 9.0)\n                                    .items_center()\n                                    .justify_center()\n                                    .rounded(theme().radius_lg),\n                            )\n                            .data(\"aria-hidden\", true)\n                            .child(\n                                div()\n                                    .look(\n                                        Look::new()\n                                            .gem_plate(theme().primary)\n                                            .flex()\n                                            .size_10()\n                                            .items_center()\n                                            .justify_center()\n                                            .rounded(theme().radius_xl),\n                                    )\n                                    .child(LayersIcon::new().look(Look::new().size_5())),\n                            ),\n                    )\n                    .child(\n                        div()\n                            .look(Look::new().flex().flex_col().gap_1())\n                            .child(\n                                div()\n                                    .look(Look::new().font_weight(FontWeight::MEDIUM))\n                                    .child(\"Saved views\"),\n                            )\n                            .child(\n                                div()\n                                    .look(\n                                        Look::new()\n                                            .text_color(theme().muted_foreground)\n                                            .text_xs()\n                                            .line_height(rems(1.0)),\n                                    )\n                                    .child(\n                                        \"Keep any mix of filters and sorting as a view, then share it with your team in one link.\",\n                                    ),\n                            ),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tooltip"
+  ]
+}

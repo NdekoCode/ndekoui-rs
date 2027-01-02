@@ -1,0 +1,33 @@
+{
+  "name": "radio-15",
+  "type": "registry:component",
+  "title": "Plan list",
+  "description": "Joined plan rows with prices and a popular badge.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/radio-group.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/radio/radio_15.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_15.rs",
+      "sha256": "975fde69a76d2cb9ebb975307e07f15a6b5bd3d1bb27a5be84c6ff5eb5375ade",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::badge::Badge;\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\n#[derive(Clone)]\nstruct Plan {\n    value: &'static str,\n    label: &'static str,\n    price: &'static str,\n    is_popular: Option<bool>,\n}\n\nconst PLANS: &[Plan] = &[\n    Plan {\n        value: \"hobby\",\n        label: \"Hobby\",\n        price: \"$9/mo\",\n        is_popular: None,\n    },\n    Plan {\n        value: \"plus\",\n        label: \"Plus\",\n        price: \"$29/mo\",\n        is_popular: Some(true),\n    },\n    Plan {\n        value: \"team\",\n        label: \"Team\",\n        price: \"$49/mo\",\n        is_popular: None,\n    },\n    Plan {\n        value: \"enterprise\",\n        label: \"Enterprise\",\n        price: \"Custom\",\n        is_popular: None,\n    },\n];\n\nfn plan_list_look() -> Look {\n    Look::new()\n        .gap_0()\n        .rounded(theme().radius_xl)\n        .bg(theme().card)\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().border)\n        .children_look(|look| {\n            look.not_last(|look| look.border_b(theme().hairline).border_color(theme().border))\n        })\n}\n\nfn plan_row_look() -> Look {\n    Look::new()\n        .relative()\n        .flex()\n        .items_center()\n        .justify_between()\n        .gap_2()\n        .px_4()\n        .py_3p5()\n        .ring(theme().hairline, transparent_black())\n        .transition(Moves::SHADOW, 150, Curve::Default)\n        .first(|look| look.rounded_t(theme().radius_xl))\n        .last(|look| look.rounded_b(theme().radius_xl))\n        .has_data(\"checked\", |look| {\n            look.z(10)\n                .border_color(transparent_black())\n                .shadow_css(&[\n                    BoxShadow::new(px(0.0), px(6.0), theme().primary.opacity(0.35))\n                        .blur_radius(px(16.0))\n                        .spread_radius(px(-8.0)),\n                ])\n                .ring_color(theme().primary.opacity(0.45))\n        })\n}\n\npub struct Radio15 {\n    key: Key,\n}\n\ncomponent!(Radio15);\nndekoui_gpui::default_new!(Radio15);\n\n#[allow(dead_code)]\nimpl Radio15 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Radio15 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().flex_col().gap_3())\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .text_color(theme().foreground)\n                            .text_size(px(13.0))\n                            .line_height(relative(1.0))\n                            .font_weight(FontWeight::MEDIUM),\n                    )\n                    .child(\"Choose a plan\"),\n            )\n            .child(\n                RadioGroup::new()\n                    .look(plan_list_look())\n                    .default_value(\"plus\")\n                    .children(PLANS.iter().map(|plan| {\n                        let item_id = format!(\"{id}-{}\", plan.value);\n                        div()\n                            .id(plan.value)\n                            .look(plan_row_look())\n                            .child(\n                                div()\n                                    .look(Look::new().flex().items_center().gap_2())\n                                    .child(\n                                        RadioGroupItem::new()\n                                            .look(\n                                                Look::new().after(|look| look.absolute().inset_0()),\n                                            )\n                                            .value(plan.value)\n                                            .id(item_id.clone()),\n                                    )\n                                    .child(\n                                        Label::new()\n                                            .r#for(item_id)\n                                            .child(plan.label)\n                                            .when(plan.is_popular == Some(true), |parent| {\n                                                parent.child(Badge::new().child(\"Popular\"))\n                                            }),\n                                    ),\n                            )\n                            .child(\n                                div()\n                                    .look(\n                                        Look::new()\n                                            .text_color(theme().muted_foreground)\n                                            .text_xs()\n                                            .line_height(rems(1.0))\n                                            .tabular(),\n                                    )\n                                    .child(plan.price),\n                            )\n                            .into_any_element()\n                    })),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

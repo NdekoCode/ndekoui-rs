@@ -1,0 +1,29 @@
+{
+  "name": "page-moves",
+  "type": "registry:ui",
+  "title": "Page moves",
+  "description": "Three helpers that focus an element by id, bring it into view in its box, or scroll a box to it.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/page_moves.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/page_moves.rs",
+      "sha256": "6dc0a619d5f1ec4ffe37a0f217208b4cad77d8700808ce38e4e97d797edf49c5",
+      "content": "#![allow(dead_code, reason = \"an item uses only some of the helpers\")]\n\nuse ndekoui_gpui::labels::focus_handle_of;\nuse ndekoui_gpui::motion::focus_after_draw;\n\n#[allow(unused_imports, reason = \"an item uses only some of the helpers\")]\npub use ndekoui_gpui::motion::{named_place, reveal_in, scroll_to_start, use_named_scroll};\n\n/// The element is found by the name it was given with `name_focus`.\npub fn focus_on(id: &str) {\n    let id = id.to_string();\n    focus_after_draw(move || focus_handle_of(&id));\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

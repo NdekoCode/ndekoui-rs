@@ -7,7 +7,7 @@
   "dependencies": [
     {
       "name": "ndekoui-dioxus",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "features": []
     }
   ],
@@ -21,8 +21,8 @@
       "path": "registry/dioxus/core/animated_number.rs",
       "type": "registry:component",
       "target": "src/components/core/animated_number.rs",
-      "sha256": "1b595ede6e9a7a3703c85ece9d342e02c607b6bcdb72ddb3ee9a766ca9e3cbc4",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::motion::{SpringOptions, use_spring_value};\nuse ndekoui_dioxus::number_format::{NumberFormat, NumberFormatOptions, NumberLocale};\nuse ndekoui_dioxus::{cn, use_prefers_reduced_motion};\n\nfn formatter() -> NumberFormat {\n    let options = NumberFormatOptions::default();\n    let formatter = NumberFormat::new(NumberLocale::default(), &options);\n    formatter.unwrap_or_else(|error| panic!(\"the default number format is invalid: {error}\"))\n}\n\nfn rounded(value: f64) -> f64 {\n    let lifted = value + 0.5;\n    lifted.floor()\n}\n\n#[component]\npub fn AnimatedNumber(\n    value: f64,\n    #[props(into)] class: Option<String>,\n    #[props(default)] spring_options: SpringOptions,\n) -> Element {\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let reduce = should_reduce_motion();\n    let current = use_spring_value(value, spring_options, reduce);\n    let whole = rounded(current());\n    let display = formatter().format(whole);\n    let caller_class = class.unwrap_or_default();\n    let root_class = cn(&[\"tabular-nums\", &caller_class]);\n\n    rsx! {\n        span { class: root_class, \"{display}\" }\n    }\n}\n"
+      "sha256": "e0b75c0a745569efa80ed819a256c0bb4e4fd6f393975694ed90501b7957726b",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::motion::{SpringOptions, use_spring_value};\nuse ndekoui_dioxus::number_format::{NumberFormat, NumberLocale};\nuse ndekoui_dioxus::{cn, use_prefers_reduced_motion};\n\nfn formatter() -> NumberFormat {\n    NumberFormat::plain(NumberLocale::default())\n}\n\nfn rounded(value: f64) -> f64 {\n    let lifted = value + 0.5;\n    lifted.floor()\n}\n\n#[component]\npub fn AnimatedNumber(\n    value: f64,\n    #[props(into)] class: Option<String>,\n    #[props(default)] spring_options: SpringOptions,\n) -> Element {\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let reduce = should_reduce_motion();\n    let current = use_spring_value(value, spring_options, reduce);\n    let whole = rounded(current());\n    let display = formatter().format(whole);\n    let caller_class = class.unwrap_or_default();\n    let root_class = cn(&[\"tabular-nums\", &caller_class]);\n\n    rsx! {\n        span { class: root_class, \"{display}\" }\n    }\n}\n"
     }
   ],
   "categories": [

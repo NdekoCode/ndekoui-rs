@@ -1,0 +1,59 @@
+{
+  "name": "timeline-07",
+  "type": "registry:component",
+  "title": "Comment timeline",
+  "description": "Avatars on the line and each comment in a soft bubble with its time.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/timeline.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/timeline/timeline_07.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/timeline_07.rs",
+      "sha256": "f8cee9c01f34eb0cf7f3be7b66cac29c105af45ec60e7ff191d7a341a9fc73c0",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::timeline::{\n    Timeline, TimelineContent, TimelineHeader, TimelineIndicator, TimelineItem, TimelineSeparator,\n    TimelineTitle,\n};\n\nuse super::parts::ago_time::AgoTime;\nuse super::parts::markers::{marker_look, marker_rail_look, marker_row_look};\n\n#[derive(Clone)]\nstruct Remark {\n    author: &'static str,\n    action: &'static str,\n    text: &'static str,\n    at: &'static str,\n}\n\nconst REVIEW_THREAD: [Remark; 4] = [\n    Remark {\n        author: \"Noor Rahimi\",\n        action: \"shared round two\",\n        text: \"Three label options for the cocoa tin. Option B keeps the oat stalk from the old pack.\",\n        at: \"2026-11-12T11:55:00\",\n    },\n    Remark {\n        author: \"Tobias Lindqvist\",\n        action: \"left a note\",\n        text: \"B reads best from the shelf. The weight line gets hard to read under 40 mm though.\",\n        at: \"2026-11-12T13:10:00\",\n    },\n    Remark {\n        author: \"Wanjiru Kamau\",\n        action: \"asked you to check it\",\n        text: \"Can you look at the clear zone around the barcode before Thursday?\",\n        at: \"2026-11-12T14:15:00\",\n    },\n    Remark {\n        author: \"Idris Okoye\",\n        action: \"approved option B\",\n        text: \"Approved with the larger weight line. It goes to the printer tonight.\",\n        at: \"2026-11-12T14:50:00\",\n    },\n];\n\nfn row_spacing_look() -> Look {\n    Look::new().group_data(\"timeline\", \"orientation=vertical\", |look| {\n        look.not_last(|look| look.pb_8())\n    })\n}\n\nfn bubble_look() -> Look {\n    Look::new()\n        .bg(theme().foreground.opacity(0.04))\n        .text_color(theme().foreground)\n        .mt_2()\n        .rounded(theme().radius_xl)\n        .px_3()\n        .py_2p5()\n}\n\nfn row_looks() -> Look {\n    cn([marker_row_look(), row_spacing_look()])\n}\n\nfn portrait_frame_looks() -> Look {\n    cn([\n        marker_look(),\n        Look::new().border_0().bg(transparent_black()),\n    ])\n}\n\npub struct Timeline07 {\n    key: Key,\n}\n\ncomponent!(Timeline07);\nndekoui_gpui::default_new!(Timeline07);\n\n#[allow(dead_code)]\nimpl Timeline07 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Timeline07 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Timeline::new()\n            .look(\n                Look::new()\n                    .w_full()\n                    .max_w(rems(28.0))\n                    .var(\"marker\", rems(1.5)),\n            )\n            .role(Role::List)\n            .aria_label(\"Review of the Oatfield label\")\n            .children(REVIEW_THREAD.iter().zip(1u32..).map(|(remark, step)| {\n                TimelineItem::new()\n                    .key(remark.at)\n                    .look(row_looks())\n                    .step(step)\n                    .role(Role::ListItem)\n                    .child(\n                        TimelineHeader::new()\n                            .child(\n                                TimelineIndicator::new().look(portrait_frame_looks()).child(\n                                    Avatar::new()\n                                        .look(\n                                            Look::new()\n                                                .using(|look, vars| look.size(vars.px(\"marker\"))),\n                                        )\n                                        .seed(remark.author),\n                                ),\n                            )\n                            .child(TimelineSeparator::new().look(marker_rail_look()))\n                            .child(\n                                TimelineTitle::new()\n                                    .look(Look::new().mt_0p5())\n                                    .child(format!(\"{} \", remark.author))\n                                    .child(\n                                        div()\n                                            .look(\n                                                Look::new()\n                                                    .text_color(theme().muted_foreground)\n                                                    .font_weight(FontWeight::NORMAL),\n                                            )\n                                            .child(remark.action),\n                                    ),\n                            ),\n                    )\n                    .child(\n                        TimelineContent::new()\n                            .look(bubble_look())\n                            .child(remark.text)\n                            .child(AgoTime::new().look(Look::new().mt_1()).at(remark.at)),\n                    )\n            }))\n    }\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/timeline/parts/ago_time.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/parts/ago_time.rs",
+      "sha256": "dd2bfb90f09074cd56cf8692f7eeed3dde21bcfcfcebdee38adec7b5c4d6fbf1",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::timeline::TimelineDate;\n\nuse super::dates::{ago_label_of, stamp_label_of};\n\npub struct AgoTime {\n    key: Key,\n    at: &'static str,\n    look: Look,\n}\n\ncomponent!(AgoTime);\nndekoui_gpui::default_new!(AgoTime);\n\n#[allow(dead_code)]\nimpl AgoTime {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            at: \"\",\n            look: Look::new(),\n        }\n    }\n\n    pub fn at(mut self, at: &'static str) -> Self {\n        self.at = at;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for AgoTime {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let Self { at, look, .. } = self;\n\n        let title = stamp_label_of(at);\n        let label = ago_label_of(at);\n        let looks = cn([Look::new().mb_0(), look]);\n        TimelineDate::new().look(looks).title(title).child(label)\n    }\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/timeline/parts/dates.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/parts/dates.rs",
+      "sha256": "b2f1dcb04faa696f2aa62491c758a3e8bfa586167c24ba7dcc81d54959ebb539",
+      "content": "use ndekoui_gpui::date::CalendarDate;\n\nconst NOW: &str = \"2026-11-12T15:00:00\";\n\nconst MINUTES_PER_HOUR: i64 = 60;\n\nconst MINUTES_PER_DAY: i64 = 1440;\n\nconst MONTH_NAMES: [&str; 12] = [\n    \"January\",\n    \"February\",\n    \"March\",\n    \"April\",\n    \"May\",\n    \"June\",\n    \"July\",\n    \"August\",\n    \"September\",\n    \"October\",\n    \"November\",\n    \"December\",\n];\n\nfn day_of(iso: &str) -> Option<CalendarDate> {\n    let day_text = iso.get(..10)?;\n    CalendarDate::parse_iso(day_text)\n}\n\nfn month_name_of(day: CalendarDate) -> &'static str {\n    let index = day.month() - 1;\n    MONTH_NAMES[index as usize]\n}\n\nfn clock_of(iso: &str) -> &str {\n    let clock = iso.get(11..16);\n    clock.unwrap_or_default()\n}\n\nfn minute_of_day(iso: &str) -> i64 {\n    let hours_text = iso.get(11..13).unwrap_or_default();\n    let minutes_text = iso.get(14..16).unwrap_or_default();\n    let hours: i64 = hours_text.parse().unwrap_or_default();\n    let minutes: i64 = minutes_text.parse().unwrap_or_default();\n    hours * MINUTES_PER_HOUR + minutes\n}\n\npub fn day_label_of(iso_day: &str) -> String {\n    let Some(day) = day_of(iso_day) else {\n        return iso_day.to_string();\n    };\n    let month_name = month_name_of(day);\n    let short_month = &month_name[..3];\n    let day_number = day.day();\n    let year = day.year();\n    format!(\"{short_month} {day_number}, {year}\")\n}\n\npub fn stamp_label_of(iso_time: &str) -> String {\n    let Some(day) = day_of(iso_time) else {\n        return iso_time.to_string();\n    };\n    let month_name = month_name_of(day);\n    let day_number = day.day();\n    let year = day.year();\n    let clock = clock_of(iso_time);\n    format!(\"{month_name} {day_number}, {year} at {clock}\")\n}\n\nfn minutes_between(earlier: &str, later: &str) -> i64 {\n    let Some(earlier_day) = day_of(earlier) else {\n        return 0;\n    };\n    let Some(later_day) = day_of(later) else {\n        return 0;\n    };\n    let days = later_day.days_since(earlier_day);\n    let day_minutes = days * MINUTES_PER_DAY;\n    let later_minute = minute_of_day(later);\n    let earlier_minute = minute_of_day(earlier);\n    let clock_minutes = later_minute - earlier_minute;\n    day_minutes + clock_minutes\n}\n\nfn ago_of(count: i64, unit: &str) -> String {\n    if count == 1 {\n        return format!(\"1 {unit} ago\");\n    }\n    format!(\"{count} {unit}s ago\")\n}\n\npub fn ago_label_of(iso_time: &str) -> String {\n    let minutes = minutes_between(iso_time, NOW);\n    if minutes < 1 {\n        return \"Just now\".to_string();\n    }\n    if minutes < MINUTES_PER_HOUR {\n        return ago_of(minutes, \"minute\");\n    }\n    if minutes < MINUTES_PER_DAY {\n        let hours = minutes / MINUTES_PER_HOUR;\n        return ago_of(hours, \"hour\");\n    }\n    let days = minutes / MINUTES_PER_DAY;\n    ago_of(days, \"day\")\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/timeline/parts/markers.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/parts/markers.rs",
+      "sha256": "314a38948d6b96838baa5b0c3d51afe35c60ce082bf5096eab919773193a2f3e",
+      "content": "use ndekoui_gpui::prelude::*;\n\npub fn marker_row_look() -> Look {\n    Look::new().group_data(\"timeline\", \"orientation=vertical\", |look| {\n        look.using(|look, vars| look.ml(vars.px(\"marker\") + px(16.0)))\n    })\n}\n\npub fn marker_look() -> Look {\n    Look::new()\n        .flex()\n        .using(|look, vars| look.size(vars.px(\"marker\")))\n        .items_center()\n        .justify_center()\n        .group_data(\"timeline\", \"orientation=vertical\", |look| {\n            look.using(|look, vars| look.left(-(vars.px(\"marker\") * 0.5) + px(-16.0)))\n        })\n}\n\npub fn marker_rail_look() -> Look {\n    Look::new().group_data(\"timeline\", \"orientation=vertical\", |look| {\n        look.using(|look, vars| {\n            look.left(-(vars.px(\"marker\") * 0.5) + px(-16.0))\n                .h_calc(1.0, -vars.px(\"marker\") + px(-4.0))\n                .translate_y(vars.px(\"marker\") + px(2.0))\n        })\n    })\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "timeline"
+  ]
+}

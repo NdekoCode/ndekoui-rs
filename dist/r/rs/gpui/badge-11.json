@@ -1,0 +1,35 @@
+{
+  "name": "badge-11",
+  "type": "registry:component",
+  "title": "Selectable badge",
+  "description": "A badge that toggles like a checkbox and shows a check when on.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.1",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/badge/badge_11.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_11.rs",
+      "sha256": "6b79629479d699ad819f386ac3c12c954edfe59fd97b2d14f0dbc009c7594c31",
+      "content": "use ndekoui_gpui::checkbox::{Checkbox, CheckboxIndicator};\nuse ndekoui_gpui::icons::CheckIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::recipes::focus_ring;\nuse crate::components::ui::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};\nuse crate::components::ui::badge::{BadgeVariant, badge_variants};\n\nfn mark_look() -> Look {\n    Look::new()\n        .flex()\n        .transition(Moves::MOVE | Moves::OPACITY, 150, Curve::OutStrong)\n        .starting(|look| look.scale(0.6).opacity(0.0))\n        .ending(|look| look.scale(0.6).opacity(0.0).transition_duration(100))\n}\n\nfn unchecked_look() -> Look {\n    Look::new()\n        .cursor_pointer()\n        .transition(Moves::COLORS, 150, Curve::Default)\n        .select_none()\n        .when_data(\"unchecked\", |look| {\n            look.bg(theme().foreground.opacity(0.06))\n                .text_color(theme().muted_foreground)\n        })\n}\n\npub struct Badge11 {\n    key: Key,\n}\n\ncomponent!(Badge11);\nndekoui_gpui::default_new!(Badge11);\n\n#[allow(dead_code)]\nimpl Badge11 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Badge11 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let badge_look = badge_variants(BadgeVariant::Default);\n        let look = cn([badge_look, unchecked_look(), focus_ring()]);\n        Checkbox::new().look(look).default_checked(true).child(\n            AnimatedSize::new()\n                .axis(SizeAxis::Width)\n                .r#as(AnimatedSizeAs::Span)\n                .content_look(Look::new().flex().items_center().gap_1())\n                .child(\n                    CheckboxIndicator::new()\n                        .look(mark_look())\n                        .child(CheckIcon::new().stroke_width(2.5)),\n                )\n                .child(\"Remote\"),\n        )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

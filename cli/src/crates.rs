@@ -9,12 +9,15 @@ use crate::flavour::Flavour;
 use crate::project::{MANIFEST, Project};
 use crate::registry::Item;
 use crate::tailwind;
+use crate::writes::Writes;
 
 pub const CRATES_REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
 const TAG_PREFIX: &str = "v";
 const DEPENDENCIES: &str = "dependencies";
 const GIT: &str = "git";
 const TAG: &str = "tag";
+const VERSION: &str = "version";
+const EXACT: char = '=';
 const FEATURES: &str = "features";
 const PACKAGE: &str = "package";
 const LINE_FEED: &str = "\n";
@@ -31,6 +34,7 @@ struct CrateNeed {
 struct Need {
     name: String,
     version: String,
+    is_own: bool,
     features: Vec<String>,
     items: Vec<String>,
 }
@@ -122,13 +126,13 @@ pub fn plan(project: &Project, items: &[Item]) -> Result<ManifestPlan, String> {
     })
 }
 
-pub fn apply(plan: &ManifestPlan) -> Result<(), String> {
-    let writes = plan.writes();
-    if !writes {
+pub fn apply(plan: &ManifestPlan, writes: &mut Writes) -> Result<(), String> {
+    let has_changes = plan.writes();
+    if !has_changes {
         return Ok(());
     }
-    fs::write(&plan.path, &plan.content)
-        .map_err(|error| format!("Cannot write {}: {error}", plan.path.display()))
+    let shown = plan.path.display().to_string();
+    writes.write(&plan.path, &shown, &plan.content)
 }
 
 fn manifest_name(manifest: &Path) -> String {
@@ -148,7 +152,9 @@ fn needs(flavour: Flavour, items: &[Item]) -> Result<Vec<Need>, String> {
             let known = needs.iter_mut().find(|need| need.name == asked.name);
             let Some(need) = known else {
                 let items = vec![item.name.clone()];
+                let is_own = asked.name == flavour.crate_name();
                 let need = Need {
+                    is_own,
                     name: asked.name,
                     version: asked.version,
                     features: asked.features,
@@ -173,14 +179,23 @@ fn crate_need(item: &str, value: &JsonValue) -> Result<CrateNeed, String> {
 fn check_need(flavour: Flavour, item: &str, need: &CrateNeed) -> Result<(), String> {
     let own = flavour.crate_name();
     let is_own = need.name == own;
-    if !is_own {
+    let outside = flavour.outside_crates();
+    let is_outside = outside.contains(&need.name.as_str());
+    let is_known = is_own || is_outside;
+    if !is_known {
+        let known = [&[own], outside].concat();
+        let listed = known.join(", ");
         return Err(format!(
-            "`{item}` needs the crate {}, and this version of ndekoui adds {own} only to a {} project",
+            "`{item}` needs the crate {}, and this version of ndekoui adds {listed} only to a {} project",
             need.name,
             flavour.title()
         ));
     }
-    let is_version = is_plain_version(&need.version);
+    let mut version = need.version.as_str();
+    if is_outside {
+        version = without_exact(version);
+    }
+    let is_version = is_plain_version(version);
     if !is_version {
         return Err(format!(
             "`{item}` needs {} at `{}`, which is not a version",
@@ -217,6 +232,10 @@ fn merge_features(need: &mut Need, asked: CrateNeed, item: &str) -> Result<(), S
     let item = item.to_string();
     need.items.push(item);
     Ok(())
+}
+
+fn without_exact(version: &str) -> &str {
+    version.strip_prefix(EXACT).unwrap_or(version)
 }
 
 fn is_plain_version(version: &str) -> bool {
@@ -312,11 +331,19 @@ fn merge_need(table: &mut dyn TableLike, need: Need) -> CrateStep {
 }
 
 fn entry_value(need: &Need) -> Value {
-    let tag = format!("{TAG_PREFIX}{}", need.version);
-    let mut table = InlineTable::new();
-    table.insert(GIT, Value::from(CRATES_REPOSITORY));
-    table.insert(TAG, Value::from(tag));
     let has_features = !need.features.is_empty();
+    let is_version_alone = !need.is_own && !has_features;
+    if is_version_alone {
+        return Value::from(need.version.as_str());
+    }
+    let mut table = InlineTable::new();
+    if need.is_own {
+        let tag = format!("{TAG_PREFIX}{}", need.version);
+        table.insert(GIT, Value::from(CRATES_REPOSITORY));
+        table.insert(TAG, Value::from(tag));
+    } else {
+        table.insert(VERSION, Value::from(need.version.as_str()));
+    }
     if has_features {
         let names = need.features.iter().map(String::as_str);
         let features = Array::from_iter(names);
@@ -340,6 +367,9 @@ fn find_entry(table: &dyn TableLike, name: &str) -> Option<String> {
 }
 
 fn matches_need(entry: &TomlItem, need: &Need) -> bool {
+    if !need.is_own {
+        return matches_version(entry, need);
+    }
     let tag = format!("{TAG_PREFIX}{}", need.version);
     let git = entry.get(GIT);
     let repository = git.and_then(TomlItem::as_str);
@@ -349,6 +379,16 @@ fn matches_need(entry: &TomlItem, need: &Need) -> bool {
     let is_same_tag = entry_tag == Some(tag.as_str());
     let has_features = has_every_feature(entry, &need.features);
     is_same_repository && is_same_tag && has_features
+}
+
+fn matches_version(entry: &TomlItem, need: &Need) -> bool {
+    let plain = entry.as_str();
+    let in_table = entry.get(VERSION).and_then(TomlItem::as_str);
+    let written = plain.or(in_table).map(without_exact);
+    let wanted = without_exact(&need.version);
+    let is_same_version = written == Some(wanted);
+    let has_features = has_every_feature(entry, &need.features);
+    is_same_version && has_features
 }
 
 fn has_every_feature(entry: &TomlItem, wanted: &[String]) -> bool {
