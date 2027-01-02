@@ -7,6 +7,7 @@ use gpui::{AnyElement, App, Context, Pixels, Window, WindowOptions, div, px, rel
 use gpui_base::Root;
 use ndekoui_gpui::html;
 use ndekoui_gpui::look::{Look, Looked};
+use ndekoui_gpui::photos::show_photos;
 use ndekoui_gpui::state::provide;
 use ndekoui_gpui::theme::{FONT, Theme, theme};
 use ndekoui_gpui::window_layers;
@@ -16,6 +17,7 @@ use crate::assets::SiteFiles;
 use crate::components::core::confetti::ConfettiStage;
 use crate::components::ui::sonner::Toaster;
 use crate::palette::theme_asked;
+use crate::photos::find_photo;
 
 const FONTS: [&[u8]; 6] = [
     include_bytes!("../fonts/Geist-Regular.ttf"),
@@ -150,6 +152,7 @@ fn open(page: &'static Page, request: &Request, cx: &mut App) {
         .expect("the fonts are read");
     gpui_base::init(cx);
     Theme::apply(cx, request.theme);
+    show_photos(find_photo);
     let opened = cx.open_window(WindowOptions::default(), move |window, cx| {
         let view = cx.new(move |_| Stage { page });
         cx.new(|cx| Root::new(view, window, cx))
