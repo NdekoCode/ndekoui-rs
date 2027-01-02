@@ -4078,7 +4078,7 @@
           "path": "registry/gpui/core/animated_number.rs",
           "type": "registry:component",
           "target": "src/components/core/animated_number.rs",
-          "sha256": "d1075613815a0c20b74712772362465aa3c6a7dfac7df449cf521331d45d33ab"
+          "sha256": "1551f50fe91ec24724d79902718082a9574005ff0437aacbac8bd027189a8d50"
         }
       ],
       "categories": [
@@ -5615,7 +5615,7 @@
           "path": "registry/gpui/core/motion_number.rs",
           "type": "registry:component",
           "target": "src/components/core/motion_number.rs",
-          "sha256": "0d5ea48014b1fb0fc7837721f09f3c80254262e0615368d0d9b37f0c30f35d3c"
+          "sha256": "fa398f7e2f89d359ac733a56a4061b55b97246a3a45cb077d07230b65da80cc6"
         }
       ],
       "categories": [

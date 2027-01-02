@@ -3418,7 +3418,7 @@
           "path": "registry/leptos/core/animated_number.rs",
           "type": "registry:component",
           "target": "src/components/core/animated_number.rs",
-          "sha256": "339642dd8dd15c564a50974630064656b0a01adac27ce04be8abc3116a03225a"
+          "sha256": "2da1fbb17b7e3ece42fb3d38541cc36860f8e09449662b3ff99884a1d865b050"
         }
       ],
       "categories": [
@@ -4781,7 +4781,7 @@
           "path": "registry/leptos/core/motion_number.rs",
           "type": "registry:component",
           "target": "src/components/core/motion_number.rs",
-          "sha256": "172a0146ffbe287aa7b0af591ae7b7d5f01cc319689b6bc3f7df7f269c9ecf63"
+          "sha256": "8f52f1367047d0ef6c1cb5430b88d8cf02703e2a8a3e37c3abc8cb27a2676e3f"
         }
       ],
       "categories": [

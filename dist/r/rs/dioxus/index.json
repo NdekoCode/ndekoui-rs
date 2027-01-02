@@ -3424,7 +3424,7 @@
           "path": "registry/dioxus/core/animated_number.rs",
           "type": "registry:component",
           "target": "src/components/core/animated_number.rs",
-          "sha256": "1b595ede6e9a7a3703c85ece9d342e02c607b6bcdb72ddb3ee9a766ca9e3cbc4"
+          "sha256": "e0b75c0a745569efa80ed819a256c0bb4e4fd6f393975694ed90501b7957726b"
         }
       ],
       "categories": [
@@ -4787,7 +4787,7 @@
           "path": "registry/dioxus/core/motion_number.rs",
           "type": "registry:component",
           "target": "src/components/core/motion_number.rs",
-          "sha256": "49ca4d9751aa7f1b3ec3fb255da0ee94a6f42bbfc87e891bfdd3659371c6287f"
+          "sha256": "9bb6ce94ec2794bbee3aae5b607abe67f7199d27fe8075732c822eac597701ee"
         }
       ],
       "categories": [

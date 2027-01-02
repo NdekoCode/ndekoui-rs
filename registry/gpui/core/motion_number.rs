@@ -58,9 +58,10 @@ fn root_look() -> Look {
         .tabular()
 }
 
+/// A format that cannot be written shows the number plainly.
 fn formatter_of(locale: NumberLocale, format: &NumberFormatOptions) -> NumberFormat {
     let formatter = NumberFormat::new(locale, format);
-    formatter.unwrap_or_else(|error| panic!("MotionNumber's format is invalid: {error}"))
+    formatter.unwrap_or_else(|_| NumberFormat::plain(locale))
 }
 
 fn drawn_text_of(text: Option<SharedString>) -> Option<SharedString> {

@@ -1,12 +1,10 @@
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{SpringOptions, use_spring_value};
-use ndekoui_leptos::number_format::{NumberFormat, NumberFormatOptions, NumberLocale};
+use ndekoui_leptos::number_format::{NumberFormat, NumberLocale};
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
 fn formatter() -> NumberFormat {
-    let options = NumberFormatOptions::default();
-    let formatter = NumberFormat::new(NumberLocale::default(), &options);
-    formatter.unwrap_or_else(|error| panic!("the default number format is invalid: {error}"))
+    NumberFormat::plain(NumberLocale::default())
 }
 
 fn rounded(value: f64) -> f64 {
