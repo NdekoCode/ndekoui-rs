@@ -499,9 +499,10 @@ impl RenderOnce for Inspector {
                             .child(VariablesPanel::new(workflow.clone(), step.clone())),
                     )
                     .child(
-                        TabsPanel::new().look(panel_look()).value("run").child(
-                            LastRunPanel::new(step.clone(), run.clone()).is_active(is_active),
-                        ),
+                        TabsPanel::new()
+                            .look(panel_look())
+                            .value("run")
+                            .child(LastRunPanel::new(step.clone(), run).is_active(is_active)),
                     ),
             )
             .into_any_element()

@@ -791,7 +791,7 @@ impl RenderOnce for TaskFlow {
             }))
             .child(
                 NamedCursor::new(cursor, beat.cursor)
-                    .carry(carry.clone())
+                    .carry(carry)
                     .top(cursor_top),
             )
             .child(play.probe())

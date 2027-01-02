@@ -607,7 +607,7 @@ impl RenderOnce for Agent07 {
             ]))
             .child(
                 ClockGate::new().is_active(session.is_in_view()).child(
-                    AgentMonitor::new(agent, run.calls.clone(), run.status, run.approvals.clone())
+                    AgentMonitor::new(agent, run.calls.clone(), run.status, run.approvals)
                         .is_paused(state.is_paused)
                         .on_pause_change(move |event| change_pause.call(event))
                         .on_stop(move |event| stop.call(event))
@@ -1082,7 +1082,7 @@ impl RenderOnce for MonitorBar {
                     .child(
                         div()
                             .look(Look::new().font_weight(FontWeight::MEDIUM))
-                            .child(agent.name.clone()),
+                            .child(agent.name),
                     )
                     .child(", ")
                     .child(step)
@@ -1400,15 +1400,14 @@ impl RenderRoots for MonitorCard {
                                 div()
                                     .look(Look::new().relative().min_w_0().flex_1())
                                     .children(step_rows.into_iter().map(|row| {
-                                        StepRow::new(row.item, row.presence, fade)
-                                            .key(row.key.clone())
+                                        StepRow::new(row.item, row.presence, fade).key(row.key)
                                     })),
                             )
                             .child(MonitorFigure::new().usd(cost).is_ended(is_ended)),
                     )
                     .children(ask_rows.into_iter().map(|row| {
                         AskRow::new(row.item, row.presence, row_motion)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .is_allow_pressed(is_allow_pressed)
                             .on_allow({
                                 let on_allow = on_allow.clone();
@@ -1493,11 +1492,7 @@ fn step_identity_of(step: StepView) -> AnyElement {
     let line = step_line_of(&step.agent_name, &current, is_asking, is_ticking);
     div()
         .look(Look::new().flex().min_h_11().items_start().gap_3())
-        .child(
-            ToolTile::new()
-                .tool(current.tool.clone())
-                .size(ToolTileSize::Lg),
-        )
+        .child(ToolTile::new().tool(current.tool).size(ToolTileSize::Lg))
         .child(
             div()
                 .look(Look::new().min_w_0().flex_1())
@@ -1721,13 +1716,9 @@ impl RenderOnce for AskRow {
                                     )
                                     .child(command.clone()),
                             )
-                            .child(
-                                CopyButton::new()
-                                    .text(command.clone())
-                                    .label("Copy the command"),
-                            ),
+                            .child(CopyButton::new().text(command).label("Copy the command")),
                     )
-                    .when_some(ask.approval.detail.clone(), |parent, detail| {
+                    .when_some(ask.approval.detail, |parent, detail| {
                         parent.child(
                             div()
                                 .look(
@@ -1909,7 +1900,7 @@ impl RenderOnce for FinishedStep {
                     .child(
                         div()
                             .look(Look::new().min_w_0().flex_1())
-                            .child(div().look(label_look).child(call.label.clone()))
+                            .child(div().look(label_look).child(call.label))
                             .when(has_note, |parent| {
                                 parent.child(
                                     div()

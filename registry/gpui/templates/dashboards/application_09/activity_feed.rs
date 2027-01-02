@@ -119,7 +119,7 @@ impl RenderOnce for EntryLines {
                             .text_xs()
                             .line_height(rems(1.0)),
                     )
-                    .child(lines.detail.clone()),
+                    .child(lines.detail),
             )
             .carried(presence)
     }
@@ -163,9 +163,9 @@ impl RenderOnce for ActivityRow {
                 div()
                     .look(Look::new().relative().min_w_0().flex_1())
                     .children(
-                        line_rows.into_iter().map(|row| {
-                            EntryLines::new(row.item, row.presence).key(row.key.clone())
-                        }),
+                        line_rows
+                            .into_iter()
+                            .map(|row| EntryLines::new(row.item, row.presence).key(row.key)),
                     ),
             )
             .child(

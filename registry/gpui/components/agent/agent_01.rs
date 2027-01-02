@@ -513,7 +513,7 @@ impl RenderOnce for SubstepList {
             .children(
                 substeps
                     .into_iter()
-                    .map(|substep| SubstepRow::new(substep.clone()).key(substep.id.clone())),
+                    .map(|substep| SubstepRow::new(substep.clone()).key(substep.id)),
             )
     }
 }
@@ -776,10 +776,10 @@ impl RenderRoots for StepContent {
                     .children(failure_rows.into_iter().map(|row| {
                         FailureLine::new(row.presence, row_motion)
                             .key(row.key)
-                            .text(row.item.clone())
+                            .text(row.item)
                     })),
             )
-            .child(StepTime::new(step.clone()))
+            .child(StepTime::new(step))
             .when(has_substeps, |parent| {
                 parent.child(ChevronDownIcon::new().look(own_chevron_look))
             })
@@ -977,7 +977,7 @@ impl RenderOnce for StepList {
                     toggled,
                     highlight,
                 )
-                .key(row.key.clone())
+                .key(row.key)
                 .when_some(current_id.clone(), |parent, current_id| {
                     parent.current_id(current_id)
                 })
@@ -1217,7 +1217,7 @@ impl RenderOnce for EditorItem {
         let is_empty = is_blank(&row.step);
         let is_invalid = shows_errors && is_empty;
         let invalid = is_invalid.to_string();
-        let title = row.step.title.clone();
+        let title = row.step.title;
         let renamed_id = id.clone();
         let rename = move |text: String| on_rename.call((renamed_id.clone(), text));
         let save_on_enter = move |event: KeyDownEvent| {
@@ -1484,7 +1484,7 @@ impl RenderOnce for PlanEditor {
                     .aria_label("Steps to edit")
                     .children(rows.into_iter().map(|row| {
                         EditorItem::new(row.item, row.presence, motion)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .shows_errors(shows)
                             .error_id(error_id.clone())
                             .is_last_step(is_last_step)
@@ -1858,7 +1858,7 @@ impl RenderOnce for FoldedPlan {
                     .pr_12(),
                 presence.look(),
             ]))
-            .child(AgentTile::new(agent.series).name(agent.name.clone()))
+            .child(AgentTile::new(agent.series).name(agent.name))
             .child(
                 div()
                     .look(
@@ -1871,7 +1871,7 @@ impl RenderOnce for FoldedPlan {
                             .line_height(rems(1.25)),
                     )
                     .children(line_rows.into_iter().map(|row| {
-                        FoldedLineRow::new(row.item, row.presence, motion).key(row.key.clone())
+                        FoldedLineRow::new(row.item, row.presence, motion).key(row.key)
                     })),
             )
             .carried(presence)
@@ -3033,7 +3033,7 @@ impl RenderOnce for PlanRunner {
         };
         let played = use_run_script(window, cx, script, options);
         let snapshot = played.snapshot;
-        use_reactive_effect(window, cx, (snapshot.clone(),), move |(snapshot,)| {
+        use_reactive_effect(window, cx, (snapshot,), move |(snapshot,)| {
             on_change.call(snapshot)
         });
         Empty.into_any_element()
@@ -3060,7 +3060,7 @@ impl RenderOnce for Agent01 {
         let proposal = use_run_script(window, cx, Vec::new(), RunScriptOptions::new(initial_run()));
         let store = proposal.store;
         let snapshot = proposal.snapshot;
-        let restart_run = proposal.restart.clone();
+        let restart_run = proposal.restart;
         let script = use_signal(window, cx, || None::<Vec<RunScriptStep>>);
         let (pressed, press) = use_press::<()>(window, cx);
         let approve_store = store.clone();

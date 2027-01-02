@@ -478,7 +478,7 @@ impl RenderOnce for HelpCenter01 {
                                                 .text_size(px(13.0))
                                                 .font_weight(FontWeight::MEDIUM),
                                         )
-                                        .id(topics_id.clone())
+                                        .id(topics_id)
                                         .child("Topics"),
                                 )
                                 .child(
@@ -520,7 +520,7 @@ impl RenderOnce for HelpCenter01 {
                                                         .text_size(px(13.0))
                                                         .font_weight(FontWeight::MEDIUM),
                                                 )
-                                                .id(popular_id.clone())
+                                                .id(popular_id)
                                                 .child("Popular articles"),
                                         )
                                         .child(

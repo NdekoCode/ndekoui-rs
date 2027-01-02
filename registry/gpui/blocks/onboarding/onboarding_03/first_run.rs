@@ -202,7 +202,7 @@ impl RenderOnce for PlanRow {
                 div()
                     .look(title_look)
                     .child(div().look(Look::new().sr_only()).child(format!("{word}: ")))
-                    .child(step.title.clone()),
+                    .child(step.title),
             )
     }
 }
@@ -568,7 +568,7 @@ impl RenderOnce for FirstRun {
                     ),
             )
             .child(
-                ResultCard::new(run.clone())
+                ResultCard::new(run)
                     .is_done(is_done)
                     .on_run_again(move |event| on_run_again.call(event)),
             )

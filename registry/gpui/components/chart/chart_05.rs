@@ -420,7 +420,7 @@ impl RenderOnce for OutlookChart {
         let confidence_value = f64::from(confidence);
         let caption = format!("{TITLE}, with the range at {confidence}% confidence");
         let shown_label = shown.label.clone();
-        let horizon_label = horizon.label.clone();
+        let horizon_label = horizon.label;
         ChartCard::new()
             .look(Look::new().w_full())
             .title(TITLE)

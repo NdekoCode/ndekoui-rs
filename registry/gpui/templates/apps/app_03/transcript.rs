@@ -233,7 +233,7 @@ impl RenderOnce for SpokenLine {
                                     .text_size(px(15.0))
                                     .line_height(rems(1.5)),
                             )
-                            .child(said.text.clone()),
+                            .child(said.text),
                     ),
             )
     }

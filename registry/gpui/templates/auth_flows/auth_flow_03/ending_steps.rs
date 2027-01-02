@@ -225,11 +225,7 @@ impl RenderRoots for DoneStep {
                             )
                             .child(address.clone()),
                     )
-                    .child(
-                        CopyButton::new()
-                            .text(address.clone())
-                            .label("Copy the address"),
-                    ),
+                    .child(CopyButton::new().text(address).label("Copy the address")),
             )
             .child(
                 Button::new()

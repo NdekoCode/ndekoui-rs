@@ -644,7 +644,7 @@ impl RenderOnce for InvitationRow {
         let line_rows = lines.rows();
         let email = invitation.email.clone();
         let resend_id = invitation.id.clone();
-        let revoke_id = invitation.id.clone();
+        let revoke_id = invitation.id;
         let line_swap = cn([swap_look(), line_swap_look()]);
         div()
             .look(presence.look())
@@ -680,11 +680,7 @@ impl RenderOnce for InvitationRow {
                                     SwapSlot::new(row.presence, line_variants)
                                         .key(row.key.to_string())
                                         .look(swap_slot_look())
-                                        .child(
-                                            div()
-                                                .look(Look::new().truncate())
-                                                .child(row.item.to_string()),
-                                        )
+                                        .child(div().look(Look::new().truncate()).child(row.item))
                                 },
                             ))),
                     )
@@ -707,7 +703,7 @@ impl RenderOnce for InvitationRow {
                             )
                             .child(
                                 RevokeButton::new()
-                                    .email(email.clone())
+                                    .email(email)
                                     .on_revoke(move |()| on_revoke.call(revoke_id.clone())),
                             ),
                     ),
@@ -780,7 +776,7 @@ impl RenderOnce for InvitationList {
             .role(Role::List)
             .children(invitation_rows.into_iter().map(|row| {
                 InvitationRow::new(row.item, row.presence, motion)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .is_compact(is_compact)
                     .on_resend({
                         let on_resend = on_resend.clone();

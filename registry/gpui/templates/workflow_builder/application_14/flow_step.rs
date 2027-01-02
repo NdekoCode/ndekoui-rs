@@ -220,7 +220,7 @@ impl RenderOnce for FlowStep {
                 move |entry: PaletteEntry| on_insert.call((at.clone(), entry))
             };
             InsertButton::new()
-                .key(insert.id.clone())
+                .key(insert.id)
                 .x(x)
                 .y(y)
                 .placement(placement)
@@ -230,7 +230,7 @@ impl RenderOnce for FlowStep {
         div()
             .look(cn([look, place_style]))
             .child(
-                NodeCard::new(step.clone())
+                NodeCard::new(step)
                     .position(placed.position)
                     .total(total)
                     .when_some(placed.branch_label, |parent, branch_label| {

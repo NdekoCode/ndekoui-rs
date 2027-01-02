@@ -416,7 +416,7 @@ impl RenderOnce for LinkPiece {
                             )
                             .child(
                                 CopyButton::new()
-                                    .text(full_address.clone())
+                                    .text(full_address)
                                     .label("Copy the address"),
                             )
                             .child(

@@ -411,7 +411,7 @@ impl RenderOnce for HelpCenter02 {
                                                     ),
                                             )
                                             .child(
-                                                FeedbackCard::new(state.clone())
+                                                FeedbackCard::new(state)
                                                     .when_some(
                                                         session.pressed(),
                                                         |parent, pressed| parent.pressed(pressed),

@@ -396,7 +396,7 @@ impl RenderOnce for PromptBox {
                         .aria_label("Attached files")
                         .children(attachments.into_iter().map(|attachment| {
                             AttachmentChip::new(attachment.clone())
-                                .key(attachment.id.clone())
+                                .key(attachment.id)
                                 .on_remove({
                                     let on_detach = on_detach.clone();
                                     move |event| on_detach.call(event)

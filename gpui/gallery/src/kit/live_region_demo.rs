@@ -74,6 +74,6 @@ impl RenderOnce for LiveRegionDemo {
                         .child(format!("Screen readers hear: {message}")),
                 )
             })
-            .child(LiveRegion::new().message(message.clone()))
+            .child(LiveRegion::new().message(message))
     }
 }

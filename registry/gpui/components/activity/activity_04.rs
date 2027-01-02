@@ -513,9 +513,9 @@ impl RenderOnce for Activity04 {
             )
             .child(
                 div().look(Look::new().mt_2()).role(Role::List).children(
-                    work_rows.into_iter().map(|row| {
-                        WorkRow::new(row.item, row.presence, motion).key(row.key.clone())
-                    }),
+                    work_rows
+                        .into_iter()
+                        .map(|row| WorkRow::new(row.item, row.presence, motion).key(row.key)),
                 ),
             )
     }

@@ -149,11 +149,7 @@ impl RenderOnce for TalkLine {
                     )
                     .child(talk.who),
             )
-            .child(
-                div()
-                    .look(Look::new().text_size(px(13.0)))
-                    .child(talk.text.clone()),
-            )
+            .child(div().look(Look::new().text_size(px(13.0))).child(talk.text))
     }
 }
 

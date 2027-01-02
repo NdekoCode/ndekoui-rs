@@ -138,7 +138,7 @@ impl RenderOnce for OutputRow {
                     .look(Look::new().flex().items_center().gap_1p5().py_1())
                     .child(
                         Input::new()
-                            .value(output.label.clone())
+                            .value(output.label)
                             .aria_label(name_label)
                             .on_value_change(move |label: String| {
                                 on_rename.call((rename_id.clone(), label))

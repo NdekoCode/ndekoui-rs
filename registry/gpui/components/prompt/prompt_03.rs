@@ -1113,7 +1113,7 @@ impl RenderOnce for ModelPanel {
         let spoken = spoken_unless(is_demonstrated, &results).to_string();
         let width = panel_width_of(is_comparing(), layout);
         let panel_look = cn([Look::new().flex().flex_col(), width]);
-        use_active_row_in_view(window, cx, &list_id, active_option_id.clone());
+        use_active_row_in_view(window, cx, &list_id, active_option_id);
         let scrolled_list = list_id.clone();
         let change_query = move |next: String| {
             query.set(next);
@@ -1235,7 +1235,7 @@ impl RenderOnce for ModelPanel {
                             .child(
                                 Input::new()
                                     .look(Look::new().pl_8())
-                                    .id(search_id.clone())
+                                    .id(search_id)
                                     .role(Role::ComboBox)
                                     .aria_expanded(true)
                                     .aria_label("Search models")
@@ -1458,7 +1458,7 @@ impl RenderOnce for ModelPicker {
         let panel = ModelPanel::new(surface, handle)
             .picked_id(value)
             .on_pick(pick)
-            .search_id(search_id.clone())
+            .search_id(search_id)
             .is_demonstrated(is_demonstrated)
             .into_any_element();
         match surface {

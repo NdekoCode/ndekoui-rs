@@ -139,7 +139,7 @@ impl RenderOnce for Settings10 {
                                                 .children(invitations.into_iter().map(
                                                     |invitation| {
                                                         InvitationRow::new(invitation.clone(), team)
-                                                            .key(invitation.email.clone())
+                                                            .key(invitation.email)
                                                     },
                                                 )),
                                         ),

@@ -64,7 +64,7 @@ fn labels_placeholder_of(chosen: &[String]) -> &'static str {
 fn draw_item(item: ItemLabel) -> AnyElement {
     ComboboxItem::new()
         .value(item.value.clone())
-        .child(item.label.clone())
+        .child(item.label)
         .into_any_element()
 }
 

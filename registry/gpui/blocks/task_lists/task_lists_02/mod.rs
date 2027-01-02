@@ -563,7 +563,7 @@ impl RenderOnce for TaskLists02 {
             on_assignees_change: change_assignees,
             on_select: select,
         };
-        let all_shown = shown_ids.clone();
+        let all_shown = shown_ids;
         let toggle_all = EventHandler::new({
             move |is_selected: bool| {
                 if is_selected {

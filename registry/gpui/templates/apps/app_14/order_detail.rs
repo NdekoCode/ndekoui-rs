@@ -108,7 +108,7 @@ impl RenderOnce for LineItem {
             .child(
                 div()
                     .look(Look::new().text_size(px(13.0)).tabular())
-                    .child(row.total.clone()),
+                    .child(row.total),
             )
     }
 }

@@ -195,9 +195,11 @@ impl RenderOnce for TreeRows {
         };
 
         div()
-            .children(rows.into_iter().map(|row| {
-                TreeRow::new(row.item, row.presence, look, parts.clone()).key(row.key.clone())
-            }))
+            .children(
+                rows.into_iter().map(|row| {
+                    TreeRow::new(row.item, row.presence, look, parts.clone()).key(row.key)
+                }),
+            )
             .into_any_element()
     }
 }

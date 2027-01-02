@@ -256,7 +256,7 @@ impl RenderOnce for ResultOption {
                                     div()
                                         .id(piece.key.clone())
                                         .look(piece_look_of(piece.is_match))
-                                        .child(piece.text.clone())
+                                        .child(piece.text)
                                 }),
                         ),
                     )

@@ -603,7 +603,7 @@ impl RenderOnce for TreeRowContent {
                                     .text_xs()
                                     .line_height(rems(1.25)),
                             )
-                            .child(AgentClock::new(agent.clone())),
+                            .child(AgentClock::new(agent)),
                     ),
             )
     }
@@ -762,7 +762,7 @@ impl RenderOnce for Agent05 {
                     .child(
                         ClockGate::new().is_active(session.is_in_view()).child(
                             AgentTree::new(agents)
-                                .approvals(run.approvals.clone())
+                                .approvals(run.approvals)
                                 .attempts(state.attempts)
                                 .on_approve(move |event| approve.call(event))
                                 .on_retry(move |event| retry.call(event))
@@ -999,7 +999,7 @@ impl RenderOnce for AgentTree {
                         fold_in(folded, quiet_ids, &row.agent.id, true);
                         return;
                     }
-                    if let Some(parent_id) = row.parent_id.clone() {
+                    if let Some(parent_id) = row.parent_id {
                         focus_agent_row(focused_id, parent_id);
                     }
                     return;
@@ -1060,7 +1060,7 @@ impl RenderOnce for AgentTree {
             let is_approve_pressed = pressed_approve_id.as_deref() == Some(agent_id.as_str());
             let is_retry_pressed = pressed_retry_id.as_deref() == Some(agent_id.as_str());
             TreeItem::new(item.item, item.presence, row_motion, approvals.clone())
-                .key(item.key.clone())
+                .key(item.key)
                 .hint_prefix(hint_prefix.clone())
                 .is_tabbable(is_tabbable)
                 .is_still(is_still)

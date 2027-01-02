@@ -353,7 +353,7 @@ impl RenderOnce for Settings04 {
                                 )
                                 .child(
                                     KeyList::new(state.keys.clone())
-                                        .open_id(state.open_id.clone())
+                                        .open_id(state.open_id)
                                         .pressed(pressed)
                                         .demo_holding_id(demo_holding_id)
                                         .on_toggle(toggle)

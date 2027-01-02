@@ -531,7 +531,7 @@ impl RenderOnce for AgentNode {
                             .line_height(rems(1.0))
                             .font_weight(FontWeight::MEDIUM),
                     )
-                    .child(agent.name.clone()),
+                    .child(agent.name),
             )
     }
 }

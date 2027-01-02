@@ -163,7 +163,7 @@ impl RenderOnce for PromptTile {
                                 .value(prompt)
                                 .placeholder(PROMPT.placeholder)
                                 .aria_label(PROMPT.label)
-                                .on_value_change(move |event: String| on_type.call(event.clone()))
+                                .on_value_change(move |event: String| on_type.call(event))
                                 .on_key_down(send_on_enter),
                         )
                         .child(

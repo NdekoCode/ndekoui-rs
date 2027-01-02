@@ -475,7 +475,7 @@ impl RenderOnce for Notes10 {
                                         move |role| set_role(&mut members.write(), &email, role)
                                     })
                                     .on_remove({
-                                        let member = member.clone();
+                                        let member = member;
                                         move |_| remove(member.clone())
                                     }),
                             )

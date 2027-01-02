@@ -414,7 +414,7 @@ impl RenderOnce for FileTile {
                                     .text_size(px(13.0))
                                     .font_weight(FontWeight::MEDIUM),
                             )
-                            .child(file.name.clone()),
+                            .child(file.name),
                     )
                     .child(
                         div()
@@ -490,7 +490,7 @@ impl RenderOnce for FileGrid {
             )
             .children(rows.into_iter().map(|row| {
                 FileTile::new(row.item, row.presence, motion)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .on_remove({
                         let on_remove = on_remove.clone();
                         move |event| on_remove.call(event)

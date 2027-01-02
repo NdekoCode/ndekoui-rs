@@ -123,7 +123,7 @@ impl RenderOnce for TitleRow {
                             .hidden()
                             .at_container(px(576.0), |look| look.block()),
                     )
-                    .child(title.full.clone()),
+                    .child(title.full),
             )
             .carried(presence)
     }
@@ -200,7 +200,7 @@ impl RenderOnce for PeriodHeading {
                     )
                     .child(div().look(Look::new().sr_only()).child(title.full.clone()))
                     .children(rows.into_iter().map(|row| {
-                        TitleRow::new(row.presence, motion, row.item.clone()).key(row.key.clone())
+                        TitleRow::new(row.presence, motion, row.item.clone()).key(row.key)
                     })),
             )
             .when_some(caption, |parent, caption| {

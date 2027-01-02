@@ -315,7 +315,7 @@ impl RenderOnce for Well {
                                         shared.group,
                                     )
                                     .label(chip.label.clone())
-                                    .layout_id(chip.layout_id.clone())
+                                    .layout_id(chip.layout_id)
                                     .on_action({
                                         let callback = shared.on_action.clone();
                                         move |event| callback.call(event)

@@ -126,7 +126,7 @@ fn draw_candidate(candidate: ItemLabel) -> AnyElement {
     ComboboxItem::new()
         .key(candidate.value.clone())
         .look(Look::new().h_auto().py_1p5())
-        .value(candidate.value.clone())
+        .value(candidate.value)
         .child(
             PersonAvatar::new(person)
                 .size(AvatarSize::Sm)

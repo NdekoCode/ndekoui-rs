@@ -228,7 +228,7 @@ impl RenderOnce for VideoPlayer03 {
                                 )
                                 .child(
                                     Switch::new()
-                                        .id(switch_id.clone())
+                                        .id(switch_id)
                                         .checked(has_backdrop())
                                         .on_checked_change(move |next| has_backdrop.set(next)),
                                 ),

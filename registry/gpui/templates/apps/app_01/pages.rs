@@ -445,7 +445,7 @@ impl RenderOnce for PlaylistPage {
                     .cover(
                         MeshTile::new()
                             .look(Look::new().size_40().rounded(theme().radius_xl))
-                            .seed(name.clone())
+                            .seed(name)
                             .into_any_element(),
                     )
                     .child(PlayAll::new(store, tracks.clone()))

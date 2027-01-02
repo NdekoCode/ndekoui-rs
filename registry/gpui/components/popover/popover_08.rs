@@ -87,7 +87,7 @@ impl RenderOnce for Popover08 {
         let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);
         let disabled = !has_message;
         let update_message = move |value: String| {
-            message.set(value.clone());
+            message.set(value);
             is_sent.set(false);
         };
         let send_feedback = move |_: FormEvent| {

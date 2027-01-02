@@ -1051,7 +1051,7 @@ impl RenderOnce for ConversationList {
         let entry_rows = entry_list.rows();
         let shown_list_mark = is_list_mounted().then(|| list_mark.clone());
 
-        let focus_mark = list_mark.clone();
+        let focus_mark = list_mark;
         let focus_row = move |id: &'static str, action: &'static str| {
             focus_id.set(Some(id));
             if is_demonstrated {
@@ -1270,7 +1270,7 @@ impl RenderOnce for ConversationList {
                     .child(
                         Input::new()
                             .look(Look::new().pl_8().pr_8())
-                            .id(search_id.clone())
+                            .id(search_id)
                             .r#type("search")
                             .size(ControlSize::Sm)
                             .value(typed)

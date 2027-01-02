@@ -315,7 +315,7 @@ impl RenderOnce for QuotedEntry {
                                 AnimatedSize::new().child(
                                     QuoteText::new(event.quote)
                                         .is_open(open)
-                                        .text_id(text_id.clone())
+                                        .text_id(text_id)
                                         .on_clamp_change(move |overflows: bool| {
                                             is_clamped.set(overflows)
                                         }),

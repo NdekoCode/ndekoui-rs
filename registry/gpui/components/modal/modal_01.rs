@@ -774,7 +774,7 @@ impl RenderOnce for InvitationRow {
                             )
                             .child(
                                 RevokeButton::new()
-                                    .email(invitation.email.clone())
+                                    .email(invitation.email)
                                     .on_revoke(move |_| on_revoke.call(revoke_id.clone())),
                             ),
                     ),
@@ -839,7 +839,7 @@ impl RenderOnce for InvitationRows {
             .role(Role::List)
             .children(rows.into_iter().map(|row| {
                 InvitationRow::new(row.item, row.presence, motion)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .on_resend({
                         let on_resend = on_resend.clone();
                         move |event| on_resend.call(event)
@@ -1011,7 +1011,7 @@ impl RenderRoots for InvitePeople {
             prevent_default();
             start_send(sent_on_submit.clone());
         };
-        let sent_on_shortcut = sendable.clone();
+        let sent_on_shortcut = sendable;
         Roots::new()
             .child(
                 ModalHeader::new()
@@ -1047,7 +1047,7 @@ impl RenderRoots for InvitePeople {
                                         .on_submit_shortcut(move |_| start_send(
                                             sent_on_shortcut.clone(),
                                         ))
-                                        .described_by(summary_id.clone())
+                                        .described_by(summary_id)
                                         .is_invalid(has_invalid)
                                         .trailing(
                                             RoleSelect::new(TEAM_ROLES)

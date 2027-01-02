@@ -105,7 +105,7 @@ impl RenderOnce for Input24 {
         let swap_variants = swap_variants_of(should_reduce_motion());
         let has_value = !project_name().is_empty();
         let presence = use_presence(window, cx, has_value, swap_variants);
-        let change_project_name = { move |value: String| project_name.set(value.clone()) };
+        let change_project_name = { move |value: String| project_name.set(value) };
         let clear_project_name = move |_| {
             project_name.set("".to_string());
             if let Some(element) = input_ref() {

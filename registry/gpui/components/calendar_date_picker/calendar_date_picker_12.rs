@@ -96,7 +96,7 @@ fn year_select(props: DropdownProps) -> AnyElement {
                         .key(option.value)
                         .value(option.value.to_string())
                         .disabled(option.disabled)
-                        .child(option.label.clone())
+                        .child(option.label)
                 })),
         )
         .into_any_element()

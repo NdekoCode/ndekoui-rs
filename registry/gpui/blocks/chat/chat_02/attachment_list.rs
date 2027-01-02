@@ -193,7 +193,7 @@ impl RenderOnce for AttachmentItem {
                                     .line_height(rems(1.0))
                                     .font_weight(FontWeight::MEDIUM),
                             )
-                            .child(attachment.name.clone()),
+                            .child(attachment.name),
                     )
                     .child(
                         div()
@@ -285,7 +285,7 @@ impl RenderOnce for AttachmentList {
             .aria_label("Attachments")
             .children(rows.into_iter().map(|row| {
                 AttachmentItem::new(row.item, row.presence, motion)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .on_remove({
                         let on_remove = on_remove.clone();
                         move |event| on_remove.call(event)

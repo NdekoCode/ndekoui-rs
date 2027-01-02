@@ -270,7 +270,7 @@ impl RenderOnce for Chat {
             .child(thread)
             .child(suggestions(phase, ask))
             .child(
-                Composer::new(state.draft.clone(), change_draft, send)
+                Composer::new(state.draft, change_draft, send)
                     .can_send(can_send)
                     .is_demonstrating(is_autoplaying)
                     .is_send_pressed(session.pressed() == Some("send")),

@@ -366,7 +366,7 @@ impl RenderOnce for BodySwap {
                 .child(
                     DialogClose::new()
                         .look(close_look)
-                        .id(entry.close_id.clone())
+                        .id(entry.close_id)
                         .child("Close"),
                 )
                 .carried(presence)

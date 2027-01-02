@@ -81,7 +81,7 @@ impl RenderOnce for DraggableEvent {
 
         let style = height_style_of(height);
         div().look(cn([style, Look::new()])).child(
-            EventItem::new(event.clone(), view)
+            EventItem::new(event, view)
                 .show_time(show_time)
                 .is_first_day(is_first_day)
                 .is_last_day(is_last_day)

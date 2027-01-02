@@ -167,7 +167,7 @@ impl RenderOnce for PartOption {
                             .line_height(rems(1.0))
                             .font_weight(FontWeight::MEDIUM),
                     )
-                    .child(choice.label.clone()),
+                    .child(choice.label),
             )
     }
 }

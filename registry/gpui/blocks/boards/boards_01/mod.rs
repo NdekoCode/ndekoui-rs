@@ -163,7 +163,7 @@ impl RenderOnce for Boards01 {
                     return hits;
                 }
                 if moved_lane.cloned() {
-                    last_over_id.set(Some(args.active.clone()));
+                    last_over_id.set(Some(args.active));
                 }
                 let Some(id) = last_over_id.cloned() else {
                     return Vec::new();

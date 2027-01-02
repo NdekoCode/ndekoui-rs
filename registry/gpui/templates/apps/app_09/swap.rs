@@ -198,11 +198,7 @@ impl RenderOnce for SwapPage {
                         div()
                             .look(Look::new().flex().flex_col().gap_1p5())
                             .child(DetailRow::new().label("Rate").value(quote.rate.clone()))
-                            .child(
-                                DetailRow::new()
-                                    .label("Fees, included")
-                                    .value(quote.fee.clone()),
-                            ),
+                            .child(DetailRow::new().label("Fees, included").value(quote.fee)),
                     )
                     .child(
                         Button::new()

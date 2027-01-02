@@ -11,12 +11,9 @@ fn mark_look() -> Look {
 
 fn part_of(part: MarkedPart) -> AnyElement {
     if part.is_match {
-        return div()
-            .look(mark_look())
-            .child(part.text.clone())
-            .into_any_element();
+        return div().look(mark_look()).child(part.text).into_any_element();
     }
-    SharedString::from(part.text.clone()).into_any_element()
+    SharedString::from(part.text).into_any_element()
 }
 
 pub struct MarkedText {

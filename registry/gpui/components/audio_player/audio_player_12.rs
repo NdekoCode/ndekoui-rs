@@ -195,7 +195,7 @@ impl RenderOnce for AudioPlayer12 {
                     )
                     .child(
                         Switch::new()
-                            .id(switch_id.clone())
+                            .id(switch_id)
                             .checked(is_on())
                             .on_checked_change(move |next| is_on.set(next)),
                     ),

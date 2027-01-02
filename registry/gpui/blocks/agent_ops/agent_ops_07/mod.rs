@@ -396,7 +396,7 @@ impl RenderOnce for AgentOps07 {
                         ),
                 )
                 .child(
-                    ReviewPanel::new(state.clone())
+                    ReviewPanel::new(state)
                         .pressed(pressed)
                         .on_publish(publish)
                         .on_close(close_review),

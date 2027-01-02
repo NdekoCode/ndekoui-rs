@@ -327,7 +327,7 @@ impl RenderOnce for KanbanBoard {
                     return hits;
                 }
                 if has_crossed.cloned() {
-                    last_over.set(Some(args.active.clone()));
+                    last_over.set(Some(args.active));
                 }
                 let Some(id) = last_over.cloned() else {
                     return Vec::new();

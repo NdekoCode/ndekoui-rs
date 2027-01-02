@@ -99,7 +99,7 @@ impl RenderOnce for InviteRow {
                 div().look(Look::new().w(rems(7.0)).flex_shrink_0()).child(
                     ChoiceSelect::new(&ROLES)
                         .label(format!("Role of person {position}"))
-                        .value(invite.role.clone())
+                        .value(invite.role)
                         .on_change({
                             move |next: String| {
                                 session.change_invite(id, |invite| invite.role = next);

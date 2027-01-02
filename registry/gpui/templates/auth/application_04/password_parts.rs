@@ -348,7 +348,7 @@ impl RenderOnce for PasswordRules {
                             .id(rule.id)
                             .look(rule_look_of(rule.is_met))
                             .child(RuleMark::new().is_met(rule.is_met))
-                            .child(rule.label.clone())
+                            .child(rule.label)
                     })),
             )
             .child(div().look(Look::new().sr_only()).child(met_count_label))

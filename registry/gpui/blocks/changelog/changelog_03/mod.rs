@@ -407,7 +407,7 @@ impl RenderOnce for Changelog03 {
                                             .child(DismissPlace::new(trigger_place_id))
                                             .child(
                                                 Button::new()
-                                                    .id(trigger_id.clone())
+                                                    .id(trigger_id)
                                                     .look(trigger_look)
                                                     .r#type("button")
                                                     .variant(ButtonVariant::Outline)

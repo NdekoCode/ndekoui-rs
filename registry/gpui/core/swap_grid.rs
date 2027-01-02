@@ -534,7 +534,7 @@ impl RenderOnce for SwapTile {
             }
         });
         let slid = self.slide.item(&id).held(is_dragging);
-        let key_id = id.clone();
+        let key_id = id;
         let key_focus = focus.clone();
         div()
             .id("tile")

@@ -584,9 +584,8 @@ impl RenderOnce for Messages {
                     )
                     .child(CustomerBubble::new(ticket))
                     .children(
-                        rows.into_iter().map(|row| {
-                            MessageRow::new(row.item.1, row.presence).key(row.key.clone())
-                        }),
+                        rows.into_iter()
+                            .map(|row| MessageRow::new(row.item.1, row.presence).key(row.key)),
                     ),
             )
             .child(follow.probe())

@@ -79,12 +79,9 @@ fn current_look_of(is_current: bool) -> Look {
 
 fn part_of(part: MarkedPart) -> AnyElement {
     if part.is_match {
-        return div()
-            .look(mark_look())
-            .child(part.text.clone())
-            .into_any_element();
+        return div().look(mark_look()).child(part.text).into_any_element();
     }
-    SharedString::from(part.text.clone()).into_any_element()
+    SharedString::from(part.text).into_any_element()
 }
 
 struct Marked {
@@ -330,12 +327,12 @@ impl RenderOnce for DocsNav {
                     .child(
                         Input::new()
                             .look(Look::new().pl_8().pr_8())
-                            .id(search_id.clone())
+                            .id(search_id)
                             // Drawn last, the field of the sheet is the one that answers.
                             .data("docs-search", true)
                             .r#type("search")
                             .placeholder("Search the docs")
-                            .value(query.clone())
+                            .value(query)
                             .on_value_change(move |value: String| on_search.call(value))
                             .on_key_down(clear_on_escape),
                     )

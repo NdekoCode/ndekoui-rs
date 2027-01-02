@@ -1672,7 +1672,7 @@ impl RenderOnce for AttachmentTile {
         if is_image {
             let image_label = format!("{}, {detail}", attachment.name);
             let has_preview = attachment.preview.is_some();
-            let thumbnail = attachment.preview.clone().map(thumbnail_of);
+            let thumbnail = attachment.preview.map(thumbnail_of);
             return div()
                 .look(Look::new().group("tile").relative().size_11())
                 .child(
@@ -1750,7 +1750,7 @@ impl RenderOnce for AttachmentTile {
                                     .line_height(rems(1.0))
                                     .font_weight(FontWeight::MEDIUM),
                             )
-                            .child(attachment.name.clone()),
+                            .child(attachment.name),
                     )
                     .child(
                         div()
@@ -1884,7 +1884,7 @@ impl RenderOnce for AttachmentList {
             .aria_label("Attachments")
             .children(rows.into_iter().map(|row| {
                 AttachmentRow::new(row.item, row.presence)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .disabled(is_busy)
                     .on_remove(remove)
             }))
@@ -2269,7 +2269,7 @@ impl RenderOnce for NoticeRow {
                     .look(Look::new().mt_0p5().flex_shrink_0())
                     .child(notice_icon_of(notice.tone)),
             )
-            .child(notice.text.clone())
+            .child(notice.text)
             .carried(presence)
     }
 }
@@ -2295,7 +2295,7 @@ impl RenderOnce for NoticeLine {
         let rows = list.rows();
         AnimatedSize::new().children(
             rows.into_iter()
-                .map(|row| NoticeRow::new(row.item, row.presence).key(row.key.clone())),
+                .map(|row| NoticeRow::new(row.item, row.presence).key(row.key)),
         )
     }
 }

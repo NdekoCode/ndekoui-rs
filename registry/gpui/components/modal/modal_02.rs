@@ -668,7 +668,7 @@ impl RenderOnce for SeatMeter {
                     .capacity(capacity)
                     .used(used)
                     .reserved(reserved)
-                    .label_id(label_id.clone()),
+                    .label_id(label_id),
             )
     }
 }
@@ -796,8 +796,7 @@ impl RenderRoots for InviteWithSeats {
                     )
                     .child(div().look(recent_list_look()).role(Role::List).children(
                         rows.into_iter().map(|row| {
-                            RecentRow::new(row.item, row.presence, row_variants)
-                                .key(row.key.clone())
+                            RecentRow::new(row.item, row.presence, row_variants).key(row.key)
                         }),
                     )),
             )

@@ -660,7 +660,7 @@ impl RenderOnce for InviteInput {
                     .r#type("email")
                     .aria_label(label)
                     .placeholder("teammate@fernhill.studio")
-                    .value(row.email.clone())
+                    .value(row.email)
                     .readonly(is_locked)
                     .on_value_change(change_email)
                     .on_mounted(focus_on_mount),

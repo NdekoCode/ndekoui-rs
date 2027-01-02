@@ -460,7 +460,7 @@ impl RenderRoots for ConversationView {
         let list_rows = rows.rows();
         let segments = stream.segments.clone();
         let stream_to_send = stream.clone();
-        let stream_to_stop = stream.clone();
+        let stream_to_stop = stream;
         let page = conversation.page;
         let target = SendTarget {
             conversation_id: conversation.id.clone(),
@@ -550,7 +550,7 @@ impl RenderRoots for ConversationView {
                                                             segments.clone(),
                                                             feedback,
                                                         )
-                                                        .key(row.key.clone())
+                                                        .key(row.key)
                                                 }),
                                         ),
                                 )

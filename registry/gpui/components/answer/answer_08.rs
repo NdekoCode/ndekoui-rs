@@ -858,11 +858,11 @@ impl RenderOnce for CodeLine {
                 div()
                     .look(Look::new().pr_3().whitespace_nowrap())
                     .child("")
-                    .children(tokens.into_iter().map(|token| {
-                        div()
-                            .look(token_tone_of(token.kind))
-                            .child(token.text.clone())
-                    }))
+                    .children(
+                        tokens
+                            .into_iter()
+                            .map(|token| div().look(token_tone_of(token.kind)).child(token.text)),
+                    )
                     .when(is_error_line, |parent| {
                         parent.child(
                             div()

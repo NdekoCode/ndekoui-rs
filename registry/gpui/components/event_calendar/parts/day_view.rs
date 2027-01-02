@@ -54,7 +54,7 @@ fn all_day_item(
     let is_last_day = is_same_day(current_date, event.end);
     let on_click = event_click(on_event_select, event.clone());
     let key = format!("spanning-{}", event.id);
-    EventItem::new(event.clone(), CalendarView::Month)
+    EventItem::new(event, CalendarView::Month)
         .key(key)
         .on_click(move |event| on_click.call(event))
         .is_first_day(is_first_day)

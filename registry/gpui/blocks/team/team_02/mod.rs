@@ -822,7 +822,7 @@ impl RenderOnce for Team02 {
                                                         current_open_tasks.clone(),
                                                         actions.clone(),
                                                     )
-                                                    .key(row.key.clone())
+                                                    .key(row.key)
                                                     .on_resend(resend)
                                                     .on_revoke(revoke)
                                             }),

@@ -268,7 +268,7 @@ impl RenderOnce for Banner10 {
                                                         .child(
                                                             html::inline()
                                                                 .look(Look::new().px_2())
-                                                                .child(countdown.seconds.clone())
+                                                                .child(countdown.seconds)
                                                                 .child(
                                                                     div()
                                                                         .look(Look::new().text_color(theme().muted_foreground))

@@ -99,7 +99,7 @@ impl RenderRoots for AuditPage {
                                 .child(
                                     Badge::new()
                                         .variant(BadgeVariant::Secondary)
-                                        .child(line.area.clone()),
+                                        .child(line.area),
                                 )
                         })),
                 )

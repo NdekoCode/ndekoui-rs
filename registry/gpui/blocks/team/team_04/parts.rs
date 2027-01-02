@@ -474,7 +474,7 @@ impl RenderOnce for SlidingFigure {
         div().look(looks).children(rows.into_iter().map(|row| {
             FigureRow::new(row.presence, motion)
                 .key(row.key.to_string())
-                .text(row.item.to_string())
+                .text(row.item)
         }))
     }
 }

@@ -425,7 +425,7 @@ impl RenderOnce for TileGrid {
             )
             .children(tile_rows.into_iter().map(|row| {
                 TileRow::new(row.item, row.presence, tile_motion)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .on_remove({
                         let on_remove = on_remove.clone();
                         move |event| on_remove.call(event)
@@ -539,7 +539,7 @@ impl RenderOnce for Thumbnail {
                         .rounded_inherit(),
                 )
                 .role(Role::Image)
-                .aria_label(tile.name.clone())
+                .aria_label(tile.name)
                 .child(
                     ImageIcon::new().look(
                         Look::new()
@@ -558,7 +558,7 @@ impl RenderOnce for Thumbnail {
                 background_of(&url),
             ]))
             .role(Role::Image)
-            .aria_label(tile.name.clone())
+            .aria_label(tile.name)
             .into_any_element()
     }
 }

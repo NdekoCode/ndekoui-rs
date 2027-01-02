@@ -1392,7 +1392,7 @@ impl RenderOnce for TemplateList {
                     .child(
                         Input::new()
                             .look(Look::new().pl_8())
-                            .id(search_id.clone())
+                            .id(search_id)
                             .r#type("search")
                             .value(typed.clone())
                             .on_value_change(move |next: String| query.set(next))

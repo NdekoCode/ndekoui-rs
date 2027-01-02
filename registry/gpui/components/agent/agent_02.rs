@@ -1681,7 +1681,7 @@ impl RenderOnce for ApprovalMarker {
                             .look(Look::new().relative())
                             .children(rows.into_iter().map(|row| {
                                 ApprovalCard::new(row.item, row.presence, fade_presence(), series)
-                                    .key(row.key.clone())
+                                    .key(row.key)
                                     .agent_name(agent_name.clone())
                                     .on_approve({
                                         let on_approve = on_approve.clone();
@@ -1782,7 +1782,7 @@ impl RenderOnce for ApprovalCard {
                     )
                     .child(approval.title.clone()),
             )
-            .when_some(approval.detail.clone(), |parent, detail| {
+            .when_some(approval.detail, |parent, detail| {
                 parent.child(
                     div()
                         .look(

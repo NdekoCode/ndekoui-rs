@@ -446,7 +446,7 @@ impl RenderOnce for SecretPanel {
                                         .text_size(px(13.0)),
                                 ]),
                             )
-                            .child(secret.value.clone()),
+                            .child(secret.value),
                     )
                     .child(
                         Button::new()

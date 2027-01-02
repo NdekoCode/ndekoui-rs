@@ -170,7 +170,7 @@ impl RenderOnce for InvitePopover {
                                     )
                                     .child(
                                         Input::new()
-                                            .id(field_id.clone())
+                                            .id(field_id)
                                             .r#type("email")
                                             .placeholder("name@company.com")
                                             .value(email())

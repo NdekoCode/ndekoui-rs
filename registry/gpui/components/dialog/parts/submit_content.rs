@@ -155,7 +155,7 @@ impl RenderRoots for SubmitContent {
                     .children(label_list.into_iter().map(|row| {
                         LabelRow::new(row.presence, label_motion)
                             .key(row.key)
-                            .label(row.item.label.clone())
+                            .label(row.item.label)
                     })),
             )
     }

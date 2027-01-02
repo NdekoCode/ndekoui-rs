@@ -242,9 +242,9 @@ impl RenderOnce for Application07 {
                                                         .focus_agent_id(focus.clone()),
                                                 )
                                                 .child(
-                                                    Board::new(run.clone())
+                                                    Board::new(run)
                                                         .look(wide_look(3))
-                                                        .focus_agent_id(focus.clone())
+                                                        .focus_agent_id(focus)
                                                         .on_review(review),
                                                 ),
                                         ),

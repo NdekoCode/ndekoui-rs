@@ -482,7 +482,7 @@ impl RenderOnce for AgentOps04 {
                                                             .into_iter()
                                                             .map(|row| {
                                                                 ServerItem::new(row.item, row.presence, motion)
-                                                                    .key(row.key.clone())
+                                                                    .key(row.key)
                                                                     .pressed(pressed)
                                                                     .on_action(act)
                                                                     .on_reconnect(reconnect)
@@ -529,7 +529,7 @@ impl RenderOnce for AgentOps04 {
                             ),
                     )
                     .child(
-                        AddServerDialog::new(state.dialog.clone())
+                        AddServerDialog::new(state.dialog)
                             .pressed(pressed)
                             .on_action(act)
                             .on_test(test)

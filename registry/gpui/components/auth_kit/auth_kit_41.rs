@@ -281,7 +281,7 @@ impl RenderOnce for EventRow {
                     .child(ChevronDownIcon::new().look(cn([chevron_look(), chevron_of(is_open)]))),
             )
             .child(
-                Fold::new().open(is_open).id(details_id.clone()).child(
+                Fold::new().open(is_open).id(details_id).child(
                     div()
                         .look(
                             Look::new()

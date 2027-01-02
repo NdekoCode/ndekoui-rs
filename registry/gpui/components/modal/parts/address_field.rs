@@ -241,7 +241,7 @@ impl RenderRoots for ChipList {
         let rows = list.rows();
         Roots::new().children(rows.into_iter().map(|row| {
             AddressChip::new(row.item, row.presence, variants)
-                .key(row.key.clone())
+                .key(row.key)
                 .on_remove({
                     let on_remove = on_remove.clone();
                     move |event| on_remove.call(event)

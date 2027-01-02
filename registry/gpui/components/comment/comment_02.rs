@@ -617,7 +617,7 @@ impl RenderOnce for Comment02 {
                     .look(Look::new())
                     .role(Role::List)
                     .children(rows.into_iter().map(|row| {
-                        PostedComment::new(row.item, row.presence, row_motion).key(row.key.clone())
+                        PostedComment::new(row.item, row.presence, row_motion).key(row.key)
                     })),
             )
             .child(control::form(

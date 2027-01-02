@@ -343,7 +343,7 @@ impl RenderRoots for Orders {
                                             .line_height(rems(1.0))
                                             .tabular(),
                                     )
-                                    .child(fill.time.clone()),
+                                    .child(fill.time),
                             )
                     })),
             )

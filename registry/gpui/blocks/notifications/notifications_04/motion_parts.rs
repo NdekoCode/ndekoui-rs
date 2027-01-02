@@ -204,7 +204,7 @@ impl RenderRoots for Swap {
         let rows = list.rows();
         Roots::new().children(
             rows.into_iter()
-                .map(|row| SwapRow::new(row.item, row.presence, motion).key(row.key.clone())),
+                .map(|row| SwapRow::new(row.item, row.presence, motion).key(row.key)),
         )
     }
 }

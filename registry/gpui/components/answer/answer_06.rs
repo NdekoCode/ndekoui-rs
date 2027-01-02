@@ -1023,7 +1023,7 @@ impl RenderOnce for ArtifactPanel {
                 AnimatedSize::new().child(div().look(Look::new().relative()).children(
                     rows.into_iter().map(|row| {
                         DocumentLines::new(row.item, row.presence)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .reduces_motion(reduces_motion)
                     }),
                 )),
@@ -1509,7 +1509,7 @@ impl RenderOnce for Answer06 {
         };
         let split_panel_id = panel_id.clone();
         let handle_panel_id = panel_id.clone();
-        let sheet_panel_id = panel_id.clone();
+        let sheet_panel_id = panel_id;
         div()
             .look(own_root_look)
             .when(is_split, |parent| {

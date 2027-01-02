@@ -145,7 +145,7 @@ impl RenderOnce for Checkbox19 {
                                 div()
                                     .look(Look::new())
                                     .data("aria-hidden", true)
-                                    .child(initial.to_string()),
+                                    .child(initial),
                             )
                             .child(div().look(Look::new().sr_only()).child(day.label))
                             .into_any_element()

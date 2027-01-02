@@ -431,7 +431,7 @@ impl RenderOnce for AuthKit28 {
                                                     }
                                                 })
                                                 .on_remove({
-                                                    let email = entry.email.clone();
+                                                    let email = entry.email;
                                                     {
                                                         move |_: ()| {
                                                             entries.write().retain(|listed| listed.email != email)

@@ -388,7 +388,7 @@ impl RenderOnce for DataGrid03 {
                                     div()
                                         .look(hint_look())
                                         .role(Role::Status)
-                                        .child(notice.text.clone()),
+                                        .child(notice.text),
                                 )
                                 .child(
                                     Button::new()

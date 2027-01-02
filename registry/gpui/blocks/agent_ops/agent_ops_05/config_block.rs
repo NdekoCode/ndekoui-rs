@@ -222,11 +222,11 @@ impl RenderOnce for CodeLine {
 
         html::sentence()
             .look(look)
-            .children(tokens.into_iter().map(|token| {
-                div()
-                    .look(token_look_of(token.kind))
-                    .child(token.text.clone())
-            }))
+            .children(
+                tokens
+                    .into_iter()
+                    .map(|token| div().look(token_look_of(token.kind)).child(token.text)),
+            )
             .into_any_element()
     }
 }

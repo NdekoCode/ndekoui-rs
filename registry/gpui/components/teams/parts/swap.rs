@@ -123,7 +123,7 @@ impl RenderOnce for Swap {
         div()
             .children(rows.into_iter().map(|row| {
                 SwapRow::new(row.item, row.presence, motion)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .look(looks.clone())
             }))
             .into_any_element()

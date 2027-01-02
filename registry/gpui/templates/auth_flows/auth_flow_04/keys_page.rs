@@ -102,7 +102,7 @@ impl RenderRoots for KeyForm {
                                 )
                                 .child(secret.clone()),
                         )
-                        .child(CopyButton::new().text(secret.clone()).label("Copy the key")),
+                        .child(CopyButton::new().text(secret).label("Copy the key")),
                 )
                 .child(
                     Button::new()

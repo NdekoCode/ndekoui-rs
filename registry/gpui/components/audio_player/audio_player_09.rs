@@ -261,7 +261,7 @@ impl RenderOnce for AudioPlayer09 {
                     )
                     .child(
                         Switch::new()
-                            .id(switch_id.clone())
+                            .id(switch_id)
                             .checked(is_matched())
                             .on_checked_change(match_loudness),
                     ),

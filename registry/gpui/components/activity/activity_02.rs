@@ -431,9 +431,9 @@ impl RenderOnce for Activity02 {
             )
             .child(
                 div().look(Look::new().mt_1()).role(Role::List).children(
-                    day_rows.into_iter().map(|row| {
-                        DayGroup::new(row.item, row.presence, motion).key(row.key.clone())
-                    }),
+                    day_rows
+                        .into_iter()
+                        .map(|row| DayGroup::new(row.item, row.presence, motion).key(row.key)),
                 ),
             )
             .when(empty.is_mounted(), |parent| {

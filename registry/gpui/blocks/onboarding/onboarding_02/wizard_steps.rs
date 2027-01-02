@@ -184,7 +184,7 @@ impl RenderOnce for WorkspaceStep {
         let has_name_error = name_error.is_some();
         let has_slug_error = slug_error.is_some();
         let name = fields.name.clone();
-        let slug = fields.slug.clone();
+        let slug = fields.slug;
         let type_name = {
             let on_action = on_action.clone();
             move |value: String| {
@@ -337,7 +337,7 @@ impl RenderOnce for SourceStep {
         let connection_error = error_of(&errors, FieldName::Connection);
         let has_connection_error = connection_error.is_some();
         let picked = picked_value_of(&fields);
-        let connection = fields.connection.clone();
+        let connection = fields.connection;
         let pick = {
             let on_action = on_action.clone();
             move |value: String| {

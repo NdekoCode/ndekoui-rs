@@ -454,7 +454,7 @@ impl RenderOnce for DonePile {
                         return;
                     }
                     let wait = drain_time_of(reduces_motion);
-                    let target = range_id.clone();
+                    let target = range_id;
                     let land = {
                         let has_dropped = has_dropped;
                         let shown_id = shown_id;

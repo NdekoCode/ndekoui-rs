@@ -474,7 +474,7 @@ impl RenderOnce for ProductPreview {
                     .child(
                         Segments::new()
                             .look(Look::new().bg(theme().card))
-                            .value(current.clone())
+                            .value(current)
                             .segments(segments_of())
                             .on_value_change(move |next: String| view.set(next))
                             .label("Part of the app shown"),

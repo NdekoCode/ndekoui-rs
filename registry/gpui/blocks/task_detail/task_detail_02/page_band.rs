@@ -285,11 +285,7 @@ impl RenderOnce for PageBand {
                     .size(ButtonSize::Sm)
                     .aria_label(copy_number_label)
                     .on_click(copy_number)
-                    .child(
-                        NumberLabel::new()
-                            .is_copied(is_number_copied)
-                            .label(key.clone()),
-                    ),
+                    .child(NumberLabel::new().is_copied(is_number_copied).label(key)),
             )
             .when_some(task.parent, |element, parent| {
                 element.child(

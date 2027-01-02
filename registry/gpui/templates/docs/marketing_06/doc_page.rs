@@ -239,7 +239,7 @@ impl RenderOnce for DocPage {
                         div().look(Look::new().sticky().top_6()).child(
                             OnThisPage::new(page.sections)
                                 .active_id(active_id)
-                                .base_id(base_id.clone())
+                                .base_id(base_id)
                                 .on_jump(move |event| on_jump.call(event)),
                         ),
                     ),

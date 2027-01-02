@@ -222,7 +222,7 @@ impl RenderRoots for ProjectList {
         Roots::new().children(list_rows.into_iter().map(|row| {
             match row.item {
                 ListRow::Draft => DraftProjectRow::new(row.presence)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .on_create({
                         let on_create = on_create.clone();
                         move |event| on_create.call(event)
@@ -233,7 +233,7 @@ impl RenderRoots for ProjectList {
                     })
                     .into_any_element(),
                 ListRow::Project(project) => ProjectRow::new(project, row.presence)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .on_delete({
                         let on_delete = on_delete.clone();
                         move |event| on_delete.call(event)

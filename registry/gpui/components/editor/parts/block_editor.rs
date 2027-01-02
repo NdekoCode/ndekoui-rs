@@ -611,7 +611,7 @@ impl RenderOnce for BlockRows {
                     .when_some(on_key.clone(), |parent, on_key| {
                         parent.on_key(move |event| on_key.call(event))
                     })
-                    .children(layer.clone().clone())
+                    .children(layer.clone())
             }))
     }
 }

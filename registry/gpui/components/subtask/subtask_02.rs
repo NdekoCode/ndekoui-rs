@@ -294,7 +294,7 @@ impl RenderOnce for Subtask02 {
                     .role(Role::List)
                     .children(rows.into_iter().map(|row| {
                         EditableRow::new(row.item, row.presence, motion)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .on_toggle({
                                 move |subtask_id: String| {
                                     let next = with_toggled(&subtasks.peek(), &subtask_id);

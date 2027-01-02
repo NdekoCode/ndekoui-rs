@@ -617,7 +617,7 @@ impl RenderOnce for StepCard {
                     .look(Look::new().absolute().top_1().right_1())
                     .on_pointer_down(|_| stop_propagation())
                     .child(
-                        StepMenu::new(step.clone(), graph.clone(), lines.clone())
+                        StepMenu::new(step.clone(), graph, lines.clone())
                             .on_action(move |event| on_action.call(event))
                             .on_remove(move |event| on_remove.call(event)),
                     ),

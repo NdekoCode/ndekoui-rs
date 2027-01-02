@@ -192,7 +192,7 @@ impl RenderOnce for Keypad {
                     })
                     .child("Clear"),
             )
-            .child(PadKey::new().digit("0").value(value.clone()).on_change({
+            .child(PadKey::new().digit("0").value(value).on_change({
                 let on_change = on_change.clone();
                 move |event| on_change.call(event)
             }))

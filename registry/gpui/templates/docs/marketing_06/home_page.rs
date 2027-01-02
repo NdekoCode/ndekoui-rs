@@ -424,7 +424,7 @@ impl RenderOnce for HomePage {
                     .child(
                         SearchField::new()
                             .id(search_id)
-                            .value(query.clone())
+                            .value(query)
                             .label("Search the docs")
                             .placeholder("Search every page")
                             .size(ControlSize::Lg)
@@ -438,7 +438,7 @@ impl RenderOnce for HomePage {
                         SearchSwap::new(row.presence)
                             .key(row.key.to_string())
                             .is_searching(row.item.0)
-                            .query(row.item.1.clone())
+                            .query(row.item.1)
                             .when_some(pressed, |parent, pressed| parent.pressed(pressed))
                             .on_search({
                                 let on_search = on_search.clone();

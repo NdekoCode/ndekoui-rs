@@ -436,7 +436,7 @@ impl RenderOnce for IntegrationCard {
             "{name} needs a workspace owner to approve it. A request went to {APPROVER}. Try again once they approve."
         );
         let disconnect_label = format!("Disconnect {name}");
-        let described_id = error_id.clone();
+        let described_id = error_id;
         div()
             .look(look)
             .child(

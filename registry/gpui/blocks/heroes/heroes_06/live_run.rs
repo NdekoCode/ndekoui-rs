@@ -196,7 +196,7 @@ impl RenderOnce for PlanRow {
                             .look(Look::new().sr_only())
                             .child(format!("{step_word}: ")),
                     )
-                    .child(step.title.clone()),
+                    .child(step.title),
             )
     }
 }
@@ -441,9 +441,10 @@ impl RenderOnce for LiveRun {
                                 .role(Role::List)
                                 .aria_label("Plan")
                                 .children(
-                                    run.plan.clone().into_iter().map(|step| {
-                                        PlanRow::new(step.clone()).key(step.id.clone())
-                                    }),
+                                    run.plan
+                                        .clone()
+                                        .into_iter()
+                                        .map(|step| PlanRow::new(step.clone()).key(step.id)),
                                 ),
                         )
                         .child(
@@ -452,8 +453,7 @@ impl RenderOnce for LiveRun {
                                 .role(Role::List)
                                 .aria_label("Tool calls")
                                 .children(rows.into_iter().map(|row| {
-                                    CallItem::new(row.item, row.presence, presence)
-                                        .key(row.key.clone())
+                                    CallItem::new(row.item, row.presence, presence).key(row.key)
                                 })),
                         ),
                 )

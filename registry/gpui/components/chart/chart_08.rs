@@ -543,7 +543,7 @@ impl RenderOnce for SourceShift {
                                     .line_height(rems(1.0))
                                     .tabular(),
                             )
-                            .child(WrappingRoll::new().text(reading.detail.clone())),
+                            .child(WrappingRoll::new().text(reading.detail)),
                     ),
             )
             .child(

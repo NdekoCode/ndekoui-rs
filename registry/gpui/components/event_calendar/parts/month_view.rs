@@ -284,7 +284,7 @@ fn day_event(
             .look(Look::new().when_data("aria-hidden", |look| look.hidden()))
             .data("aria-hidden", hidden.is_some())
             .child(
-                EventItem::new(event.clone(), CalendarView::Month)
+                EventItem::new(event, CalendarView::Month)
                     .on_click(move |event| open_event.call(event))
                     .tab_index(-1)
                     .is_first_day(is_first_day)
@@ -298,7 +298,7 @@ fn day_event(
         .look(Look::new().when_data("aria-hidden", |look| look.hidden()))
         .data("aria-hidden", hidden.is_some())
         .child(
-            DraggableEvent::new(event.clone(), CalendarView::Month)
+            DraggableEvent::new(event, CalendarView::Month)
                 .on_click(move |event| open_event.call(event))
                 .is_first_day(is_first_day)
                 .is_last_day(is_last_day),

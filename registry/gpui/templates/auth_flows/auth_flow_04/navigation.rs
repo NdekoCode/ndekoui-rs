@@ -175,7 +175,7 @@ impl RenderOnce for Navigation {
                                             .text_xs()
                                             .line_height(rems(1.0)),
                                     )
-                                    .child(profile.email.clone()),
+                                    .child(profile.email),
                             ),
                     )
                     .child(

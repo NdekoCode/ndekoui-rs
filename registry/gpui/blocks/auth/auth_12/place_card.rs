@@ -217,7 +217,7 @@ impl RenderOnce for PlaceCard {
                     )
                     .child(
                         CopyButton::new()
-                            .text(link.clone())
+                            .text(link)
                             .label("Copy your invitation link"),
                     ),
             )

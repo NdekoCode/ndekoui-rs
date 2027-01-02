@@ -246,7 +246,7 @@ impl RenderOnce for Swap {
         let looks = cn([Look::new().relative().flex(), look]);
         div().look(looks).children(
             rows.into_iter()
-                .map(|row| SwapRow::new(row.item, row.presence, motion).key(row.key.clone())),
+                .map(|row| SwapRow::new(row.item, row.presence, motion).key(row.key)),
         )
     }
 }
@@ -397,7 +397,7 @@ impl RenderOnce for CountRow {
         let presence = use_row_presence(window, cx, presence, motion);
         div()
             .look(cn([Look::new().block(), presence.look()]))
-            .child(figure.text.clone())
+            .child(figure.text)
             .carried(presence)
     }
 }

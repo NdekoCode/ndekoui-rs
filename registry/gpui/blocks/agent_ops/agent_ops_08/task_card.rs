@@ -263,7 +263,7 @@ impl RenderOnce for Approval {
                         )
                         .child(
                             Input::new()
-                                .id(note_id.clone())
+                                .id(note_id)
                                 .size(ControlSize::Sm)
                                 .placeholder("What should change?")
                                 .value(note())

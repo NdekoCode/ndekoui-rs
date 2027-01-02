@@ -358,8 +358,8 @@ impl RenderOnce for Testimonials04 {
                                                 PersonTabs::new()
                                                     .look(Look::new().min_w_0().flex_1())
                                                     .active_id(active_story.id)
-                                                    .tab_id_base(id_base.clone())
-                                                    .panel_id(panel_id.clone())
+                                                    .tab_id_base(id_base)
+                                                    .panel_id(panel_id)
                                                     .on_pick(pick),
                                             )
                                             .child(

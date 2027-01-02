@@ -558,7 +558,7 @@ impl RenderOnce for RecentRow {
                                             .text_xs()
                                             .line_height(rems(1.0)),
                                     )
-                                    .child(search.scope.clone()),
+                                    .child(search.scope),
                             ),
                     )
                     .child(
@@ -747,7 +747,7 @@ impl RenderOnce for RecentSection {
                     .role(Role::List)
                     .children(recent_rows.into_iter().map(|row| {
                         RecentRow::new(row.item, row.presence, motion)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .on_run({
                                 let on_run = on_run.clone();
                                 move |event| on_run.call(event)
@@ -803,7 +803,7 @@ impl RenderRoots for RecentSearchesContent {
         let shows_matching_recent = has_query && has_matching_recent;
         let search_line = format!("Search for “{typed}”");
         let count_label = recent_count_label_of(recent.read().len());
-        let kept_text = lowered.clone();
+        let kept_text = lowered;
         let kept_scope = scope.clone();
         let keep_search = move || {
             if !has_query {
@@ -948,7 +948,7 @@ impl RenderRoots for RecentSearchesContent {
                                                                 .text_xs()
                                                                 .line_height(rems(1.0)),
                                                         )
-                                                        .child(search.scope.clone()),
+                                                        .child(search.scope),
                                                 ),
                                         )
                                     })),

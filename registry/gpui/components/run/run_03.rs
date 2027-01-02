@@ -751,9 +751,11 @@ impl RenderOnce for SentenceText {
                 div()
                     .look(Look::new().flex().flex_wrap())
                     .data("aria-hidden", true)
-                    .children(word_rows.into_iter().map(|row| {
-                        WordItem::new(row.item, row.presence, motion).key(row.key.clone())
-                    })),
+                    .children(
+                        word_rows
+                            .into_iter()
+                            .map(|row| WordItem::new(row.item, row.presence, motion).key(row.key)),
+                    ),
             )
     }
 }
@@ -791,7 +793,7 @@ impl RenderOnce for WordItem {
         let presence = use_row_presence(window, cx, presence, motion);
         div()
             .look(cn([Look::new().whitespace_nowrap(), presence.look()]))
-            .child(word.text.clone())
+            .child(word.text)
             .carried(presence)
     }
 }
@@ -1135,7 +1137,7 @@ impl RenderOnce for RunInSentences {
                     .children(sentence_rows.into_iter().map(|row| {
                         let is_dimmed = has_lifted && !is_pending(row.item.approval.as_ref());
                         SentenceItem::new(row.item, row.presence, row_motion, run)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .is_dimmed(is_dimmed)
                             .window_ms(window_ms)
                             .is_approve_pressed(is_approve_pressed)
@@ -1567,7 +1569,7 @@ impl RenderOnce for Run03 {
             .child(
                 ClockGate::new().is_active(session.is_in_view()).child(
                     RunInSentences::new(run, sentences)
-                        .title(state.title.clone())
+                        .title(state.title)
                         .on_approve(approve)
                         .on_deny(deny)
                         .window_ms(WINDOW_MS)

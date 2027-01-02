@@ -102,7 +102,7 @@ impl RenderOnce for SessionRow {
                     .child(
                         div()
                             .look(Look::new().min_w_0().flex_1().truncate())
-                            .child(session.title.clone()),
+                            .child(session.title),
                     ),
             )
             .carried(presence)
@@ -173,7 +173,7 @@ impl RenderOnce for DaySection {
                     .role(Role::List)
                     .children(rows.into_iter().map(|row| {
                         SessionRow::new(row.item, row.presence, motion)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .on_ask_again({
                                 let on_ask_again = on_ask_again.clone();
                                 move |event| on_ask_again.call(event)

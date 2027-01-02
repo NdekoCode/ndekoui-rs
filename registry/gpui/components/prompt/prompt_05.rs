@@ -1058,7 +1058,7 @@ impl RenderOnce for Prompt05 {
                             )
                             .child(
                                 GhostTextarea::new(Suggester::Email, email_handle)
-                                    .id(email_id.clone())
+                                    .id(email_id)
                                     .value(email())
                                     .on_value_change(move |text: String| email.set(text))
                                     .rows(5)
@@ -1087,7 +1087,7 @@ impl RenderOnce for Prompt05 {
                             )
                             .child(
                                 GhostTextarea::new(Suggester::Code, code_handle)
-                                    .id(code_id.clone())
+                                    .id(code_id)
                                     .value(code())
                                     .on_value_change(move |text: String| code.set(text))
                                     .monospace(true)

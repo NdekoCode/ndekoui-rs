@@ -364,7 +364,7 @@ impl RenderOnce for GoalCard {
                                         .data("aria-hidden", true),
                                 )
                             })
-                            .child(goal.time_line.clone()),
+                            .child(goal.time_line),
                     ),
             )
     }

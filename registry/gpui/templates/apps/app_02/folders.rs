@@ -370,7 +370,7 @@ impl RenderOnce for Folders {
                             .children(folders.into_iter().map(|folder| {
                                 ViewRow::new(store, View::Folder(folder.id))
                                     .key(folder.id.to_string())
-                                    .label(folder.name.clone())
+                                    .label(folder.name)
                                     .child(FolderIcon::new())
                             })),
                     ),

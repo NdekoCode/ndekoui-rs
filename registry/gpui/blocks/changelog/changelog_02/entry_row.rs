@@ -228,7 +228,7 @@ impl RenderOnce for EntryRow {
                                     .child(entry.summary),
                             )
                             .child(
-                                Fold::new().open(is_open).id(details_id.clone()).child(
+                                Fold::new().open(is_open).id(details_id).child(
                                     div()
                                         .look(
                                             Look::new()

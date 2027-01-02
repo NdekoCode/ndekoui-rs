@@ -323,7 +323,7 @@ impl RenderOnce for TaskDetail03 {
                                                     .child(
                                                         TabsPanel::new()
                                                             .value(ACTIVITY_TAB)
-                                                            .child(ActivityPanel::new(current.events.clone())),
+                                                            .child(ActivityPanel::new(current.events)),
                                                     ),
                                             ),
                                     )

@@ -138,7 +138,7 @@ impl RenderOnce for Input27 {
         let swap_rows = swap.rows();
         let text = text_when(is_searching(), "Searching");
         let change_query = move |value: String| {
-            let next_query = value.clone();
+            let next_query = value;
             query.set(next_query.clone());
             is_searching.set(!next_query.is_empty());
         };

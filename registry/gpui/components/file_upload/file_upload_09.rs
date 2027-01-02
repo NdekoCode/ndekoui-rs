@@ -397,7 +397,7 @@ impl RenderOnce for FileUpload09 {
                             .into_iter()
                             .map(|row| {
                                 FileItem::new(row.item, row.presence, item_motion)
-                                    .key(row.key.clone())
+                                    .key(row.key)
                                     .on_remove({
                                         move |id: String| actions.remove_file(&id)
                                     })

@@ -186,10 +186,10 @@ impl RenderOnce for MarkedTitle {
                                 .text_color(theme().foreground)
                                 .rounded(px(3.0)),
                         )
-                        .child(part.text.clone())
+                        .child(part.text)
                         .into_any_element();
                 }
-                SharedString::from(part.text.clone()).into_any_element()
+                SharedString::from(part.text).into_any_element()
             }))
     }
 }
@@ -505,7 +505,7 @@ impl RenderOnce for PageSearch {
         html::tag()
             .look(Look::new().relative().w_full())
             .on_focus_out(move |_| on_close.call(()))
-            .child(page::name_place(format!("{}-box", input_id.clone())))
+            .child(page::name_place(format!("{}-box", input_id)))
             .child(
                 html::label()
                     .look(Look::new().sr_only())
@@ -534,12 +534,12 @@ impl RenderOnce for PageSearch {
                             .pr_3()
                             .md(|look| look.text_sm().line_height(rems(1.25))),
                     )
-                    .id(input_id.clone())
+                    .id(input_id)
                     .r#type("search")
                     .role(Role::ComboBox)
                     .aria_expanded(is_listed)
                     .placeholder("Search routes, guides and help")
-                    .value(query.clone())
+                    .value(query)
                     .on_value_change(move |value: String| on_type.call(value))
                     .on_focus(move |_| on_focus.call(()))
                     .on_key_down(handle_keys),

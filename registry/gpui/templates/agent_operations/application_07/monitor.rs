@@ -454,7 +454,7 @@ impl RenderOnce for MonitorBody {
                             ),
                     ),
             )
-            .child(TimeStrip::new(run.clone()))
+            .child(TimeStrip::new(run))
             .child(
                 div()
                     .look(Look::new().flex().items_end().justify_between().gap_3())
@@ -577,13 +577,13 @@ impl RenderOnce for Monitor {
             .child(
                 Fold::new()
                     .open(is_open)
-                    .id(body_id.clone())
+                    .id(body_id)
                     .when_some(agent, |parent, agent| {
                         parent.child(MonitorBody::new(run.clone(), agent))
                     }),
             )
             .child(
-                ApprovalBlock::new(run.clone())
+                ApprovalBlock::new(run)
                     .pressed(pressed)
                     .on_decide(move |event| on_decide.call(event)),
             )

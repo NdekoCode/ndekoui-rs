@@ -336,7 +336,7 @@ impl RenderOnce for NoticeLine {
                     .look(Look::new().mt_px().flex_shrink_0())
                     .child(NoticeIcon::new(notice.tone)),
             )
-            .child(notice.text.clone())
+            .child(notice.text)
             .carried(presence)
     }
 }
@@ -641,7 +641,7 @@ impl RenderOnce for Chat02 {
                                             .into_iter()
                                             .map(|row| {
                                                 NoticeLine::new(row.item, row.presence, presence)
-                                                    .key(row.key.clone())
+                                                    .key(row.key)
                                             }),
                                     ),
                             ),

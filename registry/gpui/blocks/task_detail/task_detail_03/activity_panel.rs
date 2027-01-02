@@ -115,7 +115,7 @@ impl RenderOnce for ActivityPanel {
                         div().look(Look::new()).role(Role::List).children(
                             day.events
                                 .into_iter()
-                                .map(|event| EventRow::new(event.clone()).key(event.id.clone())),
+                                .map(|event| EventRow::new(event.clone()).key(event.id)),
                         ),
                     )
             }))

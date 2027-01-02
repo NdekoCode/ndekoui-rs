@@ -129,7 +129,7 @@ impl RenderOnce for Column {
                             .bottom_0()
                             .h(relative(0.16)),
                     )
-                    .child(div().look(cn([cn([volume_look(), ink]), cell.volume.clone()]))),
+                    .child(div().look(cn([cn([volume_look(), ink]), cell.volume]))),
             )
     }
 }

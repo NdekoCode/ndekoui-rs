@@ -1065,7 +1065,7 @@ impl RenderOnce for StatusesPage {
             .title("Statuses")
             .line("The steps a task goes through, in the order of the board")
             .child(
-                PropertyList::new(statuses.clone())
+                PropertyList::new(statuses)
                     .kind(STATUS_KIND)
                     .on_add(move |name: String| add_value_to(&mut settings.write().statuses, name)),
             )
@@ -1098,7 +1098,7 @@ impl RenderOnce for LabelsPage {
             .title("Labels")
             .line("Tags that group tasks across projects and statuses")
             .child(
-                PropertyList::new(labels.clone())
+                PropertyList::new(labels)
                     .kind(LABEL_KIND)
                     .on_add(move |name: String| add_value_to(&mut settings.write().labels, name)),
             )

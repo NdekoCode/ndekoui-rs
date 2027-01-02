@@ -82,7 +82,7 @@ impl RenderOnce for ValueBox {
         let tone = box_tone_of(is_active, is_read);
         let looks = cn([box_look(), tone, look]);
         let on_point = handlers.on_point.clone();
-        let on_pick = handlers.on_pick.clone();
+        let on_pick = handlers.on_pick;
 
         html::button()
             .look(looks)

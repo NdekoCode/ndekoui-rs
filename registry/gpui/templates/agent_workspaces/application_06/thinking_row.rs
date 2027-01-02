@@ -154,7 +154,7 @@ impl RenderOnce for ThinkingRow {
             choice.set(Some(next));
         };
 
-        let fold_id = panel_id.clone();
+        let fold_id = panel_id;
         div()
             .look(
                 Look::new()

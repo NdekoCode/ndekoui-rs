@@ -245,7 +245,7 @@ impl RenderOnce for TaskRow {
                 div()
                     .look(due_cell_look())
                     .role(Role::Cell)
-                    .child(DueDate::new(task.clone())),
+                    .child(DueDate::new(task)),
             )
             .carried(presence)
     }

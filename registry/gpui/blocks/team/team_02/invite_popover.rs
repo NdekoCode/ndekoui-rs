@@ -566,7 +566,7 @@ impl RenderOnce for SendButton {
                             SwapSlot::new(row.presence, label_variants)
                                 .key(row.key.to_string())
                                 .look(Look::new().whitespace_nowrap())
-                                .child(row.item.to_string())
+                                .child(row.item)
                         }),
                     )),
             )
@@ -742,11 +742,7 @@ impl RenderOnce for AddressChip {
                     .look(chip_look())
                     .color(css_color(look.color))
                     .children(glyph)
-                    .child(
-                        div()
-                            .look(Look::new().truncate())
-                            .child(entry.email.clone()),
-                    )
+                    .child(div().look(Look::new().truncate()).child(entry.email))
                     .when(has_hint, |parent| {
                         parent.child(div().look(Look::new().sr_only()).child(look.hint))
                     })
@@ -808,7 +804,7 @@ impl RenderRoots for AddressList {
         slide.follow(&layout, &LAYOUT_TRANSITION, reduce);
         Roots::new().children(rows.into_iter().map(|row| {
             AddressChip::new(row.item, row.presence, motion, slide)
-                .key(row.key.clone())
+                .key(row.key)
                 .on_remove({
                     let on_remove = on_remove.clone();
                     move |event| on_remove.call(event)
@@ -879,7 +875,7 @@ impl RenderOnce for SummaryNote {
                                 div()
                                     .id(line.text.clone())
                                     .look(summary_look_of(line.is_error))
-                                    .child(line.text.clone())
+                                    .child(line.text)
                             })),
                     )
                 }),
@@ -1169,7 +1165,7 @@ impl RenderOnce for InvitePopover {
                                                             html::input()
                                                                 .look(input_look())
                                                                 .on_mounted(move |event| input_ref.set(Some(event)))
-                                                                .id(input_id.clone())
+                                                                .id(input_id)
                                                                 .r#type("text")
                                                                 .value(current_draft)
                                                                 .aria_invalid(invalid_mark.is_some())
@@ -1190,7 +1186,7 @@ impl RenderOnce for InvitePopover {
                                                         ),
                                                 ),
                                         )
-                                        .child(SummaryNote::new(summary).id(summary_id.clone())),
+                                        .child(SummaryNote::new(summary).id(summary_id)),
                                 )
                                 .child(
                                     div()

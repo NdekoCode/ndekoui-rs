@@ -251,7 +251,7 @@ impl RenderOnce for GlobeStage {
         use_reactive_effect(
             window,
             cx,
-            (is_turning, is_active, facing_key.clone(), target),
+            (is_turning, is_active, facing_key, target),
             move |(is_turning, is_active, facing_key, target)| {
                 clear_kept(&turn_timer);
                 let should_wait = is_turning && is_active;

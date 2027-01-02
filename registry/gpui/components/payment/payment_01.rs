@@ -437,7 +437,7 @@ impl RenderOnce for Payment01 {
                                         Input::new()
                                             .look(Look::new().tabular())
                                             .placeholder("123")
-                                            .value(current.code.clone())
+                                            .value(current.code)
                                             .on_focus(move |_| is_turned.set(true))
                                             .on_blur(move |_| is_turned.set(false))
                                             .on_value_change(move |typed: String| {

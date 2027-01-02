@@ -230,7 +230,7 @@ impl RenderOnce for Chat03 {
         );
         let tool_rows = tool_list.rows();
         let answer_presence = use_presence(window, cx, is_finished, row_motion);
-        let segments = reasoning_stream.segments.clone();
+        let segments = reasoning_stream.segments;
 
         div()
             .look(

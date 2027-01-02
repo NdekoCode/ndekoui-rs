@@ -298,7 +298,7 @@ impl RenderOnce for AccountMenu {
                     .look(Look::new().using(|look, vars| look.w(vars.px("anchor-width"))))
                     .child(
                         DropdownMenuRadioGroup::new()
-                            .value(account.clone())
+                            .value(account)
                             .on_value_change(move |next: String| on_change.call(next))
                             .children(ACCOUNTS.into_iter().map(|option| {
                                 DropdownMenuRadioItem::new()

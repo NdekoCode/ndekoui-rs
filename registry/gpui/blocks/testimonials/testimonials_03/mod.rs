@@ -133,7 +133,7 @@ impl RenderOnce for Testimonials03 {
                 .transition(Moves::MOVE, 200, Curve::OutStrong),
             chevron_turn_of(is_open),
         ]);
-        let id = note_id.clone();
+        let id = note_id;
         let toggle_note = move |_| {
             let next = toggled_of(is_open);
             note_state.set(next);

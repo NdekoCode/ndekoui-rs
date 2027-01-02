@@ -107,7 +107,7 @@ impl RenderOnce for SwapText {
         div().look(looks).children(swap_rows.into_iter().map(|row| {
             SwapRow::new(row.presence, variants)
                 .key(row.key.clone())
-                .text(row.item.to_string())
+                .text(row.item)
         }))
     }
 }

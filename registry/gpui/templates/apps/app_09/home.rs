@@ -117,11 +117,7 @@ impl RenderOnce for TokenButton {
                                 .look(Look::new().font_weight(FontWeight::MEDIUM))
                                 .child(row.worth.clone()),
                         )
-                        .child(
-                            div()
-                                .look(change_look_of(row.is_up))
-                                .child(row.change.clone()),
-                        ),
+                        .child(div().look(change_look_of(row.is_up)).child(row.change)),
                 ),
         )
     }

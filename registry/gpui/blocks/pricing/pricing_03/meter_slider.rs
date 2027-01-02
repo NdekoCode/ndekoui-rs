@@ -216,7 +216,7 @@ impl RenderOnce for TickRow {
             .children(
                 list.rows()
                     .into_iter()
-                    .map(|row| TickAnchor::new(row.item, row.presence).key(row.key.clone())),
+                    .map(|row| TickAnchor::new(row.item, row.presence).key(row.key)),
             )
     }
 }

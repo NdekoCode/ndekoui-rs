@@ -420,7 +420,7 @@ impl RenderOnce for FieldRow {
                     .child(
                         Fold::new().open(needs_look).child(
                             FlaggedBody::new(field)
-                                .value(value.clone())
+                                .value(value)
                                 .is_pressed(is_pressed)
                                 .on_confirm(move |event| on_confirm.call(event))
                                 .on_edit(move |event| on_edit.call(event)),

@@ -620,7 +620,7 @@ impl RenderOnce for ServerRow {
                 Fold::new()
                     .look(Look::new().pl_10())
                     .open(is_open)
-                    .id(panel_id.clone())
+                    .id(panel_id)
                     .child(
                         div()
                             .look(Look::new().flex().flex_col().gap_1().pt_2())

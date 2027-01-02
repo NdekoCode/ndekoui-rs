@@ -78,7 +78,7 @@ impl RenderOnce for HandoffLine {
                     .whitespace_nowrap(),
             )
             .child(div().look(Look::new().sr_only()).child(line.clone()))
-            .child(Swap::new().swap_key(line.clone()).content(move || {
+            .child(Swap::new().swap_key(line).content(move || {
                 div()
                     .look(Look::new().flex().items_center())
                     .child(

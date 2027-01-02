@@ -859,7 +859,7 @@ impl RenderOnce for Docs01 {
                                                     .child(
                                                         OnThisPage::new()
                                                             .active_id(active_id())
-                                                            .base_id(base_id.clone())
+                                                            .base_id(base_id)
                                                             .on_jump(jump_to),
                                                     ),
                                             ),

@@ -139,7 +139,7 @@ impl RenderOnce for AskBar {
                             .child(
                                 Input::new()
                                     .look(Look::new().h_10().rounded(theme().radius_lg).pl_9())
-                                    .id(field_id.clone())
+                                    .id(field_id)
                                     .placeholder("Ask about your runs, tasks and spend")
                                     .value(question)
                                     .on_value_change(move |event| on_type.call(event)),

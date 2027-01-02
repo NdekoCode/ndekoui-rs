@@ -365,7 +365,7 @@ impl RenderOnce for SortableTaskCard {
                         .aria_disabled(false)
                         .aria_pressed(sortable.aria_pressed())
                         .aria_label(label)
-                        .child(TaskCardBody::new(task.clone()))
+                        .child(TaskCardBody::new(task))
                         .carried(sortable.handle())
                         .carried(sortable),
                 )

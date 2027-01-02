@@ -600,7 +600,7 @@ impl RenderOnce for Notes02 {
                             })
                             .on_change(move |next: StickyNote| change(next.id, next))
                             .on_remove({
-                                let note = note.clone();
+                                let note = note;
                                 move |_| remove(note.clone())
                             })
                     }))

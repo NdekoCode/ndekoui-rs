@@ -358,7 +358,7 @@ impl RenderOnce for CardForm {
                         .child(
                             CardInput::new(CardField::Cvc, errors)
                                 .label("Security code")
-                                .value(draft.cvc.clone())
+                                .value(draft.cvc)
                                 .placeholder("123")
                                 .autocomplete("cc-csc")
                                 .max_length(4)
@@ -539,7 +539,7 @@ impl RenderOnce for PaymentMethod {
             )
             .child(
                 Fold::new().open(state.is_editing_card).child(
-                    CardForm::new(state.clone())
+                    CardForm::new(state)
                         .on_action(move |event| on_action.call(event))
                         .on_save(move |event| on_save.call(event))
                         .on_close(move |event| on_toggle.call(event)),

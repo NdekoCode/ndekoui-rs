@@ -484,7 +484,7 @@ impl RenderOnce for SendButton {
                             SwapSlot::new(row.presence, label_variants)
                                 .key(row.key.to_string())
                                 .look(Look::new().whitespace_nowrap())
-                                .child(row.item.to_string())
+                                .child(row.item)
                         }),
                     )),
             )
@@ -683,7 +683,7 @@ impl RenderOnce for SummaryNote {
                                 div()
                                     .id(line.text.clone())
                                     .look(summary_look_of(line.state))
-                                    .child(line.text.clone())
+                                    .child(line.text)
                             })),
                     )
                 }),
@@ -1050,7 +1050,7 @@ impl RenderOnce for InviteSheet {
                                                                 )
                                                                 .child(
                                                                     EmailChipsField::new(chips)
-                                                                        .id(field_id.clone())
+                                                                        .id(field_id)
                                                                         .draft(draft())
                                                                         .is_invalid(has_invalid)
                                                                         .described_by(summary_id.clone())
@@ -1058,7 +1058,7 @@ impl RenderOnce for InviteSheet {
                                                                         .on_commit(commit)
                                                                         .on_remove(remove_email),
                                                                 )
-                                                                .child(SummaryNote::new(summary).id(summary_id.clone())),
+                                                                .child(SummaryNote::new(summary).id(summary_id)),
                                                         )
                                                         .child(RoleChoice::new(role))
                                                         .child(

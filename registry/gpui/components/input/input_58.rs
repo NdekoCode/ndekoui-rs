@@ -177,7 +177,7 @@ impl RenderOnce for Input58 {
                     .children(tag_rows.into_iter().map(|row| {
                         TagRow::new(row.presence, tag_motion)
                             .key(row.key.clone())
-                            .tag(row.item.clone())
+                            .tag(row.item)
                             .on_remove(remove_tag)
                     })),
             )

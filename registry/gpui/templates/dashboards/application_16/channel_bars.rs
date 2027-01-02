@@ -336,7 +336,7 @@ impl RenderOnce for ChannelBars {
                             .aria_min_numeric_value(0f64)
                             .aria_max_numeric_value((last_month) as f64)
                             .aria_numeric_value((reading.shown_index) as f64)
-                            .aria_value(caption.clone())
+                            .aria_value(caption)
                             .on_mounted(move |event| reading.mount(event))
                             .on_pointer_move(move |event| reading.read_from_pointer(event))
                             .on_pointer_leave(move |_| reading.stop_reading())

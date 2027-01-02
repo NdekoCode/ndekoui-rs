@@ -120,7 +120,7 @@ impl RenderOnce for CountUp {
         use_reactive_effect(
             window,
             cx,
-            (is_loaded, reduces_motion, value, format, suffix.clone()),
+            (is_loaded, reduces_motion, value, format, suffix),
             move |(is_loaded, reduces_motion, value, format, suffix)| {
                 let earlier = std::mem::take(&mut *running.write());
                 if let Some(earlier) = earlier {

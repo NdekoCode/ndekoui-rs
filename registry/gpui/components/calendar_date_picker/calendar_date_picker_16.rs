@@ -121,7 +121,7 @@ impl RenderOnce for CalendarDatePicker16 {
                             .child(
                                 Input::new()
                                     .look(date_input_look())
-                                    .id(id.clone())
+                                    .id(id)
                                     .r#type("date")
                                     .value(input_value())
                                     .on_value_change(type_date),

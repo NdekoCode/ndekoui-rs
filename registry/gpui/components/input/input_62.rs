@@ -205,8 +205,8 @@ impl RenderOnce for Input62 {
             (message.tone)(),
         ]);
         let text = announcement_of(state);
-        let change_password = { move |value: String| password.set(value.clone()) };
-        let change_confirmation = { move |value: String| confirmation.set(value.clone()) };
+        let change_password = { move |value: String| password.set(value) };
+        let change_confirmation = { move |value: String| confirmation.set(value) };
         div()
             .look(Look::new().flex().w_full().max_w_80().flex_col().gap_4())
             .child(

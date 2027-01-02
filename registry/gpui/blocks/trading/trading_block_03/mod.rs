@@ -585,7 +585,7 @@ impl RenderOnce for TradingBlock03 {
                                     .price(quote.price),
                             )
                             .child(
-                                RelatedList::new(live.clone())
+                                RelatedList::new(live)
                                     .symbol(listing.symbol)
                                     .on_pick(move |next: &'static str| symbol.set(next)),
                             ),

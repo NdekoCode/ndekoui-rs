@@ -142,10 +142,11 @@ impl RenderOnce for CommentPanel {
                         .child("No comments yet. Write the first one below"),
                 )
             })
-            .child(div().look(Look::new()).role(Role::List).children(
-                rows.into_iter().map(|row| {
-                    CommentRow::new(row.item, row.presence, motion).key(row.key.clone())
-                }),
-            ))
+            .child(
+                div().look(Look::new()).role(Role::List).children(
+                    rows.into_iter()
+                        .map(|row| CommentRow::new(row.item, row.presence, motion).key(row.key)),
+                ),
+            )
     }
 }

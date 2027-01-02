@@ -623,7 +623,7 @@ impl RenderOnce for Passage {
                         if piece.is_match {
                             look = shared_word_look();
                         }
-                        div().look(look).child(piece.text.clone())
+                        div().look(look).child(piece.text)
                     })),
             )
             .child(

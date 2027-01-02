@@ -240,7 +240,7 @@ impl RenderOnce for PlanRow {
                     )
                     .child(div().look(Look::new().sr_only()).child(step_word)),
             )
-            .child(div().look(title_look).child(step.title.clone()))
+            .child(div().look(title_look).child(step.title))
     }
 }
 
@@ -360,9 +360,10 @@ impl RenderOnce for CallList {
                 div()
                     .look(Look::new().flex().flex_col())
                     .role(Role::List)
-                    .children(rows.into_iter().map(|row| {
-                        CallItem::new(row.item, row.presence, motion).key(row.key.clone())
-                    })),
+                    .children(
+                        rows.into_iter()
+                            .map(|row| CallItem::new(row.item, row.presence, motion).key(row.key)),
+                    ),
             )
     }
 }
@@ -499,9 +500,10 @@ impl RenderOnce for RunPanel {
                                 .look(Look::new().flex().flex_col())
                                 .role(Role::List)
                                 .children(
-                                    run.plan.clone().into_iter().map(|step| {
-                                        PlanRow::new(step.clone()).key(step.id.clone())
-                                    }),
+                                    run.plan
+                                        .clone()
+                                        .into_iter()
+                                        .map(|step| PlanRow::new(step.clone()).key(step.id)),
                                 ),
                         ),
                 )

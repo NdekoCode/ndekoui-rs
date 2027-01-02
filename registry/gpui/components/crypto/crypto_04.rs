@@ -291,7 +291,7 @@ impl RenderOnce for Crypto04 {
                                     .icon(
                                         Avatar::new()
                                             .look(Look::new().size_6())
-                                            .seed(contact.name.clone())
+                                            .seed(contact.name)
                                             .into_any_element(),
                                     )
                                     .on_pick(move |picked: String| address.set(picked))

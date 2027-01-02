@@ -248,7 +248,7 @@ impl RenderOnce for EstimateField {
                                     .child(
                                         Input::new()
                                             .look(Look::new().w_16().tabular())
-                                            .id(hours_id.clone())
+                                            .id(hours_id)
                                             .r#type("number")
                                             .size(ControlSize::Sm)
                                             .value(typed.hours.clone())
@@ -275,11 +275,11 @@ impl RenderOnce for EstimateField {
                                     .child(
                                         Input::new()
                                             .look(Look::new().w_16().tabular())
-                                            .id(minutes_id.clone())
+                                            .id(minutes_id)
                                             .r#type("number")
                                             .data("step", true)
                                             .size(ControlSize::Sm)
-                                            .value(typed.minutes.clone())
+                                            .value(typed.minutes)
                                             .on_value_change({
                                                 move |text: String| draft.write().minutes = text
                                             }),

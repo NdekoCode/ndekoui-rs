@@ -188,7 +188,7 @@ impl RenderOnce for TurnRow {
         if turn.role == TurnRole::Person {
             return div()
                 .look(Look::new().flex().justify_end())
-                .child(div().look(person_bubble_look()).child(turn.text.clone()))
+                .child(div().look(person_bubble_look()).child(turn.text))
                 .into_any_element();
         }
 

@@ -490,7 +490,7 @@ impl RenderOnce for AgentOps09 {
                                                         Look::new().flex().min_w_0().flex_1().flex_col().gap_4(),
                                                     )
                                                     .child(
-                                                        WellGrid::new(shared.clone())
+                                                        WellGrid::new(shared)
                                                             .preview(preview)
                                                             .dragged_field(dragged_field()),
                                                     )
@@ -592,7 +592,7 @@ impl RenderOnce for AgentOps09 {
                                                             ),
                                                     )
                                                     .child(
-                                                        PivotTableView::new(table, state.collapsed.clone())
+                                                        PivotTableView::new(table, state.collapsed)
                                                             .title(title)
                                                             .pressed(pressed)
                                                             .on_action({

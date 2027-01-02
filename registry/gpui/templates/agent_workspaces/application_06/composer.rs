@@ -371,7 +371,7 @@ impl RenderOnce for Composer {
                         .aria_label("Added to this message")
                         .children(attachments.into_iter().map(|attachment| {
                             AttachmentChip::new(attachment.clone())
-                                .key(attachment.id.clone())
+                                .key(attachment.id)
                                 .on_remove({
                                     let on_detach = on_detach.clone();
                                     move |event| on_detach.call(event)
@@ -424,7 +424,7 @@ impl RenderOnce for Composer {
                             .on_change(attach_picked),
                     )
                     .child(
-                        ToolsMenu::new(tool_ids.clone(), skill_ids.clone())
+                        ToolsMenu::new(tool_ids, skill_ids)
                             .is_pressed(pressed == Some("tools"))
                             .on_toggle_tool(move |event| on_toggle_tool.call(event))
                             .on_toggle_skill(move |event| on_toggle_skill.call(event)),

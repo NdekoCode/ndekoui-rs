@@ -725,7 +725,7 @@ impl RenderOnce for ResolvedLines {
             .look(Look::new().w_fit().min_w_full())
             .children(kept.into_iter().map(|line| {
                 CodeLine::new(line.clone(), numbers)
-                    .key(line.key.clone())
+                    .key(line.key)
                     .partner(None)
                     .is_resolved(true)
             }))
@@ -1059,7 +1059,7 @@ impl RenderOnce for HunkView {
                 AnimatedSize::new().child(div().look(Look::new().relative()).children(
                     body_rows.into_iter().map(|row| {
                         HunkBody::new(row.item, row.presence, body_motion, lines.clone())
-                            .key(row.key.clone())
+                            .key(row.key)
                             .partners(partners.clone())
                             .header(header.clone())
                     }),

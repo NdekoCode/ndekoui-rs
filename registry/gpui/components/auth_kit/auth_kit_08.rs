@@ -376,7 +376,7 @@ impl RenderOnce for AuthKit08 {
                                     .role(Role::List)
                                     .children(accounts().into_iter().map(|account| {
                                         AccountRow::new(account.clone())
-                                            .key(account.email.clone())
+                                            .key(account.email)
                                             .is_managing(managing)
                                             .on_pick(pick)
                                             .on_remove(remove)

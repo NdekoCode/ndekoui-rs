@@ -589,7 +589,7 @@ impl RenderOnce for LineItem {
             .children(field_rows.into_iter().map(|row| {
                 LineLayer::new(row.presence).key(row.key).child(
                     CommentField::new()
-                        .draft(row.item.clone())
+                        .draft(row.item)
                         .should_focus(should_focus)
                         .is_post_pressed(is_post_pressed)
                         .on_change({

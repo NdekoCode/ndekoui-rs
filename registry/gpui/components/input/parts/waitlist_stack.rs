@@ -162,7 +162,7 @@ impl RenderOnce for StackAvatar {
         let is_hidden = item.is_hidden;
         Avatar::new()
             .look(cn([slot_style_of(item.slot), look]))
-            .seed(item.entry.name.clone())
+            .seed(item.entry.name)
             .role(Role::Image)
             .aria_label(label)
             .data("aria-hidden", unseen_if(is_hidden).is_some())
@@ -245,7 +245,7 @@ impl RenderOnce for WaitlistStack {
                     .children(
                         items
                             .into_iter()
-                            .map(|item| StackAvatar::new(item.clone()).key(item.entry.id.clone())),
+                            .map(|item| StackAvatar::new(item.clone()).key(item.entry.id)),
                     )
                     .child(
                         div()

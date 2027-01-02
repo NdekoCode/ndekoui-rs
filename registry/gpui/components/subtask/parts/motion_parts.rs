@@ -235,7 +235,7 @@ impl RenderOnce for Swap {
         let rows = list.rows();
         div().look(Look::new().relative().flex()).children(
             rows.into_iter()
-                .map(|row| SwapRow::new(row.item, row.presence, motion).key(row.key.clone())),
+                .map(|row| SwapRow::new(row.item, row.presence, motion).key(row.key)),
         )
     }
 }

@@ -151,7 +151,7 @@ impl RenderOnce for AgentFields {
                     .child(
                         Textarea::new()
                             .look(Look::new().min_h_24())
-                            .id(instructions_id.clone())
+                            .id(instructions_id)
                             .value(agent.instructions.clone())
                             .placeholder("Say what this agent does with what it receives")
                             .on_value_change(change_instructions),
@@ -203,7 +203,7 @@ impl RenderOnce for AgentFields {
                     .child(
                         Input::new()
                             .look(Look::new().font_family(MONO))
-                            .id(output_id.clone())
+                            .id(output_id)
                             .value(agent.output_name.clone())
                             .on_value_change(rename_output),
                     )
@@ -364,7 +364,7 @@ impl RenderOnce for ToolFieldRow {
             .child(Label::new().r#for(input_id.clone()).child(label))
             .child(
                 Input::new()
-                    .id(input_id.clone())
+                    .id(input_id)
                     .value(value)
                     .on_value_change(change),
             )

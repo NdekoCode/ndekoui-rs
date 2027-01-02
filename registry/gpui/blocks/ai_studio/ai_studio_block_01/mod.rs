@@ -312,7 +312,7 @@ impl RenderOnce for AiStudioBlock01 {
                                             .child(
                                                 Textarea::new()
                                                     .look(Look::new().min_h_24())
-                                                    .value(prompt.input.clone())
+                                                    .value(prompt.input)
                                                     .aria_label("Message")
                                                     .disabled(running)
                                                     .on_value_change(move |next: String| {
@@ -385,7 +385,7 @@ impl RenderOnce for AiStudioBlock01 {
                                                             parent
                                                                 .child(
                                                                     CopyButton::new()
-                                                                        .text(run.text.clone())
+                                                                        .text(run.text)
                                                                         .label("Copy the output"),
                                                                 )
                                                         },

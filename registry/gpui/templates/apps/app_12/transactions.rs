@@ -135,11 +135,7 @@ impl RenderOnce for TransactionItem {
                             .child(Trash2Icon::new()),
                     ),
             )
-            .child(
-                div()
-                    .look(amount_look_of(row.is_income))
-                    .child(row.amount.clone()),
-            )
+            .child(div().look(amount_look_of(row.is_income)).child(row.amount))
     }
 }
 

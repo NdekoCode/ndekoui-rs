@@ -93,7 +93,7 @@ impl RenderOnce for Calendars01 {
             events: shown_events,
             add: add_and_show,
             update: update_and_show,
-            delete: list.delete.clone(),
+            delete: list.delete,
         };
         let editor = use_event_editor(window, cx, shown_list.clone());
         let change_date = move |next_date: Moment| {

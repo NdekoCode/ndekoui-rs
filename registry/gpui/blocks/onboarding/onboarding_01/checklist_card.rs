@@ -274,7 +274,7 @@ impl RenderOnce for HowTo {
                     .child(ChevronDownIcon::new().look(chevron_look)),
             )
             .child(
-                Fold::new().open(is_open).id(how_to_id.clone()).child(
+                Fold::new().open(is_open).id(how_to_id).child(
                     div()
                         .look(
                             Look::new()
@@ -419,7 +419,7 @@ impl RenderOnce for StepRow {
                     }),
             )
             .child(
-                Fold::new().open(is_open).id(body_id.clone()).child(
+                Fold::new().open(is_open).id(body_id).child(
                     div()
                         .look(
                             Look::new()

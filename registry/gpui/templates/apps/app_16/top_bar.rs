@@ -80,7 +80,7 @@ impl RenderOnce for TopBar {
                             .aria_label("Name of the avatar")
                             .placeholder("Name")
                             .maxlength(40)
-                            .value(art.seed.clone())
+                            .value(art.seed)
                             .on_value_change(move |name: String| studio.write().rename(name)),
                     ),
             )

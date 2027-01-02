@@ -569,7 +569,7 @@ impl RenderOnce for FilesRow {
             .child(
                 Fold::new()
                     .open(open)
-                    .id(panel_id.clone())
+                    .id(panel_id)
                     .child(
                         div()
                             .look(Look::new())
@@ -577,7 +577,7 @@ impl RenderOnce for FilesRow {
                             .aria_label("Files in the context")
                             .children(list.rows().into_iter().map(|row| {
                                 FileItem::new(row.item, row.presence, motion)
-                                    .key(row.key.clone())
+                                    .key(row.key)
                                     .on_remove({
                                         let on_remove = on_remove.clone();
                                         move |event| on_remove.call(event)
@@ -742,7 +742,7 @@ impl RenderOnce for ContextWindowBar {
                     .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04))
                         .blur_radius(px(2.0))]),
             )
-            .child(ContextHeader::new(budget.clone()).title_id(title_id.clone()))
+            .child(ContextHeader::new(budget.clone()).title_id(title_id))
             .child(SegmentBar::new(budget.clone(), compact_status))
             .child(
                 div()

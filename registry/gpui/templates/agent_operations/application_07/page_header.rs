@@ -518,11 +518,7 @@ impl RenderOnce for PageHeader {
                             .gap_y_3()
                             .at_container(px(576.0), |look| look.grid_cols(4)),
                     )
-                    .child(
-                        Figure::new()
-                            .label("Elapsed")
-                            .child(RunElapsed::new(run.clone())),
-                    )
+                    .child(Figure::new().label("Elapsed").child(RunElapsed::new(run)))
                     .child(
                         Figure::new()
                             .label("Spent")

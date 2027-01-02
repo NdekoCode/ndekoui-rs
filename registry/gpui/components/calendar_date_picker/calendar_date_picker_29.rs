@@ -378,7 +378,7 @@ impl RenderOnce for TypedDateField {
                     .child(
                         Input::new()
                             .look(Look::new().pr_10())
-                            .id(id.clone())
+                            .id(id)
                             .value(text)
                             .on_value_change(move |next: String| picker.change_text(next))
                             .on_key_down(commit_on_enter)
@@ -425,7 +425,7 @@ impl RenderOnce for TypedDateField {
                             .text_xs()
                             .line_height(rems(1.0)),
                     )
-                    .child(WordRoll::new().look(line_tone).text(line.text.clone())),
+                    .child(WordRoll::new().look(line_tone).text(line.text)),
             )
             .child(
                 div()

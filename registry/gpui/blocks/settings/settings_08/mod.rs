@@ -156,7 +156,7 @@ impl RenderOnce for Details {
                                     .at_container(px(512.0), |look| look.w_64()),
                             )
                             .label("Time zone")
-                            .value(draft.zone.clone())
+                            .value(draft.zone)
                             .on_change(move |id: String| editor.write().draft.zone = id),
                     ),
             )

@@ -642,7 +642,7 @@ impl RenderOnce for AmountFilter {
                                     .children(label_rows.into_iter().map(|row| {
                                         LabelRow::new(row.presence, variants)
                                             .key(row.key.to_string())
-                                            .label(row.item.to_string())
+                                            .label(row.item)
                                     })),
                             )
                             .child(

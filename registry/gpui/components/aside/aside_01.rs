@@ -730,7 +730,7 @@ impl RenderOnce for CommentRow {
                     .child(
                         div()
                             .look(Look::new().text_size(px(13.0)).line_height(rems(1.25)))
-                            .child(comment.text.clone()),
+                            .child(comment.text),
                     ),
             )
             .into_any_element()
@@ -1126,7 +1126,7 @@ impl RenderOnce for TaskDetails {
                                             .into_iter()
                                             .map(|row| {
                                                 CommentItem::new(row.item, row.presence, row_variants)
-                                                    .key(row.key.clone())
+                                                    .key(row.key)
                                             }),
                                     ),
                             ),

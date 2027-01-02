@@ -301,7 +301,7 @@ impl RenderOnce for Chat01 {
         let list_rows = rows.rows();
         let segments = stream.segments.clone();
         let stream_to_send = stream.clone();
-        let stream_to_stop = stream.clone();
+        let stream_to_stop = stream;
 
         div()
             .look(
@@ -394,7 +394,7 @@ impl RenderOnce for Chat01 {
                                     segments.clone(),
                                     feedback,
                                 )
-                                .key(row.key.clone())
+                                .key(row.key)
                             })),
                     )
                     .child(

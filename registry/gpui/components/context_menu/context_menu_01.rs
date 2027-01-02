@@ -187,7 +187,7 @@ impl RenderOnce for RenameRow {
                             start_timeout(
                                 move || {
                                     spawn({
-                                        let event = event.clone();
+                                        let event = event;
                                         async move {
                                             control::focus(&event);
                                         }

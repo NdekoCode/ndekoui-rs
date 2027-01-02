@@ -268,7 +268,7 @@ impl RenderOnce for RewindView {
                             .then(returning_word_look)
                             .unwrap_or_default(),
                     )
-                    .child(token.text.clone())
+                    .child(token.text)
             }))
     }
 }
@@ -749,7 +749,7 @@ impl RenderOnce for Textarea20 {
                     .child(
                         Textarea::new()
                             .look(textarea_look)
-                            .id(id.clone())
+                            .id(id)
                             .value(typed.clone())
                             .readonly(is_rewinding)
                             .on_value_change(move |next: String| text.set(next))

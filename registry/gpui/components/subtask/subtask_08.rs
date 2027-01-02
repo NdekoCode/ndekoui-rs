@@ -558,7 +558,7 @@ impl RenderRoots for LiveRow {
         let rows = list.rows();
         Roots::new().children(rows.into_iter().map(|row| {
             RowBody::new(item.clone(), row.presence, motion, slide, travel)
-                .key(row.key.to_string())
+                .key(row.key)
                 .is_fresh(is_fresh)
                 .on_toggle({
                     let on_toggle = on_toggle.clone();

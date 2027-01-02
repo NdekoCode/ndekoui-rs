@@ -201,7 +201,7 @@ impl RenderOnce for CallRow {
         let own_chevron_look = cn([chevron_look(), chevron_turn_of(is_open())]);
         let done_clock_look = cn([clock_look(), Look::new().tabular()]);
         let status_key = status_key_of(status);
-        let fold_id = details_id.clone();
+        let fold_id = details_id;
 
         div()
             .look(row_look())

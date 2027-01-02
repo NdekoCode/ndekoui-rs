@@ -155,7 +155,7 @@ impl RenderOnce for Legend {
                 .flex_wrap()
                 .gap_x_1()
                 .gap_y_0p5(),
-            look.clone().unwrap_or_default(),
+            look.unwrap_or_default(),
         ]);
         div()
             .look(looks)

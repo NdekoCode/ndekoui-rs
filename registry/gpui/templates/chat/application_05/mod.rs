@@ -230,7 +230,7 @@ impl RenderOnce for Application05 {
                             .id(conversation.id.clone())
                             .look(pane_look(is_hidden))
                             .children(
-                                ConversationView::new(conversation.clone())
+                                ConversationView::new(conversation)
                                     .on_first_message({
                                         let name_conversation = name_conversation.clone();
                                         move |event| name_conversation.call(event)

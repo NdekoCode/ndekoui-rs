@@ -529,7 +529,7 @@ impl RenderOnce for ContextBreakdown {
                             ),
                     ),
             )
-            .child(BreakdownRows::new(budget.clone()))
+            .child(BreakdownRows::new(budget))
             .when(is_compact_shown, |parent| {
                 parent.child(
                     MorphButton::new()
@@ -762,7 +762,7 @@ impl RenderOnce for Run07 {
                         .child(
                             Collapse::new()
                                 .open(state.is_breakdown_open)
-                                .id(breakdown_id.clone())
+                                .id(breakdown_id)
                                 .child(
                                     ContextBreakdown::new(budget, state.compact_status)
                                         .look(

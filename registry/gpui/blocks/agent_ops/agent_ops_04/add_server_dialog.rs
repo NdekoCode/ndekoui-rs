@@ -299,7 +299,7 @@ impl RenderOnce for AddServerDialog {
         } = self;
 
         let title_id = use_id(window, cx);
-        let labelled_by = title_id.clone();
+        let labelled_by = title_id;
         let name_id = use_id(window, cx);
         let name_for = name_id.clone();
         let address_id = use_id(window, cx);

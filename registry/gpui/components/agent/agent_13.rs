@@ -394,7 +394,7 @@ impl RenderOnce for ToolRows {
                             .disabled(!is_connected)
                             .aria_label(format!("Allow {}", tool.name))
                             .on_checked_change({
-                                let tool_id = tool.id.clone();
+                                let tool_id = tool.id;
                                 {
                                     let on_tool_change = on_tool_change.clone();
                                     move |is_on: bool| {
@@ -622,7 +622,7 @@ impl RenderOnce for ServerRow {
                     }),
             )
             .child(
-                Fold::new().open(is_open).id(drawer_id.clone()).child(
+                Fold::new().open(is_open).id(drawer_id).child(
                     div()
                         .look(
                             Look::new()

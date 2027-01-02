@@ -756,7 +756,7 @@ impl RenderOnce for Automations01 {
                                                             row.presence,
                                                             height_presence,
                                                         )
-                                                        .key(row.key.clone())
+                                                        .key(row.key)
                                                         .on_kind_change(change_action_kind)
                                                         .on_change(change_action)
                                                         .on_remove(remove_action)

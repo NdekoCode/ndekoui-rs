@@ -109,7 +109,7 @@ impl RenderOnce for PersonMessage {
                         .role(Role::List)
                         .aria_label("Sent with this message")
                         .children(turn.attachments.iter().cloned().map(|attachment| {
-                            AttachmentChip::new(attachment.clone()).key(attachment.id.clone())
+                            AttachmentChip::new(attachment.clone()).key(attachment.id)
                         })),
                 )
             })
@@ -125,7 +125,7 @@ impl RenderOnce for PersonMessage {
                             .text_sm()
                             .line_height(relative(1.625)),
                     )
-                    .child(turn.text.clone()),
+                    .child(turn.text),
             )
             .child(
                 div()

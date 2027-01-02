@@ -85,7 +85,7 @@ impl RenderOnce for NoteRow {
             .child(
                 div()
                     .look(Look::new().min_w_0().flex_1().pt_0p5().text_size(px(13.0)))
-                    .child(note.text.clone()),
+                    .child(note.text),
             )
             .child(
                 Button::new()

@@ -179,9 +179,7 @@ fn short_month_of(month: CalendarDate) -> &'static str {
 }
 
 fn year_view_caption(props: CaptionLabelProps) -> AnyElement {
-    YearViewCaption::new()
-        .text(props.text.clone())
-        .into_any_element()
+    YearViewCaption::new().text(props.text).into_any_element()
 }
 
 struct YearViewCaption {

@@ -432,7 +432,7 @@ impl RenderOnce for Subtask04 {
                                     .child(subtask.title.clone()),
                             )
                             .child(AssigneeMenu::new(subtask.clone()).on_pick({
-                                let subtask_id = subtask.id.clone();
+                                let subtask_id = subtask.id;
                                 {
                                     move |assignee_id: Option<&'static str>| {
                                         let change = move |picked: &mut Subtask| {

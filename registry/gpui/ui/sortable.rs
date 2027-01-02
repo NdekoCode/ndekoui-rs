@@ -448,7 +448,7 @@ impl Board {
         self.fly_to(from, SORT_MS as f64, DROP_EASING);
         let board = *self;
         let key = sorting.session.active.clone();
-        self.landing.set(Some(key.clone()));
+        self.landing.set(Some(key));
         let started_at = self.flight.peek().started_at;
         let clear = move || {
             let is_same = board.flight.peek().started_at == started_at;

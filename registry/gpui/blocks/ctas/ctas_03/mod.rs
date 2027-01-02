@@ -184,7 +184,7 @@ impl RenderOnce for Ctas03 {
                                         ),
                                     ),
                             )
-                            .child(QueueCard::new(state.tasks.clone()).resolved(resolved)),
+                            .child(QueueCard::new(state.tasks).resolved(resolved)),
                     ),
             )
             .child(LiveRegion::new().message(message))

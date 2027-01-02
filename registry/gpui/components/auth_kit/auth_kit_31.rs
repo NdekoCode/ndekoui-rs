@@ -328,7 +328,7 @@ impl RenderOnce for AddressRow {
             .look(cn([row_look(), enter_look()]))
             .child(
                 RowText::new()
-                    .title(email.clone().to_string())
+                    .title(email.clone())
                     .line(address_line_of(&address)),
             )
             .when(is_primary, |parent| {
@@ -460,7 +460,7 @@ impl RenderRoots for EmailSection {
                                 move |_: ()| make_primary(&email)
                             })
                             .on_remove({
-                                let email = address.email.clone();
+                                let email = address.email;
                                 {
                                     move |_: ()| {
                                         addresses.write().retain(|listed| listed.email != email)

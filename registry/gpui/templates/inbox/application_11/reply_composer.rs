@@ -384,7 +384,7 @@ impl RenderOnce for ReplyComposer {
                 html::textarea()
                     .look(field_look())
                     .data("reply-field", true)
-                    .value(live.reply.clone())
+                    .value(live.reply)
                     .rows(2)
                     .aria_label("Reply to the customer")
                     .aria_invalid(is_invalid == "true")

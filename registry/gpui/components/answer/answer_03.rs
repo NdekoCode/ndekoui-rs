@@ -1438,7 +1438,7 @@ impl RenderOnce for Answer03 {
                                                     .into_iter()
                                                     .map(|row| {
                                                         BodyRow::new(row.item, row.presence, body_motion)
-                                                            .key(row.key.clone())
+                                                            .key(row.key)
                                                             .when_some(
                                                                 read_index,
                                                                 |parent, read_index| parent.read_index(read_index),

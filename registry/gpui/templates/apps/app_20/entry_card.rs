@@ -207,7 +207,7 @@ impl RenderOnce for EntryForm {
                         .aria_label("A line about the day")
                         .placeholder("A line about the day")
                         .rows(3)
-                        .value(draft.note.clone())
+                        .value(draft.note)
                         .on_value_change(move |text: String| journal.write().draft.note = text),
                 )
                 .child(

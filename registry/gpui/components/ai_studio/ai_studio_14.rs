@@ -367,7 +367,7 @@ impl RenderOnce for AiStudio14 {
                                                             .variant(ButtonVariant::Ghost)
                                                             .aria_label(format!("Remove {word}"))
                                                             .on_click({
-                                                                let word = word.clone();
+                                                                let word = word;
                                                                 {
                                                                     move |_| {
                                                                         rules.write().words.retain(

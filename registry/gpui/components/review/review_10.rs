@@ -1023,7 +1023,7 @@ impl RenderOnce for Pointable {
                 ripple_rows
                     .rows()
                     .into_iter()
-                    .map(|row| Ripple::new(row.presence).key(row.key.to_string())),
+                    .map(|row| Ripple::new(row.presence).key(row.key)),
             )
             .when(is_pointed, |parent| {
                 parent.child(NamedPointer::new(pointer).is_shown(frame.is_pointer_shown))

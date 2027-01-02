@@ -159,7 +159,7 @@ impl RenderOnce for CommentEntry {
                                     .line_height(relative(1.625))
                                     .whitespace_normal(),
                             )
-                            .child(item.text.clone()),
+                            .child(item.text),
                     ),
             )
     }
@@ -383,7 +383,7 @@ impl RenderOnce for DayGroupBlock {
                     .role(Role::List)
                     .children(rows.into_iter().map(|row| {
                         FeedEntry::new(row.item, row.presence)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .when_some(fresh_item_id.clone(), |parent, fresh_item_id| {
                                 parent.fresh_item_id(fresh_item_id)
                             })
@@ -447,7 +447,7 @@ impl RenderOnce for FeedPane {
             })
             .children(rows.into_iter().map(|row| {
                 DayGroupBlock::new(row.item, row.presence)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .when_some(fresh_item_id.clone(), |parent, fresh_item_id| {
                         parent.fresh_item_id(fresh_item_id)
                     })

@@ -196,7 +196,7 @@ impl RenderOnce for Crypto18 {
         let has_none = found.is_empty();
         let problem = problem_of(&name(), &address(), &book());
         let name_error = problem.name.clone().filter(|_| has_tried());
-        let address_error = problem.address.clone().filter(|_| has_tried());
+        let address_error = problem.address.filter(|_| has_tried());
 
         let close_form = move || {
             name.set(String::new());
@@ -344,7 +344,7 @@ impl RenderOnce for Crypto18 {
                         .role(Role::List)
                         .children(found.into_iter().map(|contact| {
                             ContactRow::new(contact.clone())
-                                .key(contact.address.clone())
+                                .key(contact.address)
                                 .on_remove({
                                     move |name: String| {
                                         leaving.set(name);

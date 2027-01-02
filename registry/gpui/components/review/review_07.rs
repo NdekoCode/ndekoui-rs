@@ -1213,7 +1213,7 @@ impl RenderOnce for RestorePanel {
         } = self;
 
         let later = count_of(later_count, "later commit", None);
-        let message = target.message.clone();
+        let message = target.message;
         div()
             .look(
                 Look::new()
@@ -1378,7 +1378,7 @@ impl RenderOnce for Review07 {
         };
         let ask_restore =
             Callback::new(move |commit_id: &'static str| restore_id.set(Some(commit_id)));
-        let restore_history = history.clone();
+        let restore_history = history;
         let confirm_restore = move |()| {
             let id = restore_id();
             if id.is_none() {

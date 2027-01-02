@@ -1102,7 +1102,7 @@ impl RenderOnce for PromptQueue {
                             .aria_label("Queued prompts")
                             .children(items.into_iter().enumerate().map(|(index, item)| {
                                 QueuedCard::new(item.clone(), queue, group, area, active, row_focus)
-                                    .key(item.id.clone())
+                                    .key(item.id)
                                     .index(index)
                                     .count(count)
                                     .when_some(tab_stop.clone(), |parent, tab_stop| {
@@ -1165,7 +1165,7 @@ impl RenderOnce for UserBubble {
         let landing = use_moving_look(window, cx, &pose, &LANDING, LANDING_DELAY, false);
         html::tag()
             .look(cn([bubble_look(), landing]))
-            .child(div().look(Look::new().block()).child(message.text.clone()))
+            .child(div().look(Look::new().block()).child(message.text))
             .carried(travel)
     }
 }
@@ -1685,7 +1685,7 @@ impl RenderOnce for Prompt09 {
                             })
                             .children(thread.into_iter().map(|item| {
                                 ThreadRow::new(item.clone(), group, is_active())
-                                    .key(item.id.clone())
+                                    .key(item.id)
                                     .on_progress({
                                         let follow_answer = follow_answer.clone();
                                         move |event| follow_answer.call(event)

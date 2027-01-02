@@ -101,7 +101,7 @@ impl RenderOnce for Swap {
             .look(own_swap_look)
             .children(rows.into_iter().map(|row| {
                 SwapRow::new(row.item, row.presence, motion)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .look(row_look.clone())
             }))
     }

@@ -345,7 +345,7 @@ impl RenderOnce for DatePickerField {
                     .child(
                         PopoverTrigger::new()
                             .look(date_trigger_look())
-                            .id(id.clone())
+                            .id(id)
                             .child(div().look(Look::new().truncate()).child(trigger_label))
                             .child(
                                 CalendarIcon::new().look(
@@ -430,7 +430,7 @@ impl RenderOnce for TimeSelectField {
                     .child(
                         SelectTrigger::new()
                             .look(Look::new().tabular())
-                            .id(id.clone())
+                            .id(id)
                             .child(SelectValue::new().placeholder("Pick a time")),
                     )
                     .child(
@@ -439,7 +439,7 @@ impl RenderOnce for TimeSelectField {
                                 .key(option.value.clone())
                                 .look(Look::new().tabular())
                                 .value(option.value.clone())
-                                .child(option.label.clone())
+                                .child(option.label)
                         })),
                     ),
             )
@@ -481,7 +481,7 @@ impl RenderOnce for SwappingLabel {
             .children(rows.into_iter().map(|row| {
                 SwapRow::new(row.presence, variants)
                     .key(row.key.clone())
-                    .text(row.key.clone())
+                    .text(row.key)
             }))
     }
 }

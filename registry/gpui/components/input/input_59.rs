@@ -188,7 +188,7 @@ impl RenderRoots for TagChips {
         Roots::new().children(chip_rows.into_iter().map(|row| {
             TagChip::new(row.presence, chip_motion, slide)
                 .key(row.key.clone())
-                .tag(row.item.clone())
+                .tag(row.item)
         }))
     }
 }

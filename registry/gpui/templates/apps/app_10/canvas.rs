@@ -163,7 +163,7 @@ impl RenderOnce for BlockView {
         let is_streaming = studio.read().is_streaming();
         div()
             .look(block_look())
-            .child(div().look(look).child(block.text.clone()))
+            .child(div().look(look).child(block.text))
             .child(
                 div()
                     .look(block_tools_look())

@@ -674,7 +674,7 @@ impl RenderOnce for SearchRow {
                     .role(Role::List)
                     .aria_label("Sources found")
                     .children(list_rows.into_iter().map(|row| {
-                        SiteTile::new(row.item, row.presence, tile_motion).key(row.key.clone())
+                        SiteTile::new(row.item, row.presence, tile_motion).key(row.key)
                     })),
             )
             .child(
@@ -1014,7 +1014,7 @@ impl RenderOnce for ThinkingBlock {
                         .children(step_ids.into_iter().map(|id| {
                             ThinkingStepRow::new(run.clone())
                                 .key(id.clone())
-                                .step_id(id.clone())
+                                .step_id(id)
                         })),
                 ),
             )
@@ -1102,12 +1102,9 @@ impl RenderOnce for Answer04 {
                     .child(
                         div()
                             .look(Look::new().flex().min_w_0().flex_1().flex_col().gap_3())
-                            .child(
-                                ClockGate::new().is_active(in_view).child(
-                                    ThinkingBlock::new(thinking.snapshot.clone())
-                                        .on_answer_now(answer_now),
-                                ),
-                            )
+                            .child(ClockGate::new().is_active(in_view).child(
+                                ThinkingBlock::new(thinking.snapshot).on_answer_now(answer_now),
+                            ))
                             .child(AnimatedSize::new().when(has_answer, |parent| {
                                 parent.child(
                                     div()

@@ -517,7 +517,7 @@ impl RenderOnce for Button {
             .id("button")
             .role(Role::Button)
             .aria_label(state.calendar_label())
-            .aria_description(state.description.clone())
+            .aria_description(state.description)
             .aria_expanded(is_shown)
             .track_focus(&focus.tab_index(0).tab_stop(true))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

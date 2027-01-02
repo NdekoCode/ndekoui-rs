@@ -1227,8 +1227,7 @@ impl RenderOnce for HunkView {
                         div()
                             .look(grid_look)
                             .children(cell_rows.into_iter().map(|row| {
-                                PlacedCell::new(row.item, row.presence, cell_motion)
-                                    .key(row.key.clone())
+                                PlacedCell::new(row.item, row.presence, cell_motion).key(row.key)
                             })),
                     ),
                 ),
@@ -1340,7 +1339,7 @@ impl RenderOnce for Review04 {
         let labels = apply_labels_of(kept_count);
         let layout_value = layout_key_of(choice);
         let current = current_id();
-        let decide_hunks = hunks.clone();
+        let decide_hunks = hunks;
         let decide_ids = ids.clone();
         let decide = Callback::new({
             move |(hunk_id, verdict): (&'static str, HunkVerdict)| {

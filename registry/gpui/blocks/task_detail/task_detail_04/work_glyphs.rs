@@ -508,10 +508,10 @@ impl RenderOnce for CommentText {
                     return div()
                         .id(format!("{index}-{}", segment.text))
                         .look(mention_chip_look())
-                        .child(segment.text.clone())
+                        .child(segment.text)
                         .into_any_element();
                 }
-                segment.text.clone().into_any_element()
+                segment.text.into_any_element()
             }))
     }
 }

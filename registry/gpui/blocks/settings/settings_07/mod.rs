@@ -271,7 +271,7 @@ impl RenderOnce for Settings07 {
                 )
                 .child(
                     SettingsSection::new().title("Payment method").child(
-                        PaymentMethod::new(state.clone())
+                        PaymentMethod::new(state)
                             .on_action(move |action: BillingAction| session.act(action))
                             .on_toggle(toggle_card)
                             .on_save(save_card),

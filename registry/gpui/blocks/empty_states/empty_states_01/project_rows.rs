@@ -121,7 +121,7 @@ impl RenderOnce for ProjectRow {
                                             .text_size(px(13.0))
                                             .font_weight(FontWeight::MEDIUM),
                                     )
-                                    .child(project.name.clone()),
+                                    .child(project.name),
                             )
                             .child(
                                 div()

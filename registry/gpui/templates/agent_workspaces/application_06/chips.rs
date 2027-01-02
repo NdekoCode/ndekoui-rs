@@ -159,7 +159,7 @@ impl RenderOnce for AttachmentChip {
             .child(
                 div()
                     .look(Look::new().min_w_0().truncate())
-                    .child(attachment.name.clone()),
+                    .child(attachment.name),
             )
             .child(
                 div()

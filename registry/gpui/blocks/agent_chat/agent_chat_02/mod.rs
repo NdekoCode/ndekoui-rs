@@ -759,7 +759,7 @@ impl RenderOnce for AgentChat02 {
                             })
                             .panel_look(Look::new().h(relative(0.78)).px_4().pb_4())
                             .child(
-                                ArtifactPanel::new(state.clone())
+                                ArtifactPanel::new(state)
                                     .look(Look::new().flex_1())
                                     .when_some(
                                         pressed,

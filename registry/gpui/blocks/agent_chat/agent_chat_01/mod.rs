@@ -769,7 +769,7 @@ impl RenderOnce for AgentChat01 {
                                                     .child(XIcon::new()),
                                             ),
                                     )
-                                    .child(RunPanel::new(state.run.clone())),
+                                    .child(RunPanel::new(state.run)),
                             ),
                     )
                     .child(LiveRegion::new().message(message.to_string()))

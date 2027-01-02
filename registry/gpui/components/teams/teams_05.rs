@@ -325,7 +325,7 @@ impl RenderOnce for Seats {
             .aria_label("Seats")
             .children(rows.into_iter().map(|row| {
                 SeatRow::new(row.item, row.presence)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .reduce(reduce)
             }))
     }
@@ -387,7 +387,7 @@ impl RenderOnce for ChipRow {
                     .line_height(rems(1.0)),
                 presence.look(),
             ]))
-            .child(invite.email.clone())
+            .child(invite.email)
             .child(
                 html::button()
                     .look(
@@ -456,7 +456,7 @@ impl RenderOnce for InviteChips {
             .aria_label("Pending invites")
             .children(rows.into_iter().map(|row| {
                 ChipRow::new(row.item, row.presence, motion)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .on_remove({
                         let on_remove = on_remove.clone();
                         move |event| on_remove.call(event)

@@ -154,7 +154,7 @@ fn score_of(lead: &PulseLead, agents: &[PulseAgent], tools: &[PulseTool]) -> Sco
         let agent_key = agent_key_of(agent);
         let agent_point = agent_point_of(index, agents.len());
         edges.push(PulseEdge {
-            to_key: agent_key.clone(),
+            to_key: agent_key,
             from: LEAD_POINT,
             to: agent_point,
             series: lead.series,

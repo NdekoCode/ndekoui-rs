@@ -289,7 +289,7 @@ impl RenderOnce for Settings05 {
                                     .into_any_element(),
                             )
                             .child(
-                                TwoStepCard::new(state.clone())
+                                TwoStepCard::new(state)
                                     .pressed(pressed)
                                     .on_switch(switch_two_step)
                                     .on_code_change(change_code)

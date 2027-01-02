@@ -545,7 +545,7 @@ impl RenderOnce for UploadRow {
                                                             .text_size(px(13.0))
                                                             .font_weight(FontWeight::MEDIUM),
                                                     )
-                                                    .child(file.name.clone()),
+                                                    .child(file.name),
                                             )
                                             .child(
                                                 div()
@@ -668,7 +668,7 @@ impl RenderOnce for UploadList {
             .look(Look::new().my_neg_1().flex().w_full().flex_col())
             .children(rows.into_iter().map(|row| {
                 UploadRow::new(row.item, row.presence, motion, uploads)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .on_remove({
                         let on_remove = on_remove.clone();
                         move |event| on_remove.call(event)

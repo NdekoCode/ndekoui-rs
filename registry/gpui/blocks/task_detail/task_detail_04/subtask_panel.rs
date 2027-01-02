@@ -224,7 +224,7 @@ impl RenderOnce for SubtaskPanel {
                     .role(Role::List)
                     .children(rows.into_iter().map(|row| {
                         SubtaskRow::new(row.item, row.presence, motion)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .on_toggle({
                                 let on_toggle = on_toggle.clone();
                                 move |event| on_toggle.call(event)

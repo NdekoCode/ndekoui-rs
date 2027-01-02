@@ -304,7 +304,7 @@ impl RenderOnce for RunRow {
                                             .labels(status_words()),
                                     ),
                             )
-                            .child(RunClock::new(run.clone())),
+                            .child(RunClock::new(run)),
                     )
                     .when(is_waiting, |parent| {
                         parent.child(
@@ -503,7 +503,7 @@ impl RenderOnce for RecentRuns {
                     .data("solid=runs", true)
                     .children(rows.into_iter().map(|row| {
                         RunItem::new(row.item, row.presence, motion)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .is_allow_pressed(is_allow_pressed)
                             .on_decide({
                                 let on_decide = on_decide.clone();

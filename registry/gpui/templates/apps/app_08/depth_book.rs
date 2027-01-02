@@ -118,7 +118,7 @@ impl RenderOnce for BookLevel {
                             .text_color(theme().muted_foreground)
                             .text_right(),
                     )
-                    .child(row.total.clone()),
+                    .child(row.total),
             )
     }
 }

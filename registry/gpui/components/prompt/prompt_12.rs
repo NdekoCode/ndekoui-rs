@@ -596,11 +596,7 @@ impl RenderOnce for OptionRow {
                                     .font_family(MONO)
                                     .text_size(px(11.0)),
                             )
-                            .child(
-                                Marked::new()
-                                    .text(item.path.to_string())
-                                    .query(query.clone()),
-                            ),
+                            .child(Marked::new().text(item.path.to_string()).query(query)),
                     ),
             )
             .child(
@@ -1028,7 +1024,7 @@ impl RenderOnce for MentionComposer {
         let results_message = results_message_of(is_open, flat.len(), shows_unfocused);
         let notice_text = notice.cloned();
         let spoken_notice = spoken_unless(shows_unfocused, &notice_text).to_string();
-        use_active_row_in_view(window, cx, &list_id, active_descendant.clone());
+        use_active_row_in_view(window, cx, &list_id, active_descendant);
 
         let move_by = move |step: isize| {
             let found = flat_of(&current_groups());

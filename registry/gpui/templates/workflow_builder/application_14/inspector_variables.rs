@@ -138,7 +138,7 @@ impl RenderOnce for TokenGroup {
                     .look(Look::new().flex().flex_col().gap_1())
                     .role(Role::List)
                     .aria_label(format!("What {name} gives"))
-                    .children(giver.tokens.clone().into_iter().map(|token| {
+                    .children(giver.tokens.into_iter().map(|token| {
                         div()
                             .id(token.clone())
                             .look(Look::new().flex().items_center().gap_1())

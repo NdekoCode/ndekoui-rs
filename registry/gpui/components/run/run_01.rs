@@ -735,7 +735,7 @@ impl RenderOnce for ToolCallGroup {
             let result_line = result_line_of(&call_id);
             let is_retry_pressed = pressed_retry_id == Some(call_id.as_str());
             CallItem::new(item.item, item.presence, row_motion)
-                .key(item.key.clone())
+                .key(item.key)
                 .attempt(attempt)
                 .when_some(on_retry.clone(), |parent, on_retry| {
                     parent.on_retry(move |event| on_retry.call(event))
@@ -876,7 +876,7 @@ impl RenderOnce for CallItem {
         div()
             .look(cn([Look::new().overflow_hidden(), presence.look()]))
             .child(
-                ToolCallCard::new(call.clone())
+                ToolCallCard::new(call)
                     .attempt(attempt)
                     .when_some(on_retry, |parent, on_retry| {
                         parent.on_retry(move |event| on_retry.call(event))

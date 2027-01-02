@@ -232,7 +232,7 @@ impl RenderOnce for SuggestionRow {
                                     .text_xs()
                                     .line_height(rems(1.0)),
                             )
-                            .child(suggestion.reason.clone()),
+                            .child(suggestion.reason),
                     ),
             )
             .child(
@@ -519,7 +519,7 @@ impl RenderRoots for SuggestionPanel {
         }
         if search.status == SearchStatus::Booked {
             return Roots::new().children(booking.into_iter().map(|booked| {
-                Booked::new(booked.clone()).key(booked.id.clone()).on_undo({
+                Booked::new(booked.clone()).key(booked.id).on_undo({
                     let on_undo = on_undo.clone();
                     move |event| on_undo.call(event)
                 })

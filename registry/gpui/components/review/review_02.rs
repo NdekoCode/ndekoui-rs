@@ -435,7 +435,7 @@ impl RenderOnce for RequestBody {
                             .child(command.clone()),
                     )
                     .child(
-                        CopyButton::new().text(command.clone()).label("Copy the command"),
+                        CopyButton::new().text(command).label("Copy the command"),
                     ),
             )
             .child(

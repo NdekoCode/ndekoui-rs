@@ -458,7 +458,7 @@ impl RenderOnce for TopBar {
                                     )
                                     .child(
                                         NameField::new()
-                                            .value(workflow.name.clone())
+                                            .value(workflow.name)
                                             .label("Workflow name")
                                             .action("Rename the workflow")
                                             .on_rename(move |event| on_rename.call(event)),

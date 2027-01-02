@@ -66,11 +66,7 @@ impl RenderOnce for ChecklistRow {
                         .checked(is_checked)
                         .on_checked_change(move |_| on_toggle.call(id.clone())),
                 )
-                .child(
-                    StrikeTitle::new()
-                        .title(subtask.title.clone())
-                        .is_done(is_checked),
-                )
+                .child(StrikeTitle::new().title(subtask.title).is_done(is_checked))
                 .children(avatar),
         )
     }
@@ -154,7 +150,7 @@ impl RenderOnce for Subtask01 {
                     .role(Role::List)
                     .children(shown.into_iter().map(|subtask| {
                         ChecklistRow::new(subtask.clone())
-                            .key(subtask.id.clone())
+                            .key(subtask.id)
                             .on_toggle({
                                 move |subtask_id: String| {
                                     let next = with_toggled(&subtasks.peek(), &subtask_id);

@@ -122,7 +122,7 @@ impl RenderOnce for ThinkingBlock {
             choice.set(Some(next));
         };
         let own_chevron_look = cn([chevron_look(), chevron_turn_of(is_open)]);
-        let fold_id = panel_id.clone();
+        let fold_id = panel_id;
         div()
             .look(
                 Look::new()

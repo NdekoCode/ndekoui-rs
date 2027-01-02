@@ -1813,7 +1813,7 @@ impl RenderOnce for AskFilter {
                             .child(
                                 html::textarea()
                                     .look(own_field_look)
-                                    .id(field_id.clone())
+                                    .id(field_id)
                                     .rows(1)
                                     .value(value)
                                     .on_input(move |event: FormEvent| {

@@ -92,7 +92,7 @@ fn draw_framework(framework: ItemLabel) -> AnyElement {
     ComboboxItem::new()
         .key(framework.value.clone())
         .value(framework.value.clone())
-        .child(framework.label.clone())
+        .child(framework.label)
         .into_any_element()
 }
 

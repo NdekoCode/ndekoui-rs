@@ -119,7 +119,7 @@ impl RenderOnce for WatchButton {
                                 Look::new().text_xs().line_height(rems(1.0)),
                                 move_look_of(row.is_up),
                             ]))
-                            .child(row.change.clone()),
+                            .child(row.change),
                     ),
             )
     }

@@ -375,7 +375,7 @@ impl RenderOnce for QrCode {
             .children(rows.into_iter().map(|row| {
                 QrDrawing::new(row.presence, variants)
                     .key(row.key.to_string())
-                    .url(row.item.clone())
+                    .url(row.item)
             }))
     }
 }
@@ -621,7 +621,7 @@ impl RenderOnce for InviteLinkContent {
                                     .child("Opens the invite on a phone"),
                             ),
                     )
-                    .child(QrCode::new().url(url.clone()))
+                    .child(QrCode::new().url(url))
                     .child(
                         div()
                             .look(

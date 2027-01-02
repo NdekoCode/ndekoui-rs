@@ -330,7 +330,7 @@ impl RenderOnce for Sidebar01 {
                                                 projects().into_iter().map(|name| {
                                                     ProjectButton::new(active)
                                                         .key(name.clone())
-                                                        .name(name.clone())
+                                                        .name(name)
                                                 }),
                                             )),
                                     ),

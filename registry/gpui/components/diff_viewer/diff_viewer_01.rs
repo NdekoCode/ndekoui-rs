@@ -176,9 +176,7 @@ impl RenderOnce for SideLine {
                                 Look::new().pr_4().whitespace_nowrap(),
                             ]))
                             .children(pieces_on(side, &pair.read()).into_iter().map(|shown| {
-                                div()
-                                    .look(piece_look_of(shown.kind))
-                                    .child(shown.text.clone())
+                                div().look(piece_look_of(shown.kind)).child(shown.text)
                             })),
                     ),
             )

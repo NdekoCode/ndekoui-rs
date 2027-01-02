@@ -114,7 +114,7 @@ impl RenderOnce for MorphLabel {
             .content_look(Look::new().relative().flex())
             .children(
                 rows.into_iter()
-                    .map(|row| LabelRow::new(row.item, row.presence, motion).key(row.key.clone())),
+                    .map(|row| LabelRow::new(row.item, row.presence, motion).key(row.key)),
             )
     }
 }

@@ -335,7 +335,7 @@ impl RenderOnce for Integrations04 {
                                             .child(div().child(count_line)),
                                     )
                                     .child(
-                                        ToolPills::new(state.connected.clone())
+                                        ToolPills::new(state.connected)
                                             .when_some(open_id, |parent, open_id| {
                                                 parent.open_id(open_id)
                                             })

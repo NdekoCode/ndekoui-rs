@@ -422,7 +422,7 @@ impl RenderOnce for FileTableRow {
                     .child(
                         DownloadAction::new()
                             .when_some(file.local_url.clone(), |parent, url| parent.url(url))
-                            .name(file.name.clone()),
+                            .name(file.name),
                     )
                     .child(
                         Button::new()
@@ -497,7 +497,7 @@ impl RenderOnce for FileTable {
             )
             .child(TableBody::new().children(rows.into_iter().map(|row| {
                 FileTableRow::new(row.item, row.presence)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .on_remove({
                         let on_remove = on_remove.clone();
                         move |event| on_remove.call(event)

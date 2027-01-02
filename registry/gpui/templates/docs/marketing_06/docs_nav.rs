@@ -76,7 +76,7 @@ fn page_link_of(
         .child(
             html::anchor()
                 .look(look)
-                .href(href.clone())
+                .href(href)
                 .when_some(current_of(is_current), |parent, text| {
                     parent.aria_current(text)
                 })

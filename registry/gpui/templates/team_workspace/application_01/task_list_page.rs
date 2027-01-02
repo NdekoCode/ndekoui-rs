@@ -426,7 +426,7 @@ impl RenderOnce for TaskListPage {
         let panes = use_swap(window, cx, &pane, pane_key_of);
         let pane_rows = panes.rows();
 
-        let known_tasks = tasks.clone();
+        let known_tasks = tasks;
         let change_status = EventHandler::new({
             let on_patch_task = on_patch_task.clone();
             move |(number, status): (u32, StatusId)| {

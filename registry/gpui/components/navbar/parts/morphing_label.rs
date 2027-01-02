@@ -121,7 +121,7 @@ impl RenderOnce for MorphingLabel {
             .content_look(Look::new().relative().flex())
             .children(swap_rows.into_iter().map(|row| {
                 MorphingRow::new(row.presence, label_variants)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .look(looks.clone())
                     .child(content.clone())
             }))

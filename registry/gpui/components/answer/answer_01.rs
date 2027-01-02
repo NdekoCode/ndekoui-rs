@@ -2432,7 +2432,7 @@ impl RenderRoots for TurnBody {
         let is_settled = is_settled_stage(stage);
         let actions = use_presence(window, cx, is_settled, motion);
         Roots::new()
-            .child(QuestionBubble::new().question(turn.question.clone()))
+            .child(QuestionBubble::new().question(turn.question))
             .child(
                 div()
                     .look(Look::new().flex().items_start().gap_2p5())
@@ -3096,7 +3096,7 @@ impl RenderOnce for Answer01 {
                         .role(Role::List)
                         .aria_label("Earlier questions")
                         .children(earlier_rows.into_iter().map(|row| {
-                            EarlierRow::new(row.item, row.presence, motion).key(row.key.clone())
+                            EarlierRow::new(row.item, row.presence, motion).key(row.key)
                         })),
                 )
             })
@@ -3105,7 +3105,7 @@ impl RenderOnce for Answer01 {
                     .look(Look::new().relative())
                     .children(turn_rows.into_iter().map(|row| {
                         TurnRow::new(row.item, row.presence)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .on_feedback(change_feedback)
                             .on_regenerate(regenerate.clone())
                             .on_copied(copied)
@@ -3113,7 +3113,7 @@ impl RenderOnce for Answer01 {
             )
             .children(follow_up_rows.into_iter().map(|row| {
                 FollowUpsRow::new(row.item, row.presence, motion)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .is_filling(filling)
                     .on_pick(fill_and_ask.clone())
             }))

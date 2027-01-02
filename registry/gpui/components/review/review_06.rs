@@ -592,7 +592,7 @@ fn block_view_of(block: DiffBlock) -> AnyElement {
     if block.kind == BlockKind::Fold {
         let count = block.lines.len();
         return FoldNote::new()
-            .key(block.key.clone())
+            .key(block.key)
             .count(count)
             .into_any_element();
     }
@@ -602,7 +602,7 @@ fn block_view_of(block: DiffBlock) -> AnyElement {
             block
                 .lines
                 .into_iter()
-                .map(|line| CodeLine::new(line.clone()).key(line.key.clone())),
+                .map(|line| CodeLine::new(line.clone()).key(line.key)),
         )
         .into_any_element()
 }

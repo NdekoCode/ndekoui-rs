@@ -47,7 +47,7 @@ impl RenderOnce for Dialog08 {
                 typed_name.set("".to_string());
             }
         };
-        let update_typed_name = { move |value: String| typed_name.set(value.clone()) };
+        let update_typed_name = { move |value: String| typed_name.set(value) };
         Dialog::new()
             .on_open_change(clear_on_open)
             .child(DialogTrigger::new().look(look).child("Delete project"))

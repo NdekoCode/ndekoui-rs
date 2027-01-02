@@ -109,7 +109,7 @@ impl RenderOnce for StageLayer {
             ]))
             .aria_pressed(is_selected)
             .on_click(move |_| editor.write().select(id))
-            .child(layer.text.clone())
+            .child(layer.text)
     }
 }
 

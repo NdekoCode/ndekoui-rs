@@ -147,7 +147,7 @@ impl RenderOnce for PhoneInput02 {
                         PhoneInput::new()
                             .label("Phone number")
                             .value(phone())
-                            .error(problem.clone())
+                            .error(problem)
                             .disabled(is_full)
                             .on_value_change(move |next: PhoneNumber| phone.set(next)),
                     )

@@ -1267,7 +1267,7 @@ impl RenderOnce for RowName {
                         )
                         .children(
                             Highlighted::new()
-                                .text(row.name.clone())
+                                .text(row.name)
                                 .query(query)
                                 .roots(window, cx),
                         ),
@@ -1285,7 +1285,7 @@ impl RenderOnce for RowName {
             )
             .children(
                 Highlighted::new()
-                    .text(row.name.clone())
+                    .text(row.name)
                     .query(query)
                     .roots(window, cx),
             )
@@ -1530,7 +1530,7 @@ impl RenderOnce for DetailMeta {
             .child(
                 div()
                     .look(Look::new().text_color(theme().foreground))
-                    .child(row.agent_name.clone()),
+                    .child(row.agent_name),
             )
             .child(div().child("Started"))
             .child(
@@ -2261,7 +2261,7 @@ impl RenderOnce for TraceWaterfall {
         let focus_on = use_callback(window, cx, move |row_id: String| {
             active_id.set(Some(row_id))
         });
-        let keyed_ids = visible_ids.clone();
+        let keyed_ids = visible_ids;
         let move_from_keys = use_callback(window, cx, {
             move |(event, row_id): (KeyDownEvent, String)| {
                 let key = html::key_of(&event).to_string();
@@ -2342,7 +2342,7 @@ impl RenderOnce for TraceWaterfall {
         };
         let playhead_items = playheads.rows().into_iter().map(|item| {
             Playhead::new(item.item, item.presence)
-                .key(item.key.clone())
+                .key(item.key)
                 .run_start(run_start)
                 .into_any_element()
         });
@@ -2361,7 +2361,7 @@ impl RenderOnce for TraceWaterfall {
                 ticks.clone(),
                 buttons,
             )
-            .key(item.key.clone())
+            .key(item.key)
             .run_start(run_start)
             .query(needle.clone())
             .is_open(is_open)
@@ -2407,7 +2407,7 @@ impl RenderOnce for TraceWaterfall {
                                             .line_height(rems(1.25))
                                             .font_weight(FontWeight::MEDIUM),
                                     )
-                                    .child(run.title.clone()),
+                                    .child(run.title),
                             )
                             .child(
                                 div()

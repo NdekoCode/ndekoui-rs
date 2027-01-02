@@ -193,7 +193,7 @@ impl RenderOnce for MonthNav {
                                     .look(item_look_of(group.id, pressed))
                                     .value(group.id)
                                     .child(page::name_place(format!("month-tab={}", group.id)))
-                                    .child(group.label.clone())
+                                    .child(group.label)
                             })),
                     ),
             )

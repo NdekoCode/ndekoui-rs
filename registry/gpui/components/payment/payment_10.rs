@@ -193,7 +193,7 @@ impl RenderOnce for Payment10 {
                                 )
                                 .child(
                                     CopyButton::new()
-                                        .text(link.clone())
+                                        .text(link)
                                         .label("Copy the payment link"),
                                 ),
                         )

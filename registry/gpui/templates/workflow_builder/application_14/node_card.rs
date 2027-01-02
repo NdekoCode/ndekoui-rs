@@ -439,11 +439,11 @@ impl RenderOnce for NodeCard {
         if is_renaming {
             let rename_label = format!("Name of the step {name}");
             let own_renaming_look = cn([card_look(), renaming_look()]);
-            let settled_id = id.clone();
+            let settled_id = id;
             return html::tag()
                 .look(own_renaming_look)
                 .on_pointer_down(|_| stop_propagation())
-                .child(StepTile::new(step.clone()))
+                .child(StepTile::new(step))
                 .child(
                     div()
                         .look(Look::new().flex().min_w_0().flex_1().flex_col())
@@ -460,7 +460,7 @@ impl RenderOnce for NodeCard {
                         .child(
                             RenameInput::new()
                                 .look(Look::new().mx_neg_1().h_5().font_weight(FontWeight::MEDIUM))
-                                .value(name.clone())
+                                .value(name)
                                 .label(rename_label)
                                 .on_settle(move |(next, is_from_key): (Option<String>, bool)| {
                                     on_settle_rename.call((settled_id.clone(), next, is_from_key));
@@ -534,7 +534,7 @@ impl RenderOnce for NodeCard {
                             }
                         }
                     })
-                    .child(StepTile::new(step.clone()))
+                    .child(StepTile::new(step))
                     .child(
                         div()
                             .look(Look::new().flex().min_w_0().flex_1().flex_col())
@@ -548,10 +548,9 @@ impl RenderOnce for NodeCard {
                                             .child(text)
                                     }))
                                     .child(
-                                        StateMark::new()
-                                            .when_some(step_run.clone(), |parent, step_run| {
-                                                parent.step_run(step_run)
-                                            }),
+                                        StateMark::new().when_some(step_run, |parent, step_run| {
+                                            parent.step_run(step_run)
+                                        }),
                                     ),
                             )
                             .child(
@@ -570,7 +569,7 @@ impl RenderOnce for NodeCard {
             )
             .child(
                 NodeMenu::new()
-                    .name(name.clone())
+                    .name(name)
                     .on_rename(move |_| on_start_rename.call(rename_id.clone()))
                     .on_duplicate(move |_| on_duplicate.call(duplicate_id.clone()))
                     .on_remove(move |_| on_remove.call(remove_id.clone())),

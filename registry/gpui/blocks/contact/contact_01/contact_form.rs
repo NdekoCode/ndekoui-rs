@@ -593,12 +593,12 @@ impl RenderOnce for FormPanel {
                         .child(
                             Textarea::new()
                                 .look(Look::new().min_h(rems(7.0)))
-                                .id(label_for.clone())
+                                .id(label_for)
                                 .rows(4)
                                 .maxlength(MESSAGE_MAX_LENGTH)
                                 .data("contact=message", true)
                                 .placeholder(MESSAGE_PLACEHOLDER)
-                                .value(values.message.clone())
+                                .value(values.message)
                                 .on_value_change(move |text: String| {
                                     form.update_value(ContactField::Message, text)
                                 })

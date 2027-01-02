@@ -628,7 +628,7 @@ impl RenderOnce for PromptKeyboard {
                             .children(keys.into_iter().map(|place| {
                                 let is_pressed = beat.pressed.as_deref() == Some(place.id.as_str());
                                 Keycap::new(place.clone())
-                                    .key(place.id.clone())
+                                    .key(place.id)
                                     .is_pressed(is_pressed)
                             })),
                     ),

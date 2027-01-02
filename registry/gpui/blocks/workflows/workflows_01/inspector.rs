@@ -173,14 +173,14 @@ impl RenderOnce for FieldRow {
         let control = match look.control {
             Control::Text => Input::new()
                 .id(field_id.clone())
-                .value(value.clone())
+                .value(value)
                 .placeholder(look.placeholder)
                 .aria_invalid(is_missing)
                 .on_value_change(move |event| on_change.call(event))
                 .into_any_element(),
             Control::Textarea => Textarea::new()
                 .id(field_id.clone())
-                .value(value.clone())
+                .value(value)
                 .rows(3)
                 .placeholder(look.placeholder)
                 .aria_invalid(is_missing)
@@ -192,7 +192,7 @@ impl RenderOnce for FieldRow {
                 field_id.clone(),
                 label_id.clone(),
                 is_missing,
-                described_by.clone(),
+                described_by,
                 on_change,
             ),
         };

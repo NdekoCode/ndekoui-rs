@@ -119,7 +119,7 @@ impl RenderOnce for ConversationRow {
                     .child(
                         div()
                             .look(Look::new().relative().min_w_0().flex_1().truncate())
-                            .child(conversation.title.clone()),
+                            .child(conversation.title),
                     ),
             )
             .carried(presence)
@@ -253,7 +253,7 @@ impl RenderOnce for ConversationSidebar {
                             .role(Role::List)
                             .children(rows.into_iter().map(|row| {
                                 ConversationRow::new(row.item, row.presence, motion, indicator)
-                                    .key(row.key.clone())
+                                    .key(row.key)
                                     .active_id(active_id.clone())
                                     .on_select({
                                         let on_select = on_select.clone();

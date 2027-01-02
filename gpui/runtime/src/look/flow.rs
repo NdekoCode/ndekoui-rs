@@ -320,7 +320,7 @@ fn as_words(look: &mut Look, parts: Vec<AnyElement>, window: &Window) -> Vec<Any
     let align = text.text_align.unwrap_or(around.text_align);
     let white_space = text.white_space.unwrap_or(around.white_space);
     look.extra.is_sentence = Some(true);
-    let mut line = around.clone();
+    let mut line = around;
     line.refine(text);
     let style = &mut look.style;
     style.display = Some(Display::Flex);

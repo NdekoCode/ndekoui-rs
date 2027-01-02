@@ -217,7 +217,7 @@ impl RenderOnce for EmailChip {
                     .color(css_color(look.color))
                     .title(look.hint)
                     .children(look.icon.map(glyph_of))
-                    .child(div().look(Look::new().truncate()).child(chip.email.clone()))
+                    .child(div().look(Look::new().truncate()).child(chip.email))
                     .when(has_hint, |parent| {
                         parent.child(div().look(Look::new().sr_only()).child(look.hint))
                     })
@@ -392,7 +392,7 @@ impl RenderOnce for EmailChipsField {
             .data("invalid", invalid_mark.is_some())
             .children(rows.into_iter().map(|row| {
                 EmailChip::new(row.item, row.presence, motion, slide)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .on_remove({
                         let on_remove = on_remove.clone();
                         move |email: String| {

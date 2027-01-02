@@ -562,7 +562,7 @@ impl RenderOnce for SandboxPreview {
                     .child(
                         Fold::new()
                             .open(is_console_open)
-                            .id(console_id.clone())
+                            .id(console_id)
                             .child(ConsoleLines::new(lines)),
                     ),
             )

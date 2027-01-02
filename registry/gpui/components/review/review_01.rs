@@ -467,7 +467,7 @@ impl RenderOnce for TraceRow {
         let resolved_at = resolved_at_of(&entry);
         let reason = entry.reason.clone();
         let has_reason = !reason.is_empty();
-        let request_id = entry.request.id.clone();
+        let request_id = entry.request.id;
         let undo_label = format!("Undo the decision on {title}");
         div()
             .look(
@@ -1221,7 +1221,7 @@ impl RenderOnce for ApprovalPrompt {
                     .aria_label("Decisions")
                     .children(trace_rows.into_iter().map(|row| {
                         TraceItem::new(row.item, row.presence)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .on_undo({
                                 let on_undo = on_undo.clone();
                                 move |event| on_undo.call(event)

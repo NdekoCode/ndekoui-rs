@@ -504,7 +504,7 @@ impl RenderOnce for ColorPicker04 {
                             )
                             .child(
                                 CopyButton::new()
-                                    .text(gradient.clone())
+                                    .text(gradient)
                                     .label("Copy the gradient"),
                             ),
                     ),

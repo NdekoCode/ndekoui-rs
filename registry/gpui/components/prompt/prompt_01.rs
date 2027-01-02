@@ -1261,7 +1261,7 @@ impl RenderOnce for FileChip {
             .child(
                 div()
                     .look(Look::new().max_w(rems(9.0)).truncate())
-                    .child(file.name.clone()),
+                    .child(file.name),
             )
             .child(
                 Button::new()
@@ -1331,7 +1331,7 @@ impl RenderOnce for FileChips {
             .aria_label("Attached files")
             .children(rows.into_iter().map(|row| {
                 FileChip::new(row.item, row.presence)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .on_remove({
                         let on_remove = on_remove.clone();
                         move |event| on_remove.call(event)

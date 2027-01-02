@@ -189,7 +189,7 @@ fn all_day_item(
     let on_click = event_click(on_event_select, event.clone());
     let key = format!("spanning-{}", event.id);
     if shows_title {
-        return EventItem::new(event.clone(), CalendarView::Month)
+        return EventItem::new(event, CalendarView::Month)
             .key(key)
             .on_click(move |event| on_click.call(event))
             .is_first_day(is_first_day)
@@ -197,7 +197,7 @@ fn all_day_item(
             .content(MonthContent::Title)
             .into_any_element();
     }
-    EventItem::new(event.clone(), CalendarView::Month)
+    EventItem::new(event, CalendarView::Month)
         .key(key)
         .on_click(move |event| on_click.call(event))
         .tab_index(-1)
@@ -299,7 +299,7 @@ fn day_column(
         .when_some(time_position, |parent, position| {
             parent.child(current_time_line(position))
         })
-        .children(quarter_slots(day, hours, context.on_event_create.clone()))
+        .children(quarter_slots(day, hours, context.on_event_create))
         .into_any_element()
 }
 

@@ -523,7 +523,7 @@ impl RenderOnce for AttachedFile {
                                     .line_height(rems(1.0))
                                     .tabular(),
                             )
-                            .child(attachment.size.clone()),
+                            .child(attachment.size),
                     ),
             )
             .child(
@@ -790,7 +790,7 @@ impl RenderOnce for FeedbackForm {
                         .child(
                             RatingScale::new()
                                 .rating(rating())
-                                .label_id(scale_label_id.clone())
+                                .label_id(scale_label_id)
                                 .on_change(move |next_rating: u8| rating.set(next_rating)),
                         ),
                 )
@@ -839,7 +839,7 @@ impl RenderOnce for FeedbackForm {
                                 .required(true)
                                 .maxlength(MESSAGE_LIMIT.to_string())
                                 .placeholder(kind.placeholder())
-                                .value(text.clone())
+                                .value(text)
                                 .on_value_change(move |next_text: String| message.set(next_text)),
                         )
                         .child(
@@ -1047,7 +1047,7 @@ impl RenderOnce for FeedbackContent {
             .look(Look::new().relative())
             .children(rows.into_iter().map(|row| {
                 StepRow::new(row.item, row.presence, step_variants, kind())
-                    .key(row.key.clone())
+                    .key(row.key)
                     .on_kind_change(move |next_kind: FeedbackKind| kind.set(next_kind))
                     .on_sent(move |_| is_sent.set(true))
                     .on_send_more(send_more)

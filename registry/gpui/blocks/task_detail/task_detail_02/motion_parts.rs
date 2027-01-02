@@ -169,7 +169,7 @@ impl RenderOnce for Swap {
         let looks = cn([Look::new().relative().flex(), caller_looks]);
         div().look(looks).children(
             rows.into_iter()
-                .map(|row| SwapRow::new(row.item, row.presence, motion).key(row.key.clone())),
+                .map(|row| SwapRow::new(row.item, row.presence, motion).key(row.key)),
         )
     }
 }

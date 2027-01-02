@@ -524,7 +524,7 @@ impl RenderOnce for TaskLine {
             .children(rows.into_iter().map(|row| {
                 TaskText::new(row.presence, motion)
                     .key(row.key.to_string())
-                    .text(row.item.to_string())
+                    .text(row.item)
             }))
     }
 }

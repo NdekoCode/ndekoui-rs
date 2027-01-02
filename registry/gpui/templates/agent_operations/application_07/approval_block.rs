@@ -209,7 +209,7 @@ impl RenderOnce for RequestBody {
                                     .text_size(px(13.0))
                                     .font_weight(FontWeight::MEDIUM),
                             )
-                            .child(approval.title.clone()),
+                            .child(approval.title),
                     )
                     .child(
                         Badge::new()

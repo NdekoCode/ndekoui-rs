@@ -449,13 +449,10 @@ impl RenderOnce for TaskDetail04 {
                                     ),
                             )
                             .child(
-                                ConversationPane::new(
-                                    current.comments.clone(),
-                                    current.events.clone(),
-                                )
-                                .look(own_conversation_look)
-                                .when_some(typing(), |parent, typing| parent.typing(typing))
-                                .on_post(post),
+                                ConversationPane::new(current.comments.clone(), current.events)
+                                    .look(own_conversation_look)
+                                    .when_some(typing(), |parent, typing| parent.typing(typing))
+                                    .on_post(post),
                             ),
                     ),
             )

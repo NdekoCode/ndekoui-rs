@@ -472,7 +472,7 @@ impl RenderOnce for FileLine {
                                 Look::new().font_family(MONO),
                                 Look::new().min_w_0().flex_1().pr_4().whitespace_normal(),
                             ]))
-                            .child(line.text.clone()),
+                            .child(line.text),
                     ),
             )
             .children(

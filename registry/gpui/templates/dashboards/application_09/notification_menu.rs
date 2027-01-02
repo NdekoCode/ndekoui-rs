@@ -275,9 +275,11 @@ impl RenderOnce for NotificationMenu {
                             )
                             .role(Role::List)
                             .aria_label("Notifications")
-                            .children(notifications.into_iter().map(|note| {
-                                NotificationRow::new(note.clone()).key(note.id.clone())
-                            })),
+                            .children(
+                                notifications
+                                    .into_iter()
+                                    .map(|note| NotificationRow::new(note.clone()).key(note.id)),
+                            ),
                     ),
             )
     }

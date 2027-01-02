@@ -101,13 +101,13 @@ impl RenderOnce for WordSelect {
             }
         };
         Select::new()
-            .value(Some(value.clone()))
+            .value(Some(value))
             .on_value_change(choose)
             .child(
                 SelectTrigger::new()
                     .look(Look::new().w_auto().max_w_full().min_w_0())
                     .size(ControlSize::Sm)
-                    .aria_label(label.clone())
+                    .aria_label(label)
                     .child(SelectValue::new()),
             )
             .child(
@@ -200,14 +200,14 @@ impl RenderOnce for RuleRow {
                                     .size(ControlSize::Sm)
                                     .aria_label("Value")
                                     .aria_invalid(!query.read().rule(id).is_ready())
-                                    .value(query.read().rule(id).value.clone())
+                                    .value(query.read().rule(id).value)
                                     .on_value_change(set_value),
                             );
                         }
                         parent.child(
                             WordSelect::new(query.read().rule(id).field.options().to_vec())
                                 .label("Value".to_string())
-                                .value(query.read().rule(id).value.clone())
+                                .value(query.read().rule(id).value)
                                 .on_choose(set_value),
                         )
                     })

@@ -118,7 +118,7 @@ impl RenderOnce for ChoiceMenu {
                                     .key(choice.id.clone())
                                     .value(choice.id.clone())
                                     .close_on_click(true)
-                                    .child(choice.label.clone())
+                                    .child(choice.label)
                             })),
                     ),
             )

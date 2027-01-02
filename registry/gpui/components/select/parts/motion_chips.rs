@@ -129,7 +129,7 @@ impl RenderOnce for MotionChips {
         div()
             .look(row)
             .children(chip_rows.into_iter().map(|row| {
-                MotionChip::new(row.item, row.presence, chip_motion, slide).key(row.key.clone())
+                MotionChip::new(row.item, row.presence, chip_motion, slide).key(row.key)
             }))
             .children(input)
             .into_any_element()

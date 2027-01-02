@@ -140,7 +140,7 @@ impl RenderOnce for ApprovalCard {
                                     .text_size(px(13.0))
                                     .font_weight(FontWeight::MEDIUM),
                             )
-                            .child(step.name.clone()),
+                            .child(step.name),
                     )
                     .child(
                         Badge::new()

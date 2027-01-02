@@ -578,7 +578,7 @@ impl RenderOnce for Blog02 {
                                                             .child(
                                                                 TableOfContents::new()
                                                                     .active_id(active_id())
-                                                                    .base_id(base_id.clone())
+                                                                    .base_id(base_id)
                                                                     .on_jump(jump_to.clone())
                                                                     .when_some(
                                                                         pressed,

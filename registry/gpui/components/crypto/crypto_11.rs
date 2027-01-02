@@ -182,8 +182,8 @@ impl RenderOnce for NetworkSelect {
                                     .w_full()
                                     .max_sm(|look| look.gap_1p5().px_2().text_size(px(13.0))),
                             )
-                            .aria_label(label.clone())
-                            .child(TokenMark::new().seed(value.clone()).size(TokenMarkSize::Xs))
+                            .aria_label(label)
+                            .child(TokenMark::new().seed(value).size(TokenMarkSize::Xs))
                             .child(SelectValue::new()),
                     )
                     .child(

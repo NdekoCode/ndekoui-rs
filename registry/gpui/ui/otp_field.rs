@@ -357,7 +357,7 @@ impl RenderOnce for OtpField {
         scope.form.set(form);
         let code = scope.code();
         if let Some(field) = field {
-            let checked = settings.clone();
+            let checked = settings;
             field.register(&code, move |code| checked.checks(code));
         }
         let previous = use_hook(window, cx, || CopyValue::new(None::<String>));

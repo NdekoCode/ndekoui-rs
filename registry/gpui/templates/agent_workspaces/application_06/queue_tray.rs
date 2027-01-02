@@ -125,7 +125,7 @@ impl RenderOnce for QueueRow {
                     .child(
                         div()
                             .look(Look::new().min_w_0().flex_1().truncate())
-                            .child(item.text.clone()),
+                            .child(item.text),
                     )
                     .child(
                         html::button()

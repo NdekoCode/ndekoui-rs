@@ -273,7 +273,7 @@ impl RenderOnce for FileUpload08 {
                     .look(Look::new().my_neg_1().flex().flex_col())
                     .children(list_rows.into_iter().map(|row| {
                         FileItem::new(row.item, row.presence, item_motion)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .on_remove(move |id: String| actions.remove_file(&id))
                     })),
             )

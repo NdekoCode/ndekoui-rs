@@ -721,7 +721,7 @@ impl RenderOnce for DueValue {
                     .look(Look::new().w(rems(15.0)))
                     .child(
                         DropdownMenuRadioGroup::new()
-                            .value(due_key.clone())
+                            .value(due_key)
                             .on_value_change(pick)
                             .children(presets.into_iter().map(|preset| {
                                 DropdownMenuRadioItem::new()
@@ -832,7 +832,7 @@ impl RenderOnce for EstimateValue {
                     .look(Look::new().w_40())
                     .child(
                         DropdownMenuRadioGroup::new()
-                            .value(estimate_key.clone())
+                            .value(estimate_key)
                             .on_value_change(pick)
                             .children(ESTIMATE_PRESETS.into_iter().map(|option| {
                                 DropdownMenuRadioItem::new()

@@ -99,7 +99,7 @@ impl RenderOnce for ChatMotionDemo {
                         Fold::new()
                             .look(Look::new().w_full())
                             .open(fold_open)
-                            .id(fold_id.clone())
+                            .id(fold_id)
                             .child(
                                 div()
                                     .look(

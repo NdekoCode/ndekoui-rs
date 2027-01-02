@@ -489,7 +489,7 @@ impl RenderOnce for DomainSlot {
                 }
             }
         };
-        let taken_on_blur = taken_domains.clone();
+        let taken_on_blur = taken_domains;
         let blur = move |_: ()| commit(&taken_on_blur);
         let focus_on_mount = move |event: FocusHandle| {
             spawn(async move {
@@ -579,7 +579,7 @@ impl RenderOnce for DomainList {
             .children(rows.into_iter().map(|row| {
                 DomainChip::new(row.presence, variants)
                     .key(row.key.to_string())
-                    .domain(row.item.clone())
+                    .domain(row.item)
                     .on_remove({
                         move |domain: String| domains.write().retain(|item| *item != domain)
                     })

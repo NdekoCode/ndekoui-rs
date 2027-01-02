@@ -72,7 +72,7 @@ impl RenderOnce for TeamSwitcher {
             .child(
                 DropdownMenuContent::new().child(
                     DropdownMenuRadioGroup::new()
-                        .value(current_team.clone())
+                        .value(current_team)
                         .on_value_change(move |team: String| selected_team.set(team))
                         .children(teams.iter().copied().map(|team| {
                             DropdownMenuRadioItem::new()

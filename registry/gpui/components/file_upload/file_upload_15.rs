@@ -433,7 +433,7 @@ impl RenderOnce for Sheet {
                             .line_height(relative(1.0))
                             .font_weight(FontWeight::MEDIUM),
                     )
-                    .child(entry.name.clone()),
+                    .child(entry.name),
             )
             .child(
                 div().look(
@@ -513,9 +513,8 @@ impl RenderOnce for Folder {
             .child(div().look(tab_look()))
             .child(div().look(back_look()))
             .children(
-                rows.into_iter().map(|row| {
-                    Sheet::new(row.item, row.presence, sheets.clone()).key(row.key.clone())
-                }),
+                rows.into_iter()
+                    .map(|row| Sheet::new(row.item, row.presence, sheets.clone()).key(row.key)),
             )
             .child(
                 div()
@@ -870,7 +869,7 @@ impl RenderOnce for FileUpload15 {
                     .aria_label("Files in the folder")
                     .children(rows.into_iter().map(|row| {
                         UploadRow::new(row.item, row.presence)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .is_running(is_running)
                             .on_remove(remove_entry)
                     })),

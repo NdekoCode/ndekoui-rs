@@ -165,7 +165,7 @@ fn beats_of_play(play_index: usize, prompt: &str) -> Vec<SceneFrame<Beat>> {
     };
     let whole = Beat {
         typed: prompt.to_string(),
-        ..empty.clone()
+        ..empty
     };
     let mut beats = vec![frame_of(empty.clone(), CLEAR_MS)];
     for (index, typed) in prefixes_of(prompt).into_iter().enumerate() {

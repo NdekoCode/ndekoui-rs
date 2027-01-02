@@ -147,7 +147,7 @@ impl RenderOnce for ReplyRow {
                                             .line_height(rems(1.25))
                                             .whitespace_normal(),
                                     )
-                                    .child(reply.text.clone()),
+                                    .child(reply.text),
                             ),
                     ),
             )

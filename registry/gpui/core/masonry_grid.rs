@@ -138,7 +138,7 @@ impl Cell {
                 let height = bounds.size.height + gap;
                 let is_same = heights.peek().get(&key) == Some(&height);
                 if !is_same {
-                    heights.write().insert(key.clone(), height);
+                    heights.write().insert(key, height);
                 }
             },
             |_, (), _, _| {},

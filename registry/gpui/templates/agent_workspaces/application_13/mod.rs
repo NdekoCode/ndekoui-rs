@@ -361,7 +361,7 @@ impl RenderOnce for Application13 {
                                                                     ),
                                                             )
                                                             .child(
-                                                                RecentRuns::new(state.runs.clone())
+                                                                RecentRuns::new(state.runs)
                                                                     .when_some(
                                                                         pressed,
                                                                         |parent, pressed| parent.pressed(pressed),

@@ -542,7 +542,7 @@ impl RenderOnce for TeamPage {
                                                 current_open_tasks.clone(),
                                                 team.actions.clone(),
                                             )
-                                            .key(row.key.clone())
+                                            .key(row.key)
                                             .on_resend({
                                                 let callback = team.resend_invitation.clone();
                                                 move |event| callback.call(event)

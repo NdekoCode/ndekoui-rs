@@ -97,7 +97,7 @@ impl RenderOnce for Select42 {
                     .child(
                         PopoverTrigger::new()
                             .look(own_trigger_look)
-                            .id(id.clone())
+                            .id(id)
                             .child(
                                 div()
                                     .look(Look::new().flex_1().truncate())

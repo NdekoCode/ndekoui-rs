@@ -364,7 +364,7 @@ impl RenderOnce for FileListRow {
                                                     .text_size(px(13.0))
                                                     .font_weight(FontWeight::MEDIUM),
                                             )
-                                            .child(file.name.clone()),
+                                            .child(file.name),
                                     )
                                     .child(
                                         div()
@@ -445,7 +445,7 @@ impl RenderOnce for FileList {
             .look(Look::new().my_neg_1().flex().w_full().flex_col())
             .children(rows.into_iter().map(|row| {
                 FileListRow::new(row.item, row.presence, motion)
-                    .key(row.key.clone())
+                    .key(row.key)
                     .on_remove({
                         let on_remove = on_remove.clone();
                         move |event| on_remove.call(event)

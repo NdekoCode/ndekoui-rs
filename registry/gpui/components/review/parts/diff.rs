@@ -229,7 +229,7 @@ fn settle(
     let taken_added = std::mem::take(added);
     for (old, new) in taken_removed.into_iter().zip(taken_added) {
         partners.insert(old.key.clone(), new.clone());
-        partners.insert(new.key.clone(), old);
+        partners.insert(new.key, old);
     }
 }
 

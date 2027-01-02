@@ -310,7 +310,7 @@ impl RenderOnce for ChatRow {
             return SidebarMenuItem::new()
                 .child(
                     RenameField::new()
-                        .title(chat.title.clone())
+                        .title(chat.title)
                         .on_save({
                             move |title: String| {
                                 rename(&mut chats.write(), id, &title);

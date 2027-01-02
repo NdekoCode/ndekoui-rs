@@ -807,7 +807,7 @@ impl RenderOnce for TaskChecklist {
                     .on_click(move |_| open_state.toggle())
                     .child(
                         AgentTile::new(agent.series)
-                            .name(agent.name.clone())
+                            .name(agent.name)
                             .size(AgentTileSize::Lg),
                     )
                     .child(
@@ -848,7 +848,7 @@ impl RenderOnce for TaskChecklist {
                     .child(ChevronDownIcon::new().look(chevron_look)),
             )
             .child(
-                Fold::new().open(is_open).id(list_id.clone()).child(
+                Fold::new().open(is_open).id(list_id).child(
                     div()
                         .look(Look::new().flex().flex_col().px_2().pt_1().pb_2())
                         .role(Role::List)

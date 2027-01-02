@@ -169,7 +169,7 @@ impl RenderOnce for UnifiedLine {
                         Look::new().font_family(MONO),
                         wrap_look_of(*wraps.read()),
                     ]))
-                    .child(line.text.clone()),
+                    .child(line.text),
             )
     }
 }

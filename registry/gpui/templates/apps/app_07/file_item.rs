@@ -330,7 +330,7 @@ impl RenderOnce for ItemName {
         if is_renaming {
             RenameField::new(store)
                 .id(item.id)
-                .name(item.name.clone())
+                .name(item.name)
                 .into_any_element()
         } else {
             div()

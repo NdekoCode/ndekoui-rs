@@ -389,13 +389,10 @@ fn piece_view(piece: TextPiece) -> AnyElement {
                     .rounded(px(3.0))
                     .px_px(),
             )
-            .child(piece.text.clone())
+            .child(piece.text)
             .into_any_element();
     }
-    div()
-        .look(Look::new())
-        .child(piece.text.clone())
-        .into_any_element()
+    div().look(Look::new()).child(piece.text).into_any_element()
 }
 
 fn marked_view(text: &str, query: &str) -> Roots {
@@ -1259,7 +1256,7 @@ impl RenderOnce for WhyUsed {
                                     .font_weight(FontWeight::MEDIUM)
                                     .balance(),
                             )
-                            .child(call.label.clone()),
+                            .child(call.label),
                     )
                     .when(has_query, |parent| {
                         parent.child(
@@ -1782,7 +1779,7 @@ impl RenderOnce for UndoLine {
                     .size(ButtonSize::Sm)
                     .on_click(move |_: ClickEvent| on_undo.call(key.clone()))
                     .data("undo", true)
-                    .data(format!("undo={}", pending.key.clone()), true)
+                    .data(format!("undo={}", pending.key), true)
                     .child(
                         div()
                             .look(

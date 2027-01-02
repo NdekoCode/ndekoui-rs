@@ -191,13 +191,13 @@ impl RenderOnce for PhraseWord {
             .child(
                 DropdownMenuTrigger::new()
                     .look(word_look())
-                    .aria_label(format!("{label}: {}", value.clone()))
+                    .aria_label(format!("{label}: {}", value))
                     .child(value.clone()),
             )
             .child(
                 DropdownMenuContent::new().child(
                     DropdownMenuRadioGroup::new()
-                        .value(value.clone())
+                        .value(value)
                         .on_value_change(choose)
                         .children(words.read().clone().into_iter().map(|word| {
                             DropdownMenuRadioItem::new()

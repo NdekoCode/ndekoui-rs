@@ -780,7 +780,7 @@ impl RenderOnce for SubmitButton {
                     .children(label_rows.into_iter().map(|row| {
                         LabelRow::new(row.presence, variants)
                             .key(row.key.to_string())
-                            .label(row.item.to_string())
+                            .label(row.item)
                     })),
             )
     }
@@ -826,7 +826,7 @@ impl RenderOnce for SwapLabel {
                 LabelRow::new(row.presence, variants)
                     .key(row.key.to_string())
                     .look(Look::new().tabular())
-                    .label(row.item.to_string())
+                    .label(row.item)
             }))
     }
 }

@@ -1136,11 +1136,7 @@ impl RenderOnce for Agent03 {
                                         .child(crew_word),
                                 ),
                         )
-                        .child(AgentGraph::new(
-                            state.agents.clone(),
-                            state.calls.clone(),
-                            expected,
-                        )),
+                        .child(AgentGraph::new(state.agents.clone(), state.calls, expected)),
                 ),
             )
             .child(
@@ -1274,9 +1270,8 @@ impl RenderOnce for AgentGraph {
                             .look(Look::new().pointer_events_none().absolute().inset_0())
                             .data("aria-hidden", true)
                             .children(
-                                hops.into_iter().map(|hop| {
-                                    CallHop::new(hop.clone(), chosen).key(hop.key.clone())
-                                }),
+                                hops.into_iter()
+                                    .map(|hop| CallHop::new(hop.clone(), chosen).key(hop.key)),
                             ),
                     )
                     .when(size.is_some(), |parent| {
@@ -1592,7 +1587,7 @@ impl RenderOnce for GraphNodeButton {
                             .child(
                                 PopoverContent::new()
                                     .look(Look::new().w_64().p_3())
-                                    .child(NodeDetails::new(node.clone())),
+                                    .child(NodeDetails::new(node)),
                             ),
                     )
                     .carried(presence),
@@ -1656,7 +1651,7 @@ impl RenderOnce for NodeDetails {
                                             .text_size(px(13.0))
                                             .line_height(rems(1.25)),
                                     )
-                                    .child(node.label.clone()),
+                                    .child(node.label),
                             )
                             .child(
                                 div()
@@ -1707,7 +1702,7 @@ impl RenderOnce for NodeDetails {
                             .children(
                                 recent
                                     .into_iter()
-                                    .map(|call| RecentCall::new(call.clone()).key(call.id.clone())),
+                                    .map(|call| RecentCall::new(call.clone()).key(call.id)),
                             ),
                     ),
             )
@@ -1756,7 +1751,7 @@ impl RenderOnce for RecentCall {
             .child(
                 div()
                     .look(Look::new().min_w_0().flex_1().truncate())
-                    .child(call.label.clone()),
+                    .child(call.label),
             )
             .when(has_started, |parent| {
                 parent.child(

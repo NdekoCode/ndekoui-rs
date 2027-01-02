@@ -173,7 +173,7 @@ impl RenderOnce for Figures {
                                     .line_height(rems(1.0))
                                     .tabular(),
                             )
-                            .child(figure.hint.clone()),
+                            .child(figure.hint),
                     )
             }))
     }
@@ -287,7 +287,7 @@ impl RenderOnce for OrderButton {
                             .tabular()
                             .at_container(px(672.0), |look| look.order(0)),
                     )
-                    .child(row.total.clone()),
+                    .child(row.total),
             )
     }
 }

@@ -379,9 +379,11 @@ impl RenderOnce for CommentEntry {
                     .child(
                         AnimatedSize::new()
                             .look(Look::new().min_w_0().flex_1())
-                            .children(rows.into_iter().map(|row| {
-                                EntryContent::new(row.item, row.presence).key(row.key.clone())
-                            })),
+                            .children(
+                                rows.into_iter().map(|row| {
+                                    EntryContent::new(row.item, row.presence).key(row.key)
+                                }),
+                            ),
                     ),
             )
             .carried(presence)
@@ -637,11 +639,13 @@ impl RenderOnce for ConversationPane {
                         parent.data(format!("ndekoui-conversation={}", mark), true)
                     })
                     .on_mounted(move |_| is_area_mounted.set(true))
-                    .child(div().look(Look::new()).role(Role::List).children(
-                        rows.into_iter().map(|row| {
-                            ItemRow::new(row.item, row.presence, motion).key(row.key.clone())
-                        }),
-                    )),
+                    .child(
+                        div().look(Look::new()).role(Role::List).children(
+                            rows.into_iter().map(|row| {
+                                ItemRow::new(row.item, row.presence, motion).key(row.key)
+                            }),
+                        ),
+                    ),
             )
             .child(
                 CommentComposer::new()

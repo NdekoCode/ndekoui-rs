@@ -360,7 +360,7 @@ impl RenderOnce for CohortPanel {
                 Chip::new()
                     .look(Look::new().h_6().px_2().text_xs().line_height(rems(1.0)))
                     .color(css_color(comparison.color))
-                    .child(comparison.label.clone()),
+                    .child(comparison.label),
             )
             .child(
                 div()

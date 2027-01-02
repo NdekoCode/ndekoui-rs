@@ -830,7 +830,7 @@ impl RenderOnce for EndpointList {
                         .role(Role::List)
                         .children(rows.into_iter().enumerate().map(|(index, row)| {
                             EndpointItem::new(row.item, row.presence, motion, state.clone())
-                                .key(row.key.clone())
+                                .key(row.key)
                                 .index(index)
                                 .count(count)
                                 .pressed(pressed)

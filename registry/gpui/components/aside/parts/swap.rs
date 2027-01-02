@@ -102,7 +102,7 @@ impl RenderOnce for Swap {
             .children(rows.into_iter().map(|row| {
                 SwapRow::new(row.item, row.presence, motion)
                     .gap(gap_look.clone())
-                    .key(row.key.clone())
+                    .key(row.key)
             }))
     }
 }

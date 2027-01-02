@@ -457,7 +457,7 @@ impl RenderOnce for AgentRows {
                                             .text_size(px(13.0))
                                             .font_weight(FontWeight::MEDIUM),
                                     )
-                                    .child(agent.name.clone()),
+                                    .child(agent.name),
                             ),
                     )
                     .child(

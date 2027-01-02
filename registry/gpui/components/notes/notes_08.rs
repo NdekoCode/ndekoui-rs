@@ -160,14 +160,14 @@ impl RenderRoots for Word {
                 .child(
                     div()
                         .look(word.change.look().hugs_letters())
-                        .child(word.text.clone()),
+                        .child(word.text),
                 )
                 .child(" "),
             Change::Removed => Roots::new()
                 .child(
                     div()
                         .look(cn([Look::new().line_through(), word.change.look()]).hugs_letters())
-                        .child(word.text.clone()),
+                        .child(word.text),
                 )
                 .child(" "),
             Change::Kept => Roots::new().child(format!("{} ", word.text)),

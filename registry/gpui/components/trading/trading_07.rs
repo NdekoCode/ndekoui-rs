@@ -462,7 +462,7 @@ impl RenderOnce for OrderRow {
                                                 .child(
                                                     Input::new()
                                                         .look(Look::new().tabular())
-                                                        .value(shown.price.clone())
+                                                        .value(shown.price)
                                                         .on_value_change(move |price: String| {
                                                             let current = draft();
                                                             draft.set(current.map(|draft| Draft {

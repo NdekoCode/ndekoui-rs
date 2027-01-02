@@ -400,7 +400,7 @@ impl RenderOnce for HandoffBlock {
         let context_label = context_label_of(&handoff.items);
         let lost_text = count_of(lost_count, "item", None);
         let label = handoff.call.label.clone();
-        let receiver_name = receiver.name.clone();
+        let receiver_name = receiver.name;
         div()
             .look(
                 Look::new()
@@ -706,7 +706,7 @@ impl RenderOnce for NextStation {
         let drop_chips = drop_chips_of(&candidates, over.as_deref());
         let hint = hint_of(giver.as_ref(), &station);
         let agent_name = station.agent.name.clone();
-        let picked_id = station.agent.id.clone();
+        let picked_id = station.agent.id;
         div()
             .look(Look::new().flex().flex_col().gap_2())
             .child(
@@ -768,7 +768,7 @@ impl RenderOnce for NextStation {
                                                                 .name(option.name.clone())
                                                                 .size(AgentTileSize::Sm),
                                                         )
-                                                        .child(option.name.clone())
+                                                        .child(option.name)
                                                 })),
                                         ),
                                 ),
@@ -1434,10 +1434,10 @@ impl RenderOnce for StationRow {
                         )
                     })
                     .children(reassigned_list.rows().into_iter().map(|row| {
-                        ReassignedNote::new(row.item, row.presence, row_motion).key(row.key.clone())
+                        ReassignedNote::new(row.item, row.presence, row_motion).key(row.key)
                     }))
                     .children(handoff_list.rows().into_iter().map(|row| {
-                        HandoffRow::new(row.item, row.presence, row_motion).key(row.key.clone())
+                        HandoffRow::new(row.item, row.presence, row_motion).key(row.key)
                     })),
             )
     }

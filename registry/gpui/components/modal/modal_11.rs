@@ -346,7 +346,7 @@ impl RenderRoots for Highlighted {
                             .text_color(theme().foreground)
                             .rounded(px(3.0)),
                     )
-                    .child(part.text.clone())
+                    .child(part.text)
                     .into_any_element();
             }
             SharedString::from(part.text).into_any_element()

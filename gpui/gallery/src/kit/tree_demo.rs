@@ -162,7 +162,7 @@ impl RenderOnce for TreeDemo {
                 .children(tree.items().into_iter().map(|item| {
                     TreeItem::new()
                         .key(item.id())
-                        .item(item.clone())
+                        .item(item)
                         .child(TreeItemLabel::new())
                 })),
         )

@@ -215,7 +215,7 @@ impl RenderOnce for SecretNote {
                     )
                     .child(
                         CopyButton::new()
-                            .text(created.secret.clone())
+                            .text(created.secret)
                             .label("Copy the key"),
                     ),
             )

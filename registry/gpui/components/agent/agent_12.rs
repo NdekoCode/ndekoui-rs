@@ -355,7 +355,7 @@ impl RenderOnce for RunMarks {
                     .children(mark_rows.into_iter().map(|row| {
                         let is_tab_stop = Some(&row.item.id) == tab_stop.as_ref();
                         MarkRow::new(row.item, row.presence, presence)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .is_tab_stop(is_tab_stop)
                             .on_hover(move |id: Option<String>| hovered_id.set(id))
                             .on_focus_change(move |id: Option<String>| {
@@ -922,7 +922,7 @@ impl RenderOnce for ScheduledAgent {
                                             .line_height(rems(1.25))
                                             .font_weight(FontWeight::MEDIUM),
                                     )
-                                    .child(agent.name.clone()),
+                                    .child(agent.name),
                             )
                             .child(
                                 div()

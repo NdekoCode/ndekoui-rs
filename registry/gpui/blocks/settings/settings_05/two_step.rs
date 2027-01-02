@@ -503,7 +503,7 @@ impl RenderOnce for TwoStepCard {
             )
             .child(
                 Fold::new().open(shows_setup).child(
-                    SetupSteps::new(state.clone())
+                    SetupSteps::new(state)
                         .pressed(pressed)
                         .on_code_change(move |event| on_code_change.call(event))
                         .on_verify(move |event| on_verify.call(event)),

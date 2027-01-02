@@ -211,8 +211,7 @@ impl RenderOnce for ThreadView {
                                 .look(cn([Look::new().overflow_hidden(), replies_presence.look()]))
                                 .role(Role::List)
                                 .children(rows.into_iter().map(|row| {
-                                    ReplyRow::new(row.item, row.presence, motion)
-                                        .key(row.key.clone())
+                                    ReplyRow::new(row.item, row.presence, motion).key(row.key)
                                 }))
                                 .carried(replies_presence),
                         )
@@ -274,9 +273,9 @@ impl RenderOnce for Comment01 {
             )
             .child(
                 div().look(Look::new().mt_1()).role(Role::List).children(
-                    threads.into_iter().map(|thread| {
-                        ThreadView::new(thread.clone()).key(thread.comment.id.clone())
-                    }),
+                    threads
+                        .into_iter()
+                        .map(|thread| ThreadView::new(thread.clone()).key(thread.comment.id)),
                 ),
             )
     }

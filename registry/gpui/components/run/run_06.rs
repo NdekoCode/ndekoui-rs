@@ -672,7 +672,7 @@ impl RenderOnce for ContextCells {
                     .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04))
                         .blur_radius(px(2.0))]),
             )
-            .child(ContextHeader::new(budget.clone()).title_id(title_id.clone()))
+            .child(ContextHeader::new(budget.clone()).title_id(title_id))
             .child(
                 CellField::new(budget.clone()).when_some(active_kind, |parent, active_kind| {
                     parent.active_kind(active_kind)

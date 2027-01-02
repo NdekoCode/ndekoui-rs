@@ -815,7 +815,7 @@ impl RenderOnce for CreatePart {
                         )
                         .child(
                             FieldProblem::new()
-                                .when_some(state.new_name_error.clone(), |parent, problem| {
+                                .when_some(state.new_name_error, |parent, problem| {
                                     parent.problem(problem)
                                 }),
                         ),
@@ -959,7 +959,7 @@ impl RenderOnce for WorkspaceMark {
             .child(
                 CompanyMark::new()
                     .look(mark_look)
-                    .seed(workspace.name.clone())
+                    .seed(workspace.name)
                     .size(CompanyMarkSize::Lg),
             )
             .carried(travel)
@@ -1031,7 +1031,7 @@ impl RenderOnce for WorkspaceRow {
                                         .text_size(px(13.0))
                                         .font_weight(FontWeight::MEDIUM),
                                 )
-                                .child(workspace.name.clone()),
+                                .child(workspace.name),
                         )
                         .child(
                             div()

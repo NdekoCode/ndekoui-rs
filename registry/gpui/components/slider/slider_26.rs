@@ -237,7 +237,7 @@ impl RenderOnce for Slider26 {
                     )
                     .child(
                         Slider::new()
-                            .value(range.clone())
+                            .value(range)
                             .on_value_change(change_slider)
                             .min(min_price())
                             .max(max_price())

@@ -504,7 +504,7 @@ impl RenderOnce for Search01 {
                                                             .pr_4()
                                                             .md(|look| look.text_sm().line_height(rems(1.25))),
                                                     )
-                                                    .id(input_id.clone())
+                                                    .id(input_id)
                                                     .r#type("search")
                                                     .role(Role::ComboBox)
                                                     .aria_expanded(has_results)

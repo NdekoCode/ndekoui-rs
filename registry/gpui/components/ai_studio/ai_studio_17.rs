@@ -480,7 +480,7 @@ impl RenderOnce for AiStudio17 {
                                     .child(
                                         CopyButton::new()
                                             .look(Look::new().absolute().top_1p5().right_1p5())
-                                            .text(schema.clone())
+                                            .text(schema)
                                             .label("Copy the schema"),
                                     ),
                             ),

@@ -619,7 +619,7 @@ impl RenderOnce for ActivityPanel {
                                     .children(title_rows.into_iter().map(|row| {
                                         TitleRow::new(row.presence, motion)
                                             .key(row.key.to_string())
-                                            .text(row.item.to_string())
+                                            .text(row.item)
                                     })),
                             ),
                     )

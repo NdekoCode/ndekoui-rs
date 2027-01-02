@@ -332,11 +332,11 @@ impl RenderOnce for Comment07 {
                 shown_rows.into_iter().map(|row| {
                     match row.item {
                         Row::Marker(count) => NewMarker::new(row.presence, motion)
-                            .key(row.key.clone())
+                            .key(row.key)
                             .count(count)
                             .into_any_element(),
                         Row::Comment(comment) => CommentRow::new(comment.clone())
-                            .key(row.key.clone())
+                            .key(row.key)
                             .is_unread(is_after(comment.at, read_at))
                             .into_any_element(),
                     }

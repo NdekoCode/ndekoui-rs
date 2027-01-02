@@ -255,7 +255,7 @@ impl SelectNative {
                 on_input.call(FormEvent::new(value.clone()));
             }
             if let Some(on_change) = &on_change {
-                on_change.call(FormEvent::new(value.clone()));
+                on_change.call(FormEvent::new(value));
             }
         }
     }

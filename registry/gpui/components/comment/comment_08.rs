@@ -308,9 +308,11 @@ impl RenderOnce for EntryRow {
                     .child(
                         AnimatedSize::new()
                             .look(Look::new().min_w_0().flex_1())
-                            .children(rows.into_iter().map(|row| {
-                                EntryContent::new(row.item, row.presence).key(row.key.clone())
-                            })),
+                            .children(
+                                rows.into_iter().map(|row| {
+                                    EntryContent::new(row.item, row.presence).key(row.key)
+                                }),
+                            ),
                     ),
             )
             .carried(presence)
@@ -409,9 +411,8 @@ impl RenderOnce for Comment08 {
             )
             .child(
                 div().look(Look::new().mt_1()).role(Role::List).children(
-                    rows.into_iter().map(|row| {
-                        EntryRow::new(row.item, row.presence, motion).key(row.key.clone())
-                    }),
+                    rows.into_iter()
+                        .map(|row| EntryRow::new(row.item, row.presence, motion).key(row.key)),
                 ),
             )
             .child(

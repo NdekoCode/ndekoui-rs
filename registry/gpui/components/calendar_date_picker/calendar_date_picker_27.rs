@@ -100,7 +100,7 @@ impl RenderOnce for CalendarDatePicker27 {
                     .child(
                         PopoverTrigger::new()
                             .look(trigger)
-                            .id(id.clone())
+                            .id(id)
                             .child(SwapText::new().look(label_tone).text(label))
                             .child(CalendarIcon::new().look(icon_look())),
                     )

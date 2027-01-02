@@ -449,11 +449,7 @@ fn draw_time_zone(time_zone: ItemLabel) -> AnyElement {
     ComboboxItem::new()
         .key(time_zone.value.clone())
         .value(time_zone.value.clone())
-        .child(
-            div()
-                .look(Look::new().truncate())
-                .child(time_zone.label.clone()),
-        )
+        .child(div().look(Look::new().truncate()).child(time_zone.label))
         .into_any_element()
 }
 

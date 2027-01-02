@@ -267,7 +267,7 @@ impl RenderOnce for Payment05 {
                     .on_close({
                         move |_| close()
                     })
-                    .labelled_by(title_id.clone())
+                    .labelled_by(title_id)
                     .close_label("Close the payment")
                     .child(
                         div()

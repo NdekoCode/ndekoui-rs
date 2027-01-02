@@ -88,7 +88,7 @@ impl RenderOnce for CalendarDatePicker17 {
                             .child(
                                 Input::new()
                                     .look(time_input_look())
-                                    .id(id.clone())
+                                    .id(id)
                                     .r#type("time")
                                     .default_value("12:00:00"),
                             )

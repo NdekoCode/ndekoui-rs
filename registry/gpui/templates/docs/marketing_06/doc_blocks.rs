@@ -92,7 +92,7 @@ fn link_of(link: &'static PageLink, on_open_page: EventHandler<PageId>) -> AnyEl
         .child(
             html::anchor()
                 .look(look)
-                .href(href.clone())
+                .href(href)
                 .on_click(open)
                 .child(link.label)
                 .child(

@@ -254,7 +254,6 @@ impl RenderOnce for TimeSummary {
                     .role(Role::List)
                     .children(
                         task.worked
-                            .clone()
                             .into_iter()
                             .map(|entry| WorkedRow::new(entry).key(entry.person_id).worked(worked)),
                     ),

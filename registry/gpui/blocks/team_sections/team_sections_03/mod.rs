@@ -276,8 +276,8 @@ impl RenderOnce for TeamSections03 {
                                     .when_some(pressed_id, |parent, pressed_id| {
                                         parent.pressed_id(pressed_id)
                                     })
-                                    .tab_id_base(id_base.clone())
-                                    .panel_id(panel_id.clone())
+                                    .tab_id_base(id_base)
+                                    .panel_id(panel_id)
                                     .on_pick(pick),
                             )
                             .child(

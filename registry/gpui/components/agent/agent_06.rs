@@ -565,7 +565,7 @@ impl RenderOnce for Agent06 {
                         agents,
                         state.run.approvals.clone(),
                         state.view,
-                        state.open_ids.clone(),
+                        state.open_ids,
                     )
                     .earlier_spend(EARLIER_SPEND)
                     .on_approve(move |event| approve.call(event))
@@ -1231,7 +1231,7 @@ impl RenderOnce for FleetItem {
                     )
                     .child(AgentStatus::new(agent.status).is_still(is_still))
                     .when_some(attention, |parent, attention| {
-                        parent.child(div().look((attention.look)()).child(attention.text.clone()))
+                        parent.child(div().look((attention.look)()).child(attention.text))
                     }),
             );
         let figures = div()

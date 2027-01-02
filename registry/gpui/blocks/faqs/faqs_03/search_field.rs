@@ -124,7 +124,7 @@ impl RenderOnce for SearchField {
             .child(
                 Input::new()
                     .look(Look::new().pl_9().pr_10())
-                    .id(input_id.clone())
+                    .id(input_id)
                     .r#type("search")
                     .size(ControlSize::Lg)
                     .placeholder(SECTION.search_placeholder)

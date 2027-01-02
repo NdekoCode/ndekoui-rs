@@ -277,7 +277,7 @@ impl RenderOnce for TaskCard {
                                             .flex_1()
                                             .truncate(),
                                     )
-                                    .child(owner.name.clone()),
+                                    .child(owner.name),
                             )
                             .child(TaskClock::new(task.lane, timespan))
                             .when(is_skipped, |parent| {

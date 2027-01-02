@@ -111,7 +111,7 @@ impl RenderOnce for ChoiceSelect {
                             SelectItem::new()
                                 .key(choice.value.clone())
                                 .value(choice.value.clone())
-                                .child(choice.label.clone())
+                                .child(choice.label)
                         })),
                     ),
             )

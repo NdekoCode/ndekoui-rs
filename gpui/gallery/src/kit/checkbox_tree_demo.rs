@@ -64,7 +64,7 @@ impl RenderOnce for CheckboxTreeDemo {
                                     move |event| callback.call(event)
                                 }),
                         )
-                        .child(Label::new().r#for(node_id.clone()).child(label)),
+                        .child(Label::new().r#for(node_id).child(label)),
                 )
                 .when_some(props.children, |parent, children| {
                     parent.child(

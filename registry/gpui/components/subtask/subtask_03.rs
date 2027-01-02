@@ -608,7 +608,7 @@ impl RenderOnce for Subtask03 {
                             area,
                             slide,
                         )
-                        .key(subtask.id.clone())
+                        .key(subtask.id)
                         .index(index)
                         .total(total)
                         .when_some(tab_stop.clone(), |parent, tab_stop| {

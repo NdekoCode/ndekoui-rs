@@ -504,7 +504,7 @@ impl RenderOnce for ImageTabsTab {
         let boxed_value = value.clone();
         let probe = gpui::canvas(
             move |bounds, window, _| {
-                let last = parts.boxes.write().insert(boxed_value.clone(), bounds);
+                let last = parts.boxes.write().insert(boxed_value, bounds);
                 let has_changed = last != Some(bounds);
                 if has_changed {
                     window.request_animation_frame();

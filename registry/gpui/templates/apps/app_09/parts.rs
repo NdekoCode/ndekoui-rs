@@ -182,7 +182,7 @@ impl RenderOnce for MoveItem {
                                     .text_xs()
                                     .line_height(rems(1.0)),
                             )
-                            .child(row.worth.clone()),
+                            .child(row.worth),
                     ),
             )
     }

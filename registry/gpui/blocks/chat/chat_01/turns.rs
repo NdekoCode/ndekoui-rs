@@ -49,7 +49,7 @@ impl RenderOnce for UserMessage {
                             .max_w(relative(0.85))
                             .sm(|look| look.max_w_3_4()),
                     )
-                    .text(turn.text.clone()),
+                    .text(turn.text),
             )
             .child(
                 MessageAvatar::new()
