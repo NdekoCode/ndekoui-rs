@@ -57,3 +57,4 @@ pub mod prompt;
 pub mod query_builder;
 pub mod questionnaire;
 pub mod radio;
+pub mod rating;
