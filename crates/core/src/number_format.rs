@@ -251,6 +251,24 @@ impl NumberFormat {
         Ok(format)
     }
 
+    /// The format of a plain number, which no option can make invalid.
+    pub fn plain(locale: NumberLocale) -> Self {
+        let options = NumberFormatOptions::new();
+        Self {
+            locale,
+            style: options.style,
+            currency_sign: options.currency_sign,
+            notation: options.notation,
+            sign_display: options.sign_display,
+            grouping: grouping_of(&options),
+            minimum_integer_digits: FEWEST_INTEGER_DIGITS,
+            rounding: Rounding::Fraction {
+                minimum: 0,
+                maximum: DECIMAL_MAXIMUM_FRACTION_DIGITS,
+            },
+        }
+    }
+
     pub fn format(&self, value: f64) -> String {
         let parts = self.format_to_parts(value);
         let mut text = String::new();

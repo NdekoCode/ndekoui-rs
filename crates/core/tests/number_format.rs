@@ -173,3 +173,11 @@ fn options_that_intl_refuses_are_refused() {
     };
     assert_eq!(error, Some(expected));
 }
+
+#[test]
+fn a_plain_format_is_the_one_without_options() {
+    let options = NumberFormatOptions::new();
+    let locale = NumberLocale::EnUs;
+    let without_options = NumberFormat::new(locale, &options);
+    assert_eq!(without_options, Ok(NumberFormat::plain(locale)));
+}
