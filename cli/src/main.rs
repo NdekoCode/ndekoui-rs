@@ -2,6 +2,7 @@ mod add;
 mod build;
 mod check;
 mod crates;
+mod create;
 mod directory;
 mod flavour;
 mod github;
@@ -20,6 +21,7 @@ mod search;
 mod settings;
 mod source;
 mod tailwind;
+mod templates;
 mod view;
 mod writes;
 
@@ -41,7 +43,7 @@ struct Cli {
 enum Command {
     /// Copy items, and the items they need, into the project
     Add(add::AddArgs),
-    /// Set the project up: lay the theme down beside its Tailwind input, or add GPUI's crates
+    /// Make a new project, or set up the one in this folder
     Init(init::InitArgs),
     /// List the items of the registry, with their titles
     List(list::ListArgs),

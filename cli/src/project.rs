@@ -33,6 +33,20 @@ impl Project {
     }
 }
 
+/// Whether the command runs in a project: a Cargo.toml here, or one above that names a framework.
+pub fn is_inside(options: &ProjectOptions) -> Result<bool, String> {
+    let is_named = options.manifest_path.is_some() || options.flavour.is_some();
+    if is_named {
+        return Ok(true);
+    }
+    let Some(manifest) = find_manifest(options, None)? else {
+        return Ok(false);
+    };
+    let is_here = current_folder()?.join(MANIFEST) == manifest;
+    let has_framework = !frameworks(&manifest)?.is_empty();
+    Ok(is_here || has_framework)
+}
+
 pub fn chosen_flavour(options: &ProjectOptions) -> Result<Flavour, String> {
     if let Some(flavour) = options.flavour {
         return Ok(flavour);

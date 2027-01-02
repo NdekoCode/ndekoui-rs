@@ -21,6 +21,10 @@ echo '{ "private": true }' >package.json
 
 npm install --no-audit --no-fund ./platform.tgz ./main.tgz
 npx --no-install ndekoui --version
+for template in leptos leptos-ssr leptos-tauri dioxus gpui; do
+  npx --no-install ndekoui init "new-$template" --template "$template" >/dev/null
+  test -f "new-$template/src/main.rs"
+done
 cp -R "$root/dist/r" registry
 npx --no-install ndekoui init --registry registry/rs --tailwind-input input.css
 npx --no-install ndekoui add button --registry registry/rs --tailwind-input input.css
