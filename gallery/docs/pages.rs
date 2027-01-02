@@ -312,14 +312,14 @@ pub static PAGES: &[DocsPage] = &[
                         &[Inline::Text("2024")],
                     ],
                     &[
-                        &[Inline::Text("Tailwind CSS, for Leptos and Dioxus")],
+                        &[Inline::Text("Tailwind CSS")],
                         &[Inline::Text("4")],
                         &[Inline::Text("4.3.4")],
                     ],
                 ],
             },
             Block::Paragraph(&[Inline::Text(
-                "Every item is compiled at both ends. The files are the same in both editions, so there is nothing to choose.",
+                "GPUI does not use Tailwind CSS. Every item is compiled with the oldest and the newest versions of its framework. The files are the same in both editions, so there is nothing to choose.",
             )]),
             Block::Paragraph(&[
                 Inline::Text("You do not have to update your project first. With "),
