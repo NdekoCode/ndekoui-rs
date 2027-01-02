@@ -1,0 +1,70 @@
+name: Blueprints
+
+# Runs every command in every kind of project it supports, then builds each
+# project with its own tool, as the person who made it would.
+on:
+  pull_request:
+    paths:
+      - cli/**
+      - crates/**
+      - dist/r/**
+      - gpui/runtime/**
+      - starters/**
+      - tools/blueprints/**
+      - xtask/src/sync_templates.rs
+      - .github/workflows/blueprints.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blueprints-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  run:
+    name: Run in ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Leptos, asked: 'leptos "a workspace" "a repository"', tools: "trunk@0.22.2 cargo-leptos@0.3.12" }
+          - { name: Dioxus, asked: dioxus, tools: dioxus-cli@0.7.10 }
+          - { name: GPUI, asked: gpui }
+          # The questions, the refusals and the editors: nothing to build.
+          - { name: every framework, asked: "--no-build" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Check that the templates are the starters
+        run: cargo xtask sync-templates --check
+
+      # Tauri opens a web view, and GPUI draws on Wayland and X11.
+      - name: Install the libraries of a Linux desktop
+        if: matrix.asked != '--no-build'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libasound2-dev libfontconfig-dev libwayland-dev libwebkit2gtk-4.1-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: matrix.tools
+        id: tools
+        with:
+          path: ~/build-tools
+          key: blueprint-tools-${{ matrix.tools }}
+
+      - name: Install the build tool
+        if: matrix.tools && steps.tools.outputs.cache-hit != 'true'
+        run: cargo install --locked --root ~/build-tools ${{ matrix.tools }}
+
+      - name: Run the blueprints
+        run: |
+          export PATH=~/build-tools/bin:$PATH
+          cargo build --release --locked -p ndekoui
+          node tools/blueprints/run.mjs ${{ matrix.asked }}
