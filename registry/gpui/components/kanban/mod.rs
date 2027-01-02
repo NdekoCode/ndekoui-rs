@@ -1,0 +1,9 @@
+pub mod kanban_01;
+pub mod kanban_02;
+pub mod kanban_03;
+pub mod kanban_04;
+pub mod kanban_05;
+pub mod kanban_06;
+pub mod kanban_07;
+pub mod kanban_08;
+pub mod parts;
