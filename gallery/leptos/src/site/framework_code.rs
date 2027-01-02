@@ -34,7 +34,7 @@ async fn text_at(address: &str) -> Option<String> {
 async fn files_at(source: CodeSource, framework: Framework) -> Option<Vec<CodeFile>> {
     let address = source.address(framework);
     let answer = text_at(&address).await?;
-    source.files_in(answer)
+    source.files_in(framework, answer)
 }
 
 #[component]
@@ -75,12 +75,15 @@ fn LoadedCode(
     draw: fn(Vec<CodeFile>) -> AnyView,
     on_retry: Callback<()>,
 ) -> impl IntoView {
+    if let Some(files) = source.files_read(framework) {
+        return Either::Left(draw(files));
+    }
     let files = LocalResource::new(move || files_at(source, framework));
-    move || match files.get() {
+    Either::Right(move || match files.get() {
         None => EitherOf3::A(view! { <CodeLoading /> }),
         Some(Some(files)) => EitherOf3::B(draw(files)),
         Some(None) => EitherOf3::C(view! { <CodeError on_retry /> }),
-    }
+    })
 }
 
 #[component]

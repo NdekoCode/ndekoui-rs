@@ -1,8 +1,16 @@
+use std::cell::RefCell;
+use std::collections::HashMap;
+
 use serde_json::Value;
 
 use super::frameworks::Framework;
 use crate::docs::motion_item_name_of;
 use crate::registry::{gpui_item_named, has_gpui_page};
+
+thread_local! {
+    // NOTE: A code read once is shown at once when its tab or its item comes back.
+    static READ_FILES: RefCell<HashMap<String, Vec<CodeFile>>> = RefCell::default();
+}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum CodeSource {
@@ -58,11 +66,21 @@ impl CodeSource {
         }
     }
 
-    pub fn files_in(self, answer: String) -> Option<Vec<CodeFile>> {
-        match self {
+    pub fn files_read(self, framework: Framework) -> Option<Vec<CodeFile>> {
+        let address = self.address(framework);
+        READ_FILES.with_borrow(|read| read.get(&address).cloned())
+    }
+
+    pub fn files_in(self, framework: Framework, answer: String) -> Option<Vec<CodeFile>> {
+        let files = match self {
             Self::Item(_) => item_files_in(&answer),
             Self::Docs(file) => docs_file_in(file, answer),
-        }
+        };
+        let files = files?;
+        let address = self.address(framework);
+        let kept = files.clone();
+        READ_FILES.with_borrow_mut(|read| read.insert(address, kept));
+        Some(files)
     }
 }
 

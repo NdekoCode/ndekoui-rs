@@ -29,12 +29,15 @@ try {
 "#;
 
 async fn files_at(source: CodeSource, framework: Framework) -> Option<Vec<CodeFile>> {
+    if let Some(files) = source.files_read(framework) {
+        return Some(files);
+    }
     let script = document::eval(READ_TEXT);
     let address = source.address(framework);
     script.send(address).ok()?;
     let answer = script.join::<Option<String>>().await;
     let answer = answer.ok().flatten()?;
-    source.files_in(answer)
+    source.files_in(framework, answer)
 }
 
 #[component]
@@ -82,8 +85,10 @@ fn LoadedCode(
     draw: Callback<Vec<CodeFile>, Element>,
     on_retry: EventHandler<()>,
 ) -> Element {
+    let read = use_hook(|| source.files_read(framework));
     let files = use_resource(move || files_at(source, framework));
-    match files.cloned() {
+    let shown = files.cloned().or(read.map(Some));
+    match shown {
         None => rsx! {
             CodeLoading {}
         },
