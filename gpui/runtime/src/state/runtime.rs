@@ -12,6 +12,7 @@ use super::owner::Owner;
 use super::reactive::Effect;
 use super::slot::Redraw;
 use super::task;
+use crate::theme::measure_dot;
 use crate::time::now_ms;
 
 /// A value written on every draw asks for another draw each time. After this many in a row the
@@ -76,6 +77,7 @@ pub(crate) fn draw_number() -> u64 {
 
 /// Every hook and component calls this. The first call of a draw plans the work that follows it.
 pub(crate) fn begin_draw(window: &Window, cx: &mut App) {
+    measure_dot(window);
     let was_drawing = IS_DRAWING.replace(true);
     if was_drawing {
         return;

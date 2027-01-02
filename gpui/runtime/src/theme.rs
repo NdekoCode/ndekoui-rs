@@ -5,7 +5,7 @@ mod presets;
 
 use std::cell::Cell;
 
-use gpui::{App, BoxShadow, Global, Hsla, Pixels, point, px};
+use gpui::{App, BoxShadow, Global, Hsla, Pixels, Window, point, px};
 
 pub use in_dark::{InDark, in_dark};
 use presets::PRESETS;
@@ -41,11 +41,21 @@ const PERCENT: f32 = 100.0;
 
 thread_local! {
     static CURRENT: Cell<Theme> = const { Cell::new(PRESETS[0].0) };
+    /// The size of a dot of the screen that shows the window being drawn.
+    static DOT: Cell<Pixels> = const { Cell::new(px(0.0)) };
 }
 
 /// The theme in use, readable anywhere on the main thread.
 pub fn theme() -> Theme {
-    CURRENT.get()
+    let mut theme = CURRENT.get();
+    // Half a pixel is no line on a screen with one dot per pixel: GPUI would round a side away.
+    theme.hairline = theme.hairline.max(DOT.get());
+    theme
+}
+
+/// Tells on which screen the next lines are drawn.
+pub(crate) fn measure_dot(window: &Window) {
+    DOT.set(px(1.0 / window.scale_factor()));
 }
 
 impl Global for Theme {}
