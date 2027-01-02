@@ -126,3 +126,5 @@ listed.sort(byName);
 fs.writeFileSync(path.join(REPO, FILE), `${JSON.stringify(listed, null, 2)}\n`);
 fs.writeFileSync(TEXT, textOf(additions));
 console.log(`${additions.length} registries added to ${FILE}. The text of the pull request is in ${path.basename(TEXT)}.`);
+console.log('Read the code of each one: once listed, its name installs in every project.');
+console.log('Then run: node tools/docs/convert.mjs && cargo xtask build-registry');
