@@ -17,6 +17,7 @@ use gpui::{
 use super::Look;
 use super::draw::{Facts, settle};
 use super::env::{self, Frame, Live, Peer, Spot};
+use super::family::fit_family;
 use super::fitted::Fitted;
 use super::flow;
 use super::frame_probe::framed_probe;
@@ -369,6 +370,7 @@ impl Build {
         }
 
         layout::prepare(&mut plain, live.as_deref(), window);
+        fit_family(&mut plain.style.text, window);
         fit_weight(&mut plain.style.text, window);
         let parts = plain.parts.take().map(|parts| *parts).unwrap_or_default();
         let known_width = live.as_ref().map(|live| live.inner_width.get());

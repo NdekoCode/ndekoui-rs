@@ -6,6 +6,7 @@ mod boxed;
 mod curve;
 mod draw;
 pub(crate) mod env;
+mod family;
 mod fitted;
 mod flow;
 mod frame_probe;
