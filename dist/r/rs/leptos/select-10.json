@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/select/select_10.rs",
       "type": "registry:component",
       "target": "src/components/select/select_10.rs",
-      "sha256": "55cfe05c040783e4923234a09e3ac71c5395a9e7917b928bce1e0f8ce8cd5e49",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n#[component]\npub fn Select10() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Framework\"</Label>\n            <div class=\"w-fit\">\n                <SelectNative attr:id=id.clone()>\n                    <option value=\"react\">\"React\"</option>\n                    <option value=\"nextjs\">\"Next.js\"</option>\n                    <option value=\"astro\">\"Astro\"</option>\n                    <option value=\"gatsby\">\"Gatsby\"</option>\n                </SelectNative>\n            </div>\n        </div>\n    }\n}\n"
+      "sha256": "80ac9e4088b6ae6f63605cf3354d86343f637d359b050930738a43d294ccb1d5",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n#[component]\npub fn Select10() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Framework\"</Label>\n            <div class=\"w-fit\">\n                <SelectNative id=id.clone()>\n                    <option value=\"react\">\"React\"</option>\n                    <option value=\"nextjs\">\"Next.js\"</option>\n                    <option value=\"astro\">\"Astro\"</option>\n                    <option value=\"gatsby\">\"Gatsby\"</option>\n                </SelectNative>\n            </div>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

@@ -12,7 +12,7 @@ const ROOT: &str = "flex w-full min-w-0 flex-col items-center gap-2";
 
 const LINE: &str = "flex max-w-full min-w-0 items-baseline justify-center gap-1.5 leading-tight font-semibold tabular-nums transition-[font-size] duration-150 ease-(--ease-out-strong)";
 
-const FIELD: &str = "placeholder:text-muted-foreground/60 aria-invalid:text-destructive-ink max-w-full min-w-0 bg-transparent text-center outline-none disabled:opacity-50";
+const FIELD: &str = "placeholder:text-muted-foreground aria-invalid:text-destructive-ink max-w-full min-w-0 bg-transparent text-center outline-none disabled:opacity-50";
 
 const UNIT: &str = "text-muted-foreground shrink-0 text-[0.45em] font-medium";
 

@@ -14,7 +14,7 @@ use crate::components::token_mark::{TokenMark, TokenMarkSize};
 
 const FIELD: &str = "bg-foreground/[0.04] has-[input:focus-visible]:ring-ring/25 flex flex-col gap-2 rounded-lg p-3 transition-shadow duration-150 has-[input:focus-visible]:ring-[3px]";
 
-const AMOUNT: &str = "placeholder:text-muted-foreground/60 min-w-0 flex-1 bg-transparent text-2xl font-semibold tabular-nums outline-none";
+const AMOUNT: &str = "placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-2xl font-semibold tabular-nums outline-none";
 
 const TOKEN_DECIMALS: usize = 6;
 

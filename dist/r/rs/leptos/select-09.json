@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/select/select_09.rs",
       "type": "registry:component",
       "target": "src/components/select/select_09.rs",
-      "sha256": "ad87cf71b9cf0ef675b1d306591cf980986e7edaaef1fa35c206c6a670ea0e7a",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n#[component]\npub fn Select09() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone() class=\"gap-1\">\n                \"Framework\"\n                <span class=\"text-destructive-ink\" aria-hidden=\"true\">\"*\"</span>\n            </Label>\n            <SelectNative attr:id=id.clone() attr:required=true>\n                <option value=\"react\">\"React\"</option>\n                <option value=\"nextjs\">\"Next.js\"</option>\n                <option value=\"astro\">\"Astro\"</option>\n                <option value=\"gatsby\">\"Gatsby\"</option>\n            </SelectNative>\n        </div>\n    }\n}\n"
+      "sha256": "af6071be2a8c577418f4233b7f069ae37e4f1d861fee540d6acd5b9928f1d452",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n#[component]\npub fn Select09() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone() class=\"gap-1\">\n                \"Framework\"\n                <span class=\"text-destructive-ink\" aria-hidden=\"true\">\"*\"</span>\n            </Label>\n            <SelectNative id=id.clone() required=true>\n                <option value=\"react\">\"React\"</option>\n                <option value=\"nextjs\">\"Next.js\"</option>\n                <option value=\"astro\">\"Astro\"</option>\n                <option value=\"gatsby\">\"Gatsby\"</option>\n            </SelectNative>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

@@ -17,7 +17,7 @@ const GROUP_FOCUS: &str = "focus-within:border-foreground/30 focus-within:ring-r
 
 const PHONE_INPUT: &str = "PhoneInput";
 
-const NUMBER_INPUT: &str = "placeholder:text-muted-foreground/75 h-full min-w-0 flex-1 bg-transparent px-2.5 outline-none PhoneInputInput";
+const NUMBER_INPUT: &str = "placeholder:text-muted-foreground h-full min-w-0 flex-1 bg-transparent px-2.5 outline-none PhoneInputInput";
 
 const COUNTRY_SELECT: &str = "text-muted-foreground hover:bg-foreground/[0.03] hover:text-foreground border-foreground/12 dark:border-foreground/15 relative flex shrink-0 items-center border-e-(length:--hairline) ps-2.5 pe-2 transition-colors has-disabled:pointer-events-none has-disabled:opacity-50";
 

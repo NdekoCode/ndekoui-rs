@@ -16,7 +16,7 @@ use super::emojis::{
 
 const SEARCH: &str = "hairline-b border-border flex h-10 items-center gap-2 px-3 [&_svg]:text-muted-foreground [&_svg]:size-4 [&_svg]:shrink-0";
 
-const SEARCH_FIELD: &str = "placeholder:text-muted-foreground/75 h-full min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]";
+const SEARCH_FIELD: &str = "placeholder:text-muted-foreground h-full min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]";
 
 const BODY: &str = "relative overflow-y-auto overscroll-contain px-2";
 

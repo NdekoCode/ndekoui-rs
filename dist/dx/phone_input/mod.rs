@@ -21,7 +21,7 @@ const GROUP_INVALID: &str = "border-destructive/60 ring-destructive/20 dark:ring
 
 const TRIGGER: &str = "hover:bg-foreground/[0.03] focus-visible:bg-foreground/[0.06] data-popup-open:bg-foreground/[0.05] flex shrink-0 cursor-pointer items-center gap-1.5 rounded-l-md ps-1.5 pe-2 text-[13px] tabular-nums transition-colors duration-150 outline-none disabled:pointer-events-none disabled:opacity-50";
 
-const CODE_TILE: &str = "bg-foreground/[0.07] text-muted-foreground inline-flex h-5 w-7 shrink-0 items-center justify-center rounded-sm text-[11px] font-medium";
+const CODE_TILE: &str = "bg-foreground/[0.07] text-foreground/75 inline-flex h-5 w-7 shrink-0 items-center justify-center rounded-sm text-[11px] font-medium";
 
 const SEPARATOR: &str = "bg-foreground/12 dark:bg-foreground/15 w-(--hairline) shrink-0";
 

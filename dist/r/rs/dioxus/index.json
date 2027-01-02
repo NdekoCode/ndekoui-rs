@@ -15,7 +15,7 @@
           "path": "registry/theme/ndeko.css",
           "type": "registry:theme",
           "target": "ndeko.css",
-          "sha256": "6283c01e45b6af278539101c46bbcb3aee1d8c33ee54ec357e45231b526618db"
+          "sha256": "3d4888833232c3f62c6249cca327d5a0886eaff584340fa52e4bd2e180a3c91c"
         }
       ],
       "categories": [
@@ -259,7 +259,7 @@
           "path": "registry/dioxus/lib/recipes.rs",
           "type": "registry:lib",
           "target": "src/components/lib/recipes.rs",
-          "sha256": "a9d8bff23529713496ee1ab6997b775849ae5663da2d0a4c65d17c0c12e34676"
+          "sha256": "39626f283a47461da30a3c1a0bcf8e73e01ce2d18af57e1f95710b5cf4bbf56a"
         }
       ],
       "categories": [
@@ -1382,7 +1382,7 @@
           "path": "registry/dioxus/ui/select.rs",
           "type": "registry:ui",
           "target": "src/components/ui/select.rs",
-          "sha256": "9f2185e0ee6b36016cfed4a026eb34c0bad9e71cf263346f0c27e54f8c95355e"
+          "sha256": "c0a45502edfd9a83192776c89aada54cc2ffa125065acd94f89d2e87e54b886f"
         }
       ],
       "categories": [
@@ -1811,7 +1811,7 @@
           "path": "registry/dioxus/ui/cropper.rs",
           "type": "registry:ui",
           "target": "src/components/ui/cropper.rs",
-          "sha256": "53f09fdc7a10857caf56ba9d1815ebc74ac2b2782b0a6ca5b6b378e0760a0f4a"
+          "sha256": "4e2f16c114f9203cf54eed6cba81034c225c3f6e0979d994a6f44521df630f9d"
         }
       ],
       "categories": [
@@ -1842,7 +1842,7 @@
           "path": "registry/dioxus/ui/command.rs",
           "type": "registry:ui",
           "target": "src/components/ui/command.rs",
-          "sha256": "60f5437d7c31618f2efd8c3180ff22dc10f425d346d8893eb4b357d8b365b8b6"
+          "sha256": "6166ef0739611fe4318a7cc000652ff78c6f5abc952f992255feeea44f029240"
         }
       ],
       "categories": [
@@ -1873,7 +1873,7 @@
           "path": "registry/dioxus/ui/combobox.rs",
           "type": "registry:ui",
           "target": "src/components/ui/combobox.rs",
-          "sha256": "96f37772c5c379328e70527a7a98fcdf0771d01321e10d10c0879ed91eae4191"
+          "sha256": "7a3173d0be1f853797cdc813fa1dccadbff24b186597b7158d5b420ed6d5bddb"
         }
       ],
       "categories": [
@@ -2047,7 +2047,7 @@
           "path": "registry/dioxus/ui/calendar.rs",
           "type": "registry:ui",
           "target": "src/components/ui/calendar.rs",
-          "sha256": "a4f7bba6e4e925965acf7d968cec59d085801b2e736ebad9ece337c738a90d5b"
+          "sha256": "ef2a10524722f3a555be5d7db414d80b79f0cdde70e4a8fceff690a3b7580b06"
         }
       ],
       "categories": [
@@ -2104,7 +2104,7 @@
           "path": "registry/dioxus/ui/datefield_rac.rs",
           "type": "registry:ui",
           "target": "src/components/ui/datefield_rac.rs",
-          "sha256": "07c4656c47344e3b0f3c75fadee922cb673a11f300adc083af0790f9dffb6784"
+          "sha256": "abe50074c3f9ec55e4f2eb63a3b2cacec1dfa0fa5dd97b4a8c999fe8fd88329e"
         }
       ],
       "categories": [
@@ -2194,7 +2194,7 @@
           "path": "registry/dioxus/ui/chat_container.rs",
           "type": "registry:ui",
           "target": "src/components/ui/chat_container.rs",
-          "sha256": "f1d5364e3af0098ce057bf2c435dbcd8bdf079abbf3252e1d8761495540b7b3a"
+          "sha256": "8dca42e18a682b2ed7e81737e6b6b0f660901ebe1210ca69e6c2f17151887e20"
         }
       ],
       "categories": [
@@ -14859,7 +14859,7 @@
           "path": "registry/dioxus/components/calendar_date_picker/calendar_date_picker_26.rs",
           "type": "registry:component",
           "target": "src/components/calendar_date_picker/calendar_date_picker_26.rs",
-          "sha256": "7bb58566de98b0ea27bc39e970c4ed17c1bfe3fd5ed52ea9722e02099f5057b6"
+          "sha256": "c988d7f2a9314bb00c2312fa3f016e683f0a9e14a07b5531a476b409ea04d053"
         },
         {
           "path": "registry/dioxus/components/calendar_date_picker/parts/settling_days.rs",
@@ -14901,7 +14901,7 @@
           "path": "registry/dioxus/components/calendar_date_picker/calendar_date_picker_27.rs",
           "type": "registry:component",
           "target": "src/components/calendar_date_picker/calendar_date_picker_27.rs",
-          "sha256": "c8ee71ecdd64ae7852970df7e026b022783e0c46cc5ffc89e3dd7362430f557d"
+          "sha256": "7845ff3bd74feb771cadca8363516e1f725645367733ffc404206ac9e1afd8f6"
         },
         {
           "path": "registry/dioxus/components/calendar_date_picker/parts/animated_calendar.rs",
@@ -14955,7 +14955,7 @@
           "path": "registry/dioxus/components/calendar_date_picker/calendar_date_picker_28.rs",
           "type": "registry:component",
           "target": "src/components/calendar_date_picker/calendar_date_picker_28.rs",
-          "sha256": "891e34eadb0f5ab1be8d0ee5857bb69fcd4580077c1506e5e0144236f2a667da"
+          "sha256": "9d73968a3b89b906baa36fe87c08e707bc04df29949d9123d443d097f17c9bad"
         },
         {
           "path": "registry/dioxus/components/calendar_date_picker/parts/animated_calendar.rs",
@@ -18483,7 +18483,7 @@
           "path": "registry/dioxus/components/comment/comment_02.rs",
           "type": "registry:component",
           "target": "src/components/comment/comment_02.rs",
-          "sha256": "94f6d55e26fc3172dd14cb2923751e4ff04bf464c0cedcf385e7e6eb7af2229e"
+          "sha256": "406ae5e554a2ae7352288cbe1f2fe637a725af56517b4db463ea7c60ee0a9982"
         },
         {
           "path": "registry/dioxus/components/comment/parts/comment_model.rs",
@@ -22185,7 +22185,7 @@
           "path": "registry/dioxus/components/file_upload/file_upload_09.rs",
           "type": "registry:component",
           "target": "src/components/file_upload/file_upload_09.rs",
-          "sha256": "c56dbd7be760ea368043469bd4a75b26460672702fd6f3e98d11de1d5bf102d3"
+          "sha256": "c78f34fde8da5732dee3c49c2900e4a1b407c8482d7c671fe9c1e4a6c1d03239"
         }
       ],
       "categories": [
@@ -23781,7 +23781,7 @@
           "path": "registry/dioxus/components/input/input_14.rs",
           "type": "registry:component",
           "target": "src/components/input/input_14.rs",
-          "sha256": "cd336aa8c7364165d0635ee738578692a07c8eea7d97b05a73c15c2cd68c9b4f"
+          "sha256": "bd813161da27294acbfbca1ca94baf9ac670c70994ee88cb1a6ddf37daf119f2"
         }
       ],
       "categories": [
@@ -23812,7 +23812,7 @@
           "path": "registry/dioxus/components/input/input_15.rs",
           "type": "registry:component",
           "target": "src/components/input/input_15.rs",
-          "sha256": "73e3a2be6d4d60a0d477e30bece1f515b6e5fc4c910f86bb4551e04916920c8e"
+          "sha256": "845a028ede0d90256188d7c02af2933a1ee8b47240b8a6fd609a36d6f96596dc"
         }
       ],
       "categories": [
@@ -23843,7 +23843,7 @@
           "path": "registry/dioxus/components/input/input_16.rs",
           "type": "registry:component",
           "target": "src/components/input/input_16.rs",
-          "sha256": "ba81c4a56a541eb2361a453113b6af9d60ac44642af9cc69698d9e5c7679a9ec"
+          "sha256": "47f9d7a8d819033a77b337a5903f1a06583abdfb0b8879ded418a3e32c81893d"
         }
       ],
       "categories": [
@@ -23875,7 +23875,7 @@
           "path": "registry/dioxus/components/input/input_17.rs",
           "type": "registry:component",
           "target": "src/components/input/input_17.rs",
-          "sha256": "3427f0342b72dbbee6df456bfa16f1dfcc29be850852fc3595cef55cf3131750"
+          "sha256": "28b12c4b6f0023550fa9f7bda0f4ecce3c9db2a2d69ad8bb8eda8f2e45aa61b4"
         }
       ],
       "categories": [
@@ -23907,7 +23907,7 @@
           "path": "registry/dioxus/components/input/input_18.rs",
           "type": "registry:component",
           "target": "src/components/input/input_18.rs",
-          "sha256": "c5fdea2bbbee912f6f8c0fa17a8876dce8c10d43c788b183415e4b9dafb31e47"
+          "sha256": "71377ed7db21fabca1c2d4ea7c099c615186db37defd8c1fa706d7e2413c7db4"
         }
       ],
       "categories": [
@@ -23970,7 +23970,7 @@
           "path": "registry/dioxus/components/input/input_20.rs",
           "type": "registry:component",
           "target": "src/components/input/input_20.rs",
-          "sha256": "5c0ce3dabbd118350a3dfec932763ae20ef500ecb93f0e3edf4fc2762dbf4ce5"
+          "sha256": "7953491eeea72a3aab7106e185d8c950b2bfa7323e97f46a02e21cebf8dc67bd"
         }
       ],
       "categories": [
@@ -24001,7 +24001,7 @@
           "path": "registry/dioxus/components/input/input_21.rs",
           "type": "registry:component",
           "target": "src/components/input/input_21.rs",
-          "sha256": "4b41bcdee782e631b7ff7cc60bdb3f5e4fc0bdeb05ee1c6968d82dd5b372e315"
+          "sha256": "9df59e423d202a45311436723399f0d8f1d8992ccc039de0f00bb3c1eb77615a"
         }
       ],
       "categories": [
@@ -24347,7 +24347,7 @@
           "path": "registry/dioxus/components/input/input_33.rs",
           "type": "registry:component",
           "target": "src/components/input/input_33.rs",
-          "sha256": "af6f5b6c80aaa242c687d04db9a40b21f062c05b49b3ed3cec217ce4096b5702"
+          "sha256": "78bd3df50e8232134ce8a162d9aa677b0f2487ed444dfefdcf62fce661a414c1"
         }
       ],
       "categories": [
@@ -24640,7 +24640,7 @@
           "path": "registry/dioxus/components/input/input_42.rs",
           "type": "registry:component",
           "target": "src/components/input/input_42.rs",
-          "sha256": "214ec88618317740b67d722e89a1c0e3732637dec5177e59614749153e321264"
+          "sha256": "688dbb39ea9d3ee1c32ba5942eb4b2b5447848f8bdbe18e69ff1f386f792464f"
         }
       ],
       "categories": [
@@ -24673,7 +24673,7 @@
           "path": "registry/dioxus/components/input/input_43.rs",
           "type": "registry:component",
           "target": "src/components/input/input_43.rs",
-          "sha256": "df606da204eaeb0cc8df8fbceb9ac3d71c6b03bc3fff3aa9dfa17e233deadfb3"
+          "sha256": "c6f07ff339f79078bd545470070ae36a20a7fdccdf40e7b21f759ef6617cfe0a"
         }
       ],
       "categories": [
@@ -24778,7 +24778,7 @@
           "path": "registry/dioxus/components/input/input_47.rs",
           "type": "registry:component",
           "target": "src/components/input/input_47.rs",
-          "sha256": "59a8dcf4f1948c2edc34da74af9cf6cceadbd445d0764b1abc79d3c583065c81"
+          "sha256": "ae55ce29c18971832f552dd321e2fa56b51e2aeef9f0e75a4c063d4bd3250a2f"
         }
       ],
       "categories": [
@@ -24902,7 +24902,7 @@
           "path": "registry/dioxus/components/input/input_51.rs",
           "type": "registry:component",
           "target": "src/components/input/input_51.rs",
-          "sha256": "6537e2f04704706dc0e9d7fa3f91285264dd8afcd6e0ac9b5b968fbe3a5e7f6b"
+          "sha256": "e15b914b7b9e90db69a9e05f7fac6a58bb650c9b54cda9eda77f1f1d186e2bfd"
         }
       ],
       "categories": [
@@ -25083,7 +25083,7 @@
           "path": "registry/dioxus/components/input/input_57.rs",
           "type": "registry:component",
           "target": "src/components/input/input_57.rs",
-          "sha256": "d4e90f0a410bf60c3fcb1e00f92abbb5159396e1d7d7cd243f99ca57155ff65b"
+          "sha256": "7d7a5da39b41e24c10c80b08406d6638152a533bda1acf979f6d8870a450cc36"
         }
       ],
       "categories": [
@@ -25880,7 +25880,7 @@
           "path": "registry/dioxus/components/modal/parts/address_field.rs",
           "type": "registry:component",
           "target": "src/components/modal/parts/address_field.rs",
-          "sha256": "712890988ef947ba90fe7dd57b3cefe8f3dca6ea60be7fd952e463ebf8394334"
+          "sha256": "7ef74d90f19d1db3dc824532dbac9f2111fc87ca4b9a24611d756efbcfc5a859"
         },
         {
           "path": "registry/dioxus/components/modal/parts/invite_emails.rs",
@@ -25972,7 +25972,7 @@
           "path": "registry/dioxus/components/modal/parts/address_field.rs",
           "type": "registry:component",
           "target": "src/components/modal/parts/address_field.rs",
-          "sha256": "712890988ef947ba90fe7dd57b3cefe8f3dca6ea60be7fd952e463ebf8394334"
+          "sha256": "7ef74d90f19d1db3dc824532dbac9f2111fc87ca4b9a24611d756efbcfc5a859"
         },
         {
           "path": "registry/dioxus/components/modal/parts/invite_emails.rs",
@@ -26353,7 +26353,7 @@
           "path": "registry/dioxus/components/modal/modal_07.rs",
           "type": "registry:component",
           "target": "src/components/modal/modal_07.rs",
-          "sha256": "970fd24434f94f44feb464b761866b3b9bb36839fbf578eea1d114da3926ee49"
+          "sha256": "3ee08e5f21cfb511b33cb1e8bbbdcc7b86063ae7d1a5267ddefba3c24d10f210"
         },
         {
           "path": "registry/dioxus/components/modal/parts/action_button.rs",
@@ -26671,7 +26671,7 @@
           "path": "registry/dioxus/components/modal/modal_11.rs",
           "type": "registry:component",
           "target": "src/components/modal/modal_11.rs",
-          "sha256": "945fc63147a83f5d2cfeb317b9f60a39dc98a42dc67cd8fd7c113f8dcdaf40e6"
+          "sha256": "b897bacf2854f3b18d5ba44a0ca349f2f1bcb28e30984902468a6dee3a37229a"
         },
         {
           "path": "registry/dioxus/components/modal/parts/modal_frame.rs",
@@ -27098,7 +27098,7 @@
           "path": "registry/dioxus/components/navbar/parts/expandable_search.rs",
           "type": "registry:component",
           "target": "src/components/navbar/parts/expandable_search.rs",
-          "sha256": "cb4b2296cb67347cb8383eb1ed45ea69bfc2f640a9b4ae216121623a6a9f4aa2"
+          "sha256": "dab4c2b653a6169148f9868e5053d90939fd011b630129c8fb5f1f0118f9d9a2"
         },
         {
           "path": "registry/dioxus/components/navbar/parts/logo.rs",
@@ -27486,7 +27486,7 @@
           "path": "registry/dioxus/components/navbar/parts/expandable_search.rs",
           "type": "registry:component",
           "target": "src/components/navbar/parts/expandable_search.rs",
-          "sha256": "cb4b2296cb67347cb8383eb1ed45ea69bfc2f640a9b4ae216121623a6a9f4aa2"
+          "sha256": "dab4c2b653a6169148f9868e5053d90939fd011b630129c8fb5f1f0118f9d9a2"
         },
         {
           "path": "registry/dioxus/components/navbar/parts/logo.rs",
@@ -27616,7 +27616,7 @@
           "path": "registry/dioxus/components/navbar/parts/expandable_search.rs",
           "type": "registry:component",
           "target": "src/components/navbar/parts/expandable_search.rs",
-          "sha256": "cb4b2296cb67347cb8383eb1ed45ea69bfc2f640a9b4ae216121623a6a9f4aa2"
+          "sha256": "dab4c2b653a6169148f9868e5053d90939fd011b630129c8fb5f1f0118f9d9a2"
         },
         {
           "path": "registry/dioxus/components/navbar/parts/logo.rs",
@@ -29082,7 +29082,7 @@
           "path": "registry/dioxus/components/notification/notification_24.rs",
           "type": "registry:component",
           "target": "src/components/notification/notification_24.rs",
-          "sha256": "53bd28570b003e7f4e49ada0b68d3033a453de47e4fa5da24209c20d2779f7e6"
+          "sha256": "cd45e87cf8dfd32921dc79f857f455d1d4ea896b6ec7cddf984bdc64f6e781cc"
         },
         {
           "path": "registry/dioxus/components/notification/parts/collapse.rs",
@@ -30443,7 +30443,7 @@
           "path": "registry/dioxus/components/prompt/prompt_05.rs",
           "type": "registry:component",
           "target": "src/components/prompt/prompt_05.rs",
-          "sha256": "5baf88579851903e52071fd70d9563c239e4a2de4e9601ce8d09e9eb9118f3b0"
+          "sha256": "473a416bd8b349c5104831fac564a372aaab5bfeca621e8e7064ea9c3ff02f70"
         },
         {
           "path": "registry/dioxus/components/prompt/parts/use_autosize.rs",
@@ -30542,7 +30542,7 @@
           "path": "registry/dioxus/components/prompt/prompt_07.rs",
           "type": "registry:component",
           "target": "src/components/prompt/prompt_07.rs",
-          "sha256": "b6db8059b69181808291513e450c75bd1947321a7ceefcfe60a4deb37285a3fa"
+          "sha256": "abc66cf9cc05506f51c3aeca7496dc976627f5dc7d745413b8a699a8c90f6ba4"
         },
         {
           "path": "registry/dioxus/components/prompt/parts/marked.rs",
@@ -30590,7 +30590,7 @@
           "path": "registry/dioxus/components/prompt/prompt_08.rs",
           "type": "registry:component",
           "target": "src/components/prompt/prompt_08.rs",
-          "sha256": "ac0393e49c2013b55f0f38a735daae555f770139803ea7e9805b165241d36ec2"
+          "sha256": "0ad3ee1ca7edd8daeba8b9f16f403893a8127fcdf472d8e4f1fe0b10c54d01f3"
         },
         {
           "path": "registry/dioxus/components/prompt/parts/use_autosize.rs",
@@ -30853,7 +30853,7 @@
           "path": "registry/dioxus/components/prompt/prompt_13.rs",
           "type": "registry:component",
           "target": "src/components/prompt/prompt_13.rs",
-          "sha256": "758c9bbde638328a5de14cc0a287aff340ca625f05b308bc35324d5e1d3918dd"
+          "sha256": "d107521c7488efa9dac18e1bc61d5bb70fc9ee2b31d21c67a513e16246327425"
         },
         {
           "path": "registry/dioxus/components/prompt/parts/list_keys.rs",
@@ -32096,7 +32096,7 @@
           "path": "registry/dioxus/components/review/review_12.rs",
           "type": "registry:component",
           "target": "src/components/review/review_12.rs",
-          "sha256": "9d4052e2f0d53671cf81e63b71f312852767acafcca3be6998eaf7be8acc0d35"
+          "sha256": "0dbcebd9cfcf9f866d54a025555223121d030ee56f70493d7b8a8298a5b5bddb"
         },
         {
           "path": "registry/dioxus/components/review/parts/settled_line.rs",
@@ -33657,7 +33657,7 @@
           "path": "registry/dioxus/components/select/select_14.rs",
           "type": "registry:component",
           "target": "src/components/select/select_14.rs",
-          "sha256": "9b850d87f4c30a7e7c76c4cf4d02923438737cbb5620c27c0c6da797160df0fa"
+          "sha256": "eb7d0fa5783e5e035385171508f0785fa1a1e31bdc53bd061b8581d33e433298"
         }
       ],
       "categories": [
@@ -34026,7 +34026,7 @@
           "path": "registry/dioxus/components/select/select_29.rs",
           "type": "registry:component",
           "target": "src/components/select/select_29.rs",
-          "sha256": "197f5cfe72bdc4460b34746ac9897e84ca2bc6370bc0319431dc37bd88139d83"
+          "sha256": "35f8248a578ca8f08ae30e5667aa71df97ff8d162ae8838c9f475f7dcfd49056"
         }
       ],
       "categories": [
@@ -36153,7 +36153,7 @@
           "path": "registry/dioxus/components/subtask/subtask_02.rs",
           "type": "registry:component",
           "target": "src/components/subtask/subtask_02.rs",
-          "sha256": "66831f179781d503fdf8e2720242562a48a7a0a2ad0fe41da10f1238aefc85e1"
+          "sha256": "e229bf368b80e9fc777d8bcb9281fad0503009fb35a9de18d799be4016601ef4"
         },
         {
           "path": "registry/dioxus/components/subtask/parts/motion_parts.rs",
@@ -39777,7 +39777,7 @@
           "path": "registry/dioxus/components/textarea/textarea_15.rs",
           "type": "registry:component",
           "target": "src/components/textarea/textarea_15.rs",
-          "sha256": "452dd6f6d98e5f4d1ffacb712da3c55b808b37c0f4435fc57044a1e73fb7c6c1"
+          "sha256": "95cd2ce6599ce65b6188c649db8918becb43db070a18e266b2c6601632fa32db"
         }
       ],
       "categories": [
@@ -41866,7 +41866,7 @@
           "path": "registry/dioxus/blocks/agent_chat/agent_chat_01/composer.rs",
           "type": "registry:component",
           "target": "src/components/blocks/agent_chat_01/composer.rs",
-          "sha256": "f8bdfffc9f122a0661f08868bb9cd00521aa72ab9cc433a86fde388efe03a76f"
+          "sha256": "462ec74eb96c50e904f3a539a4d628ca4ff1a919f957bab88616ed81c0f41ba7"
         },
         {
           "path": "registry/dioxus/blocks/agent_chat/agent_chat_01/run_panel.rs",
@@ -41928,7 +41928,7 @@
           "path": "registry/dioxus/blocks/agent_chat/agent_chat_02/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/agent_chat_02/mod.rs",
-          "sha256": "9c47ccf183c7ed1add0ed3b7c1b64ba850ed9433d192787e568639702f849e10"
+          "sha256": "88cf02122a69ef3457a7e6d54e7a10d487d03a57bae03f3db8107169d2044c82"
         },
         {
           "path": "registry/dioxus/blocks/agent_chat/agent_chat_02/artifact_panel.rs",
@@ -42000,7 +42000,7 @@
           "path": "registry/dioxus/blocks/agent_chat/agent_chat_03/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/agent_chat_03/mod.rs",
-          "sha256": "f23533515ecbb1a4622c126858f0f1d429b4b48e3c369f992f4e1b5f6971efc7"
+          "sha256": "809aaf7d2e4cb0c0b946bf95c47baaabb2144e3ba911935d1f6c4071c84b80f6"
         },
         {
           "path": "registry/dioxus/blocks/agent_chat/agent_chat_03/cards.rs",
@@ -42941,7 +42941,7 @@
           "path": "registry/dioxus/blocks/agent_review/agent_review_02/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/agent_review_02/mod.rs",
-          "sha256": "cf0afc001593f6de9e40bdf521204c2437b34c6e8aecb88edb2b0f58b3cc57c4"
+          "sha256": "92291c3c640dba2f0f76d0e634d919ee21850c1c237077021fd7b1bb7a9b8261"
         },
         {
           "path": "registry/dioxus/blocks/agent_review/agent_review_02/thread.rs",
@@ -47988,7 +47988,7 @@
           "path": "registry/dioxus/blocks/heroes/heroes_07/prompt_box.rs",
           "type": "registry:component",
           "target": "src/components/blocks/heroes_07/prompt_box.rs",
-          "sha256": "45cf4f2914460a42b8ce2a8c75fbe2f312ea21e82f3348e63304c1734364bb2e"
+          "sha256": "8dd001faa6b5705f57a423ed5a0e491882fe0799134787003f3d72c987df8e40"
         },
         {
           "path": "registry/dioxus/blocks/heroes/heroes_07/orbit.rs",
@@ -48362,7 +48362,7 @@
           "path": "registry/dioxus/blocks/heroes/heroes_13/chat_parts.rs",
           "type": "registry:component",
           "target": "src/components/blocks/heroes_13/chat_parts.rs",
-          "sha256": "51e0d3b2a18dbb740bc938861a890b9b6b6247d79dc9998cd9562155ffe98e9f"
+          "sha256": "f8a39580d01bfda6618dbad0313d59c30c7795f88c4947a64c2e2f546aa255d3"
         },
         {
           "path": "registry/dioxus/blocks/heroes/heroes_13/chat_session.rs",
@@ -49164,7 +49164,7 @@
           "path": "registry/dioxus/blocks/notifications/notifications_04/inbox_list.rs",
           "type": "registry:component",
           "target": "src/components/blocks/notifications_04/inbox_list.rs",
-          "sha256": "b6ac8f469dc53fa4a41aaa2f5216b75063fa853ea5c40e4e7c63291eb73fb94b"
+          "sha256": "4b316baa02ee47446ee29cf2774451bb11682e9dac9965143d4c408b8a36e7b1"
         },
         {
           "path": "registry/dioxus/blocks/notifications/notifications_04/notification_detail.rs",
@@ -50666,7 +50666,7 @@
           "path": "registry/dioxus/blocks/task_detail/task_detail_01/child_issues.rs",
           "type": "registry:component",
           "target": "src/components/blocks/task_detail_01/child_issues.rs",
-          "sha256": "4cacc37670f37c9811bdd2380becc8e32a98118e80c886cc3591931757e98412"
+          "sha256": "b064d801c63b2d74b12bd41c05ff7a0dca4078052113a27d00c7b5779d6240fc"
         },
         {
           "path": "registry/dioxus/blocks/task_detail/task_detail_01/task_feed.rs",
@@ -50792,7 +50792,7 @@
           "path": "registry/dioxus/blocks/task_detail/task_detail_02/child_issues.rs",
           "type": "registry:component",
           "target": "src/components/blocks/task_detail_02/child_issues.rs",
-          "sha256": "4cacc37670f37c9811bdd2380becc8e32a98118e80c886cc3591931757e98412"
+          "sha256": "b064d801c63b2d74b12bd41c05ff7a0dca4078052113a27d00c7b5779d6240fc"
         },
         {
           "path": "registry/dioxus/blocks/task_detail/task_detail_02/task_feed.rs",
@@ -50884,7 +50884,7 @@
           "path": "registry/dioxus/blocks/task_detail/task_detail_03/subtask_panel.rs",
           "type": "registry:component",
           "target": "src/components/blocks/task_detail_03/subtask_panel.rs",
-          "sha256": "5e28db83e43eeb748280173775eae4c73c389799e5e105289680a510623c6041"
+          "sha256": "cc636eba0e1f86c56060cd85a9f2af6b468c3c043a29eb32e881b94457c78623"
         },
         {
           "path": "registry/dioxus/blocks/task_detail/task_detail_03/comment_panel.rs",
@@ -50978,7 +50978,7 @@
           "path": "registry/dioxus/blocks/task_detail/task_detail_04/subtask_panel.rs",
           "type": "registry:component",
           "target": "src/components/blocks/task_detail_04/subtask_panel.rs",
-          "sha256": "5e28db83e43eeb748280173775eae4c73c389799e5e105289680a510623c6041"
+          "sha256": "cc636eba0e1f86c56060cd85a9f2af6b468c3c043a29eb32e881b94457c78623"
         },
         {
           "path": "registry/dioxus/blocks/task_detail/task_detail_04/comment_composer.rs",
@@ -51060,7 +51060,7 @@
           "path": "registry/dioxus/blocks/task_lists/task_lists_01/draft_row.rs",
           "type": "registry:component",
           "target": "src/components/blocks/task_lists_01/draft_row.rs",
-          "sha256": "3d4506cc846a2089c70f7bbaacfd3cf28d57ffa96268fe7e7cf280b5e72e3b6e"
+          "sha256": "b1f0c433d10b610c914b38c181e84b75f11cceeb6585ceee41283a92de6289aa"
         },
         {
           "path": "registry/dioxus/blocks/task_lists/task_lists_01/empty_list.rs",
@@ -51197,7 +51197,7 @@
           "path": "registry/dioxus/blocks/task_lists/task_lists_02/draft_row.rs",
           "type": "registry:component",
           "target": "src/components/blocks/task_lists_02/draft_row.rs",
-          "sha256": "04cc4af0dede9e02b4267261c7457e93a7e10ea21820efae2623dfaf409e513f"
+          "sha256": "9233af0b3375ac3c2cf87cbec431f120252bfd101bf816ffa01268b44f8aa6fb"
         },
         {
           "path": "registry/dioxus/blocks/task_lists/task_lists_02/empty_list.rs",
@@ -51348,7 +51348,7 @@
           "path": "registry/dioxus/blocks/team/team_01/invite_popover.rs",
           "type": "registry:component",
           "target": "src/components/blocks/team_01/invite_popover.rs",
-          "sha256": "89091e6a77f524fa71f7263e41a1268305e3f3c0c1d39aadb1154391cf1cd0be"
+          "sha256": "873fbc9880a5055698d807968970a8a92403e05c0b05e40d04326f90fd5863a9"
         },
         {
           "path": "registry/dioxus/blocks/team/team_01/data.rs",
@@ -51427,7 +51427,7 @@
           "path": "registry/dioxus/blocks/team/team_02/invite_popover.rs",
           "type": "registry:component",
           "target": "src/components/blocks/team_02/invite_popover.rs",
-          "sha256": "89091e6a77f524fa71f7263e41a1268305e3f3c0c1d39aadb1154391cf1cd0be"
+          "sha256": "873fbc9880a5055698d807968970a8a92403e05c0b05e40d04326f90fd5863a9"
         },
         {
           "path": "registry/dioxus/blocks/team/team_02/data.rs",
@@ -51488,7 +51488,7 @@
           "path": "registry/dioxus/blocks/team/team_03/email_chips_field.rs",
           "type": "registry:component",
           "target": "src/components/blocks/team_03/email_chips_field.rs",
-          "sha256": "709c96e46c9ae7bb64075aceaba90fa0ffb1f8878be1a4cef09c0dcc60e9ba91"
+          "sha256": "54c8dbe78ec487da04123ec2db4c945031c247029a4fa82a6a9b545f4cece536"
         },
         {
           "path": "registry/dioxus/blocks/team/team_03/invitation_list.rs",
@@ -52491,7 +52491,7 @@
           "path": "registry/dioxus/templates/agent_workspaces/application_06/composer.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_06/composer.rs",
-          "sha256": "665e6284293cdbdc08f4df2e8b105f5cadfd039ef33eb861044686ce95c2b0cd"
+          "sha256": "0bd9d11286d34281c4f85330f6c44ca57794cf7d7723d7df554b2513e0b784d4"
         },
         {
           "path": "registry/dioxus/templates/agent_workspaces/application_06/data.rs",
@@ -52646,7 +52646,7 @@
           "path": "registry/dioxus/templates/agent_workspaces/application_10/composer.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_10/composer.rs",
-          "sha256": "2cd9c484d5775c831c179a2e0924dda81be8f17e6b91ffbc05dfc7de570bd5b4"
+          "sha256": "ed8f075f37a64eba01d430ce78e2147aa535084c2cb7d0169d4ee5a30769bf3f"
         },
         {
           "path": "registry/dioxus/templates/agent_workspaces/application_10/memo_panel.rs",
@@ -52754,7 +52754,7 @@
           "path": "registry/dioxus/templates/agent_workspaces/application_12/composer.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_12/composer.rs",
-          "sha256": "1f2c61413c23e0d6250c22d68e7170e5c55e193038a6f36773f19ad06ceffd47"
+          "sha256": "7a18f2e2b59f5ba288d6f700feb998c4f6e497f185dd5ec574f9728a0e5aa813"
         },
         {
           "path": "registry/dioxus/templates/agent_workspaces/application_12/work_panel.rs",
@@ -52862,7 +52862,7 @@
           "path": "registry/dioxus/templates/agent_workspaces/application_13/prompt_box.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_13/prompt_box.rs",
-          "sha256": "aaba5a2fb618159c296a4d2262c6731d72288956c14f3d828781498714d1a03d"
+          "sha256": "c9527e2e33911a3551cf78991117bdbdde9644c8db196b1e2837d8f4dc492764"
         },
         {
           "path": "registry/dioxus/templates/agent_workspaces/application_13/prompt_keys.rs",
@@ -53330,7 +53330,7 @@
           "path": "registry/dioxus/templates/chat/application_08/composer.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_08/composer.rs",
-          "sha256": "12e75cfebbed9fccfe8a2a49a07c9d9ec786f59e27cb666de4d72fa287f82abd"
+          "sha256": "db3bc7f729b42ce9e5955c580a0e51c4da704779996dc36ccf8d7afebd14150f"
         },
         {
           "path": "registry/dioxus/templates/chat/application_08/data.rs",
@@ -54380,7 +54380,7 @@
           "path": "registry/dioxus/templates/inbox/application_11/reply_composer.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_11/reply_composer.rs",
-          "sha256": "41fe9b76349fe36f2e11becef2e981d9c43748f46c831fdff3956e6250d23867"
+          "sha256": "00ba5f23e6a88bcafa69b16101e026140c71e12ea6be999a548877a3dddf2590"
         },
         {
           "path": "registry/dioxus/templates/inbox/application_11/draft_card.rs",
@@ -54977,7 +54977,7 @@
           "path": "registry/dioxus/templates/team_workspace/application_01/draft_row.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_01/draft_row.rs",
-          "sha256": "3d4506cc846a2089c70f7bbaacfd3cf28d57ffa96268fe7e7cf280b5e72e3b6e"
+          "sha256": "b1f0c433d10b610c914b38c181e84b75f11cceeb6585ceee41283a92de6289aa"
         },
         {
           "path": "registry/dioxus/templates/team_workspace/application_01/empty_list.rs",
@@ -55067,7 +55067,7 @@
           "path": "registry/dioxus/templates/team_workspace/application_01/child_issues.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_01/child_issues.rs",
-          "sha256": "310e4112d88c6b03ca04e3566fe97ade7cb803d03f8437ec52c5158f06ce08fc"
+          "sha256": "4dc8c00c602e95e18b0c5ac6adc67d3aeb2e9c6d0c2f5d3b553bd63315bd1f52"
         },
         {
           "path": "registry/dioxus/templates/team_workspace/application_01/task_feed.rs",
@@ -56575,7 +56575,7 @@
           "path": "registry/dioxus/ui/amount_input.rs",
           "type": "registry:ui",
           "target": "src/components/ui/amount_input.rs",
-          "sha256": "be231712d9713bbcbe4e343c7937a4686eaabcf31cf25fdef54e9123d6545e97"
+          "sha256": "aab6d38672b9c35191f9fa14fafddb2dbaae3c465971199d816a7e4c18091432"
         }
       ],
       "categories": [
@@ -64238,7 +64238,7 @@
           "path": "registry/dioxus/components/cascader/cascader_02.rs",
           "type": "registry:component",
           "target": "src/components/cascader/cascader_02.rs",
-          "sha256": "1daa44c8a1c2bfdd8a9c6e8438bda9b1f1563293b56d4638ce35c02f538339ea"
+          "sha256": "8d7341454e5bece7c98746e6d9d74557a3b16498e0663b989671912e4ca4b34d"
         },
         {
           "path": "registry/dioxus/components/cascader/parts/looks.rs",
@@ -65224,7 +65224,7 @@
           "path": "registry/dioxus/components/crypto/parts/token_field.rs",
           "type": "registry:component",
           "target": "src/components/crypto/parts/token_field.rs",
-          "sha256": "94c1ae6d1990999916d93dd8c91c839e85b6b60edecdc58e3f078d8d4f2b255a"
+          "sha256": "7a183d6a6f04569810bc6d0d6c787db18e9bcb375ec65b62ad90b03d9a86a4e6"
         },
         {
           "path": "registry/dioxus/components/crypto/parts/wallet.rs",
@@ -65294,7 +65294,7 @@
           "path": "registry/dioxus/components/crypto/parts/token_field.rs",
           "type": "registry:component",
           "target": "src/components/crypto/parts/token_field.rs",
-          "sha256": "94c1ae6d1990999916d93dd8c91c839e85b6b60edecdc58e3f078d8d4f2b255a"
+          "sha256": "7a183d6a6f04569810bc6d0d6c787db18e9bcb375ec65b62ad90b03d9a86a4e6"
         },
         {
           "path": "registry/dioxus/components/crypto/parts/wallet.rs",
@@ -66136,7 +66136,7 @@
           "path": "registry/dioxus/blocks/crypto/crypto_block_02/token_field.rs",
           "type": "registry:component",
           "target": "src/components/blocks/crypto_block_02/token_field.rs",
-          "sha256": "257437e7fe1042e16d64c11d231949a7d16e214293677e87927f98413f94d94b"
+          "sha256": "05b06f8275e6c79008a5f80954219242fb0a2e88f323f84279d2e842593bf82e"
         },
         {
           "path": "registry/dioxus/blocks/crypto/crypto_block_02/wallet.rs",
@@ -67399,7 +67399,7 @@
           "path": "registry/dioxus/components/emoji_picker/emoji_picker_01.rs",
           "type": "registry:component",
           "target": "src/components/emoji_picker/emoji_picker_01.rs",
-          "sha256": "e5770172f4150368ff8508bb3cd9e411a04cb6c1e62cc3f9d2ad731a228b00d1"
+          "sha256": "87fcfced23a5cab2574481b06f5e0b836ae4740963a34f1fe20af2cdfb7fc7b2"
         },
         {
           "path": "registry/dioxus/components/emoji_picker/parts/emojis.rs",
@@ -67411,7 +67411,7 @@
           "path": "registry/dioxus/components/emoji_picker/parts/picker.rs",
           "type": "registry:component",
           "target": "src/components/emoji_picker/parts/picker.rs",
-          "sha256": "4ef338a7d87e2792b36d59ab968fbb4b603f365a66e0ef3cf734ffd9df3c8899"
+          "sha256": "7f0bc4a36569747d94ff416012b48e6d77a727fbf5520d390b3b7fd8983ea271"
         }
       ],
       "categories": [
@@ -67453,7 +67453,7 @@
           "path": "registry/dioxus/components/emoji_picker/parts/picker.rs",
           "type": "registry:component",
           "target": "src/components/emoji_picker/parts/picker.rs",
-          "sha256": "4ef338a7d87e2792b36d59ab968fbb4b603f365a66e0ef3cf734ffd9df3c8899"
+          "sha256": "7f0bc4a36569747d94ff416012b48e6d77a727fbf5520d390b3b7fd8983ea271"
         }
       ],
       "categories": [
@@ -67495,7 +67495,7 @@
           "path": "registry/dioxus/components/emoji_picker/parts/picker.rs",
           "type": "registry:component",
           "target": "src/components/emoji_picker/parts/picker.rs",
-          "sha256": "4ef338a7d87e2792b36d59ab968fbb4b603f365a66e0ef3cf734ffd9df3c8899"
+          "sha256": "7f0bc4a36569747d94ff416012b48e6d77a727fbf5520d390b3b7fd8983ea271"
         }
       ],
       "categories": [
@@ -67538,7 +67538,7 @@
           "path": "registry/dioxus/components/emoji_picker/parts/picker.rs",
           "type": "registry:component",
           "target": "src/components/emoji_picker/parts/picker.rs",
-          "sha256": "4ef338a7d87e2792b36d59ab968fbb4b603f365a66e0ef3cf734ffd9df3c8899"
+          "sha256": "7f0bc4a36569747d94ff416012b48e6d77a727fbf5520d390b3b7fd8983ea271"
         }
       ],
       "categories": [
@@ -73975,7 +73975,7 @@
           "path": "registry/dioxus/ui/phone_input.rs",
           "type": "registry:ui",
           "target": "src/components/ui/phone_input.rs",
-          "sha256": "a0d679c7ca0a06aaa3bff4430a6f0fbc9db4affcd36431921c6aebfe90debe4e"
+          "sha256": "a04f6aa2ae6707ad49ecb60f9e2dff6f2440ba524304575d6a3382a06aaead36"
         }
       ],
       "categories": [
@@ -74086,7 +74086,7 @@
           "path": "registry/dioxus/ui/tags_input.rs",
           "type": "registry:ui",
           "target": "src/components/ui/tags_input.rs",
-          "sha256": "fb5661dceb9b315105fc3eb25e2e271184452d4f874f789d232df0ab97e2b2ba"
+          "sha256": "c17616aa7d818e5350a853375d608bda258d8cad37b5b931192aba401636b026"
         }
       ],
       "categories": [

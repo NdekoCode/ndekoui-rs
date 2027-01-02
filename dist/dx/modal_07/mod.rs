@@ -53,7 +53,7 @@ const DOMAIN_REMOVE: &str = "hover:bg-foreground/10 focus-visible:ring-ring/25 f
 
 const ADD_DOMAIN: &str = "hairline-border border-foreground/25 text-muted-foreground hover:bg-foreground/[0.03] hover:text-foreground focus-visible:ring-ring/25 flex h-7 cursor-pointer items-center gap-1 rounded-md border-dashed px-2 text-[13px] outline-none focus-visible:ring-[3px]";
 
-const DOMAIN_INPUT: &str = "hairline-border border-foreground/25 placeholder:text-muted-foreground/75 focus-visible:ring-ring/25 h-7 w-40 rounded-md border-dashed bg-transparent px-2 text-base outline-none focus-visible:border-solid focus-visible:ring-[3px] md:text-[13px]";
+const DOMAIN_INPUT: &str = "hairline-border border-foreground/25 placeholder:text-muted-foreground focus-visible:ring-ring/25 h-7 w-40 rounded-md border-dashed bg-transparent px-2 text-base outline-none focus-visible:border-solid focus-visible:ring-[3px] md:text-[13px]";
 
 const DOMAIN_INPUT_ERROR: &str = "border-destructive/60";
 

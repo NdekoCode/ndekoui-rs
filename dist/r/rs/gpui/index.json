@@ -455,7 +455,7 @@
           "path": "registry/gpui/lib/recipes.rs",
           "type": "registry:lib",
           "target": "src/components/lib/recipes.rs",
-          "sha256": "154119377fcf0b78913931bb4cc2c6ffdaf52fc7ffe95799bf8e013316eed76c"
+          "sha256": "1f8e2c087fffe2bd9a21d2cf1dcc049d8583c60869401a4cb957a5af09aa1448"
         }
       ],
       "categories": [
@@ -1746,7 +1746,7 @@
           "path": "registry/gpui/ui/select.rs",
           "type": "registry:ui",
           "target": "src/components/ui/select.rs",
-          "sha256": "12cbb67980e6c16f4b9ff85d139c0d5f4d92be80d7be2324fa775900b78910f6"
+          "sha256": "6131fcf721be58d15b9f2216a02cb4c60531447864941e87889bdbcc423af04e"
         }
       ],
       "categories": [
@@ -2310,7 +2310,7 @@
           "path": "registry/gpui/ui/command.rs",
           "type": "registry:ui",
           "target": "src/components/ui/command.rs",
-          "sha256": "b0be429f3fbc2190f6bdc19efa3e4245f45c39af0f7f2b4c98260a77418fe5a0"
+          "sha256": "76e70dac594ef0aee95321966e44ac0156902ced6a0b26efacbcb4bec850d4c0"
         }
       ],
       "categories": [
@@ -2354,7 +2354,7 @@
           "path": "registry/gpui/ui/combobox.rs",
           "type": "registry:ui",
           "target": "src/components/ui/combobox.rs",
-          "sha256": "4d4fb195c0627c1f160f4eb1c0223f1453a124d585777f7a5edc63a41b510835"
+          "sha256": "4a9f65350687c7d68e10137137cab03f000dc8c58b48b74eddd05fb44bd7384d"
         }
       ],
       "categories": [
@@ -2555,7 +2555,7 @@
           "path": "registry/gpui/ui/calendar.rs",
           "type": "registry:ui",
           "target": "src/components/ui/calendar.rs",
-          "sha256": "c19e63343813f4110bc8d5cf7cefa41caff7410a5b7583b12437be3f2c12c656"
+          "sha256": "924e4cb6c4b09ce6f03147ac49f225b8952d14888b94ce8995040746182ce94f"
         }
       ],
       "categories": [
@@ -2612,7 +2612,7 @@
           "path": "registry/gpui/ui/datefield_rac.rs",
           "type": "registry:ui",
           "target": "src/components/ui/datefield_rac.rs",
-          "sha256": "40c9902f5d705a56599ee4b63668998879958717086c65727e00fe68e3f70c0f"
+          "sha256": "3f2e0082d6dfceef8c67fc6f134f6e4565d5803a9a84aa9a2fbf3461773a6630"
         }
       ],
       "categories": [
@@ -16367,7 +16367,7 @@
           "path": "registry/gpui/components/calendar_date_picker/calendar_date_picker_26.rs",
           "type": "registry:component",
           "target": "src/components/calendar_date_picker/calendar_date_picker_26.rs",
-          "sha256": "386b6924e7fbc18a5d63d608ae1e4f0aa23bb37a4febe697ad5b451b5c023e9b"
+          "sha256": "94c56d55e3afbff89421033165d56a045e4e2a36c27427bedfe22aae73d83c34"
         },
         {
           "path": "registry/gpui/components/calendar_date_picker/parts/settling_days.rs",
@@ -16409,7 +16409,7 @@
           "path": "registry/gpui/components/calendar_date_picker/calendar_date_picker_27.rs",
           "type": "registry:component",
           "target": "src/components/calendar_date_picker/calendar_date_picker_27.rs",
-          "sha256": "dc692b2857363174a70f4c26632bad929acca16315c8c9d25f6526f77124519b"
+          "sha256": "0e719213b92b358d975e9d39e5f1063aa7950253e5609fc67db3c7741248b545"
         },
         {
           "path": "registry/gpui/components/calendar_date_picker/parts/animated_calendar.rs",
@@ -16463,7 +16463,7 @@
           "path": "registry/gpui/components/calendar_date_picker/calendar_date_picker_28.rs",
           "type": "registry:component",
           "target": "src/components/calendar_date_picker/calendar_date_picker_28.rs",
-          "sha256": "3d72c10948aa94bf4a4b503811fa2ca326df49e876fbcc68d0d6754ba685bd62"
+          "sha256": "d4be26385e320546db96c9e89f8648a40a0135ba28237a30c2d4a0bf6d2e5020"
         },
         {
           "path": "registry/gpui/components/calendar_date_picker/parts/animated_calendar.rs",
@@ -20215,7 +20215,7 @@
           "path": "registry/gpui/components/comment/comment_02.rs",
           "type": "registry:component",
           "target": "src/components/comment/comment_02.rs",
-          "sha256": "df2425dea17722f8984154789188006d7fa54cdd0f6297dbdab1a1b0cd0143d6"
+          "sha256": "f22c451619fbbf26276589e70eb585b7d6b4a61e1920aca23b072e5508023b70"
         },
         {
           "path": "registry/gpui/components/comment/parts/comment_model.rs",
@@ -24049,7 +24049,7 @@
           "path": "registry/gpui/components/file_upload/file_upload_09.rs",
           "type": "registry:component",
           "target": "src/components/file_upload/file_upload_09.rs",
-          "sha256": "65dc3eeadfc958127c7b6de7e054c97fcad003084d4c630cc152c5db8ed23583"
+          "sha256": "8e1610a50898ae4e17b4d4954e99b5f28923e4e94786db8d986903f90f8c4adf"
         }
       ],
       "categories": [
@@ -25985,7 +25985,7 @@
           "path": "registry/gpui/components/input/input_14.rs",
           "type": "registry:component",
           "target": "src/components/input/input_14.rs",
-          "sha256": "410d69a6920b75ab6c737c91f6d0831963ce67e5598338af394794bc50cf8adf"
+          "sha256": "aa5decf6549d545ceeb9fdc9829d35d39e54ddfa88382e3725ebffa63479c325"
         }
       ],
       "categories": [
@@ -26016,7 +26016,7 @@
           "path": "registry/gpui/components/input/input_15.rs",
           "type": "registry:component",
           "target": "src/components/input/input_15.rs",
-          "sha256": "ddcbfcbe3fdd2eb424f03a88136e92e91dbaaa7a555d8f3a91970916d3bc6890"
+          "sha256": "8ac66af4c0b1efdd605751aa9bb26537f044fc6aec6d78cf1a4490df8a48e1e2"
         }
       ],
       "categories": [
@@ -26047,7 +26047,7 @@
           "path": "registry/gpui/components/input/input_16.rs",
           "type": "registry:component",
           "target": "src/components/input/input_16.rs",
-          "sha256": "80f57f1a3b3d162fae1e6b59713c6c3e5ae001311279de7c242c04794d994d89"
+          "sha256": "83359a483c464db641f9a06c304ddaf669cef91bf4504a2d3115220ecc0bb744"
         }
       ],
       "categories": [
@@ -26079,7 +26079,7 @@
           "path": "registry/gpui/components/input/input_17.rs",
           "type": "registry:component",
           "target": "src/components/input/input_17.rs",
-          "sha256": "4570e1559a4c27163bd353ebcb66724304cceb8810df4e499a6c58ac7a52aa8b"
+          "sha256": "db735a2bac18d2cbf55e7028fce4d4b004aee7f00339f320f64a08d8e8ebc97c"
         }
       ],
       "categories": [
@@ -26111,7 +26111,7 @@
           "path": "registry/gpui/components/input/input_18.rs",
           "type": "registry:component",
           "target": "src/components/input/input_18.rs",
-          "sha256": "6bb72b94e5aeaecabce6092ec3a2c3d307a318480245be1ce109fb8c6bd57528"
+          "sha256": "493ece1240ac7b59390ec491bad95781dfd21b40afaa4768ba5b63a118f05f0f"
         }
       ],
       "categories": [
@@ -26174,7 +26174,7 @@
           "path": "registry/gpui/components/input/input_20.rs",
           "type": "registry:component",
           "target": "src/components/input/input_20.rs",
-          "sha256": "901644ecdb689207c22f0667a14c61854acfa009210397945d7dee9a4e526371"
+          "sha256": "f8af07cda7ac7516b53890079fe08223fa79273ed86ab0517bfe3c8e838a03ca"
         }
       ],
       "categories": [
@@ -26205,7 +26205,7 @@
           "path": "registry/gpui/components/input/input_21.rs",
           "type": "registry:component",
           "target": "src/components/input/input_21.rs",
-          "sha256": "2be1c940e8f941fe4898e0639f10442cad968d3f86dc551988ddc1e8358f5728"
+          "sha256": "ee3b00839f96763ff804a57d4a6445118bb779fd1bb94451f87773fb855e9aed"
         }
       ],
       "categories": [
@@ -26591,7 +26591,7 @@
           "path": "registry/gpui/components/input/input_33.rs",
           "type": "registry:component",
           "target": "src/components/input/input_33.rs",
-          "sha256": "908e6a1b3fc37b30791d491e20ddd07d144adb530fcf0ce3b7ad880df89f01cb"
+          "sha256": "736dbd69bbc17fc6876dd81d4ce1ccbce12b37143534884fa6c2402c4a00cea3"
         }
       ],
       "categories": [
@@ -26894,7 +26894,7 @@
           "path": "registry/gpui/components/input/input_42.rs",
           "type": "registry:component",
           "target": "src/components/input/input_42.rs",
-          "sha256": "2f97b2e40e4ae5eb07e949d8bba77cb86160c07fabc30b831e8c0b0d26f3ae61"
+          "sha256": "1903ced7a85f794fd86ad14c0968f31d4cc74c8d98d92668d9c287fe1b53db9e"
         }
       ],
       "categories": [
@@ -26927,7 +26927,7 @@
           "path": "registry/gpui/components/input/input_43.rs",
           "type": "registry:component",
           "target": "src/components/input/input_43.rs",
-          "sha256": "5f01747190d7b8fcc6d410acb79ef1f973b32be2f232c3cf96b95f0ac8c79484"
+          "sha256": "5b545020261a5c6ad973c25533df7ce4ab89209d496e39aa7fe1c918509fa502"
         }
       ],
       "categories": [
@@ -27056,7 +27056,7 @@
           "path": "registry/gpui/components/input/input_47.rs",
           "type": "registry:component",
           "target": "src/components/input/input_47.rs",
-          "sha256": "821492cb4b0c9ec5faa57db585fc5384f6f26150880bd072a5dad7354771bd35"
+          "sha256": "d25f990b858f9670a96bc56e41f967ad518b3c3706eb6f7fd8c846605e6e3eff"
         }
       ],
       "categories": [
@@ -27185,7 +27185,7 @@
           "path": "registry/gpui/components/input/input_51.rs",
           "type": "registry:component",
           "target": "src/components/input/input_51.rs",
-          "sha256": "c595539e99492310993c24ca004ce327d29c3d9ba712b9e464961e25e73bf2ae"
+          "sha256": "0b110d247ac7dea6e8fdc50a9fd73f1aabddf1b9099feb1e1e53514632570f93"
         }
       ],
       "categories": [
@@ -27387,7 +27387,7 @@
           "path": "registry/gpui/components/input/input_57.rs",
           "type": "registry:component",
           "target": "src/components/input/input_57.rs",
-          "sha256": "7b742676cc54d71b19fa276bd6ab7b17bdb9fa8beb74c2b17db3eb6db4812079"
+          "sha256": "f902b58d17cedd7e6490dcd400838c96add9126b9bcaa195d194d6cba51fc54f"
         }
       ],
       "categories": [
@@ -28269,7 +28269,7 @@
           "path": "registry/gpui/components/modal/parts/address_field.rs",
           "type": "registry:component",
           "target": "src/components/modal/parts/address_field.rs",
-          "sha256": "4786ef8d249d5d99ec9453a729b54cb351ac8ff77b2dc3366420241ace4e6cf9"
+          "sha256": "fdd39e145fbf226a64ac459c22a26a17f806f70082db9edb185be81d0d666b57"
         },
         {
           "path": "registry/gpui/components/modal/parts/invite_emails.rs",
@@ -28366,7 +28366,7 @@
           "path": "registry/gpui/components/modal/parts/address_field.rs",
           "type": "registry:component",
           "target": "src/components/modal/parts/address_field.rs",
-          "sha256": "4786ef8d249d5d99ec9453a729b54cb351ac8ff77b2dc3366420241ace4e6cf9"
+          "sha256": "fdd39e145fbf226a64ac459c22a26a17f806f70082db9edb185be81d0d666b57"
         },
         {
           "path": "registry/gpui/components/modal/parts/invite_emails.rs",
@@ -28772,7 +28772,7 @@
           "path": "registry/gpui/components/modal/modal_07.rs",
           "type": "registry:component",
           "target": "src/components/modal/modal_07.rs",
-          "sha256": "7509ffb9d1e18898ff7f1594ea3e514e9d13dbf1195c7bf819b1bc1d65c90cab"
+          "sha256": "ffcc0e0f21d48dc0609936304abf995ea5faaa828e3957e0db7ce28820f56469"
         },
         {
           "path": "registry/gpui/components/modal/parts/action_button.rs",
@@ -29110,7 +29110,7 @@
           "path": "registry/gpui/components/modal/modal_11.rs",
           "type": "registry:component",
           "target": "src/components/modal/modal_11.rs",
-          "sha256": "4f144f05f953219efe0057f87362c6aeaddb295f70b96861de07887b3b550eda"
+          "sha256": "d12add3eb4362114961d67b0f2bf13a95b6fc7d81347cf1d4148030090ddbea1"
         },
         {
           "path": "registry/gpui/components/modal/parts/modal_frame.rs",
@@ -29572,7 +29572,7 @@
           "path": "registry/gpui/components/navbar/parts/expandable_search.rs",
           "type": "registry:component",
           "target": "src/components/navbar/parts/expandable_search.rs",
-          "sha256": "a2e55931d34670dd24263e65ba3a9977c7394f9e28acb68277b5ff4f3c2d2696"
+          "sha256": "5e0a9835e5c28db97be6153a45b68ecaa804ed0b0e7d5e82423540a09e390138"
         },
         {
           "path": "registry/gpui/components/navbar/parts/logo.rs",
@@ -29985,7 +29985,7 @@
           "path": "registry/gpui/components/navbar/parts/expandable_search.rs",
           "type": "registry:component",
           "target": "src/components/navbar/parts/expandable_search.rs",
-          "sha256": "a2e55931d34670dd24263e65ba3a9977c7394f9e28acb68277b5ff4f3c2d2696"
+          "sha256": "5e0a9835e5c28db97be6153a45b68ecaa804ed0b0e7d5e82423540a09e390138"
         },
         {
           "path": "registry/gpui/components/navbar/parts/logo.rs",
@@ -30120,7 +30120,7 @@
           "path": "registry/gpui/components/navbar/parts/expandable_search.rs",
           "type": "registry:component",
           "target": "src/components/navbar/parts/expandable_search.rs",
-          "sha256": "a2e55931d34670dd24263e65ba3a9977c7394f9e28acb68277b5ff4f3c2d2696"
+          "sha256": "5e0a9835e5c28db97be6153a45b68ecaa804ed0b0e7d5e82423540a09e390138"
         },
         {
           "path": "registry/gpui/components/navbar/parts/logo.rs",
@@ -31716,7 +31716,7 @@
           "path": "registry/gpui/components/notification/notification_24.rs",
           "type": "registry:component",
           "target": "src/components/notification/notification_24.rs",
-          "sha256": "1d0ae6c0efaf4b4ad56e7832bae9f31721bd9a0ea81885c081005d5d20bf656d"
+          "sha256": "93ae369690b1e1d6260c4fa6051fad51aa474cce87d36c00049af5d78d2bce1a"
         },
         {
           "path": "registry/gpui/components/notification/parts/collapse.rs",
@@ -33219,7 +33219,7 @@
           "path": "registry/gpui/components/prompt/prompt_05.rs",
           "type": "registry:component",
           "target": "src/components/prompt/prompt_05.rs",
-          "sha256": "d9d00d19342204807409691f6cd77ae37999ca45f7c58d8a88a7bcf9562c96aa"
+          "sha256": "a7bbc8c4bbd6aa73442cee7a9c9b2381c4e611548e4515a2147142bb3ae1e3e6"
         },
         {
           "path": "registry/gpui/components/prompt/parts/use_autosize.rs",
@@ -33328,7 +33328,7 @@
           "path": "registry/gpui/components/prompt/prompt_07.rs",
           "type": "registry:component",
           "target": "src/components/prompt/prompt_07.rs",
-          "sha256": "f732226c2f471ad162d5b370cd7ee9957c79d8e2c3a4d6e7cec127b96788ce8a"
+          "sha256": "78c0aba40aecb0a97baa2b2ebc84ce98afd06f426a3dacc19a02923f78ef9a95"
         },
         {
           "path": "registry/gpui/components/prompt/parts/marked.rs",
@@ -33381,7 +33381,7 @@
           "path": "registry/gpui/components/prompt/prompt_08.rs",
           "type": "registry:component",
           "target": "src/components/prompt/prompt_08.rs",
-          "sha256": "98e5a28bc38233dfc70b5e7d019979c3805b287245cea0d7b23d55492c172b43"
+          "sha256": "4b51a33d16facbf3d2e13c2f19c3e8a0cfcb687e7213cbf5627303754554b49e"
         },
         {
           "path": "registry/gpui/components/prompt/parts/use_autosize.rs",
@@ -33669,7 +33669,7 @@
           "path": "registry/gpui/components/prompt/prompt_13.rs",
           "type": "registry:component",
           "target": "src/components/prompt/prompt_13.rs",
-          "sha256": "65a2502e3b51362faf5ffc415fd7081fbedb69b67ac18f4e6fa4237fdfa3e31a"
+          "sha256": "0c0a9d750d3138d9c12a05dee27c7fb06ebfee79daa5021e3e3368f3fed98d8e"
         },
         {
           "path": "registry/gpui/components/prompt/parts/list_keys.rs",
@@ -34977,7 +34977,7 @@
           "path": "registry/gpui/components/review/review_12.rs",
           "type": "registry:component",
           "target": "src/components/review/review_12.rs",
-          "sha256": "a5551503991b26d982e377b4ffe2fbeb00544cc0fe568d3a3bac479fcc3febf2"
+          "sha256": "5838a6ac49b76c3b9e92a52c04ab6bee4b0d9c8c705c3663db418fca3c34d457"
         },
         {
           "path": "registry/gpui/components/review/parts/settled_line.rs",
@@ -36633,7 +36633,7 @@
           "path": "registry/gpui/components/select/select_14.rs",
           "type": "registry:component",
           "target": "src/components/select/select_14.rs",
-          "sha256": "6cbb0e0e030b1fe885acd9d9c060a661d369e049810fbb5f623ec2144458ae5a"
+          "sha256": "9e9fc04b809bd879d11e32dfc2ead8f8993b5de1e1f9d21c84e97b3f4fb6c5c5"
         }
       ],
       "categories": [
@@ -37086,7 +37086,7 @@
           "path": "registry/gpui/components/select/select_29.rs",
           "type": "registry:component",
           "target": "src/components/select/select_29.rs",
-          "sha256": "fe4cbae5de5b7a106d2884b01e40851c371e886cdc57f0d96a756204c5d482a3"
+          "sha256": "36944204da913728f77ac5d4636b17a33e5197a2c9ce3e21479a09060403d847"
         }
       ],
       "categories": [
@@ -39432,7 +39432,7 @@
           "path": "registry/gpui/components/subtask/subtask_02.rs",
           "type": "registry:component",
           "target": "src/components/subtask/subtask_02.rs",
-          "sha256": "bab145e5d013933d9c262df46265a231059b653fa906f8f2f697e0d599e453c6"
+          "sha256": "fc62e1644bb8061ae64e1cdc9366248d84941c696e7d29f63e9642b1003687c8"
         },
         {
           "path": "registry/gpui/components/subtask/parts/motion_parts.rs",
@@ -43161,7 +43161,7 @@
           "path": "registry/gpui/components/textarea/textarea_15.rs",
           "type": "registry:component",
           "target": "src/components/textarea/textarea_15.rs",
-          "sha256": "5511d5ddb828fbe5e007f5af7e9a0930f338f1abc736bd353ae7746ba8c64212"
+          "sha256": "142273742715534e9ae2dbcafb1f18f05086205a6fc3a678d99f05c997054f0c"
         }
       ],
       "categories": [
@@ -45460,7 +45460,7 @@
           "path": "registry/gpui/blocks/agent_chat/agent_chat_01/composer.rs",
           "type": "registry:component",
           "target": "src/components/blocks/agent_chat_01/composer.rs",
-          "sha256": "42561884b09f329d4e046f24d0d1b3a0ebb477c05d16d0eddc0cdc41af1738b9"
+          "sha256": "e1d70785a288afc94cb733d7e36aae44fff4150d40e837adeb7ca64511375ef8"
         },
         {
           "path": "registry/gpui/blocks/agent_chat/agent_chat_01/run_panel.rs",
@@ -45527,7 +45527,7 @@
           "path": "registry/gpui/blocks/agent_chat/agent_chat_02/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/agent_chat_02/mod.rs",
-          "sha256": "75ec5db5200acb2d255eae2c9b90efb20285214957a0c6570e0a9f0d9d482775"
+          "sha256": "80e6b0db789889dfec274ce823a0f6b7979b4024bc35384e8fc63e925864f926"
         },
         {
           "path": "registry/gpui/blocks/agent_chat/agent_chat_02/artifact_panel.rs",
@@ -45604,7 +45604,7 @@
           "path": "registry/gpui/blocks/agent_chat/agent_chat_03/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/agent_chat_03/mod.rs",
-          "sha256": "f50561ca3d6df1c08d549a446d7e1ce82c93dc5a3761096b3a3feff3c68d7705"
+          "sha256": "e8ce505ffa496eca08e56591fd1ec2ad7b76b447b60d19be58f1d0fedadd1782"
         },
         {
           "path": "registry/gpui/blocks/agent_chat/agent_chat_03/cards.rs",
@@ -46605,7 +46605,7 @@
           "path": "registry/gpui/blocks/agent_review/agent_review_02/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/agent_review_02/mod.rs",
-          "sha256": "576e28602f48db74a95c39123b6536d3bcd51d81f0977f3066021ebc8a4e6dfa"
+          "sha256": "afc76600b856fa729830aa1aefc25cd4388f29dcf839d1a259fafd74b67b82df"
         },
         {
           "path": "registry/gpui/blocks/agent_review/agent_review_02/thread.rs",
@@ -52009,7 +52009,7 @@
           "path": "registry/gpui/blocks/heroes/heroes_07/prompt_box.rs",
           "type": "registry:component",
           "target": "src/components/blocks/heroes_07/prompt_box.rs",
-          "sha256": "f75c6047d06303564e42ee9b5ea078946f9d0953e21709189747988261c2a5c4"
+          "sha256": "7682cc7a55bf566946a5e4ca5f3b39c01761c0988bd8bd5b55129a0a405bf72f"
         },
         {
           "path": "registry/gpui/blocks/heroes/heroes_07/orbit.rs",
@@ -52392,7 +52392,7 @@
           "path": "registry/gpui/blocks/heroes/heroes_13/chat_parts.rs",
           "type": "registry:component",
           "target": "src/components/blocks/heroes_13/chat_parts.rs",
-          "sha256": "d49307766cfd186cc2c5b0893452d0570151e6662174729d06abca3e616b2881"
+          "sha256": "2bb66dbfdb80b655369c8e8fb00e5d34caa477631d8fe784e0f88eae67765ac3"
         },
         {
           "path": "registry/gpui/blocks/heroes/heroes_13/chat_session.rs",
@@ -53265,7 +53265,7 @@
           "path": "registry/gpui/blocks/notifications/notifications_04/inbox_list.rs",
           "type": "registry:component",
           "target": "src/components/blocks/notifications_04/inbox_list.rs",
-          "sha256": "9f43493db60be0609297246f69ef9af0ae2d8aa8a667fd5eb357eb2666a3b0e5"
+          "sha256": "6f19e73bdbc42e6492eab782991ea2d75c3a3222101538fe178d78ee92eea526"
         },
         {
           "path": "registry/gpui/blocks/notifications/notifications_04/notification_detail.rs",
@@ -54872,7 +54872,7 @@
           "path": "registry/gpui/blocks/task_detail/task_detail_01/child_issues.rs",
           "type": "registry:component",
           "target": "src/components/blocks/task_detail_01/child_issues.rs",
-          "sha256": "b34e719a5b5e04bc445b9627fba12f4c6f7c4a76e95dade05af8bb62402687dc"
+          "sha256": "bf0337deb34d84c49452a11e1030ea763ce177f063d7abc2cc7354db13e40a66"
         },
         {
           "path": "registry/gpui/blocks/task_detail/task_detail_01/task_feed.rs",
@@ -55004,7 +55004,7 @@
           "path": "registry/gpui/blocks/task_detail/task_detail_02/child_issues.rs",
           "type": "registry:component",
           "target": "src/components/blocks/task_detail_02/child_issues.rs",
-          "sha256": "b34e719a5b5e04bc445b9627fba12f4c6f7c4a76e95dade05af8bb62402687dc"
+          "sha256": "bf0337deb34d84c49452a11e1030ea763ce177f063d7abc2cc7354db13e40a66"
         },
         {
           "path": "registry/gpui/blocks/task_detail/task_detail_02/task_feed.rs",
@@ -55101,7 +55101,7 @@
           "path": "registry/gpui/blocks/task_detail/task_detail_03/subtask_panel.rs",
           "type": "registry:component",
           "target": "src/components/blocks/task_detail_03/subtask_panel.rs",
-          "sha256": "5637d39cbcd4dec1481d8df59cf62d06dbb0ae7bc0c749c42d4bc5d2922bd8c4"
+          "sha256": "53ff94f8450e650af0e23760a54945896d1e6619c34b6b0f8ec67e573aa61fc8"
         },
         {
           "path": "registry/gpui/blocks/task_detail/task_detail_03/comment_panel.rs",
@@ -55200,7 +55200,7 @@
           "path": "registry/gpui/blocks/task_detail/task_detail_04/subtask_panel.rs",
           "type": "registry:component",
           "target": "src/components/blocks/task_detail_04/subtask_panel.rs",
-          "sha256": "5637d39cbcd4dec1481d8df59cf62d06dbb0ae7bc0c749c42d4bc5d2922bd8c4"
+          "sha256": "53ff94f8450e650af0e23760a54945896d1e6619c34b6b0f8ec67e573aa61fc8"
         },
         {
           "path": "registry/gpui/blocks/task_detail/task_detail_04/comment_composer.rs",
@@ -55287,7 +55287,7 @@
           "path": "registry/gpui/blocks/task_lists/task_lists_01/draft_row.rs",
           "type": "registry:component",
           "target": "src/components/blocks/task_lists_01/draft_row.rs",
-          "sha256": "09fab0b71f876562cf864ea32746ccde1f8b589b8c5bde5eebc46cad986f336a"
+          "sha256": "5cd36599431bcfa63a68dec6325cb4584f31502656599d3d9a6d1e4d7aae7759"
         },
         {
           "path": "registry/gpui/blocks/task_lists/task_lists_01/empty_list.rs",
@@ -55429,7 +55429,7 @@
           "path": "registry/gpui/blocks/task_lists/task_lists_02/draft_row.rs",
           "type": "registry:component",
           "target": "src/components/blocks/task_lists_02/draft_row.rs",
-          "sha256": "9e5f24e2e570ba7814eda66583545ab69c0a7aa76be6b4af4500f722f549e1ec"
+          "sha256": "bc4f977708ec5903d1c98f08edb215d9043edac8dda5389cd2c5ea2e93ff64be"
         },
         {
           "path": "registry/gpui/blocks/task_lists/task_lists_02/empty_list.rs",
@@ -55585,7 +55585,7 @@
           "path": "registry/gpui/blocks/team/team_01/invite_popover.rs",
           "type": "registry:component",
           "target": "src/components/blocks/team_01/invite_popover.rs",
-          "sha256": "dee9445d36ffe0a1bacd2f81407ec5d9191d64b675ae8c78696e1280bb163eb8"
+          "sha256": "b09b84dbbf8aa3bad609eb1d9a1c140722e264baf13495d50358ce14304a2335"
         },
         {
           "path": "registry/gpui/blocks/team/team_01/data.rs",
@@ -55669,7 +55669,7 @@
           "path": "registry/gpui/blocks/team/team_02/invite_popover.rs",
           "type": "registry:component",
           "target": "src/components/blocks/team_02/invite_popover.rs",
-          "sha256": "dee9445d36ffe0a1bacd2f81407ec5d9191d64b675ae8c78696e1280bb163eb8"
+          "sha256": "b09b84dbbf8aa3bad609eb1d9a1c140722e264baf13495d50358ce14304a2335"
         },
         {
           "path": "registry/gpui/blocks/team/team_02/data.rs",
@@ -55735,7 +55735,7 @@
           "path": "registry/gpui/blocks/team/team_03/email_chips_field.rs",
           "type": "registry:component",
           "target": "src/components/blocks/team_03/email_chips_field.rs",
-          "sha256": "76fd990df360c48c4a10deb0f9562b4eff0db354081b56bec03272bdff88a558"
+          "sha256": "0a891c64639745b9492eecb8fb940d8e621a577d1ae32c50ec35e621b3be126d"
         },
         {
           "path": "registry/gpui/blocks/team/team_03/invitation_list.rs",
@@ -56794,7 +56794,7 @@
           "path": "registry/gpui/templates/agent_workspaces/application_06/composer.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_06/composer.rs",
-          "sha256": "23928a2e2d56af75bc970fba419826879df50513161bf6475916b101e7f25adf"
+          "sha256": "d5c1baf3735f73eb1a1ec127c20f550bbdd8a3acce5d8e9b560241267af0d8ea"
         },
         {
           "path": "registry/gpui/templates/agent_workspaces/application_06/data.rs",
@@ -56954,7 +56954,7 @@
           "path": "registry/gpui/templates/agent_workspaces/application_10/composer.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_10/composer.rs",
-          "sha256": "f57fa5a2310fafd02d4bcc74bf66765526dda32099d321847566aa2347f4730e"
+          "sha256": "fb6336ce69ba8f141320fde4bffeeb64b1f6a73dbcd41e863ba8d4a3d2bca083"
         },
         {
           "path": "registry/gpui/templates/agent_workspaces/application_10/memo_panel.rs",
@@ -57067,7 +57067,7 @@
           "path": "registry/gpui/templates/agent_workspaces/application_12/composer.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_12/composer.rs",
-          "sha256": "31b02672be74ef8dcd4b027a5b18fb8f748025cb78ca8c5f6ded13d0aa134df9"
+          "sha256": "59c06c2aed82b9346681b544a51a891ad43d5e0a6dba4fc8927c601579947b7e"
         },
         {
           "path": "registry/gpui/templates/agent_workspaces/application_12/work_panel.rs",
@@ -57180,7 +57180,7 @@
           "path": "registry/gpui/templates/agent_workspaces/application_13/prompt_box.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_13/prompt_box.rs",
-          "sha256": "db9a3258d882ea9e8a164ef0404cdefecf84a3b68ca14ec6b9a7c8e105d486a3"
+          "sha256": "f9f0990f64fa52623cbf896f12bd6d20486bfb12a98a148ea009090c3685c67c"
         },
         {
           "path": "registry/gpui/templates/agent_workspaces/application_13/prompt_keys.rs",
@@ -57644,7 +57644,7 @@
           "path": "registry/gpui/templates/chat/application_08/composer.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_08/composer.rs",
-          "sha256": "7989606a46a2ea03f19a0cc323320c3ac662156f6e7dfc0a9267c48c09868880"
+          "sha256": "6f9d4989ab17af3c87200de69b8ffdb0f9846d2c8b8b3300f785901b50f18ee8"
         },
         {
           "path": "registry/gpui/templates/chat/application_08/data.rs",
@@ -58729,7 +58729,7 @@
           "path": "registry/gpui/templates/inbox/application_11/reply_composer.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_11/reply_composer.rs",
-          "sha256": "18af5029ec7c7440d81b512edca7cb7e82faa870a73d57336bea93295903adf8"
+          "sha256": "cb07d8ab6e1017c5710703a6159c16fd38995e7b8f2ddb28a2ed49025ddcf1d6"
         },
         {
           "path": "registry/gpui/templates/inbox/application_11/draft_card.rs",
@@ -59340,7 +59340,7 @@
           "path": "registry/gpui/templates/team_workspace/application_01/draft_row.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_01/draft_row.rs",
-          "sha256": "09fab0b71f876562cf864ea32746ccde1f8b589b8c5bde5eebc46cad986f336a"
+          "sha256": "5cd36599431bcfa63a68dec6325cb4584f31502656599d3d9a6d1e4d7aae7759"
         },
         {
           "path": "registry/gpui/templates/team_workspace/application_01/empty_list.rs",
@@ -59430,7 +59430,7 @@
           "path": "registry/gpui/templates/team_workspace/application_01/child_issues.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_01/child_issues.rs",
-          "sha256": "c7ba478d71a5ff99ab4c45ecb803dc499650ddf20458f4376b7289c35802985d"
+          "sha256": "a0c03dbb777e8dec726c7ced7dd6e66ae554c038b2d8d89d7678758871736303"
         },
         {
           "path": "registry/gpui/templates/team_workspace/application_01/task_feed.rs",
@@ -61064,7 +61064,7 @@
           "path": "registry/gpui/ui/amount_input.rs",
           "type": "registry:ui",
           "target": "src/components/ui/amount_input.rs",
-          "sha256": "e506f21a77c968be6e870ffdfb64bfeb59b14d07c451abe3ce42460408f2f262"
+          "sha256": "ef9362e26338d51d94500cde2712fe65cc5ed1b4dd6f3374a040af8a635ce200"
         }
       ],
       "categories": [
@@ -69336,7 +69336,7 @@
           "path": "registry/gpui/components/cascader/cascader_02.rs",
           "type": "registry:component",
           "target": "src/components/cascader/cascader_02.rs",
-          "sha256": "0df5799f8fcf0cae35f3360beab940ff0a6f6eb44dae5faed9d91e78d5043f1e"
+          "sha256": "b239d511a2c9b6a53e8f8d9b99cf7f80b0842b7c871b91390a73fbcb6f897bab"
         },
         {
           "path": "registry/gpui/components/cascader/parts/looks.rs",
@@ -70442,7 +70442,7 @@
           "path": "registry/gpui/components/crypto/parts/token_field.rs",
           "type": "registry:component",
           "target": "src/components/crypto/parts/token_field.rs",
-          "sha256": "eb495a77ca13330e0b99a2763c4b9828e8a2587ff152220b76478a7a1c87d9d2"
+          "sha256": "543eebcda7e11137695ecc39212b10d3cc67d6859b8e6350eaa312c9d454794a"
         },
         {
           "path": "registry/gpui/components/crypto/parts/wallet.rs",
@@ -70517,7 +70517,7 @@
           "path": "registry/gpui/components/crypto/parts/token_field.rs",
           "type": "registry:component",
           "target": "src/components/crypto/parts/token_field.rs",
-          "sha256": "eb495a77ca13330e0b99a2763c4b9828e8a2587ff152220b76478a7a1c87d9d2"
+          "sha256": "543eebcda7e11137695ecc39212b10d3cc67d6859b8e6350eaa312c9d454794a"
         },
         {
           "path": "registry/gpui/components/crypto/parts/wallet.rs",
@@ -71439,7 +71439,7 @@
           "path": "registry/gpui/blocks/crypto/crypto_block_02/token_field.rs",
           "type": "registry:component",
           "target": "src/components/blocks/crypto_block_02/token_field.rs",
-          "sha256": "2d88da56981b9101e503cf76a9fd4d3df43c9e6c3e5aad6a0b3185f870f0ad3c"
+          "sha256": "7f4ccec430c9e2e8482f1308a29341f5a5993024968ac59fb32f0a07402d78a9"
         },
         {
           "path": "registry/gpui/blocks/crypto/crypto_block_02/wallet.rs",
@@ -72847,7 +72847,7 @@
           "path": "registry/gpui/components/emoji_picker/emoji_picker_01.rs",
           "type": "registry:component",
           "target": "src/components/emoji_picker/emoji_picker_01.rs",
-          "sha256": "f9ed3bd40ba6cbd41313e4092bb0b94f76ad238df42d3c3e1ce6d9d6db8a04c0"
+          "sha256": "2cad569c1b16f200049f6c0360a343852399e1bf8022c7f24fc94e8e7f49bb68"
         },
         {
           "path": "registry/gpui/components/emoji_picker/parts/emojis.rs",
@@ -72859,7 +72859,7 @@
           "path": "registry/gpui/components/emoji_picker/parts/picker.rs",
           "type": "registry:component",
           "target": "src/components/emoji_picker/parts/picker.rs",
-          "sha256": "438fa7f56f3499ac76c34ba6fde05baf7540bf0d534ae783be85dae35526f7b4"
+          "sha256": "ee49c735cd395472fcdca8492945c638bf3e34a9582f1e32d5558f08eac4cefe"
         }
       ],
       "categories": [
@@ -72906,7 +72906,7 @@
           "path": "registry/gpui/components/emoji_picker/parts/picker.rs",
           "type": "registry:component",
           "target": "src/components/emoji_picker/parts/picker.rs",
-          "sha256": "438fa7f56f3499ac76c34ba6fde05baf7540bf0d534ae783be85dae35526f7b4"
+          "sha256": "ee49c735cd395472fcdca8492945c638bf3e34a9582f1e32d5558f08eac4cefe"
         }
       ],
       "categories": [
@@ -72953,7 +72953,7 @@
           "path": "registry/gpui/components/emoji_picker/parts/picker.rs",
           "type": "registry:component",
           "target": "src/components/emoji_picker/parts/picker.rs",
-          "sha256": "438fa7f56f3499ac76c34ba6fde05baf7540bf0d534ae783be85dae35526f7b4"
+          "sha256": "ee49c735cd395472fcdca8492945c638bf3e34a9582f1e32d5558f08eac4cefe"
         }
       ],
       "categories": [
@@ -73001,7 +73001,7 @@
           "path": "registry/gpui/components/emoji_picker/parts/picker.rs",
           "type": "registry:component",
           "target": "src/components/emoji_picker/parts/picker.rs",
-          "sha256": "438fa7f56f3499ac76c34ba6fde05baf7540bf0d534ae783be85dae35526f7b4"
+          "sha256": "ee49c735cd395472fcdca8492945c638bf3e34a9582f1e32d5558f08eac4cefe"
         }
       ],
       "categories": [
@@ -80265,7 +80265,7 @@
           "path": "registry/gpui/ui/phone_input.rs",
           "type": "registry:ui",
           "target": "src/components/ui/phone_input.rs",
-          "sha256": "3d93dec65f41c6fca52f5f4ea33486f68bb972cfb337cc4f7a3aae8e477fc920"
+          "sha256": "4b1d3b29efd66077dc5e9632235310abb3ef4e66c72cc4ced23e8a1b317363ab"
         }
       ],
       "categories": [

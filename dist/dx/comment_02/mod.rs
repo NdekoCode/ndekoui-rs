@@ -464,7 +464,7 @@ pub fn Comment02() -> Element {
     let field_classes = cn(&[
         FIELD_BOX,
         FIELD_TEXT,
-        "placeholder:text-muted-foreground/75 relative resize-none bg-transparent outline-none",
+        "placeholder:text-muted-foreground relative resize-none bg-transparent outline-none",
     ]);
     rsx! {
         section { aria_label: "Comments", class: "w-full max-w-md",

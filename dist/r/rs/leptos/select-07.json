@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/select/select_07.rs",
       "type": "registry:component",
       "target": "src/components/select/select_07.rs",
-      "sha256": "5d50e0e88ef777e769ecb74ad51a4180ba02fc8f91f90686ed74aef116caec00",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n#[component]\npub fn Select07() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Framework\"</Label>\n            <SelectNative\n                attr:id=id.clone()\n                class=\"bg-foreground/[0.05] dark:bg-foreground/[0.07] shadow-none ring-transparent dark:ring-transparent\"\n            >\n                <option value=\"react\">\"React\"</option>\n                <option value=\"nextjs\">\"Next.js\"</option>\n                <option value=\"astro\">\"Astro\"</option>\n                <option value=\"gatsby\">\"Gatsby\"</option>\n            </SelectNative>\n        </div>\n    }\n}\n"
+      "sha256": "b3132bd094a8aa9caa3fdb2eca52939f8b8f1406c90f44a6981bcbfd0f364911",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n#[component]\npub fn Select07() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Framework\"</Label>\n            <SelectNative\n                id=id.clone()\n                class=\"bg-foreground/[0.05] dark:bg-foreground/[0.07] shadow-none ring-transparent dark:ring-transparent\"\n            >\n                <option value=\"react\">\"React\"</option>\n                <option value=\"nextjs\">\"Next.js\"</option>\n                <option value=\"astro\">\"Astro\"</option>\n                <option value=\"gatsby\">\"Gatsby\"</option>\n            </SelectNative>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

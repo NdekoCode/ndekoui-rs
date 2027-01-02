@@ -18,7 +18,7 @@ const DAY_BUTTON: &str = concat!(
     "focus-visible:z-10 focus-visible:ring-[3px] focus-visible:ring-ring/25 ",
     "group-data-selected:bg-primary group-data-selected:text-primary-foreground ",
     "group-data-disabled:pointer-events-none group-data-disabled:text-foreground/30 group-data-disabled:line-through ",
-    "group-data-outside:text-foreground/30 group-data-selected:group-data-outside:text-primary-foreground ",
+    "group-data-outside:text-muted-foreground group-data-selected:group-data-outside:text-primary-foreground ",
     "group-[.range-start:not(.range-end)]:rounded-e-none group-[.range-end:not(.range-start)]:rounded-s-none ",
     "group-[.range-middle]:rounded-none group-[.range-middle]:group-data-selected:bg-primary/[0.08] group-[.range-middle]:group-data-selected:text-foreground",
 );

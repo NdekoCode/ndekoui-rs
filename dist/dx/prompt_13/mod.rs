@@ -281,7 +281,7 @@ fn placeholder_tone_of(shows_argument_hint: bool) -> &'static str {
     if shows_argument_hint {
         return "placeholder:text-transparent";
     }
-    "placeholder:text-muted-foreground/75"
+    "placeholder:text-muted-foreground"
 }
 
 fn placeholder_of(command: Option<SlashCommand>) -> &'static str {

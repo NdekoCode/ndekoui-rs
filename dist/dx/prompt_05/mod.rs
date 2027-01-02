@@ -18,7 +18,7 @@ const FIELD_SHELL: &str = "relative rounded-md bg-card shadow-[0_1px_2px_rgb(0_0
 
 const MIRROR: &str = "pointer-events-none absolute inset-0 overflow-hidden break-words whitespace-pre-wrap text-transparent";
 
-const FIELD: &str = "placeholder:text-muted-foreground/75 relative block w-full resize-none bg-transparent outline-none";
+const FIELD: &str = "placeholder:text-muted-foreground relative block w-full resize-none bg-transparent outline-none";
 
 const LANDED_TINT: &str =
     "bg-primary/0 starting:bg-primary/20 rounded-[3px] transition-colors duration-700 ease-out";
