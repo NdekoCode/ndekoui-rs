@@ -63,3 +63,4 @@ pub mod review;
 pub mod run;
 pub mod scrollspy;
 pub mod select;
+pub mod sidebar;
