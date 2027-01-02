@@ -7,3 +7,4 @@ pub mod changelog;
 pub mod chat;
 pub mod contact;
 pub mod dashboards;
+pub mod docs;
