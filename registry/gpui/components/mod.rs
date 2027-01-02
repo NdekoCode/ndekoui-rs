@@ -47,3 +47,4 @@ pub mod menubar;
 pub mod modal;
 pub mod navbar;
 pub mod notes;
+pub mod notification;
