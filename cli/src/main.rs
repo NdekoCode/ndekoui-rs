@@ -5,6 +5,7 @@ mod check;
 mod connect;
 mod crates;
 mod create;
+mod diff;
 mod directory;
 mod flavour;
 mod github;

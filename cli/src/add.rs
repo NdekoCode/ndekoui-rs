@@ -1,6 +1,7 @@
 use clap::Args;
 
 use crate::crates;
+use crate::diff;
 use crate::flavour::Flavour;
 use crate::gpui;
 use crate::install;
@@ -28,6 +29,10 @@ pub struct AddArgs {
     /// Show what would be written, and write nothing
     #[arg(long)]
     dry_run: bool,
+
+    /// Show what differs from the project's files, line by line, and write nothing
+    #[arg(long)]
+    diff: bool,
 
     #[command(flatten)]
     style: StyleOptions,
@@ -62,7 +67,9 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
 
     let flavour = project.flavour.title();
     let place = project.root.display();
-    if arguments.dry_run {
+    if arguments.diff {
+        println!("Plan for the {flavour} project in {place}, nothing written (--diff):");
+    } else if arguments.dry_run {
         println!("Plan for the {flavour} project in {place}, nothing written (--dry-run):");
     } else {
         println!("Adding to the {flavour} project in {place}:");
@@ -88,7 +95,10 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     if let Some(setup) = &setup {
         report::print_setup(setup);
     }
-    if arguments.dry_run {
+    if arguments.diff {
+        diff::print_steps(&steps)?;
+    }
+    if arguments.dry_run || arguments.diff {
         return Ok(());
     }
 
@@ -116,12 +126,12 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     Ok(())
 }
 
-struct Styling {
-    input: tailwind::Input,
-    wiring: tailwind::Wiring,
+pub struct Styling {
+    pub input: tailwind::Input,
+    pub wiring: tailwind::Wiring,
 }
 
-fn style(
+pub fn style(
     project: &Project,
     given: Option<&str>,
     items: &mut [Item],
@@ -279,6 +289,7 @@ fn open(cx: &mut App) {
         let arguments = AddArgs {
             items: items.iter().map(|item| item.to_string()).collect(),
             overwrite,
+            diff: false,
             dry_run: false,
             style: StyleOptions {
                 tailwind_input: None,
