@@ -23,6 +23,7 @@ pub mod motion;
 pub mod page;
 pub mod paint;
 mod parts;
+pub mod photos;
 pub mod prelude;
 mod probe;
 mod public_files;
