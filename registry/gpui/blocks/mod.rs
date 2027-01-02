@@ -12,4 +12,5 @@ pub mod blog;
 pub mod boards;
 pub mod calendars;
 pub mod changelog;
+pub mod chat;
 pub mod pricing;
