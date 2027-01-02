@@ -69,7 +69,8 @@ fn follow_months_script() -> Script {
         while !item.has_heard() {
             let month = month_read_now();
             let has_changed = month != last;
-            if has_changed && let Some(month) = month {
+            let changed_month = month.filter(|_| has_changed);
+            if let Some(month) = changed_month {
                 last = Some(month.clone());
                 let _ = item.send(month);
             }

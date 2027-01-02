@@ -16,9 +16,10 @@ pub fn Checkbox12() -> Element {
     let checked = is_checked();
     let open = is_checked();
     use_effect(move || {
-        if is_checked()
-            && let Some(element) = input_ref()
-        {
+        if !is_checked() {
+            return;
+        }
+        if let Some(element) = input_ref() {
             spawn(async move {
                 let _ = element.set_focus(true).await;
             });

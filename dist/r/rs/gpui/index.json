@@ -2389,7 +2389,7 @@
           "path": "registry/gpui/ui/otp_field.rs",
           "type": "registry:ui",
           "target": "src/components/ui/otp_field.rs",
-          "sha256": "9e6a6d2e768350aad3303aef7a7012f99ae94ea4c63193e82c853b48fac695d4"
+          "sha256": "a4ec2b5a2e7e1698989f981711abed5dbb1799bda3e90e44ebe922ea1a817ab7"
         }
       ],
       "categories": [
@@ -19848,7 +19848,7 @@
           "path": "registry/gpui/components/checkbox/checkbox_12.rs",
           "type": "registry:component",
           "target": "src/components/checkbox/checkbox_12.rs",
-          "sha256": "3e2edecb113d313412de6d225c6cb3305d0318efac02fd17756adfc093acf473"
+          "sha256": "753096d758a0d799eeec2e390db8a83095c7db3c2560a33411da1c43022d645a"
         }
       ],
       "categories": [
@@ -33850,7 +33850,7 @@
           "path": "registry/gpui/components/radio/radio_05.rs",
           "type": "registry:component",
           "target": "src/components/radio/radio_05.rs",
-          "sha256": "5f5aa2748842ed9e28c15425175c051ac3e916eece31f855338d27270fe441ac"
+          "sha256": "b95af3af2aff3c8c68a3964741833465951d57cd0293f2a1b51575bc34ca3cf5"
         }
       ],
       "categories": [
@@ -49124,7 +49124,7 @@
           "path": "registry/gpui/blocks/changelog/changelog_02/use_month_spy.rs",
           "type": "registry:component",
           "target": "src/components/blocks/changelog_02/use_month_spy.rs",
-          "sha256": "048e82eb973f06946f545428d1a53494ad5ef386040f698a9e35bfa169273363"
+          "sha256": "0c980dd9d2ebc9b3ae5aa4591c6e64ccd5aca18519dc885c536fcd70fd6718f7"
         },
         {
           "path": "registry/gpui/blocks/changelog/changelog_02/groups.rs",
@@ -59870,7 +59870,7 @@
           "path": "registry/gpui/templates/workflow_builder/application_14/session_history.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_14/session_history.rs",
-          "sha256": "be9a94d29069ddc8b5c2a956cd53085f2d76eb599733adfc1ec6846542e19c64"
+          "sha256": "f37e827087c764cd2f322ed952602addf605ad09d37f041a0e2300122816d456"
         },
         {
           "path": "registry/gpui/templates/workflow_builder/application_14/session_setup.rs",

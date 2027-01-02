@@ -233,7 +233,8 @@ impl OtpScope {
         let code = self.code_now();
         let (outcome, is_refused) =
             settings.with_rules(|rules| commit(&raw, is_paste, &code, index, rules));
-        if is_refused && let Some(on_invalid) = settings.on_invalid {
+        let refusal = settings.on_invalid.filter(|_| is_refused);
+        if let Some(on_invalid) = refusal {
             on_invalid.call(raw);
         }
         match outcome {
@@ -451,9 +452,9 @@ impl RenderOnce for OtpFieldInput {
         let holds_tab_stop = scope.active(&code) == index;
         let mut attributes = self.attributes;
         attributes.set_default_role(Role::TextInput);
-        if index == 0
-            && let Some(label) = scope.label.get()
-        {
+        let is_first = index == 0;
+        let label = is_first.then(|| scope.label.get()).flatten();
+        if let Some(label) = label {
             attributes.set_label(label);
         }
         let mut shown = letter;

@@ -17,7 +17,10 @@ pub fn Radio05() -> Element {
     let mut input_ref = use_signal(|| None::<std::rc::Rc<MountedData>>);
     use_effect(move || {
         let is_pickup = delivery() == "pickup";
-        if is_pickup && let Some(element) = input_ref() {
+        if !is_pickup {
+            return;
+        }
+        if let Some(element) = input_ref() {
             spawn(async move {
                 let _ = element.set_focus(true).await;
             });

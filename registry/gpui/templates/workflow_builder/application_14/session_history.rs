@@ -50,12 +50,9 @@ pub fn edited(state: &BuilderState, workflow: Workflow, edit_key: Option<String>
 }
 
 fn restored_id_of(state: &BuilderState) -> Option<&str> {
-    if let Some(notice) = &state.notice
-        && let Some(id) = &notice.restores_id
-    {
-        return Some(id);
-    }
-    state.selected_id.as_deref()
+    let notice = state.notice.as_ref();
+    let restored = notice.and_then(|notice| notice.restores_id.as_deref());
+    restored.or(state.selected_id.as_deref())
 }
 
 fn walked_to(

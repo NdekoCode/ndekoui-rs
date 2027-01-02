@@ -32,9 +32,10 @@ impl RenderOnce for Checkbox12 {
         let open = is_checked();
         use_effect(window, cx, {
             move || {
-                if is_checked()
-                    && let Some(element) = input_ref()
-                {
+                if !is_checked() {
+                    return;
+                }
+                if let Some(element) = input_ref() {
                     spawn(async move {
                         control::focus(&element);
                     });

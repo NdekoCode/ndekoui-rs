@@ -23,7 +23,10 @@ pub fn Radio05() -> impl IntoView {
     let id_3 = format!("{home_id}-description");
     Effect::new(move |_| {
         let is_pickup = delivery.get() == "pickup";
-        if is_pickup && let Some(element) = input_ref.get_untracked() {
+        if !is_pickup {
+            return;
+        }
+        if let Some(element) = input_ref.get_untracked() {
             let _ = element.focus();
         }
     });

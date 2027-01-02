@@ -18136,7 +18136,7 @@
           "path": "registry/dioxus/components/checkbox/checkbox_12.rs",
           "type": "registry:component",
           "target": "src/components/checkbox/checkbox_12.rs",
-          "sha256": "088cd98a21aefefad1f40e739312b6247121debc68d145e34a0bb68374dc5fd0"
+          "sha256": "272d22c414ee9b201b17fa4fd69f6b4eeca083227b80f5c6c6a5629bbbeabab0"
         }
       ],
       "categories": [
@@ -31029,7 +31029,7 @@
           "path": "registry/dioxus/components/radio/radio_05.rs",
           "type": "registry:component",
           "target": "src/components/radio/radio_05.rs",
-          "sha256": "aac7061b5e5b6b49ee96ebba86693b0b04c3f21e2bd073a0729cefa9fa3a6582"
+          "sha256": "b0e44f23fd47fdcd22d4b4bca60e2b080ba4ba4dd660bc17b3b0e81bd9feedf2"
         }
       ],
       "categories": [
@@ -55502,7 +55502,7 @@
           "path": "registry/dioxus/templates/workflow_builder/application_14/session_history.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_14/session_history.rs",
-          "sha256": "be9a94d29069ddc8b5c2a956cd53085f2d76eb599733adfc1ec6846542e19c64"
+          "sha256": "f37e827087c764cd2f322ed952602addf605ad09d37f041a0e2300122816d456"
         },
         {
           "path": "registry/dioxus/templates/workflow_builder/application_14/session_setup.rs",
