@@ -523,10 +523,19 @@ function withKeptIndent(source) {
   return source.replace(CODE_ATTRIBUTE, (attribute) => attribute.replaceAll('\n', '\n  '));
 }
 
+function registriesTable() {
+  const registries = JSON.parse(fs.readFileSync(path.join(REPO, 'registries.json'), 'utf8'));
+  const rows = registries.map(
+    ({ name, homepage, registry, description }) => `| [@${name}](${homepage}) | ${description} | \`${registry}\` |`,
+  );
+  return ['| Registry | What it holds | Address |', '| --- | --- | --- |', ...rows].join('\n');
+}
+
 function guideSourceOf(guide) {
   const file = guide.file ?? `${guide.slug}.mdx`;
   const text = fs.readFileSync(path.join(HERE, file), 'utf8');
-  return { title: guide.title ?? guide.name, source: withKeptIndent(text) };
+  const withRegistries = text.replace('<Registries />', registriesTable);
+  return { title: guide.title ?? guide.name, source: withKeptIndent(withRegistries) };
 }
 
 function sourceOf(slug) {

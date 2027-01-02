@@ -3374,17 +3374,27 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Text(", so that people can find them."),
             ]),
             Block::Table {
-                titles: &["Registry", "Frameworks", "How to use it"],
+                titles: &["Registry", "What it holds", "Address"],
                 rows: &[&[
                     &[Inline::Link {
                         href: "https://rs.ndekocode.dev",
-                        children: &[Inline::Text("ndekoui")],
+                        children: &[Inline::Text("@ndeko")],
                     }],
-                    &[Inline::Text("Leptos, Dioxus and GPUI")],
-                    &[Inline::Text("Built in, as "), Inline::Code("@ndeko")],
+                    &[Inline::Text(
+                        "Components, blocks and templates for Leptos, Dioxus and GPUI.",
+                    )],
+                    &[Inline::Code("https://rs.ndekocode.dev/r/rs")],
                 ]],
             },
-            Block::Paragraph(&[Inline::Text("Yours can be the second.")]),
+            Block::Paragraph(&[
+                Inline::Code("@ndeko"),
+                Inline::Text(" is built in. To use another one, "),
+                Inline::Link {
+                    href: "/docs/registry/namespace",
+                    children: &[Inline::Text("name it in your "), Inline::Code("Cargo.toml")],
+                },
+                Inline::Text(" with its address."),
+            ]),
             Block::Heading {
                 level: 2,
                 id: "add-yours",
@@ -3417,9 +3427,15 @@ pub static PAGES: &[DocsPage] = &[
                     Inline::Text(" passes. The pull request runs it for you."),
                 ],
                 &[Inline::Text(
+                    "The pull request adds one registry, and changes no other file.",
+                )],
+                &[Inline::Text(
                     "The name is not taken, and is not somebody else's.",
                 )],
             ]),
+            Block::Paragraph(&[Inline::Text(
+                "Requests are gathered, then put online together, so yours may be closed by another pull request that names it.",
+            )]),
             Block::Paragraph(&[
                 Inline::Text(
                     "Being listed is not an approval of the code. Read an item before you add it, with ",

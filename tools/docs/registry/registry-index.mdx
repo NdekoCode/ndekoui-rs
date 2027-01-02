@@ -2,11 +2,9 @@
 
 The registries that work with `ndekoui`, so that people can find them.
 
-| Registry | Frameworks | How to use it |
-| --- | --- | --- |
-| [ndekoui](https://rs.ndekocode.dev) | Leptos, Dioxus and GPUI | Built in, as `@ndeko` |
+<Registries />
 
-Yours can be the second.
+`@ndeko` is built in. To use another one, [name it in your `Cargo.toml`](/docs/registry/namespace) with its address.
 
 ## Add yours
 
@@ -23,6 +21,9 @@ Open a pull request that adds it to [registries.json](https://github.com/NdekoCo
 
 - Anyone can read it, and its source is open.
 - `ndekoui check` passes. The pull request runs it for you.
+- The pull request adds one registry, and changes no other file.
 - The name is not taken, and is not somebody else's.
+
+Requests are gathered, then put online together, so yours may be closed by another pull request that names it.
 
 Being listed is not an approval of the code. Read an item before you add it, with `ndekoui view`.
