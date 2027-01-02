@@ -61,3 +61,4 @@ pub mod rating;
 pub mod resizable;
 pub mod review;
 pub mod run;
+pub mod scrollspy;
