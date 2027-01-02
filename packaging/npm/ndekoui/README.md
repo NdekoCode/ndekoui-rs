@@ -12,7 +12,7 @@ npx ndekoui add button
 In a Rust project:
 
 - `init` lays the theme down beside your Tailwind CSS 4 input. A GPUI project has no Tailwind: there it adds the crates and prints the calls your entry file misses.
-- `add <item>` copies an item with everything it needs. It reads your `Cargo.toml` to tell Leptos from Dioxus.
+- `add <item>` copies an item with everything it needs. It reads your `Cargo.toml` to tell Leptos, Dioxus and GPUI apart.
 - `list` shows the items.
 - `mcp init --client claude` connects Claude Code to the catalogue. Cursor, VS Code and Codex work too.
 

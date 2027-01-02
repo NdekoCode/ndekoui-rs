@@ -1,6 +1,6 @@
 # ndekoui-rs
 
-The Rust edition of [ndekoui](https://ui.ndekocode.dev): the same components, blocks and templates, with the same look and the same micro-interactions, for Leptos and for Dioxus.
+The Rust edition of [ndekoui](https://ui.ndekocode.dev): the same components, blocks and templates, with the same look and the same micro-interactions, for Leptos, for Dioxus and for GPUI.
 
 Items install the shadcn way. A command copies the source of an item into your project, and AI editors reach the same catalogue through MCP.
 
@@ -12,20 +12,20 @@ ndekoui init
 ndekoui add button
 ```
 
-The first command runs once per machine. The other two run in your Leptos or Dioxus project, which needs Tailwind CSS 4.
+The first command runs once per machine. The other two run in your Leptos, Dioxus or GPUI project. Leptos and Dioxus need Tailwind CSS 4; GPUI needs no stylesheet.
 
 ## Status
 
-Every item of ndekoui at commit `02233b0` is written in both flavours: 842 components, 150 blocks and 21 templates, with the primitives and the 67 animated components they stand on. On top of them come 422 items written for this library first: 334 components, 35 blocks, 24 templates and 29 primitives. `navbar-21` and the timer ring came from ndekoui later. The registry holds 1,640 items for Leptos and as many for Dioxus.
+Every item of ndekoui at commit `02233b0` is written for Leptos and for Dioxus: 842 components, 150 blocks and 21 templates, with the primitives and the 67 animated components they stand on. On top of them come 422 items written for this library first: 334 components, 35 blocks, 24 templates and 29 primitives. `navbar-21` and the timer ring came from ndekoui later. The registry holds 1,640 items for Leptos and as many for Dioxus.
 
 The current version is 0.2.0. The site and the registry are at [rs.ndekocode.dev](https://rs.ndekocode.dev). The crates the items need come from this repository through git, at the tag of their version.
 
-- `ndekoui init` sets a Leptos or Dioxus project up, `add` copies an item with everything it needs, and `list` shows the items.
+- `ndekoui init` sets a Leptos, Dioxus or GPUI project up, `add` copies an item with everything it needs, and `list` shows the items.
 - `ndekoui mcp` lets AI editors search the items, read one and get the command that installs it. `ndekoui mcp init` sets Claude Code, Cursor, VS Code or Codex up to start it. The same tools are online at `https://rs.ndekocode.dev/mcp`, for an editor that connects to an address.
 - The Dioxus items are also laid out for `dx components add`, in `dist/dx`.
-- One site shows everything in both frameworks: the home page, the lists, the full pages, the themes and the documentation. A switch in its bar draws every page with Leptos or with Dioxus, and each code window shows both. `cargo xtask build-site` puts it together.
-- The commands are the same for both frameworks. `ndekoui` reads the project's `Cargo.toml` and takes the version that fits.
-- Four starters are in `starters`: Leptos in the browser, on a server and in a Tauri app, and Dioxus.
+- One site shows everything in Leptos and in Dioxus: the home page, the lists, the full pages, the themes and the documentation. A switch in its bar draws every page with one or the other. With GPUI chosen there, GPUI draws the items itself and the code windows open on their GPUI version. `cargo xtask build-site` puts it together.
+- The commands are the same for the three frameworks. `ndekoui` reads the project's `Cargo.toml` and takes the version that fits.
+- Five starters are in `starters`: Leptos in the browser, on a server and in a Tauri app, Dioxus, and GPUI.
 
 `parity.json` tracks each item against its React original, check by check.
 
@@ -33,6 +33,7 @@ The current version is 0.2.0. The site and the registry are at [rs.ndekocode.dev
 
 - **Leptos** for the web, and for desktop and mobile through Tauri 2.
 - **Dioxus** for its own web, desktop and mobile apps.
+- **GPUI** for native desktop apps, with no browser and no CSS. It is the youngest of the three.
 
 How the project is built, and why, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How an item is ported from React is in [docs/PORTING-GUIDE.md](docs/PORTING-GUIDE.md).
 
