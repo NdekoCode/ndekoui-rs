@@ -17,6 +17,7 @@ mod report;
 mod settings;
 mod source;
 mod tailwind;
+mod view;
 mod writes;
 
 use std::path::PathBuf;
@@ -41,6 +42,8 @@ enum Command {
     Init(init::InitArgs),
     /// List the items of the registry, with their titles
     List(list::ListArgs),
+    /// Show the source of an item, with what it needs, before adding it
+    View(view::ViewArgs),
     /// Build a registry of your own from a registry.json
     Build(build::BuildArgs),
     /// Serve the registry to AI editors over MCP, on stdin and stdout
@@ -80,6 +83,7 @@ fn main() -> ExitCode {
         Command::Init(options) => init::run(&options),
         Command::List(options) => list::run(&options),
         Command::Mcp(options) => mcp::run(&options),
+        Command::View(options) => view::run(&options),
     };
     let Err(message) = outcome else {
         return ExitCode::SUCCESS;
