@@ -32,4 +32,5 @@ pub mod legal;
 pub mod logo_clouds;
 pub mod maps;
 pub mod notifications;
+pub mod onboarding;
 pub mod pricing;
