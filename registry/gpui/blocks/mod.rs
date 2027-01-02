@@ -24,4 +24,5 @@ pub mod faqs;
 pub mod features;
 pub mod filters;
 pub mod footers;
+pub mod headers;
 pub mod pricing;
