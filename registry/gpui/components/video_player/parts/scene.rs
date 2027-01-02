@@ -1,3 +1,4 @@
+use ndekoui_gpui::footage::{Footage, use_footage};
 use ndekoui_gpui::paint;
 use ndekoui_gpui::paint::{Shape, mix, oklch};
 use ndekoui_gpui::prelude::*;
@@ -15,6 +16,19 @@ pub enum SceneKind {
     Lesson,
     Harbour,
     Person,
+}
+
+impl SceneKind {
+    fn footage(self) -> &'static str {
+        match self {
+            Self::Coast => "/videos/coast.mp4",
+            Self::City => "/videos/city.mp4",
+            Self::Balloon => "/videos/balloon.mp4",
+            Self::Lesson => "/videos/lesson.mp4",
+            Self::Harbour => "/videos/harbour.mp4",
+            Self::Person => "/videos/person.mp4",
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -264,6 +278,7 @@ pub struct Scene {
     kind: SceneKind,
     time: f64,
     grade: Grade,
+    filter: &'static str,
 }
 
 component!(Scene);
@@ -277,6 +292,7 @@ impl Scene {
             kind,
             time: 0.0,
             grade: as_shot,
+            filter: "none",
         }
     }
 
@@ -289,16 +305,33 @@ impl Scene {
         self.grade = grade;
         self
     }
+
+    /// The same change, written for the footage.
+    pub fn filter(mut self, filter: &'static str) -> Self {
+        self.filter = filter;
+        self
+    }
 }
 
-/// GPUI plays no video: the scene is drawn, as the web edition does when the footage is missing.
+/// The real footage in a browser. A window of the system decodes no video: the scene is drawn
+/// there, as the web edition does when the footage is missing.
 impl RenderOnce for Scene {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let footage = Footage {
+            src: self.kind.footage(),
+            filter: self.filter,
+        };
+        let picture = use_footage(window, cx, footage, self.time);
+        if let Some(picture) = picture {
+            let look = Look::new().size_full().rounded_inherit().image(picture);
+            return div().look(look).into_any_element();
+        }
         let layers = layers_of(self.kind, self.time);
         let grade = self.grade;
         paint::vector_in("0 0 320 180")
             .covering()
             .look(Look::new().block().size_full())
             .shapes(layers.into_iter().map(|layer| layer.shape(grade)))
+            .into_any_element()
     }
 }

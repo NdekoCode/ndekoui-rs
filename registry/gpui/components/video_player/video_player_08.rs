@@ -26,6 +26,9 @@ fn cut_look() -> Look {
     Look::new().absolute().inset_0()
 }
 
+/// The colours of the first cut, written for the footage.
+const EARLY_FILTER: &str = "brightness(1.1) contrast(0.75) saturate(0.5)";
+
 /// The first cut before its colours were worked on: brighter, with less contrast and half the
 /// saturation.
 fn early_color_of(color: Hsla) -> Hsla {
@@ -194,6 +197,7 @@ impl RenderOnce for VideoPlayer08 {
                                 div().look(cn([cut_look(), clip_style_of(share())])).child(
                                     Scene::new(SceneKind::Coast)
                                         .grade(early_color_of)
+                                        .filter(EARLY_FILTER)
                                         .time(player.position()),
                                 ),
                             ),
