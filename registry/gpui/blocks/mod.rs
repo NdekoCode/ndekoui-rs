@@ -40,3 +40,4 @@ pub mod settings;
 pub mod stats;
 pub mod task_detail;
 pub mod task_lists;
+pub mod team;
