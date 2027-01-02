@@ -77,11 +77,11 @@ ndekoui keeps a list of every version of each file it published. That is how the
 - A file you changed is never replaced without a yes. In a terminal, the command shows the differences and asks, and Enter keeps your file. Without a terminal, as in a script, your file stays.
 - A file you changed that has no newer version is listed, and left alone.
 
-`cargo fmt` does not count as a change, in either edition. A `rustfmt.toml` of your own can: compare those files with `--diff`.
+The command sees through `cargo fmt`, in either edition, when `rustfmt` is installed. A `rustfmt.toml` of your own can still make a file look changed: compare it with `--diff`.
 
 | Option | What it does |
 | --- | --- |
-| `[ITEM]...` | Updates these items only |
+| `[ITEM]...` | Updates these items only. The crate serves them all, so the command names those it leaves behind |
 | `--diff` | Shows what would change, line by line, and writes nothing |
 | `--dry-run` | Shows what would be written, and writes nothing |
 | `--yes` | Asks nothing, and keeps the files you changed |

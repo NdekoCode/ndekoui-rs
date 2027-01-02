@@ -1055,10 +1055,13 @@ pub static PAGES: &[DocsPage] = &[
                 )],
             ]),
             Block::Paragraph(&[
+                Inline::Text("The command sees through "),
                 Inline::Code("cargo fmt"),
-                Inline::Text(" does not count as a change, in either edition. A "),
+                Inline::Text(", in either edition, when "),
+                Inline::Code("rustfmt"),
+                Inline::Text(" is installed. A "),
                 Inline::Code("rustfmt.toml"),
-                Inline::Text(" of your own can: compare those files with "),
+                Inline::Text(" of your own can still make a file look changed: compare it with "),
                 Inline::Code("--diff"),
                 Inline::Text("."),
             ]),
@@ -1067,7 +1070,9 @@ pub static PAGES: &[DocsPage] = &[
                 rows: &[
                     &[
                         &[Inline::Code("[ITEM]...")],
-                        &[Inline::Text("Updates these items only")],
+                        &[Inline::Text(
+                            "Updates these items only. The crate serves them all, so the command names those it leaves behind",
+                        )],
                     ],
                     &[
                         &[Inline::Code("--diff")],

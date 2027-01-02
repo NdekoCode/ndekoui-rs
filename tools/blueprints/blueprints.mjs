@@ -1,7 +1,7 @@
 // Each blueprint is one situation a person can be in, from the first command to the build.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 
@@ -546,7 +546,7 @@ const COMMANDS = [
       b.write({ 'src/components/price_tag.rs': `${tag}// mine\n` });
       b.expectIncludes(b.ndekoui(['update', 'price-tag', '--registry', built]), 'They may hold your changes', 'update');
       b.expectIncludes(b.read('src/components/price_tag.rs'), '// mine', 'price_tag.rs');
-      b.ndekoui(['update', 'price-tag', '--overwrite', '--registry', built]);
+      b.expectIncludes(b.ndekoui(['update', 'price-tag', '--overwrite', '--registry', built]), 'Not from ndekoui', 'update');
       b.expect(b.read('src/components/price_tag.rs') === tag, 'price_tag.rs is not the registry\'s');
       BUILDS[flavour](b, context, name);
     },
@@ -563,6 +563,14 @@ const COMMANDS = [
       b.expectIncludes(b.local(['update']), 'up to date', 'update in a new project');
       b.expectUnchanged(installed, '`ndekoui update` with nothing newer');
 
+      const newer = newerRegistry(b, context, flavour, { button: 'src/components/ui/button_extra.rs', 'dialog-01': undefined });
+      const update = (args = [], settings) => b.ndekoui(['update', ...args, '--registry', newer], settings);
+      b.expectIncludes(update(['button', '--dry-run']), 'older version: dialog-01.', 'update of one item among two');
+      const list = path.join(newer, flavour, 'index.history.json');
+      renameSync(list, `${list}.away`);
+      b.expectIncludes(update(['--dry-run']), 'does not list its older versions', 'update with no list of older files');
+      renameSync(`${list}.away`, list);
+
       // The person's project: one file untouched, two changed, and a theme they no longer import.
       const [button, dialog, roll] = ['ui/button.rs', 'dialog/dialog_01.rs', 'core/word_roll.rs'].map((file) => `src/components/${file}`);
       const sheet = Object.keys(b.files()).find((file) => file.endsWith('.css') && b.read(file).includes('theme-ocean'));
@@ -572,8 +580,6 @@ const COMMANDS = [
       }
       b.write({ [button]: b.read(button).replaceAll('\n', '\r\n'), [dialog]: `${b.read(dialog)}// mine\n`, [roll]: `${b.read(roll)}// mine\n` });
       const before = b.files();
-      const newer = newerRegistry(b, context, flavour, { button: 'src/components/ui/button_extra.rs', 'dialog-01': undefined });
-      const update = (args = [], settings) => b.ndekoui(['update', ...args, '--registry', newer], settings);
 
       b.expectIncludes(b.ndekoui(['info', '--registry', newer]), 'newer version', 'info');
       const diff = update(['--diff']);

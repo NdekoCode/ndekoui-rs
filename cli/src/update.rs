@@ -81,6 +81,12 @@ pub fn run(arguments: &UpdateArgs) -> Result<(), String> {
     if let Some(problem) = project.problem()? {
         println!("warning: {problem}");
     }
+    let has_own = copies.iter().any(|copy| copy.item.origin.is_none());
+    if has_own && registries.own_history()?.is_none() {
+        println!(
+            "warning: the registry does not list its older versions, so an old copy looks like a file you changed."
+        );
+    }
 
     let changed = changed_files(&project, &mut registries, given, &copies)?;
     let can_ask = !only_shows && !arguments.yes && ask::is_terminal();
@@ -100,6 +106,7 @@ pub fn run(arguments: &UpdateArgs) -> Result<(), String> {
     for item in &items {
         add::check_supported(item)?;
     }
+    let origins = report::origins(&items);
     let states = installed::states(&project, &mut registries, given, &mut items)?;
     let styling = new_styling(&project, given, &mut items, &states)?;
     let manifest = manifest_plan(&project, &copies, &items)?;
@@ -111,6 +118,7 @@ pub fn run(arguments: &UpdateArgs) -> Result<(), String> {
     steps.retain(|step| step.action.writes());
 
     report::print_steps(&steps);
+    report::print_origins(&origins);
     if let Some(styling) = &styling {
         report::print_wiring(&styling.input, &styling.wiring);
     }
@@ -143,6 +151,10 @@ pub fn run(arguments: &UpdateArgs) -> Result<(), String> {
         for file in &kept {
             print_diff(&project, file)?;
         }
+    }
+    let is_partial = !arguments.items.is_empty() && raises_crate;
+    if is_partial {
+        print_left_behind(&project, &mut registries, given, &outdated)?;
     }
     report::print_newer_command(&copies, project.flavour);
     if only_shows || !has_changes {
@@ -299,6 +311,32 @@ fn print_edited(copies: &[Copy]) {
     for target in edited {
         println!("  {target}");
     }
+}
+
+/// One tag serves every item, so raising it for one leaves the others on code for the older crate.
+fn print_left_behind(
+    project: &Project,
+    registries: &mut Registries,
+    given: Option<&str>,
+    updated: &[String],
+) -> Result<(), String> {
+    // The index of another registry may not list its files: there is then nothing to say.
+    let Ok(copies) = installed::find(project, registries, given, &[]) else {
+        return Ok(());
+    };
+    let left: Vec<&str> = copies
+        .iter()
+        .filter(|copy| copy.has(State::Old, |_| true) && !updated.contains(&copy.written))
+        .map(|copy| copy.written.as_str())
+        .collect();
+    if left.is_empty() {
+        return Ok(());
+    }
+    println!(
+        "The crate serves every item, and these still have an older version: {}. `ndekoui update` takes them too.",
+        left.join(", ")
+    );
+    Ok(())
 }
 
 fn print_kept(kept: &[&Changed]) {
