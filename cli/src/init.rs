@@ -52,7 +52,7 @@ pub fn run(arguments: &InitArgs) -> Result<(), String> {
         return create::run(name, arguments.template, arguments.dry_run);
     }
     let project = Project::open(&arguments.project)?;
-    if let Some(problem) = project.version_problem()? {
+    if let Some(problem) = project.problem()? {
         return Err(problem);
     }
     let is_gpui = project.flavour == Flavour::Gpui;

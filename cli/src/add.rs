@@ -67,7 +67,7 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     } else {
         println!("Adding to the {flavour} project in {place}:");
     }
-    if let Some(problem) = project.version_problem()? {
+    if let Some(problem) = project.problem()? {
         println!("warning: {problem}");
     }
     report::print_steps(&steps);
