@@ -4,10 +4,27 @@ use std::borrow::Cow;
 
 use gpui::{AssetSource, Result, SharedString};
 
+/// The fonts that GPUI asks for, by their names in Zed, before it writes letters in a drawing.
+/// A browser lends none of its own, so the drawings get the faces of the site.
+const DRAWN_FONTS: [(&str, &[u8]); 2] = [
+    (
+        "fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf",
+        include_bytes!("../fonts/Geist-Regular.ttf"),
+    ),
+    (
+        "fonts/lilex/Lilex-Regular.ttf",
+        include_bytes!("../fonts/Geist-SemiBold.ttf"),
+    ),
+];
+
 pub struct SiteFiles;
 
 impl AssetSource for SiteFiles {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
+        let font = DRAWN_FONTS.iter().find(|(asked, _)| *asked == path);
+        if let Some((_, bytes)) = font {
+            return Ok(Some(Cow::Borrowed(*bytes)));
+        }
         Ok(read(path.trim_start_matches('/')).map(Cow::Owned))
     }
 
