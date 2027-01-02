@@ -20,4 +20,5 @@ pub mod dashboards;
 pub mod docs;
 pub mod empty_states;
 pub mod error_pages;
+pub mod faqs;
 pub mod pricing;
