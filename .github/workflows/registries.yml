@@ -1,0 +1,38 @@
+name: Registries
+
+# Checks that the items of the registries in registries.json can be installed.
+on:
+  pull_request:
+    paths:
+      - registries.json
+      - .github/workflows/registries.yml
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the command
+        run: cargo build --release --locked -p ndekoui
+
+      # ndekoui's own registry is built and checked in this repository, so nothing reads it online.
+      - name: Check each registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jq --raw-output '.[] | select(.name != "ndeko") | .registry' registries.json > registries.txt
+          failed=0
+          while read -r registry; do
+            if ! target/release/ndekoui check --registry "$registry"; then
+              failed=1
+            fi
+          done < registries.txt
+          exit "$failed"
