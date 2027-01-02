@@ -102,15 +102,15 @@ pub fn file_names(items: &[Item]) -> Vec<String> {
             if !is_theme {
                 continue;
             }
-            let target = Path::new(&file.target);
-            let Some(name) = target.file_name() else {
-                continue;
-            };
-            let name = name.to_string_lossy();
-            names.push(name.into_owned());
+            names.extend(file_name(file));
         }
     }
     names
+}
+
+pub fn file_name(file: &ItemFile) -> Option<String> {
+    let name = Path::new(&file.target).file_name()?;
+    Some(name.to_string_lossy().into_owned())
 }
 
 pub fn wire(root: &Path, input: &Input, theme_files: &[String]) -> Result<Wiring, String> {

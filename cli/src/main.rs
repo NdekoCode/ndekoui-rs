@@ -12,6 +12,7 @@ mod github;
 mod gpui;
 mod init;
 mod install;
+mod installed;
 mod launcher;
 mod list;
 mod mcp;
@@ -25,6 +26,7 @@ mod settings;
 mod source;
 mod tailwind;
 mod templates;
+mod update;
 mod view;
 mod writes;
 
@@ -46,6 +48,9 @@ struct Cli {
 enum Command {
     /// Copy items, and the items they need, into the project
     Add(add::AddArgs),
+    /// Bring the items you have to the latest version, and keep what you changed
+    #[command(visible_alias = "upgrade")]
+    Update(update::UpdateArgs),
     /// Make a new project, or set up the one in this folder
     Init(init::InitArgs),
     /// List the items of the registry, with their titles
@@ -97,6 +102,7 @@ fn main() -> ExitCode {
         Command::List(options) => list::run(&options),
         Command::Mcp(options) => mcp::run(&options),
         Command::Search(options) => search::run(&options),
+        Command::Update(options) => update::run(&options),
         Command::View(options) => view::run(&options),
     };
     let Err(message) = outcome else {

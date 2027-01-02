@@ -22,3 +22,20 @@ pub fn ask(question: &str) -> Result<String, String> {
     }
     Ok(answer.trim().to_string())
 }
+
+/// An empty answer takes `default`.
+pub fn confirm(question: &str, default: bool) -> Result<bool, String> {
+    let mut choices = "[y/N]";
+    if default {
+        choices = "[Y/n]";
+    }
+    loop {
+        let answer = ask(&format!("{question} {choices} "))?;
+        match answer.to_lowercase().as_str() {
+            "" => return Ok(default),
+            "y" | "yes" => return Ok(true),
+            "n" | "no" => return Ok(false),
+            _ => println!("Type y or n."),
+        }
+    }
+}

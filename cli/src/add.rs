@@ -1,6 +1,6 @@
 use clap::Args;
 
-use crate::crates;
+use crate::crates::{self, Older};
 use crate::diff;
 use crate::flavour::Flavour;
 use crate::gpui;
@@ -54,7 +54,8 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     let theme_files = tailwind::file_names(&items);
     let given = arguments.style.tailwind_input.as_deref();
     let styling = style(&project, given, &mut items, &theme_files)?;
-    let manifest = crates::plan(&project, &items)?;
+    let all: Vec<&Item> = items.iter().collect();
+    let manifest = crates::plan(&project, &all, Older::Keep)?;
     let mut setup = None;
     let is_gpui = project.flavour == Flavour::Gpui;
     if is_gpui {

@@ -1,7 +1,7 @@
 use clap::Args;
 
 use crate::connect;
-use crate::crates;
+use crate::crates::{self, Older};
 use crate::create::{self, Template};
 use crate::flavour::Flavour;
 use crate::gpui;
@@ -104,7 +104,8 @@ fn set_up_gpui(arguments: &InitArgs, project: &Project) -> Result<(), String> {
     for item in &items {
         check_theme(item)?;
     }
-    let manifest = crates::plan(project, &items)?;
+    let all: Vec<&Item> = items.iter().collect();
+    let manifest = crates::plan(project, &all, Older::Keep)?;
     let setup = gpui::plan(project, &items, &[])?;
 
     print_heading(arguments, project);

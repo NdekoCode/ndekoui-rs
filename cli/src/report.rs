@@ -1,8 +1,10 @@
 use crate::connect::{Connection, Edit};
 use crate::counted;
-use crate::crates::{CRATES_REPOSITORY, CrateAction, ManifestPlan};
+use crate::crates::{self, CRATES_REPOSITORY, CrateAction, ManifestPlan};
+use crate::flavour::Flavour;
 use crate::gpui::Setup;
 use crate::install::{Action, Step};
+use crate::installed::Copy;
 use crate::modules::ModulePlan;
 use crate::registry::Item;
 use crate::tailwind::{Input, Wiring};
@@ -153,6 +155,43 @@ pub fn print_crates_note(manifest: &ManifestPlan) {
             "keep: {} already names {}, and stays as it is. The items were written for {}.",
             manifest.name, step.name, step.wanted
         );
+        if step.is_older {
+            println!("`ndekoui update` raises it, with the items you already have.");
+        }
+    }
+}
+
+/// What an update changes in Cargo.toml.
+pub fn print_raised_crates(manifest: &ManifestPlan) {
+    if !manifest.writes() {
+        return;
+    }
+    println!("{}:", manifest.name);
+    for step in &manifest.steps {
+        let is_written = matches!(step.action, CrateAction::Add | CrateAction::Raise);
+        if is_written {
+            println!("  {:<7}  {}", step.action.label(), step.entry);
+        }
+    }
+}
+
+/// The items name the version they came out with, which is the command's too.
+pub fn newer_command(copies: &[Copy], flavour: Flavour) -> Option<String> {
+    let dependencies = copies.iter().flat_map(|copy| &copy.item.dependencies);
+    let mut versions = dependencies
+        .filter(|need| need["name"] == flavour.crate_name())
+        .filter_map(|need| need["version"].as_str());
+    let released = versions.next()?;
+    let is_newer = crates::is_before(env!("CARGO_PKG_VERSION"), released);
+    is_newer.then(|| released.to_string())
+}
+
+pub fn print_newer_command(copies: &[Copy], flavour: Flavour) {
+    if let Some(version) = newer_command(copies, flavour) {
+        println!(
+            "ndekoui {version} is out, and you run {}. `cargo install ndekoui` takes it.",
+            env!("CARGO_PKG_VERSION")
+        );
     }
 }
 
@@ -192,6 +231,11 @@ pub fn print_modules_summary(modules: &ModulePlan) {
 }
 
 pub fn print_crates_summary(manifest: &ManifestPlan) {
+    for step in &manifest.steps {
+        if step.action == CrateAction::Raise {
+            println!("{} raised in {}.", step.name, manifest.name);
+        }
+    }
     let added = manifest.added();
     if added == 0 {
         return;

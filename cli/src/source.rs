@@ -95,6 +95,8 @@ impl SourceRegistry {
                 title: item.title.clone(),
                 description: item.description.clone(),
                 categories: item.categories.clone(),
+                dependencies: Vec::new(),
+                files: Vec::new(),
             });
         }
         Index {
