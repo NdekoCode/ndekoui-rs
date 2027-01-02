@@ -315,6 +315,15 @@ pub(crate) fn paint_cover(
     let Some(Ok(image)) = window.use_asset::<ImgResourceLoader>(&resource, cx) else {
         return;
     };
+    paint_image_cover(image, bounds, corners, window);
+}
+
+pub(crate) fn paint_image_cover(
+    image: Arc<RenderImage>,
+    bounds: Bounds<Pixels>,
+    corners: Corners<Pixels>,
+    window: &mut Window,
+) {
     let whole = ObjectFit::Cover.get_bounds(bounds, image.size(0));
     let (seen, corners) = env::seen_in_round(bounds, corners);
     let _ = window.paint_image(seen, whole, corners, image, 0, false);

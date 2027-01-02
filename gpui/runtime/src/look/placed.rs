@@ -19,7 +19,7 @@ use super::vars::{Var, VarList};
 use super::wrapping::balanced;
 use crate::paint::Edge;
 use crate::paint::gradient::{Fade, Layer, Recipe};
-use crate::paint::picture::{paint_cover, paint_recipe};
+use crate::paint::picture::{paint_cover, paint_image_cover, paint_recipe};
 use crate::paint::shade::{self, Shape};
 use crate::theme::{Theme, theme, with_theme};
 
@@ -821,6 +821,9 @@ impl Placed {
         }
         if let Some(source) = &extra.picture {
             paint_cover(source, shape.bounds, shape.corners, window, cx);
+        }
+        if let Some(image) = &extra.image {
+            paint_image_cover(image.clone(), shape.bounds, shape.corners, window);
         }
     }
 

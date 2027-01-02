@@ -2,10 +2,12 @@
 
 use std::ops::Range;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use gpui::{
     AbsoluteLength, Background, BoxShadow, DefiniteLength, FontFeatures, GridPlacement, Hsla,
-    Length, ObjectFit, Overflow, Pixels, SharedString, Styled, Visibility, px, relative,
+    Length, ObjectFit, Overflow, Pixels, RenderImage, SharedString, Styled, Visibility, px,
+    relative,
 };
 
 use super::{Animation, Curve, Look, Moves, Track, Var};
@@ -234,6 +236,12 @@ impl Look {
     /// An image that covers the background, cut at the edges of the box.
     pub fn picture(mut self, source: impl Into<SharedString>) -> Self {
         self.extra.picture = Some(source.into());
+        self
+    }
+
+    /// The same for an image that is already read, such as a moment of a clip.
+    pub fn image(mut self, image: Arc<RenderImage>) -> Self {
+        self.extra.image = Some(image);
         self
     }
 

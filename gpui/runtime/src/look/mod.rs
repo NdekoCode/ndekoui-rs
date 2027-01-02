@@ -28,11 +28,13 @@ mod when;
 mod wrapping;
 
 use std::rc::Rc;
+use std::sync::Arc;
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AbsoluteLength, Background, DefiniteLength, GridLocation, GridPlacement, Hsla, Length,
-    ObjectFit, Overflow, Pixels, Refineable, SharedString, StyleRefinement, Styled, px,
+    ObjectFit, Overflow, Pixels, Refineable, RenderImage, SharedString, StyleRefinement, Styled,
+    px,
 };
 
 use crate::paint::{Edge, Layer};
@@ -109,6 +111,7 @@ extra! {
     layers: Vec<Layer>,
     hatch: Background,
     picture: SharedString,
+    image: Arc<RenderImage>,
     fades: Vec<(Edge, DefiniteLength, DefiniteLength)>,
     decoration_color: Hsla,
     grain: bool,
