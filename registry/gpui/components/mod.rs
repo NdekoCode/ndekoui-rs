@@ -65,3 +65,4 @@ pub mod scrollspy;
 pub mod select;
 pub mod sidebar;
 pub mod signature;
+pub mod slider;
