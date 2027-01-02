@@ -6,3 +6,4 @@ pub mod auth_flows;
 pub mod changelog;
 pub mod chat;
 pub mod contact;
+pub mod dashboards;
