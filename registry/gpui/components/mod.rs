@@ -44,3 +44,4 @@ pub mod input;
 pub mod kanban;
 pub mod loading;
 pub mod menubar;
+pub mod modal;
