@@ -72,3 +72,4 @@ pub mod subtask;
 pub mod switch;
 pub mod table;
 pub mod tabs;
+pub mod tags_input;
