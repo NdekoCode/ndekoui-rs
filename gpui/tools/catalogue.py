@@ -16,8 +16,9 @@ WRITTEN_BY_HAND = {"ui", "core", "hooks", "lib"}
 BUNDLES = ("blocks", "templates")
 # The pages written by hand, each in a web program of its own.
 OWN_SHELVES = ("docs", "kit")
-# How many items one web program holds.
+# How much one web program holds. A template is a whole page: it counts for two items.
 GROUP_SIZE = 70
+TEMPLATE_WEIGHT = 2
 
 MODULE = re.compile(r'#\[path = "([^"]+)"\]\s*pub mod (\w+);')
 USE = re.compile(r"^use crate::components::([\w:]+)::(\w+);$", re.M)
@@ -147,12 +148,14 @@ def groups_of(shelves):
     groups = [[name] for name in OWN_SHELVES]
     size = GROUP_SIZE
     for shelf in sorted(shelves):
-        count = len(shelves[shelf])
-        if size + count > GROUP_SIZE:
+        weight = len(shelves[shelf])
+        if shelf.startswith("templates_"):
+            weight *= TEMPLATE_WEIGHT
+        if size + weight > GROUP_SIZE:
             groups.append([])
             size = 0
         groups[-1].append(shelf)
-        size += count
+        size += weight
     return groups
 
 

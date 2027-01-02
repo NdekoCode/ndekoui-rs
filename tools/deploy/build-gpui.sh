@@ -23,3 +23,10 @@ for program in "${PROGRAMS[@]}"; do
   wasm-bindgen --target web --no-typescript --no-demangle --remove-name-section --out-dir "$OUT" "$BUILT/$program.wasm"
 done
 cp gallery/pages.json "$OUT/pages.json"
+
+# The host refuses a file over 25 MiB: give fewer items to that program in gpui/tools/catalogue.py.
+TOO_BIG=$(find "$OUT" -size +26214400c)
+if [ -n "$TOO_BIG" ]; then
+  echo "Over 25 MiB: $TOO_BIG" >&2
+  exit 1
+fi

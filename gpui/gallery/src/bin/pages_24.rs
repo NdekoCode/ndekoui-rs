@@ -3,10 +3,10 @@ use ndekoui_gpui_gallery::stage::start;
 
 fn main() {
     start(&[
+        catalogue::tooltip::PAGES,
+        catalogue::tour::PAGES,
+        catalogue::trace::PAGES,
         catalogue::trading::PAGES,
         catalogue::tree::PAGES,
-        catalogue::user_menu::PAGES,
-        catalogue::video_player::PAGES,
-        catalogue::voice::PAGES,
     ]);
 }
