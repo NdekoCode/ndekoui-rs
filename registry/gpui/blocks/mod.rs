@@ -8,4 +8,5 @@ pub mod app_shells;
 pub mod auth;
 pub mod automations;
 pub mod billing;
+pub mod blog;
 pub mod pricing;
