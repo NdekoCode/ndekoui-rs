@@ -4452,7 +4452,7 @@ pub static PAGES: &[DocsPage] = &[
                 label: "0.2.3",
                 children: &[Inline::Text("0.2.3")],
             },
-            Block::Paragraph(&[Inline::Text("3 January 2027")]),
+            Block::Paragraph(&[Inline::Text("2 January 2027")]),
             Block::Heading {
                 level: 3,
                 id: "new-in-023",
