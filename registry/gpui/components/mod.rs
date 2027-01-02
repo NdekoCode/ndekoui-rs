@@ -36,3 +36,4 @@ pub mod editor;
 pub mod effect;
 pub mod emoji_picker;
 pub mod event_calendar;
+pub mod file_upload;
