@@ -93,7 +93,7 @@ pub fn Input43() -> impl IntoView {
             <Label class=LABEL_RECIPE>"Stay dates"</Label>
             <Group class=group>
                 <DateInput field_slot="start" unstyled=true />
-                <span aria-hidden="true" class="text-muted-foreground/75 px-1.5">
+                <span aria-hidden="true" class="text-muted-foreground px-1.5">
                     "–"
                 </span>
                 <DateInput field_slot="end" unstyled=true />

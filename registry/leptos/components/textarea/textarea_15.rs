@@ -12,7 +12,7 @@ const INSET_FIELD: &str = concat!(
 
 const INSET_TEXTAREA: &str = concat!(
     "field-sizing-content block max-h-[12lh] min-h-14 w-full resize-none bg-transparent px-2.5 pb-2 leading-normal outline-none ",
-    "text-base text-foreground placeholder:text-muted-foreground/75 md:text-[13px] ",
+    "text-base text-foreground placeholder:text-muted-foreground md:text-[13px] ",
     "selection:bg-primary selection:text-primary-foreground",
 );
 

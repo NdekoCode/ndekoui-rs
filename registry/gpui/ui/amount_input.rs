@@ -70,7 +70,7 @@ fn field_look(size: Pixels, width: Pixels, is_invalid: bool) -> Look {
         .text_size(size)
         .line_height(relative(1.25))
         .transition(Moves::SIZE, RESIZE_MS, Curve::OutStrong)
-        .placeholder(|look| look.text_color(theme().muted_foreground.opacity(0.6)))
+        .placeholder(|look| look.text_color(theme().muted_foreground))
         .md(move |look| look.text_size(size))
         .focus_visible(|look| look.ring_width(px(0.0)))
         .dark(|look| look.bg(transparent_black()));

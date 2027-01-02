@@ -351,7 +351,7 @@ impl RenderOnce for FileUpload09 {
                                         div()
                                             .look(
                                                 Look::new()
-                                                    .text_color(theme().muted_foreground.opacity(0.75))
+                                                    .text_color(theme().muted_foreground)
                                                     .text_xs()
                                                     .line_height(rems(1.0))
                                                     .tabular(),

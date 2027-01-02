@@ -31,7 +31,7 @@ fn amount_look() -> Look {
         .line_height(rems(2.0))
         .font_weight(FontWeight::SEMIBOLD)
         .tabular()
-        .placeholder(|look| look.text_color(theme().muted_foreground.opacity(0.6)))
+        .placeholder(|look| look.text_color(theme().muted_foreground))
 }
 
 const TOKEN_DECIMALS: usize = 6;

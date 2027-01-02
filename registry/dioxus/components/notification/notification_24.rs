@@ -382,7 +382,7 @@ fn DaySection(
                 SlidingCount {
                     value: count,
                     format: count_label_of,
-                    class: "text-muted-foreground/75",
+                    class: "text-muted-foreground",
                 }
             }
             ul {

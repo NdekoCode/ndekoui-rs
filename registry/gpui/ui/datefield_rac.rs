@@ -157,7 +157,7 @@ impl RenderOnce for TimeField {
 #[allow(non_snake_case)]
 pub fn SEGMENT() -> Look {
     let theme = theme();
-    let muted = theme.muted_foreground.opacity(0.75);
+    let muted = theme.muted_foreground;
     Look::new()
         .rounded(px(4.0))
         .p(px(2.0))

@@ -17,7 +17,7 @@ const CARD_GROUP_LAYOUT: &str = "flex flex-col overflow-hidden";
 
 const CARD_GROUP_FOCUS: &str = "focus-within:border-foreground/30 focus-within:ring-ring/25 dark:focus-within:border-foreground/25 focus-within:ring-[3px]";
 
-const BARE_INPUT: &str = "placeholder:text-muted-foreground/75 h-8 w-full min-w-0 bg-transparent px-2.5 tabular-nums outline-none [direction:inherit]";
+const BARE_INPUT: &str = "placeholder:text-muted-foreground h-8 w-full min-w-0 bg-transparent px-2.5 tabular-nums outline-none [direction:inherit]";
 
 const HAIRLINE: &str = "bg-foreground/12 dark:bg-foreground/15 shrink-0";
 

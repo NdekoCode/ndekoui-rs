@@ -25,7 +25,7 @@ fn group_look() -> Look {
             look.bg(theme().primary)
                 .text_color(theme().primary_foreground)
         })
-        .placeholder(|look| look.text_color(theme().muted_foreground.opacity(0.75)))
+        .placeholder(|look| look.text_color(theme().muted_foreground))
         .focus_within(|look| {
             look.border_color(theme().foreground.opacity(0.3))
                 .ring(px(3.0), theme().ring.opacity(0.25))
@@ -68,7 +68,7 @@ fn bare_input_look() -> Look {
         .flex_1()
         .bg(transparent_black())
         .px_2p5()
-        .placeholder(|look| look.text_color(theme().muted_foreground.opacity(0.75)))
+        .placeholder(|look| look.text_color(theme().muted_foreground))
 }
 
 fn separator_look() -> Look {

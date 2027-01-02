@@ -33,7 +33,7 @@ fn bare_input_look() -> Look {
         .bg(transparent_black())
         .px_2p5()
         .tabular()
-        .placeholder(|look| look.text_color(theme().muted_foreground.opacity(0.75)))
+        .placeholder(|look| look.text_color(theme().muted_foreground))
 }
 
 fn hairline_look() -> Look {

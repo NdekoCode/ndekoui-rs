@@ -71,11 +71,7 @@ impl RenderOnce for Input42 {
                     .child(DateInput::new().field_slot("start").unstyled(true))
                     .child(
                         div()
-                            .look(
-                                Look::new()
-                                    .text_color(theme().muted_foreground.opacity(0.75))
-                                    .px_1p5(),
-                            )
+                            .look(Look::new().text_color(theme().muted_foreground).px_1p5())
                             .data("aria-hidden", true)
                             .child("–"),
                     )

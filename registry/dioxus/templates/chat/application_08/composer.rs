@@ -7,7 +7,7 @@ use crate::components::ui::chat_motion::Swap;
 
 const SHELL: &str = "bg-card hairline-ring ring-foreground/12 has-[textarea:focus-visible]:ring-ring/25 dark:bg-foreground/[0.04] dark:ring-foreground/15 flex items-end gap-2 rounded-2xl p-2 shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-[box-shadow] duration-150 has-[textarea:focus-visible]:ring-[3px]";
 
-const TEXTAREA: &str = "placeholder:text-muted-foreground/75 field-sizing-content max-h-[6lh] min-h-8 flex-1 resize-none bg-transparent px-1.5 py-1.5 text-base leading-normal outline-none md:text-[13px]";
+const TEXTAREA: &str = "placeholder:text-muted-foreground field-sizing-content max-h-[6lh] min-h-8 flex-1 resize-none bg-transparent px-1.5 py-1.5 text-base leading-normal outline-none md:text-[13px]";
 
 fn is_send_key(event: &KeyboardEvent) -> bool {
     let is_enter = event.key() == Key::Enter;

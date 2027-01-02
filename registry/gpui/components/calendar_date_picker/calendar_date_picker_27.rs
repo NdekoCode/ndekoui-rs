@@ -31,7 +31,7 @@ fn trigger_look() -> Look {
 const EMPTY_LABEL: &str = "Pick a date";
 
 fn empty_tone_look() -> Look {
-    Look::new().text_color(theme().muted_foreground.opacity(0.75))
+    Look::new().text_color(theme().muted_foreground)
 }
 
 fn icon_look() -> Look {

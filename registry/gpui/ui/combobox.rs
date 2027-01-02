@@ -606,7 +606,7 @@ fn input_text() -> Look {
         .px_1()
         .text_size(rems(1.0))
         .text_color(theme.foreground)
-        .placeholder(move |look| look.text_color(theme.muted_foreground.opacity(0.75)))
+        .placeholder(move |look| look.text_color(theme.muted_foreground))
         .md(|look| look.text_size(px(13.0)))
 }
 
@@ -893,7 +893,7 @@ fn select_trigger() -> Look {
             look.border_color(theme.foreground.opacity(0.3))
         })
         .when_data("placeholder", move |look| {
-            look.text_color(theme.muted_foreground.opacity(0.75))
+            look.text_color(theme.muted_foreground)
         })
         .svg_look(|look| look.flex_shrink_0())
         .svg_default(|look| look.size_4())

@@ -40,7 +40,7 @@ fn select_trigger() -> Look {
             look.border_color(theme.foreground.opacity(0.3))
         })
         .when_data("placeholder", move |look| {
-            look.text_color(theme.muted_foreground.opacity(0.75))
+            look.text_color(theme.muted_foreground)
         })
         .svg_look(|look| look.flex_shrink_0())
         .svg_default(|look| look.size_4())

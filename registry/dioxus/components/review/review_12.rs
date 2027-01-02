@@ -253,7 +253,7 @@ fn OtherRow(
                 autocomplete: "off",
                 oninput: move |event: FormEvent| on_change.call(event.value()),
                 onkeydown: keep_digits,
-                class: "placeholder:text-muted-foreground/75 min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]",
+                class: "placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]",
             }
         }
     }

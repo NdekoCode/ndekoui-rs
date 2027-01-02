@@ -23,7 +23,7 @@ pub fn CalendarDatePicker26() -> impl IntoView {
             <div class="flex">
                 <Group class=group>
                     <DateInput field_slot="start" unstyled=true />
-                    <span aria-hidden="true" class="text-muted-foreground/75 px-2">
+                    <span aria-hidden="true" class="text-muted-foreground px-2">
                         "-"
                     </span>
                     <DateInput field_slot="end" unstyled=true />

@@ -68,11 +68,7 @@ impl RenderOnce for CalendarDatePicker26 {
                             .child(DateInput::new().field_slot("start").unstyled(true))
                             .child(
                                 div()
-                                    .look(
-                                        Look::new()
-                                            .text_color(theme().muted_foreground.opacity(0.75))
-                                            .px_2(),
-                                    )
+                                    .look(Look::new().text_color(theme().muted_foreground).px_2())
                                     .data("aria-hidden", true)
                                     .child("-"),
                             )

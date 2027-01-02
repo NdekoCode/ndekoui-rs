@@ -36,7 +36,7 @@ const SHORT_MONTH_NAMES: [&str; 12] = [
 ];
 
 fn empty_tone_look() -> Look {
-    Look::new().text_color(theme().muted_foreground.opacity(0.75))
+    Look::new().text_color(theme().muted_foreground)
 }
 
 fn icon_look() -> Look {

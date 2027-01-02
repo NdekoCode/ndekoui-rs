@@ -39,7 +39,7 @@ fn field_look() -> Look {
         .bg(transparent_black())
         .text_base()
         .line_height(rems(1.5))
-        .placeholder(|look| look.text_color(theme().muted_foreground.opacity(0.75)))
+        .placeholder(|look| look.text_color(theme().muted_foreground))
         .md(|look| look.text_size(px(13.0)))
 }
 

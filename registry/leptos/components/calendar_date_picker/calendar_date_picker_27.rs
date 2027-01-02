@@ -17,7 +17,7 @@ const TRIGGER_LOOK: &str = "group flex cursor-pointer items-center justify-betwe
 
 const EMPTY_LABEL: &str = "Pick a date";
 
-const EMPTY_TONE: &str = "text-muted-foreground/75";
+const EMPTY_TONE: &str = "text-muted-foreground";
 
 const ICON: &str =
     "text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-colors";

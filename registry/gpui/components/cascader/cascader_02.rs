@@ -334,9 +334,7 @@ impl RenderOnce for Cascader02 {
                                             .text_base()
                                             .line_height(rems(1.5))
                                             .placeholder(|look| {
-                                                look.text_color(
-                                                    theme().muted_foreground.opacity(0.75),
-                                                )
+                                                look.text_color(theme().muted_foreground)
                                             })
                                             .md(|look| look.text_size(px(13.0))),
                                     )

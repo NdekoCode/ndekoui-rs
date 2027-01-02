@@ -163,7 +163,7 @@ fn input_text() -> Look {
         .cursor_text()
         .items_center()
         .text_size(px(13.0))
-        .placeholder(move |look| look.text_color(theme.muted_foreground.opacity(0.75)))
+        .placeholder(move |look| look.text_color(theme.muted_foreground))
         .disabled(|look| look.cursor_not_allowed().opacity(0.5))
 }
 

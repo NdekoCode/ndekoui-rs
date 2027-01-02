@@ -550,7 +550,7 @@ impl RenderOnce for DaySection {
                     .child(day_label_of(day))
                     .child(
                         SlidingCount::new(count_label_of)
-                            .look(Look::new().text_color(theme().muted_foreground.opacity(0.75)))
+                            .look(Look::new().text_color(theme().muted_foreground))
                             .value(count),
                     ),
             )

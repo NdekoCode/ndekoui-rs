@@ -26,7 +26,7 @@ const TOOL_ROW: &str =
 
 const TOOL_ARRIVAL: &str = "transition-[opacity] duration-300 ease-(--ease-out-strong) starting:opacity-0 motion-safe:starting:translate-y-1";
 
-const TEXTAREA: &str = "placeholder:text-muted-foreground/75 min-h-12 flex-1 resize-none bg-transparent px-1.5 py-1 text-base leading-normal outline-none md:text-[13px]";
+const TEXTAREA: &str = "placeholder:text-muted-foreground min-h-12 flex-1 resize-none bg-transparent px-1.5 py-1 text-base leading-normal outline-none md:text-[13px]";
 
 fn status_word_of(phase: Phase) -> Option<&'static str> {
     if phase == Phase::Thinking {

@@ -104,7 +104,7 @@ const FIELD: &str = "flex h-9 cursor-text items-center gap-1.5 px-2";
 const FIELD_FOCUS: &str =
     "focus-within:border-foreground/30 focus-within:ring-ring/25 focus-within:ring-[3px]";
 
-const FIELD_INPUT: &str = "placeholder:text-muted-foreground/75 h-7 min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]";
+const FIELD_INPUT: &str = "placeholder:text-muted-foreground h-7 min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]";
 
 const LISTBOX: &str = "-mx-2 flex max-h-72 flex-col gap-3 overflow-y-auto px-2";
 

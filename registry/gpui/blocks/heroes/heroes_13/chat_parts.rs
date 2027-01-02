@@ -44,7 +44,7 @@ fn textarea_look() -> Look {
         .py_1()
         .text_base()
         .line_height(relative(1.5))
-        .placeholder(|look| look.text_color(theme().muted_foreground.opacity(0.75)))
+        .placeholder(|look| look.text_color(theme().muted_foreground))
         .md(|look| look.text_size(px(13.0)))
 }
 

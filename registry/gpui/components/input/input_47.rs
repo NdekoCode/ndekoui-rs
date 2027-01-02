@@ -34,7 +34,7 @@ fn number_input_look() -> Look {
         .flex_1()
         .bg(transparent_black())
         .px_2p5()
-        .placeholder(|look| look.text_color(theme().muted_foreground.opacity(0.75)))
+        .placeholder(|look| look.text_color(theme().muted_foreground))
 }
 
 fn country_select_look() -> Look {

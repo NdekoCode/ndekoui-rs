@@ -50,7 +50,7 @@ fn inset_textarea_look() -> Look {
             look.bg(theme().primary)
                 .text_color(theme().primary_foreground)
         })
-        .placeholder(|look| look.text_color(theme().muted_foreground.opacity(0.75)))
+        .placeholder(|look| look.text_color(theme().muted_foreground))
         .md(|look| look.text_size(px(13.0)))
 }
 

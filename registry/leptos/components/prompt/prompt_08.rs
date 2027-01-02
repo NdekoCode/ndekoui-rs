@@ -38,7 +38,7 @@ const FIELD_TEXT: &str = "border border-transparent px-2.5 py-2 text-base leadin
 
 const MIRROR: &str = "pointer-events-none absolute inset-0 overflow-hidden break-words whitespace-pre-wrap text-transparent";
 
-const FIELD: &str = "placeholder:text-muted-foreground/75 relative block w-full resize-none bg-transparent outline-none";
+const FIELD: &str = "placeholder:text-muted-foreground relative block w-full resize-none bg-transparent outline-none";
 
 const FIELD_RING: &str = "bg-card hairline-ring ring-foreground/12 dark:ring-foreground/15 has-[textarea:focus]:ring-ring/25 dark:bg-foreground/[0.04] relative rounded-md shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-shadow duration-150 has-[textarea:focus]:ring-[3px]";
 

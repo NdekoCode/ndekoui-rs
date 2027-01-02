@@ -61,7 +61,7 @@ fn inline_field_look() -> Look {
         .text_size(px(13.0))
         .line_height(px(20.0))
         .transition(Moves::COLORS | Moves::SHADOW, 150, Curve::Default)
-        .placeholder(|look| look.text_color(theme().muted_foreground.opacity(0.8)))
+        .placeholder(|look| look.text_color(theme().muted_foreground))
 }
 
 fn inline_choice_look() -> Look {

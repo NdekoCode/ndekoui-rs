@@ -224,7 +224,7 @@ fn CommentField(
                 placeholder="Leave a comment for Coder"
                 on:input=move |event| on_change.run(event_target_value(&event))
                 on:keydown=handle_keys
-                class="placeholder:text-muted-foreground/75 resize-none bg-transparent px-1.5 py-1 text-base leading-normal outline-none md:text-[13px]"
+                class="placeholder:text-muted-foreground resize-none bg-transparent px-1.5 py-1 text-base leading-normal outline-none md:text-[13px]"
             />
             <div class="flex items-center justify-end gap-2">
                 <Button

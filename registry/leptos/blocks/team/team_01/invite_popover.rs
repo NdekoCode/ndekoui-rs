@@ -158,7 +158,7 @@ const CHIP: &str = "h-6 max-w-full gap-1 pr-0.5 pl-1.5 text-xs";
 
 const REMOVE: &str = "hover:bg-foreground/10 focus-visible:ring-ring/25 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[5px] opacity-70 outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-[3px]";
 
-const INPUT: &str = "placeholder:text-muted-foreground/75 h-7 min-w-32 flex-1 bg-transparent px-1.5 text-base outline-none md:text-[13px]";
+const INPUT: &str = "placeholder:text-muted-foreground h-7 min-w-32 flex-1 bg-transparent px-1.5 text-base outline-none md:text-[13px]";
 
 const ROLE_TRIGGER: &str = "text-muted-foreground hover:bg-foreground/5 hover:text-foreground data-popup-open:bg-foreground/5 w-auto shrink-0 gap-1 border-transparent bg-transparent px-2 shadow-none ring-0 dark:bg-transparent";
 

@@ -606,7 +606,7 @@ impl RenderOnce for Comment02 {
             Look::new()
                 .relative()
                 .bg(transparent_black())
-                .placeholder(|look| look.text_color(theme().muted_foreground.opacity(0.75))),
+                .placeholder(|look| look.text_color(theme().muted_foreground)),
         ]);
         div()
             .look(Look::new().w_full().max_w(rems(28.0)))

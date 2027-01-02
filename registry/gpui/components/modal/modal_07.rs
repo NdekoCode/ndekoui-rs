@@ -123,7 +123,7 @@ fn domain_input_look() -> Look {
         .px_2()
         .text_base()
         .line_height(rems(1.5))
-        .placeholder(|look| look.text_color(theme().muted_foreground.opacity(0.75)))
+        .placeholder(|look| look.text_color(theme().muted_foreground))
         .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25)))
         .md(|look| look.text_size(px(13.0)))
 }

@@ -22,7 +22,7 @@ const SHORT_MONTH_NAMES: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-const EMPTY_TONE: &str = "text-muted-foreground/75";
+const EMPTY_TONE: &str = "text-muted-foreground";
 
 const ICON: &str =
     "text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-colors";

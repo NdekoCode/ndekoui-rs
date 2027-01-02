@@ -57,7 +57,7 @@ fn field_look() -> Look {
         .block()
         .w_full()
         .bg(transparent_black())
-        .placeholder(|look| look.text_color(theme().muted_foreground.opacity(0.75)))
+        .placeholder(|look| look.text_color(theme().muted_foreground))
 }
 
 fn field_ring_look() -> Look {

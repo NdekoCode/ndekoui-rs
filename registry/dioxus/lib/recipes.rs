@@ -13,7 +13,7 @@ pub const CONTROL_RECIPE: &str = concat!(
     "w-full min-w-0 rounded-md border border-transparent bg-card text-base text-foreground ",
     "shadow-[0_1px_2px_rgb(0_0_0/0.05)] hairline-ring ring-foreground/12 outline-none ",
     "transition-[color,box-shadow,border-color] duration-150 ",
-    "selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground/75 md:text-[13px] ",
+    "selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground md:text-[13px] ",
     "dark:bg-foreground/[0.04] dark:ring-foreground/15 ",
     "focus-visible:border-foreground/30 focus-visible:ring-[3px] focus-visible:ring-ring/25 dark:focus-visible:border-foreground/25 dark:focus-visible:ring-ring/25 ",
     "aria-invalid:border-destructive/60 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 ",

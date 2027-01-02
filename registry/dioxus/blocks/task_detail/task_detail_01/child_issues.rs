@@ -18,7 +18,7 @@ const RING_CIRCUMFERENCE: f64 = 2.0 * std::f64::consts::PI * RING_RADIUS;
 
 const ADD_ROW: &str = "flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] text-muted-foreground hairline-border border-dashed border-foreground/20 outline-none transition-colors duration-150";
 
-const TITLE_INPUT: &str = "placeholder:text-muted-foreground/75 h-7 min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]";
+const TITLE_INPUT: &str = "placeholder:text-muted-foreground h-7 min-w-0 flex-1 bg-transparent text-base outline-none md:text-[13px]";
 
 fn share_of(done: usize, total: usize) -> f64 {
     if total == 0 {

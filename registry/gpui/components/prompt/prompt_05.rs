@@ -63,7 +63,7 @@ fn field_look() -> Look {
         .block()
         .w_full()
         .bg(transparent_black())
-        .placeholder(|look| look.text_color(theme().muted_foreground.opacity(0.75)))
+        .placeholder(|look| look.text_color(theme().muted_foreground))
 }
 
 const DOT_PX: f32 = 6.0;

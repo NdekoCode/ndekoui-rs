@@ -50,7 +50,7 @@ pub fn control_recipe() -> Look {
         .ring(theme.hairline, foreground.opacity(0.12))
         .transition(Moves::COLORS | Moves::SHADOW, 150, Curve::Default)
         .selection(move |look| look.bg(theme.primary).text_color(theme.primary_foreground))
-        .placeholder(move |look| look.text_color(theme.muted_foreground.opacity(0.75)))
+        .placeholder(move |look| look.text_color(theme.muted_foreground))
         .md(|look| look.text_size(px(13.0)))
         .dark(move |look| {
             look.bg(foreground.opacity(0.04))

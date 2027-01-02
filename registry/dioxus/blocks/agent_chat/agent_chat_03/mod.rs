@@ -31,7 +31,7 @@ const ASSISTANT_TILE: &str = "gem-plate inline-flex size-7 shrink-0 items-center
 
 const COMPOSER: &str = "bg-background hairline-ring ring-foreground/12 has-[textarea:focus-visible]:ring-ring/25 dark:bg-foreground/[0.04] dark:ring-foreground/15 flex items-end gap-2 rounded-2xl p-2 transition-[box-shadow] duration-150 has-[textarea:focus-visible]:ring-[3px]";
 
-const TEXTAREA: &str = "placeholder:text-muted-foreground/75 min-h-12 flex-1 resize-none bg-transparent px-1.5 py-1 text-base leading-normal outline-none md:text-[13px]";
+const TEXTAREA: &str = "placeholder:text-muted-foreground min-h-12 flex-1 resize-none bg-transparent px-1.5 py-1 text-base leading-normal outline-none md:text-[13px]";
 
 const CANVAS: &str = "bg-foreground/[0.03] flex min-w-0 flex-1 flex-col gap-3 rounded-[calc(var(--radius-2xl)-0.75rem)] p-3";
 

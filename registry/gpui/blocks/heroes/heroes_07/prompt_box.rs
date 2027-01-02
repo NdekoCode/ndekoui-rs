@@ -109,7 +109,7 @@ fn typed_question(text: &str, is_live: bool) -> impl IntoElement {
     let words = text.split_inclusive(' ').map(str::to_string);
     let words: Vec<String> = words.collect();
     let look = Look::new()
-        .text_color(theme().muted_foreground.opacity(0.75))
+        .text_color(theme().muted_foreground)
         .pointer_events_none()
         .absolute()
         .inset_0()

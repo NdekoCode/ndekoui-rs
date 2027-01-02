@@ -549,11 +549,7 @@ impl RenderOnce for DaySection {
                     .child(day_label_of(day))
                     .child(
                         div()
-                            .look(
-                                Look::new()
-                                    .text_color(theme().muted_foreground.opacity(0.75))
-                                    .tabular(),
-                            )
+                            .look(Look::new().text_color(theme().muted_foreground).tabular())
                             .child(count.to_string()),
                     ),
             )

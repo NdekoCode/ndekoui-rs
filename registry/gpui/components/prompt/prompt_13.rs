@@ -332,7 +332,7 @@ fn placeholder_tone_of(shows_argument_hint: bool) -> Look {
     if shows_argument_hint {
         return Look::new().placeholder(|look| look.text_color(transparent_black()));
     }
-    Look::new().placeholder(|look| look.text_color(theme().muted_foreground.opacity(0.75)))
+    Look::new().placeholder(|look| look.text_color(theme().muted_foreground))
 }
 
 fn placeholder_of(command: Option<SlashCommand>) -> &'static str {
