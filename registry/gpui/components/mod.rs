@@ -42,3 +42,4 @@ pub mod illustration;
 pub mod image_cropper;
 pub mod input;
 pub mod kanban;
+pub mod loading;
