@@ -68,7 +68,7 @@ fn code_tile(iso: &'static str) -> impl IntoElement {
         .bg(theme().foreground.opacity(0.07))
         .text_size(px(11.0))
         .font_weight(FontWeight::MEDIUM)
-        .text_color(theme().muted_foreground)
+        .text_color(theme().foreground.opacity(0.75))
         .child(iso)
 }
 
