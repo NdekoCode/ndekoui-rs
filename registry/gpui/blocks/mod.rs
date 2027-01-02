@@ -9,4 +9,5 @@ pub mod auth;
 pub mod automations;
 pub mod billing;
 pub mod blog;
+pub mod boards;
 pub mod pricing;
