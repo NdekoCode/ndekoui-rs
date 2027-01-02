@@ -6,6 +6,7 @@ use crate::install;
 use crate::project::Project;
 use crate::registry::Item;
 use crate::tailwind::THEME_TYPE;
+use crate::writes::Writes;
 
 const BINARY_ROOT: &str = "src/main.rs";
 const LIBRARY_ROOT: &str = "src/lib.rs";
@@ -86,7 +87,7 @@ pub fn plan(project: &Project, items: &[Item], asked: &[String]) -> Result<Setup
 }
 
 /// Runs after the `mod` lines are written, which may be in the same file.
-pub fn apply(setup: &Setup) -> Result<(), String> {
+pub fn apply(setup: &Setup, writes: &mut Writes) -> Result<(), String> {
     let Some(preset) = &setup.preset else {
         return Ok(());
     };
@@ -94,7 +95,7 @@ pub fn apply(setup: &Setup) -> Result<(), String> {
     let text = fs::read_to_string(&setup.path)
         .map_err(|error| format!("Cannot read {target}: {error}"))?;
     let content = with_preset(&text, preset);
-    fs::write(&setup.path, content).map_err(|error| format!("Cannot write {target}: {error}"))
+    writes.write(&setup.path, target, &content)
 }
 
 fn entry_file(project: &Project) -> String {

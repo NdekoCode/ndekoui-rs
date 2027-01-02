@@ -8,6 +8,7 @@ use crate::project::Project;
 use crate::registry::{Item, Registry};
 use crate::report;
 use crate::tailwind;
+use crate::writes;
 use crate::{ProjectOptions, RegistryOptions, StyleOptions};
 
 const THEME: &str = "theme";
@@ -59,8 +60,10 @@ pub fn run(arguments: &InitArgs) -> Result<(), String> {
         return Ok(());
     }
 
-    install::apply(&steps)?;
-    tailwind::apply(&wiring)?;
+    writes::all_or_nothing(|writes| {
+        install::apply(&steps, writes)?;
+        tailwind::apply(&wiring, writes)
+    })?;
     report::print_summary(&steps);
     report::print_wiring_summary(&input, &wiring);
     Ok(())
@@ -84,7 +87,7 @@ fn set_up_gpui(arguments: &InitArgs, project: &Project) -> Result<(), String> {
         return Ok(());
     }
 
-    crates::apply(&manifest)?;
+    writes::all_or_nothing(|writes| crates::apply(&manifest, writes))?;
     report::print_crates_summary(&manifest);
     Ok(())
 }

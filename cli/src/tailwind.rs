@@ -8,6 +8,7 @@ use crate::flavour::Flavour;
 use crate::install::{self, TargetProblem};
 use crate::project::Project;
 use crate::registry::{Item, ItemFile};
+use crate::writes::Writes;
 
 const DX_SETTINGS: &str = "Dioxus.toml";
 const DX_INPUT: &str = "tailwind.css";
@@ -124,18 +125,13 @@ pub fn wire(root: &Path, input: &Input, theme_files: &[String]) -> Result<Wiring
     })
 }
 
-pub fn apply(wiring: &Wiring) -> Result<(), String> {
+pub fn apply(wiring: &Wiring, writes: &mut Writes) -> Result<(), String> {
     let has_lines = !wiring.added.is_empty();
     if !has_lines {
         return Ok(());
     }
-    let shown = wiring.path.display();
-    if let Some(folder) = wiring.path.parent() {
-        fs::create_dir_all(folder)
-            .map_err(|error| format!("Cannot create the folder of {shown}: {error}"))?;
-    }
-    fs::write(&wiring.path, &wiring.content)
-        .map_err(|error| format!("Cannot write {shown}: {error}"))
+    let shown = wiring.path.display().to_string();
+    writes.write(&wiring.path, &shown, &wiring.content)
 }
 
 fn leptos_input(project: &Project) -> Result<Input, String> {

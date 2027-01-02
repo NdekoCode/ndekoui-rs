@@ -9,6 +9,7 @@ use crate::flavour::Flavour;
 use crate::project::{MANIFEST, Project};
 use crate::registry::Item;
 use crate::tailwind;
+use crate::writes::Writes;
 
 pub const CRATES_REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
 const TAG_PREFIX: &str = "v";
@@ -125,13 +126,13 @@ pub fn plan(project: &Project, items: &[Item]) -> Result<ManifestPlan, String> {
     })
 }
 
-pub fn apply(plan: &ManifestPlan) -> Result<(), String> {
-    let writes = plan.writes();
-    if !writes {
+pub fn apply(plan: &ManifestPlan, writes: &mut Writes) -> Result<(), String> {
+    let has_changes = plan.writes();
+    if !has_changes {
         return Ok(());
     }
-    fs::write(&plan.path, &plan.content)
-        .map_err(|error| format!("Cannot write {}: {error}", plan.path.display()))
+    let shown = plan.path.display().to_string();
+    writes.write(&plan.path, &shown, &plan.content)
 }
 
 fn manifest_name(manifest: &Path) -> String {

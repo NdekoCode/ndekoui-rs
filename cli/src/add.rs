@@ -9,6 +9,7 @@ use crate::project::Project;
 use crate::registry::{Item, Registry};
 use crate::report;
 use crate::tailwind;
+use crate::writes;
 use crate::{ProjectOptions, RegistryOptions, StyleOptions};
 
 const PLAIN_FILE_TYPE: &str = "registry:file";
@@ -85,15 +86,18 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
         return Ok(());
     }
 
-    install::apply(&steps)?;
-    if let Some(styling) = &styling {
-        tailwind::apply(&styling.wiring)?;
-    }
-    crates::apply(&manifest)?;
-    modules::apply(&modules)?;
-    if let Some(setup) = &setup {
-        gpui::apply(setup)?;
-    }
+    writes::all_or_nothing(|writes| {
+        install::apply(&steps, writes)?;
+        if let Some(styling) = &styling {
+            tailwind::apply(&styling.wiring, writes)?;
+        }
+        crates::apply(&manifest, writes)?;
+        modules::apply(&modules, writes)?;
+        if let Some(setup) = &setup {
+            gpui::apply(setup, writes)?;
+        }
+        Ok(())
+    })?;
     report::print_summary(&steps);
     if let Some(styling) = &styling {
         report::print_wiring_summary(&styling.input, &styling.wiring);
@@ -150,7 +154,7 @@ pub fn check_supported(item: &Item) -> Result<(), String> {
 mod tests {
     use std::env;
     use std::fs;
-    use std::path::Path;
+    use std::path::{Path, PathBuf};
 
     use serde_json::{Value, json};
 
@@ -237,10 +241,10 @@ fn open(cx: &mut App) {
         write_item(root, name, "registry:ui", needs, extra);
     }
 
-    #[test]
-    fn adds_a_gpui_item_with_the_one_it_needs() {
+    /// A registry with a dialog that needs a button, beside a project that has neither.
+    fn write_sample(name: &str) -> PathBuf {
         let process = std::process::id();
-        let folder_name = format!("ndekoui-add-gpui-{process}");
+        let folder_name = format!("ndekoui-add-{name}-{process}");
         let root = env::temp_dir().join(folder_name);
         let crates = json!({
             "dependencies": [
@@ -262,10 +266,13 @@ fn open(cx: &mut App) {
         write_ui_item(&root, "dialog", &["button"], DIALOG);
         write_file(&root, "desk/Cargo.toml", MANIFEST);
         write_file(&root, "desk/src/main.rs", MAIN);
+        root
+    }
 
+    fn add(root: &Path, items: &[&str], overwrite: bool) -> Result<(), String> {
         let arguments = AddArgs {
-            items: vec!["dialog".to_string(), "theme-indigo".to_string()],
-            overwrite: false,
+            items: items.iter().map(|item| item.to_string()).collect(),
+            overwrite,
             dry_run: false,
             style: StyleOptions {
                 tailwind_input: None,
@@ -278,15 +285,24 @@ fn open(cx: &mut App) {
                 flavour: None,
             },
         };
-        let result = run(&arguments);
-        let project = root.join("desk");
-        let read = |path: &str| fs::read_to_string(project.join(path)).unwrap_or_default();
-        let manifest = read("Cargo.toml");
-        let main = read("src/main.rs");
-        let components = read("src/components/mod.rs");
-        let ui = read("src/components/ui/mod.rs");
-        let button = read("src/components/ui/button.rs");
-        let dialog = read("src/components/ui/dialog.rs");
+        run(&arguments)
+    }
+
+    fn read(root: &Path, path: &str) -> String {
+        let full_path = root.join("desk").join(path);
+        fs::read_to_string(full_path).unwrap_or_default()
+    }
+
+    #[test]
+    fn adds_a_gpui_item_with_the_one_it_needs() {
+        let root = write_sample("needs");
+        let result = add(&root, &["dialog", "theme-indigo"], false);
+        let manifest = read(&root, "Cargo.toml");
+        let main = read(&root, "src/main.rs");
+        let components = read(&root, "src/components/mod.rs");
+        let ui = read(&root, "src/components/ui/mod.rs");
+        let button = read(&root, "src/components/ui/button.rs");
+        let dialog = read(&root, "src/components/ui/dialog.rs");
         fs::remove_dir_all(&root).unwrap();
 
         result.unwrap();
@@ -296,5 +312,84 @@ fn open(cx: &mut App) {
         assert_eq!(ui, "pub mod button;\npub mod dialog;\n");
         assert_eq!(button, BUTTON);
         assert_eq!(dialog, DIALOG);
+    }
+
+    #[test]
+    fn replaces_a_changed_file_only_when_asked() {
+        let root = write_sample("overwrite");
+        let changed = "pub struct Button(pub u8);\n";
+        write_file(&root, "desk/src/components/ui/button.rs", changed);
+        let first = add(&root, &["button"], false);
+        let kept = read(&root, "src/components/ui/button.rs");
+        let second = add(&root, &["button"], true);
+        let replaced = read(&root, "src/components/ui/button.rs");
+        fs::remove_dir_all(&root).unwrap();
+
+        first.unwrap();
+        second.unwrap();
+        assert_eq!(kept, changed);
+        assert_eq!(replaced, BUTTON);
+    }
+
+    #[test]
+    fn puts_the_project_back_when_a_file_cannot_be_written() {
+        let root = write_sample("undo");
+        let main_path = root.join("desk/src/main.rs");
+        let usual = fs::metadata(&main_path).unwrap().permissions();
+        let mut locked = usual.clone();
+        locked.set_readonly(true);
+        fs::set_permissions(&main_path, locked).unwrap();
+        let result = add(&root, &["dialog", "theme-indigo"], false);
+        fs::set_permissions(&main_path, usual).unwrap();
+        let manifest = read(&root, "Cargo.toml");
+        let main = read(&root, "src/main.rs");
+        let has_components = root.join("desk/src/components").exists();
+        fs::remove_dir_all(&root).unwrap();
+
+        let message = result.unwrap_err();
+        assert!(message.starts_with("Cannot write src/main.rs"), "{message}");
+        assert!(message.ends_with("as it was before."), "{message}");
+        assert_eq!(manifest, MANIFEST);
+        assert_eq!(main, MAIN);
+        assert!(!has_components);
+    }
+
+    #[test]
+    fn refuses_a_file_that_was_changed_on_the_way() {
+        let root = write_sample("sha256");
+        let item_path = format!("{REGISTRY}/dialog.json");
+        let item = fs::read_to_string(root.join(&item_path)).unwrap();
+        let altered = item.replace("use crate::components", "use crate::elsewhere");
+        write_file(&root, &item_path, &altered);
+        let result = add(&root, &["dialog"], false);
+        let manifest = read(&root, "Cargo.toml");
+        let has_components = root.join("desk/src/components").exists();
+        fs::remove_dir_all(&root).unwrap();
+
+        let message = result.unwrap_err();
+        assert!(message.contains("SHA-256"), "{message}");
+        assert_eq!(manifest, MANIFEST);
+        assert!(!has_components);
+    }
+
+    #[test]
+    fn refuses_a_file_outside_the_project() {
+        let root = write_sample("outside");
+        let item_path = format!("{REGISTRY}/dialog.json");
+        let item = fs::read_to_string(root.join(&item_path)).unwrap();
+        let altered = item.replace("src/components/ui/dialog.rs", "src/../../escaped.rs");
+        write_file(&root, &item_path, &altered);
+        let result = add(&root, &["dialog"], false);
+        let has_escaped = root.join("escaped.rs").exists();
+        let manifest = read(&root, "Cargo.toml");
+        fs::remove_dir_all(&root).unwrap();
+
+        let message = result.unwrap_err();
+        assert!(
+            message.contains("not a path inside the project"),
+            "{message}"
+        );
+        assert_eq!(manifest, MANIFEST);
+        assert!(!has_escaped);
     }
 }

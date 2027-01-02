@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 
 use crate::install::{self, Step};
 use crate::tailwind;
+use crate::writes::Writes;
 
 const CODE_FOLDER: &str = "src";
 const LIBRARY_ROOT: &str = "src/lib.rs";
@@ -112,14 +113,9 @@ pub fn plan(root: &Path, steps: &[Step]) -> Result<ModulePlan, String> {
     })
 }
 
-pub fn apply(plan: &ModulePlan) -> Result<(), String> {
+pub fn apply(plan: &ModulePlan, writes: &mut Writes) -> Result<(), String> {
     for file in &plan.files {
-        if let Some(folder) = file.path.parent() {
-            fs::create_dir_all(folder)
-                .map_err(|error| format!("Cannot create the folder of {}: {error}", file.target))?;
-        }
-        fs::write(&file.path, &file.content)
-            .map_err(|error| format!("Cannot write {}: {error}", file.target))?;
+        writes.write(&file.path, &file.target, &file.content)?;
     }
     Ok(())
 }

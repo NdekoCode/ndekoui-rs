@@ -12,6 +12,7 @@ mod project;
 mod registry;
 mod report;
 mod tailwind;
+mod writes;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
