@@ -8,9 +8,9 @@ ndekoui init
 ndekoui add button
 ```
 
-The first command runs once per machine. The other two run in your project. With Node.js there is nothing to install: `npx ndekoui add button` fetches the command and runs it. `pnpm dlx`, `yarn dlx` and `bunx` work too.
+The first command runs once per machine. `init` makes a project, or sets up the one you are in. With Node.js there is nothing to install: `npx ndekoui add button` fetches the command and runs it. `pnpm dlx`, `yarn dlx` and `bunx` work too.
 
-- `ndekoui init` sets a Leptos, Dioxus or GPUI project up.
+- `ndekoui init` makes a Leptos, Dioxus or GPUI project, or adds what yours is missing.
 - `ndekoui add <item>` copies an item. It reads your `Cargo.toml` and takes the version for your framework.
 - `ndekoui list` shows the items.
 - `ndekoui mcp init` connects Claude Code, Cursor, VS Code or Codex to the catalogue.

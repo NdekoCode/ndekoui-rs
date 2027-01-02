@@ -180,7 +180,7 @@ The command is `ndekoui`, from the crate and the npm package of the same name. T
 
 The planned subcommands are `init`, `add`, `list`, `search`, `view`, `diff`, `update` and `mcp`.
 
-- `init` detects the flavour from `Cargo.toml`, then adds the theme CSS and the helpers once. `init --starter <name>` creates a project from a starter.
+- `init` detects the flavour from `Cargo.toml`, then adds the theme CSS and the helpers once. `init <name> --template <template>` creates a project from a starter. `cli/templates` is a copy of `starters/` that `cargo xtask sync-templates` writes, since crates.io receives the folder `cli/` only. `tools/blueprints` runs every command in every kind of project and builds each one.
 - `add` writes the item's files and the files of the items it needs, and adds the `mod` lines.
 - `add` merges the crate dependencies into `Cargo.toml` with `toml_edit`, keeping the formatting.
 - `add` never overwrites a file the user changed unless `--overwrite` is given, and `--dry-run` prints the plan.

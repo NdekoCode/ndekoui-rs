@@ -17,7 +17,7 @@ ndekoui is a registry of components whose source is copied into the project. An 
 
 If `ndekoui` is missing, `npx ndekoui` runs it without an install. The user installs it with `cargo install ndekoui`.
 
-In a new project, `ndekoui init` comes first. It adds the theme, or GPUI's crates. In GPUI it also prints the calls to add to the file that starts the app.
+Without a project, `ndekoui init <name> --template leptos|leptos-ssr|leptos-tauri|dioxus|gpui` makes one. It asks for what is missing in a terminal only, so give both. In a project, `ndekoui init` comes first: it adds the theme and the Tailwind setting, or GPUI's crates. When it prints lines to add, put them in the file that starts the app.
 
 ## Commands
 
