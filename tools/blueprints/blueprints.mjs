@@ -1,0 +1,534 @@
+// Each blueprint is one situation a person can be in, from the first command to the build.
+import { spawn, spawnSync } from 'node:child_process';
+import { cpSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { createInterface } from 'node:readline';
+
+const ITEMS = ['button', 'motion-word-roll', 'dialog-01', 'theme-ocean'];
+const LEPTOS_LOCK = 'starters/leptos-csr/Cargo.lock';
+const SSR_LOCK = 'starters/leptos-ssr/Cargo.lock';
+const DIOXUS_LOCK = 'starters/dioxus/Cargo.lock';
+const GPUI_LOCK = 'gpui/Cargo.lock';
+const TRUNK_OPTIONS = [];
+if (process.env.CARGO_NET_OFFLINE === 'true') {
+  TRUNK_OPTIONS.push('--offline');
+}
+const FLAVOURS = ['leptos', 'dioxus', 'gpui'];
+
+const manifest = (name, edition, rest) => `[package]
+name = "${name}"
+version = "0.1.0"
+edition = "${edition}"
+
+${rest}`;
+const HELLO = 'fn main() {\n    println!("Hello, world!");\n}\n';
+const LEPTOS_MAIN = `mod components;
+
+use components::ui::button::Button;
+use leptos::prelude::*;
+
+fn main() {
+    mount_to_body(|| view! { <Button>"Save"</Button> });
+}
+`;
+const DIOXUS_MAIN = `mod components;
+
+use components::ui::button::Button;
+use dioxus::prelude::*;
+
+fn main() {
+    dioxus::launch(App);
+}
+
+#[component]
+fn App() -> Element {
+    rsx! {
+        document::Stylesheet { href: asset!("/assets/tailwind.css") }
+        Button { "Save" }
+    }
+}
+`;
+
+const buildTrunk = (b) => {
+  b.build('trunk', ['build', ...TRUNK_OPTIONS]);
+  b.expectStyles(b.path('dist'));
+};
+const buildCargoLeptos = (b) => {
+  b.build('cargo', ['leptos', 'build']);
+  b.expectStyles(b.path('target/site'));
+};
+// The crates of a Linux window are not on every machine: without a network, the web alone is built.
+const buildDioxus = (b, { TARGET, IS_OFFLINE }, name) => {
+  if (IS_OFFLINE) {
+    const text = b.read('Cargo.toml');
+    b.write({ 'Cargo.toml': text.replace(/^(desktop|mobile) = .*\n/gm, '') });
+  }
+  b.build('dx', ['build', '--platform', 'web']);
+  b.expectStyles(path.join(TARGET, `dx/${name}/debug/web/public`));
+};
+// The crates of Linux are not on every machine: without a network, the build leaves them out.
+const buildGpui = (b, { IS_OFFLINE }) => {
+  if (IS_OFFLINE) {
+    b.lock(GPUI_LOCK);
+    const text = b.read('Cargo.toml');
+    const slim = text.replace('features = ["font-kit", "runtime_shaders", "wayland", "x11"]', 'default-features = false, features = ["font-kit", "runtime_shaders"]');
+    b.write({ 'Cargo.toml': slim });
+  }
+  b.build('cargo', ['check']);
+};
+
+const BUILDS = { leptos: buildTrunk, dioxus: buildDioxus, gpui: buildGpui };
+
+// A second run finds everything in place.
+const runTwice = (b, args) => {
+  b.local(args);
+  const before = b.files();
+  b.local(args);
+  b.expectUnchanged(before, `A second \`ndekoui ${args.join(' ')}\``);
+};
+
+const useButton = (b, file, { mark, use, tag }) => {
+  const text = b.read(file);
+  b.expectIncludes(text, mark, file);
+  b.write({ [file]: `${use}${text.replace(mark, `${tag}${mark}`)}` });
+};
+
+const made = (template, name, finish) => ({
+  name: `new ${template}`,
+  run: (b, context) => {
+    b.ndekoui(['init', name, '--template', template]);
+    b.enter(name);
+    b.expect(!JSON.stringify(Object.keys(b.files())).includes('.stored'), 'A stored name is left');
+    const before = b.files();
+    b.local(['init']);
+    b.expectUnchanged(before, '`ndekoui init` in a new project');
+    const items = [...ITEMS];
+    if (template !== 'gpui') {
+      items.push('typeset');
+    }
+    runTwice(b, ['add', ...items]);
+    finish(b, context, name);
+  },
+});
+
+const LEPTOS_USE = {
+  mark: '</main>',
+  use: '',
+  tag: '<crate::components::ui::button::Button>"Save"</crate::components::ui::button::Button>\n        ',
+};
+
+const NEW_PROJECTS = [
+  made('leptos', 'shop-front', (b) => {
+    useButton(b, 'src/main.rs', LEPTOS_USE);
+    buildTrunk(b);
+  }),
+  made('leptos-ssr', 'shop_server', (b) => {
+    useButton(b, 'src/app.rs', LEPTOS_USE);
+    b.expectIncludes(b.read('src/main.rs'), 'shop_server::app', 'src/main.rs');
+    buildCargoLeptos(b);
+  }),
+  made('leptos-tauri', 'shop_desk', (b) => {
+    useButton(b, 'src/main.rs', LEPTOS_USE);
+    b.expectIncludes(b.read('src-tauri/tauri.conf.json'), '"com.example.shop-desk"', 'tauri.conf.json');
+    buildTrunk(b);
+    b.build('cargo', ['check', '-p', 'shop_desk']);
+  }),
+  made('dioxus', 'shop-app', (b, context, name) => {
+    useButton(b, 'src/main.rs', { mark: 'p { class: "text-muted', use: '', tag: 'components::ui::button::Button { "Save" }\n            ' });
+    buildDioxus(b, context, name);
+  }),
+  made('gpui', 'shop-native', (b, context) => buildGpui(b, context)),
+  {
+    name: 'new in a folder that a repository made',
+    run: (b) => {
+      b.write({ '.git/HEAD': 'ref: refs/heads/main\n', 'README.md': '# Mine\n', LICENSE: 'Mine\n', '.gitignore': '.env' });
+      b.ndekoui(['init', '.', '--template', 'leptos']);
+      b.expect(b.read('README.md') === '# Mine\n', 'README.md was replaced');
+      b.expect(b.read('.gitignore') === '.env\n/target\n/dist\n', `.gitignore is ${b.read('.gitignore')}`);
+      b.expectIncludes(b.read('Cargo.toml'), 'name = "new-in-a-folder-that-a-repository-made"', 'Cargo.toml');
+    },
+  },
+  {
+    name: 'new under a workspace',
+    run: (b) => {
+      b.write({ 'Cargo.toml': '[workspace]\nmembers = ["one"]\nresolver = "3"\n', 'one/Cargo.toml': manifest('one', '2024', ''), 'one/src/lib.rs': '' });
+      b.ndekoui(['init', 'apps/two', '--template', 'leptos']);
+      b.enter('apps/two');
+      b.local(['add', 'button']);
+      useButton(b, 'src/main.rs', LEPTOS_USE);
+      buildTrunk(b);
+    },
+  },
+  {
+    name: 'new with the questions',
+    run: (b, { PROGRAM, closedEnv }) => {
+      const ask = (input) => spawnSync('python3', [path.join(import.meta.dirname, 'terminal.py'), input, PROGRAM, 'init'], { cwd: b.cwd, env: closedEnv, encoding: 'utf8' });
+      const first = ask('\n9\n4\n');
+      b.expectIncludes(first.stdout, 'Type a number from 1 to 5', 'The question');
+      b.expectIncludes(b.read('my-app/Cargo.toml'), 'dioxus', 'The project of the questions');
+      ask('fn\nby-hand\ngpui\n');
+      b.expectIncludes(b.read('by-hand/Cargo.toml'), 'gpui', 'The project of the second questions');
+      b.expect(!b.has('fn'), 'A refused name made a folder');
+    },
+  },
+  {
+    name: 'new that is refused',
+    run: (b) => {
+      const isRefused = (args, part) => {
+        const before = b.files();
+        b.expectIncludes(b.ndekoui(args, { fails: true }), part, `ndekoui ${args.join(' ')}`);
+        b.expectUnchanged(before, `ndekoui ${args.join(' ')}`);
+      };
+      isRefused(['init'], '--template');
+      isRefused(['init', 'app'], '--template');
+      isRefused(['init', 'leptos', '--template', 'leptos'], 'already uses');
+      isRefused(['init', 'fn', '--template', 'dioxus'], 'already uses');
+      isRefused(['init', '12', '--template', 'gpui'], 'starts with a letter');
+      isRefused(['init', 'app', '--template', 'svelte'], 'leptos-ssr');
+      isRefused(['init', 'app', '--template', 'dioxus', '--overwrite'], 'cannot be used with');
+      b.write({ 'taken/src/main.rs': HELLO, 'there/Cargo.toml': manifest('there', '2024', ''), file: '' });
+      isRefused(['init', 'taken', '--template', 'dioxus'], 'src/main.rs');
+      isRefused(['init', 'there', '--template', 'dioxus'], 'already');
+      isRefused(['init', 'file', '--template', 'dioxus'], 'is a file');
+      const before = b.files();
+      b.ndekoui(['init', 'later', '--template', 'dioxus', '--dry-run']);
+      b.expectUnchanged(before, 'A dry run');
+    },
+  },
+];
+
+const existing = (name, files, settings) => ({
+  name: `existing ${name}`,
+  run: (b, context) => {
+    b.write(files);
+    b.lock(settings.lock);
+    const before = b.files();
+    b.local(['init', '--dry-run']);
+    b.expectUnchanged(before, 'A dry run');
+    const output = b.local(['init']);
+    const afterFirst = b.files();
+    b.local(['init']);
+    b.expectUnchanged(afterFirst, 'A second `ndekoui init`');
+    b.local(['add', 'button']);
+    settings.finish(b, context, output);
+  },
+});
+
+const PAGE = `<!DOCTYPE html>
+<html>
+  <head>
+    <title>Mine</title>
+  </head>
+  <body></body>
+</html>
+`;
+const CSR = 'leptos = { version = "0.8", features = ["csr"] }\n';
+const CARGO_LEPTOS = `[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+axum = { version = "0.8", optional = true }
+console_error_panic_hook = { version = "0.1", optional = true }
+leptos = "0.8"
+leptos_axum = { version = "0.8", optional = true }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"], optional = true }
+wasm-bindgen = { version = "=0.2.130", optional = true }
+
+[features]
+hydrate = ["leptos/hydrate", "dep:console_error_panic_hook", "dep:wasm-bindgen"]
+ssr = ["dep:axum", "dep:leptos_axum", "dep:tokio", "leptos/ssr"]
+
+[package.metadata.leptos]
+output-name = "mine"
+style-file = "style/main.css"
+site-root = "target/site"
+site-pkg-dir = "pkg"
+bin-features = ["ssr"]
+bin-default-features = false
+lib-features = ["hydrate"]
+lib-default-features = false
+`;
+
+const starterFile = (root, target, from, to) => readFileSync(path.join(root, target), 'utf8').replaceAll(from, to);
+const ROOT = path.join(import.meta.dirname, '../..');
+const finishTrunk = (b) => {
+  b.write({ 'src/main.rs': LEPTOS_MAIN });
+  buildTrunk(b);
+};
+
+const EXISTING_PROJECTS = [
+  existing('leptos after cargo new', { 'Cargo.toml': manifest('mine', '2024', `[dependencies]\n${CSR}`), 'src/main.rs': HELLO }, { lock: LEPTOS_LOCK, finish: finishTrunk }),
+  existing('leptos in the 2021 edition with a page', { 'Cargo.toml': manifest('mine', '2021', `[dependencies]\n${CSR}`), 'src/main.rs': HELLO, 'index.html': PAGE }, {
+    lock: LEPTOS_LOCK,
+    finish: (b) => {
+      b.expectIncludes(b.read('index.html'), '<title>Mine</title>', 'index.html');
+      finishTrunk(b);
+    },
+  }),
+  existing('leptos with Windows line ends and its own stylesheet', {
+    'Cargo.toml': manifest('mine', '2024', `[dependencies]\n${CSR}`).replaceAll('\n', '\r\n'),
+    'src/main.rs': HELLO,
+    'index.html': PAGE.replaceAll('\n', '\r\n'),
+    'Trunk.toml': '[serve]\r\nport = 9000\r\n',
+    'style/main.css': 'p { color: red }\n',
+  }, {
+    lock: LEPTOS_LOCK,
+    finish: (b) => {
+      b.expect(b.read('style/main.css') === 'p { color: red }\n', 'The stylesheet of the project changed');
+      for (const file of ['Cargo.toml', 'index.html', 'Trunk.toml']) {
+        b.expect(!/[^\r]\n/.test(b.read(file)), `${file} mixes line ends`);
+      }
+      b.expectIncludes(b.read('Trunk.toml'), 'port = 9000', 'Trunk.toml');
+      finishTrunk(b);
+    },
+  }),
+  existing('leptos with its page in a folder', { 'Cargo.toml': manifest('mine', '2024', `[dependencies]\n${CSR}`), 'src/main.rs': HELLO, 'web/index.html': PAGE.replace('<title>', '<link data-trunk rel="rust" href="../Cargo.toml" />\n    <title>'), 'Trunk.toml': '[build]\ntarget = "web/index.html"\ndist = "dist"\n' }, {
+    lock: LEPTOS_LOCK,
+    finish: (b) => {
+      b.expect(b.has('web/style/main.css'), 'The stylesheet is not beside the page');
+      b.write({ 'src/main.rs': LEPTOS_MAIN });
+      b.build('trunk', ['build', ...TRUNK_OPTIONS]);
+      b.expectStyles(b.path('dist'));
+    },
+  }),
+  existing('leptos with Tailwind 4 in place', { 'Cargo.toml': manifest('mine', '2024', `[dependencies]\n${CSR}`), 'src/main.rs': HELLO, 'index.html': PAGE.replace('<title>', '<link data-trunk rel="tailwind-css" href="input.css" />\n    <title>'), 'input.css': '@import "tailwindcss";\n\np { color: red }\n' }, {
+    lock: LEPTOS_LOCK,
+    finish: (b) => {
+      b.expectIncludes(b.read('input.css'), 'p { color: red }', 'input.css');
+      finishTrunk(b);
+    },
+  }),
+  existing('leptos with cargo-leptos', {
+    'Cargo.toml': manifest('mine', '2021', CARGO_LEPTOS),
+    'src/main.rs': starterFile(ROOT, 'starters/leptos-ssr/src/main.rs', 'leptos_ssr', 'mine'),
+    'src/lib.rs': readFileSync(path.join(ROOT, 'starters/leptos-ssr/src/lib.rs'), 'utf8'),
+    'src/app.rs': starterFile(ROOT, 'starters/leptos-ssr/src/app.rs', 'leptos-ssr', 'mine'),
+    'style/main.css': 'p { color: red }\n',
+  }, {
+    lock: SSR_LOCK,
+    finish: (b) => {
+      b.expectIncludes(b.read('Cargo.toml'), 'tailwind-input-file = "style/tailwind.css"', 'Cargo.toml');
+      useButton(b, 'src/app.rs', LEPTOS_USE);
+      buildCargoLeptos(b);
+      const css = b.styles(b.path('target/site'));
+      b.expect(css === null || css.includes('red'), 'The stylesheet of the project is gone');
+    },
+  }),
+  existing('dioxus after cargo new', { 'Cargo.toml': manifest('mine', '2024', '[dependencies]\ndioxus = { version = "0.7", features = ["web"] }\n'), 'src/main.rs': HELLO }, {
+    lock: DIOXUS_LOCK,
+    finish: (b, context, output) => {
+      b.expectIncludes(output, 'asset!("/assets/tailwind.css")', 'ndekoui init');
+      b.write({ 'src/main.rs': DIOXUS_MAIN });
+      buildDioxus(b, context, 'mine');
+    },
+  }),
+  existing('dioxus in the 2021 edition with Tailwind', {
+    'Cargo.toml': manifest('mine-too', '2021', '[dependencies]\ndioxus = { version = "0.7.1", features = ["router"] }\n\n[features]\ndefault = ["web"]\nweb = ["dioxus/web"]\n'),
+    'src/main.rs': DIOXUS_MAIN,
+    'tailwind.css': '@import "tailwindcss";\n@source "./src/**/*.{rs,html,css}";\n',
+    'assets/tailwind.css': '/* built */\n',
+    'Dioxus.toml': '[application]\n\n[web.app]\ntitle = "mine"\n',
+  }, {
+    lock: DIOXUS_LOCK,
+    finish: (b, context, output) => {
+      b.expect(!output.includes('does not load'), 'The stylesheet is loaded, and init says it is not');
+      b.expectIncludes(b.read('tailwind.css'), '@source', 'tailwind.css');
+      buildDioxus(b, context, 'mine-too');
+    },
+  }),
+  existing('gpui after cargo new', { 'Cargo.toml': manifest('mine', '2024', '[dependencies]\ngpui = "=0.3.0"\n'), 'src/main.rs': HELLO }, {
+    lock: GPUI_LOCK,
+    finish: (b, context, output) => {
+      b.expectIncludes(output, 'gpui_base::init(cx);', 'ndekoui init');
+      b.write({ 'src/main.rs': `mod components;\n\n${readFileSync(path.join(ROOT, 'starters/gpui/src/main.rs'), 'utf8')}` });
+      buildGpui(b, context);
+    },
+  }),
+  {
+    name: 'existing workspace with a member per framework',
+    run: (b) => {
+      b.write({
+        'Cargo.toml': '[workspace]\nmembers = ["web", "ui"]\nresolver = "3"\n\n[workspace.dependencies]\nleptos = { version = "0.8", features = ["csr"] }\n',
+        'web/Cargo.toml': manifest('web', '2024', '[dependencies]\nleptos = { workspace = true, features = ["csr"] }\n'),
+        'web/src/main.rs': LEPTOS_MAIN,
+        'web/index.html': PAGE,
+        'ui/Cargo.toml': manifest('ui', '2024', '[dependencies]\nleptos.workspace = true\n'),
+        'ui/src/lib.rs': '',
+      });
+      b.lock(LEPTOS_LOCK);
+      b.expectIncludes(b.local(['init'], { fails: true }), 'depends on none', 'init at the root');
+      b.local(['init', '--manifest-path', 'web/Cargo.toml']);
+      b.local(['add', 'button', '--manifest-path', 'web/Cargo.toml']);
+      b.enter('ui');
+      b.expectIncludes(b.local(['init'], { fails: true }), '--tailwind-input', 'init in a library');
+      b.local(['init', '--tailwind-input', 'style/main.css']);
+      b.local(['add', 'button', '--tailwind-input', 'style/main.css']);
+      b.build('cargo', ['check', '-p', 'ui', '--target', 'wasm32-unknown-unknown']);
+      b.enter('../web');
+      b.build('trunk', ['build', ...TRUNK_OPTIONS]);
+      b.expectStyles(b.path('dist'));
+    },
+  },
+  {
+    name: 'existing that is refused',
+    run: (b) => {
+      const isRefused = (files, part) => {
+        b.write(files);
+        const before = b.files();
+        b.expectIncludes(b.local(['init'], { fails: true }), part, 'ndekoui init');
+        b.expectUnchanged(before, 'A refused `ndekoui init`');
+      };
+      const project = (dependencies) => ({ 'Cargo.toml': manifest('mine', '2024', `[dependencies]\n${dependencies}`), 'src/main.rs': HELLO });
+      isRefused(project(''), 'none of leptos, dioxus and gpui');
+      isRefused(project('gpui = "0.2"\n'), 'gpui 0.3.0');
+      isRefused(project('leptos = { version = "0.7", features = ["csr"] }\n'), 'leptos 0.8');
+      isRefused(project('leptos = { version = "0.9.0-rc2", features = ["csr"] }\n'), 'leptos 0.8');
+      isRefused(project('dioxus = "0.6.3"\n'), 'dioxus 0.7');
+      isRefused(project('leptos = "0.8"\n'), 'csr');
+      isRefused(project('dioxus = "0.7"\nleptos = "0.8"\n'), '--flavour');
+      isRefused({ ...project(CSR), 'index.html': '<p>no head</p>' }, '</head>');
+      b.expectIncludes(b.local(['add', 'button', '--dry-run'], { fails: true }), 'init', 'add before init');
+    },
+  },
+];
+
+const asked = (b, flavour) => {
+  b.local(['list', '--flavour', flavour]);
+  b.expectIncludes(b.local(['list', '--flavour', flavour]), 'button', 'list');
+  b.expectIncludes(b.local(['search', 'date', 'picker', '--flavour', flavour]), 'calendar', 'search');
+  b.expectIncludes(b.local(['view', 'button', '--flavour', flavour]), 'pub fn', 'view');
+  b.local(['view', 'not-an-item', '--flavour', flavour], { fails: true });
+  b.local(['search', 'zzzzqqq', '--flavour', flavour]);
+};
+
+const talkToServer = async (b, { PROGRAM, REGISTRY, closedEnv }, flavour) => {
+  const server = spawn(PROGRAM, ['mcp', '--registry', REGISTRY], { cwd: b.cwd, env: closedEnv, stdio: ['pipe', 'pipe', 'inherit'] });
+  const waiting = new Map();
+  createInterface({ input: server.stdout }).on('line', (line) => {
+    const message = JSON.parse(line);
+    waiting.get(message.id)?.(message);
+  });
+  let last = 0;
+  const call = (method, params) => {
+    last += 1;
+    const id = last;
+    const answer = new Promise((resolve) => waiting.set(id, resolve));
+    server.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
+    return answer;
+  };
+  try {
+    await call('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'blueprints', version: '1' } });
+    server.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })}\n`);
+    const listed = await call('tools/list', {});
+    const names = listed.result.tools.map((tool) => tool.name);
+    b.expect(names.length > 0, 'The server has no tool');
+    for (const [name, args] of [['search_items', { query: 'button', framework: flavour }], ['get_item', { name: 'button', framework: flavour }], ['get_install_command', { names: ['button'], framework: flavour }]]) {
+      b.expect(names.includes(name), `The server has no ${name}, only ${names.join(', ')}`);
+      const answer = await call('tools/call', { name, arguments: args });
+      const text = JSON.stringify(answer);
+      const isGood = answer.error === undefined && answer.result?.isError !== true && text.includes('button');
+      b.expect(isGood, `${name} answers ${text.slice(0, 600)}`);
+    }
+  } finally {
+    server.kill();
+  }
+};
+
+const COMMANDS = [
+  ...FLAVOURS.map((flavour) => ({
+    name: `commands that read, in ${flavour}`,
+    run: async (b, context) => {
+      asked(b, flavour);
+      await talkToServer(b, context, flavour);
+    },
+  })),
+  {
+    name: 'commands that set an editor up',
+    run: (b) => {
+      b.ndekoui(['init', '.', '--template', 'gpui']);
+      for (const client of ['claude', 'cursor', 'vscode', 'codex']) {
+        b.ndekoui(['mcp', 'init', '--client', client]);
+        const before = b.files();
+        b.ndekoui(['mcp', 'init', '--client', client]);
+        b.expectUnchanged(before, `A second mcp init for ${client}`);
+      }
+      const all = JSON.stringify(Object.keys(b.files()));
+      for (const file of ['.mcp.json', '.cursor/mcp.json', '.codex/config.toml']) {
+        b.expectIncludes(all, file, 'The editors');
+      }
+    },
+  },
+  ...FLAVOURS.map((flavour) => ({
+    name: `commands for a registry of your own, in ${flavour}`,
+    run: (b, context) => {
+      cpSync(path.join(context.ROOT, 'starters/registry'), b.path('acme'), { recursive: true });
+      b.enter('acme');
+      b.ndekoui(['build', '--dry-run']);
+      b.expect(!b.has('public'), 'A dry run built the registry');
+      b.ndekoui(['build']);
+      const built = b.path('public/r');
+      b.enter('..');
+      const name = `try-${flavour}`;
+      b.ndekoui(['init', name, '--template', flavour]);
+      b.enter(name);
+      b.expectIncludes(b.ndekoui(['list', '--registry', built]), 'price-tag', 'list');
+      b.expectIncludes(b.ndekoui(['search', 'price', '--registry', built]), 'price-tag', 'search');
+      b.expectIncludes(b.ndekoui(['view', 'price-tag', '--registry', built]), 'PriceTag', 'view');
+      // The item needs ndekoui's badge, which is online: here it comes from this repository, before it.
+      b.local(['add', 'badge']);
+      const file = path.join(built, flavour, 'price-tag.json');
+      const item = JSON.parse(readFileSync(file, 'utf8'));
+      writeFileSync(file, JSON.stringify({ ...item, registryDependencies: [] }));
+      b.ndekoui(['add', 'price-tag', '--registry', built]);
+      b.expect(b.has('src/components/price_tag.rs'), 'price_tag.rs is not there');
+      BUILDS[flavour](b, context, name);
+    },
+  })),
+  {
+    name: 'commands that change nothing when they fail',
+    run: (b) => {
+      b.ndekoui(['init', '.', '--template', 'dioxus']);
+      const before = b.files();
+      b.local(['add', 'button', 'not-an-item'], { fails: true });
+      b.ndekoui(['add', 'button'], { fails: true });
+      b.ndekoui(['add', '@nobody/button'], { fails: true });
+      b.ndekoui(['check', '--registry', './nothing-here'], { fails: true });
+      b.local(['add', 'button', '--dry-run']);
+      b.expectUnchanged(before, 'A command that fails');
+      b.local(['add', 'button']);
+      const file = 'src/components/ui/button.rs';
+      b.write({ [file]: `${b.read(file)}// mine\n` });
+      b.expectIncludes(b.local(['add', 'button']), 'keep', 'add on a changed file');
+      b.expectIncludes(b.read(file), '// mine', file);
+      b.local(['add', 'button', '--overwrite']);
+      b.expect(!b.read(file).includes('// mine'), '--overwrite kept the change');
+    },
+  },
+  {
+    name: 'commands that check ndekoui itself',
+    run: (b) => {
+      b.local(['check']);
+    },
+  },
+];
+
+// Each item of the registry in one project, in the older edition of Rust. It takes minutes, so it runs when it is named.
+const EVERY_ITEM = FLAVOURS.map((flavour) => ({
+  name: `every item in ${flavour}`,
+  isAskedByName: true,
+  run: (b, context) => {
+    b.ndekoui(['init', 'all', '--template', flavour]);
+    b.enter('all');
+    b.write({ 'Cargo.toml': b.read('Cargo.toml').replace('edition = "2024"', 'edition = "2021"') });
+    const index = JSON.parse(readFileSync(path.join(context.REGISTRY, flavour, 'index.json'), 'utf8'));
+    const names = index.items.map((item) => item.name);
+    b.local(['add', ...names]);
+    if (flavour === 'gpui') {
+      buildGpui(b, context);
+      return;
+    }
+    b.build('cargo', ['check', '--target', 'wasm32-unknown-unknown']);
+  },
+}));
+
+export const BLUEPRINTS = [...EVERY_ITEM, ...NEW_PROJECTS, ...EXISTING_PROJECTS, ...COMMANDS];
