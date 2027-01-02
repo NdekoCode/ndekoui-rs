@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rs.ndekocode.dev/schema/registry.json",
+  "title": "ndekoui registry",
+  "description": "The registry.json that `ndekoui build` reads.",
+  "type": "object",
+  "required": ["name", "homepage", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "description": "The name of the registry." },
+    "homepage": { "type": "string", "format": "uri", "description": "The site of the registry." },
+    "items": {
+      "type": "array",
+      "description": "One entry per item and per framework.",
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "required": ["name", "type", "title", "flavour", "files"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9-]+$", "not": { "const": "index" } },
+        "type": {
+          "enum": [
+            "registry:ui",
+            "registry:component",
+            "registry:block",
+            "registry:hook",
+            "registry:lib",
+            "registry:item",
+            "registry:theme"
+          ]
+        },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "flavour": { "enum": ["leptos", "dioxus", "gpui"], "description": "The framework the item is written for." },
+        "dependencies": {
+          "type": "array",
+          "description": "The crates of crates.io the item uses.",
+          "items": {
+            "type": "object",
+            "required": ["name", "version"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$" },
+              "version": { "type": "string", "pattern": "^=?[0-9][0-9A-Za-z.+-]*$" },
+              "features": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_.+-]+$" } }
+            }
+          }
+        },
+        "registryDependencies": {
+          "type": "array",
+          "description": "The items it needs: a name of this registry, @ndeko/button, owner/repository/item or an https address.",
+          "items": { "type": "string" }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path", "type", "target"],
+            "additionalProperties": false,
+            "properties": {
+              "path": { "type": "string", "description": "Where the file is, from the folder of registry.json." },
+              "type": { "type": "string", "description": "registry:file for a plain file, registry:theme for a stylesheet, or the type of the item." },
+              "target": { "type": "string", "description": "Where the file goes, from the folder of the project." }
+            }
+          }
+        },
+        "categories": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
