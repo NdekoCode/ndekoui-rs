@@ -5,12 +5,12 @@
     {
       "name": "accordion",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "theme",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     }
   ],
   "exclude": [

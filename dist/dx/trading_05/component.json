@@ -5,82 +5,82 @@
     {
       "name": "theme",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "animated_size",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "auth_card",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "badge",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "button",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "candle_chart",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "company_mark",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "drawn_check",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "field",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "input",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "live_region",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "order_book",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "segments",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "sparkline",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "spinner",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     },
     {
       "name": "timer_ring",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     }
   ],
   "cargoDependencies": [
@@ -88,7 +88,7 @@
       "name": "ndekoui-dioxus",
       "default_features": true,
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.2.2"
+      "rev": "v0.2.3"
     }
   ],
   "exclude": [
