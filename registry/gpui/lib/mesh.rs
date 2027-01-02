@@ -2,7 +2,11 @@
 
 use ndekoui_gpui::mesh as lights;
 use ndekoui_gpui::paint::oklch;
+use ndekoui_gpui::photos::photo_of;
 use ndekoui_gpui::prelude::*;
+
+/// The part that shows a name as a picture, when the app gives one.
+const PART: &str = "mesh-tile";
 
 const PERCENT: f32 = 100.0;
 
@@ -15,12 +19,18 @@ pub struct MeshStyle {
     pub key: (f32, f32),
     pub shade: (f32, f32),
     pub rim: (f32, f32),
+    /// The picture that hides the lights.
+    pub photo: Option<&'static str>,
 }
 
 impl MeshStyle {
     /// The whole background. It is made for square boxes.
     pub fn look(self) -> Look {
-        Look::new().mesh_fill_at(self.mesh, self.key, self.shade, self.rim)
+        let lit = Look::new().mesh_fill_at(self.mesh, self.key, self.shade, self.rim);
+        let Some(photo) = self.photo else {
+            return lit;
+        };
+        lit.picture(photo)
     }
 }
 
@@ -60,5 +70,6 @@ pub fn mesh_in(color: impl Into<Hsla>, seed: &str) -> MeshStyle {
         key: place_of(found.key),
         shade: place_of(found.shade),
         rim: place_of(found.rim),
+        photo: photo_of(PART, seed),
     }
 }
