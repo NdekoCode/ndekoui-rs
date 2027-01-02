@@ -77,3 +77,4 @@ pub mod teams;
 pub mod text_effect;
 pub mod textarea;
 pub mod time_picker;
+pub mod timeline;
