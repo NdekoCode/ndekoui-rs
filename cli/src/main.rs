@@ -14,6 +14,7 @@ mod project;
 mod registries;
 mod registry;
 mod report;
+mod search;
 mod settings;
 mod source;
 mod tailwind;
@@ -42,6 +43,8 @@ enum Command {
     Init(init::InitArgs),
     /// List the items of the registry, with their titles
     List(list::ListArgs),
+    /// Find items by what they do
+    Search(search::SearchArgs),
     /// Show the source of an item, with what it needs, before adding it
     View(view::ViewArgs),
     /// Build a registry of your own from a registry.json
@@ -83,6 +86,7 @@ fn main() -> ExitCode {
         Command::Init(options) => init::run(&options),
         Command::List(options) => list::run(&options),
         Command::Mcp(options) => mcp::run(&options),
+        Command::Search(options) => search::run(&options),
         Command::View(options) => view::run(&options),
     };
     let Err(message) = outcome else {
