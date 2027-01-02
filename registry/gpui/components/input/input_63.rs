@@ -204,12 +204,10 @@ impl RenderOnce for Input63 {
         let current = &LEVELS[level];
         let swap = use_swap(window, cx, &level, |level: &usize| *level);
         let swap_rows = swap.rows();
-        let change_password = {
-            move |next_password: String| {
-                let next_level = level_of(&next_password);
-                direction.set(direction_between(level, next_level));
-                password.set(next_password);
-            }
+        let change_password = move |next_password: String| {
+            let next_level = level_of(&next_password);
+            direction.set(direction_between(level, next_level));
+            password.set(next_password);
         };
         div()
             .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())

@@ -959,13 +959,11 @@ impl RenderOnce for InviteSheet {
                 );
             }
         };
-        let commit = {
-            move |text: String| {
-                let added = split_addresses(&text);
-                let merged = merge_addresses(&addresses.peek(), &added);
-                addresses.set(merged);
-                draft.set(String::new());
-            }
+        let commit = move |text: String| {
+            let added = split_addresses(&text);
+            let merged = merge_addresses(&addresses.peek(), &added);
+            addresses.set(merged);
+            draft.set(String::new());
         };
         let remove_email = move |email: String| {
             addresses.write().retain(|item| *item != email);

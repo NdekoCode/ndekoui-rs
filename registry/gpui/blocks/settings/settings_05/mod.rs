@@ -123,122 +123,96 @@ impl RenderOnce for Settings05 {
         let is_sign_out_all_pressed = pressed == Some("sign-out-all");
         let own_sign_out_all_look = pressed_quiet_of(is_sign_out_all_pressed);
 
-        let connect = {
-            move |id: ProviderId| {
-                session.act(SecurityAction::ConnectStarted { id });
-                timeouts.schedule(
-                    {
-                        let session = session;
-                        move || session.act(SecurityAction::Connected { id })
-                    },
-                    CONNECT_MS,
-                );
+        let connect = move |id: ProviderId| {
+            session.act(SecurityAction::ConnectStarted { id });
+            timeouts.schedule(
+                {
+                    let session = session;
+                    move || session.act(SecurityAction::Connected { id })
+                },
+                CONNECT_MS,
+            );
+        };
+
+        let disconnect = move |id: ProviderId| {
+            let current = session.state();
+            let after = reducer(&current, &SecurityAction::DisconnectAsked { id });
+            session.act(SecurityAction::DisconnectAsked { id });
+            if after.confirming_id == Some(id) {
+                let selector = keep_of(id);
+                focus_later(&selector);
             }
         };
 
-        let disconnect = {
-            move |id: ProviderId| {
-                let current = session.state();
-                let after = reducer(&current, &SecurityAction::DisconnectAsked { id });
-                session.act(SecurityAction::DisconnectAsked { id });
-                if after.confirming_id == Some(id) {
-                    let selector = keep_of(id);
-                    focus_later(&selector);
-                }
-            }
+        let confirm_disconnect = move |id: ProviderId| {
+            session.act(SecurityAction::DisconnectConfirmed { id });
+            let selector = provider_action_of(id);
+            focus_later(&selector);
         };
 
-        let confirm_disconnect = {
-            move |id: ProviderId| {
-                session.act(SecurityAction::DisconnectConfirmed { id });
+        let keep = move |_: ()| {
+            let id = session.state().confirming_id;
+            session.act(SecurityAction::DisconnectCancelled);
+            if let Some(id) = id {
                 let selector = provider_action_of(id);
                 focus_later(&selector);
             }
         };
 
-        let keep = {
-            move |_: ()| {
-                let id = session.state().confirming_id;
-                session.act(SecurityAction::DisconnectCancelled);
-                if let Some(id) = id {
-                    let selector = provider_action_of(id);
-                    focus_later(&selector);
-                }
-            }
+        let sign_out = move |id: &'static str| {
+            let current = session.state();
+            let target = focus_after_sign_out_of(&current.devices, id);
+            session.act(SecurityAction::SignedOut { id });
+            focus_later(&target);
         };
 
-        let sign_out = {
-            move |id: &'static str| {
-                let current = session.state();
-                let target = focus_after_sign_out_of(&current.devices, id);
-                session.act(SecurityAction::SignedOut { id });
-                focus_later(&target);
-            }
+        let ask_sign_out_all = move |_: ClickEvent| {
+            session.act(SecurityAction::SignOutAllAsked);
+            focus_later(SIGN_OUT_CANCEL);
         };
 
-        let ask_sign_out_all = {
-            move |_: ClickEvent| {
-                session.act(SecurityAction::SignOutAllAsked);
-                focus_later(SIGN_OUT_CANCEL);
-            }
+        let cancel_sign_out_all = move |_: ()| {
+            session.act(SecurityAction::SignOutAllCancelled);
+            focus_later(SIGN_OUT_ALL);
         };
 
-        let cancel_sign_out_all = {
-            move |_: ()| {
-                session.act(SecurityAction::SignOutAllCancelled);
-                focus_later(SIGN_OUT_ALL);
-            }
+        let confirm_sign_out_all = move |_: ()| {
+            session.act(SecurityAction::SignOutAllConfirmed);
+            focus_later(DEVICE_LIST);
         };
 
-        let confirm_sign_out_all = {
-            move |_: ()| {
-                session.act(SecurityAction::SignOutAllConfirmed);
-                focus_later(DEVICE_LIST);
-            }
-        };
-
-        let switch_two_step = {
-            move |is_on: bool| {
-                let was_asking = session.state().two_step == TwoStep::ConfirmingOff;
-                session.act(SecurityAction::TwoStepSwitched { is_on });
-                if was_asking {
-                    focus_later(TWO_STEP);
-                }
+        let switch_two_step = move |is_on: bool| {
+            let was_asking = session.state().two_step == TwoStep::ConfirmingOff;
+            session.act(SecurityAction::TwoStepSwitched { is_on });
+            if was_asking {
+                focus_later(TWO_STEP);
             }
         };
 
         let change_code = { move |value: String| session.act(SecurityAction::CodeTyped { value }) };
 
-        let finish_verify = {
-            move || {
-                session.act(SecurityAction::Verified);
-                focus_later(TWO_STEP);
+        let finish_verify = move || {
+            session.act(SecurityAction::Verified);
+            focus_later(TWO_STEP);
+        };
+
+        let verify = move |_: ()| {
+            let current = session.state();
+            let after = reducer(&current, &SecurityAction::VerifyPressed);
+            session.act(SecurityAction::VerifyPressed);
+            if after.two_step == TwoStep::Verifying {
+                timeouts.schedule(finish_verify, VERIFY_MS);
             }
         };
 
-        let verify = {
-            move |_: ()| {
-                let current = session.state();
-                let after = reducer(&current, &SecurityAction::VerifyPressed);
-                session.act(SecurityAction::VerifyPressed);
-                if after.two_step == TwoStep::Verifying {
-                    timeouts.schedule(finish_verify, VERIFY_MS);
-                }
-            }
+        let turn_off = move |_: ()| {
+            session.act(SecurityAction::TurnOffConfirmed);
+            focus_later(TWO_STEP);
         };
 
-        let turn_off = {
-            move |_: ()| {
-                session.act(SecurityAction::TurnOffConfirmed);
-                focus_later(TWO_STEP);
-            }
-        };
-
-        let replay = {
-            move |_: ()| {
-                timeouts.clear_all();
-                session.restart();
-            }
+        let replay = move |_: ()| {
+            timeouts.clear_all();
+            session.restart();
         };
 
         ClockGate::new()

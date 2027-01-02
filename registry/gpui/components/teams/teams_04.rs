@@ -126,10 +126,8 @@ impl RenderOnce for MemberRow {
 
         let presence = use_row_presence(window, cx, presence, motion);
         let member_id = member.id;
-        let change_role = {
-            move |role: RoleName| {
-                members.with_mut(|list| with_role(list, member_id, role));
-            }
+        let change_role = move |role: RoleName| {
+            members.with_mut(|list| with_role(list, member_id, role));
         };
         let remove = EventHandler::new(move |()| {
             members.with_mut(|list| list.retain(|candidate| candidate.id != member_id));
@@ -229,10 +227,8 @@ impl RenderOnce for InvitationRow {
         } = self;
 
         let presence = use_row_presence(window, cx, presence, motion);
-        let revoke = {
-            move |_| {
-                invitations.with_mut(|list| list.retain(|candidate| candidate.id != invitation.id));
-            }
+        let revoke = move |_| {
+            invitations.with_mut(|list| list.retain(|candidate| candidate.id != invitation.id));
         };
         let revoke_label = format!("Revoke the invite to {}", invitation.email);
         div()

@@ -172,75 +172,63 @@ impl RenderOnce for AgentOps07 {
         let review_look = pressed_solid_of(is_review_pressed);
         let next_file = next_sample_file_of(&state);
         let act = { move |action: BuilderAction| session.act(action) };
-        let pick_view = {
-            move |value: String| {
-                let Some(picked) = view_of(&value) else {
-                    return;
-                };
-                session.act(BuilderAction::View(picked));
-            }
+        let pick_view = move |value: String| {
+            let Some(picked) = view_of(&value) else {
+                return;
+            };
+            session.act(BuilderAction::View(picked));
         };
-        let add_file = {
-            move |_: ()| {
-                let Some(file) = next_file else {
-                    return;
-                };
-                session.act(BuilderAction::FileAdded);
-                let id = file.id;
-                let mut delay = 0;
-                for progress in UPLOAD_STEPS {
-                    delay += u64::from(UPLOAD_STEP_MS);
-                    let report = {
-                        let session = session;
-                        move || session.act(BuilderAction::FileProgress { id, progress })
-                    };
-                    timeouts.schedule(report, delay);
-                }
-            }
-        };
-        let send = {
-            move |_: ()| {
-                session.act(BuilderAction::ChatSent);
-                let answer = {
+        let add_file = move |_: ()| {
+            let Some(file) = next_file else {
+                return;
+            };
+            session.act(BuilderAction::FileAdded);
+            let id = file.id;
+            let mut delay = 0;
+            for progress in UPLOAD_STEPS {
+                delay += u64::from(UPLOAD_STEP_MS);
+                let report = {
                     let session = session;
-                    move || session.act(BuilderAction::Answered)
+                    move || session.act(BuilderAction::FileProgress { id, progress })
                 };
-                timeouts.schedule(answer, u64::from(ANSWER_MS));
+                timeouts.schedule(report, delay);
             }
         };
-        let open_review = {
-            move |_: ClickEvent| {
-                session.act(BuilderAction::ReviewOpened);
-                let mut delay = 0;
-                for _ in 0..SAMPLE_TICKS {
-                    delay += u64::from(SAMPLE_MS);
-                    let tick = {
-                        let session = session;
-                        move || session.act(BuilderAction::SampleRan)
-                    };
-                    timeouts.schedule(tick, delay);
-                }
-                focus_later("[data-review-first]");
-            }
+        let send = move |_: ()| {
+            session.act(BuilderAction::ChatSent);
+            let answer = {
+                let session = session;
+                move || session.act(BuilderAction::Answered)
+            };
+            timeouts.schedule(answer, u64::from(ANSWER_MS));
         };
-        let close_review = {
-            move |_: ()| {
-                session.act(BuilderAction::ReviewClosed);
-                focus_later("[data-review]");
-            }
-        };
-        let publish = {
-            move |_: ()| {
-                session.act(BuilderAction::Publish);
-                let settle = {
+        let open_review = move |_: ClickEvent| {
+            session.act(BuilderAction::ReviewOpened);
+            let mut delay = 0;
+            for _ in 0..SAMPLE_TICKS {
+                delay += u64::from(SAMPLE_MS);
+                let tick = {
                     let session = session;
-                    move || {
-                        session.act(BuilderAction::PublishSettled);
-                        focus_later("[data-review-first]");
-                    }
+                    move || session.act(BuilderAction::SampleRan)
                 };
-                timeouts.schedule(settle, u64::from(PUBLISH_MS));
+                timeouts.schedule(tick, delay);
             }
+            focus_later("[data-review-first]");
+        };
+        let close_review = move |_: ()| {
+            session.act(BuilderAction::ReviewClosed);
+            focus_later("[data-review]");
+        };
+        let publish = move |_: ()| {
+            session.act(BuilderAction::Publish);
+            let settle = {
+                let session = session;
+                move || {
+                    session.act(BuilderAction::PublishSettled);
+                    focus_later("[data-review-first]");
+                }
+            };
+            timeouts.schedule(settle, u64::from(PUBLISH_MS));
         };
 
         ClockGate::new().is_active(is_in_view).child(

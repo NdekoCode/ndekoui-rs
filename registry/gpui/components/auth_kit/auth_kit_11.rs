@@ -52,40 +52,32 @@ impl RenderOnce for AuthKit11 {
         let has_moved = use_signal(window, cx, || false);
         let email = use_signal(window, cx, String::new);
         let error = use_signal(window, cx, || None::<String>);
-        let finish = {
-            move || {
-                is_sending.set(false);
-                is_sent.set(true);
-            }
+        let finish = move || {
+            is_sending.set(false);
+            is_sent.set(true);
         };
         use_after(window, cx, move || *is_sending.read(), WORK_MS, finish);
 
-        let change_email = {
-            move |text: String| {
-                email.set(text);
-                error.set(None);
-            }
+        let change_email = move |text: String| {
+            email.set(text);
+            error.set(None);
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if *is_sending.peek() {
-                    return;
-                }
-                let problem = email_problem_of(&email.peek());
-                let is_ready = problem.is_none();
-                error.set(problem);
-                is_sending.set(is_ready);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if *is_sending.peek() {
+                return;
             }
+            let problem = email_problem_of(&email.peek());
+            let is_ready = problem.is_none();
+            error.set(problem);
+            is_sending.set(is_ready);
         };
         let resend = move |_: ()| {
             toast::success("Another email would be on its way", ToastOptions::new());
         };
-        let change_address = {
-            move |_: ()| {
-                has_moved.set(true);
-                is_sent.set(false);
-            }
+        let change_address = move |_: ()| {
+            has_moved.set(true);
+            is_sent.set(false);
         };
         let leave = move |_: ()| {
             toast::message("The sign in screen would open here", ToastOptions::new());

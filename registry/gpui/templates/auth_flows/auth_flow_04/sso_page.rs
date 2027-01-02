@@ -62,32 +62,28 @@ impl RenderRoots for SsoPage {
             }
         });
 
-        let test = {
-            move |_: FormEvent| {
-                prevent_default();
-                let is_busy = *is_testing.peek();
-                if is_busy {
-                    return;
-                }
-                let problem = address_problem_of(&address.peek());
-                let has_problem = problem.is_some();
-                error.set(problem);
-                if has_problem {
-                    focus_problem();
-                    return;
-                }
-                is_testing.set(true);
+        let test = move |_: FormEvent| {
+            prevent_default();
+            let is_busy = *is_testing.peek();
+            if is_busy {
+                return;
             }
+            let problem = address_problem_of(&address.peek());
+            let has_problem = problem.is_some();
+            error.set(problem);
+            if has_problem {
+                focus_problem();
+                return;
+            }
+            is_testing.set(true);
         };
 
-        let change = {
-            move |next: bool| {
-                if next {
-                    console.set_sso(true);
-                    return;
-                }
-                console.ask_about(Ask::SingleSignOnOff);
+        let change = move |next: bool| {
+            if next {
+                console.set_sso(true);
+                return;
             }
+            console.ask_about(Ask::SingleSignOnOff);
         };
 
         let can_use = has_verified(&console.domains.read());

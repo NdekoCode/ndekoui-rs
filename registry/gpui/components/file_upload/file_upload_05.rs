@@ -115,13 +115,11 @@ impl RenderOnce for FileUpload05 {
         let has_image = preview_url.is_some();
         let first_error = errors.first().cloned();
         let max_size_text = format_bytes(MAX_SIZE, SIZE_DECIMALS);
-        let remove_image = {
-            move |_| {
-                let Some(id) = image_id.clone() else {
-                    return;
-                };
-                actions.remove_file(&id);
-            }
+        let remove_image = move |_| {
+            let Some(id) = image_id.clone() else {
+                return;
+            };
+            actions.remove_file(&id);
         };
         div()
             .look(Look::new().flex().w_full().flex_col().gap_2())

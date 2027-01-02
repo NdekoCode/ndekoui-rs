@@ -393,85 +393,77 @@ impl RenderOnce for KanbanBoard {
             on_drag_end: spoken_end,
             on_drag_cancel: spoken_cancel,
         };
-        let start = {
-            move |event: DragEvent| {
-                let current = zones.cloned();
-                let held = zone_holding(&current, &event.active);
-                target.set(zone_id_at(&current, held));
-                before.set(Some(current));
-            }
+        let start = move |event: DragEvent| {
+            let current = zones.cloned();
+            let held = zone_holding(&current, &event.active);
+            target.set(zone_id_at(&current, held));
+            before.set(Some(current));
         };
-        let hover = {
-            move |event: DragEvent| {
-                let Some(over) = &event.over else {
-                    return;
-                };
-                let current = zones.cloned();
-                let held = zone_holding(&current, &event.active);
-                let aimed = zone_aimed(&current, &over.id);
-                let Some(id) = zone_id_at(&current, aimed) else {
-                    return;
-                };
-                let is_allowed = aimed == held || is_welcome(&event.active, &id);
-                if !is_allowed {
-                    target.set(None);
-                    refused.set(Some(id));
-                    return;
-                }
-                refused.set(None);
-                target.set(Some(id.clone()));
-                if aimed == held {
-                    return;
-                }
-                has_crossed.set(true);
-                zones.set(carried_across(&current, &event, over));
-                if let Some(on_target) = on_target.clone() {
-                    on_target.call(id);
-                }
-                spawn(settle(has_crossed));
-            }
-        };
-        let finish = {
-            move |event: DragEvent| {
+        let hover = move |event: DragEvent| {
+            let Some(over) = &event.over else {
+                return;
+            };
+            let current = zones.cloned();
+            let held = zone_holding(&current, &event.active);
+            let aimed = zone_aimed(&current, &over.id);
+            let Some(id) = zone_id_at(&current, aimed) else {
+                return;
+            };
+            let is_allowed = aimed == held || is_welcome(&event.active, &id);
+            if !is_allowed {
                 target.set(None);
-                refused.set(None);
-                let Some(before) = std::mem::take(&mut *before.write()) else {
-                    return;
-                };
-                let mut next = zones.cloned();
-                let mut aimed = None;
-                if let Some(over) = &event.over {
-                    next = reordered(&next, &event.active, &over.id);
-                    aimed = zone_aimed(&next, &over.id);
-                }
-                let held = zone_holding(&next, &event.active);
-                zones.set(next.clone());
-                let is_refused = aimed.is_some() && aimed != held;
-                if let (true, Some(on_refuse), Some(id)) =
-                    (is_refused, on_refuse.clone(), zone_id_at(&next, aimed))
-                {
-                    on_refuse.call((event.active.clone(), id));
-                }
-                if next == before {
-                    return;
-                }
-                let to = zone_id_at(&next, held).unwrap_or_default();
-                if let Some(on_drop) = on_drop.clone() {
-                    on_drop.call(Landing {
-                        card: event.active,
-                        to,
-                        before,
-                    });
-                }
+                refused.set(Some(id));
+                return;
+            }
+            refused.set(None);
+            target.set(Some(id.clone()));
+            if aimed == held {
+                return;
+            }
+            has_crossed.set(true);
+            zones.set(carried_across(&current, &event, over));
+            if let Some(on_target) = on_target.clone() {
+                on_target.call(id);
+            }
+            spawn(settle(has_crossed));
+        };
+        let finish = move |event: DragEvent| {
+            target.set(None);
+            refused.set(None);
+            let Some(before) = std::mem::take(&mut *before.write()) else {
+                return;
+            };
+            let mut next = zones.cloned();
+            let mut aimed = None;
+            if let Some(over) = &event.over {
+                next = reordered(&next, &event.active, &over.id);
+                aimed = zone_aimed(&next, &over.id);
+            }
+            let held = zone_holding(&next, &event.active);
+            zones.set(next.clone());
+            let is_refused = aimed.is_some() && aimed != held;
+            if let (true, Some(on_refuse), Some(id)) =
+                (is_refused, on_refuse.clone(), zone_id_at(&next, aimed))
+            {
+                on_refuse.call((event.active.clone(), id));
+            }
+            if next == before {
+                return;
+            }
+            let to = zone_id_at(&next, held).unwrap_or_default();
+            if let Some(on_drop) = on_drop.clone() {
+                on_drop.call(Landing {
+                    card: event.active,
+                    to,
+                    before,
+                });
             }
         };
-        let cancel = {
-            move |_: DragEvent| {
-                target.set(None);
-                refused.set(None);
-                if let Some(before) = std::mem::take(&mut *before.write()) {
-                    zones.set(before);
-                }
+        let cancel = move |_: DragEvent| {
+            target.set(None);
+            refused.set(None);
+            if let Some(before) = std::mem::take(&mut *before.write()) {
+                zones.set(before);
             }
         };
         let overlay = use_callback(window, cx, {

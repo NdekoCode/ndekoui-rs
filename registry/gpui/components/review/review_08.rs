@@ -1382,42 +1382,36 @@ impl RenderOnce for Review08 {
         let branch_count = AGENTS.len();
         let labels = merge_labels_of(writing_count, open_count, branch_count);
         let merged_presence = use_presence(window, cx, is_merged, rise);
-        let settle = {
-            move |(file_id, choice): (&'static str, &'static str)| {
-                let settlement = Settlement { choice };
-                let mut current = settlements.write();
-                current.retain(|(id, _)| *id != file_id);
-                current.push((file_id, settlement));
-                notice.set(settle_notice_of(file_id, choice));
-            }
+        let settle = move |(file_id, choice): (&'static str, &'static str)| {
+            let settlement = Settlement { choice };
+            let mut current = settlements.write();
+            current.retain(|(id, _)| *id != file_id);
+            current.push((file_id, settlement));
+            notice.set(settle_notice_of(file_id, choice));
         };
-        let merge = {
-            move |_: ClickEvent| {
-                if !can_merge {
-                    return;
+        let merge = move |_: ClickEvent| {
+            if !can_merge {
+                return;
+            }
+            merge_state.set(MorphState::Busy);
+            let finish = {
+                let branch_count = branch_count;
+                let merge_state = merge_state;
+                let notice = notice;
+                move || {
+                    merge_state.set(MorphState::Done);
+                    let branches = count_of(branch_count, "branch", Some("branches"));
+                    notice.set(format!("Merged {branches} into main"));
                 }
-                merge_state.set(MorphState::Busy);
-                let finish = {
-                    let branch_count = branch_count;
-                    let merge_state = merge_state;
-                    let notice = notice;
-                    move || {
-                        merge_state.set(MorphState::Done);
-                        let branches = count_of(branch_count, "branch", Some("branches"));
-                        notice.set(format!("Merged {branches} into main"));
-                    }
-                };
-                timeouts.schedule(finish, MERGING_MS);
-            }
+            };
+            timeouts.schedule(finish, MERGING_MS);
         };
-        let replay = {
-            move |()| {
-                timeouts.clear_all();
-                settlements.set(Settlements::new());
-                merge_state.set(MorphState::Idle);
-                notice.set(String::new());
-                restart.call(());
-            }
+        let replay = move |()| {
+            timeouts.clear_all();
+            settlements.set(Settlements::new());
+            merge_state.set(MorphState::Idle);
+            notice.set(String::new());
+            restart.call(());
         };
         div()
             .look(cn([

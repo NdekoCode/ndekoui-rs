@@ -99,15 +99,13 @@ fn employee_head(
     sorting: Signal<Sorting>,
 ) -> AnyElement {
     let direction = direction_in(sorting(), column);
-    let toggle_sorting = {
-        move |_| {
-            let first = first_sort_of(column);
-            let next = next_sort_of(direction, first, false);
-            let Some(next) = next else {
-                return;
-            };
-            sorting.set((column, next));
-        }
+    let toggle_sorting = move |_| {
+        let first = first_sort_of(column);
+        let next = next_sort_of(direction, first, false);
+        let Some(next) = next else {
+            return;
+        };
+        sorting.set((column, next));
     };
     let own_head_look = cn([head_look(), align_look_of(column)]);
     let button_look = cn([sort_button_look(), sort_button_order_of(column)]);

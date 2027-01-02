@@ -1972,39 +1972,37 @@ impl RenderOnce for TimeAxis {
                 PointerStep::Hover | PointerStep::Leave => {}
             }
         };
-        let zoom_from_keys = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                let is_zoom_in = key == "+" || key == "=";
-                if is_zoom_in {
-                    prevent_default();
-                    let next = zoomed_in(time_window, horizon);
+        let zoom_from_keys = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            let is_zoom_in = key == "+" || key == "=";
+            if is_zoom_in {
+                prevent_default();
+                let next = zoomed_in(time_window, horizon);
+                zoom_to(next);
+                return;
+            }
+            if key == "-" {
+                prevent_default();
+                let next = zoomed_out(time_window, horizon);
+                if let Some(next) = next {
                     zoom_to(next);
                     return;
                 }
-                if key == "-" {
-                    prevent_default();
-                    let next = zoomed_out(time_window, horizon);
-                    if let Some(next) = next {
-                        zoom_to(next);
-                        return;
-                    }
-                    on_zoom.call((None, ZOOM_RESET.to_string()));
-                    return;
-                }
-                let is_pan = key == "ArrowLeft" || key == "ArrowRight";
-                if is_pan && is_zoomed {
-                    prevent_default();
-                    let direction = pan_direction_of(&key);
-                    let next = panned(time_window, direction, horizon);
-                    zoom_to(next);
-                    return;
-                }
-                let is_reset = key == "0" || key == "Escape";
-                if is_reset && is_zoomed {
-                    prevent_default();
-                    on_zoom.call((None, ZOOM_RESET.to_string()));
-                }
+                on_zoom.call((None, ZOOM_RESET.to_string()));
+                return;
+            }
+            let is_pan = key == "ArrowLeft" || key == "ArrowRight";
+            if is_pan && is_zoomed {
+                prevent_default();
+                let direction = pan_direction_of(&key);
+                let next = panned(time_window, direction, horizon);
+                zoom_to(next);
+                return;
+            }
+            let is_reset = key == "0" || key == "Escape";
+            if is_reset && is_zoomed {
+                prevent_default();
+                on_zoom.call((None, ZOOM_RESET.to_string()));
             }
         };
         let marks = ticks.iter().map(|tick| {

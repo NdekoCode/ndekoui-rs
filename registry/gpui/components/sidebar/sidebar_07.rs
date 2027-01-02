@@ -75,22 +75,18 @@ impl RenderOnce for Sidebar07 {
         let active = use_signal(window, cx, || "calendar".to_string());
         let is_searching = use_signal(window, cx, || false);
         let recent = use_signal(window, cx, || vec!["reports", "files"]);
-        let open_page = {
-            move |id: &'static str| {
-                let next = with_recent(&recent.peek(), id);
-                recent.set(next);
-                active.set(id.to_string());
-                is_searching.set(false);
-            }
+        let open_page = move |id: &'static str| {
+            let next = with_recent(&recent.peek(), id);
+            recent.set(next);
+            active.set(id.to_string());
+            is_searching.set(false);
         };
-        let follow_shortcut = {
-            move |event: KeyDownEvent| {
-                if !is_search_shortcut(&event) {
-                    return;
-                }
-                prevent_default();
-                is_searching.set(true);
+        let follow_shortcut = move |event: KeyDownEvent| {
+            if !is_search_shortcut(&event) {
+                return;
             }
+            prevent_default();
+            is_searching.set(true);
         };
         DemoFrame::new()
             .child(

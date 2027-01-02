@@ -171,49 +171,45 @@ impl RenderOnce for Auth07 {
             }
         });
 
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if is_checking() {
-                    return;
-                }
-                let current = *stage.peek();
-                let has_problem = match current {
-                    Stage::Email => {
-                        let problem = email_problem_of(&email.peek());
-                        email_error.set(problem.clone());
-                        problem.is_some()
-                    }
-                    Stage::Known => {
-                        let problem = required_problem_of(&password.peek(), "Enter your password");
-                        password_error.set(problem.clone());
-                        problem.is_some()
-                    }
-                    _ => {
-                        let name_problem = required_problem_of(&name.peek(), "Enter your name");
-                        let password_problem = password_problem_of(&password.peek());
-                        let has_name_problem = name_problem.is_some();
-                        let has_password_problem = password_problem.is_some();
-                        name_error.set(name_problem);
-                        password_error.set(password_problem);
-                        has_name_problem || has_password_problem
-                    }
-                };
-                if has_problem {
-                    focus_problem();
-                    return;
-                }
-                is_checking.set(true);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if is_checking() {
+                return;
             }
+            let current = *stage.peek();
+            let has_problem = match current {
+                Stage::Email => {
+                    let problem = email_problem_of(&email.peek());
+                    email_error.set(problem.clone());
+                    problem.is_some()
+                }
+                Stage::Known => {
+                    let problem = required_problem_of(&password.peek(), "Enter your password");
+                    password_error.set(problem.clone());
+                    problem.is_some()
+                }
+                _ => {
+                    let name_problem = required_problem_of(&name.peek(), "Enter your name");
+                    let password_problem = password_problem_of(&password.peek());
+                    let has_name_problem = name_problem.is_some();
+                    let has_password_problem = password_problem.is_some();
+                    name_error.set(name_problem);
+                    password_error.set(password_problem);
+                    has_name_problem || has_password_problem
+                }
+            };
+            if has_problem {
+                focus_problem();
+                return;
+            }
+            is_checking.set(true);
         };
 
-        let back_to_email = {
-            move || {
-                password.set(String::new());
-                password_error.set(None);
-                name_error.set(None);
-                stage.set(Stage::Email);
-            }
+        let back_to_email = move || {
+            password.set(String::new());
+            password_error.set(None);
+            name_error.set(None);
+            stage.set(Stage::Email);
         };
 
         let current = stage();

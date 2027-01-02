@@ -1541,12 +1541,10 @@ impl RenderOnce for SegmentedChoice {
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let travel = thumb_travel_of(should_reduce_motion());
         let thumb = use_travel_group(window, cx);
-        let change_value = {
-            move |next: String| {
-                let found = options.iter().find(|option| option.value == next);
-                if let Some(option) = found {
-                    on_value_change.call(option.value);
-                }
+        let change_value = move |next: String| {
+            let found = options.iter().find(|option| option.value == next);
+            if let Some(option) = found {
+                on_value_change.call(option.value);
             }
         };
         RadioGroupPrimitive::new()
@@ -1904,15 +1902,13 @@ impl RenderOnce for SelectRow {
         } = self;
 
         let label_id = use_id(window, cx);
-        let change_value = {
-            move |next: Option<String>| {
-                let Some(next) = next else {
-                    return;
-                };
-                let found = options.iter().find(|option| option.value == next);
-                if let Some(option) = found {
-                    on_value_change.call(option.value);
-                }
+        let change_value = move |next: Option<String>| {
+            let Some(next) = next else {
+                return;
+            };
+            let found = options.iter().find(|option| option.value == next);
+            if let Some(option) = found {
+                on_value_change.call(option.value);
             }
         };
         let picked = Some(value.to_string());

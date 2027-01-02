@@ -551,46 +551,42 @@ impl RenderOnce for AutonomyDial {
         });
 
         let area = use_pointer_area(window, cx);
-        let start_drag = {
-            move |client_x: f64| {
-                share.stop();
-                is_dragging.set(true);
-                is_grabbing.set(true);
-                has_lifted.set(true);
-                focus_knob(knob);
-                let mounted = track.peek().clone();
-                spawn({
-                    let is_dragging = is_dragging;
-                    let share = share;
-                    let track_box = track_box;
-                    async move {
-                        let found = track_box_of(mounted).await;
-                        let Some(found) = found else {
-                            return;
-                        };
-                        track_box.set(Some(found));
-                        let is_dragged = *is_dragging.peek();
-                        if !is_dragged {
-                            return;
-                        }
-                        let next = share_at(found, client_x);
-                        share.set(next);
+        let start_drag = move |client_x: f64| {
+            share.stop();
+            is_dragging.set(true);
+            is_grabbing.set(true);
+            has_lifted.set(true);
+            focus_knob(knob);
+            let mounted = track.peek().clone();
+            spawn({
+                let is_dragging = is_dragging;
+                let share = share;
+                let track_box = track_box;
+                async move {
+                    let found = track_box_of(mounted).await;
+                    let Some(found) = found else {
+                        return;
+                    };
+                    track_box.set(Some(found));
+                    let is_dragged = *is_dragging.peek();
+                    if !is_dragged {
+                        return;
                     }
-                });
-            }
-        };
-        let move_drag = {
-            move |client_x: f64| {
-                let is_dragged = *is_dragging.peek();
-                if !is_dragged {
-                    return;
+                    let next = share_at(found, client_x);
+                    share.set(next);
                 }
-                let Some(found) = *track_box.peek() else {
-                    return;
-                };
-                let next = share_at(found, client_x);
-                share.set(next);
+            });
+        };
+        let move_drag = move |client_x: f64| {
+            let is_dragged = *is_dragging.peek();
+            if !is_dragged {
+                return;
             }
+            let Some(found) = *track_box.peek() else {
+                return;
+            };
+            let next = share_at(found, client_x);
+            share.set(next);
         };
         let end_drag = {
             let on_value_change = on_value_change.clone();
@@ -852,22 +848,20 @@ impl RenderOnce for ToolRow {
             }
         };
         let cancel_auto = { move |_: ClickEvent| is_confirming.set(false) };
-        let change_follows = {
-            move |checked: bool| {
-                is_confirming.set(false);
-                if checked {
-                    on_change.call(ToolRule {
-                        follows_default: true,
-                        ..rule
-                    });
-                    return;
-                }
+        let change_follows = move |checked: bool| {
+            is_confirming.set(false);
+            if checked {
                 on_change.call(ToolRule {
-                    follows_default: false,
-                    level: effective,
+                    follows_default: true,
                     ..rule
                 });
+                return;
             }
+            on_change.call(ToolRule {
+                follows_default: false,
+                level: effective,
+                ..rule
+            });
         };
         let tool_label = rule.label;
         let segments_label = format!("{tool_label}: how much it may do on its own");
@@ -1218,25 +1212,19 @@ impl RenderOnce for Review03 {
         let rules = use_signal(window, cx, initial_rules);
         let message = use_signal(window, cx, String::new);
         let dial = use_dial_handle(window, cx);
-        let change_default = {
-            move |level: AutonomyLevel| {
-                default_level.set(level);
-                let stop = stop_label_of(level);
-                message.set(format!("Default set to {stop}"));
-            }
+        let change_default = move |level: AutonomyLevel| {
+            default_level.set(level);
+            let stop = stop_label_of(level);
+            message.set(format!("Default set to {stop}"));
         };
-        let change_rule = {
-            move |next: ToolRule| {
-                rules.with_mut(|current| replace_rule(current, next));
-                let current_default = *default_level.peek();
-                message.set(rule_announcement_of(&next, current_default));
-            }
+        let change_rule = move |next: ToolRule| {
+            rules.with_mut(|current| replace_rule(current, next));
+            let current_default = *default_level.peek();
+            message.set(rule_announcement_of(&next, current_default));
         };
-        let reset_demo = {
-            move || {
-                default_level.set(START_LEVEL);
-                rules.set(initial_rules());
-            }
+        let reset_demo = move || {
+            default_level.set(START_LEVEL);
+            rules.set(initial_rules());
         };
         let steps = vec![
             AutoplayStep::new(1600.0, move || dial.move_to(AutonomyLevel::Auto)),

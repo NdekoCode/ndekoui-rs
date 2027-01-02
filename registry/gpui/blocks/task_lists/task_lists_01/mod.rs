@@ -428,12 +428,10 @@ impl RenderOnce for TaskLists01 {
             }
         });
         let cancel_draft = EventHandler::new(move |()| draft_status.set(None));
-        let toggle_filter = {
-            move |(key, value, is_included): (FilterKey, &'static str, bool)| {
-                filters.with_mut(|current| {
-                    *current = toggled_filters(current, key, value, is_included);
-                });
-            }
+        let toggle_filter = move |(key, value, is_included): (FilterKey, &'static str, bool)| {
+            filters.with_mut(|current| {
+                *current = toggled_filters(current, key, value, is_included);
+            });
         };
         let clear_filters = EventHandler::new({
             move |()| {

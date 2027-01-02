@@ -705,20 +705,18 @@ impl RenderOnce for QueuedCard {
                 });
             }
         });
-        let end_edit = {
-            move |should_save: bool| {
-                let editing = is_editing;
-                let is_open = *editing.peek();
-                if !is_open {
-                    return;
-                }
-                wants_focus.set(true);
-                editing.set(false);
-                let trimmed = draft.peek().trim().to_string();
-                let can_save = should_save && !trimmed.is_empty();
-                if can_save {
-                    on_edit.call((item_id.cloned(), trimmed));
-                }
+        let end_edit = move |should_save: bool| {
+            let editing = is_editing;
+            let is_open = *editing.peek();
+            if !is_open {
+                return;
+            }
+            wants_focus.set(true);
+            editing.set(false);
+            let trimmed = draft.peek().trim().to_string();
+            let can_save = should_save && !trimmed.is_empty();
+            if can_save {
+                on_edit.call((item_id.cloned(), trimmed));
             }
         };
         let handle_field_keys = {
@@ -760,55 +758,53 @@ impl RenderOnce for QueuedCard {
             }
         };
         let key_id = item.id.clone();
-        let handle_row_key_down = {
-            move |event: KeyDownEvent| {
-                let is_on_row = *is_row_focused.peek();
-                if !is_on_row {
-                    return;
-                }
-                let key = html::key_of(&event).to_string();
-                let modifiers = event.keystroke.modifiers;
-                let is_alt = modifiers.alt;
-                let is_control = modifiers.control;
-                let is_meta = modifiers.platform;
-                let has_modifier = is_alt || is_control || is_meta;
-                let grabbed = *grabbed_at.peek();
-                let press = ReorderKeyPress {
-                    key: &key,
-                    has_modifier,
-                    is_repeat: event.is_held,
-                    is_grabbed: grabbed.is_some(),
-                    is_right_to_left: IS_RIGHT_TO_LEFT,
-                };
-                let action = reorder_key_action(press, DragAxis::Y, index, count);
-                let move_row = |target: usize| {
-                    is_moving.set(true);
-                    on_reorder.call((index, target));
-                    row_focus.set(Some(key_id.clone()));
-                };
-                match action {
-                    ReorderKeyAction::Pass => return,
-                    ReorderKeyAction::Hold => {}
-                    ReorderKeyAction::Grab => grabbed_at.set(Some(index)),
-                    ReorderKeyAction::Drop => grabbed_at.set(None),
-                    ReorderKeyAction::Restore => {
-                        grabbed_at.set(None);
-                        let from = grabbed.unwrap_or(index);
-                        let has_moved = from != index;
-                        if has_moved {
-                            move_row(from);
-                        }
-                    }
-                    ReorderKeyAction::Move(target) => move_row(target),
-                    ReorderKeyAction::Focus(target) => {
-                        let all = queue.peek();
-                        let neighbour = all.get(target);
-                        let neighbour_id = neighbour.map(|item| item.id.clone());
-                        row_focus.set(neighbour_id);
-                    }
-                }
-                prevent_default();
+        let handle_row_key_down = move |event: KeyDownEvent| {
+            let is_on_row = *is_row_focused.peek();
+            if !is_on_row {
+                return;
             }
+            let key = html::key_of(&event).to_string();
+            let modifiers = event.keystroke.modifiers;
+            let is_alt = modifiers.alt;
+            let is_control = modifiers.control;
+            let is_meta = modifiers.platform;
+            let has_modifier = is_alt || is_control || is_meta;
+            let grabbed = *grabbed_at.peek();
+            let press = ReorderKeyPress {
+                key: &key,
+                has_modifier,
+                is_repeat: event.is_held,
+                is_grabbed: grabbed.is_some(),
+                is_right_to_left: IS_RIGHT_TO_LEFT,
+            };
+            let action = reorder_key_action(press, DragAxis::Y, index, count);
+            let move_row = |target: usize| {
+                is_moving.set(true);
+                on_reorder.call((index, target));
+                row_focus.set(Some(key_id.clone()));
+            };
+            match action {
+                ReorderKeyAction::Pass => return,
+                ReorderKeyAction::Hold => {}
+                ReorderKeyAction::Grab => grabbed_at.set(Some(index)),
+                ReorderKeyAction::Drop => grabbed_at.set(None),
+                ReorderKeyAction::Restore => {
+                    grabbed_at.set(None);
+                    let from = grabbed.unwrap_or(index);
+                    let has_moved = from != index;
+                    if has_moved {
+                        move_row(from);
+                    }
+                }
+                ReorderKeyAction::Move(target) => move_row(target),
+                ReorderKeyAction::Focus(target) => {
+                    let all = queue.peek();
+                    let neighbour = all.get(target);
+                    let neighbour_id = neighbour.map(|item| item.id.clone());
+                    row_focus.set(neighbour_id);
+                }
+            }
+            prevent_default();
         };
         let focus_id = item.id.clone();
         let is_tab_stop = tab_stop.as_deref() == Some(item.id.as_str());
@@ -1590,17 +1586,15 @@ impl RenderOnce for Prompt09 {
             prevent_default();
             submit.call(());
         };
-        let handle_escape = {
-            move |event: KeyDownEvent| {
-                let is_escape = html::key_of(&event) == WebKey::Escape;
-                let is_under_way = streaming_of(&messages.peek()).is_some();
-                let is_stoppable = is_escape && is_under_way;
-                if !is_stoppable {
-                    return;
-                }
-                prevent_default();
-                stop.call(());
+        let handle_escape = move |event: KeyDownEvent| {
+            let is_escape = html::key_of(&event) == WebKey::Escape;
+            let is_under_way = streaming_of(&messages.peek()).is_some();
+            let is_stoppable = is_escape && is_under_way;
+            if !is_stoppable {
+                return;
             }
+            prevent_default();
+            stop.call(());
         };
         let restart = use_callback(window, cx, {
             move |()| {

@@ -291,20 +291,16 @@ impl RenderRoots for ChunkView {
         let label = use_signal(window, cx, || change_label_of(&chunk));
         let removed = use_signal(window, cx, || chunk.removed.clone());
         let added = use_signal(window, cx, || chunk.added.clone());
-        let reopen = {
-            move || {
-                review.write().reopen(index);
-                settle_focus(&base.peek(), Some(index));
-            }
+        let reopen = move || {
+            review.write().reopen(index);
+            settle_focus(&base.peek(), Some(index));
         };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                let is_press = key == "Enter" || key == " ";
-                if is_press {
-                    prevent_default();
-                    reopen();
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            let is_press = key == "Enter" || key == " ";
+            if is_press {
+                prevent_default();
+                reopen();
             }
         };
         Roots::new()
@@ -385,36 +381,28 @@ impl RenderOnce for DiffViewer03 {
         let count = review.peek().chunks.len();
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
-        let answer = {
-            move |answer: Answer| {
-                review.write().answer(answer);
+        let answer = move |answer: Answer| {
+            review.write().answer(answer);
+            settle_focus(&base.peek(), review.peek().lit);
+        };
+        let accept_rest = move |_: ClickEvent| {
+            review.write().answer_all(Answer::Taken);
+            settle_focus(&base.peek(), None);
+        };
+        let start_again = move |_: ClickEvent| {
+            review.set(Review::new());
+            settle_focus(&base.peek(), review.peek().lit);
+        };
+        let press_key = move |event: KeyDownEvent| {
+            let has_modifier =
+                event.keystroke.modifiers.platform || event.keystroke.modifiers.control;
+            if has_modifier {
+                return;
+            }
+            let is_handled = review.write().press(&html::key_of(&event).to_string());
+            if is_handled {
+                prevent_default();
                 settle_focus(&base.peek(), review.peek().lit);
-            }
-        };
-        let accept_rest = {
-            move |_: ClickEvent| {
-                review.write().answer_all(Answer::Taken);
-                settle_focus(&base.peek(), None);
-            }
-        };
-        let start_again = {
-            move |_: ClickEvent| {
-                review.set(Review::new());
-                settle_focus(&base.peek(), review.peek().lit);
-            }
-        };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let has_modifier =
-                    event.keystroke.modifiers.platform || event.keystroke.modifiers.control;
-                if has_modifier {
-                    return;
-                }
-                let is_handled = review.write().press(&html::key_of(&event).to_string());
-                if is_handled {
-                    prevent_default();
-                    settle_focus(&base.peek(), review.peek().lit);
-                }
             }
         };
         html::tag()

@@ -96,50 +96,40 @@ impl RenderOnce for AuthKit12 {
         let repeat = use_signal(window, cx, String::new);
         let repeat_error = use_signal(window, cx, || None::<String>);
         let signs_out = use_signal(window, cx, || true);
-        let finish = {
-            move || {
-                is_saving.set(false);
-                is_done.set(true);
-            }
+        let finish = move || {
+            is_saving.set(false);
+            is_done.set(true);
         };
         use_after(window, cx, move || *is_saving.read(), WORK_MS, finish);
 
-        let change_password = {
-            move |text: String| {
-                let problem = early_problem_of(&text, &repeat.peek());
-                password.set(text);
-                password_error.set(None);
-                repeat_error.set(problem);
-            }
+        let change_password = move |text: String| {
+            let problem = early_problem_of(&text, &repeat.peek());
+            password.set(text);
+            password_error.set(None);
+            repeat_error.set(problem);
         };
-        let change_repeat = {
-            move |text: String| {
-                let problem = early_problem_of(&password.peek(), &text);
-                repeat.set(text);
-                repeat_error.set(problem);
-            }
+        let change_repeat = move |text: String| {
+            let problem = early_problem_of(&password.peek(), &text);
+            repeat.set(text);
+            repeat_error.set(problem);
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if *is_saving.peek() {
-                    return;
-                }
-                let password_problem = password_problem_of(&password.peek());
-                let repeat_problem = repeat_problem_of(&password.peek(), &repeat.peek());
-                let has_password = password_problem.is_none();
-                let has_repeat = repeat_problem.is_none();
-                password_error.set(password_problem);
-                repeat_error.set(repeat_problem);
-                is_saving.set(has_password && has_repeat);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if *is_saving.peek() {
+                return;
             }
+            let password_problem = password_problem_of(&password.peek());
+            let repeat_problem = repeat_problem_of(&password.peek(), &repeat.peek());
+            let has_password = password_problem.is_none();
+            let has_repeat = repeat_problem.is_none();
+            password_error.set(password_problem);
+            repeat_error.set(repeat_problem);
+            is_saving.set(has_password && has_repeat);
         };
-        let start_over = {
-            move |_: ()| {
-                password.set(String::new());
-                repeat.set(String::new());
-                is_done.set(false);
-            }
+        let start_over = move |_: ()| {
+            password.set(String::new());
+            repeat.set(String::new());
+            is_done.set(false);
         };
 
         let rules = rules_of(&password.read(), EMAIL);

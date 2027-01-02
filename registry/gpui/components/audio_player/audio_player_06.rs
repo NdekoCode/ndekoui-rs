@@ -140,12 +140,10 @@ impl RenderOnce for QueueRow {
 
         let sortable = use_sortable(window, cx, track.id.to_string(), Some(TRAVEL));
         let is_current = playlist.is_current(track);
-        let remove = {
-            move |_| {
-                let order = playlist.order;
-                let kept = order_without(&order.peek(), track);
-                order.set(kept);
-            }
+        let remove = move |_| {
+            let order = playlist.order;
+            let kept = order_without(&order.peek(), track);
+            order.set(kept);
         };
         div()
             .look(cn([layer_look_of(sortable.is_dragging()), row_look()]))
@@ -221,19 +219,15 @@ impl RenderOnce for AudioPlayer06 {
         let tracks = order();
         let has_only_current = tracks.len() <= 1;
         let is_whole = tracks.len() == TRACKS.len();
-        let move_track = {
-            move |event: DragEvent| {
-                let moved = moved_order_of(&order.peek(), &event);
-                if let Some(moved) = moved {
-                    order.set(moved);
-                }
+        let move_track = move |event: DragEvent| {
+            let moved = moved_order_of(&order.peek(), &event);
+            if let Some(moved) = moved {
+                order.set(moved);
             }
         };
-        let clear = {
-            move |_| {
-                let current = *playlist.current.peek();
-                order.set(vec![current]);
-            }
+        let clear = move |_| {
+            let current = *playlist.current.peek();
+            order.set(vec![current]);
         };
         let restore = move |_| order.set(TRACKS.to_vec());
         div()

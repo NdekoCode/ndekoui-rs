@@ -392,15 +392,13 @@ impl RenderOnce for Trading19 {
         let entries = entries_of(sector());
         let tiles = tiles_of(&entries, width, height);
         let reading = picked().map(|entry| entry_words_of(&entry));
-        let press = {
-            move |entry: Entry| {
-                if sector().is_none() {
-                    picked.set(None);
-                    sector.set(Some(entry.name));
-                    return;
-                }
-                picked.set(Some(entry));
+        let press = move |entry: Entry| {
+            if sector().is_none() {
+                picked.set(None);
+                sector.set(Some(entry.name));
+                return;
             }
+            picked.set(Some(entry));
         };
         Panel::new()
             .look(Look::new().max_w(rems(48.0)))

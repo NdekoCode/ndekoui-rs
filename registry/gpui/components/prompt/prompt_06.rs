@@ -1671,11 +1671,9 @@ fn review_actions(
 fn ask_form(rewriter: Rewriter, pressed: Option<&'static str>, typed: String) -> AnyElement {
     let instruction = rewriter.instruction;
     let cannot_send = typed.trim().is_empty();
-    let submit = {
-        move |_: FormEvent| {
-            prevent_default();
-            rewriter.submit_field();
-        }
+    let submit = move |_: FormEvent| {
+        prevent_default();
+        rewriter.submit_field();
     };
     div()
         .look(Look::new().flex().flex_col().gap_1p5())

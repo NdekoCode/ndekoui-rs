@@ -348,18 +348,14 @@ impl RenderOnce for AuthKit41 {
         let open = use_signal(window, cx, || Some("ev-7"));
         let shown = shown_of(&search.read(), &kind.read(), &actor.read());
         let shown_count = shown.len();
-        let change_actor = {
-            move |value: Option<String>| {
-                let next = value.unwrap_or_else(|| ALL.to_string());
-                actor.set(next);
-            }
+        let change_actor = move |value: Option<String>| {
+            let next = value.unwrap_or_else(|| ALL.to_string());
+            actor.set(next);
         };
-        let clear = {
-            move |_: ClickEvent| {
-                search.set(String::new());
-                kind.set(ALL.to_string());
-                actor.set(ALL.to_string());
-            }
+        let clear = move |_: ClickEvent| {
+            search.set(String::new());
+            kind.set(ALL.to_string());
+            actor.set(ALL.to_string());
         };
 
         AccountPanel::new()

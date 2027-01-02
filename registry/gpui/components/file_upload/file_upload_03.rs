@@ -115,13 +115,11 @@ impl RenderOnce for FileUpload03 {
         let file_name = name_of(&files);
         let image_id = id_of(&files);
         let has_image = preview_url.is_some();
-        let remove_image = {
-            move |_| {
-                let Some(id) = image_id.clone() else {
-                    return;
-                };
-                actions.remove_file(&id);
-            }
+        let remove_image = move |_| {
+            let Some(id) = image_id.clone() else {
+                return;
+            };
+            actions.remove_file(&id);
         };
         div()
             .look(Look::new().flex().flex_col().items_center().gap_2())

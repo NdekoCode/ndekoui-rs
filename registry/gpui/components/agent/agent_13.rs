@@ -905,23 +905,19 @@ impl RenderOnce for Agent13 {
         let can_replay = has_signed_in && is_settled;
         let announcement = announcement_of(&state);
         let spoken = spoken_unless(is_autoplaying, &announcement).to_string();
-        let reconnect = {
-            move |server_id: &'static str| {
-                session.act(ServersAction::Reconnect(server_id));
-                timeouts.schedule(
-                    {
-                        let session = session;
-                        move || session.act(ServersAction::Settle(server_id))
-                    },
-                    SIGN_IN_MS as u64,
-                );
-            }
+        let reconnect = move |server_id: &'static str| {
+            session.act(ServersAction::Reconnect(server_id));
+            timeouts.schedule(
+                {
+                    let session = session;
+                    move || session.act(ServersAction::Settle(server_id))
+                },
+                SIGN_IN_MS as u64,
+            );
         };
-        let replay = {
-            move |_: ()| {
-                timeouts.clear_all();
-                session.restart();
-            }
+        let replay = move |_: ()| {
+            timeouts.clear_all();
+            session.restart();
         };
         let kept = use_kept_height(window, cx);
         div()
@@ -1048,15 +1044,13 @@ impl RenderOnce for ToolServers {
             ..
         } = self;
 
-        let toggle = {
-            move |server_id: &'static str| {
-                let is_open = open_id == Some(server_id);
-                if is_open {
-                    on_open_change.call(None);
-                    return;
-                }
-                on_open_change.call(Some(server_id));
+        let toggle = move |server_id: &'static str| {
+            let is_open = open_id == Some(server_id);
+            if is_open {
+                on_open_change.call(None);
+                return;
             }
+            on_open_change.call(Some(server_id));
         };
         let caller_looks = look.unwrap_or_default();
         let looks = cn([

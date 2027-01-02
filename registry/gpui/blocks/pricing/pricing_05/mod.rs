@@ -115,14 +115,12 @@ impl RenderOnce for Pricing05 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let period = use_signal(window, cx, || BillingPeriod::Monthly);
         let announcement = use_signal(window, cx, String::new);
-        let change_period = {
-            move |value: String| {
-                let Some(next) = period_of_value(&value) else {
-                    return;
-                };
-                period.set(next);
-                announcement.set(announcement_of(next));
-            }
+        let change_period = move |value: String| {
+            let Some(next) = period_of_value(&value) else {
+                return;
+            };
+            period.set(next);
+            announcement.set(announcement_of(next));
         };
         let start_over = { move || period.set(BillingPeriod::Monthly) };
         let steps = vec![

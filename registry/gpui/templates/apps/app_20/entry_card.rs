@@ -120,17 +120,13 @@ impl RenderOnce for EntryForm {
         let error = journal.read().error.clone();
         let has_saved = journal.read().day().mood.is_some();
         let picked = draft.mood.map_or("", Mood::label);
-        let save = {
-            move |_: FormEvent| {
-                prevent_default();
-                journal.write().save();
-            }
+        let save = move |_: FormEvent| {
+            prevent_default();
+            journal.write().save();
         };
-        let change_sleep = {
-            move |values: Vec<f64>| {
-                if let Some(hours) = values.first() {
-                    journal.write().draft.sleep = *hours;
-                }
+        let change_sleep = move |values: Vec<f64>| {
+            if let Some(hours) = values.first() {
+                journal.write().draft.sleep = *hours;
             }
         };
         control::form(

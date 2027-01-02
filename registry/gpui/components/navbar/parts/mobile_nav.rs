@@ -259,17 +259,15 @@ impl RenderOnce for MobileNavLink {
         } = self;
 
         let close_menu = try_use_context::<CloseMenu>(window, cx);
-        let follow = {
-            move |_: ClickEvent| {
-                if is_placeholder_href(href) {
-                    prevent_default();
-                }
-                if let Some(on_click) = on_click.clone() {
-                    on_click.call(());
-                }
-                if let Some(CloseMenu(close)) = close_menu.clone() {
-                    close.call(());
-                }
+        let follow = move |_: ClickEvent| {
+            if is_placeholder_href(href) {
+                prevent_default();
+            }
+            if let Some(on_click) = on_click.clone() {
+                on_click.call(());
+            }
+            if let Some(CloseMenu(close)) = close_menu.clone() {
+                close.call(());
             }
         };
         let look = cn([menu_item(), link_row_look()]);

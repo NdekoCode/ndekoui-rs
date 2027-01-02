@@ -173,19 +173,15 @@ impl RenderOnce for Sidebar13 {
         let current = use_signal(window, cx, || 0_usize);
         let page = use_signal(window, cx, || None::<FocusHandle>);
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
-        let open_chapter = {
-            move |index: usize| {
-                let behavior = behavior_of(should_reduce_motion());
-                spawn(scroll_to(page(), index, behavior));
-            }
+        let open_chapter = move |index: usize| {
+            let behavior = behavior_of(should_reduce_motion());
+            spawn(scroll_to(page(), index, behavior));
         };
-        let follow_scroll = {
-            move |event: ScrollEvent| {
-                let index = index_at(event.scroll_top());
-                let is_new = index != *current.peek();
-                if is_new {
-                    current.set(index);
-                }
+        let follow_scroll = move |event: ScrollEvent| {
+            let index = index_at(event.scroll_top());
+            let is_new = index != *current.peek();
+            if is_new {
+                current.set(index);
             }
         };
         let chapter = &CHAPTERS[current()];

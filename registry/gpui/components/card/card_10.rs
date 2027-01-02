@@ -561,12 +561,10 @@ impl RenderOnce for Card10 {
                 })
                 .enabled(!is_hovered),
         );
-        let pin_from_stack = {
-            move |next_is_pinned: bool| {
-                is_pinned.set(next_is_pinned);
-                let message = announcement_of(next_is_pinned);
-                announcement.set(message);
-            }
+        let pin_from_stack = move |next_is_pinned: bool| {
+            is_pinned.set(next_is_pinned);
+            let message = announcement_of(next_is_pinned);
+            announcement.set(message);
         };
         let holds_demo_pose = demo.is_autoplaying() || is_hovered;
         let is_demo_fanned = is_fanned() && holds_demo_pose;

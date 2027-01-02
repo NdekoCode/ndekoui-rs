@@ -39,13 +39,11 @@ impl RenderOnce for IdentityForm {
         let name_error = organization.read().name_error.clone();
         let address_error = organization.read().address_error.clone();
         let is_changed = organization.read().is_changed();
-        let save = {
-            move |_: FormEvent| {
-                prevent_default();
-                let is_saved = organization.write().save();
-                if is_saved {
-                    toast::success("Organization saved", ToastOptions::new());
-                }
+        let save = move |_: FormEvent| {
+            prevent_default();
+            let is_saved = organization.write().save();
+            if is_saved {
+                toast::success("Organization saved", ToastOptions::new());
             }
         };
         control::form(

@@ -241,17 +241,13 @@ impl RenderOnce for HelpCenter02 {
         let is_autoplaying = session.is_autoplaying();
         let message = spoken_unless(is_autoplaying, &state.spoken).to_string();
         let can_replay = session.is_finished() && !is_autoplaying;
-        let act_and_follow = {
-            move |action: FeedbackAction, selector: &'static str| {
-                session.act(action);
-                focus_later(selector);
-            }
+        let act_and_follow = move |action: FeedbackAction, selector: &'static str| {
+            session.act(action);
+            focus_later(selector);
         };
-        let answer = {
-            move |answer: Answer| {
-                let selector = follow_of(answer);
-                act_and_follow(FeedbackAction::Answered { answer }, selector);
-            }
+        let answer = move |answer: Answer| {
+            let selector = follow_of(answer);
+            act_and_follow(FeedbackAction::Answered { answer }, selector);
         };
         let home_look = cn([home_link_look(), focus_ring()]);
         let own_contact_look = cn([card_look(), Look::new().flex().flex_col().gap_4().p_5()]);

@@ -112,11 +112,9 @@ impl RenderOnce for Pagination11 {
             let target = clamp_page(page);
             current_page.set(target);
         };
-        let go_to_page = {
-            move |_: ClickEvent, page: i32| {
-                prevent_default();
-                show_page(page);
-            }
+        let go_to_page = move |_: ClickEvent, page: i32| {
+            prevent_default();
+            show_page(page);
         };
         let select_page = move |page: i32| show_page(page);
         Pagination::new().child(

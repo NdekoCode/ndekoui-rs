@@ -254,17 +254,15 @@ impl RenderOnce for AuthKit27 {
         let current = stage();
         let is_wrong = current == Stage::WrongAccount;
         let is_joining = current == Stage::Joining;
-        let join = {
-            move |_: ClickEvent| {
-                stage.set(Stage::Joining);
-                timeouts.schedule(
-                    {
-                        let stage = stage;
-                        move || stage.set(Stage::Joined)
-                    },
-                    JOIN_MS,
-                );
-            }
+        let join = move |_: ClickEvent| {
+            stage.set(Stage::Joining);
+            timeouts.schedule(
+                {
+                    let stage = stage;
+                    move || stage.set(Stage::Joined)
+                },
+                JOIN_MS,
+            );
         };
         let step = Drawing::new({
             move || {

@@ -136,30 +136,26 @@ impl RenderOnce for Table12 {
         let has_selection = selected_count > 0;
         let is_partly_selected = has_selection && !is_all_selected;
         let text = currency(f64::from(total_balance));
-        let toggle_all = {
-            move |checked: bool| {
+        let toggle_all = move |checked: bool| {
+            if checked {
+                selected_ids.set(all_ids());
+                return;
+            }
+            selected_ids.set(Vec::new());
+        };
+        let toggle_one = move |id: &str, checked: bool| {
+            selected_ids.with_mut(|current| {
+                let others = (*current)
+                    .iter()
+                    .filter(|selected_id| **selected_id != id)
+                    .cloned()
+                    .collect::<Vec<String>>();
                 if checked {
-                    selected_ids.set(all_ids());
+                    *current = [others, vec![id.to_string()]].concat();
                     return;
                 }
-                selected_ids.set(Vec::new());
-            }
-        };
-        let toggle_one = {
-            move |id: &str, checked: bool| {
-                selected_ids.with_mut(|current| {
-                    let others = (*current)
-                        .iter()
-                        .filter(|selected_id| **selected_id != id)
-                        .cloned()
-                        .collect::<Vec<String>>();
-                    if checked {
-                        *current = [others, vec![id.to_string()]].concat();
-                        return;
-                    }
-                    *current = others;
-                });
-            }
+                *current = others;
+            });
         };
         div().look(Look::new().w_full()).child(
             Table::new()

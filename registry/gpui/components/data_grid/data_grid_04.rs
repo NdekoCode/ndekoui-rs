@@ -410,30 +410,26 @@ impl RenderOnce for DataGrid04 {
         let sheet = use_signal(window, cx, Sheet::new);
         let base = use_id(window, cx);
         let grid = use_signal(window, cx, || None::<FocusHandle>);
-        let focus_grid = {
-            move || {
-                let mounted = grid.peek().clone();
-                spawn(async move {
-                    if let Some(mounted) = mounted {
-                        control::focus(&mounted);
-                    }
-                });
-            }
+        let focus_grid = move || {
+            let mounted = grid.peek().clone();
+            spawn(async move {
+                if let Some(mounted) = mounted {
+                    control::focus(&mounted);
+                }
+            });
         };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                let modifiers = event.keystroke.modifiers;
-                let is_command = modifiers.control || modifiers.platform;
-                let was_editing = sheet.peek().is_editing();
-                let is_handled = sheet.write().press(&key, modifiers.shift, is_command);
-                if is_handled {
-                    prevent_default();
-                }
-                let has_closed = was_editing && !sheet.peek().is_editing();
-                if has_closed {
-                    focus_grid();
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            let modifiers = event.keystroke.modifiers;
+            let is_command = modifiers.control || modifiers.platform;
+            let was_editing = sheet.peek().is_editing();
+            let is_handled = sheet.write().press(&key, modifiers.shift, is_command);
+            if is_handled {
+                prevent_default();
+            }
+            let has_closed = was_editing && !sheet.peek().is_editing();
+            if has_closed {
+                focus_grid();
             }
         };
         let count = sheet.read().records.len();

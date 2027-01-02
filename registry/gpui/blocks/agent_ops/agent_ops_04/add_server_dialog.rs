@@ -324,12 +324,10 @@ impl RenderOnce for AddServerDialog {
                 on_action.call(McpAction::Transport(picked));
             }
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if can_add {
-                    on_add.call(());
-                }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if can_add {
+                on_add.call(());
             }
         };
 

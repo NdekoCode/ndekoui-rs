@@ -428,24 +428,18 @@ impl RenderOnce for Select52 {
         let open_id = use_signal(window, cx, || None::<SettingId>);
         let highlights = use_signal(window, cx, || NO_HIGHLIGHTS);
         let announcement = use_signal(window, cx, String::new);
-        let highlight_for = {
-            move |id: SettingId, value: Option<&'static str>| {
-                highlights.write()[id.index()] = value;
-            }
+        let highlight_for = move |id: SettingId, value: Option<&'static str>| {
+            highlights.write()[id.index()] = value;
         };
-        let open_list = {
-            move |id: SettingId| {
-                open_id.set(Some(id));
-                let value = values.peek()[id.index()];
-                highlight_for(id, Some(value));
-            }
+        let open_list = move |id: SettingId| {
+            open_id.set(Some(id));
+            let value = values.peek()[id.index()];
+            highlight_for(id, Some(value));
         };
-        let pick_from_demo = {
-            move |id: SettingId, value: &'static str| {
-                values.write()[id.index()] = value;
-                open_id.set(None);
-                highlight_for(id, None);
-            }
+        let pick_from_demo = move |id: SettingId, value: &'static str| {
+            values.write()[id.index()] = value;
+            open_id.set(None);
+            highlight_for(id, None);
         };
         let autoplay = use_autoplay(
             window,

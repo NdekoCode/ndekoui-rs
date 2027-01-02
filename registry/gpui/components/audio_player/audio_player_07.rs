@@ -114,11 +114,9 @@ impl RenderOnce for AudioPlayer07 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let player = use_media_player(window, cx, MediaOptions::source(SOUND).or_silent(DURATION));
         let current = line_index_at(player.position());
-        let sing_from = {
-            move |start: f64| {
-                player.seek(start);
-                player.play();
-            }
+        let sing_from = move |start: f64| {
+            player.seek(start);
+            player.play();
         };
         AudioPlayer::new()
             .look(cn([card_look(), root_look()]))

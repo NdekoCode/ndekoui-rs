@@ -183,12 +183,10 @@ fn head_view(
     let rank = rank_in(&sorting.read(), column);
     let width = widths.read()[index];
     let label = column.label();
-    let sort = {
-        move |event: ClickEvent| {
-            let keeps_others = event.modifiers().shift;
-            let next = next_sorting_of(&sorting.peek(), column, keeps_others);
-            sorting.set(next);
-        }
+    let sort = move |event: ClickEvent| {
+        let keeps_others = event.modifiers().shift;
+        let next = next_sorting_of(&sorting.peek(), column, keeps_others);
+        sorting.set(next);
     };
     html::table_cell()
         .key(label)
@@ -251,11 +249,9 @@ impl RenderOnce for DataGrid01 {
         let sorting = use_signal(window, cx, || vec![FIRST_SORT]);
         let is_first = *widths.read() == first_widths() && *sorting.read() == [FIRST_SORT];
         let orders = sorted_orders(&sorting.read());
-        let reset = {
-            move |_| {
-                widths.set(first_widths());
-                sorting.set(vec![FIRST_SORT]);
-            }
+        let reset = move |_| {
+            widths.set(first_widths());
+            sorting.set(vec![FIRST_SORT]);
         };
         div()
             .look(cn([grid_card_look(), Look::new().max_w(rems(56.0))]))

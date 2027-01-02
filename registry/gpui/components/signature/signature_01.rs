@@ -65,15 +65,13 @@ impl RenderOnce for Signature01 {
         let weight = use_signal(window, cx, || "medium".to_string());
         let is_saved = use_signal(window, cx, || false);
         let problem = use_signal(window, cx, || "");
-        let save = {
-            move |_| {
-                if is_signed(&strokes.peek()) {
-                    is_saved.set(true);
-                    return;
-                }
-                let found = problem_of(&strokes.peek());
-                problem.set(found);
+        let save = move |_| {
+            if is_signed(&strokes.peek()) {
+                is_saved.set(true);
+                return;
             }
+            let found = problem_of(&strokes.peek());
+            problem.set(found);
         };
         div()
             .look(cn([

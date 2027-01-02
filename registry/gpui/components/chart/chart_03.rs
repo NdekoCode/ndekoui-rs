@@ -560,11 +560,9 @@ impl RenderOnce for Chart03 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let metric_id = use_signal(window, cx, || MetricId::Signups);
         let guide = use_signal(window, cx, || None::<usize>);
-        let pick_metric = {
-            move |next: MetricId| {
-                guide.set(None);
-                metric_id.set(next);
-            }
+        let pick_metric = move |next: MetricId| {
+            guide.set(None);
+            metric_id.set(next);
         };
         let set_guide = { move |position: usize| guide.set(Some(position)) };
         let mut steps = walk_steps(&WALK, set_guide, GUIDE_WALK);

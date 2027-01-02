@@ -326,14 +326,12 @@ impl RenderOnce for DatePickerField {
 
         let is_open = use_signal(window, cx, || false);
         let trigger_label = long_date(start_of(date));
-        let pick = {
-            move |selection: DaySelection| {
-                let Some(picked) = picked_day_of(selection) else {
-                    return;
-                };
-                on_pick.call(picked);
-                is_open.set(false);
-            }
+        let pick = move |selection: DaySelection| {
+            let Some(picked) = picked_day_of(selection) else {
+                return;
+            };
+            on_pick.call(picked);
+            is_open.set(false);
         };
         div()
             .look(Look::new().flex().flex_1().flex_col().gap_1p5())
@@ -414,11 +412,9 @@ impl RenderOnce for TimeSelectField {
             id, label, value, ..
         } = self;
 
-        let pick = {
-            move |next_value: Option<String>| {
-                if let Some(next_value) = next_value {
-                    value.set(next_value);
-                }
+        let pick = move |next_value: Option<String>| {
+            if let Some(next_value) = next_value {
+                value.set(next_value);
             }
         };
         let options = time_options();
@@ -581,11 +577,9 @@ impl RenderOnce for ColorField {
             ..
         } = self;
 
-        let pick_color = {
-            move |value: String| {
-                if let Some(picked) = EventColor::from_token(&value) {
-                    color.set(picked);
-                }
+        let pick_color = move |value: String| {
+            if let Some(picked) = EventColor::from_token(&value) {
+                color.set(picked);
             }
         };
         let picked_label = label_of_color(color(), options);
@@ -753,26 +747,20 @@ impl RenderOnce for EventForm {
         let event_id = start.id.clone();
         let has_times = !all_day();
         let error_presence = use_presence(window, cx, has_error(), ERROR_FADE);
-        let show_error = {
-            move |message: String| {
-                error_text.set(message);
-                has_error.set(true);
-            }
+        let show_error = move |message: String| {
+            error_text.set(message);
+            has_error.set(true);
         };
-        let pick_start_date = {
-            move |date: CalendarDate| {
-                start_date.set(date);
-                if *end_date.peek() < date {
-                    end_date.set(date);
-                }
-                has_error.set(false);
-            }
-        };
-        let pick_end_date = {
-            move |date: CalendarDate| {
+        let pick_start_date = move |date: CalendarDate| {
+            start_date.set(date);
+            if *end_date.peek() < date {
                 end_date.set(date);
-                has_error.set(false);
             }
+            has_error.set(false);
+        };
+        let pick_end_date = move |date: CalendarDate| {
+            end_date.set(date);
+            has_error.set(false);
         };
         let saved_id = event_id.clone();
         let handle_save = {

@@ -314,50 +314,40 @@ impl RenderOnce for AgentOps04 {
         let add_look = pressed_solid_of(is_add_pressed);
         let connected_suffix = format!("of {server_count}");
         let act = { move |action: McpAction| session.act(action) };
-        let reconnect = {
-            move |id: String| {
-                session.act(McpAction::Reconnect(id.clone()));
-                let reconnected_id = id.clone();
-                let reconnected = {
-                    let session = session;
-                    move || session.act(McpAction::Reconnected(reconnected_id))
-                };
-                timeouts.schedule(reconnected, u64::from(RECONNECT_MS));
-                let settled = {
-                    let session = session;
-                    move || session.act(McpAction::Settled(id))
-                };
-                let settle_after = u64::from(RECONNECT_MS + SETTLE_MS);
-                timeouts.schedule(settled, settle_after);
-            }
+        let reconnect = move |id: String| {
+            session.act(McpAction::Reconnect(id.clone()));
+            let reconnected_id = id.clone();
+            let reconnected = {
+                let session = session;
+                move || session.act(McpAction::Reconnected(reconnected_id))
+            };
+            timeouts.schedule(reconnected, u64::from(RECONNECT_MS));
+            let settled = {
+                let session = session;
+                move || session.act(McpAction::Settled(id))
+            };
+            let settle_after = u64::from(RECONNECT_MS + SETTLE_MS);
+            timeouts.schedule(settled, settle_after);
         };
-        let test = {
-            move |_: ()| {
-                session.act(McpAction::Test);
-                let tested = {
-                    let session = session;
-                    move || session.act(McpAction::Tested)
-                };
-                timeouts.schedule(tested, u64::from(TEST_MS));
-            }
+        let test = move |_: ()| {
+            session.act(McpAction::Test);
+            let tested = {
+                let session = session;
+                move || session.act(McpAction::Tested)
+            };
+            timeouts.schedule(tested, u64::from(TEST_MS));
         };
-        let open_dialog = {
-            move || {
-                session.act(McpAction::DialogOpened);
-                focus_later("[data-dialog-first]");
-            }
+        let open_dialog = move || {
+            session.act(McpAction::DialogOpened);
+            focus_later("[data-dialog-first]");
         };
-        let close_dialog = {
-            move |_: ()| {
-                session.act(McpAction::DialogClosed);
-                focus_later("[data-add-server]");
-            }
+        let close_dialog = move |_: ()| {
+            session.act(McpAction::DialogClosed);
+            focus_later("[data-add-server]");
         };
-        let add_server = {
-            move |_: ()| {
-                session.act(McpAction::Added);
-                focus_later("[data-add-server]");
-            }
+        let add_server = move |_: ()| {
+            session.act(McpAction::Added);
+            focus_later("[data-add-server]");
         };
 
         ClockGate::new()

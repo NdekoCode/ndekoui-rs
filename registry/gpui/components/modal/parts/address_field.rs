@@ -371,13 +371,11 @@ impl RenderOnce for AddressField {
         let shown_placeholder = placeholder_of(has_chips, placeholder, more_placeholder);
         let last_email = chips.last().map(|chip| chip.email.clone());
         let typed = draft();
-        let focus_input = {
-            move || {
-                if let Some(element) = input_ref() {
-                    spawn(async move {
-                        control::focus(&element);
-                    });
-                }
+        let focus_input = move || {
+            if let Some(element) = input_ref() {
+                spawn(async move {
+                    control::focus(&element);
+                });
             }
         };
         let commit_draft = {
@@ -392,17 +390,15 @@ impl RenderOnce for AddressField {
                 true
             }
         };
-        let change_draft = {
-            move |event: FormEvent| {
-                let value = event.value();
-                if !*is_pasting.peek() {
-                    draft.set(value);
-                    return;
-                }
-                is_pasting.set(false);
-                on_add.call(value);
-                draft.set(String::new());
+        let change_draft = move |event: FormEvent| {
+            let value = event.value();
+            if !*is_pasting.peek() {
+                draft.set(value);
+                return;
             }
+            is_pasting.set(false);
+            on_add.call(value);
+            draft.set(String::new());
         };
         let handle_key_down = {
             let commit_draft = commit_draft.clone();

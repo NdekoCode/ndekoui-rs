@@ -122,30 +122,24 @@ impl RenderOnce for PhoneInput01 {
                 on_cleanup(move || timer.clear());
             }
         });
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                was_left.set(true);
-                if phone.read().is_complete() {
-                    step.set(Step::Sending);
-                }
+        let send = move |_: FormEvent| {
+            prevent_default();
+            was_left.set(true);
+            if phone.read().is_complete() {
+                step.set(Step::Sending);
             }
         };
-        let check = {
-            move |entered: String| {
-                if entered == EXPECTED {
-                    step.set(Step::Done);
-                    return;
-                }
-                is_wrong.set(true);
+        let check = move |entered: String| {
+            if entered == EXPECTED {
+                step.set(Step::Done);
+                return;
             }
+            is_wrong.set(true);
         };
-        let restart = {
-            move |_: ClickEvent| {
-                code.set(String::new());
-                is_wrong.set(false);
-                step.set(Step::Number);
-            }
+        let restart = move |_: ClickEvent| {
+            code.set(String::new());
+            is_wrong.set(false);
+            step.set(Step::Number);
         };
         let is_sending = step() == Step::Sending;
         let shown_number = phone.read().international();

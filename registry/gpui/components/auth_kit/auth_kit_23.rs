@@ -204,21 +204,17 @@ impl RenderOnce for AuthKit23 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let step = use_signal(window, cx, || Step::Wallets);
         let is_signing = use_signal(window, cx, || false);
-        let finish = {
-            move || {
-                is_signing.set(false);
-                step.set(Step::Done);
-            }
+        let finish = move || {
+            is_signing.set(false);
+            step.set(Step::Done);
         };
         use_after(window, cx, move || *is_signing.read(), SIGN_MS, finish);
 
         let pick = { move |index: usize| step.set(first_step_of(index)) };
         let open_wallets = { move |_: ()| step.set(Step::Wallets) };
-        let sign = {
-            move |_: FormEvent| {
-                prevent_default();
-                is_signing.set(true);
-            }
+        let sign = move |_: FormEvent| {
+            prevent_default();
+            is_signing.set(true);
         };
 
         let current = step();

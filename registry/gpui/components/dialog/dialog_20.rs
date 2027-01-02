@@ -257,11 +257,9 @@ impl RenderOnce for Dialog20 {
         let description_rows = descriptions.rows();
         let step_number = current + 1;
         let is_last_step = current == LAST_STEP_INDEX;
-        let restart_on_open = {
-            move |open: bool| {
-                if open {
-                    step_index.set(0);
-                }
+        let restart_on_open = move |open: bool| {
+            if open {
+                step_index.set(0);
             }
         };
         let go_to_next_step = move |_| {

@@ -332,75 +332,59 @@ impl RenderOnce for Onboarding03 {
         let message = spoken.to_string();
         let can_replay = session.is_finished() && !is_autoplaying;
 
-        let act_and_follow = {
-            move |action: WorkspaceAction| {
-                let before = session.state();
-                let after = reducer(&before, &action);
-                session.act(action);
-                if after.phase != before.phase {
-                    focus_later("[data-phase-heading]");
-                    return;
-                }
-                let was_refused = after.attempts != before.attempts;
-                let Some(refusal) = after.hint else {
-                    return;
-                };
-                if was_refused {
-                    let field = refusal.field.as_str();
-                    let selector = format!("[data-field=\"{field}\"]");
-                    focus_later(&selector);
-                }
+        let act_and_follow = move |action: WorkspaceAction| {
+            let before = session.state();
+            let after = reducer(&before, &action);
+            session.act(action);
+            if after.phase != before.phase {
+                focus_later("[data-phase-heading]");
+                return;
             }
-        };
-        let connect = {
-            move |tool: ToolId| {
-                session.act(WorkspaceAction::ConnectPressed(tool));
-                timeouts.schedule(
-                    {
-                        let session = session;
-                        move || session.act(WorkspaceAction::Connected(tool))
-                    },
-                    CONNECT_MS,
-                );
-            }
-        };
-        let disconnect = {
-            move |tool: ToolId| {
-                session.act(WorkspaceAction::Disconnected(tool));
-                let selector = format!("[data-connect=\"{tool}\"]");
+            let was_refused = after.attempts != before.attempts;
+            let Some(refusal) = after.hint else {
+                return;
+            };
+            if was_refused {
+                let field = refusal.field.as_str();
+                let selector = format!("[data-field=\"{field}\"]");
                 focus_later(&selector);
             }
         };
-        let type_text = {
-            move |(field, value): (TextField, String)| {
-                session.act(WorkspaceAction::Typed(field, value));
-            }
+        let connect = move |tool: ToolId| {
+            session.act(WorkspaceAction::ConnectPressed(tool));
+            timeouts.schedule(
+                {
+                    let session = session;
+                    move || session.act(WorkspaceAction::Connected(tool))
+                },
+                CONNECT_MS,
+            );
+        };
+        let disconnect = move |tool: ToolId| {
+            session.act(WorkspaceAction::Disconnected(tool));
+            let selector = format!("[data-connect=\"{tool}\"]");
+            focus_later(&selector);
+        };
+        let type_text = move |(field, value): (TextField, String)| {
+            session.act(WorkspaceAction::Typed(field, value));
         };
         let commit_invites = { move |_: ()| act_and_follow(WorkspaceAction::InviteCommitted) };
-        let remove_invite = {
-            move |address: String| {
-                session.act(WorkspaceAction::InviteRemoved(address));
-                focus_later("[data-field=\"invites\"]");
-            }
+        let remove_invite = move |address: String| {
+            session.act(WorkspaceAction::InviteRemoved(address));
+            focus_later("[data-field=\"invites\"]");
         };
-        let pick_model = {
-            move |model: ModelId| {
-                session.act(WorkspaceAction::ModelPicked(model));
-            }
+        let pick_model = move |model: ModelId| {
+            session.act(WorkspaceAction::ModelPicked(model));
         };
         let continue_step = { move |_: ()| act_and_follow(WorkspaceAction::Continued) };
         let edit = move |phase: PhaseId| act_and_follow(WorkspaceAction::Edited(phase));
-        let run_again = {
-            move |_: ()| {
-                session.act(WorkspaceAction::RanAgain);
-                focus_later("[data-phase-heading]");
-            }
+        let run_again = move |_: ()| {
+            session.act(WorkspaceAction::RanAgain);
+            focus_later("[data-phase-heading]");
         };
-        let replay = {
-            move |_: ()| {
-                timeouts.clear_all();
-                session.restart();
-            }
+        let replay = move |_: ()| {
+            timeouts.clear_all();
+            session.restart();
         };
         let mut rows = Vec::new();
         for (index, phase) in PHASES.iter().enumerate() {

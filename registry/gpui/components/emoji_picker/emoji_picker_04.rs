@@ -309,18 +309,14 @@ impl RenderOnce for EmojiPicker04 {
         let is_open = use_signal(window, cx, || false);
         let shows_icons = kind() == "icon";
         let has_face = face() != Face::None;
-        let wear = {
-            move |next: Face| {
-                face.set(next);
-                is_open.set(false);
-            }
+        let wear = move |next: Face| {
+            face.set(next);
+            is_open.set(false);
         };
-        let shuffle = {
-            move |_| {
-                let next = random_face_of(&kind.peek(), step());
-                face.set(next);
-                *step.write() += 1;
-            }
+        let shuffle = move |_| {
+            let next = random_face_of(&kind.peek(), step());
+            face.set(next);
+            *step.write() += 1;
         };
         div()
             .look(page_look())

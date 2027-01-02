@@ -540,15 +540,13 @@ impl RenderOnce for ToolBeam {
         let is_flowing = play.is_playing && !paused;
         let elapsed_ms = use_running_time(window, cx, is_flowing);
         let is_still = play.is_still;
-        let toggle_pause = {
-            move || {
-                if is_still {
-                    return;
-                }
-                let next = !is_paused();
-                is_paused.set(next);
-                announcement.set(pause_word_of(next).to_string());
+        let toggle_pause = move || {
+            if is_still {
+                return;
             }
+            let next = !is_paused();
+            is_paused.set(next);
+            announcement.set(pause_word_of(next).to_string());
         };
         let pause_label = pause_label_of(paused);
         let caller_look = look.unwrap_or_default();

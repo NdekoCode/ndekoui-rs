@@ -28,13 +28,11 @@ impl RenderOnce for Pagination02 {
         let current_page = use_signal(window, cx, || FIRST_PAGE);
         let is_first_page = current_page() == FIRST_PAGE;
         let is_last_page = current_page() == TOTAL_PAGES;
-        let go_to_previous_page = {
-            move |_| {
-                current_page.with_mut(|current| {
-                    let previous_page = *current - 1;
-                    *current = FIRST_PAGE.max(previous_page);
-                });
-            }
+        let go_to_previous_page = move |_| {
+            current_page.with_mut(|current| {
+                let previous_page = *current - 1;
+                *current = FIRST_PAGE.max(previous_page);
+            });
         };
         let go_to_next_page = move |_| {
             current_page.with_mut(|current| {

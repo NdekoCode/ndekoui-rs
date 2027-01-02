@@ -43,11 +43,9 @@ impl RenderOnce for SwapPage {
         let quote = wallet.read().swap_quote();
         let from_holding = wallet.read().holding_label(from);
         let to_holding = wallet.read().holding_label(to);
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                wallet.write().swap();
-            }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            wallet.write().swap();
         };
         PageCard::new()
             .title("Swap")

@@ -95,38 +95,32 @@ impl RenderOnce for Auth16 {
             }
         });
 
-        let new_code = {
-            move || {
-                *turn.write() += 1;
-                seconds.set(CODE_SECONDS);
-                code.set(String::new());
-                code_error.set(None);
-                is_approving.set(false);
-                screen.set(Screen::Waiting);
-                step.set(TYPE_CODE);
-            }
+        let new_code = move || {
+            *turn.write() += 1;
+            seconds.set(CODE_SECONDS);
+            code.set(String::new());
+            code_error.set(None);
+            is_approving.set(false);
+            screen.set(Screen::Waiting);
+            step.set(TYPE_CODE);
         };
 
-        let check = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = code_problem_of(&code.peek(), *turn.peek(), *screen.peek());
-                let has_problem = problem.is_some();
-                code_error.set(problem);
-                if has_problem {
-                    focus_problem();
-                    return;
-                }
-                has_moved.set(true);
-                step.set(CONFIRM);
+        let check = move |_: FormEvent| {
+            prevent_default();
+            let problem = code_problem_of(&code.peek(), *turn.peek(), *screen.peek());
+            let has_problem = problem.is_some();
+            code_error.set(problem);
+            if has_problem {
+                focus_problem();
+                return;
             }
+            has_moved.set(true);
+            step.set(CONFIRM);
         };
 
-        let refuse = {
-            move |_| {
-                screen.set(Screen::Denied);
-                step.set(FINISHED);
-            }
+        let refuse = move |_| {
+            screen.set(Screen::Denied);
+            step.set(FINISHED);
         };
 
         let current = screen();

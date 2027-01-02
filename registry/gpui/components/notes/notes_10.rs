@@ -247,34 +247,30 @@ impl RenderOnce for Notes10 {
         let problem = use_signal(window, cx, || None::<&'static str>);
         let is_public = use_signal(window, cx, || false);
         let cannot_invite = email.read().trim().is_empty();
-        let invite = {
-            move |_: FormEvent| {
-                prevent_default();
-                let typed = email.peek().trim().to_lowercase();
-                let found = invite_problem_of(&typed, &members.peek());
-                problem.set(found);
-                if found.is_some() {
-                    return;
-                }
-                members.write().push(invited(&typed, *invite_role.peek()));
-                email.set(String::new());
-                toast::success("Invitation ready to send", ToastOptions::new());
+        let invite = move |_: FormEvent| {
+            prevent_default();
+            let typed = email.peek().trim().to_lowercase();
+            let found = invite_problem_of(&typed, &members.peek());
+            problem.set(found);
+            if found.is_some() {
+                return;
             }
+            members.write().push(invited(&typed, *invite_role.peek()));
+            email.set(String::new());
+            toast::success("Invitation ready to send", ToastOptions::new());
         };
-        let remove = {
-            move |member: Member| {
-                members.write().retain(|kept| kept.email != member.email);
-                let message = format!("{} no longer has access", member.name);
-                let restore = {
+        let remove = move |member: Member| {
+            members.write().retain(|kept| kept.email != member.email);
+            let message = format!("{} no longer has access", member.name);
+            let restore = {
+                let members = members;
+                move |_: &ClickEvent| {
                     let members = members;
-                    move |_: &ClickEvent| {
-                        let members = members;
-                        members.write().push(member.clone());
-                    }
-                };
-                let options = ToastOptions::new().action(ToastAction::new("Undo", restore));
-                toast::message(message, options);
-            }
+                    members.write().push(member.clone());
+                }
+            };
+            let options = ToastOptions::new().action(ToastAction::new("Undo", restore));
+            toast::message(message, options);
         };
         div()
             .look(cn([

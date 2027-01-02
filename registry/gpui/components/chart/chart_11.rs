@@ -1034,26 +1034,22 @@ impl RenderOnce for LassoScatter {
                 drawing.set(current);
             }
         };
-        let end_lasso = {
-            move |_: PointerEvent| {
-                let Some(path) = drawing.peek().clone() else {
-                    return;
-                };
-                drawing.set(None);
-                let is_click = path.len() < MIN_LASSO_PLACES;
-                if is_click {
-                    lasso.clear();
-                    return;
-                }
-                lasso.select_lasso(&path);
+        let end_lasso = move |_: PointerEvent| {
+            let Some(path) = drawing.peek().clone() else {
+                return;
+            };
+            drawing.set(None);
+            let is_click = path.len() < MIN_LASSO_PLACES;
+            if is_click {
+                lasso.clear();
+                return;
             }
+            lasso.select_lasso(&path);
         };
-        let cancel_lasso = {
-            move |_: PointerEvent| {
-                drawing.set(None);
-                let drawing_flag = lasso.is_drawing;
-                drawing_flag.set(false);
-            }
+        let cancel_lasso = move |_: PointerEvent| {
+            drawing.set(None);
+            let drawing_flag = lasso.is_drawing;
+            drawing_flag.set(false);
         };
         let toggle_group = {
             let layout = layout.clone();
@@ -1072,13 +1068,11 @@ impl RenderOnce for LassoScatter {
                 selected.set(Some(picked));
             }
         };
-        let clear_on_escape = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                let is_escape = key == "Escape";
-                if is_escape {
-                    lasso.clear();
-                }
+        let clear_on_escape = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            let is_escape = key == "Escape";
+            if is_escape {
+                lasso.clear();
             }
         };
         ChartCard::new()

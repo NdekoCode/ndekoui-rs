@@ -115,11 +115,9 @@ fn year_day(day: Moment, count: usize, context: YearDayContext) -> AnyElement {
     let is_selectable = selected_day.is_some();
     let is_selected = is_selected_day(day, selected_day);
     let looks = cn([year_day_look(), density_look_of(count)]);
-    let select_day = {
-        move |_: ClickEvent| {
-            roving.remember_day(day);
-            on_day_select.call(day);
-        }
+    let select_day = move |_: ClickEvent| {
+        roving.remember_day(day);
+        on_day_select.call(day);
     };
     let key = day_key_of(day);
     let label = day_label_of(day, count);

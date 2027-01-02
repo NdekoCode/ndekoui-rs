@@ -81,15 +81,11 @@ impl RenderOnce for Select42 {
         ]);
         let current = value();
         let current_label = label_of(current);
-        let change_open = {
-            move |(next, _reason): (bool, OpenChangeReason)| {
-                is_open.set(next);
-            }
+        let change_open = move |(next, _reason): (bool, OpenChangeReason)| {
+            is_open.set(next);
         };
-        let start_new_organization = {
-            move |_: String| {
-                is_open.set(false);
-            }
+        let start_new_organization = move |_: String| {
+            is_open.set(false);
         };
         div()
             .look(Look::new().flex().w_full().max_w_80().flex_col().gap_1p5())

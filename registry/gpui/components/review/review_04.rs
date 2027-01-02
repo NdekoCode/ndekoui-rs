@@ -1399,35 +1399,31 @@ impl RenderOnce for Review04 {
                 }
             }
         };
-        let apply = {
-            move |_: ClickEvent| {
-                if !can_apply {
-                    return;
+        let apply = move |_: ClickEvent| {
+            if !can_apply {
+                return;
+            }
+            apply_state.set(MorphState::Busy);
+            let finish = {
+                let apply_state = apply_state;
+                let kept_count = kept_count;
+                let name = name;
+                let notice = notice;
+                move || {
+                    apply_state.set(MorphState::Done);
+                    let changes = count_of(kept_count, "change", None);
+                    notice.set(format!("Applied {changes} to {name}"));
                 }
-                apply_state.set(MorphState::Busy);
-                let finish = {
-                    let apply_state = apply_state;
-                    let kept_count = kept_count;
-                    let name = name;
-                    let notice = notice;
-                    move || {
-                        apply_state.set(MorphState::Done);
-                        let changes = count_of(kept_count, "change", None);
-                        notice.set(format!("Applied {changes} to {name}"));
-                    }
-                };
-                timeouts.schedule(finish, APPLYING_MS);
-            }
+            };
+            timeouts.schedule(finish, APPLYING_MS);
         };
-        let replay = {
-            move |()| {
-                timeouts.clear_all();
-                verdicts.set(HashMap::new());
-                current_id.set(None);
-                apply_state.set(MorphState::Idle);
-                notice.set(String::new());
-                restart.call(());
-            }
+        let replay = move |()| {
+            timeouts.clear_all();
+            verdicts.set(HashMap::new());
+            current_id.set(None);
+            apply_state.set(MorphState::Idle);
+            notice.set(String::new());
+            restart.call(());
         };
         html::tag()
             .look(cn([

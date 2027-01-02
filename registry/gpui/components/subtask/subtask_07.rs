@@ -205,13 +205,11 @@ impl RenderOnce for NoteRow {
         let label = format!("Make \"{}\" a sub-task", line.text);
         let is_pointer_press = use_hook(window, cx, || CopyValue::new(false));
         let press = { move |_| is_pointer_press.set(true) };
-        let convert = {
-            move |_| {
-                let was_pointer_press = *is_pointer_press.peek();
-                is_pointer_press.set(false);
-                let is_from_keyboard = !was_pointer_press;
-                on_convert.call((line, is_from_keyboard));
-            }
+        let convert = move |_| {
+            let was_pointer_press = *is_pointer_press.peek();
+            is_pointer_press.set(false);
+            let is_from_keyboard = !was_pointer_press;
+            on_convert.call((line, is_from_keyboard));
         };
         div()
             .look(note_row_look())
@@ -366,22 +364,20 @@ impl RenderOnce for Subtask07 {
                 page::focus_on(&format!("[data-note-button=\"{list_id}-{target}\"]"));
             }
         });
-        let convert = {
-            move |(line, is_from_keyboard): (NoteLine, bool)| {
-                let converted_lines = converted.peek().len();
-                let count = u32::try_from(converted_lines).unwrap_or_default();
-                let number = FIRST_NUMBER + count;
-                if is_from_keyboard {
-                    let index = index_of_line(&notes.peek(), line);
-                    focus_index.set(index);
-                }
-                let kept = without_line(&notes.peek(), line);
-                notes.set(kept);
-                let converted_line = ConvertedLine { line, number };
-                converted.write().push(converted_line);
-                let key = key_of(number);
-                announcement.set(format!("{} is now sub-task {key}", line.text));
+        let convert = move |(line, is_from_keyboard): (NoteLine, bool)| {
+            let converted_lines = converted.peek().len();
+            let count = u32::try_from(converted_lines).unwrap_or_default();
+            let number = FIRST_NUMBER + count;
+            if is_from_keyboard {
+                let index = index_of_line(&notes.peek(), line);
+                focus_index.set(index);
             }
+            let kept = without_line(&notes.peek(), line);
+            notes.set(kept);
+            let converted_line = ConvertedLine { line, number };
+            converted.write().push(converted_line);
+            let key = key_of(number);
+            announcement.set(format!("{} is now sub-task {key}", line.text));
         };
         div()
             .look(Look::new().w_full().max_w(rems(28.0)))

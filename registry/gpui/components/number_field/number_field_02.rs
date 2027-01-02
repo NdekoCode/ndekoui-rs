@@ -120,19 +120,15 @@ impl RenderOnce for NumberField02 {
         let weighed = use_signal(window, cx, Vec::<&'static str>::new);
         let count = loaves().unwrap_or(1.0);
         let is_ready = weighed.read().len() == INGREDIENTS.len();
-        let change = {
-            move |next: Option<f64>| {
-                loaves.set(next);
-                weighed.set(Vec::new());
-            }
+        let change = move |next: Option<f64>| {
+            loaves.set(next);
+            weighed.set(Vec::new());
         };
-        let check = {
-            move |name: &'static str, is_checked: bool| {
-                let mut listed = weighed.write();
-                listed.retain(|listed| *listed != name);
-                if is_checked {
-                    listed.push(name);
-                }
+        let check = move |name: &'static str, is_checked: bool| {
+            let mut listed = weighed.write();
+            listed.retain(|listed| *listed != name);
+            if is_checked {
+                listed.push(name);
             }
         };
         div()

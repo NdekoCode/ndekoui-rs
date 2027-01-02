@@ -160,11 +160,9 @@ impl RenderOnce for HintDot {
 
         let is_open = use_signal(window, cx, || false);
         let change_open = { move |change: (bool, OpenChangeReason)| is_open.set(change.0) };
-        let understand = {
-            move |_: ClickEvent| {
-                is_open.set(false);
-                seen.write().push(index);
-            }
+        let understand = move |_: ClickEvent| {
+            is_open.set(false);
+            seen.write().push(index);
         };
         Popover::new()
             .open(*is_open.read())
@@ -235,12 +233,10 @@ impl RenderOnce for Tour03 {
         let seen = use_signal(window, cx, Vec::<usize>::new);
         let quantity = use_signal(window, cx, || "12".to_string());
         let day = use_signal(window, cx, || 1_usize);
-        let settle_quantity = {
-            move |_: ()| {
-                let sum = sum_of(&quantity.peek());
-                if let Some(sum) = sum {
-                    quantity.set(sum.to_string());
-                }
+        let settle_quantity = move |_: ()| {
+            let sum = sum_of(&quantity.peek());
+            if let Some(sum) = sum {
+                quantity.set(sum.to_string());
             }
         };
         let hide_all = { move |_: ClickEvent| seen.set((0..HINTS.len()).collect()) };

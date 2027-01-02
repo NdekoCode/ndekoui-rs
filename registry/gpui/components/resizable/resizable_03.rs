@@ -159,15 +159,13 @@ impl RenderOnce for Resizable03 {
         let is_blank = current.draft.trim().is_empty();
         let progress = progress_text_of(&passages.read());
         let focus_label = focus_label_of(layout.is_collapsed(SOURCE_PANEL));
-        let approve = {
-            move |_: ClickEvent| {
-                let index = picked();
-                let was_approved = passages.read()[index].is_approved;
-                passages.write()[index].is_approved = !was_approved;
-                if !was_approved {
-                    let next = next_open_of(&passages.read(), index);
-                    picked.set(next);
-                }
+        let approve = move |_: ClickEvent| {
+            let index = picked();
+            let was_approved = passages.read()[index].is_approved;
+            passages.write()[index].is_approved = !was_approved;
+            if !was_approved {
+                let next = next_open_of(&passages.read(), index);
+                picked.set(next);
             }
         };
         div()

@@ -835,34 +835,30 @@ impl RenderOnce for Review02 {
         let (pressed, press) = use_press::<PermissionPress>(window, cx);
         let card = use_permission_request_handle(window, cx);
         let entry = entries[index()].clone();
-        let decide = {
-            move |decided: PermissionResult| {
-                let is_decided = result.peek().is_some();
-                if is_decided {
-                    return;
-                }
-                result.set(Some(decided));
-                let is_last = *index.peek() == last;
-                if is_last {
-                    return;
-                }
-                let next = {
-                    let index = index;
-                    let result = result;
-                    move || {
-                        result.set(None);
-                        *index.write() += 1;
-                    }
-                };
-                timeouts.schedule(next, NEXT_REQUEST_MS);
+        let decide = move |decided: PermissionResult| {
+            let is_decided = result.peek().is_some();
+            if is_decided {
+                return;
             }
+            result.set(Some(decided));
+            let is_last = *index.peek() == last;
+            if is_last {
+                return;
+            }
+            let next = {
+                let index = index;
+                let result = result;
+                move || {
+                    result.set(None);
+                    *index.write() += 1;
+                }
+            };
+            timeouts.schedule(next, NEXT_REQUEST_MS);
         };
-        let start_over = {
-            move || {
-                timeouts.clear_all();
-                result.set(None);
-                index.set(0);
-            }
+        let start_over = move || {
+            timeouts.clear_all();
+            result.set(None);
+            index.set(0);
         };
         let next_after = (NEXT_REQUEST_MS + DECIDE_AFTER_MS) as f64;
         let steps = vec![

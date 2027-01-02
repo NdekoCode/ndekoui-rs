@@ -193,11 +193,9 @@ impl RenderOnce for EstimateField {
                 is_open.set(false);
             }
         };
-        let clear = {
-            move |_| {
-                on_change.call(0);
-                is_open.set(false);
-            }
+        let clear = move |_| {
+            on_change.call(0);
+            is_open.set(false);
         };
         Popover::new()
             .open(is_open())

@@ -75,11 +75,9 @@ impl RenderOnce for Toolbar {
             title = month_title_of(day);
         }
         let segments = vec![Segment::new("week", "Week"), Segment::new("day", "Day")];
-        let change = {
-            move |value: String| {
-                let view = view_from(&value);
-                act(store, |agenda| agenda.view = view);
-            }
+        let change = move |value: String| {
+            let view = view_from(&value);
+            act(store, |agenda| agenda.view = view);
         };
         div()
             .look(

@@ -149,63 +149,53 @@ impl RenderRoots for SignUpFlow {
             }
         });
 
-        let change_name = {
-            move |value: String| {
-                name.set(value);
-                name_error.set(None);
-            }
+        let change_name = move |value: String| {
+            name.set(value);
+            name_error.set(None);
         };
-        let change_email = {
-            move |value: String| {
-                email.set(value);
-                email_error.set(None);
-            }
+        let change_email = move |value: String| {
+            email.set(value);
+            email_error.set(None);
         };
-        let change_password = {
-            move |value: String| {
-                password.set(value);
-                password_error.set(None);
-            }
+        let change_password = move |value: String| {
+            password.set(value);
+            password_error.set(None);
         };
-        let mount_name = {
-            move |event: FocusHandle| {
-                let node = event;
-                name_node.set(Some(node.clone()));
-                if *has_moved.peek() {
-                    focus_node(node);
-                }
+        let mount_name = move |event: FocusHandle| {
+            let node = event;
+            name_node.set(Some(node.clone()));
+            if *has_moved.peek() {
+                focus_node(node);
             }
         };
         let mount_email = { move |event: FocusHandle| email_node.set(Some(event)) };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if *is_creating.peek() {
-                    return;
-                }
-                let name_problem = name_problem_of(&name.peek());
-                let email_problem = sign_up_email_problem_of(&email.peek());
-                let password_problem = password_problem_of(is_password_ready);
-                let has_name_problem = name_problem.is_some();
-                let has_email_problem = email_problem.is_some();
-                let has_password_problem = password_problem.is_some();
-                name_error.set(name_problem);
-                email_error.set(email_problem);
-                password_error.set(password_problem);
-                if has_name_problem {
-                    focus_kept(name_node);
-                    return;
-                }
-                if has_email_problem {
-                    focus_kept(email_node);
-                    return;
-                }
-                if has_password_problem {
-                    focus_kept(password_node);
-                    return;
-                }
-                is_creating.set(true);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if *is_creating.peek() {
+                return;
             }
+            let name_problem = name_problem_of(&name.peek());
+            let email_problem = sign_up_email_problem_of(&email.peek());
+            let password_problem = password_problem_of(is_password_ready);
+            let has_name_problem = name_problem.is_some();
+            let has_email_problem = email_problem.is_some();
+            let has_password_problem = password_problem.is_some();
+            name_error.set(name_problem);
+            email_error.set(email_problem);
+            password_error.set(password_problem);
+            if has_name_problem {
+                focus_kept(name_node);
+                return;
+            }
+            if has_email_problem {
+                focus_kept(email_node);
+                return;
+            }
+            if has_password_problem {
+                focus_kept(password_node);
+                return;
+            }
+            is_creating.set(true);
         };
         let switch_email = move |_| {
             step.set(Step::Form);

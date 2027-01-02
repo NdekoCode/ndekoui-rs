@@ -128,25 +128,19 @@ impl RenderOnce for Signature03 {
             }
         });
 
-        let open = {
-            move || {
-                let current = signature.peek().clone();
-                draft.set(current);
-                is_open.set(true);
-            }
+        let open = move || {
+            let current = signature.peek().clone();
+            draft.set(current);
+            is_open.set(true);
         };
-        let place = {
-            move |_| {
-                let drawn = draft.peek().clone();
-                signature.set(drawn);
-                is_open.set(false);
-            }
+        let place = move |_| {
+            let drawn = draft.peek().clone();
+            signature.set(drawn);
+            is_open.set(false);
         };
-        let restart = {
-            move |_| {
-                signature.set(Vec::new());
-                state.set(MorphState::Idle);
-            }
+        let restart = move |_| {
+            signature.set(Vec::new());
+            state.set(MorphState::Idle);
         };
         div()
             .child(

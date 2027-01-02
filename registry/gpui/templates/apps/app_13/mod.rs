@@ -310,17 +310,15 @@ impl RenderOnce for App13 {
             let before = std::mem::replace(&mut *last.write(), now);
             keep_focus(landings_of(before, now));
         };
-        let handle_keys = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event);
-                let is_escape = key == WebKey::Escape;
-                let is_walk = matches!(key, WebKey::ArrowDown | WebKey::ArrowUp);
-                if is_escape {
-                    fleet.write().escape();
-                }
-                if is_escape || is_walk {
-                    keep();
-                }
+        let handle_keys = move |event: KeyDownEvent| {
+            let key = html::key_of(&event);
+            let is_escape = key == WebKey::Escape;
+            let is_walk = matches!(key, WebKey::ArrowDown | WebKey::ArrowUp);
+            if is_escape {
+                fleet.write().escape();
+            }
+            if is_escape || is_walk {
+                keep();
             }
         };
 

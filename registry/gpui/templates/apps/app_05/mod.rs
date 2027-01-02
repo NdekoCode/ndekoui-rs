@@ -82,22 +82,18 @@ impl RenderOnce for App05 {
         let is_nav_shown = is_narrow && store.read().is_nav_open;
         let message = store.read().message.clone();
 
-        let press = {
-            move |event: KeyDownEvent| {
-                let is_ignored = has_command(&event) || store.peek().is_writing;
-                if is_ignored {
-                    return;
-                }
-                if press_shortcut(store, &html::key_of(&event).to_string()) {
-                    prevent_default();
-                }
+        let press = move |event: KeyDownEvent| {
+            let is_ignored = has_command(&event) || store.peek().is_writing;
+            if is_ignored {
+                return;
+            }
+            if press_shortcut(store, &html::key_of(&event).to_string()) {
+                prevent_default();
             }
         };
-        let close_nav = {
-            move |()| {
-                act(store, |agenda| agenda.is_nav_open = false);
-                focus_later("[data-sheet-open=\"calendars\"]");
-            }
+        let close_nav = move |()| {
+            act(store, |agenda| agenda.is_nav_open = false);
+            focus_later("[data-sheet-open=\"calendars\"]");
         };
 
         html::tag()

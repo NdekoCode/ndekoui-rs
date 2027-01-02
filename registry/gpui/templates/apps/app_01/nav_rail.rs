@@ -198,26 +198,22 @@ impl RenderOnce for NewPlaylist {
             problem.set(None);
             focus_later(NAMING_OPENER);
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let found = store.peek().name_problem(&name.peek());
-                if found.is_some() {
-                    problem.set(found);
-                    return;
-                }
-                act(store, |player| player.create_playlist(&name.peek()));
-                close();
-                focus_later(LIBRARY_OPENER);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let found = store.peek().name_problem(&name.peek());
+            if found.is_some() {
+                problem.set(found);
+                return;
             }
+            act(store, |player| player.create_playlist(&name.peek()));
+            close();
+            focus_later(LIBRARY_OPENER);
         };
-        let press = {
-            move |event: KeyDownEvent| {
-                hold_typing(&event);
-                if html::key_of(&event) == WebKey::Escape {
-                    stop_propagation();
-                    close();
-                }
+        let press = move |event: KeyDownEvent| {
+            hold_typing(&event);
+            if html::key_of(&event) == WebKey::Escape {
+                stop_propagation();
+                close();
             }
         };
         control::form(

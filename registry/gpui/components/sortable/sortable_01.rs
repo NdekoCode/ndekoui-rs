@@ -98,22 +98,20 @@ impl Sortable01 {
 impl RenderOnce for Sortable01 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let songs = use_signal(window, cx, || SONGS.to_vec());
-        let remove = {
-            move |song: Song| {
-                let before = songs.cloned();
-                songs.set(without(&before, song.title));
-                let undo = ToastAction::new("Undo", {
+        let remove = move |song: Song| {
+            let before = songs.cloned();
+            songs.set(without(&before, song.title));
+            let undo = ToastAction::new("Undo", {
+                let songs = songs;
+                move |_| {
                     let songs = songs;
-                    move |_| {
-                        let songs = songs;
-                        songs.set(before.clone());
-                    }
-                });
-                toast::message(
-                    format!("{} left the queue", song.title),
-                    ToastOptions::new().action(undo),
-                );
-            }
+                    songs.set(before.clone());
+                }
+            });
+            toast::message(
+                format!("{} left the queue", song.title),
+                ToastOptions::new().action(undo),
+            );
         };
         let is_empty = songs.read().is_empty();
         let summary = summary_of(&songs.read());

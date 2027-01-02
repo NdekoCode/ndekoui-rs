@@ -343,22 +343,18 @@ impl RenderOnce for Dock03 {
         let phone = use_signal(window, cx, Phone::new);
         let id = use_id(window, cx);
         let create_id = use_signal(window, cx, || id);
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let is_closing =
-                    html::key_of(&event).to_string() == "Escape" && phone.peek().is_creating;
-                if is_closing {
-                    stop_propagation();
-                    phone.write().is_creating = false;
-                    focus_on(&create_id.peek());
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let is_closing =
+                html::key_of(&event).to_string() == "Escape" && phone.peek().is_creating;
+            if is_closing {
+                stop_propagation();
+                phone.write().is_creating = false;
+                focus_on(&create_id.peek());
             }
         };
-        let toggle = {
-            move |_: ClickEvent| {
-                let is_creating = phone.peek().is_creating;
-                phone.write().is_creating = !is_creating;
-            }
+        let toggle = move |_: ClickEvent| {
+            let is_creating = phone.peek().is_creating;
+            phone.write().is_creating = !is_creating;
         };
         html::tag()
             .look(phone_look())

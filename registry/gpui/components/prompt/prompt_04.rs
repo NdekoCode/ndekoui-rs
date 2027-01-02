@@ -772,18 +772,16 @@ impl RenderOnce for EffortTrack {
                 });
             }
         };
-        let move_drag = {
-            move |client_x: f64| {
-                let is_dragged = *is_dragging.peek();
-                if !is_dragged {
-                    return;
-                }
-                let Some(found) = *track_box.peek() else {
-                    return;
-                };
-                let next = share_at(found, client_x);
-                share.set(next);
+        let move_drag = move |client_x: f64| {
+            let is_dragged = *is_dragging.peek();
+            if !is_dragged {
+                return;
             }
+            let Some(found) = *track_box.peek() else {
+                return;
+            };
+            let next = share_at(found, client_x);
+            share.set(next);
         };
         let end_drag = {
             let settle_to = settle_to.clone();

@@ -1027,11 +1027,9 @@ impl RenderOnce for VectorSearch {
                 has_taken_over.set(true);
             }
         });
-        let toggle_pause = {
-            move || {
-                is_paused.with_mut(|value| *value = !*value);
-                has_taken_over.set(true);
-            }
+        let toggle_pause = move || {
+            is_paused.with_mut(|value| *value = !*value);
+            has_taken_over.set(true);
         };
         let caption_list = use_presence_list(
             window,

@@ -107,129 +107,107 @@ impl RenderOnce for Settings07 {
         );
         let resets_line = format!("Resets on {USAGE_RESETS_ON}");
 
-        let toggle_chooser = {
-            move |_: ()| {
-                let current = session.state();
-                session.act(BillingAction::ChooserToggled);
-                if current.is_choosing_plan {
-                    focus_later(CHANGE_PLAN);
-                    return;
-                }
-                let selector = plan_selector_of(current.plan_id);
-                focus_later(&selector);
+        let toggle_chooser = move |_: ()| {
+            let current = session.state();
+            session.act(BillingAction::ChooserToggled);
+            if current.is_choosing_plan {
+                focus_later(CHANGE_PLAN);
+                return;
             }
+            let selector = plan_selector_of(current.plan_id);
+            focus_later(&selector);
         };
 
         let pick_plan =
             { move |plan_id: PlanId| session.act(BillingAction::PlanPicked { plan_id }) };
 
-        let finish_switch = {
-            move || {
-                session.act(BillingAction::PlanSwitched);
-                focus_later(CHANGE_PLAN);
+        let finish_switch = move || {
+            session.act(BillingAction::PlanSwitched);
+            focus_later(CHANGE_PLAN);
+        };
+
+        let switch_plan = move |_: ()| {
+            let current = session.state();
+            let after = reducer(&current, &BillingAction::SwitchPressed);
+            session.act(BillingAction::SwitchPressed);
+            if after.is_switching_plan {
+                timeouts.schedule(finish_switch, SWITCH_MS);
             }
         };
 
-        let switch_plan = {
-            move |_: ()| {
-                let current = session.state();
-                let after = reducer(&current, &BillingAction::SwitchPressed);
-                session.act(BillingAction::SwitchPressed);
-                if after.is_switching_plan {
-                    timeouts.schedule(finish_switch, SWITCH_MS);
-                }
-            }
+        let ask_cancel = move |_: ()| {
+            session.act(BillingAction::CancelAsked);
+            focus_later(KEEP_PLAN);
         };
 
-        let ask_cancel = {
-            move |_: ()| {
-                session.act(BillingAction::CancelAsked);
-                focus_later(KEEP_PLAN);
-            }
+        let keep_plan = move |_: ()| {
+            session.act(BillingAction::CancelKept);
+            focus_later(PLAN_END);
         };
 
-        let keep_plan = {
-            move |_: ()| {
-                session.act(BillingAction::CancelKept);
-                focus_later(PLAN_END);
-            }
-        };
-
-        let confirm_cancel = {
-            move |_: ()| {
-                session.act(BillingAction::CancelConfirmed);
-                focus_later(PLAN_END);
-            }
+        let confirm_cancel = move |_: ()| {
+            session.act(BillingAction::CancelConfirmed);
+            focus_later(PLAN_END);
         };
 
         let resume = { move |_: ()| session.act(BillingAction::Resumed) };
 
-        let toggle_card = {
-            move |_: ()| {
-                let was_open = session.state().is_editing_card;
-                session.act(BillingAction::CardEditToggled);
-                if was_open {
-                    focus_later(UPDATE_CARD);
-                    return;
-                }
-                let selector = card_field_selector_of(CardField::Number);
+        let toggle_card = move |_: ()| {
+            let was_open = session.state().is_editing_card;
+            session.act(BillingAction::CardEditToggled);
+            if was_open {
+                focus_later(UPDATE_CARD);
+                return;
+            }
+            let selector = card_field_selector_of(CardField::Number);
+            focus_later(&selector);
+        };
+
+        let finish_card_save = move || {
+            session.act(BillingAction::CardSaved);
+            focus_later(UPDATE_CARD);
+        };
+
+        let save_card = move |_: ()| {
+            let current = session.state();
+            let after = reducer(&current, &BillingAction::CardSavePressed);
+            session.act(BillingAction::CardSavePressed);
+            if after.is_saving_card {
+                timeouts.schedule(finish_card_save, SAVE_CARD_MS);
+                return;
+            }
+            if let Some(field) = first_card_error_of(&after.card_errors) {
+                let selector = card_field_selector_of(field);
                 focus_later(&selector);
             }
         };
 
-        let finish_card_save = {
-            move || {
-                session.act(BillingAction::CardSaved);
-                focus_later(UPDATE_CARD);
-            }
+        let download = move |invoice: Invoice| {
+            let id = invoice.id;
+            let ready_again_after = DOWNLOAD_MS + DOWNLOADED_MS;
+            session.act(BillingAction::DownloadStarted { id });
+            timeouts.schedule(
+                {
+                    let session = session;
+                    move || {
+                        session.act(BillingAction::DownloadDone { id });
+                        save_file(&invoice);
+                    }
+                },
+                DOWNLOAD_MS,
+            );
+            timeouts.schedule(
+                {
+                    let session = session;
+                    move || session.act(BillingAction::DownloadFaded { id })
+                },
+                ready_again_after,
+            );
         };
 
-        let save_card = {
-            move |_: ()| {
-                let current = session.state();
-                let after = reducer(&current, &BillingAction::CardSavePressed);
-                session.act(BillingAction::CardSavePressed);
-                if after.is_saving_card {
-                    timeouts.schedule(finish_card_save, SAVE_CARD_MS);
-                    return;
-                }
-                if let Some(field) = first_card_error_of(&after.card_errors) {
-                    let selector = card_field_selector_of(field);
-                    focus_later(&selector);
-                }
-            }
-        };
-
-        let download = {
-            move |invoice: Invoice| {
-                let id = invoice.id;
-                let ready_again_after = DOWNLOAD_MS + DOWNLOADED_MS;
-                session.act(BillingAction::DownloadStarted { id });
-                timeouts.schedule(
-                    {
-                        let session = session;
-                        move || {
-                            session.act(BillingAction::DownloadDone { id });
-                            save_file(&invoice);
-                        }
-                    },
-                    DOWNLOAD_MS,
-                );
-                timeouts.schedule(
-                    {
-                        let session = session;
-                        move || session.act(BillingAction::DownloadFaded { id })
-                    },
-                    ready_again_after,
-                );
-            }
-        };
-
-        let replay = {
-            move |_: ()| {
-                timeouts.clear_all();
-                session.restart();
-            }
+        let replay = move |_: ()| {
+            timeouts.clear_all();
+            session.restart();
         };
 
         ClockGate::new().is_active(session.is_in_view()).child(

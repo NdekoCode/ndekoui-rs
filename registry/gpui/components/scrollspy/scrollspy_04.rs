@@ -190,17 +190,13 @@ impl RenderOnce for Scrollspy04 {
         let query = use_signal(window, cx, String::new);
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
-        let go_to = {
-            move |index: usize| {
-                let base = base.peek();
-                scroll_to_start(&base, &section_id_of(&base, index), TOP_GAP);
-            }
+        let go_to = move |index: usize| {
+            let base = base.peek();
+            scroll_to_start(&base, &section_id_of(&base, index), TOP_GAP);
         };
-        let link_id = {
-            move |index: usize| {
-                let base = base.peek();
-                format!("{}-link-{index}", *base)
-            }
+        let link_id = move |index: usize| {
+            let base = base.peek();
+            format!("{}-link-{index}", *base)
         };
         let list_id = format!("{}-links", base.peek());
         let links = use_named_scroll(window, cx, &list_id);

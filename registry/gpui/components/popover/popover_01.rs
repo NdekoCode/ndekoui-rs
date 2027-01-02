@@ -55,21 +55,19 @@ impl RenderOnce for Popover01 {
         let look = button_variants(ButtonVariant::Outline, ButtonSize::Icon);
         let disabled = !has_selection;
         let look_2 = button_variants(ButtonVariant::Default, ButtonSize::Sm);
-        let toggle_widget = {
-            move |value: &str, is_checked: bool| {
-                shown_widgets.with_mut(|current| {
-                    let others = (*current)
-                        .iter()
-                        .filter(|widget| **widget != value)
-                        .cloned()
-                        .collect::<Vec<String>>();
-                    if is_checked {
-                        *current = [others, vec![value.to_string()]].concat();
-                        return;
-                    }
-                    *current = others;
-                });
-            }
+        let toggle_widget = move |value: &str, is_checked: bool| {
+            shown_widgets.with_mut(|current| {
+                let others = (*current)
+                    .iter()
+                    .filter(|widget| **widget != value)
+                    .cloned()
+                    .collect::<Vec<String>>();
+                if is_checked {
+                    *current = [others, vec![value.to_string()]].concat();
+                    return;
+                }
+                *current = others;
+            });
         };
         let clear_widgets = { move |_| shown_widgets.set(Vec::new()) };
         Popover::new()

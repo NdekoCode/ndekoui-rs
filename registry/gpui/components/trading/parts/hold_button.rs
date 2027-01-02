@@ -123,16 +123,14 @@ impl RenderOnce for HoldButton {
                 on_cleanup(move || timer.clear());
             }
         });
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                if !is_hold_key(&key) {
-                    return;
-                }
-                prevent_default();
-                if !event.is_held {
-                    is_holding.set(true);
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            if !is_hold_key(&key) {
+                return;
+            }
+            prevent_default();
+            if !event.is_held {
+                is_holding.set(true);
             }
         };
         Button::new()

@@ -260,18 +260,14 @@ impl RenderOnce for Trading01 {
             .filter(|symbol| is_shown(shown(), live.quote(symbol).change()))
             .collect();
         let has_symbols = !symbols.read().is_empty();
-        let remove = {
-            move |symbol: &'static str| {
-                symbols.write().retain(|kept| *kept != symbol);
-                spoken.set(format!("{symbol} removed from the watchlist"));
-            }
+        let remove = move |symbol: &'static str| {
+            symbols.write().retain(|kept| *kept != symbol);
+            spoken.set(format!("{symbol} removed from the watchlist"));
         };
-        let restore = {
-            move |_: ClickEvent| {
-                symbols.set(first_symbols());
-                shown.set(Shown::All);
-                spoken.set("Watchlist restored".to_string());
-            }
+        let restore = move |_: ClickEvent| {
+            symbols.set(first_symbols());
+            shown.set(Shown::All);
+            spoken.set("Watchlist restored".to_string());
         };
 
         Panel::new()

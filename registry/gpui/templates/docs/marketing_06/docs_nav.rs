@@ -54,11 +54,9 @@ fn page_link_of(
     let current_look = current_look_of(is_current);
     let look = cn([link_look(), current_look, focus_ring()]);
     let href = format!("#{}", page.id.id());
-    let open = {
-        move |_: ClickEvent| {
-            prevent_default();
-            on_open_page.call(page.id);
-        }
+    let open = move |_: ClickEvent| {
+        prevent_default();
+        on_open_page.call(page.id);
     };
     div()
         .id(href.clone())

@@ -209,49 +209,39 @@ impl RenderOnce for Marketing06 {
             }
         });
         let start_reading = move || focus_later("[data-frame]");
-        let open_page = {
-            move |page_id: PageId| {
-                let route = Route::Page(page_id);
-                session.act(DocsAction::Opened {
-                    route,
-                    heading: None,
-                });
-                start_reading();
-            }
+        let open_page = move |page_id: PageId| {
+            let route = Route::Page(page_id);
+            session.act(DocsAction::Opened {
+                route,
+                heading: None,
+            });
+            start_reading();
         };
-        let open_home = {
-            move |()| {
-                session.act(DocsAction::Opened {
-                    route: Route::Home,
-                    heading: None,
-                });
-                start_reading();
-            }
+        let open_home = move |()| {
+            session.act(DocsAction::Opened {
+                route: Route::Home,
+                heading: None,
+            });
+            start_reading();
         };
-        let open_result = {
-            move |result: SearchResult| {
-                let route = Route::Page(result.entry.page_id);
-                let heading = result.entry.heading_id;
-                session.act(DocsAction::Opened { route, heading });
-                start_reading();
-            }
+        let open_result = move |result: SearchResult| {
+            let route = Route::Page(result.entry.page_id);
+            let heading = result.entry.heading_id;
+            session.act(DocsAction::Opened { route, heading });
+            start_reading();
         };
-        let open_first_result = {
-            move |()| {
-                let typed = session.state().query;
-                let results = search_of(&typed);
-                let Some(first) = results.into_iter().next() else {
-                    return;
-                };
-                open_result(first);
-            }
+        let open_first_result = move |()| {
+            let typed = session.state().query;
+            let results = search_of(&typed);
+            let Some(first) = results.into_iter().next() else {
+                return;
+            };
+            open_result(first);
         };
         let search = { move |query: String| session.act(DocsAction::Searched { query }) };
-        let yield_to_wheel = {
-            move |_: ScrollEvent| {
-                if session.is_autoplaying() {
-                    session.take_over();
-                }
+        let yield_to_wheel = move |_: ScrollEvent| {
+            if session.is_autoplaying() {
+                session.take_over();
             }
         };
         let jump_to = move |heading_id: &'static str| {
@@ -280,23 +270,17 @@ impl RenderOnce for Marketing06 {
         let pick_tab = use_callback(window, cx, {
             move |tab: InstallTab| session.act(DocsAction::TabPicked { tab })
         });
-        let open_sheet = {
-            move |()| {
-                session.act(DocsAction::Nav { is_open: true });
-                focus_later("[data-docs-search]");
-            }
+        let open_sheet = move |()| {
+            session.act(DocsAction::Nav { is_open: true });
+            focus_later("[data-docs-search]");
         };
-        let close_sheet = {
-            move |()| {
-                session.act(DocsAction::Nav { is_open: false });
-                focus_later("[data-sheet-trigger]");
-            }
+        let close_sheet = move |()| {
+            session.act(DocsAction::Nav { is_open: false });
+            focus_later("[data-sheet-trigger]");
         };
-        let replay = {
-            move |()| {
-                scroll_frame_to(None, "auto", false);
-                session.restart();
-            }
+        let replay = move |()| {
+            scroll_frame_to(None, "auto", false);
+            session.restart();
         };
         let install = InstallControls {
             manager: state.manager,

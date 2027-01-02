@@ -1539,14 +1539,12 @@ impl Tray {
         for (index, word) in words.into_iter().enumerate() {
             let word_delay = index as u64 * WORD_GAP_MS;
             let delay = FIRST_WORD_MS + word_delay;
-            let land = {
-                move || {
-                    let current = draft.peek().clone();
-                    let next = append_word(&current, &word);
-                    draft.set(next);
-                    let left = *words_left.peek();
-                    words_left.set(left.saturating_sub(1));
-                }
+            let land = move || {
+                let current = draft.peek().clone();
+                let next = append_word(&current, &word);
+                draft.set(next);
+                let left = *words_left.peek();
+                words_left.set(left.saturating_sub(1));
             };
             self.timeouts.schedule(land, delay);
         }

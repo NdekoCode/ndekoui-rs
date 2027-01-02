@@ -682,14 +682,12 @@ impl RenderOnce for OpenerRow {
 
         let presence = use_row_presence(window, cx, presence, fade_presence());
         let finder = use_context::<Finder>(window, cx);
-        let take_focus = {
-            move |event: FocusHandle| {
-                let wants_focus = finder.takes_focus(FocusAfter::Opener);
-                if !wants_focus {
-                    return;
-                }
-                focus_mounted(event);
+        let take_focus = move |event: FocusHandle| {
+            let wants_focus = finder.takes_focus(FocusAfter::Opener);
+            if !wants_focus {
+                return;
             }
+            focus_mounted(event);
         };
         div()
             .look(cn([
@@ -765,12 +763,10 @@ impl RenderOnce for BarRow {
         let shown_active = position as f64;
         let shown_total = finder.total() as f64;
         let query = finder.query();
-        let take_focus = {
-            move |_: FocusHandle| {
-                let wants_focus = finder.takes_focus(FocusAfter::Field);
-                if wants_focus {
-                    finder.focus_field();
-                }
+        let take_focus = move |_: FocusHandle| {
+            let wants_focus = finder.takes_focus(FocusAfter::Field);
+            if wants_focus {
+                finder.focus_field();
             }
         };
         div()

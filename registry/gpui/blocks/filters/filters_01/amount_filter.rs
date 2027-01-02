@@ -422,11 +422,9 @@ impl RenderOnce for AmountPanel {
         let count_noun = invoice_count_label(match_count);
         let is_reset = is_full_range(current);
         let draft_label = range_label_of(current);
-        let follow_pointer = {
-            move |range: AmountRange| {
-                is_gliding.set(false);
-                draft.set(range);
-            }
+        let follow_pointer = move |range: AmountRange| {
+            is_gliding.set(false);
+            draft.set(range);
         };
         let jump_to = use_callback(window, cx, {
             let on_value_change = on_value_change.clone();

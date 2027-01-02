@@ -174,11 +174,9 @@ impl RenderOnce for ResizeHandle {
         } = self;
 
         let drag = use_signal(window, cx, || None::<Drag>);
-        let start_drag = {
-            move |event: PointerEvent| {
-                let from = place_of(&event, edge);
-                drag.set(Some(Drag { from, size }));
-            }
+        let start_drag = move |event: PointerEvent| {
+            let from = place_of(&event, edge);
+            drag.set(Some(Drag { from, size }));
         };
         let follow = {
             let on_resize = on_resize.clone();

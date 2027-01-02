@@ -212,13 +212,11 @@ impl RenderOnce for Popover10 {
             move || query.set(String::new())
         }));
         steps.push(AutoplayStep::new(1800.0, hold));
-        let start_over = {
-            move || {
-                draft.set(rest_draft());
-                query.set(String::new());
-                flights.set(Vec::new());
-                is_open.set(true);
-            }
+        let start_over = move || {
+            draft.set(rest_draft());
+            query.set(String::new());
+            flights.set(Vec::new());
+            is_open.set(true);
         };
         let options = AutoplayOptions::new()
             .loop_after(2000.0)
@@ -284,14 +282,12 @@ impl RenderOnce for Popover10 {
                 InitialFocusTarget::Element(focused_search.clone())
             }
         });
-        let reach_field_from_search = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event) != WebKey::ArrowDown {
-                    return;
-                }
-                prevent_default();
-                field.focus_first();
+        let reach_field_from_search = move |event: KeyDownEvent| {
+            if html::key_of(&event) != WebKey::ArrowDown {
+                return;
             }
+            prevent_default();
+            field.focus_first();
         };
         let own_trigger_look = button_variants(ButtonVariant::Ghost, ButtonSize::IconSm);
         let own_trigger_look = cn([own_trigger_look, trigger_look()]);

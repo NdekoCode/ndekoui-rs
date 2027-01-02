@@ -179,18 +179,14 @@ impl RenderOnce for AuthKit10 {
             REDIRECT_MS,
             move || step.set(Step::Done),
         );
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                step.set(Step::Redirecting);
-            }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            step.set(Step::Redirecting);
         };
         let go_back = { move |_: ()| step.set(Step::Notice) };
-        let ask = {
-            move |_: ()| {
-                reason.set(String::new());
-                step.set(Step::Asking);
-            }
+        let ask = move |_: ()| {
+            reason.set(String::new());
+            step.set(Step::Asking);
         };
         let send = { move |_: ClickEvent| step.set(Step::Asked) };
 

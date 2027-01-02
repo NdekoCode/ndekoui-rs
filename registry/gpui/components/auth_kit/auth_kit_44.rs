@@ -98,40 +98,32 @@ impl RenderOnce for AuthKit44 {
         let seconds = use_countdown(window, cx);
         let left = seconds();
         let has_error = error.read().is_some();
-        let send_again = {
-            move |_: ClickEvent| {
-                seconds.set(RESEND_SECONDS);
-                toast::success("A new link is on its way", ToastOptions::new());
-            }
+        let send_again = move |_: ClickEvent| {
+            seconds.set(RESEND_SECONDS);
+            toast::success("A new link is on its way", ToastOptions::new());
         };
-        let edit = {
-            move |_: ClickEvent| {
-                let current = email.peek().clone();
-                draft.set(current);
-                error.set(None);
-                phase.set(Phase::Editing);
-            }
+        let edit = move |_: ClickEvent| {
+            let current = email.peek().clone();
+            draft.set(current);
+            error.set(None);
+            phase.set(Phase::Editing);
         };
-        let save = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = email_problem_of(&draft.peek());
-                let has_problem = problem.is_some();
-                error.set(problem);
-                if has_problem {
-                    return;
-                }
-                let next = draft.peek().trim().to_lowercase();
-                email.set(next);
-                seconds.set(RESEND_SECONDS);
+        let save = move |_: FormEvent| {
+            prevent_default();
+            let problem = email_problem_of(&draft.peek());
+            let has_problem = problem.is_some();
+            error.set(problem);
+            if has_problem {
+                return;
+            }
+            let next = draft.peek().trim().to_lowercase();
+            email.set(next);
+            seconds.set(RESEND_SECONDS);
+            phase.set(Phase::Waiting);
+        };
+        let cancel_on_escape = move |event: KeyDownEvent| {
+            if html::key_of(&event) == WebKey::Escape {
                 phase.set(Phase::Waiting);
-            }
-        };
-        let cancel_on_escape = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event) == WebKey::Escape {
-                    phase.set(Phase::Waiting);
-                }
             }
         };
         let content = match phase() {

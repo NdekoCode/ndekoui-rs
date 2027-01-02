@@ -250,13 +250,11 @@ impl RenderOnce for Payment07 {
             move || is_done.set(true)
         });
 
-        let restart = {
-            move |_| {
-                counts.set([0; 3]);
-                has_shipping.set(false);
-                reason.set(None);
-                is_done.set(false);
-            }
+        let restart = move |_| {
+            counts.set([0; 3]);
+            has_shipping.set(false);
+            reason.set(None);
+            is_done.set(false);
         };
 
         if is_done() {

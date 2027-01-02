@@ -164,11 +164,9 @@ fn initial_state() -> TreeState {
 }
 
 fn tree_config(nodes: Signal<FlatNodes>) -> TreeConfig<NodeItem> {
-    let get_item = {
-        move |node_id: &str| {
-            let nodes = nodes.read();
-            nodes.get(node_id).cloned()
-        }
+    let get_item = move |node_id: &str| {
+        let nodes = nodes.read();
+        nodes.get(node_id).cloned()
     };
     let get_children = move |node_id: &str| {
         let nodes = nodes.read();
@@ -239,10 +237,8 @@ impl RenderOnce for Tree11 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let nodes = use_signal(window, cx, || flatten_branches(&REPOSITORY));
         let move_notice = use_signal(window, cx, String::new);
-        let on_drop = {
-            move |rows: Vec<TreeItemInstance>, target: DragTarget| {
-                drop_rows(nodes, move_notice, rows, target)
-            }
+        let on_drop = move |rows: Vec<TreeItemInstance>, target: DragTarget| {
+            drop_rows(nodes, move_notice, rows, target)
         };
         let on_start_keyboard_drag = { move || forget_last_move(move_notice) };
         let drag_and_drop = DragAndDrop {

@@ -222,12 +222,10 @@ impl RenderOnce for OrderRow {
 
         let sidebar = use_sidebar(window, cx);
         let is_chosen = chosen() == order;
-        let open = {
-            move |_: ClickEvent| {
-                chosen.set(order);
-                if !sidebar.is_shown() {
-                    sidebar.toggle();
-                }
+        let open = move |_: ClickEvent| {
+            chosen.set(order);
+            if !sidebar.is_shown() {
+                sidebar.toggle();
             }
         };
         div().child(

@@ -586,11 +586,9 @@ impl RenderOnce for Matchup {
         let is_demonstrating = !has_picked();
         let spoken = spoken_unless(is_demonstrating, &sentence).to_string();
         let summary = format!("{sentence}.");
-        let pick_first = {
-            move |id: String| {
-                has_picked.set(true);
-                on_first_id_change.call(id);
-            }
+        let pick_first = move |id: String| {
+            has_picked.set(true);
+            on_first_id_change.call(id);
         };
         let pick_second = move |id: String| {
             has_picked.set(true);
@@ -945,12 +943,10 @@ impl RenderOnce for Chart12 {
         let first_id = use_signal(window, cx, || String::from(FIRST_MODEL));
         let second_id = use_signal(window, cx, || String::from(RESTING_RIVAL));
         let guide = use_signal(window, cx, || None::<usize>);
-        let reset_demo = {
-            move || {
-                first_id.set(String::from(FIRST_MODEL));
-                second_id.set(String::from(RESTING_RIVAL));
-                guide.set(None);
-            }
+        let reset_demo = move || {
+            first_id.set(String::from(FIRST_MODEL));
+            second_id.set(String::from(RESTING_RIVAL));
+            guide.set(None);
         };
         let set_guide = { move |index: usize| guide.set(Some(index)) };
         let walk = WalkOptions {

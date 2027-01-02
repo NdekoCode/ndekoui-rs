@@ -106,14 +106,12 @@ impl RenderOnce for Input24 {
         let has_value = !project_name().is_empty();
         let presence = use_presence(window, cx, has_value, swap_variants);
         let change_project_name = { move |value: String| project_name.set(value.clone()) };
-        let clear_project_name = {
-            move |_| {
-                project_name.set("".to_string());
-                if let Some(element) = input_ref() {
-                    spawn(async move {
-                        control::focus(&element);
-                    });
-                }
+        let clear_project_name = move |_| {
+            project_name.set("".to_string());
+            if let Some(element) = input_ref() {
+                spawn(async move {
+                    control::focus(&element);
+                });
             }
         };
         Field::new()

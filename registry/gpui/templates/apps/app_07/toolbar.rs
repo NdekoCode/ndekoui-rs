@@ -188,12 +188,10 @@ impl RenderOnce for SearchField {
         let Self { store, .. } = self;
 
         let query = store.read().query.clone();
-        let press = {
-            move |event: KeyDownEvent| {
-                hold_typing(&event);
-                if html::key_of(&event) == WebKey::Escape {
-                    act(store, |cabinet| cabinet.search(String::new()));
-                }
+        let press = move |event: KeyDownEvent| {
+            hold_typing(&event);
+            if html::key_of(&event) == WebKey::Escape {
+                act(store, |cabinet| cabinet.search(String::new()));
             }
         };
         div()
@@ -374,11 +372,9 @@ impl RenderOnce for Toolbar {
         let count = count_of(cabinet.shown().len(), "item", None);
         let has_several = cabinet.selected.len() > 1;
         let segments = vec![Segment::new("grid", "Grid"), Segment::new("list", "List")];
-        let change = {
-            move |value: String| {
-                let look = look_from(&value);
-                act(store, |cabinet| cabinet.look = look);
-            }
+        let change = move |value: String| {
+            let look = look_from(&value);
+            act(store, |cabinet| cabinet.look = look);
         };
         div()
             .look(

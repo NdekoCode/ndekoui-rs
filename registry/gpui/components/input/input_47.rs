@@ -359,32 +359,28 @@ impl RenderOnce for Input47 {
         );
         let swap_rows = swap.rows();
         let shown = shown_of(&digits(), current_country);
-        let change_number = {
-            move |typed: String| {
-                let typed_digits = digits_of(&typed);
-                let chosen = *country.peek();
-                let detected = detected_of(&typed_digits, chosen);
-                let capped = capped_of(typed_digits, detected);
-                country.set(detected);
-                digits.set(capped);
-            }
+        let change_number = move |typed: String| {
+            let typed_digits = digits_of(&typed);
+            let chosen = *country.peek();
+            let detected = detected_of(&typed_digits, chosen);
+            let capped = capped_of(typed_digits, detected);
+            country.set(detected);
+            digits.set(capped);
         };
-        let select_country = {
-            move |value: Option<String>| {
-                let chosen = value.as_deref().and_then(country_of);
-                let Some(chosen) = chosen else {
-                    country.set(None);
-                    return;
-                };
-                country.set(Some(chosen.code));
-                digits.set(chosen.calling_code.to_string());
-                let Some(input) = input_ref() else {
-                    return;
-                };
-                spawn(async move {
-                    control::focus(&input);
-                });
-            }
+        let select_country = move |value: Option<String>| {
+            let chosen = value.as_deref().and_then(country_of);
+            let Some(chosen) = chosen else {
+                country.set(None);
+                return;
+            };
+            country.set(Some(chosen.code));
+            digits.set(chosen.calling_code.to_string());
+            let Some(input) = input_ref() else {
+                return;
+            };
+            spawn(async move {
+                control::focus(&input);
+            });
         };
         let group_look = cn([control_recipe(), group_layout_look(), group_focus_look()]);
         Field::new()

@@ -256,14 +256,12 @@ impl RenderOnce for AiStudio03 {
         let shown = picked();
         let lines = diff_at(&current, shown);
         let summary = summary_of(&lines);
-        let restore = {
-            move |_| {
-                let restored = restored_from(&versions.peek(), *picked.peek());
-                let number = restored.number;
-                versions.write().push(restored);
-                picked.set(number);
-                notice.set(format!("Version {number} is now live"));
-            }
+        let restore = move |_| {
+            let restored = restored_from(&versions.peek(), *picked.peek());
+            let number = restored.number;
+            versions.write().push(restored);
+            picked.set(number);
+            notice.set(format!("Version {number} is now live"));
         };
 
         PanelCard::new()

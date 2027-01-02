@@ -487,61 +487,53 @@ impl RenderOnce for Editor07 {
         let current = index().min(people.len().saturating_sub(1));
         let is_listed = is_searching && !people.is_empty();
         let cannot_add = draft.read().trim().is_empty();
-        let read_caret = {
-            move || {
-                with_selection(&read_id.peek(), {
+        let read_caret = move || {
+            with_selection(&read_id.peek(), {
+                let caret = caret;
+                move |start, _end| {
                     let caret = caret;
-                    move |start, _end| {
-                        let caret = caret;
-                        caret.set(start);
-                    }
-                });
-            }
-        };
-        let pick = {
-            move |person: usize| {
-                let text = draft.peek().clone();
-                let Some(query) = query_before(&text, *caret.peek()) else {
-                    return;
-                };
-                let (next, next_caret) = with_mention(&text, &query, *caret.peek(), person);
-                draft.set(next);
-                caret.set(next_caret);
-                index.set(0);
-                select_range(&read_id.peek(), next_caret, next_caret);
-            }
-        };
-        let add = {
-            move || {
-                let text = std::mem::take(&mut *draft.write());
-                caret.set(0);
-                if text.trim().is_empty() {
-                    return;
+                    caret.set(start);
                 }
-                paragraphs.write().push(pieces_of(text.trim()));
+            });
+        };
+        let pick = move |person: usize| {
+            let text = draft.peek().clone();
+            let Some(query) = query_before(&text, *caret.peek()) else {
+                return;
+            };
+            let (next, next_caret) = with_mention(&text, &query, *caret.peek(), person);
+            draft.set(next);
+            caret.set(next_caret);
+            index.set(0);
+            select_range(&read_id.peek(), next_caret, next_caret);
+        };
+        let add = move || {
+            let text = std::mem::take(&mut *draft.write());
+            caret.set(0);
+            if text.trim().is_empty() {
+                return;
             }
+            paragraphs.write().push(pieces_of(text.trim()));
         };
         let shown_people = people.clone();
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event);
-                let is_send = key == WebKey::Enter && !event.keystroke.modifiers.shift;
-                if !is_listed {
-                    if is_send {
-                        prevent_default();
-                        add();
-                    }
-                    return;
+        let press_key = move |event: KeyDownEvent| {
+            let key = html::key_of(&event);
+            let is_send = key == WebKey::Enter && !event.keystroke.modifiers.shift;
+            if !is_listed {
+                if is_send {
+                    prevent_default();
+                    add();
                 }
-                match key {
-                    WebKey::ArrowDown => index.set(stepped(current, shown_people.len(), true)),
-                    WebKey::ArrowUp => index.set(stepped(current, shown_people.len(), false)),
-                    WebKey::Escape => is_dismissed.set(true),
-                    WebKey::Enter | WebKey::Tab => pick(shown_people[current]),
-                    _ => return,
-                }
-                prevent_default();
+                return;
             }
+            match key {
+                WebKey::ArrowDown => index.set(stepped(current, shown_people.len(), true)),
+                WebKey::ArrowUp => index.set(stepped(current, shown_people.len(), false)),
+                WebKey::Escape => is_dismissed.set(true),
+                WebKey::Enter | WebKey::Tab => pick(shown_people[current]),
+                _ => return,
+            }
+            prevent_default();
         };
         div()
             .look(cn([

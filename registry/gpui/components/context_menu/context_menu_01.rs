@@ -158,13 +158,11 @@ impl RenderOnce for RenameRow {
 
         let text = use_signal(window, cx, || name.clone());
         let is_blank = text.read().trim().is_empty();
-        let save = {
-            move |_: FormEvent| {
-                prevent_default();
-                let wanted = text.read().trim().to_string();
-                if !wanted.is_empty() {
-                    on_save.call(wanted);
-                }
+        let save = move |_: FormEvent| {
+            prevent_default();
+            let wanted = text.read().trim().to_string();
+            if !wanted.is_empty() {
+                on_save.call(wanted);
             }
         };
         control::form(
@@ -238,70 +236,56 @@ impl RenderOnce for ContextMenu01 {
         let renaming = use_signal(window, cx, || None::<u32>);
         let before = use_signal(window, cx, || None::<Vec<FileEntry>>);
         let status = use_signal(window, cx, || NO_ACTION.to_string());
-        let name_of = {
-            move || {
-                let id = target();
-                let listed = files.read();
-                let found = listed.iter().find(|file| file.id == id);
-                found.map(|file| file.name.clone()).unwrap_or_default()
-            }
+        let name_of = move || {
+            let id = target();
+            let listed = files.read();
+            let found = listed.iter().find(|file| file.id == id);
+            found.map(|file| file.name.clone()).unwrap_or_default()
         };
-        let change = {
-            move |next: Vec<FileEntry>, text: String| {
-                before.set(Some(files.cloned()));
-                files.set(next);
-                status.set(text);
-            }
+        let change = move |next: Vec<FileEntry>, text: String| {
+            before.set(Some(files.cloned()));
+            files.set(next);
+            status.set(text);
         };
-        let duplicate = {
-            move |_: ClickEvent| {
-                let name = name_of();
-                let next = duplicated(&files.cloned(), target());
-                change(next, format!("{name} duplicated"));
-            }
+        let duplicate = move |_: ClickEvent| {
+            let name = name_of();
+            let next = duplicated(&files.cloned(), target());
+            change(next, format!("{name} duplicated"));
         };
-        let remove = {
-            move |_: ClickEvent| {
-                let name = name_of();
-                let id = target();
-                let mut next = files.cloned();
-                next.retain(|file| file.id != id);
-                change(next, format!("{name} deleted"));
-            }
+        let remove = move |_: ClickEvent| {
+            let name = name_of();
+            let id = target();
+            let mut next = files.cloned();
+            next.retain(|file| file.id != id);
+            change(next, format!("{name} deleted"));
         };
-        let move_to = {
-            move |folder: &'static str| {
-                let name = name_of();
-                let id = target();
-                let mut next = files.cloned();
-                for file in &mut next {
-                    if file.id == id {
-                        file.folder = folder;
-                    }
+        let move_to = move |folder: &'static str| {
+            let name = name_of();
+            let id = target();
+            let mut next = files.cloned();
+            for file in &mut next {
+                if file.id == id {
+                    file.folder = folder;
                 }
-                change(next, format!("{name} moved to {folder}"));
             }
+            change(next, format!("{name} moved to {folder}"));
         };
-        let rename = {
-            move |id: u32, name: String| {
-                let mut next = files.cloned();
-                for file in &mut next {
-                    if file.id == id {
-                        file.name = name.clone();
-                    }
+        let rename = move |id: u32, name: String| {
+            let mut next = files.cloned();
+            for file in &mut next {
+                if file.id == id {
+                    file.name = name.clone();
                 }
-                renaming.set(None);
-                change(next, format!("Renamed to {name}"));
             }
+            renaming.set(None);
+            change(next, format!("Renamed to {name}"));
         };
-        let restore = {
-            move |_: ClickEvent| {
-                if let Some(saved) = before.cloned() {
-                    files.set(saved);
-                }
-                before.set(None);
-                status.set("Last change undone".to_string());
+        let restore = move |_: ClickEvent| {
+            if let Some(saved) = before.cloned() {
+                files.set(saved);
             }
+            before.set(None);
+            status.set("Last change undone".to_string());
         };
         let listed = files.cloned();
         let is_empty = listed.is_empty();

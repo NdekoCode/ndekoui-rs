@@ -333,31 +333,23 @@ impl RenderOnce for AuthKit18 {
         let is_working = use_signal(window, cx, || false);
         let account = use_signal(window, cx, || ACCOUNTS[0].to_string());
         let choices = use_signal(window, cx, || FIRST_CHOICES);
-        let finish = {
-            move || {
-                is_working.set(false);
-                step.set(Step::Allowed);
-            }
+        let finish = move || {
+            is_working.set(false);
+            step.set(Step::Allowed);
         };
         use_after(window, cx, move || *is_working.read(), WORK_MS, finish);
 
-        let change_scope = {
-            move |(index, is_on): (usize, bool)| {
-                choices.write()[index] = is_on;
-            }
+        let change_scope = move |(index, is_on): (usize, bool)| {
+            choices.write()[index] = is_on;
         };
-        let allow = {
-            move |_: FormEvent| {
-                prevent_default();
-                is_working.set(true);
-            }
+        let allow = move |_: FormEvent| {
+            prevent_default();
+            is_working.set(true);
         };
         let refuse = { move |_: ()| step.set(Step::Refused) };
-        let start_over = {
-            move |_: ()| {
-                choices.set(FIRST_CHOICES);
-                step.set(Step::Consent);
-            }
+        let start_over = move |_: ()| {
+            choices.set(FIRST_CHOICES);
+            step.set(Step::Consent);
         };
 
         let current = step();

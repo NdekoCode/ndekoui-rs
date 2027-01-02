@@ -125,12 +125,10 @@ impl RenderOnce for OwnershipBlock {
 
         let picked = use_signal(window, cx, || None::<String>);
         let has_picked = picked.read().is_some();
-        let transfer = {
-            move |_: ClickEvent| {
-                let chosen = picked.peek().clone();
-                if let Some(name) = chosen {
-                    on_transfer.call(name);
-                }
+        let transfer = move |_: ClickEvent| {
+            let chosen = picked.peek().clone();
+            if let Some(name) = chosen {
+                on_transfer.call(name);
             }
         };
         if let Some(name) = heir {
@@ -256,24 +254,20 @@ impl RenderOnce for AuthKit35 {
         let is_typed = is_confirmed(&typed.read());
         let hint = hint_of(heir().as_deref(), is_typed);
         let is_blocked = heir.read().is_none() || !is_typed;
-        let delete = {
-            move |_: ClickEvent| {
-                phase.set(Phase::Deleting);
-                timeouts.schedule(
-                    {
-                        let phase = phase;
-                        move || phase.set(Phase::Scheduled)
-                    },
-                    DELETE_MS,
-                );
-            }
+        let delete = move |_: ClickEvent| {
+            phase.set(Phase::Deleting);
+            timeouts.schedule(
+                {
+                    let phase = phase;
+                    move || phase.set(Phase::Scheduled)
+                },
+                DELETE_MS,
+            );
         };
-        let keep = {
-            move |_: ClickEvent| {
-                typed.set(String::new());
-                phase.set(Phase::Editing);
-                toast::success("Your account stays", ToastOptions::new());
-            }
+        let keep = move |_: ClickEvent| {
+            typed.set(String::new());
+            phase.set(Phase::Editing);
+            toast::success("Your account stays", ToastOptions::new());
         };
 
         if phase() == Phase::Scheduled {

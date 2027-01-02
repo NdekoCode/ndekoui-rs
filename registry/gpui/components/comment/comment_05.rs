@@ -258,20 +258,16 @@ impl RenderOnce for Comment05 {
         let is_folded = current == ThreadState::Resolved;
         let is_peeking = current == ThreadState::Peeking;
         let is_open = current == ThreadState::Open;
-        let move_to = {
-            move |next: ThreadState| {
-                has_acted.set(true);
-                state.set(next);
-            }
+        let move_to = move |next: ThreadState| {
+            has_acted.set(true);
+            state.set(next);
         };
-        let toggle_resolved = {
-            move |_| {
-                if is_open {
-                    move_to(ThreadState::Resolved);
-                    return;
-                }
-                move_to(ThreadState::Open);
+        let toggle_resolved = move |_| {
+            if is_open {
+                move_to(ThreadState::Resolved);
+                return;
             }
+            move_to(ThreadState::Open);
         };
         let focus_mounted = move |event: FocusHandle| focus_after_change(event, *has_acted.peek());
         div()

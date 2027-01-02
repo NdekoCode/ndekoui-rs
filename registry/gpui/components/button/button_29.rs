@@ -123,21 +123,17 @@ impl RenderOnce for Button29 {
         let swap = use_swap(window, cx, &glyph, |glyph: &&'static str| *glyph);
         let swap_rows = swap.rows();
         let volume_value = f64::from(volume());
-        let decrease_volume = {
-            move |_| {
-                volume.with_mut(|current| {
-                    let lower = *current - 1;
-                    *current = MIN_VOLUME.max(lower);
-                });
-            }
+        let decrease_volume = move |_| {
+            volume.with_mut(|current| {
+                let lower = *current - 1;
+                *current = MIN_VOLUME.max(lower);
+            });
         };
-        let increase_volume = {
-            move |_| {
-                volume.with_mut(|current| {
-                    let higher = *current + 1;
-                    *current = MAX_VOLUME.min(higher);
-                });
-            }
+        let increase_volume = move |_| {
+            volume.with_mut(|current| {
+                let higher = *current + 1;
+                *current = MAX_VOLUME.min(higher);
+            });
         };
         div()
             .look(Look::new().flex().items_center())

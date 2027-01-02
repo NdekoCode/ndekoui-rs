@@ -130,31 +130,27 @@ impl RenderOnce for CommandPalette01 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_open = use_signal(window, cx, || false);
         let ran = use_signal(window, cx, || None::<usize>);
-        let run = {
-            move |index: usize| {
-                ran.set(Some(index));
-                is_open.set(false);
-            }
+        let run = move |index: usize| {
+            ran.set(Some(index));
+            is_open.set(false);
         };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                let is_command =
-                    event.keystroke.modifiers.platform || event.keystroke.modifiers.control;
-                let is_opening = is_command && key == "k";
-                if is_opening {
-                    prevent_default();
-                    is_open.set(true);
-                    return;
-                }
-                let is_busy = is_command || *is_open.peek();
-                if is_busy {
-                    return;
-                }
-                if let Some(index) = action_for(&key) {
-                    prevent_default();
-                    run(index);
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            let is_command =
+                event.keystroke.modifiers.platform || event.keystroke.modifiers.control;
+            let is_opening = is_command && key == "k";
+            if is_opening {
+                prevent_default();
+                is_open.set(true);
+                return;
+            }
+            let is_busy = is_command || *is_open.peek();
+            if is_busy {
+                return;
+            }
+            if let Some(index) = action_for(&key) {
+                prevent_default();
+                run(index);
             }
         };
         html::tag()

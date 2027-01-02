@@ -160,17 +160,13 @@ impl RenderOnce for RenameInput {
             }
         };
         let blur_value = value;
-        let settle_on_blur = {
-            move |_: ()| {
-                let typed = draft.peek().clone();
-                settle_once(is_settled, on_settle.clone(), &typed, &blur_value, false);
-            }
+        let settle_on_blur = move |_: ()| {
+            let typed = draft.peek().clone();
+            settle_once(is_settled, on_settle.clone(), &typed, &blur_value, false);
         };
-        let type_in = {
-            move |event: FormEvent| {
-                let text = event.value();
-                draft.set(text);
-            }
+        let type_in = move |event: FormEvent| {
+            let text = event.value();
+            draft.set(text);
         };
         let select_all = move |_: ()| {
             page::select_active();
@@ -254,15 +250,13 @@ impl RenderOnce for NameField {
 
         let is_editing = use_signal(window, cx, || false);
         let should_focus = use_hook(window, cx, || CopyValue::new(false));
-        let settle = {
-            move |(name, is_from_key): (Option<String>, bool)| {
-                is_editing.set(false);
-                if let Some(name) = name {
-                    on_rename.call(name);
-                }
-                if is_from_key {
-                    should_focus.set(true);
-                }
+        let settle = move |(name, is_from_key): (Option<String>, bool)| {
+            is_editing.set(false);
+            if let Some(name) = name {
+                on_rename.call(name);
+            }
+            if is_from_key {
+                should_focus.set(true);
             }
         };
         let focus_if_asked = move |event: FocusHandle| {

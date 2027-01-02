@@ -85,61 +85,49 @@ impl RenderOnce for AuthKit19 {
         let invited = use_signal(window, cx, Vec::<String>::new);
         let invite = use_signal(window, cx, String::new);
         let invite_error = use_signal(window, cx, || None::<String>);
-        let finish = {
-            move || {
-                is_joining.set(false);
-                is_joined.set(true);
-            }
+        let finish = move || {
+            is_joining.set(false);
+            is_joined.set(true);
         };
         use_after(window, cx, move || *is_joining.read(), WORK_MS, finish);
 
-        let change_email = {
-            move |text: String| {
-                email.set(text);
-                email_error.set(None);
-            }
+        let change_email = move |text: String| {
+            email.set(text);
+            email_error.set(None);
         };
-        let join = {
-            move |_: FormEvent| {
-                prevent_default();
-                if *is_joining.peek() {
-                    return;
-                }
-                let problem = email_problem_of(&email.peek());
-                let is_ready = problem.is_none();
-                email_error.set(problem);
-                is_joining.set(is_ready);
+        let join = move |_: FormEvent| {
+            prevent_default();
+            if *is_joining.peek() {
+                return;
             }
+            let problem = email_problem_of(&email.peek());
+            let is_ready = problem.is_none();
+            email_error.set(problem);
+            is_joining.set(is_ready);
         };
-        let change_invite = {
-            move |text: String| {
-                invite.set(text);
-                invite_error.set(None);
-            }
+        let change_invite = move |text: String| {
+            invite.set(text);
+            invite_error.set(None);
         };
-        let send_invite = {
-            move |_: FormEvent| {
-                prevent_default();
-                let own_email = email.peek().trim().to_string();
-                let problem = invite_problem_of(&invite.peek(), &own_email, &invited.peek());
-                let is_ready = problem.is_none();
-                invite_error.set(problem);
-                if !is_ready {
-                    return;
-                }
-                let friend = invite.peek().trim().to_string();
-                invited.write().push(friend);
-                invite.set(String::new());
+        let send_invite = move |_: FormEvent| {
+            prevent_default();
+            let own_email = email.peek().trim().to_string();
+            let problem = invite_problem_of(&invite.peek(), &own_email, &invited.peek());
+            let is_ready = problem.is_none();
+            invite_error.set(problem);
+            if !is_ready {
+                return;
             }
+            let friend = invite.peek().trim().to_string();
+            invited.write().push(friend);
+            invite.set(String::new());
         };
-        let leave = {
-            move |_: ()| {
-                email.set(String::new());
-                invited.set(Vec::new());
-                invite.set(String::new());
-                invite_error.set(None);
-                is_joined.set(false);
-            }
+        let leave = move |_: ()| {
+            email.set(String::new());
+            invited.set(Vec::new());
+            invite.set(String::new());
+            invite_error.set(None);
+            is_joined.set(false);
         };
 
         let invite_count = invited.read().len();

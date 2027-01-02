@@ -757,15 +757,13 @@ impl RenderOnce for PromptDeck {
         let note_card_focus = use_callback(window, cx, {
             move |is_focused: bool| card_focus.set(is_focused)
         });
-        let take_empty_focus = {
-            move |event: FocusHandle| {
-                let should_focus = *should_focus_front.peek();
-                if !should_focus {
-                    return;
-                }
-                should_focus_front.set(false);
-                focus(Some(event));
+        let take_empty_focus = move |event: FocusHandle| {
+            let should_focus = *should_focus_front.peek();
+            if !should_focus {
+                return;
             }
+            should_focus_front.set(false);
+            focus(Some(event));
         };
         let dismiss_front = use_callback(window, cx, {
             move |side: DeckSide| {
@@ -782,26 +780,22 @@ impl RenderOnce for PromptDeck {
                 notice.set(dismiss_notice_of(following));
             }
         });
-        let previous = {
-            move || {
-                let front_index = *index.peek();
-                if front_index == 0 {
-                    return;
-                }
-                let back_index = front_index - 1;
-                let Some(back) = prompts.get(back_index) else {
-                    return;
-                };
-                should_focus_front.set(*card_focus.peek());
-                index.set(back_index);
-                notice.set(format!("Back to: {}", back.prompt));
+        let previous = move || {
+            let front_index = *index.peek();
+            if front_index == 0 {
+                return;
             }
+            let back_index = front_index - 1;
+            let Some(back) = prompts.get(back_index) else {
+                return;
+            };
+            should_focus_front.set(*card_focus.peek());
+            index.set(back_index);
+            notice.set(format!("Back to: {}", back.prompt));
         };
-        let show_again = {
-            move || {
-                index.set(0);
-                notice.set("The ideas are back".to_string());
-            }
+        let show_again = move || {
+            index.set(0);
+            notice.set("The ideas are back".to_string());
         };
         let pick = use_callback(window, cx, {
             move |()| {

@@ -156,23 +156,19 @@ impl RenderOnce for Sortable04 {
         let stops = use_signal(window, cx, first_stops);
         let draft = use_signal(window, cx, String::new);
         let is_blank = draft.read().trim().is_empty();
-        let add = {
-            move |_: FormEvent| {
-                prevent_default();
-                let name = draft.read().trim().to_string();
-                if name.is_empty() {
-                    return;
-                }
-                let id = next_id_of(&stops.read());
-                stops.write().push(stop_of(id, &name));
-                draft.set(String::new());
+        let add = move |_: FormEvent| {
+            prevent_default();
+            let name = draft.read().trim().to_string();
+            if name.is_empty() {
+                return;
             }
+            let id = next_id_of(&stops.read());
+            stops.write().push(stop_of(id, &name));
+            draft.set(String::new());
         };
-        let shorten = {
-            move |_: ClickEvent| {
-                let next = shorter_order_of(&stops.read());
-                stops.set(next);
-            }
+        let shorten = move |_: ClickEvent| {
+            let next = shorter_order_of(&stops.read());
+            stops.set(next);
         };
         let is_shortest = shorter_order_of(&stops.read()) == *stops.read();
         let summary = summary_of(&stops.read());

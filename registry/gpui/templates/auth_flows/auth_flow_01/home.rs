@@ -103,40 +103,34 @@ impl RenderOnce for HomeScreen {
         let is_empty = chores.read().is_empty();
         let is_draft_empty = draft.read().trim().is_empty();
 
-        let add = {
-            move |_: FormEvent| {
-                prevent_default();
-                let label = draft.peek().trim().to_string();
-                if label.is_empty() {
-                    return;
-                }
-                let id = *next_id.peek();
-                let chore = Chore {
-                    id,
-                    label,
-                    owner: "You".to_string(),
-                    is_done: false,
-                };
-                chores.write().push(chore);
-                *next_id.write() += 1;
-                draft.set(String::new());
+        let add = move |_: FormEvent| {
+            prevent_default();
+            let label = draft.peek().trim().to_string();
+            if label.is_empty() {
+                return;
             }
+            let id = *next_id.peek();
+            let chore = Chore {
+                id,
+                label,
+                owner: "You".to_string(),
+                is_done: false,
+            };
+            chores.write().push(chore);
+            *next_id.write() += 1;
+            draft.set(String::new());
         };
 
-        let clear_done = {
-            move |_| {
-                chores.write().retain(|chore| !chore.is_done);
-                focus_title();
-            }
+        let clear_done = move |_| {
+            chores.write().retain(|chore| !chore.is_done);
+            focus_title();
         };
 
-        let toggle = {
-            move |id: usize| {
-                let mut list = chores.write();
-                let found = list.iter_mut().find(|chore| chore.id == id);
-                if let Some(chore) = found {
-                    chore.is_done = !chore.is_done;
-                }
+        let toggle = move |id: usize| {
+            let mut list = chores.write();
+            let found = list.iter_mut().find(|chore| chore.id == id);
+            if let Some(chore) = found {
+                chore.is_done = !chore.is_done;
             }
         };
 

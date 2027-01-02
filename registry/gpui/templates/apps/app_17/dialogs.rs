@@ -55,11 +55,9 @@ impl RenderOnce for RefundDialog {
         let amount = desk.read().amount.clone();
         let error = desk.read().error.clone();
         let reason = desk.read().reason.clone();
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                desk.write().refund();
-            }
+        let send = move |_: FormEvent| {
+            prevent_default();
+            desk.write().refund();
         };
         Dialog::new()
             .open(is_open)

@@ -733,14 +733,12 @@ impl RenderOnce for InlineTextRow {
             }
         });
         let saved_value = value.clone();
-        let start_editing = {
-            move |_: ClickEvent| {
-                let shown = saved_value.clone();
-                draft.set(shown);
-                error.set(None);
-                is_saved.set(false);
-                is_editing.set(true);
-            }
+        let start_editing = move |_: ClickEvent| {
+            let shown = saved_value.clone();
+            draft.set(shown);
+            error.set(None);
+            is_saved.set(false);
+            is_editing.set(true);
         };
         div()
             .look(row_look())
@@ -1009,15 +1007,13 @@ impl RenderOnce for SelectRow {
 
         let label_id = use_id(window, cx);
         let picked = Some(value.to_string());
-        let change_value = {
-            move |next: Option<String>| {
-                let Some(next) = next else {
-                    return;
-                };
-                let found = options.iter().find(|option| option.value == next);
-                if let Some(option) = found {
-                    on_value_change.call(option.value);
-                }
+        let change_value = move |next: Option<String>| {
+            let Some(next) = next else {
+                return;
+            };
+            let found = options.iter().find(|option| option.value == next);
+            if let Some(option) = found {
+                on_value_change.call(option.value);
             }
         };
         SettingsRow::new()
@@ -1101,12 +1097,10 @@ impl RenderOnce for ChoiceCards {
             ..
         } = self;
 
-        let change_value = {
-            move |next: String| {
-                let found = options.iter().find(|option| option.value == next);
-                if let Some(option) = found {
-                    on_value_change.call(option.value);
-                }
+        let change_value = move |next: String| {
+            let found = options.iter().find(|option| option.value == next);
+            if let Some(option) = found {
+                on_value_change.call(option.value);
             }
         };
         let looks = cn([settings_surface_look(), Look::new().gap_0()]);
@@ -1247,11 +1241,9 @@ impl RenderOnce for DangerRow {
                 )
                 .into_any_element();
         }
-        let open_confirmation = {
-            move |_: ClickEvent| {
-                typed_name.set(String::new());
-                is_open.set(true);
-            }
+        let open_confirmation = move |_: ClickEvent| {
+            typed_name.set(String::new());
+            is_open.set(true);
         };
         SettingsRow::new()
             .label(label)

@@ -209,14 +209,12 @@ impl RenderOnce for AuthKit21 {
         let error = use_signal(window, cx, || None::<String>);
         let is_checking = use_signal(window, cx, || false);
 
-        let lock = {
-            move || {
-                seconds.set(LOCK_SECONDS);
-                tries.set(TRIES);
-                password.set(String::new());
-                error.set(None);
-                step.set(Step::Locked);
-            }
+        let lock = move || {
+            seconds.set(LOCK_SECONDS);
+            tries.set(TRIES);
+            password.set(String::new());
+            error.set(None);
+            step.set(Step::Locked);
         };
         use_effect(window, cx, {
             move || {
@@ -234,41 +232,35 @@ impl RenderOnce for AuthKit21 {
                 }
             }
         });
-        let check = {
-            move || {
-                is_checking.set(false);
-                let is_right = password.peek().as_str() == PREVIEW_PASSWORD;
-                if is_right {
-                    step.set(Step::Done);
-                    return;
-                }
-                let left = *tries.peek() - 1;
-                if left == 0 {
-                    lock();
-                    return;
-                }
-                tries.set(left);
-                error.set(Some(tries_line_of(left)));
+        let check = move || {
+            is_checking.set(false);
+            let is_right = password.peek().as_str() == PREVIEW_PASSWORD;
+            if is_right {
+                step.set(Step::Done);
+                return;
             }
+            let left = *tries.peek() - 1;
+            if left == 0 {
+                lock();
+                return;
+            }
+            tries.set(left);
+            error.set(Some(tries_line_of(left)));
         };
         use_after(window, cx, move || *is_checking.read(), WORK_MS, check);
 
-        let change_password = {
-            move |text: String| {
-                password.set(text);
-                error.set(None);
-            }
+        let change_password = move |text: String| {
+            password.set(text);
+            error.set(None);
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let has_password = !password.peek().is_empty();
-                if !has_password {
-                    error.set(Some("Enter your password".to_string()));
-                    return;
-                }
-                is_checking.set(true);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let has_password = !password.peek().is_empty();
+            if !has_password {
+                error.set(Some("Enter your password".to_string()));
+                return;
             }
+            is_checking.set(true);
         };
         let pick = { move |way: WayOut| step.set(Step::Sent(way)) };
         let go_back = { move |_: ()| step.set(Step::Locked) };

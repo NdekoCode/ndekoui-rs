@@ -139,26 +139,22 @@ impl RenderOnce for RenameField {
 
         let typed = use_signal(window, cx, || name);
         let problem = store.read().name_problem(id, &typed.read());
-        let commit = {
-            move || {
-                let is_renaming = store.peek().renaming == Some(id);
-                if !is_renaming {
-                    return;
-                }
-                let name = typed.peek().clone();
-                let has_problem = store.peek().name_problem(id, &name).is_some();
-                if has_problem {
-                    return;
-                }
-                act(store, |cabinet| cabinet.rename(id, &name));
-                focus_file(id);
+        let commit = move || {
+            let is_renaming = store.peek().renaming == Some(id);
+            if !is_renaming {
+                return;
             }
+            let name = typed.peek().clone();
+            let has_problem = store.peek().name_problem(id, &name).is_some();
+            if has_problem {
+                return;
+            }
+            act(store, |cabinet| cabinet.rename(id, &name));
+            focus_file(id);
         };
-        let leave = {
-            move |_: ()| {
-                commit();
-                act(store, |cabinet| cabinet.renaming = None);
-            }
+        let leave = move |_: ()| {
+            commit();
+            act(store, |cabinet| cabinet.renaming = None);
         };
         let press = move |event: KeyDownEvent| {
             hold_typing(&event);
@@ -407,24 +403,20 @@ impl RenderOnce for FileItem {
         let id = item.id;
         let is_chosen = store.read().is_selected(id);
         let weight = weight_words(store, &item);
-        let press = {
-            move |event: ClickEvent| {
-                let modifiers = event.modifiers();
-                let adds = modifiers.control || modifiers.platform || modifiers.shift;
-                if is_narrow && !adds {
-                    open_item(store, id);
-                    return;
-                }
-                act(store, |cabinet| cabinet.select(id, adds));
+        let press = move |event: ClickEvent| {
+            let modifiers = event.modifiers();
+            let adds = modifiers.control || modifiers.platform || modifiers.shift;
+            if is_narrow && !adds {
+                open_item(store, id);
+                return;
             }
+            act(store, |cabinet| cabinet.select(id, adds));
         };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let opens = html::key_of(&event) == WebKey::Enter && !has_command(&event);
-                if opens {
-                    prevent_default();
-                    open_item(store, id);
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let opens = html::key_of(&event) == WebKey::Enter && !has_command(&event);
+            if opens {
+                prevent_default();
+                open_item(store, id);
             }
         };
         let hit = html::button()

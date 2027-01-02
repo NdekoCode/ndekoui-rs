@@ -328,24 +328,20 @@ impl RenderOnce for TypedDateField {
         let calendar_trigger = cn([button_looks, calendar_trigger_look()]);
         let change_open =
             { move |(open, _reason): (bool, OpenChangeReason)| is_calendar_open.set(open) };
-        let select_in_calendar = {
-            move |selection: DaySelection| {
-                let DaySelection::Single(Some(date)) = selection else {
-                    return;
-                };
-                pick_from_person(picker, announcement, label, today, date);
-                is_calendar_open.set(false);
-            }
+        let select_in_calendar = move |selection: DaySelection| {
+            let DaySelection::Single(Some(date)) = selection else {
+                return;
+            };
+            pick_from_person(picker, announcement, label, today, date);
+            is_calendar_open.set(false);
         };
-        let commit_on_enter = {
-            move |event: KeyDownEvent| {
-                let is_enter = html::key_of(&event) == WebKey::Enter;
-                if !is_enter {
-                    return;
-                }
-                prevent_default();
-                commit_from_person(picker, announcement, label, today);
+        let commit_on_enter = move |event: KeyDownEvent| {
+            let is_enter = html::key_of(&event) == WebKey::Enter;
+            if !is_enter {
+                return;
             }
+            prevent_default();
+            commit_from_person(picker, announcement, label, today);
         };
         let picks = QUICK_PICK_LABELS.iter().map(|pick| {
             let pick_id = pick.id;
@@ -354,15 +350,13 @@ impl RenderOnce for TypedDateField {
             let is_blocked = is_date_blocked(date, &current_limits);
             let is_pressed = pressed_pick == Some(pick_id);
             let pressed_look = pressed_quiet_of(is_pressed);
-            let pick_quick = {
-                move |_: ClickEvent| {
-                    let clicked_today = *today.peek();
-                    let date = quick_date_of(pick_id, clicked_today);
-                    let Some(date) = date else {
-                        return;
-                    };
-                    pick_from_person(picker, announcement, label, today, date);
-                }
+            let pick_quick = move |_: ClickEvent| {
+                let clicked_today = *today.peek();
+                let date = quick_date_of(pick_id, clicked_today);
+                let Some(date) = date else {
+                    return;
+                };
+                pick_from_person(picker, announcement, label, today, date);
             };
             Button::new()
                 .key(pick_label)
@@ -468,20 +462,16 @@ impl RenderOnce for CalendarDatePicker29 {
             }
         });
         let picker = use_typed_date(window, cx, today, limits, true, REST_TEXT);
-        let pick_next_monday = {
-            move || {
-                let Some(known_today) = *today.peek() else {
-                    return;
-                };
-                let monday = next_monday(known_today);
-                picker.pick_day(monday);
-            }
+        let pick_next_monday = move || {
+            let Some(known_today) = *today.peek() else {
+                return;
+            };
+            let monday = next_monday(known_today);
+            picker.pick_day(monday);
         };
         let clear_text = { move || picker.change_text(String::new()) };
-        let commit = {
-            move || {
-                picker.commit();
-            }
+        let commit = move || {
+            picker.commit();
         };
         let write_text = { move |next: String| picker.change_text(next) };
         let lead = PRESS_LEAD_MS as f64;

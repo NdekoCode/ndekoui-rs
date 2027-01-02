@@ -61,11 +61,9 @@ impl RenderRoots for Ticket {
         let hint = desk.read().ticket_hint();
         let estimate = desk.read().estimate();
         let submit_label = desk.read().submit_label();
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                desk.write().submit();
-            }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            desk.write().submit();
         };
         Roots::new()
             .child(div().look(panel_title_look()).child("Order ticket"))

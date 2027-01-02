@@ -185,11 +185,9 @@ impl RenderOnce for RoomTalk {
         let is_typing = is_mine && office.read().has_company_typing();
         let draft = office.read().draft.clone();
         let is_blank = draft.trim().is_empty();
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                office.write().send();
-            }
+        let send = move |_: FormEvent| {
+            prevent_default();
+            office.write().send();
         };
         div()
             .look(Look::new().flex().min_h_0().flex_1().flex_col().gap_3())

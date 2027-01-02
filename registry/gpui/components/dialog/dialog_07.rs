@@ -163,11 +163,9 @@ impl RenderOnce for Dialog07 {
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let hint_motion = hint_motion_of(should_reduce_motion());
         let hint = use_presence(window, cx, !has_read_to_end(), hint_motion);
-        let mark_read_at_end = {
-            move |event: ScrollEvent| {
-                if is_scrolled_to_end(&event) {
-                    has_read_to_end.set(true);
-                }
+        let mark_read_at_end = move |event: ScrollEvent| {
+            if is_scrolled_to_end(&event) {
+                has_read_to_end.set(true);
             }
         };
         let trigger_look = button_variants(ButtonVariant::Outline, ButtonSize::Default);

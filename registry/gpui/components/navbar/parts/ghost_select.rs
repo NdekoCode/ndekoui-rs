@@ -94,14 +94,12 @@ impl RenderOnce for GhostSelect {
 
         let item_labels = items.iter().map(item_label_of);
         let item_labels = item_labels.collect::<Vec<_>>();
-        let render_value = {
-            move |value: String| {
-                let text = label_of(items, &value);
-                MorphingLabel::new()
-                    .value(value)
-                    .content(move || text.clone())
-                    .into_any_element()
-            }
+        let render_value = move |value: String| {
+            let text = label_of(items, &value);
+            MorphingLabel::new()
+                .value(value)
+                .content(move || text.clone())
+                .into_any_element()
         };
         let caller_looks = look.unwrap_or_default();
         let button_looks = button_variants(ButtonVariant::Ghost, ButtonSize::Default);

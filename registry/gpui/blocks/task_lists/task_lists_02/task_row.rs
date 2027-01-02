@@ -164,13 +164,11 @@ impl RenderOnce for TaskRow {
                 handlers.on_assignees_change.call((number, picked));
             }
         };
-        let note_pointer = {
-            move |event: ClickEvent| {
-                let is_shift_held = event.modifiers().shift;
-                is_range.set(is_shift_held);
-                if is_shift_held {
-                    prevent_default();
-                }
+        let note_pointer = move |event: ClickEvent| {
+            let is_shift_held = event.modifiers().shift;
+            is_range.set(is_shift_held);
+            if is_shift_held {
+                prevent_default();
             }
         };
         let note_key = { move |event: KeyDownEvent| is_range.set(event.keystroke.modifiers.shift) };

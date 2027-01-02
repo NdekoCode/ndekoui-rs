@@ -39,22 +39,18 @@ impl RenderOnce for PromptBar {
         let has_error = error.is_some();
         let is_running = studio.read().is_running();
         let cost = studio.read().cost_label();
-        let send_on_enter = {
-            move |event: KeyDownEvent| {
-                let is_enter = html::key_of(&event) == WebKey::Enter;
-                let is_new_line = event.keystroke.modifiers.shift;
-                if !is_enter || is_new_line {
-                    return;
-                }
-                prevent_default();
-                studio.write().generate();
+        let send_on_enter = move |event: KeyDownEvent| {
+            let is_enter = html::key_of(&event) == WebKey::Enter;
+            let is_new_line = event.keystroke.modifiers.shift;
+            if !is_enter || is_new_line {
+                return;
             }
+            prevent_default();
+            studio.write().generate();
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                studio.write().generate();
-            }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            studio.write().generate();
         };
         control::form(
             submit,

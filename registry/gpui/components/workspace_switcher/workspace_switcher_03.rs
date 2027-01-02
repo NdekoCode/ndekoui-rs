@@ -139,12 +139,10 @@ impl RenderOnce for WorkspaceSwitcher03 {
         let project = use_signal(window, cx, || ORGANISATIONS[0].projects[1]);
         let organisation = organisation_of(shown());
         let has_projects = !organisation.projects.is_empty();
-        let follow_open = {
-            move |(next, _): (bool, OpenChangeReason)| {
-                is_open.set(next);
-                if next {
-                    shown.set(owner());
-                }
+        let follow_open = move |(next, _): (bool, OpenChangeReason)| {
+            is_open.set(next);
+            if next {
+                shown.set(owner());
             }
         };
         div()

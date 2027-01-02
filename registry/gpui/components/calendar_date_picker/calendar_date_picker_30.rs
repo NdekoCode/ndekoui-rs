@@ -564,15 +564,13 @@ impl RenderOnce for PeriodsStep {
         let typed_label = capitalized(&text);
         let typed_dates = text_of_period(typed_period, known_today);
         let is_typed_pressed = pressed == Some(PressKey::Typed);
-        let select_on_enter = {
-            move |event: KeyDownEvent| {
-                let is_enter = html::key_of(&event) == WebKey::Enter;
-                if !is_enter {
-                    return;
-                }
-                prevent_default();
-                picker.select_typed();
+        let select_on_enter = move |event: KeyDownEvent| {
+            let is_enter = html::key_of(&event) == WebKey::Enter;
+            if !is_enter {
+                return;
             }
+            prevent_default();
+            picker.select_typed();
         };
         let presets = PERIOD_PRESETS.iter().map(|preset| {
             let phrase = preset.phrase;
@@ -677,13 +675,11 @@ impl RenderOnce for DaysStep {
         let month_count = month_count_of(is_two_up);
         let first_month = first_shown_month_of(known_today, month_count);
         let matchers = future_matchers_of(known_today);
-        let choose = {
-            move |selection: DaySelection| {
-                let DaySelection::Range(range) = selection else {
-                    return;
-                };
-                picker.choose_days(range);
-            }
+        let choose = move |selection: DaySelection| {
+            let DaySelection::Range(range) = selection else {
+                return;
+            };
+            picker.choose_days(range);
         };
 
         div()
@@ -1100,19 +1096,17 @@ impl RenderOnce for CalendarDatePicker30 {
         let today = use_today(window, cx);
         let picker = use_period_picker(window, cx, today);
         let (pressed, press) = use_press::<PressKey>(window, cx);
-        let choose_demo_days = {
-            move |is_complete: bool| {
-                let Some(known_today) = *today.peek() else {
-                    return;
-                };
-                let from = known_today.add_days(-DEMO_START_DAYS_AGO);
-                let to = demo_end_of(known_today, is_complete);
-                let range = DateRange {
-                    from: Some(from),
-                    to,
-                };
-                picker.choose_days(Some(range));
-            }
+        let choose_demo_days = move |is_complete: bool| {
+            let Some(known_today) = *today.peek() else {
+                return;
+            };
+            let from = known_today.add_days(-DEMO_START_DAYS_AGO);
+            let to = demo_end_of(known_today, is_complete);
+            let range = DateRange {
+                from: Some(from),
+                to,
+            };
+            picker.choose_days(Some(range));
         };
         let write_text = { move |next: String| picker.change_text(next) };
         let lead = PRESS_LEAD_MS as f64;

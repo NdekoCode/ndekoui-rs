@@ -345,67 +345,57 @@ impl RenderOnce for Notifications04 {
         let list_look = cn([list_pane_look(), list_pane]);
         let detail_pane = detail_pane_of(is_detail_open_on_phone());
         let detail_look = cn([detail_pane_look(), detail_pane]);
-        let select = {
-            move |item_id: &'static str| {
-                selected_id.set(Some(item_id));
-                is_detail_open_on_phone.set(true);
-                let mut all = items.write();
-                set_read(&mut all, item_id, false);
-            }
+        let select = move |item_id: &'static str| {
+            selected_id.set(Some(item_id));
+            is_detail_open_on_phone.set(true);
+            let mut all = items.write();
+            set_read(&mut all, item_id, false);
         };
-        let toggle_read = {
-            move |item_id: &'static str| {
-                let mut all = items.write();
-                flip_read(&mut all, item_id);
-            }
+        let toggle_read = move |item_id: &'static str| {
+            let mut all = items.write();
+            flip_read(&mut all, item_id);
         };
-        let archive = {
-            move |item_id: &'static str| {
-                let Some(index) = index_of(&items.peek(), item_id) else {
-                    return;
-                };
-                let current_id = *selected_id.peek();
-                let is_selected = current_id == Some(item_id);
-                if is_selected {
-                    let current_filter = *filter.peek();
-                    let visible = visible_of(&items.peek(), current_filter, current_id);
-                    let neighbour_id = neighbour_of(&visible, item_id);
-                    selected_id.set(neighbour_id);
-                }
-                let item = items.peek()[index];
-                archived.set(Some(Archived { item, index }));
-                timers.clear_all();
-                timers.schedule(
-                    {
-                        let archived = archived;
-                        move || archived.set(None)
-                    },
-                    UNDO_VISIBLE_MS,
-                );
-                let mut all = items.write();
-                all.retain(|entry| entry.id != item_id);
+        let archive = move |item_id: &'static str| {
+            let Some(index) = index_of(&items.peek(), item_id) else {
+                return;
+            };
+            let current_id = *selected_id.peek();
+            let is_selected = current_id == Some(item_id);
+            if is_selected {
+                let current_filter = *filter.peek();
+                let visible = visible_of(&items.peek(), current_filter, current_id);
+                let neighbour_id = neighbour_of(&visible, item_id);
+                selected_id.set(neighbour_id);
             }
+            let item = items.peek()[index];
+            archived.set(Some(Archived { item, index }));
+            timers.clear_all();
+            timers.schedule(
+                {
+                    let archived = archived;
+                    move || archived.set(None)
+                },
+                UNDO_VISIBLE_MS,
+            );
+            let mut all = items.write();
+            all.retain(|entry| entry.id != item_id);
         };
-        let undo_archive = {
-            move |_| {
-                let Some(restored) = *archived.peek() else {
-                    return;
-                };
-                selected_id.set(Some(restored.item.id));
-                archived.set(None);
-                let mut all = items.write();
-                insert_archived(&mut all, restored);
-            }
+        let undo_archive = move |_| {
+            let Some(restored) = *archived.peek() else {
+                return;
+            };
+            selected_id.set(Some(restored.item.id));
+            archived.set(None);
+            let mut all = items.write();
+            insert_archived(&mut all, restored);
         };
         let read_all = move |_| {
             let mut all = items.write();
             mark_all_read(&mut all);
         };
-        let reply = {
-            move |(item_id, text): (&'static str, String)| {
-                let mut all = replies.write();
-                add_reply(&mut all, item_id, text);
-            }
+        let reply = move |(item_id, text): (&'static str, String)| {
+            let mut all = replies.write();
+            add_reply(&mut all, item_id, text);
         };
         let back_to_list = move |_| is_detail_open_on_phone.set(false);
         let change_filter = move |next: InboxFilter| filter.set(next);

@@ -128,15 +128,13 @@ impl RenderOnce for App04 {
             }
         });
 
-        let press = {
-            move |event: KeyDownEvent| {
-                if has_command(&event) {
-                    return;
-                }
-                let is_alt = event.keystroke.modifiers.alt;
-                if press_shortcut(store, &html::key_of(&event).to_string(), is_alt) {
-                    prevent_default();
-                }
+        let press = move |event: KeyDownEvent| {
+            if has_command(&event) {
+                return;
+            }
+            let is_alt = event.keystroke.modifiers.alt;
+            if press_shortcut(store, &html::key_of(&event).to_string(), is_alt) {
+                prevent_default();
             }
         };
 

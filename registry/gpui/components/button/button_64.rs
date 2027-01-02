@@ -215,20 +215,16 @@ impl RenderOnce for Button64 {
                 on_cleanup(move || timeout.clear());
             }
         });
-        let advance = {
-            move |_| {
-                let next = next_status_of(*status.peek());
-                status.set(next);
-            }
+        let advance = move |_| {
+            let next = next_status_of(*status.peek());
+            status.set(next);
         };
-        let cancel_on_escape = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                if key != "Escape" {
-                    return;
-                }
-                cancel_confirmation(status);
+        let cancel_on_escape = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            if key != "Escape" {
+                return;
             }
+            cancel_confirmation(status);
         };
         let variant = variant_of(current_status);
         let announcement = announcement_of(current_status);

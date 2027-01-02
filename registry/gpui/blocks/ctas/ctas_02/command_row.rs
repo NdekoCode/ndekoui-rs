@@ -176,21 +176,19 @@ impl RenderOnce for CommandRow {
             has_failed,
             "Copying is blocked in this window, select the command and copy it by hand",
         );
-        let copy_command = {
-            move |_| {
-                spawn({
-                    let command = command;
-                    let copy_state = copy_state;
-                    async move {
-                        let has_written = write_text(command.to_string()).await;
-                        if !has_written {
-                            copy_state.set(CopyState::Failed);
-                            return;
-                        }
-                        copy_state.set(CopyState::Copied);
+        let copy_command = move |_| {
+            spawn({
+                let command = command;
+                let copy_state = copy_state;
+                async move {
+                    let has_written = write_text(command.to_string()).await;
+                    if !has_written {
+                        copy_state.set(CopyState::Failed);
+                        return;
                     }
-                });
-            }
+                    copy_state.set(CopyState::Copied);
+                }
+            });
         };
         use_cleanup_effect(window, cx, move || {
             let is_copied = copy_state() == CopyState::Copied;

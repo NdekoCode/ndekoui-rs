@@ -466,11 +466,9 @@ impl RenderOnce for ReactionPicker {
         } = self;
 
         let is_open = use_signal(window, cx, || false);
-        let pick = {
-            move |id: ReactionId| {
-                on_pick.call(id);
-                is_open.set(false);
-            }
+        let pick = move |id: ReactionId| {
+            on_pick.call(id);
+            is_open.set(false);
         };
         let change_open = { move |(open, _): (bool, OpenChangeReason)| is_open.set(open) };
         Popover::new()

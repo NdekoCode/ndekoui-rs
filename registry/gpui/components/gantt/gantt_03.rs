@@ -244,16 +244,14 @@ impl RenderOnce for Gantt03 {
         let on_select = use_callback(window, cx, {
             move |id: &'static str| touched.set(Some(id))
         });
-        let undo = {
-            move |_: ClickEvent| {
-                let current = plans.peek().clone();
-                let mut before = past.write().pop();
-                if before.as_ref() == Some(&current) {
-                    before = past.write().pop();
-                }
-                if let Some(before) = before {
-                    plans.set(before);
-                }
+        let undo = move |_: ClickEvent| {
+            let current = plans.peek().clone();
+            let mut before = past.write().pop();
+            if before.as_ref() == Some(&current) {
+                before = past.write().pop();
+            }
+            if let Some(before) = before {
+                plans.set(before);
             }
         };
         let can_undo = past.read().iter().any(|saved| *saved != *plans.read());

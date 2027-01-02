@@ -91,14 +91,12 @@ impl RenderOnce for CalendarDatePicker20 {
         let today = use_hook(window, cx, clock_today);
         let month = use_signal(window, cx, || today);
         let date = use_signal(window, cx, || DaySelection::Single(Some(today)));
-        let pick_day = {
-            move |next: DaySelection| {
-                let day = day_of(&next);
-                let Some(day) = day else {
-                    return;
-                };
-                date.set(DaySelection::Single(Some(day)));
-            }
+        let pick_day = move |next: DaySelection| {
+            let day = day_of(&next);
+            let Some(day) = day else {
+                return;
+            };
+            date.set(DaySelection::Single(Some(day)));
         };
         let presets = PRESETS.iter().map({
             move |preset| {

@@ -120,15 +120,13 @@ impl RenderOnce for PhoneInput03 {
         let is_saved = use_signal(window, cx, || true);
         let receiver = receiver_text_of(&phone.read());
         let is_blocked = is_saved() || !phone.read().is_complete();
-        let change_phone = {
-            move |next: PhoneNumber| {
-                let is_other_country = next.iso != phone.read().iso;
-                if is_other_country {
-                    language.set(language_of(next.iso).to_string());
-                }
-                phone.set(next);
-                is_saved.set(false);
+        let change_phone = move |next: PhoneNumber| {
+            let is_other_country = next.iso != phone.read().iso;
+            if is_other_country {
+                language.set(language_of(next.iso).to_string());
             }
+            phone.set(next);
+            is_saved.set(false);
         };
         div()
             .look(card_look())

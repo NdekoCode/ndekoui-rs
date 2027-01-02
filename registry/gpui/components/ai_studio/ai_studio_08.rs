@@ -309,79 +309,69 @@ impl RenderOnce for AiStudio08 {
             }
         });
 
-        let brush_at = {
-            move |cell: usize| {
-                let reach = reach_of(&size.peek());
-                let next = brushed(&mask.peek(), cell, reach, *is_painting.peek());
-                mask.set(next);
-                cursor.set(cell);
+        let brush_at = move |cell: usize| {
+            let reach = reach_of(&size.peek());
+            let next = brushed(&mask.peek(), cell, reach, *is_painting.peek());
+            mask.set(next);
+            cursor.set(cell);
+        };
+        let drag_to = move |cell: usize| {
+            let start = *cursor.peek();
+            for passed in stroke_between(start, cell) {
+                brush_at(passed);
             }
         };
-        let drag_to = {
-            move |cell: usize| {
-                let start = *cursor.peek();
-                for passed in stroke_between(start, cell) {
-                    brush_at(passed);
-                }
+        let paint_from = move |event: PointerEvent, is_start: bool| {
+            if *is_working.peek() {
+                return;
             }
-        };
-        let paint_from = {
-            move |event: PointerEvent, is_start: bool| {
-                if *is_working.peek() {
-                    return;
-                }
-                let position = event.client_coordinates();
-                let node = stage.peek().clone();
-                spawn({
-                    let brush_at = brush_at;
-                    let drag_to = drag_to;
-                    async move {
-                        let Some(node) = node else {
-                            return;
-                        };
-                        let Ok(rect) = page::rect_of(&node) else {
-                            return;
-                        };
-                        let x = position.x - rect.origin.x;
-                        let y = position.y - rect.origin.y;
-                        let cell = cell_at(x, y, rect.size.width, rect.size.height);
-                        if is_start {
-                            brush_at(cell);
-                            return;
-                        }
-                        drag_to(cell);
-                    }
-                });
-            }
-        };
-        let press = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                let is_brush_key = key == " " || key == "Enter";
-                if is_brush_key {
-                    prevent_default();
-                    let cell = *cursor.peek();
-                    if !*is_working.peek() {
+            let position = event.client_coordinates();
+            let node = stage.peek().clone();
+            spawn({
+                let brush_at = brush_at;
+                let drag_to = drag_to;
+                async move {
+                    let Some(node) = node else {
+                        return;
+                    };
+                    let Ok(rect) = page::rect_of(&node) else {
+                        return;
+                    };
+                    let x = position.x - rect.origin.x;
+                    let y = position.y - rect.origin.y;
+                    let cell = cell_at(x, y, rect.size.width, rect.size.height);
+                    if is_start {
                         brush_at(cell);
+                        return;
                     }
-                    return;
+                    drag_to(cell);
                 }
-                let Some(next) = moved(*cursor.peek(), &key) else {
-                    return;
-                };
-                prevent_default();
-                has_keys.set(true);
-                cursor.set(next);
-            }
+            });
         };
-        let undo = {
-            move |_| {
-                let last = past.write().pop();
-                if let Some(last) = last {
-                    patch.set(last);
-                    shows_original.set(false);
-                    notice.set("Last change undone".to_string());
+        let press = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            let is_brush_key = key == " " || key == "Enter";
+            if is_brush_key {
+                prevent_default();
+                let cell = *cursor.peek();
+                if !*is_working.peek() {
+                    brush_at(cell);
                 }
+                return;
+            }
+            let Some(next) = moved(*cursor.peek(), &key) else {
+                return;
+            };
+            prevent_default();
+            has_keys.set(true);
+            cursor.set(next);
+        };
+        let undo = move |_| {
+            let last = past.write().pop();
+            if let Some(last) = last {
+                patch.set(last);
+                shows_original.set(false);
+                notice.set("Last change undone".to_string());
             }
         };
 

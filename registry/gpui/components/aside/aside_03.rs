@@ -714,18 +714,14 @@ impl RenderOnce for TaskFilters {
         let priority_values = priority_values_of(&current.priorities);
         let due_value = preset_of(current.due).key;
         let own_footer_look = cn([footer_look(), aside_surface_look()]);
-        let change_priorities = {
-            move |values: Vec<String>| {
-                let priorities = priorities_of(&values);
-                filters.write().priorities = priorities;
-            }
+        let change_priorities = move |values: Vec<String>| {
+            let priorities = priorities_of(&values);
+            filters.write().priorities = priorities;
         };
-        let change_due = {
-            move |value: String| {
-                let preset = preset_of_key(&value);
-                if let Some(preset) = preset {
-                    filters.write().due = preset.value;
-                }
+        let change_due = move |value: String| {
+            let preset = preset_of_key(&value);
+            if let Some(preset) = preset {
+                filters.write().due = preset.value;
             }
         };
         div()

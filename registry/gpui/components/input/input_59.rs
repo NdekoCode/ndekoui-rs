@@ -96,33 +96,31 @@ impl RenderOnce for Input59 {
         let draft = use_signal(window, cx, String::new);
         let change_tags = { move |next: Vec<String>| tags.set(next) };
         let change_draft = { move |text: String| draft.set(text) };
-        let handle_key_down = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                if key == "Escape" {
-                    draft.set(String::new());
-                    return true;
-                }
-                if key != "Enter" {
-                    return false;
-                }
-                if html::is_composing(&event) {
-                    return false;
-                }
-                prevent_default();
-                let typed = draft.peek().clone();
-                let tag = typed.trim().to_string();
+        let handle_key_down = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            if key == "Escape" {
                 draft.set(String::new());
-                if tag.is_empty() {
-                    return false;
-                }
-                let is_known = has_tag(&tags.peek(), &tag);
-                if is_known {
-                    return false;
-                }
-                tags.with_mut(|current| current.push(tag));
-                false
+                return true;
             }
+            if key != "Enter" {
+                return false;
+            }
+            if html::is_composing(&event) {
+                return false;
+            }
+            prevent_default();
+            let typed = draft.peek().clone();
+            let tag = typed.trim().to_string();
+            draft.set(String::new());
+            if tag.is_empty() {
+                return false;
+            }
+            let is_known = has_tag(&tags.peek(), &tag);
+            if is_known {
+                return false;
+            }
+            tags.with_mut(|current| current.push(tag));
+            false
         };
         Combobox::new()
             .id(input_id.clone())

@@ -438,50 +438,38 @@ impl RenderOnce for Onboarding01 {
         let message = spoken_unless(is_autoplaying, &state.spoken).to_string();
         let can_replay = session.is_finished() && !is_autoplaying;
 
-        let fade_completion = {
-            move || {
-                focus_guide_button_if_on_message_script();
-                session.act(ChecklistAction::CompletionFaded(Source::Person));
-            }
+        let fade_completion = move || {
+            focus_guide_button_if_on_message_script();
+            session.act(ChecklistAction::CompletionFaded(Source::Person));
         };
-        let complete = {
-            move |id: StepId| {
-                let next_id = step_after(id);
-                session.act(ChecklistAction::StepCompleted(id, Source::Person));
-                let Some(next_id) = next_id else {
-                    focus_later("[data-complete]");
-                    timeouts.schedule(fade_completion, COMPLETE_FOR_MS);
-                    return;
-                };
-                let selector = format!("[data-step-cta=\"{next_id}\"]");
-                focus_later(&selector);
-            }
+        let complete = move |id: StepId| {
+            let next_id = step_after(id);
+            session.act(ChecklistAction::StepCompleted(id, Source::Person));
+            let Some(next_id) = next_id else {
+                focus_later("[data-complete]");
+                timeouts.schedule(fade_completion, COMPLETE_FOR_MS);
+                return;
+            };
+            let selector = format!("[data-step-cta=\"{next_id}\"]");
+            focus_later(&selector);
         };
         let toggle = { move |id: StepId| session.act(ChecklistAction::StepToggled(id)) };
         let toggle_how_to = { move |id: StepId| session.act(ChecklistAction::HowToToggled(id)) };
-        let snooze = {
-            move |_: ()| {
-                session.act(ChecklistAction::Snoozed);
-                focus_later("[data-pill]");
-            }
+        let snooze = move |_: ()| {
+            session.act(ChecklistAction::Snoozed);
+            focus_later("[data-pill]");
         };
-        let resume = {
-            move |_: ()| {
-                session.act(ChecklistAction::Resumed);
-                focus_guide_script();
-            }
+        let resume = move |_: ()| {
+            session.act(ChecklistAction::Resumed);
+            focus_guide_script();
         };
-        let dismiss = {
-            move |_: ()| {
-                session.act(ChecklistAction::Dismissed);
-                focus_later("[data-setup-guide]");
-            }
+        let dismiss = move |_: ()| {
+            session.act(ChecklistAction::Dismissed);
+            focus_later("[data-setup-guide]");
         };
-        let replay = {
-            move |_: ()| {
-                timeouts.clear_all();
-                session.restart();
-            }
+        let replay = move |_: ()| {
+            timeouts.clear_all();
+            session.restart();
         };
 
         ClockGate::new()

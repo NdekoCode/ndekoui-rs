@@ -120,86 +120,64 @@ impl RenderOnce for AiData03 {
         let own_list_look = cn([list_look(), list_visibility_of(state.is_reading)]);
         let own_pane_look = cn([pane_look(), pane_visibility_of(state.is_reading)]);
         let total = CONVERSATIONS.len();
-        let open = {
-            move |id: &'static str| {
-                session.act(InboxAction::Opened(id));
-                focus_heading_if_row_hidden(id);
-            }
+        let open = move |id: &'static str| {
+            session.act(InboxAction::Opened(id));
+            focus_heading_if_row_hidden(id);
         };
-        let back = {
-            move |_: ()| {
-                session.act(InboxAction::Closed);
-                let selector = row_selector_of(selected_id);
-                focus_later(&selector);
-            }
+        let back = move |_: ()| {
+            session.act(InboxAction::Closed);
+            let selector = row_selector_of(selected_id);
+            focus_later(&selector);
         };
-        let deliver = {
-            move |id: &'static str| {
-                focus_next_step();
-                session.act(InboxAction::Delivered(id));
-            }
+        let deliver = move |id: &'static str| {
+            focus_next_step();
+            session.act(InboxAction::Delivered(id));
         };
-        let send = {
-            move |_: ()| {
-                session.act(InboxAction::SendPressed(selected_id));
-                timeouts.schedule(
-                    {
-                        let deliver = deliver;
-                        let selected_id = selected_id;
-                        move || deliver(selected_id)
-                    },
-                    SEND_MS,
-                );
-            }
+        let send = move |_: ()| {
+            session.act(InboxAction::SendPressed(selected_id));
+            timeouts.schedule(
+                {
+                    let deliver = deliver;
+                    let selected_id = selected_id;
+                    move || deliver(selected_id)
+                },
+                SEND_MS,
+            );
         };
-        let edit = {
-            move |_: ()| {
-                session.act(InboxAction::EditStarted(selected_id));
-                focus_draft_end();
-            }
+        let edit = move |_: ()| {
+            session.act(InboxAction::EditStarted(selected_id));
+            focus_draft_end();
         };
-        let on_type = {
-            move |text: String| {
-                let action = InboxAction::DraftTyped {
-                    id: selected_id,
-                    text,
-                };
-                session.act(action);
-            }
+        let on_type = move |text: String| {
+            let action = InboxAction::DraftTyped {
+                id: selected_id,
+                text,
+            };
+            session.act(action);
         };
-        let save = {
-            move |_: ()| {
-                session.act(InboxAction::EditSaved(selected_id));
-                focus_later(EDIT);
-            }
+        let save = move |_: ()| {
+            session.act(InboxAction::EditSaved(selected_id));
+            focus_later(EDIT);
         };
-        let cancel = {
-            move |_: ()| {
-                session.act(InboxAction::EditCancelled(selected_id));
-                focus_later(EDIT);
-            }
+        let cancel = move |_: ()| {
+            session.act(InboxAction::EditCancelled(selected_id));
+            focus_later(EDIT);
         };
         let regenerate = { move |_: ()| session.act(InboxAction::Regenerated(selected_id)) };
-        let reopen = {
-            move |_: ()| {
-                session.act(InboxAction::Reopened(selected_id));
-                focus_later(SEND);
-            }
+        let reopen = move |_: ()| {
+            session.act(InboxAction::Reopened(selected_id));
+            focus_later(SEND);
         };
-        let open_next = {
-            move |_: ()| {
-                let Some(conversation) = next else {
-                    return;
-                };
-                session.act(InboxAction::Opened(conversation.id));
-                focus_later(PANE_HEADING);
-            }
+        let open_next = move |_: ()| {
+            let Some(conversation) = next else {
+                return;
+            };
+            session.act(InboxAction::Opened(conversation.id));
+            focus_later(PANE_HEADING);
         };
-        let replay = {
-            move |_: ()| {
-                timeouts.clear_all();
-                session.restart();
-            }
+        let replay = move |_: ()| {
+            timeouts.clear_all();
+            session.restart();
         };
         ClockGate::new().is_active(session.is_in_view()).child(
             div()

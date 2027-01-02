@@ -150,16 +150,14 @@ impl RenderRoots for Watchlist {
         let rows = desk.read().watch_rows();
         let is_empty = rows.is_empty();
         let query = desk.read().query.clone();
-        let walk = {
-            move |event: KeyDownEvent| {
-                let step = step_of(&html::key_of(&event).to_string());
-                if step == 0 {
-                    return;
-                }
-                prevent_default();
-                desk.write().step_listing(step);
-                focus_later(OPEN_ROW);
+        let walk = move |event: KeyDownEvent| {
+            let step = step_of(&html::key_of(&event).to_string());
+            if step == 0 {
+                return;
             }
+            prevent_default();
+            desk.write().step_listing(step);
+            focus_later(OPEN_ROW);
         };
         Roots::new()
             .child(div().look(panel_title_look()).child("Watchlist"))

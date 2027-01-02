@@ -173,17 +173,15 @@ impl RenderOnce for Crypto10 {
             }
         });
 
-        let join = {
-            move |id: &'static str| {
-                let is_new = id != wanted();
-                if is_new {
-                    attempts.set(0);
-                }
-                *attempts.write() += 1;
-                wanted.set(id);
-                has_failed.set(false);
-                is_joining.set(true);
+        let join = move |id: &'static str| {
+            let is_new = id != wanted();
+            if is_new {
+                attempts.set(0);
             }
+            *attempts.write() += 1;
+            wanted.set(id);
+            has_failed.set(false);
+            is_joining.set(true);
         };
 
         Popover::new()

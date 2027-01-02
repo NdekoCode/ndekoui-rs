@@ -407,41 +407,35 @@ impl RenderOnce for AuthKit25 {
             on_cleanup(move || timer.clear());
         });
 
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = name_problem_of(&name.peek());
-                let has_problem = problem.is_some();
-                name_error.set(problem);
-                let is_free = check == SlugCheck::Free;
-                let is_editing = *phase.peek() == Phase::Editing;
-                let can_create = !has_problem && is_free && is_editing;
-                if can_create {
-                    phase.set(Phase::Creating);
-                    timeouts.schedule(
-                        {
-                            let phase = phase;
-                            move || phase.set(Phase::Created)
-                        },
-                        CREATE_MS,
-                    );
-                }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let problem = name_problem_of(&name.peek());
+            let has_problem = problem.is_some();
+            name_error.set(problem);
+            let is_free = check == SlugCheck::Free;
+            let is_editing = *phase.peek() == Phase::Editing;
+            let can_create = !has_problem && is_free && is_editing;
+            if can_create {
+                phase.set(Phase::Creating);
+                timeouts.schedule(
+                    {
+                        let phase = phase;
+                        move || phase.set(Phase::Created)
+                    },
+                    CREATE_MS,
+                );
             }
         };
-        let change_slug = {
-            move |value: String| {
-                let typed = typed_slug_of(&value);
-                edited_slug.set(Some(typed));
-            }
+        let change_slug = move |value: String| {
+            let typed = typed_slug_of(&value);
+            edited_slug.set(Some(typed));
         };
         let use_suggestion = { move |_: ClickEvent| edited_slug.set(Some(offered.clone())) };
-        let start_again = {
-            move |_: ClickEvent| {
-                name.set(String::new());
-                edited_slug.set(None);
-                picture.set(None);
-                phase.set(Phase::Editing);
-            }
+        let start_again = move |_: ClickEvent| {
+            name.set(String::new());
+            edited_slug.set(None);
+            picture.set(None);
+            phase.set(Phase::Editing);
         };
 
         div()

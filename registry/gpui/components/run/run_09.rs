@@ -1373,57 +1373,49 @@ impl RenderOnce for Run09 {
         let message = use_signal(window, cx, String::new);
         let timeouts = use_timeouts(window, cx);
         let (pressed, press) = use_press::<&'static str>(window, cx);
-        let change_period = {
-            move |next: PeriodId| {
-                period_id.set(next);
-                let line = period_message_of(next, *raised_limit.peek());
-                message.set(line);
-            }
+        let change_period = move |next: PeriodId| {
+            period_id.set(next);
+            let line = period_message_of(next, *raised_limit.peek());
+            message.set(line);
         };
-        let change_group_by = {
-            move |next: GroupBy| {
-                group_by.set(next);
-                message.set(format!("Spend grouped by {}", next.key()));
-            }
+        let change_group_by = move |next: GroupBy| {
+            group_by.set(next);
+            message.set(format!("Spend grouped by {}", next.key()));
         };
-        let raise_limit = {
-            move || {
-                let is_idle = *raise_state.peek() == MorphState::Idle;
-                if !is_idle {
-                    return;
-                }
-                raise_state.set(MorphState::Busy);
-                timeouts.schedule(
-                    {
-                        let raise_state = raise_state;
-                        move || raise_state.set(MorphState::Done)
-                    },
-                    RAISE_BUSY_MS,
-                );
-                let settle_delay = RAISE_BUSY_MS + RAISE_DONE_MS;
-                let settle = {
-                    let message = message;
+        let raise_limit = move || {
+            let is_idle = *raise_state.peek() == MorphState::Idle;
+            if !is_idle {
+                return;
+            }
+            raise_state.set(MorphState::Busy);
+            timeouts.schedule(
+                {
                     let raise_state = raise_state;
-                    let raised_limit = raised_limit;
-                    move || {
-                        raised_limit.set(Some(RAISED_LIMIT_USD));
-                        raise_state.set(MorphState::Idle);
-                        let limit_text = usd_text_of(RAISED_LIMIT_USD);
-                        message.set(format!("Limit raised to {limit_text}"));
-                    }
-                };
-                timeouts.schedule(settle, settle_delay);
-            }
+                    move || raise_state.set(MorphState::Done)
+                },
+                RAISE_BUSY_MS,
+            );
+            let settle_delay = RAISE_BUSY_MS + RAISE_DONE_MS;
+            let settle = {
+                let message = message;
+                let raise_state = raise_state;
+                let raised_limit = raised_limit;
+                move || {
+                    raised_limit.set(Some(RAISED_LIMIT_USD));
+                    raise_state.set(MorphState::Idle);
+                    let limit_text = usd_text_of(RAISED_LIMIT_USD);
+                    message.set(format!("Limit raised to {limit_text}"));
+                }
+            };
+            timeouts.schedule(settle, settle_delay);
         };
-        let reset_demo = {
-            move || {
-                timeouts.clear_all();
-                period_id.set(PeriodId::ThisMonth);
-                group_by.set(GroupBy::Model);
-                raised_limit.set(None);
-                raise_state.set(MorphState::Idle);
-                is_month_starting.set(false);
-            }
+        let reset_demo = move || {
+            timeouts.clear_all();
+            period_id.set(PeriodId::ThisMonth);
+            group_by.set(GroupBy::Model);
+            raised_limit.set(None);
+            raise_state.set(MorphState::Idle);
+            is_month_starting.set(false);
         };
         let raise_time = RAISE_BUSY_MS + RAISE_DONE_MS;
         let regroup_after = raise_time + 1400;

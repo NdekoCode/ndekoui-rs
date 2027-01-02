@@ -231,11 +231,9 @@ fn pin_glyph(is_pinned: bool) -> AnyElement {
 
 fn week_head(week: usize, pinned: Signal<Option<usize>>) -> AnyElement {
     let is_pinned = pinned() == Some(week);
-    let toggle = {
-        move |_| {
-            let next = (!is_pinned).then_some(week);
-            pinned.set(next);
-        }
+    let toggle = move |_| {
+        let next = (!is_pinned).then_some(week);
+        pinned.set(next);
     };
     html::table_cell()
         .key(week)
@@ -342,12 +340,10 @@ impl RenderOnce for DataGrid02 {
         let is_scrolled = use_signal(window, cx, || false);
         let is_kept = use_signal(window, cx, || true);
         let weeks = ordered_weeks(pinned());
-        let follow_scroll = {
-            move |event: ScrollEvent| {
-                let is_now = event.scroll_left() > 0.0;
-                if is_now != *is_scrolled.peek() {
-                    is_scrolled.set(is_now);
-                }
+        let follow_scroll = move |event: ScrollEvent| {
+            let is_now = event.scroll_left() > 0.0;
+            if is_now != *is_scrolled.peek() {
+                is_scrolled.set(is_now);
             }
         };
         div()

@@ -532,20 +532,16 @@ impl RenderOnce for EmptyStates02 {
         let swap = use_swap(window, cx, &slot, |slot: &&'static str| *slot);
         let swap_rows = swap.rows();
         let swap_motion = fade_presence();
-        let clear_all = {
-            move |()| {
-                query.set(String::new());
-                role_ids.set(Vec::new());
-            }
+        let clear_all = move |()| {
+            query.set(String::new());
+            role_ids.set(Vec::new());
         };
-        let clear_on_escape = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event) != WebKey::Escape {
-                    return;
-                }
-                prevent_default();
-                query.set(String::new());
+        let clear_on_escape = move |event: KeyDownEvent| {
+            if html::key_of(&event) != WebKey::Escape {
+                return;
             }
+            prevent_default();
+            query.set(String::new());
         };
         let total = MEMBERS.len();
         let people = people_count_of(total);

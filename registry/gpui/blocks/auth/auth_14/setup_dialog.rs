@@ -64,13 +64,11 @@ impl RenderRoots for ScanStage {
             }
         });
 
-        let check = {
-            move || {
-                if is_checking() {
-                    return;
-                }
-                is_checking.set(true);
+        let check = move || {
+            if is_checking() {
+                return;
             }
+            is_checking.set(true);
         };
 
         Roots::new()

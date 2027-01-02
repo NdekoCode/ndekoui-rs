@@ -519,53 +519,47 @@ impl RenderOnce for Teams05 {
             );
             kept.set(Some(started));
         };
-        let change_draft = {
-            move |text: String| {
-                draft.set(text);
-                error.set(None);
-            }
+        let change_draft = move |text: String| {
+            draft.set(text);
+            error.set(None);
         };
-        let add_invite = {
-            move |email: String| {
-                let invite = Invite {
-                    id: email.clone(),
-                    email,
-                };
-                invites.with_mut(|list| list.push(invite));
-                draft.set(String::new());
-                send_state.set(SendState::Sent);
-                schedule(
-                    Box::new({
-                        let send_state = send_state;
-                        move || send_state.set(SendState::Idle)
-                    }),
-                    SENT_RESET_MS,
-                );
-            }
+        let add_invite = move |email: String| {
+            let invite = Invite {
+                id: email.clone(),
+                email,
+            };
+            invites.with_mut(|list| list.push(invite));
+            draft.set(String::new());
+            send_state.set(SendState::Sent);
+            schedule(
+                Box::new({
+                    let send_state = send_state;
+                    move || send_state.set(SendState::Idle)
+                }),
+                SENT_RESET_MS,
+            );
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let is_busy = *send_state.peek() == SendState::Sending;
-                if is_busy {
-                    return;
-                }
-                let typed = draft.peek().clone();
-                let email = typed.trim().to_string();
-                let problem = error_of(&email, &invites.peek());
-                if problem.is_some() {
-                    error.set(problem);
-                    return;
-                }
-                send_state.set(SendState::Sending);
-                schedule(
-                    Box::new({
-                        let add_invite = add_invite;
-                        move || add_invite(email)
-                    }),
-                    SEND_DELAY_MS,
-                );
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let is_busy = *send_state.peek() == SendState::Sending;
+            if is_busy {
+                return;
             }
+            let typed = draft.peek().clone();
+            let email = typed.trim().to_string();
+            let problem = error_of(&email, &invites.peek());
+            if problem.is_some() {
+                error.set(problem);
+                return;
+            }
+            send_state.set(SendState::Sending);
+            schedule(
+                Box::new({
+                    let add_invite = add_invite;
+                    move || add_invite(email)
+                }),
+                SEND_DELAY_MS,
+            );
         };
         let remove_invite = move |invite_id: String| {
             invites.with_mut(|list| list.retain(|invite| invite.id != invite_id));

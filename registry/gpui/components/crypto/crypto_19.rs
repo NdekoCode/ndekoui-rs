@@ -265,11 +265,9 @@ impl Crypto19 {
 impl RenderOnce for Crypto19 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let opened = use_signal(window, cx, || None::<usize>);
-        let toggle = {
-            move |index: usize| {
-                let next = toggled(opened(), index);
-                opened.set(next);
-            }
+        let toggle = move |index: usize| {
+            let next = toggled(opened(), index);
+            opened.set(next);
         };
 
         Panel::new()

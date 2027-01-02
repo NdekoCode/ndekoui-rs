@@ -170,20 +170,16 @@ impl RenderOnce for Pricing03 {
         let period_order = period_order_of(usage.period);
         let period_value = period_value_of(usage.period);
         let is_fix_pressed = pressed() == Some(FIX);
-        let fix_seats = {
-            move || {
-                let Some(notice) = notice else {
-                    return;
-                };
-                seats.set(notice.seats);
-            }
+        let fix_seats = move || {
+            let Some(notice) = notice else {
+                return;
+            };
+            seats.set(notice.seats);
         };
-        let start_over = {
-            move || {
-                seats.set(START.seats);
-                hours_per_person.set(START.hours_per_person);
-                period.set(START.period);
-            }
+        let start_over = move || {
+            seats.set(START.seats);
+            hours_per_person.set(START.hours_per_person);
+            period.set(START.period);
         };
         let seats_text_of = use_callback(window, cx, {
             move |value: f64| {
@@ -209,13 +205,11 @@ impl RenderOnce for Pricing03 {
         });
         let write_seats = move |value: f64| seats.set(value);
         let write_hours = move |value: f64| hours_per_person.set(value);
-        let change_period = {
-            move |value: String| {
-                let Some(next) = period_of_value(&value) else {
-                    return;
-                };
-                period.set(next);
-            }
+        let change_period = move |value: String| {
+            let Some(next) = period_of_value(&value) else {
+                return;
+            };
+            period.set(next);
         };
         let mut steps = drag_steps(START.seats, DEMO_SEATS, write_seats, 1400);
         steps.push(AutoplayStep::new(1700.0, move || press.call(FIX)));

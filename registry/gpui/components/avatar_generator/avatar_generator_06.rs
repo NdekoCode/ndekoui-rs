@@ -145,16 +145,14 @@ impl RenderOnce for AvatarGenerator06 {
             }
         });
 
-        let save = {
-            move |_: FormEvent| {
-                prevent_default();
-                let found = name_problem_of(&name.peek());
-                problem.set(found);
-                let is_idle = *state.peek() == MorphState::Idle;
-                let is_ready = found.is_empty() && !is_missing;
-                if is_idle && is_ready {
-                    state.set(MorphState::Busy);
-                }
+        let save = move |_: FormEvent| {
+            prevent_default();
+            let found = name_problem_of(&name.peek());
+            problem.set(found);
+            let is_idle = *state.peek() == MorphState::Idle;
+            let is_ready = found.is_empty() && !is_missing;
+            if is_idle && is_ready {
+                state.set(MorphState::Busy);
             }
         };
         control::form(

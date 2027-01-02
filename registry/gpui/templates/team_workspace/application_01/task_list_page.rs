@@ -480,12 +480,10 @@ impl RenderOnce for TaskListPage {
             on_create_task.call((status, title));
             on_draft_status_change.call(None);
         });
-        let toggle_filter = {
-            move |(key, value, is_included): (FilterKey, &'static str, bool)| {
-                filters.with_mut(|current| {
-                    *current = toggled_filters(current, key, value, is_included);
-                });
-            }
+        let toggle_filter = move |(key, value, is_included): (FilterKey, &'static str, bool)| {
+            filters.with_mut(|current| {
+                *current = toggled_filters(current, key, value, is_included);
+            });
         };
         let clear_filters = EventHandler::new({
             move |()| {

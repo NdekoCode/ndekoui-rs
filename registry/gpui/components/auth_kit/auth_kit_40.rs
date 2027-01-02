@@ -271,51 +271,45 @@ impl RenderOnce for AuthKit40 {
                 });
             }
         });
-        let create = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = name_problem_of(&name.peek(), &keys.peek());
-                let has_problem = problem.is_some();
-                name_error.set(problem);
-                if has_problem {
-                    return;
-                }
-                let id = next_id_of(&keys.peek());
-                let key = new_key(id, name.peek().trim(), &access.peek());
-                let secret = secret_of(&key);
-                let key_name = key.name.clone();
-                created.set(Some(NewSecret {
-                    name: key_name,
-                    secret,
-                }));
-                keys.write().insert(0, key);
-                name.set(String::new());
-                is_creating.set(false);
+        let create = move |_: FormEvent| {
+            prevent_default();
+            let problem = name_problem_of(&name.peek(), &keys.peek());
+            let has_problem = problem.is_some();
+            name_error.set(problem);
+            if has_problem {
+                return;
             }
+            let id = next_id_of(&keys.peek());
+            let key = new_key(id, name.peek().trim(), &access.peek());
+            let secret = secret_of(&key);
+            let key_name = key.name.clone();
+            created.set(Some(NewSecret {
+                name: key_name,
+                secret,
+            }));
+            keys.write().insert(0, key);
+            name.set(String::new());
+            is_creating.set(false);
         };
-        let cancel = {
-            move |_: ClickEvent| {
-                name.set(String::new());
-                name_error.set(None);
-                is_creating.set(false);
-            }
+        let cancel = move |_: ClickEvent| {
+            name.set(String::new());
+            name_error.set(None);
+            is_creating.set(false);
         };
-        let revoke = {
-            move |_: ClickEvent| {
-                let Some(key) = target.peek().clone() else {
-                    return;
-                };
-                keys.write().retain(|listed| listed.id != key.id);
-                is_asking.set(false);
-                let is_new = created
-                    .peek()
-                    .as_ref()
-                    .is_some_and(|secret| secret.name == key.name);
-                if is_new {
-                    created.set(None);
-                }
-                toast::success(format!("{} revoked", key.name), ToastOptions::new());
+        let revoke = move |_: ClickEvent| {
+            let Some(key) = target.peek().clone() else {
+                return;
+            };
+            keys.write().retain(|listed| listed.id != key.id);
+            is_asking.set(false);
+            let is_new = created
+                .peek()
+                .as_ref()
+                .is_some_and(|secret| secret.name == key.name);
+            if is_new {
+                created.set(None);
             }
+            toast::success(format!("{} revoked", key.name), ToastOptions::new());
         };
 
         AccountPanel::new()

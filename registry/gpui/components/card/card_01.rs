@@ -296,12 +296,10 @@ impl RenderOnce for ContactCard {
         let is_behind = !is_front;
         let pressed = pressed_quiet_of(is_save_pressed);
         let save_look = cn([Look::new().w(rems(4.75)), pressed]);
-        let toggle = {
-            move |_: ClickEvent| {
-                stop_propagation();
-                let contact_id = contact.id.to_string();
-                on_saved_change.call((contact_id, !is_saved));
-            }
+        let toggle = move |_: ClickEvent| {
+            stop_propagation();
+            let contact_id = contact.id.to_string();
+            on_saved_change.call((contact_id, !is_saved));
         };
         html::tag()
             .look(cn([placement, looks]))
@@ -658,10 +656,8 @@ impl RenderOnce for Card01 {
             ],
             AutoplayOptions::new().loop_after(700.0),
         );
-        let change_saved = {
-            move |(contact_id, is_saved): (String, bool)| {
-                saved_ids.with_mut(|current| with_saved(current, &contact_id, is_saved));
-            }
+        let change_saved = move |(contact_id, is_saved): (String, bool)| {
+            saved_ids.with_mut(|current| with_saved(current, &contact_id, is_saved));
         };
         div()
             .look(cn([

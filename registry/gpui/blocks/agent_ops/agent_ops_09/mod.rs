@@ -281,48 +281,38 @@ impl RenderOnce for AgentOps09 {
             pressed,
             on_action: act_on_chip,
         };
-        let start_drag = {
-            move |event: DragEvent| {
-                let field = field_of_drag_id(&event.active);
-                dragged_field.set(field);
-            }
+        let start_drag = move |event: DragEvent| {
+            let field = field_of_drag_id(&event.active);
+            dragged_field.set(field);
         };
-        let drag_over = {
-            move |event: DragEvent| {
-                let field = field_of_drag_id(&event.active);
-                let well = well_over(&event);
-                let preview = preview_for(field, well);
-                session.act(PivotAction::Previewed(preview));
-            }
+        let drag_over = move |event: DragEvent| {
+            let field = field_of_drag_id(&event.active);
+            let well = well_over(&event);
+            let preview = preview_for(field, well);
+            session.act(PivotAction::Previewed(preview));
         };
-        let end_drag = {
-            move |event: DragEvent| {
-                let field = field_of_drag_id(&event.active);
-                let well = well_over(&event);
-                let drop = preview_for(field, well);
-                dragged_field.set(None);
-                let Some(drop) = drop else {
-                    session.act(PivotAction::Previewed(None));
-                    return;
-                };
-                session.act(PivotAction::Placed {
-                    field: drop.field,
-                    well: drop.well,
-                    is_drop: true,
-                });
-            }
-        };
-        let cancel_drag = {
-            move |_: DragEvent| {
-                dragged_field.set(None);
+        let end_drag = move |event: DragEvent| {
+            let field = field_of_drag_id(&event.active);
+            let well = well_over(&event);
+            let drop = preview_for(field, well);
+            dragged_field.set(None);
+            let Some(drop) = drop else {
                 session.act(PivotAction::Previewed(None));
-            }
+                return;
+            };
+            session.act(PivotAction::Placed {
+                field: drop.field,
+                well: drop.well,
+                is_drop: true,
+            });
         };
-        let ask = {
-            move |_: FormEvent| {
-                prevent_default();
-                session.act(PivotAction::Asked);
-            }
+        let cancel_drag = move |_: DragEvent| {
+            dragged_field.set(None);
+            session.act(PivotAction::Previewed(None));
+        };
+        let ask = move |_: FormEvent| {
+            prevent_default();
+            session.act(PivotAction::Asked);
         };
         let export_csv = move |_| {
             download_csv(FILE_NAME, &csv_rows);

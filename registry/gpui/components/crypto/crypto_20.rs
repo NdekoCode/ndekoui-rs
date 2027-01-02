@@ -84,11 +84,9 @@ impl RenderOnce for Crypto20 {
         let is_signed = current == Choice::Signed;
         let at_risk = usd_of(value_of(token_of("TRN")));
 
-        let reopen = {
-            move |_| {
-                accepts.set(false);
-                choice.set(Choice::Open);
-            }
+        let reopen = move |_| {
+            accepts.set(false);
+            choice.set(Choice::Open);
         };
 
         if current != Choice::Open {

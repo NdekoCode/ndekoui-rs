@@ -126,11 +126,9 @@ impl RenderOnce for Dialog17 {
         let cvc_attributes = payment.cvc_attributes(CVC_FIELD.id);
         let coupon = use_presence(window, cx, is_coupon_shown(), FIELD_REVEAL_VARIANTS);
         let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);
-        let show_coupon = {
-            move |_| {
-                should_focus_coupon.set(true);
-                is_coupon_shown.set(true);
-            }
+        let show_coupon = move |_| {
+            should_focus_coupon.set(true);
+            is_coupon_shown.set(true);
         };
         let focus_coupon = move |event: FocusHandle| {
             let should_focus = *should_focus_coupon.peek();

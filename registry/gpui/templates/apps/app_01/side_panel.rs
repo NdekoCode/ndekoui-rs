@@ -439,11 +439,9 @@ impl RenderOnce for SidePanel {
             Segment::new("queue", "Queue"),
             Segment::new("lyrics", "Lyrics"),
         ];
-        let change = {
-            move |value: String| {
-                let next = panel_from(&value);
-                act(store, |player| player.panel = Some(next));
-            }
+        let change = move |value: String| {
+            let next = panel_from(&value);
+            act(store, |player| player.panel = Some(next));
         };
         div()
             .look(Look::new().flex().min_h_0().flex_1().flex_col().gap_3())

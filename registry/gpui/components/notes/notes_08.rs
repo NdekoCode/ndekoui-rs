@@ -294,28 +294,26 @@ impl RenderOnce for Notes08 {
             .map(|version| version.author)
             .unwrap_or_default();
         let shown = shown_words(words, shows_changes());
-        let restore = {
-            move |_| {
-                let Some(version) = restored(&versions.peek(), *selected.peek()) else {
-                    return;
-                };
-                let new_id = version.id;
-                let previous_id = *selected.peek();
-                versions.write().insert(0, version);
-                selected.set(new_id);
-                let undo = {
-                    let selected = selected;
+        let restore = move |_| {
+            let Some(version) = restored(&versions.peek(), *selected.peek()) else {
+                return;
+            };
+            let new_id = version.id;
+            let previous_id = *selected.peek();
+            versions.write().insert(0, version);
+            selected.set(new_id);
+            let undo = {
+                let selected = selected;
+                let versions = versions;
+                move |_: &ClickEvent| {
                     let versions = versions;
-                    move |_: &ClickEvent| {
-                        let versions = versions;
-                        let selected = selected;
-                        versions.write().retain(|version| version.id != new_id);
-                        selected.set(previous_id);
-                    }
-                };
-                let options = ToastOptions::new().action(ToastAction::new("Undo", undo));
-                toast::success("Version restored", options);
-            }
+                    let selected = selected;
+                    versions.write().retain(|version| version.id != new_id);
+                    selected.set(previous_id);
+                }
+            };
+            let options = ToastOptions::new().action(ToastAction::new("Undo", undo));
+            toast::success("Version restored", options);
         };
         div()
             .look(cn([card_look(), shell_look()]))

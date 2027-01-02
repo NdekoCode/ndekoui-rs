@@ -37,17 +37,15 @@ impl RenderOnce for PromptInputDemo {
         let draft = use_signal(window, cx, String::new);
         let is_loading = use_signal(window, cx, || false);
         let reply_timer = use_timeouts(window, cx);
-        let send = {
-            move |_| {
-                let text = draft.read().trim().to_string();
-                if text.is_empty() {
-                    return;
-                }
-                draft.set(String::new());
-                is_loading.set(true);
-                reply_timer.clear_all();
-                reply_timer.schedule(move || is_loading.set(false), REPLY_DELAY_MS);
+        let send = move |_| {
+            let text = draft.read().trim().to_string();
+            if text.is_empty() {
+                return;
             }
+            draft.set(String::new());
+            is_loading.set(true);
+            reply_timer.clear_all();
+            reply_timer.schedule(move || is_loading.set(false), REPLY_DELAY_MS);
         };
         let stop = move |_| {
             reply_timer.clear_all();

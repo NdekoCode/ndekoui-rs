@@ -88,70 +88,60 @@ impl RenderOnce for Application13 {
         let is_sidebar_shown = is_narrow && state.is_sidebar_open;
         let can_replay = is_finished && !is_autoplaying;
         let message = spoken_unless(is_autoplaying, &state.spoken).to_string();
-        let send = {
-            move |()| {
-                let current = session.state();
-                session.act(StartAction::Sent);
-                let is_empty = current.draft.trim().is_empty();
-                if is_empty {
-                    return;
-                }
-                let id = sent_run_id_of(current.sent_count + 1);
-                let finished_id = id.clone();
-                let ends_after = START_MS + RUN_MS;
-                timeouts.schedule(
-                    {
-                        let session = session;
-                        move || session.act(StartAction::RunStarted(id))
-                    },
-                    START_MS,
-                );
-                timeouts.schedule(
-                    {
-                        let session = session;
-                        move || session.act(StartAction::RunFinished(finished_id))
-                    },
-                    ends_after,
-                );
+        let send = move |()| {
+            let current = session.state();
+            session.act(StartAction::Sent);
+            let is_empty = current.draft.trim().is_empty();
+            if is_empty {
+                return;
             }
+            let id = sent_run_id_of(current.sent_count + 1);
+            let finished_id = id.clone();
+            let ends_after = START_MS + RUN_MS;
+            timeouts.schedule(
+                {
+                    let session = session;
+                    move || session.act(StartAction::RunStarted(id))
+                },
+                START_MS,
+            );
+            timeouts.schedule(
+                {
+                    let session = session;
+                    move || session.act(StartAction::RunFinished(finished_id))
+                },
+                ends_after,
+            );
         };
-        let close_sidebar = {
-            move |()| {
+        let close_sidebar = move |()| {
+            session.act(StartAction::Sidebar(false));
+            page::focus_on("[data-sidebar-open]");
+        };
+        let open_sidebar = move |_: ClickEvent| {
+            session.act(StartAction::Sidebar(true));
+            page::focus_on("[data-sheet-close=\"sessions\"]");
+        };
+        let fill_prompt = move |prompt: String| {
+            session.act(StartAction::Picked(prompt));
+            if is_sidebar_shown {
                 session.act(StartAction::Sidebar(false));
-                page::focus_on("[data-sidebar-open]");
             }
-        };
-        let open_sidebar = {
-            move |_: ClickEvent| {
-                session.act(StartAction::Sidebar(true));
-                page::focus_on("[data-sheet-close=\"sessions\"]");
-            }
-        };
-        let fill_prompt = {
-            move |prompt: String| {
-                session.act(StartAction::Picked(prompt));
-                if is_sidebar_shown {
-                    session.act(StartAction::Sidebar(false));
-                }
-                focus_prompt_at_end();
-            }
+            focus_prompt_at_end();
         };
         let start_new_session = { move |()| fill_prompt(String::new()) };
-        let decide = {
-            move |(id, decision): (String, Decision)| {
-                session.act(StartAction::Decided(id.clone(), decision));
-                page::focus_on(&run_selector_of(&id));
-                if decision == Decision::Denied {
-                    return;
-                }
-                timeouts.schedule(
-                    {
-                        let session = session;
-                        move || session.act(StartAction::RunStarted(id))
-                    },
-                    START_MS,
-                );
+        let decide = move |(id, decision): (String, Decision)| {
+            session.act(StartAction::Decided(id.clone(), decision));
+            page::focus_on(&run_selector_of(&id));
+            if decision == Decision::Denied {
+                return;
             }
+            timeouts.schedule(
+                {
+                    let session = session;
+                    move || session.act(StartAction::RunStarted(id))
+                },
+                START_MS,
+            );
         };
         let type_prompt = { move |text: String| session.act(StartAction::Typed(text)) };
         let attach = { move |added: Vec<Attachment>| session.act(StartAction::Attached(added)) };

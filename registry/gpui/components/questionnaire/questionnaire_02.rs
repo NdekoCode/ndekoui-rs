@@ -166,13 +166,11 @@ impl RenderOnce for Questionnaire02 {
         let opinion = use_signal(window, cx, Opinion::default);
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let next = opinion.write().press(&html::key_of(&event).to_string());
-                if let Some(mark) = next {
-                    prevent_default();
-                    focus_on(&mark_id_of(&base.peek(), mark));
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let next = opinion.write().press(&html::key_of(&event).to_string());
+            if let Some(mark) = next {
+                prevent_default();
+                focus_on(&mark_id_of(&base.peek(), mark));
             }
         };
         div()

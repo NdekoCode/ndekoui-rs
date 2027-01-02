@@ -80,16 +80,12 @@ impl RenderOnce for AgentOps01 {
         let message = spoken_unless(is_autoplaying, &waiting_line).to_string();
         let can_replay = session.is_finished() && !is_autoplaying;
         let spends = spends_of(&state);
-        let pick_period = {
-            move |value: String| {
-                let picked = period_of(&value);
-                session.act(OverviewAction::Period(picked));
-            }
+        let pick_period = move |value: String| {
+            let picked = period_of(&value);
+            session.act(OverviewAction::Period(picked));
         };
-        let decide = {
-            move |(approval_id, decision): (ApprovalId, Decision)| {
-                session.act(OverviewAction::Decided(approval_id, decision));
-            }
+        let decide = move |(approval_id, decision): (ApprovalId, Decision)| {
+            session.act(OverviewAction::Decided(approval_id, decision));
         };
         let toggle = { move |id: AgentId| session.act(OverviewAction::Toggled(id)) };
 

@@ -64,15 +64,13 @@ impl RenderOnce for DayChart {
         let reading = ledger.read().day_reading();
         let short = ledger.read().month().short;
         let days = ledger.read().month().days;
-        let walk = {
-            move |event: KeyDownEvent| {
-                let step = step_of(&html::key_of(&event).to_string());
-                if step == 0 {
-                    return;
-                }
-                prevent_default();
-                ledger.write().step_day(step);
+        let walk = move |event: KeyDownEvent| {
+            let step = step_of(&html::key_of(&event).to_string());
+            if step == 0 {
+                return;
             }
+            prevent_default();
+            ledger.write().step_day(step);
         };
         div()
             .look(Look::new().flex().flex_col().gap_3())

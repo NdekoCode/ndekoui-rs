@@ -454,28 +454,24 @@ impl RenderOnce for DomainSlot {
         let has_error = shown_error.is_some();
         let error_message = shown_error.unwrap_or_default();
         let typed = draft();
-        let close = {
-            move || {
-                is_open.set(false);
-                draft.set(String::new());
-                error.set(None);
-            }
+        let close = move || {
+            is_open.set(false);
+            draft.set(String::new());
+            error.set(None);
         };
-        let commit = {
-            move |taken: &[String]| {
-                let domain = normalize_domain(&draft.peek());
-                if domain.is_empty() {
-                    close();
-                    return;
-                }
-                let problem = domain_problem_of(&domain, taken);
-                if let Some(problem) = problem {
-                    error.set(Some(problem));
-                    return;
-                }
-                on_add.call(domain);
-                draft.set(String::new());
+        let commit = move |taken: &[String]| {
+            let domain = normalize_domain(&draft.peek());
+            if domain.is_empty() {
+                close();
+                return;
             }
+            let problem = domain_problem_of(&domain, taken);
+            if let Some(problem) = problem {
+                error.set(Some(problem));
+                return;
+            }
+            on_add.call(domain);
+            draft.set(String::new());
         };
         let taken_on_key = taken_domains.clone();
         let handle_key_down = {

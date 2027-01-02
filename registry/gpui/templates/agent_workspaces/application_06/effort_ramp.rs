@@ -187,11 +187,9 @@ impl RenderOnce for EffortRamp {
         let ramp = use_signal(window, cx, || None::<FocusHandle>);
         let ramp_box = use_signal(window, cx, || None::<RampBox>);
         let word = effort_word_of(value);
-        let change = {
-            move |next: Effort| {
-                if next != value {
-                    on_value_change.call(next);
-                }
+        let change = move |next: Effort| {
+            if next != value {
+                on_value_change.call(next);
             }
         };
         let start_drag = {
@@ -226,16 +224,14 @@ impl RenderOnce for EffortRamp {
             }
         };
         let end_drag = move |_: PointerEvent| ramp_box.set(None);
-        let change_from_keys = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event);
-                let next = effort_after_key(&key, value);
-                let Some(next) = next else {
-                    return;
-                };
-                prevent_default();
-                change(next);
-            }
+        let change_from_keys = move |event: KeyDownEvent| {
+            let key = html::key_of(&event);
+            let next = effort_after_key(&key, value);
+            let Some(next) = next else {
+                return;
+            };
+            prevent_default();
+            change(next);
         };
         let press = pressed_quiet_of(is_pressed);
         let looks = cn([slider_look(), press]);

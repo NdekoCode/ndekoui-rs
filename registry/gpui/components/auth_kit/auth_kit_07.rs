@@ -175,17 +175,13 @@ impl RenderOnce for AuthKit07 {
             move || is_settled.set(true),
         );
 
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                state.set(PromptState::Working);
-            }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            state.set(PromptState::Working);
         };
-        let offer = {
-            move |_: ClickEvent| {
-                is_settled.set(false);
-                state.set(PromptState::Offered);
-            }
+        let offer = move |_: ClickEvent| {
+            is_settled.set(false);
+            state.set(PromptState::Offered);
         };
         let close = move |_: ClickEvent| {
             let is_welcoming = *state.peek() == PromptState::SignedIn;

@@ -140,15 +140,13 @@ impl RenderOnce for StepTimer {
                 on_cleanup(move || timer.clear());
             }
         });
-        let toggle = {
-            move |_: ClickEvent| {
-                if left() == 0 {
-                    left.set(seconds);
-                    is_running.set(true);
-                    return;
-                }
-                is_running.toggle();
+        let toggle = move |_: ClickEvent| {
+            if left() == 0 {
+                left.set(seconds);
+                is_running.set(true);
+                return;
             }
+            is_running.toggle();
         };
         let is_done = left() == 0;
         let is_ticking = is_running() && !is_done;

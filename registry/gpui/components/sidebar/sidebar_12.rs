@@ -426,11 +426,9 @@ impl RenderOnce for Sidebar12 {
         let chosen = use_signal(window, cx, || "profile");
         let is_in_settings = use_signal(window, cx, || false);
         let has_been = use_signal(window, cx, || false);
-        let open_settings = {
-            move |()| {
-                is_in_settings.set(true);
-                has_been.set(true);
-            }
+        let open_settings = move |()| {
+            is_in_settings.set(true);
+            has_been.set(true);
         };
         let leave_settings = { move |()| is_in_settings.set(false) };
         DemoFrame::new().child(

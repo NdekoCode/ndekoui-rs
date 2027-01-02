@@ -144,39 +144,31 @@ impl RenderOnce for Assistant12 {
                 messages.write().push(message(false, text));
             }
         });
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                let text = draft.peek().trim().to_string();
-                let is_busy = *is_typing.peek();
-                if text.is_empty() || is_busy {
-                    return;
-                }
-                messages.write().push(message(true, &text));
-                draft.set(String::new());
-                is_typing.set(true);
+        let send = move |_: FormEvent| {
+            prevent_default();
+            let text = draft.peek().trim().to_string();
+            let is_busy = *is_typing.peek();
+            if text.is_empty() || is_busy {
+                return;
             }
+            messages.write().push(message(true, &text));
+            draft.set(String::new());
+            is_typing.set(true);
         };
-        let ask_person = {
-            move |_| {
-                ahead.set(AHEAD);
-                phase.set(Phase::Waiting);
-                is_queued.set(true);
-            }
+        let ask_person = move |_| {
+            ahead.set(AHEAD);
+            phase.set(Phase::Waiting);
+            is_queued.set(true);
         };
-        let leave_queue = {
-            move |_| {
-                is_queued.set(false);
-                phase.set(Phase::Bot);
-            }
+        let leave_queue = move |_| {
+            is_queued.set(false);
+            phase.set(Phase::Bot);
         };
-        let end = {
-            move |_| {
-                is_typing.set(false);
-                answered.set(0);
-                phase.set(Phase::Returned);
-                messages.write().push(message(false, BOT_REPLY));
-            }
+        let end = move |_| {
+            is_typing.set(false);
+            answered.set(0);
+            phase.set(Phase::Returned);
+            messages.write().push(message(false, BOT_REPLY));
         };
 
         PanelCard::new()

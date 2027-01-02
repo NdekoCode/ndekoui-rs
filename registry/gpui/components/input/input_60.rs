@@ -240,28 +240,26 @@ impl RenderOnce for Input60 {
             }
         });
         let change_password = { move |text: String| password.set(text) };
-        let toggle_visibility = {
-            move |_| {
-                is_visible.toggle();
-                if should_reduce_motion() {
-                    return;
-                }
-                let length = password.peek().chars().count();
-                let current = *morph.peek();
-                morph.set(Some(next_morph_of(current, length)));
-                let Some(input) = input_ref() else {
-                    return;
-                };
-                spawn({
-                    let scroll_offset = scroll_offset;
-                    async move {
-                        let Ok(offset) = page::scroll_offset_of(&input) else {
-                            return;
-                        };
-                        scroll_offset.set(offset.x as i32);
-                    }
-                });
+        let toggle_visibility = move |_| {
+            is_visible.toggle();
+            if should_reduce_motion() {
+                return;
             }
+            let length = password.peek().chars().count();
+            let current = *morph.peek();
+            morph.set(Some(next_morph_of(current, length)));
+            let Some(input) = input_ref() else {
+                return;
+            };
+            spawn({
+                let scroll_offset = scroll_offset;
+                async move {
+                    let Ok(offset) = page::scroll_offset_of(&input) else {
+                        return;
+                    };
+                    scroll_offset.set(offset.x as i32);
+                }
+            });
         };
         Field::new()
             .look(Look::new().w_full().max_w_80())

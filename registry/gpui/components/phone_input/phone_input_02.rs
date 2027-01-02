@@ -103,21 +103,19 @@ impl RenderOnce for PhoneInput02 {
         let is_blocked = !is_ready || is_full || problem.is_some();
         let room_text = room_text_of(contacts.read().len());
         let is_empty = contacts.read().is_empty();
-        let add = {
-            move |_: FormEvent| {
-                prevent_default();
-                if is_blocked {
-                    return;
-                }
-                let contact = Contact {
-                    name: name.read().trim().to_string(),
-                    phone: phone.cloned(),
-                };
-                let iso = contact.phone.iso;
-                contacts.write().push(contact);
-                name.set(String::new());
-                phone.set(PhoneNumber::new(iso, ""));
+        let add = move |_: FormEvent| {
+            prevent_default();
+            if is_blocked {
+                return;
             }
+            let contact = Contact {
+                name: name.read().trim().to_string(),
+                phone: phone.cloned(),
+            };
+            let iso = contact.phone.iso;
+            contacts.write().push(contact);
+            name.set(String::new());
+            phone.set(PhoneNumber::new(iso, ""));
         };
         div()
             .look(card_look())

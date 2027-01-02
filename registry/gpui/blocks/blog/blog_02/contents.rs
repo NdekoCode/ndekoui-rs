@@ -403,11 +403,9 @@ impl RenderOnce for OnThisPage {
                 is_latched.set(true);
             }
         });
-        let jump_and_close = {
-            move |section_id: &'static str| {
-                is_open.set(false);
-                on_jump.call(section_id);
-            }
+        let jump_and_close = move |section_id: &'static str| {
+            is_open.set(false);
+            on_jump.call(section_id);
         };
         let entrance = title_entrance_of(has_active_changed);
         let own_title_look = cn([title_look(), entrance]);

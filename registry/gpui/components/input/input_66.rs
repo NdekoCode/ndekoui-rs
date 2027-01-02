@@ -467,12 +467,10 @@ impl RenderOnce for WaitlistField {
             }
         });
 
-        let submit_from_person = {
-            move |_: FormEvent| {
-                prevent_default();
-                let address = email.peek().clone();
-                attempt.call((address, true));
-            }
+        let submit_from_person = move |_: FormEvent| {
+            prevent_default();
+            let address = email.peek().clone();
+            attempt.call((address, true));
         };
 
         let change_from_person = {
@@ -689,13 +687,11 @@ impl RenderOnce for Input66Demo {
         let (pressed, press) = use_press::<&'static str>(window, cx);
         let hover = use_hover(window, cx);
         let timeouts = use_timeouts(window, cx);
-        let play_beat = {
-            move |kind: &BeatKind| match kind {
-                BeatKind::Type(text) => field.type_text(text.clone()),
-                BeatKind::Press => press.call(JOIN),
-                BeatKind::Submit => field.submit(),
-                BeatKind::Undo => field.undo(),
-            }
+        let play_beat = move |kind: &BeatKind| match kind {
+            BeatKind::Type(text) => field.type_text(text.clone()),
+            BeatKind::Press => press.call(JOIN),
+            BeatKind::Submit => field.submit(),
+            BeatKind::Undo => field.undo(),
         };
         let steps: Vec<AutoplayStep> = demo_beats()
             .into_iter()

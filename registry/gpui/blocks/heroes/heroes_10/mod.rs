@@ -115,40 +115,32 @@ impl RenderOnce for Heroes10 {
                 on_cleanup(move || timeout.clear());
             }
         });
-        let change_email = {
-            move |value: String| {
-                let has_tried = *has_tried_submit.peek();
-                if has_tried {
-                    error.set(email_error_of(&value));
-                }
-                email.set(value);
+        let change_email = move |value: String| {
+            let has_tried = *has_tried_submit.peek();
+            if has_tried {
+                error.set(email_error_of(&value));
             }
+            email.set(value);
         };
-        let submit = {
-            move || {
-                let next_error = email_error_of(&email.peek());
-                has_tried_submit.set(true);
-                error.set(next_error);
-                if next_error.is_some() {
-                    focus_input(input_ref);
-                    return;
-                }
-                status.set(MorphState::Busy);
-            }
-        };
-        let start_over = {
-            move || {
-                email.set(String::new());
-                status.set(MorphState::Idle);
-                error.set(None);
-                has_tried_submit.set(false);
-            }
-        };
-        let start_another = {
-            move |()| {
-                start_over();
+        let submit = move || {
+            let next_error = email_error_of(&email.peek());
+            has_tried_submit.set(true);
+            error.set(next_error);
+            if next_error.is_some() {
                 focus_input(input_ref);
+                return;
             }
+            status.set(MorphState::Busy);
+        };
+        let start_over = move || {
+            email.set(String::new());
+            status.set(MorphState::Idle);
+            error.set(None);
+            has_tried_submit.set(false);
+        };
+        let start_another = move |()| {
+            start_over();
+            focus_input(input_ref);
         };
         let add_demo_member = { move || stack.with_mut(with_demo_join) };
         let mut steps = vec![

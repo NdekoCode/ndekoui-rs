@@ -503,17 +503,15 @@ impl RenderOnce for UptimeBar {
                 }
             }
         };
-        let close_details = {
-            move |()| {
-                on_selected_index_change.call(None);
-                let element = plot.peek().clone();
-                let Some(element) = element else {
-                    return;
-                };
-                spawn(async move {
-                    control::focus(&element);
-                });
-            }
+        let close_details = move |()| {
+            on_selected_index_change.call(None);
+            let element = plot.peek().clone();
+            let Some(element) = element else {
+                return;
+            };
+            spawn(async move {
+                control::focus(&element);
+            });
         };
         div()
             .look(Look::new().relative().flex().flex_col())
@@ -908,11 +906,9 @@ impl RenderOnce for Chart09 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let guide = use_signal(window, cx, || None::<Guide>);
         let selection = use_signal(window, cx, HashMap::<&'static str, usize>::new);
-        let select = {
-            move |service_id: &'static str, index: Option<usize>| {
-                let mut current = selection.write();
-                select_in(&mut current, service_id, index);
-            }
+        let select = move |service_id: &'static str, index: Option<usize>| {
+            let mut current = selection.write();
+            select_in(&mut current, service_id, index);
         };
         let set_guide = { move |next: Guide| guide.set(Some(next)) };
         let to_api_incident = guides_to("api", 78, API_INCIDENT);

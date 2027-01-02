@@ -144,28 +144,22 @@ impl RenderOnce for Application15 {
             session.act(CrmAction::Sidebar(false));
             focus_later(MENU_OPEN);
         };
-        let navigate = {
-            move |id: SectionId| {
-                active_id.set(id);
-                scroll_to_section(id, !should_reduce_motion());
-                if is_sheet_shown {
-                    close_sidebar(());
-                }
+        let navigate = move |id: SectionId| {
+            active_id.set(id);
+            scroll_to_section(id, !should_reduce_motion());
+            if is_sheet_shown {
+                close_sidebar(());
             }
         };
         let change_layout = move |layout: LayoutId| session.act(CrmAction::LayoutSet(layout));
-        let select_node = {
-            move |id: &'static str| {
-                let next = node_after(selected_id, id);
-                session.act(CrmAction::NodeSelected(next));
-            }
+        let select_node = move |id: &'static str| {
+            let next = node_after(selected_id, id);
+            session.act(CrmAction::NodeSelected(next));
         };
         let clear_node = move |_: ()| session.act(CrmAction::NodeSelected(None));
-        let select_day = {
-            move |index: usize| {
-                let next = day_after(day_index, index);
-                session.act(CrmAction::DaySelected(next));
-            }
+        let select_day = move |index: usize| {
+            let next = day_after(day_index, index);
+            session.act(CrmAction::DaySelected(next));
         };
         let toggle_task = move |id: &'static str| session.act(CrmAction::TaskToggled(id));
         let decide = move |(id, decision): (RunId, Decision)| {

@@ -636,11 +636,9 @@ impl RenderOnce for SubIssueRow {
 
         let checkbox_id = use_id(window, cx);
         let is_done = is_done_of(&sub_issues.read(), issue.id);
-        let toggle = {
-            move |_: bool| {
-                let next = with_toggled_issue(&sub_issues.read(), issue.id);
-                sub_issues.set(next);
-            }
+        let toggle = move |_: bool| {
+            let next = with_toggled_issue(&sub_issues.read(), issue.id);
+            sub_issues.set(next);
         };
         div()
             .look(Look::new().flex().min_h_8().items_center().gap_2p5())
@@ -831,22 +829,18 @@ impl RenderOnce for TaskDetails {
         );
         let own_header_look = cn([header_look(), aside_surface_look()]);
         let own_composer_look = cn([composer_look(), aside_surface_look()]);
-        let submit = {
-            move |_: FormEvent| {
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            post(comments, draft);
+        };
+        let post_on_shortcut = move |event: KeyDownEvent| {
+            let is_enter = html::key_of(&event) == WebKey::Enter;
+            let modifiers = event.keystroke.modifiers;
+            let has_modifier = modifiers.platform || modifiers.control;
+            let is_shortcut = is_enter && has_modifier;
+            if is_shortcut {
                 prevent_default();
                 post(comments, draft);
-            }
-        };
-        let post_on_shortcut = {
-            move |event: KeyDownEvent| {
-                let is_enter = html::key_of(&event) == WebKey::Enter;
-                let modifiers = event.keystroke.modifiers;
-                let has_modifier = modifiers.platform || modifiers.control;
-                let is_shortcut = is_enter && has_modifier;
-                if is_shortcut {
-                    prevent_default();
-                    post(comments, draft);
-                }
             }
         };
         div()

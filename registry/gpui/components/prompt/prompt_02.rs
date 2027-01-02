@@ -1060,12 +1060,10 @@ impl Composer {
         for (index, word) in words.into_iter().enumerate() {
             let position = index as u64 + 1;
             let delay = position * WORD_GAP_MS;
-            let append = {
-                move || {
-                    let current = draft.peek().clone();
-                    let next = append_word(&current, &word);
-                    draft.set(next);
-                }
+            let append = move || {
+                let current = draft.peek().clone();
+                let next = append_word(&current, &word);
+                draft.set(next);
             };
             self.timeouts.schedule(append, delay);
         }

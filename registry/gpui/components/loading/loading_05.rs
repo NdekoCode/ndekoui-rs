@@ -238,13 +238,11 @@ impl RenderOnce for Loading05 {
                 .on_reset(move || kind.set(PageKind::Profile)),
         );
         let kept = use_kept_height(window, cx);
-        let choose_kind = {
-            move |value: String| {
-                let next = kind_of(&value);
-                kind.set(next);
-                let spoken = announcement_of(next).to_string();
-                announcement.set(spoken);
-            }
+        let choose_kind = move |value: String| {
+            let next = kind_of(&value);
+            kind.set(next);
+            let spoken = announcement_of(next).to_string();
+            announcement.set(spoken);
         };
         let shown = kind();
         div()

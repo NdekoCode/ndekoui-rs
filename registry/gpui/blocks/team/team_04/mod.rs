@@ -656,11 +656,9 @@ impl RenderOnce for Team04 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let period = use_signal(window, cx, || Period::This);
         let selected_id = use_signal(window, cx, || None::<&'static str>);
-        let toggle_member = {
-            move |member_id: &'static str| {
-                let current = selected_id();
-                selected_id.set(toggled_of(current, member_id));
-            }
+        let toggle_member = move |member_id: &'static str| {
+            let current = selected_id();
+            selected_id.set(toggled_of(current, member_id));
         };
         div()
             .look(

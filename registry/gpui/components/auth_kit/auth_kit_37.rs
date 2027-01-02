@@ -211,20 +211,18 @@ impl RenderOnce for AuthKit37 {
         let is_checking = current == Check::Checking;
         let is_verified = current == Check::Verified;
         let (badge_variant, badge_label) = badge_of(current);
-        let start = {
-            move |_: ClickEvent| {
-                *attempts.write() += 1;
-                check.set(Check::Checking);
-                let finish = {
-                    let attempts = attempts;
-                    let check = check;
-                    move || {
-                        let result = result_of(*attempts.peek());
-                        check.set(result);
-                    }
-                };
-                timeouts.schedule(finish, CHECK_MS);
-            }
+        let start = move |_: ClickEvent| {
+            *attempts.write() += 1;
+            check.set(Check::Checking);
+            let finish = {
+                let attempts = attempts;
+                let check = check;
+                move || {
+                    let result = result_of(*attempts.peek());
+                    check.set(result);
+                }
+            };
+            timeouts.schedule(finish, CHECK_MS);
         };
         let remove = move |_: ClickEvent| {
             attempts.set(0);

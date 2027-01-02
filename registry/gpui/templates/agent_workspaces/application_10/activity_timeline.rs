@@ -339,14 +339,12 @@ impl RenderOnce for ActivityTimeline {
         let steps = count_of(activity.len(), "step", None);
         let own_chevron_look = cn([chevron_look(), chevron_turn_of(is_open)]);
         let last_index = activity.len().checked_sub(1);
-        let toggle = {
-            move |_| {
-                let next = OpenChoice {
-                    made_while_researching: is_researching,
-                    is_open: !is_open,
-                };
-                choice.set(Some(next));
-            }
+        let toggle = move |_| {
+            let next = OpenChoice {
+                made_while_researching: is_researching,
+                is_open: !is_open,
+            };
+            choice.set(Some(next));
         };
 
         div()

@@ -293,41 +293,33 @@ impl RenderOnce for Changelog02 {
             }
         });
 
-        let copy_link = {
-            move |entry_id: &'static str| {
-                spawn({
-                    let session = session;
-                    async move {
-                        let Some(link) = link_of(entry_id).await else {
-                            return;
-                        };
-                        let has_written = write_text(link).await;
-                        if !has_written {
-                            return;
-                        }
-                        session.act(LogAction::Copied { id: entry_id });
+        let copy_link = move |entry_id: &'static str| {
+            spawn({
+                let session = session;
+                async move {
+                    let Some(link) = link_of(entry_id).await else {
+                        return;
+                    };
+                    let has_written = write_text(link).await;
+                    if !has_written {
+                        return;
                     }
-                });
-            }
-        };
-        let yield_to_wheel = {
-            move |_: ScrollEvent| {
-                if is_autoplaying {
-                    session.take_over();
+                    session.act(LogAction::Copied { id: entry_id });
                 }
+            });
+        };
+        let yield_to_wheel = move |_: ScrollEvent| {
+            if is_autoplaying {
+                session.take_over();
             }
         };
-        let replay = {
-            move |_| {
-                scroll_frame_top_script();
-                session.restart();
-            }
+        let replay = move |_| {
+            scroll_frame_top_script();
+            session.restart();
         };
-        let show_all = {
-            move |_| {
-                let filter = TypeFilter::All;
-                session.act(LogAction::FilterPicked { filter });
-            }
+        let show_all = move |_| {
+            let filter = TypeFilter::All;
+            session.act(LogAction::FilterPicked { filter });
         };
 
         div()

@@ -182,35 +182,29 @@ impl RenderOnce for App02 {
         let is_reading = store.read().is_reading;
         let message = store.read().message.clone();
 
-        let press = {
-            move |event: KeyDownEvent| {
-                let is_asking = store.peek().doomed.is_some();
-                let is_ignored = is_asking || has_command(&event);
-                if is_ignored {
-                    return;
-                }
-                let is_in_trash = store.peek().view == View::Trash;
-                let key = html::key_of(&event).to_string();
-                let is_blocked = is_in_trash && key == "n";
-                if is_blocked {
-                    return;
-                }
-                if press_shortcut(store, &key) {
-                    prevent_default();
-                }
+        let press = move |event: KeyDownEvent| {
+            let is_asking = store.peek().doomed.is_some();
+            let is_ignored = is_asking || has_command(&event);
+            if is_ignored {
+                return;
+            }
+            let is_in_trash = store.peek().view == View::Trash;
+            let key = html::key_of(&event).to_string();
+            let is_blocked = is_in_trash && key == "n";
+            if is_blocked {
+                return;
+            }
+            if press_shortcut(store, &key) {
+                prevent_default();
             }
         };
-        let open_nav = {
-            move |()| {
-                act(store, |notebook| notebook.is_nav_open = true);
-                focus_later("[data-sheet-close=\"folders\"]".to_string(), Caret::Kept);
-            }
+        let open_nav = move |()| {
+            act(store, |notebook| notebook.is_nav_open = true);
+            focus_later("[data-sheet-close=\"folders\"]".to_string(), Caret::Kept);
         };
-        let close_nav = {
-            move |()| {
-                act(store, |notebook| notebook.is_nav_open = false);
-                focus_later("[data-sheet-open=\"folders\"]".to_string(), Caret::Kept);
-            }
+        let close_nav = move |()| {
+            act(store, |notebook| notebook.is_nav_open = false);
+            focus_later("[data-sheet-open=\"folders\"]".to_string(), Caret::Kept);
         };
 
         html::tag()

@@ -114,14 +114,12 @@ impl RenderOnce for ThinkingBlock {
         let duration = format_duration(elapsed);
         let headline = headline_of(stage, &duration);
         let is_open = open_of(choice(), is_thinking);
-        let toggle = {
-            move |_| {
-                let next = OpenChoice {
-                    is_open: !is_open,
-                    was_thinking: is_thinking,
-                };
-                choice.set(Some(next));
-            }
+        let toggle = move |_| {
+            let next = OpenChoice {
+                is_open: !is_open,
+                was_thinking: is_thinking,
+            };
+            choice.set(Some(next));
         };
         let own_chevron_look = cn([chevron_look(), chevron_turn_of(is_open)]);
         let fold_id = panel_id.clone();

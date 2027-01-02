@@ -248,12 +248,10 @@ impl RenderOnce for Sidebar04 {
         let chosen = use_signal(window, cx, || WORKSPACES[0].name.to_string());
         let active = use_signal(window, cx, || "tasks".to_string());
         let workspace = workspace_of(&chosen());
-        let choose = {
-            move |name: String| {
-                let first_page = workspace_of(&name).page_ids[0];
-                active.set(first_page.to_string());
-                chosen.set(name);
-            }
+        let choose = move |name: String| {
+            let first_page = workspace_of(&name).page_ids[0];
+            active.set(first_page.to_string());
+            chosen.set(name);
         };
         DemoFrame::new()
             .child(

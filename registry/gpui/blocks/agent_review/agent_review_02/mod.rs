@@ -664,28 +664,24 @@ impl RenderOnce for AgentReview02 {
         let can_replay = session.is_finished() && !is_autoplaying;
         let should_focus = !is_autoplaying;
         let open_line = state.open_line;
-        let post = {
-            move |_: ()| {
-                session.act(ReviewAction::Posted);
-                let Some(line_key) = open_line else {
-                    return;
-                };
-                let reply = {
-                    let session = session;
-                    move || session.act(ReviewAction::Replied(line_key))
-                };
-                timeouts.schedule(reply, REPLY_MS);
-            }
+        let post = move |_: ()| {
+            session.act(ReviewAction::Posted);
+            let Some(line_key) = open_line else {
+                return;
+            };
+            let reply = {
+                let session = session;
+                move || session.act(ReviewAction::Replied(line_key))
+            };
+            timeouts.schedule(reply, REPLY_MS);
         };
-        let apply = {
-            move |line_key: &'static str| {
-                session.act(ReviewAction::Applying(line_key));
-                let finish = {
-                    let session = session;
-                    move || session.act(ReviewAction::Applied(line_key))
-                };
-                timeouts.schedule(finish, APPLY_MS);
-            }
+        let apply = move |line_key: &'static str| {
+            session.act(ReviewAction::Applying(line_key));
+            let finish = {
+                let session = session;
+                move || session.act(ReviewAction::Applied(line_key))
+            };
+            timeouts.schedule(finish, APPLY_MS);
         };
         let section_label = format!("Changes in {}", PULL_REQUEST.file);
 

@@ -47,12 +47,10 @@ impl RenderOnce for Pagination04 {
         let href = href_of(previous_page);
         let page_value = f64::from(page());
         let href_2 = href_of(next_page);
-        let go_to_page = {
-            move |_: ClickEvent, target: i32| {
-                prevent_default();
-                let next_current = clamp_page(target);
-                page.set(next_current);
-            }
+        let go_to_page = move |_: ClickEvent, target: i32| {
+            prevent_default();
+            let next_current = clamp_page(target);
+            page.set(next_current);
         };
         Pagination::new().child(
             PaginationContent::new()

@@ -391,21 +391,17 @@ impl RenderOnce for DayBar {
         let busiest = busiest_day_total();
         let bar_height = share_of(total, busiest);
         let label = readout_label_of(&day);
-        let remember_pointer_type = {
-            move |event: PointerEvent| {
-                let kind = event.pointer_type();
-                pointer_type.set(kind);
-            }
+        let remember_pointer_type = move |event: PointerEvent| {
+            let kind = event.pointer_type();
+            pointer_type.set(kind);
         };
         let tap_trigger_id = trigger_id.clone();
-        let open_on_tap = {
-            move |_event: ClickEvent| {
-                let is_tap = pointer_type.peek().as_str() == TOUCH;
-                if !is_tap {
-                    return;
-                }
-                readout.open(&tap_trigger_id);
+        let open_on_tap = move |_event: ClickEvent| {
+            let is_tap = pointer_type.peek().as_str() == TOUCH;
+            if !is_tap {
+                return;
             }
+            readout.open(&tap_trigger_id);
         };
         TooltipTrigger::new()
             .look(bar_trigger_look())

@@ -121,29 +121,25 @@ impl RenderOnce for NumberInput {
 
         let typed = use_signal(window, cx, || None::<String>);
         let shown = typed().unwrap_or_else(|| value.round().to_string());
-        let change = {
-            move |text: String| {
-                let number = text.trim().parse::<i32>();
-                typed.set(Some(text));
-                if let Ok(number) = number {
-                    let number = f64::from(number);
-                    act(store, |studio| studio.set_field(field, number));
-                }
+        let change = move |text: String| {
+            let number = text.trim().parse::<i32>();
+            typed.set(Some(text));
+            if let Ok(number) = number {
+                let number = f64::from(number);
+                act(store, |studio| studio.set_field(field, number));
             }
         };
-        let press = {
-            move |event: KeyDownEvent| {
-                hold_typing(&event);
-                let step = step_of(&event);
-                if step == 0.0 {
-                    return;
-                }
-                prevent_default();
-                typed.set(None);
-                act(store, |studio| {
-                    studio.set_field(field, value.round() + step)
-                });
+        let press = move |event: KeyDownEvent| {
+            hold_typing(&event);
+            let step = step_of(&event);
+            if step == 0.0 {
+                return;
             }
+            prevent_default();
+            typed.set(None);
+            act(store, |studio| {
+                studio.set_field(field, value.round() + step)
+            });
         };
         html::label()
             .look(Look::new().flex().items_center().gap_2())

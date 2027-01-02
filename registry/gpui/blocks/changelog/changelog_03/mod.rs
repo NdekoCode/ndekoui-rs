@@ -333,14 +333,12 @@ impl RenderOnce for Changelog03 {
             has_unread,
             pill_motion_of(should_reduce_motion()),
         );
-        let toggle = {
-            move |_: ClickEvent| {
-                if is_open {
-                    session.act(NewsAction::Closed);
-                    return;
-                }
-                session.act(NewsAction::Opened);
+        let toggle = move |_: ClickEvent| {
+            if is_open {
+                session.act(NewsAction::Closed);
+                return;
             }
+            session.act(NewsAction::Opened);
         };
         let close_on_escape = {
             let trigger_id = trigger_id.clone();

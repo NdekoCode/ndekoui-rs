@@ -122,13 +122,11 @@ impl RenderOnce for Payment05 {
             move || stage.set(stage_after(&method()))
         });
 
-        let close = {
-            move || {
-                is_open.set(false);
-                is_paying.set(false);
-                if stage() == Stage::Refused {
-                    stage.set(Stage::Ready);
-                }
+        let close = move || {
+            is_open.set(false);
+            is_paying.set(false);
+            if stage() == Stage::Refused {
+                stage.set(Stage::Ready);
             }
         };
 

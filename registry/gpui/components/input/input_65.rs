@@ -348,113 +348,97 @@ impl RenderOnce for Input65 {
         let timeouts = use_timeouts(window, cx);
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let level = level_of(&password.read());
-        let write_from = {
-            move |from_level: usize, next: String| {
-                let next_level = level_of(&next);
-                direction.set(direction_between(from_level, next_level));
-                password.set(next);
+        let write_from = move |from_level: usize, next: String| {
+            let next_level = level_of(&next);
+            direction.set(direction_between(from_level, next_level));
+            password.set(next);
+        };
+        let write_password = move |next: String| {
+            let current_level = level_of(&password.peek());
+            write_from(current_level, next);
+        };
+        let change_password = move |next: String| {
+            let current_level = level_of(&password.peek());
+            let next_level = level_of(&next);
+            timeouts.clear_all();
+            is_scrambling.set(false);
+            write_password(next);
+            if next_level != current_level {
+                announcement.set(strength_message_of(next_level));
             }
         };
-        let write_password = {
-            move |next: String| {
-                let current_level = level_of(&password.peek());
-                write_from(current_level, next);
+        let generate = move |done: Option<Callback<()>>| {
+            let (target, frames) = draw_password();
+            timeouts.clear_all();
+            is_copied.set(false);
+            let reduces = *should_reduce_motion.peek();
+            let mut duration_ms = 0;
+            if reduces {
+                write_password(target);
+            } else {
+                is_scrambling.set(true);
+                let from_level = level_of(&password.peek());
+                for (settled, frame) in frames.into_iter().enumerate() {
+                    let delay = settled as u64 * SCRAMBLE_FRAME_MS;
+                    timeouts.schedule(
+                        {
+                            let write_from = write_from;
+                            move || write_from(from_level, frame)
+                        },
+                        delay,
+                    );
+                }
+                timeouts.schedule(move || is_scrambling.set(false), SCRAMBLE_MS);
+                duration_ms = SCRAMBLE_MS;
             }
-        };
-        let change_password = {
-            move |next: String| {
-                let current_level = level_of(&password.peek());
-                let next_level = level_of(&next);
-                timeouts.clear_all();
-                is_scrambling.set(false);
-                write_password(next);
-                if next_level != current_level {
-                    announcement.set(strength_message_of(next_level));
-                }
-            }
-        };
-        let generate = {
-            move |done: Option<Callback<()>>| {
-                let (target, frames) = draw_password();
-                timeouts.clear_all();
-                is_copied.set(false);
-                let reduces = *should_reduce_motion.peek();
-                let mut duration_ms = 0;
-                if reduces {
-                    write_password(target);
-                } else {
-                    is_scrambling.set(true);
-                    let from_level = level_of(&password.peek());
-                    for (settled, frame) in frames.into_iter().enumerate() {
-                        let delay = settled as u64 * SCRAMBLE_FRAME_MS;
-                        timeouts.schedule(
-                            {
-                                let write_from = write_from;
-                                move || write_from(from_level, frame)
-                            },
-                            delay,
-                        );
-                    }
-                    timeouts.schedule(move || is_scrambling.set(false), SCRAMBLE_MS);
-                    duration_ms = SCRAMBLE_MS;
-                }
-                if let Some(done) = done {
-                    timeouts.schedule(move || done.call(()), duration_ms);
-                }
+            if let Some(done) = done {
+                timeouts.schedule(move || done.call(()), duration_ms);
             }
         };
         let announce_generated = use_callback(window, cx, {
             move |()| announcement.set(generated_message())
         });
         let generate_from_person = { move |_| generate(Some(announce_generated.clone())) };
-        let show_copied = {
-            move || {
-                is_copied.set(true);
-                timeouts.schedule(
-                    {
-                        let is_copied = is_copied;
-                        move || is_copied.set(false)
-                    },
-                    COPIED_FOR_MS,
-                );
-            }
+        let show_copied = move || {
+            is_copied.set(true);
+            timeouts.schedule(
+                {
+                    let is_copied = is_copied;
+                    move || is_copied.set(false)
+                },
+                COPIED_FOR_MS,
+            );
         };
-        let copy = {
-            move |_| {
-                let text = password.peek().clone();
-                spawn({
-                    let announcement = announcement;
-                    let show_copied = show_copied;
-                    async move {
-                        let has_written = write_text(text).await;
-                        if !has_written {
-                            announcement.set("The password could not be copied".to_string());
-                            return;
-                        }
-                        show_copied();
-                        announcement.set("Password copied".to_string());
+        let copy = move |_| {
+            let text = password.peek().clone();
+            spawn({
+                let announcement = announcement;
+                let show_copied = show_copied;
+                async move {
+                    let has_written = write_text(text).await;
+                    if !has_written {
+                        announcement.set("The password could not be copied".to_string());
+                        return;
                     }
-                });
-            }
+                    show_copied();
+                    announcement.set("Password copied".to_string());
+                }
+            });
         };
-        let begin_typing = {
-            move || {
-                timeouts.clear_all();
-                is_scrambling.set(false);
-                is_copied.set(false);
-                is_revealed.set(true);
-                write_password(String::new());
-            }
+        let begin_typing = move || {
+            timeouts.clear_all();
+            is_scrambling.set(false);
+            is_copied.set(false);
+            is_revealed.set(true);
+            write_password(String::new());
         };
-        let start_over = {
-            move || {
-                timeouts.clear_all();
-                is_scrambling.set(false);
-                is_copied.set(false);
-                is_revealed.set(false);
-                direction.set(1);
-                password.set(SAMPLE_PASSWORD.to_string());
-            }
+        let start_over = move || {
+            timeouts.clear_all();
+            is_scrambling.set(false);
+            is_copied.set(false);
+            is_revealed.set(false);
+            direction.set(1);
+            password.set(SAMPLE_PASSWORD.to_string());
         };
         let typing = TypingOptions {
             start_after: 600.0,

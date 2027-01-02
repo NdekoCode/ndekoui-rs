@@ -92,35 +92,29 @@ impl RenderOnce for Pricing04 {
         let hint_id = use_id(window, cx);
         let current_volume = volume();
         let cheapest = cheapest_plan_at(current_volume);
-        let type_text = {
-            move |text: String| {
-                let typed = volume_of_text(&text);
-                draft.set(Some(text));
-                let Some(typed) = typed else {
-                    is_over_limit.set(false);
-                    return;
-                };
-                let is_over = typed > MAX_VOLUME;
-                let next = clamp_volume(typed);
-                volume.set(next);
-                is_over_limit.set(is_over);
-            }
+        let type_text = move |text: String| {
+            let typed = volume_of_text(&text);
+            draft.set(Some(text));
+            let Some(typed) = typed else {
+                is_over_limit.set(false);
+                return;
+            };
+            let is_over = typed > MAX_VOLUME;
+            let next = clamp_volume(typed);
+            volume.set(next);
+            is_over_limit.set(is_over);
         };
         let commit = { move || draft.set(None) };
-        let scrub_to = {
-            move |next: f64| {
-                volume.set(next);
-                draft.set(None);
-                is_over_limit.set(false);
-            }
+        let scrub_to = move |next: f64| {
+            volume.set(next);
+            draft.set(None);
+            is_over_limit.set(false);
         };
-        let start_over = {
-            move || {
-                volume.set(START_VOLUME);
-                draft.set(None);
-                is_over_limit.set(false);
-                is_demo_scrubbing.set(false);
-            }
+        let start_over = move || {
+            volume.set(START_VOLUME);
+            draft.set(None);
+            is_over_limit.set(false);
+            is_demo_scrubbing.set(false);
         };
         let typing = TypingOptions {
             start_after: 420.0,

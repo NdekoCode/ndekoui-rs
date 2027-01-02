@@ -252,12 +252,10 @@ impl RenderOnce for Assistant03 {
         let actions = covered_actions(heard);
         let finished = actions.iter().filter(|index| done()[**index]).count();
 
-        let stop = {
-            move || {
-                is_recording.set(false);
-                phase.set(Phase::Writing);
-                is_writing.set(true);
-            }
+        let stop = move || {
+            is_recording.set(false);
+            phase.set(Phase::Writing);
+            is_writing.set(true);
         };
         use_steps(window, cx, is_recording, TICK_MS, {
             move || {
@@ -274,25 +272,19 @@ impl RenderOnce for Assistant03 {
                 phase.set(Phase::Done);
             }
         });
-        let record = {
-            move || {
-                phase.set(Phase::Recording);
-                is_recording.set(true);
-            }
+        let record = move || {
+            phase.set(Phase::Recording);
+            is_recording.set(true);
         };
-        let pause = {
-            move |_| {
-                is_recording.set(false);
-                phase.set(Phase::Paused);
-            }
+        let pause = move |_| {
+            is_recording.set(false);
+            phase.set(Phase::Paused);
         };
-        let restart = {
-            move |_| {
-                second.set(0);
-                source.set(None);
-                done.set([false; 3]);
-                phase.set(Phase::Ready);
-            }
+        let restart = move |_| {
+            second.set(0);
+            source.set(None);
+            done.set([false; 3]);
+            phase.set(Phase::Ready);
         };
         let pick = { move |line: usize| source.set(Some(line)) };
 

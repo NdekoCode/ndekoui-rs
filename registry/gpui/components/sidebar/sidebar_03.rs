@@ -229,11 +229,9 @@ impl RenderOnce for SectionItem {
         let is_quiet = holds_active && !is_open;
         let trigger_look = sidebar_menu_button_variants(SidebarMenuButtonSize::Default);
         let own_chevron_look = cn([chevron_look(), turn_of(is_open)]);
-        let toggle = {
-            move |_: bool| {
-                let next = toggled(&open_ids.peek(), section.id);
-                open_ids.set(next);
-            }
+        let toggle = move |_: bool| {
+            let next = toggled(&open_ids.peek(), section.id);
+            open_ids.set(next);
         };
         SidebarMenuItem::new().child(
             Collapsible::new()
@@ -305,14 +303,12 @@ impl RenderOnce for Sidebar03 {
         let open_ids = use_signal(window, cx, || vec!["warehouse"]);
         let is_all_open = open_ids.read().len() == SECTIONS.len();
         let section = section_of(active());
-        let toggle_all = {
-            move |_: ClickEvent| {
-                if is_all_open {
-                    open_ids.set(Vec::new());
-                    return;
-                }
-                open_ids.set(all_section_ids());
+        let toggle_all = move |_: ClickEvent| {
+            if is_all_open {
+                open_ids.set(Vec::new());
+                return;
             }
+            open_ids.set(all_section_ids());
         };
         DemoFrame::new().child(
             SidebarProvider::new()

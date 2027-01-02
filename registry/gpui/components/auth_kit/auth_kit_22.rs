@@ -100,59 +100,49 @@ impl RenderOnce for AuthKit22 {
         let error = use_signal(window, cx, || None::<String>);
         let seconds = use_countdown(window, cx);
 
-        let check = {
-            move || {
-                let Some(given) = *proof.peek() else {
-                    return;
-                };
-                proof.set(None);
-                let problem = proof_problem_of(given, &password.peek());
-                let is_confirmed = problem.is_none();
-                error.set(problem);
-                if is_confirmed {
-                    seconds.set(TRUST_SECONDS);
-                    wants_key.set(true);
-                    is_open.set(false);
-                }
+        let check = move || {
+            let Some(given) = *proof.peek() else {
+                return;
+            };
+            proof.set(None);
+            let problem = proof_problem_of(given, &password.peek());
+            let is_confirmed = problem.is_none();
+            error.set(problem);
+            if is_confirmed {
+                seconds.set(TRUST_SECONDS);
+                wants_key.set(true);
+                is_open.set(false);
             }
         };
         use_after(window, cx, move || proof.read().is_some(), WORK_MS, check);
 
-        let toggle_key = {
-            move |_: ClickEvent| {
-                let is_trusted = *seconds.peek() > 0;
-                if is_trusted {
-                    wants_key.toggle();
-                    return;
-                }
-                password.set(String::new());
-                error.set(None);
-                is_open.set(true);
+        let toggle_key = move |_: ClickEvent| {
+            let is_trusted = *seconds.peek() > 0;
+            if is_trusted {
+                wants_key.toggle();
+                return;
             }
+            password.set(String::new());
+            error.set(None);
+            is_open.set(true);
         };
-        let change_open = {
-            move |next: bool| {
-                if !next {
-                    proof.set(None);
-                }
-                is_open.set(next);
+        let change_open = move |next: bool| {
+            if !next {
+                proof.set(None);
             }
+            is_open.set(next);
         };
-        let change_password = {
-            move |text: String| {
-                password.set(text);
-                error.set(None);
-            }
+        let change_password = move |text: String| {
+            password.set(text);
+            error.set(None);
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if password.peek().is_empty() {
-                    error.set(Some("Enter your password".to_string()));
-                    return;
-                }
-                proof.set(Some(Proof::Password));
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if password.peek().is_empty() {
+                error.set(Some("Enter your password".to_string()));
+                return;
             }
+            proof.set(Some(Proof::Password));
         };
         let use_passkey = { move |_: ()| proof.set(Some(Proof::Passkey)) };
 

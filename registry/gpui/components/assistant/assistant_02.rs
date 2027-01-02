@@ -221,11 +221,9 @@ impl RenderOnce for Assistant02 {
             }
         });
 
-        let reset = {
-            move || {
-                is_waiting.set(false);
-                phase.set(Phase::Idle);
-            }
+        let reset = move || {
+            is_waiting.set(false);
+            phase.set(Phase::Idle);
         };
 
         PanelCard::new()

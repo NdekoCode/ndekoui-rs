@@ -148,55 +148,47 @@ impl RenderOnce for Auth11 {
             }
         });
 
-        let set_address = {
-            move |next: String| {
-                let is_used = is_taken(&next);
-                let problem = is_used.then(|| address_problem_of(&next)).flatten();
-                address_error.set(problem);
-                address.set(next);
-            }
+        let set_address = move |next: String| {
+            let is_used = is_taken(&next);
+            let problem = is_used.then(|| address_problem_of(&next)).flatten();
+            address_error.set(problem);
+            address.set(next);
         };
 
-        let change_name = {
-            move |next: String| {
-                if !is_address_own() {
-                    set_address(slug_of(&next));
-                }
-                name.set(next);
-                name_error.set(None);
+        let change_name = move |next: String| {
+            if !is_address_own() {
+                set_address(slug_of(&next));
             }
+            name.set(next);
+            name_error.set(None);
         };
 
-        let change_address = {
-            move |next: String| {
-                let cleaned: String = next
-                    .to_lowercase()
-                    .chars()
-                    .filter(|character| character.is_ascii_alphanumeric() || *character == '-')
-                    .collect();
-                is_address_own.set(!cleaned.is_empty());
-                set_address(cleaned);
-            }
+        let change_address = move |next: String| {
+            let cleaned: String = next
+                .to_lowercase()
+                .chars()
+                .filter(|character| character.is_ascii_alphanumeric() || *character == '-')
+                .collect();
+            is_address_own.set(!cleaned.is_empty());
+            set_address(cleaned);
         };
 
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if is_saving() {
-                    return;
-                }
-                let name_problem = required_problem_of(&name.peek(), "Name your organisation");
-                let address_problem = address_problem_of(&address.peek());
-                let has_name_problem = name_problem.is_some();
-                let has_address_problem = address_problem.is_some();
-                name_error.set(name_problem);
-                address_error.set(address_problem);
-                if has_name_problem || has_address_problem {
-                    focus_problem();
-                    return;
-                }
-                is_saving.set(true);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if is_saving() {
+                return;
             }
+            let name_problem = required_problem_of(&name.peek(), "Name your organisation");
+            let address_problem = address_problem_of(&address.peek());
+            let has_name_problem = name_problem.is_some();
+            let has_address_problem = address_problem.is_some();
+            name_error.set(name_problem);
+            address_error.set(address_problem);
+            if has_name_problem || has_address_problem {
+                focus_problem();
+                return;
+            }
+            is_saving.set(true);
         };
 
         let is_form = step() == FORM;

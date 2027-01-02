@@ -156,15 +156,13 @@ impl RenderOnce for Textarea16 {
         let swap = use_swap(window, cx, &remaining, |remaining: &usize| *remaining);
         let rows = swap.rows();
         let own_counter_look = cn([counter_look(), counter_tone_of(remaining)]);
-        let change_bio = {
-            move |event: FormEvent| {
-                let next_length = js_length(&event.value());
-                let next_remaining = MAX_LENGTH.saturating_sub(next_length);
-                let previous_count = *limit.character_count.peek();
-                let previous = MAX_LENGTH.saturating_sub(previous_count);
-                direction.set(direction_of(previous, next_remaining));
-                limit.handle_change(&event);
-            }
+        let change_bio = move |event: FormEvent| {
+            let next_length = js_length(&event.value());
+            let next_remaining = MAX_LENGTH.saturating_sub(next_length);
+            let previous_count = *limit.character_count.peek();
+            let previous = MAX_LENGTH.saturating_sub(previous_count);
+            direction.set(direction_of(previous, next_remaining));
+            limit.handle_change(&event);
         };
         div()
             .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())

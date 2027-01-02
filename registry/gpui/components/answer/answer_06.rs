@@ -1350,19 +1350,17 @@ impl RenderOnce for ResizeHandle {
             Look::new().bg(theme().primary),
         );
         let grip_look = dragging_look_of(is_dragging, handle_grip_look(), Look::new().scale(1.1));
-        let handle_keys = {
-            move |event: KeyDownEvent| {
-                let modifiers = event.keystroke.modifiers;
-                let is_shift = modifiers.shift;
-                let step = step_of(is_shift);
-                let key = html::key_of(&event);
-                let target = key_target_of(&key, percent, step, bounds);
-                let Some(target) = target else {
-                    return;
-                };
-                prevent_default();
-                on_resize.call(target);
-            }
+        let handle_keys = move |event: KeyDownEvent| {
+            let modifiers = event.keystroke.modifiers;
+            let is_shift = modifiers.shift;
+            let step = step_of(is_shift);
+            let key = html::key_of(&event);
+            let target = key_target_of(&key, percent, step, bounds);
+            let Some(target) = target else {
+                return;
+            };
+            prevent_default();
+            on_resize.call(target);
         };
         let start_drag = move |_| on_drag_start.call(());
         let move_drag = move |event: PointerEvent| {
@@ -1445,81 +1443,65 @@ impl RenderOnce for Answer06 {
         let is_open = is_sheet_open();
         let sheet_label = sheet_label_of(is_open);
         let sheet_expanded = is_open.to_string();
-        let open_version = {
-            move |next_id: &'static str| {
-                version_id.set(next_id);
-                is_sheet_open.set(true);
-                let message = showing_notice_of(next_id);
-                notice.set(message);
-            }
+        let open_version = move |next_id: &'static str| {
+            version_id.set(next_id);
+            is_sheet_open.set(true);
+            let message = showing_notice_of(next_id);
+            notice.set(message);
         };
-        let change_version = {
-            move |next_id: &'static str| {
-                version_id.set(next_id);
-                let message = showing_notice_of(next_id);
-                notice.set(message);
-            }
+        let change_version = move |next_id: &'static str| {
+            version_id.set(next_id);
+            let message = showing_notice_of(next_id);
+            notice.set(message);
         };
-        let change_shows_changes = {
-            move |next: bool| {
-                shows_changes.set(next);
-                let message = shows_changes_notice_of(next);
-                notice.set(message);
-            }
+        let change_shows_changes = move |next: bool| {
+            shows_changes.set(next);
+            let message = shows_changes_notice_of(next);
+            notice.set(message);
         };
-        let apply = {
-            move |next_id: &'static str| {
-                applying_id.set(Some(next_id));
-                let finish = {
-                    let applied_id = applied_id;
-                    let applying_id = applying_id;
-                    let notice = notice;
-                    move || {
-                        applying_id.set(None);
-                        applied_id.set(Some(next_id));
-                        let label = version_label_for(next_id);
-                        notice.set(format!("Applied {label}"));
-                    }
-                };
-                timeouts.schedule(finish, APPLYING_MS);
-            }
+        let apply = move |next_id: &'static str| {
+            applying_id.set(Some(next_id));
+            let finish = {
+                let applied_id = applied_id;
+                let applying_id = applying_id;
+                let notice = notice;
+                move || {
+                    applying_id.set(None);
+                    applied_id.set(Some(next_id));
+                    let label = version_label_for(next_id);
+                    notice.set(format!("Applied {label}"));
+                }
+            };
+            timeouts.schedule(finish, APPLYING_MS);
         };
-        let resize = {
-            move |next: f64| {
-                let clamped = clamp_percent(next, bounds);
-                panel_percent.set(clamped);
-            }
+        let resize = move |next: f64| {
+            let clamped = clamp_percent(next, bounds);
+            panel_percent.set(clamped);
         };
         let start_drag = { move |_: ()| is_dragging.set(true) };
-        let move_drag = {
-            move |client_x: f64| {
-                let element = split.cloned();
-                spawn({
-                    let bounds = bounds;
-                    let panel_percent = panel_percent;
-                    async move {
-                        let share = share_of(element, client_x).await;
-                        let Some(share) = share else {
-                            return;
-                        };
-                        let clamped = clamp_percent(share, bounds);
-                        panel_percent.set(clamped);
-                    }
-                });
-            }
+        let move_drag = move |client_x: f64| {
+            let element = split.cloned();
+            spawn({
+                let bounds = bounds;
+                let panel_percent = panel_percent;
+                async move {
+                    let share = share_of(element, client_x).await;
+                    let Some(share) = share else {
+                        return;
+                    };
+                    let clamped = clamp_percent(share, bounds);
+                    panel_percent.set(clamped);
+                }
+            });
         };
-        let end_resize = {
-            move |_: ()| {
-                is_dragging.set(false);
-                let rounded = percent.round();
-                notice.set(format!("Artifact panel {rounded}% wide"));
-            }
+        let end_resize = move |_: ()| {
+            is_dragging.set(false);
+            let rounded = percent.round();
+            notice.set(format!("Artifact panel {rounded}% wide"));
         };
-        let reset_size = {
-            move |_: ()| {
-                let clamped = clamp_percent(DEFAULT_PANEL_PERCENT, bounds);
-                panel_percent.set(clamped);
-            }
+        let reset_size = move |_: ()| {
+            let clamped = clamp_percent(DEFAULT_PANEL_PERCENT, bounds);
+            panel_percent.set(clamped);
         };
         let toggle_sheet = move |_: ClickEvent| {
             let was_open = is_sheet_open();

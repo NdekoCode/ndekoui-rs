@@ -55,13 +55,11 @@ impl RenderOnce for Input34 {
             },
         );
         let character_count = (limit.character_count)();
-        let change_headline = {
-            move |event: FormEvent| {
-                let next_length = js_length(&event.value());
-                let previous = *limit.character_count.peek();
-                direction.set(direction_of(previous, next_length));
-                limit.handle_change(&event);
-            }
+        let change_headline = move |event: FormEvent| {
+            let next_length = js_length(&event.value());
+            let previous = *limit.character_count.peek();
+            direction.set(direction_of(previous, next_length));
+            limit.handle_change(&event);
         };
         Field::new()
             .look(Look::new().w_full().max_w_80())

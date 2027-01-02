@@ -307,17 +307,15 @@ impl RenderOnce for AiStudio14 {
         let draft = use_signal(window, cx, String::new);
         let current = rules();
         let outcome = outcome_of(&current, &reply.read());
-        let add_word = {
-            move |_: FormEvent| {
-                prevent_default();
-                let word = clean_word_of(&draft.peek());
-                let is_known = rules.peek().words.contains(&word);
-                if word.is_empty() || is_known {
-                    return;
-                }
-                rules.write().words.push(word);
-                draft.set(String::new());
+        let add_word = move |_: FormEvent| {
+            prevent_default();
+            let word = clean_word_of(&draft.peek());
+            let is_known = rules.peek().words.contains(&word);
+            if word.is_empty() || is_known {
+                return;
             }
+            rules.write().words.push(word);
+            draft.set(String::new());
         };
 
         PanelCard::new()

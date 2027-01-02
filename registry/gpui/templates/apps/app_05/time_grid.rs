@@ -311,16 +311,14 @@ impl RenderOnce for DayColumn {
 
         let placed = lay_out(&store.read().events_on(day));
         let creating = store.read().creating_on(day);
-        let press = {
-            move |event: PointerEvent| {
-                let can_create = is_main_press(&event) && is_mouse(&event);
-                if !can_create {
-                    return;
-                }
-                let minute = minute_at(event.element_coordinates().y);
-                let (x, y) = place_of(&event);
-                act(store, |agenda| agenda.press_empty(day, minute, x, y));
+        let press = move |event: PointerEvent| {
+            let can_create = is_main_press(&event) && is_mouse(&event);
+            if !can_create {
+                return;
             }
+            let minute = minute_at(event.element_coordinates().y);
+            let (x, y) = place_of(&event);
+            act(store, |agenda| agenda.press_empty(day, minute, x, y));
         };
         html::tag()
             .look(cn([
@@ -368,43 +366,36 @@ impl RenderOnce for TimeGrid {
         let days = store.read().days();
         let count = days.len();
         let is_dragging = store.read().drag.is_some();
-        let move_pointer = {
-            move |event: PointerEvent| {
-                if store.peek().drag.is_none() {
-                    return;
-                }
-                let (x, y) = place_of(&event);
-                let width = measured.size().map_or(0.0, |size| size.width);
-                let day_width = width / count as f64;
-                let mut begins = false;
-                act(store, |agenda| begins = agenda.drag_to(x, y, day_width));
-                if begins {
-                    focus_later("[data-time-panel]");
-                }
+        let move_pointer = move |event: PointerEvent| {
+            if store.peek().drag.is_none() {
+                return;
+            }
+            let (x, y) = place_of(&event);
+            let width = measured.size().map_or(0.0, |size| size.width);
+            let day_width = width / count as f64;
+            let mut begins = false;
+            act(store, |agenda| begins = agenda.drag_to(x, y, day_width));
+            if begins {
+                focus_later("[data-time-panel]");
             }
         };
-        let lift_pointer = {
-            move |_: PointerEvent| {
-                if store.peek().is_creating() {
-                    start_timeout(
-                        {
-                            let store = store;
-                            move || finish_drag(store)
-                        },
-                        0,
-                    );
-                    return;
-                }
-                finish_drag(store);
+        let lift_pointer = move |_: PointerEvent| {
+            if store.peek().is_creating() {
+                start_timeout(
+                    {
+                        let store = store;
+                        move || finish_drag(store)
+                    },
+                    0,
+                );
+                return;
             }
+            finish_drag(store);
         };
-        let press = {
-            move |event: KeyDownEvent| {
-                let drops_drag =
-                    html::key_of(&event) == WebKey::Escape && store.peek().drag.is_some();
-                if drops_drag {
-                    act(store, |agenda| agenda.cancel_drag());
-                }
+        let press = move |event: KeyDownEvent| {
+            let drops_drag = html::key_of(&event) == WebKey::Escape && store.peek().drag.is_some();
+            if drops_drag {
+                act(store, |agenda| agenda.cancel_drag());
             }
         };
         html::tag()

@@ -149,22 +149,18 @@ impl RenderOnce for AiStudioBlock03 {
                 is_drawing.set(false);
             }
         });
-        let draw = {
-            move |_| {
-                let next_seed = order.peek().seed + SEED_STEP;
-                order.write().seed = next_seed;
-                drawing.set(order.peek().clone());
-                filter.set("all".to_string());
-                is_drawing.set(true);
-            }
+        let draw = move |_| {
+            let next_seed = order.peek().seed + SEED_STEP;
+            order.write().seed = next_seed;
+            drawing.set(order.peek().clone());
+            filter.set("all".to_string());
+            is_drawing.set(true);
         };
-        let bring_back = {
-            move |_| {
-                let last = removed.write().take();
-                if let Some((place, shot)) = last {
-                    let place = place.min(shots.peek().len());
-                    shots.write().insert(place, shot);
-                }
+        let bring_back = move |_| {
+            let last = removed.write().take();
+            if let Some((place, shot)) = last {
+                let place = place.min(shots.peek().len());
+                shots.write().insert(place, shot);
             }
         };
 

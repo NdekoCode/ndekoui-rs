@@ -732,18 +732,14 @@ impl RenderOnce for FileUpload13 {
         let has_files = count > 0;
         let first_error = errors.first().cloned();
         let max_size_text = format_bytes(MAX_SIZE, SIZE_DECIMALS);
-        let remove_upload = {
-            move |file_id: String| {
-                uploads.write().retain(|item| item.file_id != file_id);
-                actions.remove_file(&file_id);
-            }
+        let remove_upload = move |file_id: String| {
+            uploads.write().retain(|item| item.file_id != file_id);
+            actions.remove_file(&file_id);
         };
-        let remove_all_uploads = {
-            move |_| {
-                timeouts.clear_all();
-                uploads.set(Vec::new());
-                actions.clear_files();
-            }
+        let remove_all_uploads = move |_| {
+            timeouts.clear_all();
+            uploads.set(Vec::new());
+            actions.clear_files();
         };
         div()
             .look(Look::new().flex().w_full().flex_col().gap_2())

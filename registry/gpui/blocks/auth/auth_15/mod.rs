@@ -236,55 +236,49 @@ impl RenderOnce for Auth15 {
             }
         });
 
-        let send_code = {
-            move |_: FormEvent| {
-                prevent_default();
-                let name_problem = required_problem_of(&name.peek(), "Enter your name");
-                let email_problem = email_problem_of(&email.peek());
-                let has_name_problem = name_problem.is_some();
-                let has_email_problem = email_problem.is_some();
-                name_error.set(name_problem);
-                email_error.set(email_problem);
-                if has_name_problem || has_email_problem {
-                    focus_problem();
-                    return;
-                }
-                code.set(String::new());
-                code_error.set(None);
-                is_done.set(false);
-                is_sent.set(true);
-                screen.set(Screen::Code);
+        let send_code = move |_: FormEvent| {
+            prevent_default();
+            let name_problem = required_problem_of(&name.peek(), "Enter your name");
+            let email_problem = email_problem_of(&email.peek());
+            let has_name_problem = name_problem.is_some();
+            let has_email_problem = email_problem.is_some();
+            name_error.set(name_problem);
+            email_error.set(email_problem);
+            if has_name_problem || has_email_problem {
+                focus_problem();
+                return;
+            }
+            code.set(String::new());
+            code_error.set(None);
+            is_done.set(false);
+            is_sent.set(true);
+            screen.set(Screen::Code);
+        };
+
+        let press = move |key: &'static str| {
+            code_error.set(None);
+            if key == DELETE_KEY {
+                code.write().pop();
+                return;
+            }
+            let is_full = code.peek().len() == CODE_LENGTH;
+            if is_full {
+                return;
+            }
+            code.write().push_str(key);
+            let is_complete = code.peek().len() == CODE_LENGTH;
+            if is_complete {
+                is_checking.set(true);
             }
         };
 
-        let press = {
-            move |key: &'static str| {
-                code_error.set(None);
-                if key == DELETE_KEY {
-                    code.write().pop();
-                    return;
-                }
-                let is_full = code.peek().len() == CODE_LENGTH;
-                if is_full {
-                    return;
-                }
-                code.write().push_str(key);
-                let is_complete = code.peek().len() == CODE_LENGTH;
-                if is_complete {
-                    is_checking.set(true);
-                }
-            }
-        };
-
-        let start_again = {
-            move |_| {
-                name.set(String::new());
-                email.set(String::new());
-                code.set(String::new());
-                is_sent.set(false);
-                is_done.set(false);
-                screen.set(Screen::Welcome);
-            }
+        let start_again = move |_| {
+            name.set(String::new());
+            email.set(String::new());
+            code.set(String::new());
+            is_sent.set(false);
+            is_done.set(false);
+            screen.set(Screen::Welcome);
         };
 
         let current = screen();

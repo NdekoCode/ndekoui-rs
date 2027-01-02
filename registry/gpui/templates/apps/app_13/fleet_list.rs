@@ -164,16 +164,14 @@ impl RenderOnce for FleetList {
         let is_empty = rows.is_empty();
         let query = fleet.read().query.clone();
         let filter = fleet.read().filter.label();
-        let walk = {
-            move |event: KeyDownEvent| {
-                let step = step_of(&html::key_of(&event).to_string());
-                if step == 0 {
-                    return;
-                }
-                prevent_default();
-                fleet.write().step_selected(step);
-                focus_later(OPEN_ROW);
+        let walk = move |event: KeyDownEvent| {
+            let step = step_of(&html::key_of(&event).to_string());
+            if step == 0 {
+                return;
             }
+            prevent_default();
+            fleet.write().step_selected(step);
+            focus_later(OPEN_ROW);
         };
         div()
             .look(Look::new().flex().flex_col().gap_2())

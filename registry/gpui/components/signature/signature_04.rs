@@ -121,31 +121,25 @@ impl RenderOnce for Signature04 {
         let has_initials = is_signed(&initials.read());
         let toggle_prefix = prefix.clone();
         let place_prefix = prefix.clone();
-        let toggle = {
-            move |index: usize| {
-                let placed = placed;
-                let mut next = *placed.peek();
-                next[index] = !next[index];
-                placed.set(next);
-                let following = next_open_of(&next).filter(|_| next[index]);
-                if let Some(following) = following {
-                    focus_on(&place_id_of(&toggle_prefix, following));
-                }
+        let toggle = move |index: usize| {
+            let placed = placed;
+            let mut next = *placed.peek();
+            next[index] = !next[index];
+            placed.set(next);
+            let following = next_open_of(&next).filter(|_| next[index]);
+            if let Some(following) = following {
+                focus_on(&place_id_of(&toggle_prefix, following));
             }
         };
-        let go_next = {
-            move |_| {
-                let open = next_open_of(&placed.peek());
-                if let Some(index) = open {
-                    focus_on(&place_id_of(&prefix, index));
-                }
+        let go_next = move |_| {
+            let open = next_open_of(&placed.peek());
+            if let Some(index) = open {
+                focus_on(&place_id_of(&prefix, index));
             }
         };
-        let restart = {
-            move |_| {
-                placed.set([false; PLACE_COUNT]);
-                is_done.set(false);
-            }
+        let restart = move |_| {
+            placed.set([false; PLACE_COUNT]);
+            is_done.set(false);
         };
         div()
             .look(cn([

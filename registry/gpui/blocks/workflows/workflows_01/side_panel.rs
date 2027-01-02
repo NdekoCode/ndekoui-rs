@@ -275,23 +275,19 @@ impl RenderOnce for BottomSheet {
         let start_y = use_hook(window, cx, || CopyValue::new(None::<f64>));
         let pulled = use_hook(window, cx, || CopyValue::new(0.0_f64));
         let pull = use_signal(window, cx, || None::<f64>);
-        let start_pull = {
-            move |event: PointerEvent| {
-                let point = event.client_coordinates();
-                start_y.set(Some(point.y));
-                pulled.set(0.0);
-            }
+        let start_pull = move |event: PointerEvent| {
+            let point = event.client_coordinates();
+            start_y.set(Some(point.y));
+            pulled.set(0.0);
         };
-        let follow_pull = {
-            move |event: PointerEvent| {
-                let Some(origin) = start_y.cloned() else {
-                    return;
-                };
-                let point = event.client_coordinates();
-                let distance = 0.0_f64.max(point.y - origin);
-                pulled.set(distance);
-                pull.set(Some(distance));
-            }
+        let follow_pull = move |event: PointerEvent| {
+            let Some(origin) = start_y.cloned() else {
+                return;
+            };
+            let point = event.client_coordinates();
+            let distance = 0.0_f64.max(point.y - origin);
+            pulled.set(distance);
+            pull.set(Some(distance));
         };
         let end_pull = {
             let on_close = on_close.clone();

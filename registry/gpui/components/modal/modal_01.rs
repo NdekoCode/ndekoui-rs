@@ -553,21 +553,17 @@ impl RenderOnce for RevokeButton {
         let is_armed = use_signal(window, cx, || false);
         let timer = use_signal(window, cx, || None::<Task>);
         let revoke_label = format!("Revoke the invitation sent to {email}");
-        let disarm = {
-            move || {
-                is_armed.set(false);
-                let running = std::mem::take(&mut *timer.write());
-                if let Some(task) = running {
-                    task.cancel();
-                }
+        let disarm = move || {
+            is_armed.set(false);
+            let running = std::mem::take(&mut *timer.write());
+            if let Some(task) = running {
+                task.cancel();
             }
         };
-        let arm = {
-            move |_| {
-                is_armed.set(true);
-                let task = spawn(disarm_later(is_armed));
-                timer.set(Some(task));
-            }
+        let arm = move |_| {
+            is_armed.set(true);
+            let task = spawn(disarm_later(is_armed));
+            timer.set(Some(task));
         };
         let focus_on_mount = move |event: FocusHandle| {
             spawn(async move {
@@ -993,31 +989,27 @@ impl RenderRoots for InvitePeople {
         let chips = chips_of(&entries);
         let current_role = role();
         let shown_invitations = invitations();
-        let start_send = {
-            move |sent: Vec<AddressEntry>| {
-                if sent.is_empty() {
-                    return;
-                }
-                action.run({
-                    let addresses = addresses;
-                    let current_role = current_role;
-                    let invitations = invitations;
-                    move || {
-                        let next_invitations =
-                            invitations_after_send(&invitations.peek(), &sent, current_role);
-                        invitations.set(next_invitations);
-                        let next_addresses = addresses_after_send(&addresses.peek(), &sent);
-                        addresses.set(next_addresses);
-                    }
-                });
+        let start_send = move |sent: Vec<AddressEntry>| {
+            if sent.is_empty() {
+                return;
             }
+            action.run({
+                let addresses = addresses;
+                let current_role = current_role;
+                let invitations = invitations;
+                move || {
+                    let next_invitations =
+                        invitations_after_send(&invitations.peek(), &sent, current_role);
+                    invitations.set(next_invitations);
+                    let next_addresses = addresses_after_send(&addresses.peek(), &sent);
+                    addresses.set(next_addresses);
+                }
+            });
         };
         let sent_on_submit = sendable.clone();
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                start_send(sent_on_submit.clone());
-            }
+        let send = move |_: FormEvent| {
+            prevent_default();
+            start_send(sent_on_submit.clone());
         };
         let sent_on_shortcut = sendable.clone();
         Roots::new()

@@ -80,24 +80,22 @@ impl RenderOnce for PasswordForm {
             }
         });
 
-        let save = {
-            move |_: FormEvent| {
-                prevent_default();
-                let is_busy = *is_saving.peek();
-                if is_busy {
-                    return;
-                }
-                let current_problem = current_problem_of(&current.peek());
-                let next_problem = password_problem_of(&next.peek());
-                let has_problem = current_problem.is_some() || next_problem.is_some();
-                current_error.set(current_problem);
-                next_error.set(next_problem);
-                if has_problem {
-                    focus_problem();
-                    return;
-                }
-                is_saving.set(true);
+        let save = move |_: FormEvent| {
+            prevent_default();
+            let is_busy = *is_saving.peek();
+            if is_busy {
+                return;
             }
+            let current_problem = current_problem_of(&current.peek());
+            let next_problem = password_problem_of(&next.peek());
+            let has_problem = current_problem.is_some() || next_problem.is_some();
+            current_error.set(current_problem);
+            next_error.set(next_problem);
+            if has_problem {
+                focus_problem();
+                return;
+            }
+            is_saving.set(true);
         };
 
         control::form(
@@ -170,20 +168,16 @@ impl RenderRoots for SecurityPage {
 
         let is_changing = use_signal(window, cx, || false);
         let is_two_step = console.is_two_step.cloned();
-        let change_two_step = {
-            move |next: bool| {
-                if next {
-                    console.set_two_step(true);
-                    return;
-                }
-                console.ask_about(Ask::TwoStepOff);
+        let change_two_step = move |next: bool| {
+            if next {
+                console.set_two_step(true);
+                return;
             }
+            console.ask_about(Ask::TwoStepOff);
         };
-        let close_form = {
-            move |()| {
-                is_changing.set(false);
-                focus_title();
-            }
+        let close_form = move |()| {
+            is_changing.set(false);
+            focus_title();
         };
         Roots::new()
             .child(

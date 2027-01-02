@@ -392,25 +392,21 @@ impl RenderOnce for Trading20 {
         });
         let shown = shown_stories_of(&stories.read(), &saved.read(), &filter.read());
         let unread = unread_count_of(&stories.read(), &read.read());
-        let open_story = {
-            move |id: u32| {
-                let is_same = open() == Some(id);
-                if is_same {
-                    open.set(None);
-                    return;
-                }
-                open.set(Some(id));
-                let is_new = !read.peek().contains(&id);
-                if is_new {
-                    read.write().push(id);
-                }
+        let open_story = move |id: u32| {
+            let is_same = open() == Some(id);
+            if is_same {
+                open.set(None);
+                return;
+            }
+            open.set(Some(id));
+            let is_new = !read.peek().contains(&id);
+            if is_new {
+                read.write().push(id);
             }
         };
-        let save_story = {
-            move |id: u32| {
-                let next = toggled(&saved.peek(), id);
-                saved.set(next);
-            }
+        let save_story = move |id: u32| {
+            let next = toggled(&saved.peek(), id);
+            saved.set(next);
         };
         Panel::new()
             .look(Look::new().max_w(rems(28.0)))

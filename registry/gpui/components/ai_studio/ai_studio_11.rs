@@ -209,13 +209,11 @@ impl RenderOnce for AiStudio11 {
         let hits = ranked_hits(&query.read());
         let sent = sent_hits(&hits, floor, limit);
         let message = message_of(&query.read(), &sent);
-        let search = {
-            move |_: FormEvent| {
-                prevent_default();
-                let next = draft.peek().trim().to_string();
-                if !next.is_empty() {
-                    query.set(next);
-                }
+        let search = move |_: FormEvent| {
+            prevent_default();
+            let next = draft.peek().trim().to_string();
+            if !next.is_empty() {
+                query.set(next);
             }
         };
 

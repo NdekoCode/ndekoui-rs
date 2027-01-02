@@ -131,14 +131,12 @@ impl RenderOnce for CalendarDatePicker21 {
         let range = use_signal(window, cx, || {
             DaySelection::Range(Some(last_seven_days_of(today)))
         });
-        let pick_range = {
-            move |next: DaySelection| {
-                let is_range = has_range(&next);
-                if !is_range {
-                    return;
-                }
-                range.set(next);
+        let pick_range = move |next: DaySelection| {
+            let is_range = has_range(&next);
+            if !is_range {
+                return;
             }
+            range.set(next);
         };
         let presets = RANGE_PRESETS.iter().map({
             move |preset| {

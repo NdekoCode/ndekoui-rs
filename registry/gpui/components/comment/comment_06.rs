@@ -603,41 +603,37 @@ impl RenderOnce for Comment06 {
         }
         let shown_refusal = kept_refusal.peek().clone();
         let refusal_presence = use_presence(window, cx, has_refusal, row_motion);
-        let stage = {
-            move |files: Vec<FileData>| {
-                let picked = picked_files_of(&files);
-                let first_refusal = picked.iter().find_map(refusal_of);
-                refusal.set(first_refusal);
-                let accepted = picked.iter().filter(|file| refusal_of(file).is_none());
-                let added: Vec<StagedFile> = accepted.map(staged_file_of).collect();
-                for file in &added {
-                    let file_id = file.file.id.clone();
-                    let ready = {
-                        let staged = staged;
-                        move || with_ready(&mut staged.write(), &file_id)
-                    };
-                    timeouts.schedule(ready, UPLOAD_MS);
-                }
-                staged.write().extend(added);
+        let stage = move |files: Vec<FileData>| {
+            let picked = picked_files_of(&files);
+            let first_refusal = picked.iter().find_map(refusal_of);
+            refusal.set(first_refusal);
+            let accepted = picked.iter().filter(|file| refusal_of(file).is_none());
+            let added: Vec<StagedFile> = accepted.map(staged_file_of).collect();
+            for file in &added {
+                let file_id = file.file.id.clone();
+                let ready = {
+                    let staged = staged;
+                    move || with_ready(&mut staged.write(), &file_id)
+                };
+                timeouts.schedule(ready, UPLOAD_MS);
             }
+            staged.write().extend(added);
         };
         let unstage =
             { move |file_id: String| staged.write().retain(|file| file.file.id != file_id) };
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                if !can_send {
-                    return;
-                }
-                let trimmed = body.peek().trim().to_string();
-                let files = attached_files_of(&staged.peek());
-                let comment = draft_comment_of(&trimmed);
-                let posted = AttachedComment { comment, files };
-                comments.write().push(posted);
-                body.set(String::new());
-                staged.set(Vec::new());
-                refusal.set(None);
+        let send = move |_: FormEvent| {
+            prevent_default();
+            if !can_send {
+                return;
             }
+            let trimmed = body.peek().trim().to_string();
+            let files = attached_files_of(&staged.peek());
+            let comment = draft_comment_of(&trimmed);
+            let posted = AttachedComment { comment, files };
+            comments.write().push(posted);
+            body.set(String::new());
+            staged.set(Vec::new());
+            refusal.set(None);
         };
         div()
             .look(Look::new().w_full().max_w(rems(28.0)))

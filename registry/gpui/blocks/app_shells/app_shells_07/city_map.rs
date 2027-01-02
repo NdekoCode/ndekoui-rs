@@ -220,34 +220,28 @@ impl RenderOnce for CityMap {
         let view = area.get().map(|area| View::covering(area.size, camera));
         let is_dragging = city.read().is_dragging();
         let docks = city.read().shown();
-        let grab = {
-            move |event: PointerEvent| {
-                let place = event.client_coordinates();
-                city.write().grab(place.x, place.y);
-            }
+        let grab = move |event: PointerEvent| {
+            let place = event.client_coordinates();
+            city.write().grab(place.x, place.y);
         };
-        let drag = {
-            move |event: PointerEvent| {
-                let is_dragging = city.peek().is_dragging();
-                if !is_dragging {
-                    return;
-                }
-                let place = event.client_coordinates();
-                city.write().drag(place.x, place.y);
+        let drag = move |event: PointerEvent| {
+            let is_dragging = city.peek().is_dragging();
+            if !is_dragging {
+                return;
             }
+            let place = event.client_coordinates();
+            city.write().drag(place.x, place.y);
         };
-        let press = {
-            move |event: KeyDownEvent| {
-                let modifiers = event.keystroke.modifiers;
-                let is_browser_zoom = modifiers.control || modifiers.platform;
-                if is_browser_zoom {
-                    return;
-                }
-                let key = html::key_of(&event).to_string();
-                let is_used = city.write().press_key(&key);
-                if is_used {
-                    prevent_default();
-                }
+        let press = move |event: KeyDownEvent| {
+            let modifiers = event.keystroke.modifiers;
+            let is_browser_zoom = modifiers.control || modifiers.platform;
+            if is_browser_zoom {
+                return;
+            }
+            let key = html::key_of(&event).to_string();
+            let is_used = city.write().press_key(&key);
+            if is_used {
+                prevent_default();
             }
         };
         html::tag()

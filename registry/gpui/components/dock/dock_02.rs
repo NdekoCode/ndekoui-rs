@@ -317,40 +317,34 @@ impl RenderOnce for Dock02 {
         let board = use_signal(window, cx, Board::new);
         let id = use_id(window, cx);
         let board_id = use_signal(window, cx, || id);
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let is_command =
-                    event.keystroke.modifiers.platform || event.keystroke.modifiers.control;
-                if is_command {
-                    return;
-                }
-                let key = html::key_of(&event).to_string();
-                let count = board.peek().shapes.len();
-                let is_handled = board.write().press(&key);
-                let has_removed = board.peek().shapes.len() < count;
-                if has_removed {
-                    focus_on(&board_id.peek());
-                }
-                if is_handled {
-                    prevent_default();
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let is_command =
+                event.keystroke.modifiers.platform || event.keystroke.modifiers.control;
+            if is_command {
+                return;
             }
-        };
-        let remove = {
-            move |_: ClickEvent| {
-                board.write().remove_picked();
+            let key = html::key_of(&event).to_string();
+            let count = board.peek().shapes.len();
+            let is_handled = board.write().press(&key);
+            let has_removed = board.peek().shapes.len() < count;
+            if has_removed {
                 focus_on(&board_id.peek());
             }
-        };
-        let place = {
-            move |event: PointerEvent| {
-                let is_main = event.trigger_button() == Some(MouseButton::Left);
-                if !is_main {
-                    return;
-                }
-                let point = event.element_coordinates();
-                board.write().place(point.x, point.y);
+            if is_handled {
+                prevent_default();
             }
+        };
+        let remove = move |_: ClickEvent| {
+            board.write().remove_picked();
+            focus_on(&board_id.peek());
+        };
+        let place = move |event: PointerEvent| {
+            let is_main = event.trigger_button() == Some(MouseButton::Left);
+            if !is_main {
+                return;
+            }
+            let point = event.element_coordinates();
+            board.write().place(point.x, point.y);
         };
         html::tag()
             .look(

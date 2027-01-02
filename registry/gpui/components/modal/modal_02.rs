@@ -713,29 +713,25 @@ impl RenderRoots for InviteWithSeats {
             PresenceMode::Sync,
         );
         let rows = list.rows();
-        let start_send = {
-            move |sent: Vec<String>| {
-                if sent.is_empty() {
-                    return;
-                }
-                action.run({
-                    let addresses = addresses;
-                    let recent = recent;
-                    move || {
-                        let next_recent = recent_after_send(&recent.peek(), &sent);
-                        recent.set(next_recent);
-                        let next_addresses = addresses_after_send(&addresses.peek(), &sent);
-                        addresses.set(next_addresses);
-                    }
-                });
+        let start_send = move |sent: Vec<String>| {
+            if sent.is_empty() {
+                return;
             }
+            action.run({
+                let addresses = addresses;
+                let recent = recent;
+                move || {
+                    let next_recent = recent_after_send(&recent.peek(), &sent);
+                    recent.set(next_recent);
+                    let next_addresses = addresses_after_send(&addresses.peek(), &sent);
+                    addresses.set(next_addresses);
+                }
+            });
         };
         let sent_on_submit = seated.clone();
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                start_send(sent_on_submit.clone());
-            }
+        let send = move |_: FormEvent| {
+            prevent_default();
+            start_send(sent_on_submit.clone());
         };
         Roots::new()
             .child(

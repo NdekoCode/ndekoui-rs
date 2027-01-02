@@ -152,36 +152,30 @@ impl RenderOnce for AgentOps05 {
         let own_status_look = cn([status_look(), status_tone_of(connection)]);
         let connection_key = format!("{connection:?}");
         let copied_text = snippet.copy_text.clone();
-        let copy = {
-            move |_: ()| {
-                let copied_text = copied_text.clone();
-                spawn({
-                    let session = session;
-                    let timeouts = timeouts;
-                    async move {
-                        let has_written = write_text(copied_text).await;
-                        if !has_written {
-                            return;
-                        }
-                        session.act(InstallAction::Copied);
-                        let connect = move || session.act(InstallAction::Connected);
-                        timeouts.schedule(connect, u64::from(CONNECT_MS));
+        let copy = move |_: ()| {
+            let copied_text = copied_text.clone();
+            spawn({
+                let session = session;
+                let timeouts = timeouts;
+                async move {
+                    let has_written = write_text(copied_text).await;
+                    if !has_written {
+                        return;
                     }
-                });
-            }
+                    session.act(InstallAction::Copied);
+                    let connect = move || session.act(InstallAction::Connected);
+                    timeouts.schedule(connect, u64::from(CONNECT_MS));
+                }
+            });
         };
         let pick_editor = { move |id: EditorId| session.act(InstallAction::Editor(id)) };
-        let pick_transport = {
-            move |value: &'static str| {
-                let picked = transport_of(value);
-                session.act(InstallAction::Transport(picked));
-            }
+        let pick_transport = move |value: &'static str| {
+            let picked = transport_of(value);
+            session.act(InstallAction::Transport(picked));
         };
-        let pick_scope = {
-            move |value: &'static str| {
-                let picked = scope_of(value);
-                session.act(InstallAction::Scope(picked));
-            }
+        let pick_scope = move |value: &'static str| {
+            let picked = scope_of(value);
+            session.act(InstallAction::Scope(picked));
         };
 
         ClockGate::new().is_active(session.is_in_view()).child(

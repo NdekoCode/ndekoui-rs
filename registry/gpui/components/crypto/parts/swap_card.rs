@@ -261,28 +261,22 @@ impl RenderOnce for SwapCard {
             }
         });
 
-        let change_pair = {
-            move |next: Pair| {
-                pair.set(next);
-                accepts_impact.set(false);
-                is_quoting.set(true);
-            }
+        let change_pair = move |next: Pair| {
+            pair.set(next);
+            accepts_impact.set(false);
+            is_quoting.set(true);
         };
-        let flip = {
-            move |_| {
-                let current = pair();
-                change_pair(Pair {
-                    from: current.to,
-                    to: current.from,
-                });
-            }
+        let flip = move |_| {
+            let current = pair();
+            change_pair(Pair {
+                from: current.to,
+                to: current.from,
+            });
         };
-        let restart = {
-            move |_| {
-                done.set(None);
-                amount.set(String::new());
-                accepts_impact.set(false);
-            }
+        let restart = move |_| {
+            done.set(None);
+            amount.set(String::new());
+            accepts_impact.set(false);
         };
 
         if let Some(words) = done() {

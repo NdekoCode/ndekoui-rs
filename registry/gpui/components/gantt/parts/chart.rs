@@ -420,14 +420,12 @@ impl RenderOnce for GanttBar {
                 }
             }
         });
-        let send = {
-            move |next: Plan| {
-                let Some(on_change) = on_change.clone() else {
-                    return;
-                };
-                if next != plan {
-                    on_change.call(next);
-                }
+        let send = move |next: Plan| {
+            let Some(on_change) = on_change.clone() else {
+                return;
+            };
+            if next != plan {
+                on_change.call(next);
             }
         };
         let slide = use_callback(window, cx, {
@@ -446,30 +444,26 @@ impl RenderOnce for GanttBar {
         });
         let bar = use_drag(window, cx, still_drag(grab.clone(), slide, can_change));
         let grip = use_drag(window, cx, still_drag(grab, stretch, can_change));
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let Some(by) = days_of_key(&html::key_of(&event).to_string()) else {
-                    return;
-                };
-                if !can_change {
-                    return;
-                }
-                prevent_default();
-                if let Some(on_grab) = on_grab.clone() {
-                    on_grab.call(());
-                }
-                if event.keystroke.modifiers.shift {
-                    send(plan.stretched(by, days));
-                    return;
-                }
-                send(plan.moved(by, days));
+        let press_key = move |event: KeyDownEvent| {
+            let Some(by) = days_of_key(&html::key_of(&event).to_string()) else {
+                return;
+            };
+            if !can_change {
+                return;
             }
+            prevent_default();
+            if let Some(on_grab) = on_grab.clone() {
+                on_grab.call(());
+            }
+            if event.keystroke.modifiers.shift {
+                send(plan.stretched(by, days));
+                return;
+            }
+            send(plan.moved(by, days));
         };
-        let select = {
-            move |_: ClickEvent| {
-                if let Some(on_select) = on_select.clone() {
-                    on_select.call(plan.id);
-                }
+        let select = move |_: ClickEvent| {
+            if let Some(on_select) = on_select.clone() {
+                on_select.call(plan.id);
             }
         };
         let is_dragging = bar.is_dragging() || grip.is_dragging();

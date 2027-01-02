@@ -146,11 +146,9 @@ impl RenderOnce for Drawer04 {
         let reason = use_signal(window, cx, || REASONS[0]);
         let text = use_signal(window, cx, String::new);
         let is_reported = use_signal(window, cx, || false);
-        let restart = {
-            move || {
-                step.set(Step::Reason);
-                text.set(String::new());
-            }
+        let restart = move || {
+            step.set(Step::Reason);
+            text.set(String::new());
         };
         use_cleanup_effect(window, cx, {
             move || {

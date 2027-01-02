@@ -714,34 +714,28 @@ impl RenderOnce for Card02 {
         let timeouts = use_timeouts(window, cx);
         let (line_pressed, press_line) = use_press::<&'static str>(window, cx);
         let (start_pressed, press_start) = use_press::<&'static str>(window, cx);
-        let change_selected = {
-            move |service_id: &'static str, is_selected: bool| {
-                selected_ids.with_mut(|current| with_service(current, service_id, is_selected));
-            }
+        let change_selected = move |service_id: &'static str, is_selected: bool| {
+            selected_ids.with_mut(|current| with_service(current, service_id, is_selected));
         };
-        let start_project = {
-            move || {
-                let is_draft = *status.peek() == ReceiptStatus::Draft;
-                let has_selection = !selected_ids.peek().is_empty();
-                let can_start = is_draft && has_selection;
-                if !can_start {
-                    return;
-                }
-                status.set(ReceiptStatus::Starting);
-                timeouts.schedule(
-                    {
-                        let status = status;
-                        move || status.set(ReceiptStatus::Confirmed)
-                    },
-                    START_MS,
-                );
+        let start_project = move || {
+            let is_draft = *status.peek() == ReceiptStatus::Draft;
+            let has_selection = !selected_ids.peek().is_empty();
+            let can_start = is_draft && has_selection;
+            if !can_start {
+                return;
             }
+            status.set(ReceiptStatus::Starting);
+            timeouts.schedule(
+                {
+                    let status = status;
+                    move || status.set(ReceiptStatus::Confirmed)
+                },
+                START_MS,
+            );
         };
-        let back_to_draft = {
-            move || {
-                timeouts.clear_all();
-                status.set(ReceiptStatus::Draft);
-            }
+        let back_to_draft = move || {
+            timeouts.clear_all();
+            status.set(ReceiptStatus::Draft);
         };
         let demo = use_card_demo(
             window,

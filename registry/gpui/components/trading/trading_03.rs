@@ -126,16 +126,14 @@ impl RenderOnce for Trading03 {
         let share = bid_share_of(&book);
         let bid_percent = figure_of(share * 100.0, 0);
         let ask_percent = figure_of(100.0 - (share * 100.0).round(), 0);
-        let toggle_price = {
-            move |price: f64| {
-                let mut prices = own_prices.write();
-                let place = prices.iter().position(|kept| *kept == price);
-                match place {
-                    Some(place) => {
-                        prices.remove(place);
-                    }
-                    None => prices.push(price),
+        let toggle_price = move |price: f64| {
+            let mut prices = own_prices.write();
+            let place = prices.iter().position(|kept| *kept == price);
+            match place {
+                Some(place) => {
+                    prices.remove(place);
                 }
+                None => prices.push(price),
             }
         };
 

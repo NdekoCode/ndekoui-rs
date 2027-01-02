@@ -51,13 +51,11 @@ impl RenderOnce for Slider23 {
         let thumb_labels = vec!["Tank level".to_string()];
         let value_2 = input_values()[0].clone();
         let commit_level = { move || slider.validate_and_update_value(&input_values()[0], 0) };
-        let commit_on_enter = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event).to_string() != "Enter" {
-                    return;
-                }
-                commit_level();
+        let commit_on_enter = move |event: KeyDownEvent| {
+            if html::key_of(&event).to_string() != "Enter" {
+                return;
             }
+            commit_level();
         };
         div()
             .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())

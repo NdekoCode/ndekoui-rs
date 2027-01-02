@@ -180,11 +180,9 @@ impl RenderOnce for AuthKit43 {
         let current = reminded();
         let waiting = MISSING.len() - reminded_count_of(&current);
         let protected = protected_count();
-        let remind_all = {
-            move |_: ClickEvent| {
-                reminded.set([true; MISSING.len()]);
-                toast::success("Reminders sent", ToastOptions::new());
-            }
+        let remind_all = move |_: ClickEvent| {
+            reminded.set([true; MISSING.len()]);
+            toast::success("Reminders sent", ToastOptions::new());
         };
 
         AccountPanel::new()

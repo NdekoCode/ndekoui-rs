@@ -477,16 +477,14 @@ impl RenderOnce for Tree08 {
         let has_no_match = has_query && is_none_visible;
         let clear_presence = use_presence(window, cx, has_query, swap_motion);
         let change_query = { move |value: String| apply_query(tree, query, value) };
-        let clear_query = {
-            move |_| {
-                apply_query(tree, query, String::new());
-                let Some(input) = input_ref() else {
-                    return;
-                };
-                spawn(async move {
-                    control::focus(&input);
-                });
-            }
+        let clear_query = move |_| {
+            apply_query(tree, query, String::new());
+            let Some(input) = input_ref() else {
+                return;
+            };
+            spawn(async move {
+                control::focus(&input);
+            });
         };
         let items = tree.items();
 

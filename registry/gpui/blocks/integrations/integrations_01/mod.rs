@@ -533,37 +533,31 @@ impl RenderOnce for Integrations01 {
         }
         let look = kept_look.cloned();
 
-        let connect = {
-            move |integration: &'static Integration| {
-                put_state(states, integration.id, ConnectState::Connecting);
-                let finish = {
-                    let attempts = attempts;
-                    let states = states;
-                    move || finish_connecting(states, attempts, integration)
-                };
-                timeouts.schedule(finish, CONNECTING_MS);
-            }
+        let connect = move |integration: &'static Integration| {
+            put_state(states, integration.id, ConnectState::Connecting);
+            let finish = {
+                let attempts = attempts;
+                let states = states;
+                move || finish_connecting(states, attempts, integration)
+            };
+            timeouts.schedule(finish, CONNECTING_MS);
         };
         let disconnect = move |integration: &'static Integration| {
             put_state(states, integration.id, ConnectState::Idle);
         };
-        let pick_view = {
-            move |value: String| {
-                let Some(id) = view_id_of(&value) else {
-                    return;
-                };
-                shown_view.set(id);
-            }
+        let pick_view = move |value: String| {
+            let Some(id) = view_id_of(&value) else {
+                return;
+            };
+            shown_view.set(id);
         };
-        let handle_search_key_down = {
-            move |event: KeyDownEvent| {
-                let is_escape = html::key_of(&event) == WebKey::Escape;
-                if !is_escape {
-                    return;
-                }
-                prevent_default();
-                query.set(String::new());
+        let handle_search_key_down = move |event: KeyDownEvent| {
+            let is_escape = html::key_of(&event) == WebKey::Escape;
+            if !is_escape {
+                return;
             }
+            prevent_default();
+            query.set(String::new());
         };
 
         div()

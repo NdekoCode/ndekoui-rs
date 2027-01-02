@@ -539,15 +539,13 @@ impl RenderOnce for RangeFilter {
 fn sort_head(label: &'static str, column: SortColumn, sorting: Signal<Sorting>) -> AnyElement {
     let is_figure = column != SortColumn::Keyword;
     let direction = direction_in(sorting(), column);
-    let toggle_sorting = {
-        move |_| {
-            let first = first_sort_of(column);
-            let next = next_sort_of(direction, first, false);
-            let Some(next) = next else {
-                return;
-            };
-            sorting.set((column, next));
-        }
+    let toggle_sorting = move |_| {
+        let first = first_sort_of(column);
+        let next = next_sort_of(direction, first, false);
+        let Some(next) = next else {
+            return;
+        };
+        sorting.set((column, next));
     };
     let order_look = order_look_of(is_figure);
     let button_look = cn([sort_button_look(), order_look]);
@@ -654,11 +652,9 @@ impl RenderOnce for Table13 {
                 }
             });
         };
-        let toggle_all = {
-            move |checked: bool| {
-                for id in visible_ids.iter() {
-                    toggle_one(id, checked);
-                }
+        let toggle_all = move |checked: bool| {
+            for id in visible_ids.iter() {
+                toggle_one(id, checked);
             }
         };
         div()

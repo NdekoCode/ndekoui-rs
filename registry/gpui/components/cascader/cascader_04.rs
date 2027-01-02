@@ -300,17 +300,15 @@ impl RenderOnce for Cascader04 {
                 on_cleanup(move || timer.clear());
             }
         });
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let is_leaving = matches!(
-                    html::key_of(&event).to_string().as_str(),
-                    "Backspace" | "ArrowLeft"
-                );
-                let can_leave = !browser.peek().path.is_empty();
-                if is_leaving && can_leave {
-                    prevent_default();
-                    browser.write().go_up();
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let is_leaving = matches!(
+                html::key_of(&event).to_string().as_str(),
+                "Backspace" | "ArrowLeft"
+            );
+            let can_leave = !browser.peek().path.is_empty();
+            if is_leaving && can_leave {
+                prevent_default();
+                browser.write().go_up();
             }
         };
         html::tag()

@@ -713,15 +713,13 @@ impl RenderOnce for Chart15 {
             think_ms: THINK_MS,
             word_ms: WORD_MS,
         };
-        let remember = {
-            move |id: &'static str| {
-                asked_ids.with_mut(|asked| {
-                    if asked.contains(&id) {
-                        return;
-                    }
-                    asked.push(id);
-                });
-            }
+        let remember = move |id: &'static str| {
+            asked_ids.with_mut(|asked| {
+                if asked.contains(&id) {
+                    return;
+                }
+                asked.push(id);
+            });
         };
         let ask = {
             let streamer = streamer.clone();
@@ -748,11 +746,9 @@ impl RenderOnce for Chart15 {
                 streamer.show(arrived_stream_of(asked.answer));
             }
         };
-        let change_question = {
-            move |text: String| {
-                hint.set(None);
-                question.set(text);
-            }
+        let change_question = move |text: String| {
+            hint.set(None);
+            question.set(text);
         };
         let reset_demo = {
             let streamer = streamer.clone();

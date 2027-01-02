@@ -855,14 +855,12 @@ impl RenderOnce for StepItem {
         let change = change_of(&changes, &step.id);
         let is_current = current_id.as_deref() == Some(step.id.as_str());
         let toggled_id = step.id.clone();
-        let toggle = {
-            move |_: ClickEvent| {
-                let chosen_open = toggled;
-                let next = !is_open;
-                chosen_open.with_mut(|all| {
-                    all.insert(toggled_id.clone(), next);
-                });
-            }
+        let toggle = move |_: ClickEvent| {
+            let chosen_open = toggled;
+            let next = !is_open;
+            chosen_open.with_mut(|all| {
+                all.insert(toggled_id.clone(), next);
+            });
         };
         let expanded = is_open.to_string();
         let button_look = cn([row_look(), step_button_look()]);
@@ -1405,62 +1403,54 @@ impl RenderOnce for PlanEditor {
         let is_last_step = current.len() == 1;
         let blank_presence = use_presence(window, cx, shows_blank_error, motion);
         use_effect(window, cx, || focus_later("[data-field]".to_string()));
-        let rename = {
-            move |(step_id, title): (String, String)| {
-                draft.with_mut(|all| {
-                    let found = all.iter_mut().find(|step| step.id == step_id);
-                    if let Some(step) = found {
-                        step.title = title;
-                    }
-                });
-            }
+        let rename = move |(step_id, title): (String, String)| {
+            draft.with_mut(|all| {
+                let found = all.iter_mut().find(|step| step.id == step_id);
+                if let Some(step) = found {
+                    step.title = title;
+                }
+            });
         };
-        let move_step = {
-            move |(step_id, direction): (String, Direction)| {
-                let current = draft.peek().clone();
-                let Some(index) = index_of(&current, &step_id) else {
-                    return;
-                };
-                let Some(target) = target_of(index, direction, current.len()) else {
-                    return;
-                };
-                let next = moved_to(current, index, target);
-                let count = next.len();
-                draft.set(next);
-                let landing = landing_button_of(target, count, direction);
-                let selector = format!("[data-move=\"{step_id}-{}\"]", landing.name());
-                focus_later(selector);
-            }
+        let move_step = move |(step_id, direction): (String, Direction)| {
+            let current = draft.peek().clone();
+            let Some(index) = index_of(&current, &step_id) else {
+                return;
+            };
+            let Some(target) = target_of(index, direction, current.len()) else {
+                return;
+            };
+            let next = moved_to(current, index, target);
+            let count = next.len();
+            draft.set(next);
+            let landing = landing_button_of(target, count, direction);
+            let selector = format!("[data-move=\"{step_id}-{}\"]", landing.name());
+            focus_later(selector);
         };
-        let remove_step = {
-            move |step_id: String| {
-                let current = draft.peek().clone();
-                let Some(index) = index_of(&current, &step_id) else {
-                    return;
-                };
-                let next: Vec<DraftStep> = current
-                    .into_iter()
-                    .filter(|step| step.id != step_id)
-                    .collect();
-                let neighbour = neighbour_of(&next, index);
-                let selector = selector_after_remove_of(neighbour);
-                draft.set(next);
-                focus_later(selector);
-            }
+        let remove_step = move |step_id: String| {
+            let current = draft.peek().clone();
+            let Some(index) = index_of(&current, &step_id) else {
+                return;
+            };
+            let next: Vec<DraftStep> = current
+                .into_iter()
+                .filter(|step| step.id != step_id)
+                .collect();
+            let neighbour = neighbour_of(&next, index);
+            let selector = selector_after_remove_of(neighbour);
+            draft.set(next);
+            focus_later(selector);
         };
-        let add_step = {
-            move |_: ClickEvent| {
-                let stamp = now_ms().floor();
-                let id = format!("added-{stamp}");
-                let selector = field_selector_of(&id);
-                let added = DraftStep {
-                    id,
-                    title: String::new(),
-                    substeps: None,
-                };
-                draft.with_mut(|all| all.push(added));
-                focus_later(selector);
-            }
+        let add_step = move |_: ClickEvent| {
+            let stamp = now_ms().floor();
+            let id = format!("added-{stamp}");
+            let selector = field_selector_of(&id);
+            let added = DraftStep {
+                id,
+                title: String::new(),
+                substeps: None,
+            };
+            draft.with_mut(|all| all.push(added));
+            focus_later(selector);
         };
         let save = move |()| {
             let current = draft.peek().clone();
@@ -2605,11 +2595,9 @@ impl RenderOnce for AgentPlan {
             focus_later(TOGGLE_SELECTOR.to_string());
         };
         let start_editing = { move |()| is_editing.set(true) };
-        let cancel_editing = {
-            move |()| {
-                is_editing.set(false);
-                focus_later("[data-plan-action=\"edit\"]".to_string());
-            }
+        let cancel_editing = move |()| {
+            is_editing.set(false);
+            focus_later("[data-plan-action=\"edit\"]".to_string());
         };
         let save_editing = move |next_steps: Vec<PlanStep>| {
             on_save.call(next_steps);

@@ -163,30 +163,24 @@ impl RenderOnce for Pagination09 {
         let is_last_page = current == total_pages;
         let page_value = current as f64;
         let total_value = total_pages as f64;
-        let show_page = {
-            move |target: i64| {
-                let at_least_first = target.max(FIRST_PAGE);
-                let next_current = at_least_first.min(total_pages);
-                page.set(next_current);
-            }
+        let show_page = move |target: i64| {
+            let at_least_first = target.max(FIRST_PAGE);
+            let next_current = at_least_first.min(total_pages);
+            page.set(next_current);
         };
-        let go_to_page = {
-            move |_: ClickEvent, target: i64| {
-                prevent_default();
-                show_page(target);
-            }
+        let go_to_page = move |_: ClickEvent, target: i64| {
+            prevent_default();
+            show_page(target);
         };
-        let change_page_size = {
-            move |value: Option<String>| {
-                let Some(value) = value else {
-                    return;
-                };
-                let Ok(size) = value.parse::<i64>() else {
-                    return;
-                };
-                page_size.set(size);
-                show_page(FIRST_PAGE);
-            }
+        let change_page_size = move |value: Option<String>| {
+            let Some(value) = value else {
+                return;
+            };
+            let Ok(size) = value.parse::<i64>() else {
+                return;
+            };
+            page_size.set(size);
+            show_page(FIRST_PAGE);
         };
         let items = page_sizes_item_labels();
         let size_value = Some(page_size().to_string());

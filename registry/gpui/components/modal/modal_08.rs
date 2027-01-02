@@ -674,11 +674,9 @@ impl RenderRoots for AddMembersContent {
         let change_query = { move |next_query: String| query.set(next_query) };
         let clear_query = { move |()| query.set(String::new()) };
         let clear_picks = { move |()| picked_ids.set(Vec::new()) };
-        let toggle_person = {
-            move |person_id: &'static str| {
-                let mut ids = picked_ids.write();
-                toggle_id(&mut ids, person_id);
-            }
+        let toggle_person = move |person_id: &'static str| {
+            let mut ids = picked_ids.write();
+            toggle_id(&mut ids, person_id);
         };
         let picked_people = picked.clone();
         let add_picked = move |_| {

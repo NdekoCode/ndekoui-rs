@@ -179,27 +179,21 @@ impl RenderOnce for Payment08 {
         let has_weekday = rhythm() != "daily";
         let payouts = payouts_of(&rhythm(), weekday(), holds_small());
 
-        let change_day = {
-            move |next: Option<String>| {
-                let Some(next) = next else {
-                    return;
-                };
-                weekday.set(weekday_from(&next));
-            }
+        let change_day = move |next: Option<String>| {
+            let Some(next) = next else {
+                return;
+            };
+            weekday.set(weekday_from(&next));
         };
-        let save = {
-            move |_| {
-                saved.set((rhythm(), weekday(), holds_small()));
-                toast::success("Payout schedule saved", ToastOptions::new());
-            }
+        let save = move |_| {
+            saved.set((rhythm(), weekday(), holds_small()));
+            toast::success("Payout schedule saved", ToastOptions::new());
         };
-        let undo = {
-            move |_| {
-                let (old_rhythm, old_weekday, old_hold) = saved();
-                rhythm.set(old_rhythm);
-                weekday.set(old_weekday);
-                holds_small.set(old_hold);
-            }
+        let undo = move |_| {
+            let (old_rhythm, old_weekday, old_hold) = saved();
+            rhythm.set(old_rhythm);
+            weekday.set(old_weekday);
+            holds_small.set(old_hold);
         };
 
         Panel::new()

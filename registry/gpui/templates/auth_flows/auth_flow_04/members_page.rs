@@ -46,23 +46,21 @@ impl RenderOnce for InviteForm {
         let error = use_signal(window, cx, || None::<String>);
         let role = use_signal(window, cx, || ROLES[1].to_string());
 
-        let invite = {
-            move |_: FormEvent| {
-                prevent_default();
-                let address = email.peek().trim().to_string();
-                let shape_problem = email_problem_of(&address);
-                let known_problem = invite_problem_of(&console.members.peek(), &address);
-                let problem = shape_problem.or(known_problem);
-                let has_problem = problem.is_some();
-                error.set(problem);
-                if has_problem {
-                    focus_problem();
-                    return;
-                }
-                console.invite(&address, &role.peek());
-                email.set(String::new());
-                toast::success("Invitation sent", ToastOptions::new());
+        let invite = move |_: FormEvent| {
+            prevent_default();
+            let address = email.peek().trim().to_string();
+            let shape_problem = email_problem_of(&address);
+            let known_problem = invite_problem_of(&console.members.peek(), &address);
+            let problem = shape_problem.or(known_problem);
+            let has_problem = problem.is_some();
+            error.set(problem);
+            if has_problem {
+                focus_problem();
+                return;
             }
+            console.invite(&address, &role.peek());
+            email.set(String::new());
+            toast::success("Invitation sent", ToastOptions::new());
         };
 
         Panel::new().child(control::form(

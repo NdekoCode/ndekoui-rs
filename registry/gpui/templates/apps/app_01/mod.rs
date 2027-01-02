@@ -127,12 +127,10 @@ impl RenderOnce for TopBar {
         } = self;
 
         let query = store.read().query.clone();
-        let press = {
-            move |event: KeyDownEvent| {
-                hold_typing(&event);
-                if html::key_of(&event) == WebKey::Escape {
-                    act(store, |player| player.query = String::new());
-                }
+        let press = move |event: KeyDownEvent| {
+            hold_typing(&event);
+            if html::key_of(&event) == WebKey::Escape {
+                act(store, |player| player.query = String::new());
             }
         };
         div()
@@ -261,28 +259,22 @@ impl RenderOnce for App01 {
             }
         });
 
-        let press = {
-            move |event: KeyDownEvent| {
-                if has_command(&event) {
-                    return;
-                }
-                let is_handled = press_shortcut(store, &key_of(&event));
-                if is_handled {
-                    prevent_default();
-                }
+        let press = move |event: KeyDownEvent| {
+            if has_command(&event) {
+                return;
+            }
+            let is_handled = press_shortcut(store, &key_of(&event));
+            if is_handled {
+                prevent_default();
             }
         };
-        let open_nav = {
-            move |()| {
-                act(store, |player| player.is_nav_open = true);
-                focus_later("[data-sheet-close=\"library\"]");
-            }
+        let open_nav = move |()| {
+            act(store, |player| player.is_nav_open = true);
+            focus_later("[data-sheet-close=\"library\"]");
         };
-        let close_nav = {
-            move |()| {
-                act(store, |player| player.is_nav_open = false);
-                focus_later("[data-sheet-open=\"library\"]");
-            }
+        let close_nav = move |()| {
+            act(store, |player| player.is_nav_open = false);
+            focus_later("[data-sheet-open=\"library\"]");
         };
         let open_queue = move |()| {
             is_queue_open.set(true);

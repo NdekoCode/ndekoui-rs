@@ -738,12 +738,10 @@ impl RenderOnce for Card11 {
                 }
             }
         });
-        let check_in_from_pass = {
-            move |next_is_used: bool| {
-                is_used.set(next_is_used);
-                let message = announcement_of(next_is_used);
-                announcement.set(message);
-            }
+        let check_in_from_pass = move |next_is_used: bool| {
+            is_used.set(next_is_used);
+            let message = announcement_of(next_is_used);
+            announcement.set(message);
         };
         let is_pressed = pressed().is_some();
         html::tag()

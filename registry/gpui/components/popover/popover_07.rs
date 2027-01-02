@@ -128,20 +128,18 @@ impl RenderOnce for Popover07 {
         ]);
         let button_disabled = is_copied();
         let aria_label = copy_label_of(is_copied());
-        let copy_link = {
-            move |_| {
-                spawn({
-                    let is_copied = is_copied;
-                    async move {
-                        let has_written = write_text(SHARE_LINK.to_string()).await;
-                        if !has_written {
-                            is_copied.set(false);
-                            return;
-                        }
-                        is_copied.set(true);
+        let copy_link = move |_| {
+            spawn({
+                let is_copied = is_copied;
+                async move {
+                    let has_written = write_text(SHARE_LINK.to_string()).await;
+                    if !has_written {
+                        is_copied.set(false);
+                        return;
                     }
-                });
-            }
+                    is_copied.set(true);
+                }
+            });
         };
         use_cleanup_effect(window, cx, move || {
             if !is_copied() {

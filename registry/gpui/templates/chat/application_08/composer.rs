@@ -177,14 +177,12 @@ impl RenderOnce for Composer {
                 }
             }
         };
-        let press = {
-            move |_: ClickEvent| {
-                if is_running {
-                    on_stop.call(());
-                    return;
-                }
-                on_send.call(());
+        let press = move |_: ClickEvent| {
+            if is_running {
+                on_stop.call(());
+                return;
             }
+            on_send.call(());
         };
         div()
             .look(shell_look())

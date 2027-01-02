@@ -236,14 +236,12 @@ impl RenderOnce for Chat {
         let answer_line = answer_line_of(&state);
         let message = spoken_unless(is_autoplaying, &answer_line).to_string();
         let replay = { move || session.restart() };
-        let ask = {
-            move |exchange_id: ExchangeId| {
-                let question = exchange_of(exchange_id).prompt.to_string();
-                session.act(ChatAction::Asked {
-                    exchange_id,
-                    question,
-                });
-            }
+        let ask = move |exchange_id: ExchangeId| {
+            let question = exchange_of(exchange_id).prompt.to_string();
+            session.act(ChatAction::Asked {
+                exchange_id,
+                question,
+            });
         };
         let change_draft = { move |text: String| session.act(ChatAction::Typed(text)) };
         let send = { move |()| session.act(ChatAction::Sent) };

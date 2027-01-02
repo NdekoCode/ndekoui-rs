@@ -47,15 +47,13 @@ impl RenderOnce for Input35 {
         let character_count = (limit.character_count)();
         let characters_left = MAX_LENGTH.saturating_sub(character_count);
         let character_word = character_word_of(characters_left);
-        let change_code = {
-            move |event: FormEvent| {
-                let next_length = js_length(&event.value());
-                let next_left = MAX_LENGTH.saturating_sub(next_length);
-                let previous_count = *limit.character_count.peek();
-                let previous = MAX_LENGTH.saturating_sub(previous_count);
-                direction.set(direction_of(previous, next_left));
-                limit.handle_change(&event);
-            }
+        let change_code = move |event: FormEvent| {
+            let next_length = js_length(&event.value());
+            let next_left = MAX_LENGTH.saturating_sub(next_length);
+            let previous_count = *limit.character_count.peek();
+            let previous = MAX_LENGTH.saturating_sub(previous_count);
+            direction.set(direction_of(previous, next_left));
+            limit.handle_change(&event);
         };
         Field::new()
             .look(Look::new().w_full().max_w_80())

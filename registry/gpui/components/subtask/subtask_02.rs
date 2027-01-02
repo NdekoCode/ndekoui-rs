@@ -236,24 +236,20 @@ impl RenderOnce for Subtask02 {
             PresenceMode::Sync,
         );
         let rows = list.rows();
-        let add = {
-            move |_: FormEvent| {
-                prevent_default();
-                let trimmed = title.peek().trim().to_string();
-                if trimmed.is_empty() {
-                    return;
-                }
-                let subtask = new_subtask_of(&subtasks.peek(), &trimmed);
-                subtasks.write().push(subtask);
-                title.set(String::new());
-                announcement.set(format!("Added {trimmed}"));
+        let add = move |_: FormEvent| {
+            prevent_default();
+            let trimmed = title.peek().trim().to_string();
+            if trimmed.is_empty() {
+                return;
             }
+            let subtask = new_subtask_of(&subtasks.peek(), &trimmed);
+            subtasks.write().push(subtask);
+            title.set(String::new());
+            announcement.set(format!("Added {trimmed}"));
         };
-        let handle_key_down = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event) == WebKey::Escape {
-                    title.set(String::new());
-                }
+        let handle_key_down = move |event: KeyDownEvent| {
+            if html::key_of(&event) == WebKey::Escape {
+                title.set(String::new());
             }
         };
         div()

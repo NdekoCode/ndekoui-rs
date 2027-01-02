@@ -155,11 +155,9 @@ impl RenderOnce for CommandPalette04 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let lit = use_signal(window, cx, || 0_usize);
         let basket = use_signal(window, cx, Vec::<usize>::new);
-        let add = {
-            move |index: usize| {
-                if PRODUCTS[index].left > 0 {
-                    basket.write().push(index);
-                }
+        let add = move |index: usize| {
+            if PRODUCTS[index].left > 0 {
+                basket.write().push(index);
             }
         };
         div()

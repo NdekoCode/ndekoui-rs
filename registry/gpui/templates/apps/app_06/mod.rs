@@ -105,26 +105,20 @@ impl RenderOnce for App06 {
         let is_covered = are_layers_shown || is_panel_shown;
         let message = store.read().message.clone();
 
-        let press = {
-            move |event: KeyDownEvent| {
-                let has_shift = event.keystroke.modifiers.shift;
-                let key = html::key_of(&event).to_string();
-                if press_key(store, &key, has_command(&event), has_shift) {
-                    prevent_default();
-                }
+        let press = move |event: KeyDownEvent| {
+            let has_shift = event.keystroke.modifiers.shift;
+            let key = html::key_of(&event).to_string();
+            if press_key(store, &key, has_command(&event), has_shift) {
+                prevent_default();
             }
         };
-        let close_layers = {
-            move |()| {
-                act(store, |studio| studio.are_layers_open = false);
-                focus_later("[data-sheet-open=\"layers\"]");
-            }
+        let close_layers = move |()| {
+            act(store, |studio| studio.are_layers_open = false);
+            focus_later("[data-sheet-open=\"layers\"]");
         };
-        let close_panel = {
-            move |()| {
-                act(store, |studio| studio.is_panel_open = false);
-                focus_later("[data-sheet-open=\"properties\"]");
-            }
+        let close_panel = move |()| {
+            act(store, |studio| studio.is_panel_open = false);
+            focus_later("[data-sheet-open=\"properties\"]");
         };
 
         html::tag()

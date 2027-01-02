@@ -222,34 +222,28 @@ impl RenderOnce for DataGrid08 {
         let wanted = use_signal(window, cx, String::new);
         let marked = use_signal(window, cx, || None::<usize>);
         let frame = use_signal(window, cx, || None::<FocusHandle>);
-        let go_to = {
-            move |index: usize| {
-                let mounted = frame.peek().clone();
-                spawn(async move {
-                    if let Some(mounted) = mounted {
-                        let target = PixelsVector2D::new(0.0, top_of(index));
-                        let _ = page::scroll_node(&mounted, target, ScrollBehavior::Instant);
-                    }
-                });
-            }
-        };
-        let follow_scroll = {
-            move |event: ScrollEvent| {
-                let next = first_row_at(event.scroll_top());
-                if next != *first.peek() {
-                    first.set(next);
+        let go_to = move |index: usize| {
+            let mounted = frame.peek().clone();
+            spawn(async move {
+                if let Some(mounted) = mounted {
+                    let target = PixelsVector2D::new(0.0, top_of(index));
+                    let _ = page::scroll_node(&mounted, target, ScrollBehavior::Instant);
                 }
+            });
+        };
+        let follow_scroll = move |event: ScrollEvent| {
+            let next = first_row_at(event.scroll_top());
+            if next != *first.peek() {
+                first.set(next);
             }
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let Some(index) = wanted_row_of(&wanted.peek()) else {
-                    return;
-                };
-                marked.set(Some(index));
-                go_to(index);
-            }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let Some(index) = wanted_row_of(&wanted.peek()) else {
+                return;
+            };
+            marked.set(Some(index));
+            go_to(index);
         };
         let is_wrong = is_wrong_row(&wanted.read());
         div()

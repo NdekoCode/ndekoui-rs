@@ -64,17 +64,13 @@ impl RenderOnce for TeamSections01 {
                 state.with(|state| open_ids_of(state, is_still))
             }
         });
-        let set_open = {
-            move |id: &'static str, is_open: bool| {
-                let next = with_toggled(&open_ids.peek(), id, is_open);
-                state.set(Some(next));
-            }
+        let set_open = move |id: &'static str, is_open: bool| {
+            let next = with_toggled(&open_ids.peek(), id, is_open);
+            state.set(Some(next));
         };
-        let toggle = {
-            move |id: &'static str| {
-                let is_open = open_ids.peek().contains(&id);
-                set_open(id, !is_open);
-            }
+        let toggle = move |id: &'static str| {
+            let is_open = open_ids.peek().contains(&id);
+            set_open(id, !is_open);
         };
         let press_lead = PRESS_LEAD_MS as f64;
         let steps = vec![

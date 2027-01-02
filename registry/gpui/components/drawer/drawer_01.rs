@@ -145,11 +145,9 @@ impl RenderOnce for Drawer01 {
         let count = count_text_of(&lines.read());
         let is_empty = lines.read().is_empty();
         let trigger = button_variants(ButtonVariant::Default, ButtonSize::Default);
-        let restart = {
-            move |_: ClickEvent| {
-                lines.set(FIRST_LINES.to_vec());
-                is_paid.set(false);
-            }
+        let restart = move |_: ClickEvent| {
+            lines.set(FIRST_LINES.to_vec());
+            is_paid.set(false);
         };
         div()
             .look(card_look())

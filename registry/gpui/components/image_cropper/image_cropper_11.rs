@@ -93,15 +93,13 @@ impl RenderOnce for ImageCropper11 {
         let cropped = use_signal(window, cx, || None::<Cropped>);
         let can_crop = crop_area().is_some();
         let image_to_crop = image.clone();
-        let crop_preview = {
-            move |_| {
-                let url = image_to_crop.clone();
-                let ready = url.zip(crop_area());
-                let Some((source, area)) = ready else {
-                    return;
-                };
-                cropped.set(Some(Cropped { source, area }));
-            }
+        let crop_preview = move |_| {
+            let url = image_to_crop.clone();
+            let ready = url.zip(crop_area());
+            let Some((source, area)) = ready else {
+                return;
+            };
+            cropped.set(Some(Cropped { source, area }));
         };
 
         div()

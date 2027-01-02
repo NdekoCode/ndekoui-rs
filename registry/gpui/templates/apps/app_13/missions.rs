@@ -62,11 +62,9 @@ impl RenderOnce for PlanForm {
         let Self { plan, fleet, .. } = self;
 
         let has_error = plan.error.is_some();
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                fleet.write().save_plan();
-            }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            fleet.write().save_plan();
         };
         control::form(
             submit,

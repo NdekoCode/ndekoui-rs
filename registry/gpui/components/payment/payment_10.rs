@@ -102,12 +102,10 @@ impl RenderOnce for Payment10 {
             }
         });
 
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if problem.is_none() {
-                    is_creating.set(true);
-                }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if problem.is_none() {
+                is_creating.set(true);
             }
         };
 

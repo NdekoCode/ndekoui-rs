@@ -161,13 +161,11 @@ impl RenderOnce for ThreadView {
         let rows = list.rows();
         let replies_presence = use_presence(window, cx, shows_replies(), motion);
         let field_presence = use_presence(window, cx, is_replying(), motion);
-        let post_reply = {
-            move |body: String| {
-                let reply = draft_comment_of(&body);
-                replies.write().push(reply);
-                shows_replies.set(true);
-                is_replying.set(false);
-            }
+        let post_reply = move |body: String| {
+            let reply = draft_comment_of(&body);
+            replies.write().push(reply);
+            shows_replies.set(true);
+            is_replying.set(false);
         };
         div()
             .look(Look::new().py_3())

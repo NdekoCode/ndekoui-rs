@@ -364,21 +364,17 @@ impl RenderOnce for AuthKit29 {
         let line = summary_of(&people.read());
         let removal = target();
 
-        let ask = {
-            move |member: Member| {
-                target.set(Some(member));
-                is_asking.set(true);
-            }
+        let ask = move |member: Member| {
+            target.set(Some(member));
+            is_asking.set(true);
         };
-        let remove = {
-            move |_: ClickEvent| {
-                let Some(member) = target.peek().clone() else {
-                    return;
-                };
-                people.write().retain(|person| person.email != member.email);
-                is_asking.set(false);
-                toast::success(removed_line_of(&member), ToastOptions::new());
-            }
+        let remove = move |_: ClickEvent| {
+            let Some(member) = target.peek().clone() else {
+                return;
+            };
+            people.write().retain(|person| person.email != member.email);
+            is_asking.set(false);
+            toast::success(removed_line_of(&member), ToastOptions::new());
         };
         let change_role = move |email: &'static str, role: OrgRole| {
             for person in people.write().iter_mut() {
@@ -387,11 +383,9 @@ impl RenderOnce for AuthKit29 {
                 }
             }
         };
-        let clear = {
-            move |_: ClickEvent| {
-                search.set(String::new());
-                group.set(ALL.to_string());
-            }
+        let clear = move |_: ClickEvent| {
+            search.set(String::new());
+            group.set(ALL.to_string());
         };
 
         AccountPanel::new()

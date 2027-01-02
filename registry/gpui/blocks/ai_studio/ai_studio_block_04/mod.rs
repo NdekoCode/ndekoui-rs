@@ -259,35 +259,31 @@ impl RenderOnce for AiStudioBlock04 {
                 is_reading.set(false);
             }
         });
-        let add = {
-            move |_: FormEvent| {
-                prevent_default();
-                let name = clean_address(&address.peek());
-                let found = problem_with(&name, &sources.peek());
-                problem.set(found);
-                if found.is_some() {
-                    return;
-                }
-                let after_removed = removed
-                    .peek()
-                    .as_ref()
-                    .map_or(0, |(_, source)| source.id + 1);
-                let id = next_id_of(&sources.peek()).max(after_removed);
-                sources.write().insert(0, new_source(id, &name));
-                address.set(String::new());
-                is_reading.set(true);
+        let add = move |_: FormEvent| {
+            prevent_default();
+            let name = clean_address(&address.peek());
+            let found = problem_with(&name, &sources.peek());
+            problem.set(found);
+            if found.is_some() {
+                return;
             }
+            let after_removed = removed
+                .peek()
+                .as_ref()
+                .map_or(0, |(_, source)| source.id + 1);
+            let id = next_id_of(&sources.peek()).max(after_removed);
+            sources.write().insert(0, new_source(id, &name));
+            address.set(String::new());
+            is_reading.set(true);
         };
-        let bring_back = {
-            move |_| {
-                let last = removed.write().take();
-                if let Some((place, source)) = last {
-                    let place = place.min(sources.peek().len());
-                    let is_unread = source.state == State::Reading;
-                    sources.write().insert(place, source);
-                    if is_unread {
-                        is_reading.set(true);
-                    }
+        let bring_back = move |_| {
+            let last = removed.write().take();
+            if let Some((place, source)) = last {
+                let place = place.min(sources.peek().len());
+                let is_unread = source.state == State::Reading;
+                sources.write().insert(place, source);
+                if is_unread {
+                    is_reading.set(true);
                 }
             }
         };

@@ -541,22 +541,18 @@ impl RenderOnce for Trading17 {
         let open = use_signal(window, cx, || vec![1_u32]);
         let reminders = use_signal(window, cx, || vec![4_u32]);
         let spoken = use_signal(window, cx, String::new);
-        let remind = {
-            move |id: u32| {
-                let next = toggled(&reminders.peek(), id);
-                let is_on = next.contains(&id);
-                reminders.set(next);
-                let release = RELEASES.into_iter().find(|release| release.id == id);
-                if let Some(release) = release {
-                    spoken.set(reminder_spoken_of(is_on, &release));
-                }
+        let remind = move |id: u32| {
+            let next = toggled(&reminders.peek(), id);
+            let is_on = next.contains(&id);
+            reminders.set(next);
+            let release = RELEASES.into_iter().find(|release| release.id == id);
+            if let Some(release) = release {
+                spoken.set(reminder_spoken_of(is_on, &release));
             }
         };
-        let toggle = {
-            move |id: u32| {
-                let next = toggled(&open.peek(), id);
-                open.set(next);
-            }
+        let toggle = move |id: u32| {
+            let next = toggled(&open.peek(), id);
+            open.set(next);
         };
         Panel::new()
             .look(Look::new().max_w(rems(32.0)))

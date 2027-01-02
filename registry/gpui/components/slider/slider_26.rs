@@ -201,19 +201,15 @@ impl RenderOnce for Slider26 {
         let min_text = text_at(&typed, 0);
         let max_text = text_at(&typed, 1);
         let thumb_labels = vec!["Minimum price".to_string(), "Maximum price".to_string()];
-        let commit_input = {
-            move |index: usize| {
-                let typed = text_at(&input_values(), index);
-                slider.validate_and_update_value(&typed, index);
-            }
+        let commit_input = move |index: usize| {
+            let typed = text_at(&input_values(), index);
+            slider.validate_and_update_value(&typed, index);
         };
-        let commit_on_enter = {
-            move |event: KeyDownEvent, index: usize| {
-                if html::key_of(&event).to_string() != "Enter" {
-                    return;
-                }
-                commit_input(index);
+        let commit_on_enter = move |event: KeyDownEvent, index: usize| {
+            if html::key_of(&event).to_string() != "Enter" {
+                return;
             }
+            commit_input(index);
         };
         let bars = bars_of();
         let tallest = tallest_of(&bars);

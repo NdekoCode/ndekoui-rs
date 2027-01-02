@@ -72,12 +72,10 @@ impl RenderOnce for WorkspaceSwitcher {
             ..
         } = self;
 
-        let select_workspace = {
-            move |value: String| {
-                let found = workspaces.iter().find(|workspace| workspace.id == value);
-                if let Some(workspace) = found {
-                    on_select.call(workspace.id);
-                }
+        let select_workspace = move |value: String| {
+            let found = workspaces.iter().find(|workspace| workspace.id == value);
+            if let Some(workspace) = found {
+                on_select.call(workspace.id);
             }
         };
         DropdownMenu::new()

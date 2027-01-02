@@ -291,21 +291,19 @@ impl RenderOnce for Trading14 {
         let is_ready = is_whole(&wanted);
         let trades = trades_of(&current, &wanted);
         let trade_count = trades.len();
-        let place = {
-            move |_: ClickEvent| {
-                let before = values();
-                let next = settled_values_of(&before, &targets());
-                values.set(next);
-                let undo = ToastAction::new("Undo", {
+        let place = move |_: ClickEvent| {
+            let before = values();
+            let next = settled_values_of(&before, &targets());
+            values.set(next);
+            let undo = ToastAction::new("Undo", {
+                let values = values;
+                move |_| {
                     let values = values;
-                    move |_| {
-                        let values = values;
-                        values.set(before);
-                    }
-                });
-                let options = ToastOptions::new().action(undo);
-                toast::success("Portfolio rebalanced", options);
-            }
+                    values.set(before);
+                }
+            });
+            let options = ToastOptions::new().action(undo);
+            toast::success("Portfolio rebalanced", options);
         };
         Panel::new()
             .look(Look::new().max_w(rems(32.0)))

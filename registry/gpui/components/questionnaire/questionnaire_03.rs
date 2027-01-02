@@ -175,15 +175,13 @@ impl RenderOnce for TopicRow {
             topic, base, sheet, ..
         } = self;
 
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let next = sheet
-                    .write()
-                    .press(topic, &html::key_of(&event).to_string());
-                if let Some(level) = next {
-                    prevent_default();
-                    focus_on(&cell_id_of(&base.peek(), topic, level));
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let next = sheet
+                .write()
+                .press(topic, &html::key_of(&event).to_string());
+            if let Some(level) = next {
+                prevent_default();
+                focus_on(&cell_id_of(&base.peek(), topic, level));
             }
         };
         html::tag()
@@ -273,12 +271,10 @@ impl RenderOnce for Questionnaire03 {
         let sheet = use_signal(window, cx, Sheet::new);
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
-        let send = {
-            move |_: ClickEvent| {
-                let missing = sheet.write().send();
-                if let Some(topic) = missing {
-                    focus_on(&cell_id_of(&base.peek(), topic, 0));
-                }
+        let send = move |_: ClickEvent| {
+            let missing = sheet.write().send();
+            if let Some(topic) = missing {
+                focus_on(&cell_id_of(&base.peek(), topic, 0));
             }
         };
         div()

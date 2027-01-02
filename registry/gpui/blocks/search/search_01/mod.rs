@@ -383,48 +383,42 @@ impl RenderOnce for Search01 {
             }
         });
         let shown_field_id = input_id.clone();
-        let show_every_type = {
-            move |_| {
-                return_keyboard_to_field(&shown_field_id);
-                session.act(SearchAction::TypePicked {
-                    filter: TypeFilter::All,
-                });
-            }
+        let show_every_type = move |_| {
+            return_keyboard_to_field(&shown_field_id);
+            session.act(SearchAction::TypePicked {
+                filter: TypeFilter::All,
+            });
         };
-        let pick_filter = {
-            move |values: Vec<String>| {
-                let Some(filter) = filter_of(&values) else {
-                    return;
-                };
-                session.act(SearchAction::TypePicked { filter });
-            }
+        let pick_filter = move |values: Vec<String>| {
+            let Some(filter) = filter_of(&values) else {
+                return;
+            };
+            session.act(SearchAction::TypePicked { filter });
         };
         let opened_list = list_id.clone();
         let active_index = state.active_index;
-        let handle_keys = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event);
-                if key == WebKey::ArrowDown {
-                    prevent_default();
-                    session.act(SearchAction::Moved { by: 1 });
-                    return;
-                }
-                if key == WebKey::ArrowUp {
-                    prevent_default();
-                    session.act(SearchAction::Moved { by: -1 });
-                    return;
-                }
-                if key == WebKey::Escape {
-                    prevent_default();
-                    session.act(SearchAction::Cleared);
-                    return;
-                }
-                let is_enter = key == WebKey::Enter;
-                let opens = is_enter && has_results;
-                if opens {
-                    prevent_default();
-                    open_active(&opened_list, active_index);
-                }
+        let handle_keys = move |event: KeyDownEvent| {
+            let key = html::key_of(&event);
+            if key == WebKey::ArrowDown {
+                prevent_default();
+                session.act(SearchAction::Moved { by: 1 });
+                return;
+            }
+            if key == WebKey::ArrowUp {
+                prevent_default();
+                session.act(SearchAction::Moved { by: -1 });
+                return;
+            }
+            if key == WebKey::Escape {
+                prevent_default();
+                session.act(SearchAction::Cleared);
+                return;
+            }
+            let is_enter = key == WebKey::Enter;
+            let opens = is_enter && has_results;
+            if opens {
+                prevent_default();
+                open_active(&opened_list, active_index);
             }
         };
         ClockGate::new()

@@ -194,22 +194,18 @@ impl RenderOnce for Menubar02 {
         let shapes = use_signal(window, cx, first_shapes);
         let picked = use_signal(window, cx, || "Middle");
         let has_grid = use_signal(window, cx, || true);
-        let change = {
-            move |edit: fn(&mut Shape)| {
-                let mut listed = shapes.write();
-                let found = listed.iter_mut().find(|shape| shape.name == picked());
-                if let Some(shape) = found {
-                    edit(shape);
-                }
+        let change = move |edit: fn(&mut Shape)| {
+            let mut listed = shapes.write();
+            let found = listed.iter_mut().find(|shape| shape.name == picked());
+            if let Some(shape) = found {
+                edit(shape);
             }
         };
-        let paint = {
-            move |series: String| {
-                let mut listed = shapes.write();
-                let found = listed.iter_mut().find(|shape| shape.name == picked());
-                if let Some(shape) = found {
-                    shape.series = series;
-                }
+        let paint = move |series: String| {
+            let mut listed = shapes.write();
+            let found = listed.iter_mut().find(|shape| shape.name == picked());
+            if let Some(shape) = found {
+                shape.series = series;
             }
         };
         let listed = shapes.cloned();

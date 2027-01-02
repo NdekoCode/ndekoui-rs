@@ -206,19 +206,15 @@ impl RenderOnce for Trading04 {
         let listing = listing_of(SYMBOL);
         let account = use_signal(window, cx, || START);
         let placed = use_signal(window, cx, || None::<Order>);
-        let place = {
-            move |order: Order| {
-                let next = account_after(account(), &order);
-                account.set(next);
-                placed.set(Some(order));
-            }
+        let place = move |order: Order| {
+            let next = account_after(account(), &order);
+            account.set(next);
+            placed.set(Some(order));
         };
-        let reset = {
-            move |_: ClickEvent| {
-                account.set(START);
-                placed.set(None);
-                toast::message("Demo account reset", ToastOptions::new());
-            }
+        let reset = move |_: ClickEvent| {
+            account.set(START);
+            placed.set(None);
+            toast::message("Demo account reset", ToastOptions::new());
         };
 
         Panel::new()

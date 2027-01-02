@@ -285,40 +285,30 @@ impl RenderOnce for TaskDetail02 {
             Look::new().flex().flex_col().gap_10().pt_8().pb_12(),
         ]);
         let own_rail_look = cn([column_part_look(), rail_look()]);
-        let step = {
-            move |delta: i64| {
-                let next = number_at(&tasks.peek(), position, delta);
-                if let Some(next) = next {
-                    shown_number.set(next);
-                }
+        let step = move |delta: i64| {
+            let next = number_at(&tasks.peek(), position, delta);
+            if let Some(next) = next {
+                shown_number.set(next);
             }
         };
-        let toggle_favourite = {
-            move |_: ()| {
-                let next = toggled_favourites(&favourite_numbers.peek(), number);
-                favourite_numbers.set(next);
-            }
+        let toggle_favourite = move |_: ()| {
+            let next = toggled_favourites(&favourite_numbers.peek(), number);
+            favourite_numbers.set(next);
         };
         let patch = { move |changes: TaskPatch| patch_task(tasks, number, changes) };
-        let save_description = {
-            move |description: Vec<String>| {
-                patch_task(tasks, number, TaskPatch::Description(description));
-            }
+        let save_description = move |description: Vec<String>| {
+            patch_task(tasks, number, TaskPatch::Description(description));
         };
-        let change_children = {
-            move |items: Vec<ChildIssue>| {
-                patch_task(tasks, number, TaskPatch::Children(items));
-            }
+        let change_children = move |items: Vec<ChildIssue>| {
+            patch_task(tasks, number, TaskPatch::Children(items));
         };
-        let post_comment = {
-            move |body: String| {
-                let comment = comment_of(body);
-                fresh_item_id.set(Some(comment.id.clone()));
-                add_comment(tasks, number, comment);
-                let is_history = *feed_filter.peek() == FeedFilter::History;
-                if is_history {
-                    feed_filter.set(FeedFilter::All);
-                }
+        let post_comment = move |body: String| {
+            let comment = comment_of(body);
+            fresh_item_id.set(Some(comment.id.clone()));
+            add_comment(tasks, number, comment);
+            let is_history = *feed_filter.peek() == FeedFilter::History;
+            if is_history {
+                feed_filter.set(FeedFilter::All);
             }
         };
         div()

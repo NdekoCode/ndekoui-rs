@@ -325,12 +325,10 @@ impl RenderOnce for Crypto11 {
             }
         });
 
-        let flip = {
-            move |_| {
-                let source = from();
-                from.set(to());
-                to.set(source);
-            }
+        let flip = move |_| {
+            let source = from();
+            from.set(to());
+            to.set(source);
         };
 
         Panel::new()

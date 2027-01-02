@@ -271,12 +271,10 @@ impl RenderOnce for Viewer {
         let Self { studio, .. } = self;
 
         let picture = studio.read().open_picture();
-        let walk = {
-            move |event: KeyDownEvent| {
-                let step = step_of(&html::key_of(&event).to_string());
-                if step != 0 {
-                    studio.write().step(step);
-                }
+        let walk = move |event: KeyDownEvent| {
+            let step = step_of(&html::key_of(&event).to_string());
+            if step != 0 {
+                studio.write().step(step);
             }
         };
         html::tag()

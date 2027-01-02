@@ -283,30 +283,24 @@ impl RenderOnce for Questionnaire01 {
                 on_cleanup(move || timer.clear());
             }
         });
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let has_modifier =
-                    event.keystroke.modifiers.platform || event.keystroke.modifiers.control;
-                if has_modifier {
-                    return;
-                }
-                let is_handled = survey.write().press(&html::key_of(&event).to_string());
-                if is_handled {
-                    prevent_default();
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let has_modifier =
+                event.keystroke.modifiers.platform || event.keystroke.modifiers.control;
+            if has_modifier {
+                return;
+            }
+            let is_handled = survey.write().press(&html::key_of(&event).to_string());
+            if is_handled {
+                prevent_default();
             }
         };
-        let go_back = {
-            move |_: ClickEvent| {
-                survey.write().go_back();
-                focus_on(&frame_id.peek());
-            }
+        let go_back = move |_: ClickEvent| {
+            survey.write().go_back();
+            focus_on(&frame_id.peek());
         };
-        let start_again = {
-            move |_: ClickEvent| {
-                survey.set(Survey::new());
-                focus_on(&frame_id.peek());
-            }
+        let start_again = move |_: ClickEvent| {
+            survey.set(Survey::new());
+            focus_on(&frame_id.peek());
         };
         let keep_enter = move |event: KeyDownEvent| {
             if html::key_of(&event) == WebKey::Enter {

@@ -160,11 +160,9 @@ impl RenderOnce for Crypto17 {
             move || is_sent.set(true)
         });
 
-        let restart = {
-            move |_| {
-                mine.set(None);
-                is_sent.set(false);
-            }
+        let restart = move |_| {
+            mine.set(None);
+            is_sent.set(false);
         };
 
         if is_sent() {

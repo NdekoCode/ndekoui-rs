@@ -85,17 +85,13 @@ impl RenderOnce for CodeField {
         } = self;
 
         let has_error = error.read().is_some();
-        let change = {
-            move |next: String| {
-                value.set(next);
-                error.set(None);
-            }
+        let change = move |next: String| {
+            value.set(next);
+            error.set(None);
         };
-        let complete = {
-            move |next: String| {
-                value.set(next);
-                on_complete.call(());
-            }
+        let complete = move |next: String| {
+            value.set(next);
+            on_complete.call(());
         };
         html::tag().child(
             Field::new()

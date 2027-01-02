@@ -96,27 +96,21 @@ impl RenderOnce for Calendars01 {
             delete: list.delete.clone(),
         };
         let editor = use_event_editor(window, cx, shown_list.clone());
-        let change_date = {
-            move |next_date: Moment| {
-                date.set(next_date);
-                let next_day = day_of(next_date);
-                let is_in_shown_month = next_day.is_same_month(*shown_month.peek());
-                if !is_in_shown_month {
-                    shown_month.set(next_day.start_of_month());
-                }
+        let change_date = move |next_date: Moment| {
+            date.set(next_date);
+            let next_day = day_of(next_date);
+            let is_in_shown_month = next_day.is_same_month(*shown_month.peek());
+            if !is_in_shown_month {
+                shown_month.set(next_day.start_of_month());
             }
         };
         let change_shown_month = { move |month: CalendarDate| shown_month.set(month) };
-        let pick_day = {
-            move |day: Moment| {
-                change_date(day);
-                is_sidebar_open.set(false);
-            }
+        let pick_day = move |day: Moment| {
+            change_date(day);
+            is_sidebar_open.set(false);
         };
-        let toggle_calendar = {
-            move |color: EventColor| {
-                toggle_color(&mut hidden_colors.write(), color);
-            }
+        let toggle_calendar = move |color: EventColor| {
+            toggle_color(&mut hidden_colors.write(), color);
         };
         let show_all_calendars = { move |_: ()| hidden_colors.set(Vec::new()) };
         let create_event = {
@@ -127,17 +121,15 @@ impl RenderOnce for Calendars01 {
                 editor.open_new_event(start);
             }
         };
-        let sidebar = {
-            move || {
-                CalendarSidebar::new(shown_events(), shown_month(), CALENDARS, hidden_colors())
-                    .date(date())
-                    .on_shown_month_change(change_shown_month)
-                    .on_pick_day(pick_day)
-                    .on_toggle_calendar(toggle_calendar)
-                    .on_show_all_calendars(show_all_calendars)
-                    .on_create(create_event.clone())
-                    .into_any_element()
-            }
+        let sidebar = move || {
+            CalendarSidebar::new(shown_events(), shown_month(), CALENDARS, hidden_colors())
+                .date(date())
+                .on_shown_month_change(change_shown_month)
+                .on_pick_day(pick_day)
+                .on_toggle_calendar(toggle_calendar)
+                .on_show_all_calendars(show_all_calendars)
+                .on_create(create_event.clone())
+                .into_any_element()
         };
         let sidebar_toggle = Button::new()
             .look(Look::new().lg(|look| look.hidden()))

@@ -275,15 +275,13 @@ impl RenderOnce for Canvas {
                 viewport.reveal(area);
             }
         };
-        let settle_rename = {
-            move |(id, name, is_from_key): (String, Option<String>, bool)| {
-                renaming_id.set(None);
-                if let Some(name) = name {
-                    on_rename.call((id.clone(), name));
-                }
-                if is_from_key {
-                    focus_node(&id);
-                }
+        let settle_rename = move |(id, name, is_from_key): (String, Option<String>, bool)| {
+            renaming_id.set(None);
+            if let Some(name) = name {
+                on_rename.call((id.clone(), name));
+            }
+            if is_from_key {
+                focus_node(&id);
             }
         };
         let start_rename = { move |id: String| renaming_id.set(Some(id)) };

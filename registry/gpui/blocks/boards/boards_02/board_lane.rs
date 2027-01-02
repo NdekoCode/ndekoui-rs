@@ -417,17 +417,15 @@ impl RenderOnce for LaneComposer {
             Look::new().flex().flex_col().gap_2().p_2(),
         ]);
         let field_label = format!("Title of the new task in {lane_label}");
-        let create = {
-            move |_: FormEvent| {
-                prevent_default();
-                let text = title.cloned();
-                let trimmed = text.trim().to_string();
-                if trimmed.is_empty() {
-                    return;
-                }
-                on_create.call(trimmed);
-                title.set(String::new());
+        let create = move |_: FormEvent| {
+            prevent_default();
+            let text = title.cloned();
+            let trimmed = text.trim().to_string();
+            if trimmed.is_empty() {
+                return;
             }
+            on_create.call(trimmed);
+            title.set(String::new());
         };
         control::form(
             create,

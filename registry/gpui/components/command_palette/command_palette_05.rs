@@ -193,21 +193,17 @@ impl RenderOnce for CommandPalette05 {
                 on_cleanup(move || timer.clear());
             }
         });
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let is_leaving =
-                    html::key_of(&event).to_string() == "Escape" && desk.peek().asked.is_some();
-                if is_leaving {
-                    stop_propagation();
-                    desk.write().leave_answer();
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let is_leaving =
+                html::key_of(&event).to_string() == "Escape" && desk.peek().asked.is_some();
+            if is_leaving {
+                stop_propagation();
+                desk.write().leave_answer();
             }
         };
-        let ask_query = {
-            move |_: String| {
-                let question = desk.peek().query.clone();
-                desk.write().ask(question);
-            }
+        let ask_query = move |_: String| {
+            let question = desk.peek().query.clone();
+            desk.write().ask(question);
         };
         div()
             .look(Look::new().w_full().max_w(rems(32.0)))

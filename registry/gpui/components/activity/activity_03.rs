@@ -166,11 +166,9 @@ impl RenderOnce for CompactRow {
         let is_expandable = !is_created;
         let is_open = open_id() == Some(event.id);
         let detail = use_presence(window, cx, is_open, motion);
-        let toggle = {
-            move |_| {
-                let next = toggled_open(*open_id.peek(), event.id);
-                open_id.set(next);
-            }
+        let toggle = move |_| {
+            let next = toggled_open(*open_id.peek(), event.id);
+            open_id.set(next);
         };
         div()
             .look(row_look_of(is_open))

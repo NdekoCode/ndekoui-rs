@@ -160,16 +160,14 @@ impl RenderOnce for VideoPlayer08 {
         let share = use_signal(window, cx, || 0.5_f64);
         let set_share = use_callback(window, cx, move |next: f64| share.set(next));
         let scrub = use_scrub(window, cx, set_share);
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                let Some(next) = moved_share_of(&key, share()) else {
-                    return;
-                };
-                prevent_default();
-                stop_propagation();
-                share.set(next);
-            }
+        let press_key = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            let Some(next) = moved_share_of(&key, share()) else {
+                return;
+            };
+            prevent_default();
+            stop_propagation();
+            share.set(next);
         };
         let has_first = share() > 0.2;
         let has_final = share() < 0.8;

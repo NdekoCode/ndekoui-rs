@@ -858,43 +858,35 @@ impl RenderOnce for Bridge {
             Look::new().cursor_ew_resize().select_none(),
         ]);
         let plot_height = px(PLOT_HEIGHT as f32);
-        let pour_at = {
-            move |event: &PointerEvent| {
-                let share = share_from(event, plot_width.width());
-                let bounded = clamp(share, 0.0, 1.0);
-                pour.set(bounded);
-            }
+        let pour_at = move |event: &PointerEvent| {
+            let share = share_from(event, plot_width.width());
+            let bounded = clamp(share, 0.0, 1.0);
+            pour.set(bounded);
         };
-        let start_drag = {
-            move |event: PointerEvent| {
-                let button = event.trigger_button();
-                let is_primary = button == Some(MouseButton::Left);
-                if !is_primary {
-                    return;
-                }
-                pour.stop();
-                is_dragging.set(true);
+        let start_drag = move |event: PointerEvent| {
+            let button = event.trigger_button();
+            let is_primary = button == Some(MouseButton::Left);
+            if !is_primary {
+                return;
+            }
+            pour.stop();
+            is_dragging.set(true);
+            pour_at(&event);
+        };
+        let drag = move |event: PointerEvent| {
+            if *is_dragging.peek() {
                 pour_at(&event);
             }
         };
-        let drag = {
-            move |event: PointerEvent| {
-                if *is_dragging.peek() {
-                    pour_at(&event);
-                }
-            }
-        };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                let crossed_now = *crossed.peek();
-                let Some(target) = key_target_of(&key, crossed_now, COLUMN_COUNT) else {
-                    return;
-                };
-                prevent_default();
-                let share = target as f64 / COLUMN_COUNT as f64;
-                pour.pour_to(share, STEP_SECONDS);
-            }
+        let press_key = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            let crossed_now = *crossed.peek();
+            let Some(target) = key_target_of(&key, crossed_now, COLUMN_COUNT) else {
+                return;
+            };
+            prevent_default();
+            let share = target as f64 / COLUMN_COUNT as f64;
+            pour.pour_to(share, STEP_SECONDS);
         };
         ChartCard::new()
             .look(Look::new().w_full())

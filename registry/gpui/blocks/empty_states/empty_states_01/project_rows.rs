@@ -195,15 +195,13 @@ impl RenderOnce for DraftProjectRow {
         let name = use_signal(window, cx, String::new);
         let trimmed = name.read().trim().to_string();
         let can_create = !trimmed.is_empty();
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let trimmed = name.peek().trim().to_string();
-                if trimmed.is_empty() {
-                    return;
-                }
-                on_create.call(trimmed);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let trimmed = name.peek().trim().to_string();
+            if trimmed.is_empty() {
+                return;
             }
+            on_create.call(trimmed);
         };
         let cancel_on_escape = {
             let on_cancel = on_cancel.clone();

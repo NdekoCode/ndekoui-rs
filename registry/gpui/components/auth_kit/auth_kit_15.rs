@@ -281,50 +281,38 @@ impl RenderOnce for AuthKit15 {
             move || step.set(Step::Done),
         );
 
-        let pick = {
-            move |way: Way| {
-                check.reset();
-                backup.set(String::new());
-                backup_error.set(None);
-                has_moved.set(true);
-                step.set(Step::Challenge(way));
-            }
+        let pick = move |way: Way| {
+            check.reset();
+            backup.set(String::new());
+            backup_error.set(None);
+            has_moved.set(true);
+            step.set(Step::Challenge(way));
         };
         let choose = { move |_: ()| step.set(Step::Choosing) };
-        let start_over = {
-            move |_: ()| {
-                check.reset();
-                step.set(Step::Challenge(Way::App));
+        let start_over = move |_: ()| {
+            check.reset();
+            step.set(Step::Challenge(Way::App));
+        };
+        let submit_code = move |_: FormEvent| {
+            prevent_default();
+            check.submit();
+        };
+        let change_backup = move |text: String| {
+            backup.set(text);
+            backup_error.set(None);
+        };
+        let submit_backup = move |_: FormEvent| {
+            prevent_default();
+            let problem = backup_problem_of(&backup.peek());
+            let is_right = problem.is_none();
+            backup_error.set(problem);
+            if is_right {
+                step.set(Step::Done);
             }
         };
-        let submit_code = {
-            move |_: FormEvent| {
-                prevent_default();
-                check.submit();
-            }
-        };
-        let change_backup = {
-            move |text: String| {
-                backup.set(text);
-                backup_error.set(None);
-            }
-        };
-        let submit_backup = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = backup_problem_of(&backup.peek());
-                let is_right = problem.is_none();
-                backup_error.set(problem);
-                if is_right {
-                    step.set(Step::Done);
-                }
-            }
-        };
-        let resend = {
-            move |_: ()| {
-                check.reset();
-                toast::success("Another text would be on its way", ToastOptions::new());
-            }
+        let resend = move |_: ()| {
+            check.reset();
+            toast::success("Another text would be on its way", ToastOptions::new());
         };
 
         let current = step();

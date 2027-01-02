@@ -190,38 +190,32 @@ impl RenderOnce for Auth13 {
             }
         });
 
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if is_checking() {
-                    return;
-                }
-                let problem = domain_problem_of(&domain.peek());
-                let has_problem = problem.is_some();
-                domain_error.set(problem);
-                if has_problem {
-                    focus_problem();
-                    return;
-                }
-                is_checking.set(true);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if is_checking() {
+                return;
             }
+            let problem = domain_problem_of(&domain.peek());
+            let has_problem = problem.is_some();
+            domain_error.set(problem);
+            if has_problem {
+                focus_problem();
+                return;
+            }
+            is_checking.set(true);
         };
 
-        let pick = {
-            move |company: &'static Company| {
-                domain.set(company.domain.to_string());
-                domain_error.set(None);
-            }
+        let pick = move |company: &'static Company| {
+            domain.set(company.domain.to_string());
+            domain_error.set(None);
         };
 
-        let back = {
-            move || {
-                is_leaving.set(false);
-                if !is_remembered() {
-                    domain.set(String::new());
-                }
-                step.set(Step::Domain);
+        let back = move || {
+            is_leaving.set(false);
+            if !is_remembered() {
+                domain.set(String::new());
             }
+            step.set(Step::Domain);
         };
 
         let current = step();

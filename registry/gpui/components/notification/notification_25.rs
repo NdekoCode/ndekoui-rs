@@ -484,19 +484,15 @@ impl RenderOnce for InboxPanel {
 
         let has_unread = unread_count_of(&entries.read()) > 0;
         let tab_value = tab_value_of(tab());
-        let change_tab = {
-            move |value: String| {
-                let chosen = inbox_tab_of(&value);
-                if let Some(next) = chosen {
-                    tab.set(next);
-                }
+        let change_tab = move |value: String| {
+            let chosen = inbox_tab_of(&value);
+            if let Some(next) = chosen {
+                tab.set(next);
             }
         };
-        let mark_all_read = {
-            move |_| {
-                let next = all_read(&entries.peek());
-                entries.set(next);
-            }
+        let mark_all_read = move |_| {
+            let next = all_read(&entries.peek());
+            entries.set(next);
         };
         let list = use_swap(window, cx, &tab(), |tab: &InboxTab| *tab);
         let rows = list.rows();
@@ -588,11 +584,9 @@ impl RenderOnce for Notification25 {
         let unread_count = unread_count_of(&entries.read());
         let has_unread = unread_count > 0;
         let bell_label = bell_label_of(unread_count);
-        let open = {
-            move |entry_id: &'static str| {
-                let next = with_read(&entries.peek(), entry_id);
-                entries.set(next);
-            }
+        let open = move |entry_id: &'static str| {
+            let next = with_read(&entries.peek(), entry_id);
+            entries.set(next);
         };
         let trigger_variants = button_variants(ButtonVariant::Ghost, ButtonSize::Icon);
         let trigger_look = trigger_variants;

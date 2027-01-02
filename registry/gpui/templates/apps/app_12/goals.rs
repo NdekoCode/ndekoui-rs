@@ -38,11 +38,9 @@ impl RenderOnce for GoalForm {
 
         let amount = ledger.read().goal_amount.clone();
         let error = ledger.read().goal_error.clone();
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                ledger.write().add_to_goal();
-            }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            ledger.write().add_to_goal();
         };
         control::form(
             submit,

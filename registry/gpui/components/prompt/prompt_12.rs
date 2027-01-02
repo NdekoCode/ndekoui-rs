@@ -1005,22 +1005,18 @@ impl RenderOnce for MentionComposer {
         let is_kept = has_token && !is_dismissed;
         let is_open = is_kept && is_showing;
         let query = query_of(token.as_ref());
-        let current_groups = {
-            move || {
-                let text = value.read();
-                let found_token = token_of(&text, caret());
-                let found_query = query_of(found_token.as_ref());
-                let found = matches_of(&mentions.read(), &found_query);
-                groups_of(&found)
-            }
+        let current_groups = move || {
+            let text = value.read();
+            let found_token = token_of(&text, caret());
+            let found_query = query_of(found_token.as_ref());
+            let found = matches_of(&mentions.read(), &found_query);
+            groups_of(&found)
         };
-        let current_active = {
-            move || {
-                let groups = current_groups();
-                let flat = flat_of(&groups);
-                let ids = ids_of(&flat);
-                active_id_of(&ids, highlighted_id.cloned())
-            }
+        let current_active = move || {
+            let groups = current_groups();
+            let flat = flat_of(&groups);
+            let ids = ids_of(&flat);
+            active_id_of(&ids, highlighted_id.cloned())
         };
         let groups = current_groups();
         let flat = flat_of(&groups);
@@ -1034,63 +1030,55 @@ impl RenderOnce for MentionComposer {
         let spoken_notice = spoken_unless(shows_unfocused, &notice_text).to_string();
         use_active_row_in_view(window, cx, &list_id, active_descendant.clone());
 
-        let move_by = {
-            move |step: isize| {
-                let found = flat_of(&current_groups());
-                let ids = ids_of(&found);
-                let active = current_active();
-                let current = ids.iter().position(|id| Some(id) == active.as_ref());
-                let Some(next) = wrapped_index_of(current, step, ids.len()) else {
-                    return;
-                };
-                let Some(item) = found.get(next) else {
-                    return;
-                };
-                highlighted_id.set(Some(item.id));
-            }
+        let move_by = move |step: isize| {
+            let found = flat_of(&current_groups());
+            let ids = ids_of(&found);
+            let active = current_active();
+            let current = ids.iter().position(|id| Some(id) == active.as_ref());
+            let Some(next) = wrapped_index_of(current, step, ids.len()) else {
+                return;
+            };
+            let Some(item) = found.get(next) else {
+                return;
+            };
+            highlighted_id.set(Some(item.id));
         };
-        let jump_group = {
-            move |step: isize| {
-                let all = current_groups();
-                let active = current_active();
-                let current = group_index_of(&all, active.as_deref());
-                let Some(next) = wrapped_index_of(current, step, all.len()) else {
-                    return;
-                };
-                let Some(group) = all.get(next) else {
-                    return;
-                };
-                let Some(first) = group.items.first() else {
-                    return;
-                };
-                highlighted_id.set(Some(first.id));
-            }
+        let jump_group = move |step: isize| {
+            let all = current_groups();
+            let active = current_active();
+            let current = group_index_of(&all, active.as_deref());
+            let Some(next) = wrapped_index_of(current, step, all.len()) else {
+                return;
+            };
+            let Some(group) = all.get(next) else {
+                return;
+            };
+            let Some(first) = group.items.first() else {
+                return;
+            };
+            highlighted_id.set(Some(first.id));
         };
-        let pick = {
-            move |item: MentionItem| {
-                let text = value.cloned();
-                let Some(found_token) = token_of(&text, caret()) else {
-                    return;
-                };
-                let edit = text_without_token(&text, &found_token);
-                let next_caret = edit.caret;
-                caret.set(caret_after_of(&edit));
-                value.set(edit.text);
-                mentions.with_mut(|items| items.push(item));
-                dismissed_start.set(None);
-                notice.set(format!("{} attached", item.name));
-                place_caret(&autosize.selector(), next_caret);
-            }
+        let pick = move |item: MentionItem| {
+            let text = value.cloned();
+            let Some(found_token) = token_of(&text, caret()) else {
+                return;
+            };
+            let edit = text_without_token(&text, &found_token);
+            let next_caret = edit.caret;
+            caret.set(caret_after_of(&edit));
+            value.set(edit.text);
+            mentions.with_mut(|items| items.push(item));
+            dismissed_start.set(None);
+            notice.set(format!("{} attached", item.name));
+            place_caret(&autosize.selector(), next_caret);
         };
-        let pick_highlighted = {
-            move || {
-                let found = flat_of(&current_groups());
-                let active = current_active();
-                let mut entries = found.iter();
-                let picked = entries.find(|entry| Some(entry.id) == active.as_deref());
-                if let Some(item) = picked.copied() {
-                    pick(item);
-                }
+        let pick_highlighted = move || {
+            let found = flat_of(&current_groups());
+            let active = current_active();
+            let mut entries = found.iter();
+            let picked = entries.find(|entry| Some(entry.id) == active.as_deref());
+            if let Some(item) = picked.copied() {
+                pick(item);
             }
         };
         let move_callback = use_callback(window, cx, move |step: isize| move_by(step));
@@ -1102,37 +1090,31 @@ impl RenderOnce for MentionComposer {
             jump_group: jump_callback,
             pick_highlighted: pick_callback,
         }));
-        let remove_mention = {
-            move |item_id: &'static str| {
-                let current = mentions.cloned();
-                let mut entries = current.iter();
-                let removed = entries.find(|mention| mention.id == item_id);
-                let name = removed.map_or("Mention", |mention| mention.name);
-                mentions.with_mut(|items| items.retain(|mention| mention.id != item_id));
-                notice.set(format!("{name} removed"));
-            }
+        let remove_mention = move |item_id: &'static str| {
+            let current = mentions.cloned();
+            let mut entries = current.iter();
+            let removed = entries.find(|mention| mention.id == item_id);
+            let name = removed.map_or("Mention", |mention| mention.name);
+            mentions.with_mut(|items| items.retain(|mention| mention.id != item_id));
+            notice.set(format!("{name} removed"));
         };
-        let dismiss = {
-            move || {
-                let text = value.cloned();
-                let Some(found_token) = token_of(&text, caret()) else {
-                    return;
-                };
-                dismissed_start.set(Some(found_token.start));
-            }
+        let dismiss = move || {
+            let text = value.cloned();
+            let Some(found_token) = token_of(&text, caret()) else {
+                return;
+            };
+            dismissed_start.set(Some(found_token.start));
         };
-        let send = {
-            move || {
-                if !has_content {
-                    return;
-                }
-                let sent = mentions.cloned();
-                on_send.call(MentionMessage { mentions: sent });
-                value.set(String::new());
-                mentions.set(Vec::new());
-                caret.set(None);
-                notice.set("Message sent".to_string());
+        let send = move || {
+            if !has_content {
+                return;
             }
+            let sent = mentions.cloned();
+            on_send.call(MentionMessage { mentions: sent });
+            value.set(String::new());
+            mentions.set(Vec::new());
+            caret.set(None);
+            notice.set("Message sent".to_string());
         };
         let has_several_groups = groups.len() > 1;
         let is_value_empty = current_value.is_empty();
@@ -1144,12 +1126,10 @@ impl RenderOnce for MentionComposer {
                 page::with_selection_on(&selector, move |_, end| caret.set(Some(end)));
             });
         };
-        let change_value = {
-            move |event: FormEvent| {
-                dismissed_start.set(None);
-                value.set(event.value());
-                follow_selection();
-            }
+        let change_value = move |event: FormEvent| {
+            dismissed_start.set(None);
+            value.set(event.value());
+            follow_selection();
         };
         let handle_keys = {
             let send = send.clone();

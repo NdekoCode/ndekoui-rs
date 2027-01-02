@@ -179,48 +179,38 @@ impl RenderOnce for Editor06 {
         let current = verdicts();
         let is_open = open_count_of(&current) > 0;
         let shown = SUGGESTIONS[active()];
-        let change = {
-            move |next: Verdicts| {
-                let before = *verdicts.peek();
-                history.write().push(before);
-                verdicts.set(next);
-                let following = step_from(&next, *active.peek(), true);
-                if let Some(index) = following {
+        let change = move |next: Verdicts| {
+            let before = *verdicts.peek();
+            history.write().push(before);
+            verdicts.set(next);
+            let following = step_from(&next, *active.peek(), true);
+            if let Some(index) = following {
+                active.set(index);
+            }
+        };
+        let settle = move |verdict: Verdict| {
+            let mut next = *verdicts.peek();
+            next[*active.peek()] = Some(verdict);
+            change(next);
+        };
+        let settle_all = move |verdict: Verdict| {
+            let next = filled(&verdicts.peek(), verdict);
+            change(next);
+        };
+        let step = move |is_forward: bool| {
+            let next = step_from(&verdicts.peek(), *active.peek(), is_forward);
+            if let Some(index) = next {
+                active.set(index);
+            }
+        };
+        let undo = move |_| {
+            let before = history.write().pop();
+            if let Some(before) = before {
+                verdicts.set(before);
+                let is_settled = before[*active.peek()].is_some();
+                let open = step_from(&before, *active.peek(), true).filter(|_| is_settled);
+                if let Some(index) = open {
                     active.set(index);
-                }
-            }
-        };
-        let settle = {
-            move |verdict: Verdict| {
-                let mut next = *verdicts.peek();
-                next[*active.peek()] = Some(verdict);
-                change(next);
-            }
-        };
-        let settle_all = {
-            move |verdict: Verdict| {
-                let next = filled(&verdicts.peek(), verdict);
-                change(next);
-            }
-        };
-        let step = {
-            move |is_forward: bool| {
-                let next = step_from(&verdicts.peek(), *active.peek(), is_forward);
-                if let Some(index) = next {
-                    active.set(index);
-                }
-            }
-        };
-        let undo = {
-            move |_| {
-                let before = history.write().pop();
-                if let Some(before) = before {
-                    verdicts.set(before);
-                    let is_settled = before[*active.peek()].is_some();
-                    let open = step_from(&before, *active.peek(), true).filter(|_| is_settled);
-                    if let Some(index) = open {
-                        active.set(index);
-                    }
                 }
             }
         };

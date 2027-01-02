@@ -60,29 +60,23 @@ impl RenderOnce for Testimonials05 {
         let message = use_signal(window, cx, || "".to_string());
         let (pressed, press) = use_press::<String>(window, cx);
         let featured = &CUSTOMERS[featured_index()];
-        let feature = {
-            move |index: usize| {
-                featured_index.set(index);
-                has_changed.set(true);
-            }
+        let feature = move |index: usize| {
+            featured_index.set(index);
+            has_changed.set(true);
         };
-        let feature_by_person = {
-            move |customer_id: &str| {
-                let index = CUSTOMERS
-                    .iter()
-                    .position(|customer| customer.id == customer_id)
-                    .map_or(-1, |index| index as i32);
-                feature(usize::try_from(index).unwrap_or_default());
-                message.set(spoken_feature_of(
-                    usize::try_from(index).unwrap_or_default(),
-                ));
-            }
+        let feature_by_person = move |customer_id: &str| {
+            let index = CUSTOMERS
+                .iter()
+                .position(|customer| customer.id == customer_id)
+                .map_or(-1, |index| index as i32);
+            feature(usize::try_from(index).unwrap_or_default());
+            message.set(spoken_feature_of(
+                usize::try_from(index).unwrap_or_default(),
+            ));
         };
-        let hold_while_reading = {
-            move |event: PointerEvent| {
-                if event.pointer_type() == "mouse" {
-                    is_reading.set(true);
-                }
+        let hold_while_reading = move |event: PointerEvent| {
+            if event.pointer_type() == "mouse" {
+                is_reading.set(true);
             }
         };
         let stop_reading = { move |_| is_reading.set(false) };

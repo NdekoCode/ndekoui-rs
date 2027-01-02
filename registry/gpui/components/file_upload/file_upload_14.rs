@@ -263,16 +263,14 @@ impl RenderOnce for FileUpload14 {
             let target_id = focus_id.clone();
             InitialFocusTarget::Element(target_id)
         });
-        let change_zoom_from_slider = {
-            move |values: Vec<f64>| {
-                let next_zoom = first_value_of(&values);
-                if should_reduce_motion() {
-                    jump_to_zoom(target_zoom, zoom_spring, next_zoom);
-                    return;
-                }
-                target_zoom.set(next_zoom);
-                zoom_spring.set(next_zoom);
+        let change_zoom_from_slider = move |values: Vec<f64>| {
+            let next_zoom = first_value_of(&values);
+            if should_reduce_motion() {
+                jump_to_zoom(target_zoom, zoom_spring, next_zoom);
+                return;
             }
+            target_zoom.set(next_zoom);
+            zoom_spring.set(next_zoom);
         };
         let preview_to_crop = preview_url.clone();
         let apply_crop = move |_| {

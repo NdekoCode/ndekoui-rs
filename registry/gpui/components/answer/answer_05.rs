@@ -1974,17 +1974,15 @@ impl RenderOnce for Answer05 {
                 *voted_rounds.write() += 1;
             }
         });
-        let change_count = {
-            move |value: String| {
-                let next = count_from(&value);
-                count.set(next);
-                round.set(1);
-                vote.set(None);
-                standings.set(empty_standings(next));
-                voted_rounds.set(0);
-                active_tab_id.set(None);
-                restart_round(next, restart_pair.clone(), restart_trio.clone());
-            }
+        let change_count = move |value: String| {
+            let next = count_from(&value);
+            count.set(next);
+            round.set(1);
+            vote.set(None);
+            standings.set(empty_standings(next));
+            voted_rounds.set(0);
+            active_tab_id.set(None);
+            restart_round(next, restart_pair.clone(), restart_trio.clone());
         };
         let change_tab = use_callback(window, cx, move |id: &'static str| {
             active_tab_id.set(Some(id))

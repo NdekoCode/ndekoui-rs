@@ -734,23 +734,19 @@ impl RenderOnce for Run13 {
         let pressed = session.pressed();
         let is_reload_pressed = pressed == Some("reload");
         let is_console_pressed = pressed == Some("console");
-        let reload = {
-            move |_: ()| {
-                session.act(SandboxAction::Reload);
-                timeouts.schedule(
-                    {
-                        let session = session;
-                        move || session.act(SandboxAction::Reloaded)
-                    },
-                    RELOAD_MS as u64,
-                );
-            }
+        let reload = move |_: ()| {
+            session.act(SandboxAction::Reload);
+            timeouts.schedule(
+                {
+                    let session = session;
+                    move || session.act(SandboxAction::Reloaded)
+                },
+                RELOAD_MS as u64,
+            );
         };
-        let replay = {
-            move |_: ()| {
-                timeouts.clear_all();
-                session.restart();
-            }
+        let replay = move |_: ()| {
+            timeouts.clear_all();
+            session.restart();
         };
         let kept = use_kept_height(window, cx);
         div()

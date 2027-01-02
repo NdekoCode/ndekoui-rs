@@ -297,49 +297,41 @@ impl RenderOnce for Dialog15 {
             let target_id = focus_id.clone();
             InitialFocusTarget::Element(target_id)
         });
-        let reset_on_open = {
-            move |open: bool| {
-                if open {
-                    submit_state.set(SubmitState::Idle);
-                }
+        let reset_on_open = move |open: bool| {
+            if open {
+                submit_state.set(SubmitState::Idle);
             }
         };
-        let send_invites = {
-            move |_: FormEvent| {
-                prevent_default();
-                if is_submit_blocked {
-                    return;
-                }
-                submit_state.set(SubmitState::Sending);
+        let send_invites = move |_: FormEvent| {
+            prevent_default();
+            if is_submit_blocked {
+                return;
             }
+            submit_state.set(SubmitState::Sending);
         };
-        let add_row = {
-            move |_| {
-                rows.with_mut(|current| {
-                    let next_id = next_row_id_of(current);
-                    let new_row = InviteRow {
-                        id: next_id,
-                        email: String::new(),
-                    };
-                    current.push(new_row);
-                });
-                added_row_count.with_mut(|count| *count += 1);
-            }
+        let add_row = move |_| {
+            rows.with_mut(|current| {
+                let next_id = next_row_id_of(current);
+                let new_row = InviteRow {
+                    id: next_id,
+                    email: String::new(),
+                };
+                current.push(new_row);
+            });
+            added_row_count.with_mut(|count| *count += 1);
         };
-        let copy_link = {
-            move |_| {
-                spawn({
-                    let is_copied = is_copied;
-                    async move {
-                        let has_written = write_text(INVITE_LINK.to_string()).await;
-                        if !has_written {
-                            is_copied.set(false);
-                            return;
-                        }
-                        is_copied.set(true);
+        let copy_link = move |_| {
+            spawn({
+                let is_copied = is_copied;
+                async move {
+                    let has_written = write_text(INVITE_LINK.to_string()).await;
+                    if !has_written {
+                        is_copied.set(false);
+                        return;
                     }
-                });
-            }
+                    is_copied.set(true);
+                }
+            });
         };
         use_cleanup_effect(window, cx, move || {
             if submit_state() != SubmitState::Sending {

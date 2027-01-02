@@ -114,34 +114,28 @@ impl RenderOnce for App07 {
             }
         });
 
-        let press = {
-            move |event: KeyDownEvent| {
-                if store.peek().is_moving {
-                    return;
-                }
-                let key = html::key_of(&event).to_string();
-                let is_command = has_command(&event);
-                let has_modifier = is_command || event.keystroke.modifiers.alt;
-                let is_done = match has_modifier {
-                    true => press_with_modifier(store, &key, is_command),
-                    false => press_shortcut(store, &key),
-                };
-                if is_done {
-                    prevent_default();
-                }
+        let press = move |event: KeyDownEvent| {
+            if store.peek().is_moving {
+                return;
+            }
+            let key = html::key_of(&event).to_string();
+            let is_command = has_command(&event);
+            let has_modifier = is_command || event.keystroke.modifiers.alt;
+            let is_done = match has_modifier {
+                true => press_with_modifier(store, &key, is_command),
+                false => press_shortcut(store, &key),
+            };
+            if is_done {
+                prevent_default();
             }
         };
-        let close_nav = {
-            move |()| {
-                act(store, |cabinet| cabinet.is_nav_open = false);
-                focus_later("[data-sheet-open=\"folders\"]".to_string());
-            }
+        let close_nav = move |()| {
+            act(store, |cabinet| cabinet.is_nav_open = false);
+            focus_later("[data-sheet-open=\"folders\"]".to_string());
         };
-        let close_preview = {
-            move |()| {
-                act(store, |cabinet| cabinet.is_preview_open = false);
-                focus_later("[data-file][aria-pressed=\"true\"]".to_string());
-            }
+        let close_preview = move |()| {
+            act(store, |cabinet| cabinet.is_preview_open = false);
+            focus_later("[data-file][aria-pressed=\"true\"]".to_string());
         };
 
         html::tag()

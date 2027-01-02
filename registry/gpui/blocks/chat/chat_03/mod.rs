@@ -206,20 +206,18 @@ impl RenderOnce for Chat03 {
             },
         );
         let stream_to_run = reasoning_stream.clone();
-        let run_again = {
-            move |_: ClickEvent| {
-                if is_running {
-                    return;
-                }
-                step.set(0);
-                reasoning_source.set(REASONING.to_string());
-                stream_to_run.start_streaming();
-                for entry in RUN_SCHEDULE {
-                    let next = entry.step;
-                    let at_step = step;
-                    let move_on = move || at_step.set(next);
-                    timers.schedule(move_on, entry.at_ms);
-                }
+        let run_again = move |_: ClickEvent| {
+            if is_running {
+                return;
+            }
+            step.set(0);
+            reasoning_source.set(REASONING.to_string());
+            stream_to_run.start_streaming();
+            for entry in RUN_SCHEDULE {
+                let next = entry.step;
+                let at_step = step;
+                let move_on = move || at_step.set(next);
+                timers.schedule(move_on, entry.at_ms);
             }
         };
         let thinking_key = is_running.to_string();

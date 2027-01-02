@@ -128,11 +128,9 @@ impl RenderOnce for NumberField01 {
         let subtotal = subtotal_of(&lines.read());
         let tax = subtotal * TAX;
         let is_empty = lines.read().is_empty();
-        let add = {
-            move |_: ClickEvent| {
-                let line = next_line_of(&lines.read());
-                lines.write().push(line);
-            }
+        let add = move |_: ClickEvent| {
+            let line = next_line_of(&lines.read());
+            lines.write().push(line);
         };
         div()
             .look(card_look())

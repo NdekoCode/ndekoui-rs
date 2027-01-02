@@ -446,16 +446,14 @@ impl RenderOnce for ErrorPages02 {
                 on_cleanup(move || timer.clear());
             }
         });
-        let copy_id = {
-            move || {
-                let session = session;
-                spawn(async move {
-                    let has_written = write_text(ERROR_ID.to_string()).await;
-                    if has_written {
-                        session.act(ServerAction::Copied);
-                    }
-                });
-            }
+        let copy_id = move || {
+            let session = session;
+            spawn(async move {
+                let has_written = write_text(ERROR_ID.to_string()).await;
+                if has_written {
+                    session.act(ServerAction::Copied);
+                }
+            });
         };
         let on_retry = { Callback::new(move |()| session.act(ServerAction::Retried)) };
         let is_retry_pressed = pressed == Some("retry");

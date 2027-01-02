@@ -102,11 +102,9 @@ impl RenderOnce for AudioPlayer05 {
         let current = chapter_index_at(&chapters, player.position());
         let speed = *player.speed.read();
         let time_left = time_left_of(player.position(), player.duration(), speed);
-        let jump_to = {
-            move |start: f64| {
-                player.seek(start);
-                player.play();
-            }
+        let jump_to = move |start: f64| {
+            player.seek(start);
+            player.play();
         };
         AudioPlayer::new()
             .look(cn([card_look(), root_look()]))

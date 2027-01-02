@@ -242,28 +242,24 @@ impl RenderOnce for Notes06 {
             }
         });
 
-        let save = {
-            move || {
-                let is_busy = *state.peek() == MorphState::Busy;
-                let typed = text.peek().clone();
-                let is_empty = typed.trim().is_empty();
-                let is_over = typed.chars().count() > LIMIT;
-                let is_blocked = is_busy || is_empty;
-                if is_blocked || is_over {
-                    return;
-                }
-                state.set(MorphState::Busy);
+        let save = move || {
+            let is_busy = *state.peek() == MorphState::Busy;
+            let typed = text.peek().clone();
+            let is_empty = typed.trim().is_empty();
+            let is_over = typed.chars().count() > LIMIT;
+            let is_blocked = is_busy || is_empty;
+            if is_blocked || is_over {
+                return;
             }
+            state.set(MorphState::Busy);
         };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let modifiers = event.keystroke.modifiers;
-                let has_command = modifiers.control || modifiers.platform;
-                let is_save = has_command && html::key_of(&event) == WebKey::Enter;
-                if is_save {
-                    prevent_default();
-                    save();
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let modifiers = event.keystroke.modifiers;
+            let has_command = modifiers.control || modifiers.platform;
+            let is_save = has_command && html::key_of(&event) == WebKey::Enter;
+            if is_save {
+                prevent_default();
+                save();
             }
         };
         div()

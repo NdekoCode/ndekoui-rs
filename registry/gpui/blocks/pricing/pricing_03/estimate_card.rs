@@ -277,16 +277,14 @@ impl RenderOnce for EstimateCard {
         let extra_hour_price = format_rate(estimate.plan.price_per_extra_hour);
         let billing_words = billing_words_of(period, &estimate);
         let period_order = period_order_of(period);
-        let fix_by_hand = {
-            move |()| {
-                on_fix.call(());
-                let Some(link) = start_link.cloned() else {
-                    return;
-                };
-                spawn(async move {
-                    control::focus(&link);
-                });
-            }
+        let fix_by_hand = move |()| {
+            on_fix.call(());
+            let Some(link) = start_link.cloned() else {
+                return;
+            };
+            spawn(async move {
+                control::focus(&link);
+            });
         };
         let seats_detail = Roots::new()
             .child(MotionNumber::new().value(estimate.seats))

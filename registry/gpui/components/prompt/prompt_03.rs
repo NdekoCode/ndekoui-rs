@@ -1115,18 +1115,14 @@ impl RenderOnce for ModelPanel {
         let panel_look = cn([Look::new().flex().flex_col(), width]);
         use_active_row_in_view(window, cx, &list_id, active_option_id.clone());
         let scrolled_list = list_id.clone();
-        let change_query = {
-            move |next: String| {
-                query.set(next);
-                page::scroll_to_top_id(&scrolled_list.clone());
-            }
+        let change_query = move |next: String| {
+            query.set(next);
+            page::scroll_to_top_id(&scrolled_list.clone());
         };
         let focused_field = search_id.clone();
-        let clear_search = {
-            move || {
-                query.set(String::new());
-                page::focus_id(&focused_field.clone());
-            }
+        let clear_search = move || {
+            query.set(String::new());
+            page::focus_id(&focused_field.clone());
         };
         let move_callback = use_callback(window, cx, {
             move |step: isize| {
@@ -1453,11 +1449,9 @@ impl RenderOnce for ModelPicker {
             let target_id = focus_id.clone();
             InitialFocusTarget::Element(target_id)
         });
-        let pick = {
-            move |model_id: &'static str| {
-                on_value_change.call(model_id);
-                is_open.set(false);
-            }
+        let pick = move |model_id: &'static str| {
+            on_value_change.call(model_id);
+            is_open.set(false);
         };
         let own_trigger_look = button_variants(ButtonVariant::Outline, ButtonSize::Default);
         let own_trigger_look = cn([own_trigger_look, trigger_look()]);

@@ -1002,32 +1002,30 @@ impl RenderOnce for TemplateEditor {
             done: "In the composer".to_string(),
         };
         let sent = prompt.clone();
-        let use_prompt = {
-            move || {
-                if !is_ready {
-                    return;
-                }
-                send_state.set(MorphState::Busy);
-                let sent = sent.clone();
-                timeouts.schedule(
-                    {
-                        let on_use = on_use.clone();
-                        let send_state = send_state;
-                        move || {
-                            send_state.set(MorphState::Done);
-                            on_use.call(sent);
-                        }
-                    },
-                    MORPH_HOLD_MS,
-                );
-                timeouts.schedule(
-                    {
-                        let send_state = send_state;
-                        move || send_state.set(MorphState::Idle)
-                    },
-                    MORPH_HOLD_MS + DONE_HOLD_MS,
-                );
+        let use_prompt = move || {
+            if !is_ready {
+                return;
             }
+            send_state.set(MorphState::Busy);
+            let sent = sent.clone();
+            timeouts.schedule(
+                {
+                    let on_use = on_use.clone();
+                    let send_state = send_state;
+                    move || {
+                        send_state.set(MorphState::Done);
+                        on_use.call(sent);
+                    }
+                },
+                MORPH_HOLD_MS,
+            );
+            timeouts.schedule(
+                {
+                    let send_state = send_state;
+                    move || send_state.set(MorphState::Idle)
+                },
+                MORPH_HOLD_MS + DONE_HOLD_MS,
+            );
         };
         let press_callback = use_callback(window, cx, move |()| press.call("use"));
         let use_callback_handle = {
@@ -1349,26 +1347,24 @@ impl RenderOnce for TemplateList {
         let active = active_id();
         let tab_stop_id = tab_stop_of(active, &matching);
         let shown_list_mark = is_list_mounted().then(|| list_mark.clone());
-        let move_from_keys = {
-            move |event: KeyDownEvent| {
-                let step = step_of(&html::key_of(&event));
-                if step == 0 {
-                    return;
-                }
-                prevent_default();
-                let shown = matching_of(&query.read());
-                let current = active_id();
-                let index = shown
-                    .iter()
-                    .position(|template| template.id == current)
-                    .unwrap_or_default();
-                let next_index = moved_index_of(index, step, shown.len());
-                let Some(next) = shown.get(next_index) else {
-                    return;
-                };
-                active_id.set(next.id);
-                focus_template(&list_mark, next.id);
+        let move_from_keys = move |event: KeyDownEvent| {
+            let step = step_of(&html::key_of(&event));
+            if step == 0 {
+                return;
             }
+            prevent_default();
+            let shown = matching_of(&query.read());
+            let current = active_id();
+            let index = shown
+                .iter()
+                .position(|template| template.id == current)
+                .unwrap_or_default();
+            let next_index = moved_index_of(index, step, shown.len());
+            let Some(next) = shown.get(next_index) else {
+                return;
+            };
+            active_id.set(next.id);
+            focus_template(&list_mark, next.id);
         };
         div()
             .look(Look::new().flex().min_w_0().flex_col().gap_2())
@@ -1571,14 +1567,12 @@ impl RenderOnce for PromptTemplates {
         let active_id = use_signal(window, cx, || first_id);
         let query = use_signal(window, cx, String::new);
         let values = use_signal(window, cx, seed_values);
-        let change_value = {
-            move |(field_id, value): (&'static str, String)| {
-                let template_id = active_id();
-                values.with_mut(|all| {
-                    let for_template = all.entry(template_id).or_default();
-                    for_template.insert(field_id, value);
-                });
-            }
+        let change_value = move |(field_id, value): (&'static str, String)| {
+            let template_id = active_id();
+            values.with_mut(|all| {
+                let for_template = all.entry(template_id).or_default();
+                for_template.insert(field_id, value);
+            });
         };
         let activate_callback = use_callback(window, cx, move |id: &'static str| active_id.set(id));
         let fill_callback = use_callback(window, cx, {
@@ -1710,11 +1704,9 @@ impl RenderOnce for Prompt07 {
         });
         let autoplay = use_autoplay(window, cx, steps, options);
         let kept = use_kept_height(window, cx);
-        let place_prompt = {
-            move |prompt: String| {
-                let note = format!("Prompt placed in the composer: {prompt}");
-                message.set(note);
-            }
+        let place_prompt = move |prompt: String| {
+            let note = format!("Prompt placed in the composer: {prompt}");
+            message.set(note);
         };
         let text = message.cloned();
         let spoken = spoken_unless(autoplay.is_autoplaying(), &text).to_string();

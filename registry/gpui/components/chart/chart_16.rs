@@ -2170,37 +2170,29 @@ impl RenderOnce for Chart16 {
         let (pressed, press) = use_press::<&'static str>(window, cx);
         let forecast = forecast_of(what_if.read().as_ref());
         let what_if_label = what_if.read().as_ref().map(|what_if| what_if.label.clone());
-        let try_what_if = {
-            move |text: &str| {
-                let next = what_if_of(text);
-                let Some(next) = next else {
-                    hint.set(Some(NOT_UNDERSTOOD.to_string()));
-                    return;
-                };
-                hint.set(None);
-                question.set(String::new());
-                what_if.set(Some(next));
-            }
+        let try_what_if = move |text: &str| {
+            let next = what_if_of(text);
+            let Some(next) = next else {
+                hint.set(Some(NOT_UNDERSTOOD.to_string()));
+                return;
+            };
+            hint.set(None);
+            question.set(String::new());
+            what_if.set(Some(next));
         };
-        let change_question = {
-            move |text: String| {
-                hint.set(None);
-                question.set(text);
-            }
+        let change_question = move |text: String| {
+            hint.set(None);
+            question.set(text);
         };
-        let back_to_plan = {
-            move |()| {
-                hint.set(None);
-                what_if.set(None);
-            }
+        let back_to_plan = move |()| {
+            hint.set(None);
+            what_if.set(None);
         };
-        let reset_demo = {
-            move || {
-                forecast_view.set(ForecastView::Line);
-                what_if.set(what_if_of(RESTING_TEXT));
-                question.set(String::new());
-                hint.set(None);
-            }
+        let reset_demo = move || {
+            forecast_view.set(ForecastView::Line);
+            what_if.set(what_if_of(RESTING_TEXT));
+            question.set(String::new());
+            hint.set(None);
         };
         let write_question = { move |text: String| question.set(text) };
         let typing = TypingOptions {

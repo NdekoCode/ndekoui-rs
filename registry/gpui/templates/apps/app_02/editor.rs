@@ -304,25 +304,21 @@ impl RenderOnce for Tags {
         } = self;
 
         let typed = use_signal(window, cx, String::new);
-        let keep = {
-            move || {
-                let tag = typed.peek().clone();
-                typed.set(String::new());
-                let is_blank = tag.trim().is_empty();
-                if !is_blank {
-                    act(store, |notebook| notebook.add_tag(&tag));
-                }
+        let keep = move || {
+            let tag = typed.peek().clone();
+            typed.set(String::new());
+            let is_blank = tag.trim().is_empty();
+            if !is_blank {
+                act(store, |notebook| notebook.add_tag(&tag));
             }
         };
-        let press = {
-            move |event: KeyDownEvent| {
-                hold_typing(&event);
-                let is_comma = html::key_of(&event).to_string() == ",";
-                let ends_tag = is_comma || html::key_of(&event) == WebKey::Enter;
-                if ends_tag {
-                    prevent_default();
-                    keep();
-                }
+        let press = move |event: KeyDownEvent| {
+            hold_typing(&event);
+            let is_comma = html::key_of(&event).to_string() == ",";
+            let ends_tag = is_comma || html::key_of(&event) == WebKey::Enter;
+            if ends_tag {
+                prevent_default();
+                keep();
             }
         };
         div()
@@ -462,13 +458,11 @@ impl RenderRoots for NoteEditor {
         let id = note.id;
         let is_locked = note.is_trashed;
         let words = count_of(words_in(&note), "word", None);
-        let press_title = {
-            move |event: KeyDownEvent| {
-                hold_typing(&event);
-                if html::key_of(&event) == WebKey::Enter {
-                    prevent_default();
-                    enter_text(store);
-                }
+        let press_title = move |event: KeyDownEvent| {
+            hold_typing(&event);
+            if html::key_of(&event) == WebKey::Enter {
+                prevent_default();
+                enter_text(store);
             }
         };
         Roots::new()

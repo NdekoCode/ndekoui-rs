@@ -545,14 +545,12 @@ impl RenderOnce for MapStage {
 
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let shows_flights = !should_reduce_motion();
-        let clear_on_escape = {
-            move |event: KeyDownEvent| {
-                let is_escape = html::key_of(&event) == WebKey::Escape;
-                let has_pinned = selected_id.is_some();
-                let should_clear = is_escape && has_pinned;
-                if should_clear {
-                    on_clear.call(());
-                }
+        let clear_on_escape = move |event: KeyDownEvent| {
+            let is_escape = html::key_of(&event) == WebKey::Escape;
+            let has_pinned = selected_id.is_some();
+            let should_clear = is_escape && has_pinned;
+            if should_clear {
+                on_clear.call(());
             }
         };
         div()

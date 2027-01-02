@@ -413,26 +413,22 @@ impl RenderRoots for CodeFields {
         let is_invalid = status() == CodeStatus::Invalid;
         let error = use_presence(window, cx, is_invalid, FADE_VARIANTS);
         let focus_id = otp_id.clone();
-        let update_code = {
-            move |next_code: String| {
-                let is_retyping = !next_code.is_empty();
-                code.set(next_code);
-                let was_invalid = *status.peek() == CodeStatus::Invalid;
-                if was_invalid && is_retyping {
-                    status.set(CodeStatus::Entry);
-                }
+        let update_code = move |next_code: String| {
+            let is_retyping = !next_code.is_empty();
+            code.set(next_code);
+            let was_invalid = *status.peek() == CodeStatus::Invalid;
+            if was_invalid && is_retyping {
+                status.set(CodeStatus::Entry);
             }
         };
-        let verify_code = {
-            move |complete_code: String| {
-                if complete_code == CORRECT_CODE {
-                    status.set(CodeStatus::Verified);
-                    return;
-                }
-                status.set(CodeStatus::Invalid);
-                code.set(String::new());
-                focus_by_id(&focus_id);
+        let verify_code = move |complete_code: String| {
+            if complete_code == CORRECT_CODE {
+                status.set(CodeStatus::Verified);
+                return;
             }
+            status.set(CodeStatus::Invalid);
+            code.set(String::new());
+            focus_by_id(&focus_id);
         };
         Roots::new()
             .child(

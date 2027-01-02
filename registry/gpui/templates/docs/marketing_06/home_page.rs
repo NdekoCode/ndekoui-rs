@@ -51,11 +51,9 @@ fn category_card_of(category: &'static Category, on_open_page: EventHandler<Page
     let href = format!("#{}", category.page_id.id());
     let look = cn([card_look(), focus_ring()]);
     let icon = category.icon;
-    let open = {
-        move |_: ClickEvent| {
-            prevent_default();
-            on_open_page.call(category.page_id);
-        }
+    let open = move |_: ClickEvent| {
+        prevent_default();
+        on_open_page.call(category.page_id);
     };
     div()
         .id(category.title)

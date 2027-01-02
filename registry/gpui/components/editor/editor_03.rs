@@ -208,28 +208,24 @@ impl RenderOnce for Editor03 {
         let shortcut_id = field_id.clone();
         let words = word_count_of(&text.read());
         let is_blank = text.read().trim().is_empty();
-        let use_tool = {
-            move |id: String, tool: Tool| {
-                with_selection(&id.clone(), {
+        let use_tool = move |id: String, tool: Tool| {
+            with_selection(&id.clone(), {
+                let text = text;
+                move |start, end| {
                     let text = text;
-                    move |start, end| {
-                        let text = text;
-                        let edit = tool.apply(&text.peek(), start, end);
-                        text.set(edit.text);
-                        select_range(&id, edit.start, edit.end);
-                    }
-                });
-            }
-        };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let modifiers = event.keystroke.modifiers;
-                let has_command = modifiers.control || modifiers.platform;
-                let tool = shortcut_of(&html::key_of(&event).to_string());
-                if let Some(tool) = tool.filter(|_| has_command) {
-                    prevent_default();
-                    use_tool(shortcut_id.clone(), tool);
+                    let edit = tool.apply(&text.peek(), start, end);
+                    text.set(edit.text);
+                    select_range(&id, edit.start, edit.end);
                 }
+            });
+        };
+        let press_key = move |event: KeyDownEvent| {
+            let modifiers = event.keystroke.modifiers;
+            let has_command = modifiers.control || modifiers.platform;
+            let tool = shortcut_of(&html::key_of(&event).to_string());
+            if let Some(tool) = tool.filter(|_| has_command) {
+                prevent_default();
+                use_tool(shortcut_id.clone(), tool);
             }
         };
         div()

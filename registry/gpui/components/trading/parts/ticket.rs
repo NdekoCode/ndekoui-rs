@@ -381,13 +381,11 @@ impl RenderOnce for OrderTicket {
         let has_quantity_problem = shown_quantity_problem.is_some();
         let has_price_problem = price_problem.is_some();
         let has_price = kind() != OrderKind::Market;
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                was_sent.set(true);
-                if is_ready {
-                    on_place.call(order);
-                }
+        let send = move |_: FormEvent| {
+            prevent_default();
+            was_sent.set(true);
+            if is_ready {
+                on_place.call(order);
             }
         };
 

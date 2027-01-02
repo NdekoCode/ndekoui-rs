@@ -285,11 +285,9 @@ impl RenderOnce for AuthKit36 {
                 CONNECT_MS,
             );
         };
-        let set_password = {
-            move |_: ClickEvent| {
-                has_password.set(true);
-                toast::success("Password set", ToastOptions::new());
-            }
+        let set_password = move |_: ClickEvent| {
+            has_password.set(true);
+            toast::success("Password set", ToastOptions::new());
         };
 
         AccountPanel::new()

@@ -255,35 +255,33 @@ impl RenderOnce for AccountGraph {
                 on_layout_change.call(picked);
             }
         };
-        let walk = {
-            move |event: KeyDownEvent| {
-                let is_escape = html::key_of(&event) == WebKey::Escape;
-                let has_selection = selected_id.is_some();
-                let should_clear = is_escape && has_selection;
-                if should_clear {
-                    on_clear.call(());
-                    return;
-                }
-                let current_id = *focus_id.peek();
-                let Some(current_id) = current_id else {
-                    return;
-                };
-                let Some(current) = index_of_node(current_id) else {
-                    return;
-                };
-                let key = html::key_of(&event).to_string();
-                let next = roving_target_of(&key, current, GRAPH_NODES.len());
-                let Some(next) = next else {
-                    return;
-                };
-                if next == current {
-                    return;
-                }
-                prevent_default();
-                let next_id = GRAPH_NODES[next].id;
-                let selector = format!("[data-node=\"{next_id}\"]");
-                page::focus_on(&selector);
+        let walk = move |event: KeyDownEvent| {
+            let is_escape = html::key_of(&event) == WebKey::Escape;
+            let has_selection = selected_id.is_some();
+            let should_clear = is_escape && has_selection;
+            if should_clear {
+                on_clear.call(());
+                return;
             }
+            let current_id = *focus_id.peek();
+            let Some(current_id) = current_id else {
+                return;
+            };
+            let Some(current) = index_of_node(current_id) else {
+                return;
+            };
+            let key = html::key_of(&event).to_string();
+            let next = roving_target_of(&key, current, GRAPH_NODES.len());
+            let Some(next) = next else {
+                return;
+            };
+            if next == current {
+                return;
+            }
+            prevent_default();
+            let next_id = GRAPH_NODES[next].id;
+            let selector = format!("[data-node=\"{next_id}\"]");
+            page::focus_on(&selector);
         };
         let accounts = count_of(ACCOUNTS.len(), "account", None);
         let contacts = count_of(CONTACTS.len(), "contact", None);

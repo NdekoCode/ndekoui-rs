@@ -88,15 +88,13 @@ impl RenderOnce for AgentOps03 {
         let has_fault_today = has_incident_today(&state);
         let is_subscribe_pressed = pressed == Some("subscribe");
         let service_count = SERVICES.len();
-        let subscribe = {
-            move |_: ()| {
-                session.act(StatusAction::Subscribe);
-                let confirm = {
-                    let session = session;
-                    move || session.act(StatusAction::Subscribed)
-                };
-                timeouts.schedule(confirm, u64::from(CONFIRM_MS));
-            }
+        let subscribe = move |_: ()| {
+            session.act(StatusAction::Subscribe);
+            let confirm = {
+                let session = session;
+                move || session.act(StatusAction::Subscribed)
+            };
+            timeouts.schedule(confirm, u64::from(CONFIRM_MS));
         };
 
         ClockGate::new()

@@ -62,12 +62,10 @@ impl RenderOnce for App12 {
         let page = ledger.read().page;
         let message = ledger.read().spoken.clone();
         let last = use_signal(window, cx, || ledger.peek().open_goal);
-        let keep = {
-            move || {
-                let now = ledger.peek().open_goal;
-                let before = std::mem::replace(&mut *last.write(), now);
-                keep_focus(landings_of(before, now));
-            }
+        let keep = move || {
+            let now = ledger.peek().open_goal;
+            let before = std::mem::replace(&mut *last.write(), now);
+            keep_focus(landings_of(before, now));
         };
         div()
             .look(

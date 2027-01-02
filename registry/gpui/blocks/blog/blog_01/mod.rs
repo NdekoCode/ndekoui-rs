@@ -336,32 +336,26 @@ impl RenderOnce for Blog01 {
         let first_new = posts.get(shown_count).map(|post| post.id);
         let featured_motion = row_presence_of(should_reduce_motion());
         let featured_presence = use_presence(window, cx, shows_featured, featured_motion);
-        let pick_topic = {
-            move |values: Vec<String>| {
-                let Some(value) = values.first() else {
-                    return;
-                };
-                let Some(topic) = filter_of(value) else {
-                    return;
-                };
-                session.act(BlogAction::TopicPicked { topic });
-            }
+        let pick_topic = move |values: Vec<String>| {
+            let Some(value) = values.first() else {
+                return;
+            };
+            let Some(topic) = filter_of(value) else {
+                return;
+            };
+            session.act(BlogAction::TopicPicked { topic });
         };
-        let show_all = {
-            move |_: ClickEvent| {
-                session.act(BlogAction::Cleared);
-                focus_later(SEARCH);
-            }
+        let show_all = move |_: ClickEvent| {
+            session.act(BlogAction::Cleared);
+            focus_later(SEARCH);
         };
-        let load_more = {
-            move |_: ClickEvent| {
-                session.act(BlogAction::LoadedMore);
-                let Some(first_new) = first_new else {
-                    return;
-                };
-                let selector = format!("[data-post=\"{first_new}\"] a");
-                focus_later(&selector);
-            }
+        let load_more = move |_: ClickEvent| {
+            session.act(BlogAction::LoadedMore);
+            let Some(first_new) = first_new else {
+                return;
+            };
+            let selector = format!("[data-post=\"{first_new}\"] a");
+            focus_later(&selector);
         };
         ClockGate::new()
             .is_active(session.is_in_view())

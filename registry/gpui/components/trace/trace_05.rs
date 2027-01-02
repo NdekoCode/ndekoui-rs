@@ -363,18 +363,14 @@ impl Trace05 {
 impl RenderOnce for Trace05 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let incident = use_signal(window, cx, Incident::new);
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                incident.write().post();
-            }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            incident.write().post();
         };
-        let choose_stage = {
-            move |next: Option<String>| {
-                let stage = next.and_then(|next| stage_named(&next));
-                if let Some(stage) = stage {
-                    incident.write().stage = stage;
-                }
+        let choose_stage = move |next: Option<String>| {
+            let stage = next.and_then(|next| stage_named(&next));
+            if let Some(stage) = stage {
+                incident.write().stage = stage;
             }
         };
         div()

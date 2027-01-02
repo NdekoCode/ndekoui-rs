@@ -212,67 +212,57 @@ impl RenderOnce for Boards01 {
             on_drag_cancel: on_drag_cancel_spoken,
         };
 
-        let handle_drag_start = {
-            move |event: DragEvent| {
-                let current = columns.cloned();
-                let lane = lane_of(&current, &event.active);
-                snapshot.set(Some(current));
-                let now = now_ms();
-                drag_x.with_mut(|drag_x| drag_x.set(0.0, now));
-                target_lane_id.set(lane);
-                composer_lane_id.set(None);
-            }
+        let handle_drag_start = move |event: DragEvent| {
+            let current = columns.cloned();
+            let lane = lane_of(&current, &event.active);
+            snapshot.set(Some(current));
+            let now = now_ms();
+            drag_x.with_mut(|drag_x| drag_x.set(0.0, now));
+            target_lane_id.set(lane);
+            composer_lane_id.set(None);
         };
 
-        let handle_drag_move = {
-            move |event: DragEvent| {
-                let now = now_ms();
-                drag_x.with_mut(|drag_x| drag_x.set(event.delta.x, now));
-            }
+        let handle_drag_move = move |event: DragEvent| {
+            let now = now_ms();
+            drag_x.with_mut(|drag_x| drag_x.set(event.delta.x, now));
         };
 
-        let handle_drag_over = {
-            move |event: DragEvent| {
-                let Some(over) = &event.over else {
-                    return;
-                };
-                let current = columns.cloned();
-                let over_lane = target_lane_of(&current, &over.id);
-                target_lane_id.set(over_lane);
-                let from_lane = lane_of(&current, &event.active);
-                let is_other_lane = from_lane != over_lane;
-                if !is_other_lane {
-                    return;
-                }
-                moved_lane.set(true);
-                let next = move_across_lanes(&current, &event, over);
-                columns.set(next);
-                spawn(settle_moved_lane(moved_lane));
+        let handle_drag_over = move |event: DragEvent| {
+            let Some(over) = &event.over else {
+                return;
+            };
+            let current = columns.cloned();
+            let over_lane = target_lane_of(&current, &over.id);
+            target_lane_id.set(over_lane);
+            let from_lane = lane_of(&current, &event.active);
+            let is_other_lane = from_lane != over_lane;
+            if !is_other_lane {
+                return;
             }
+            moved_lane.set(true);
+            let next = move_across_lanes(&current, &event, over);
+            columns.set(next);
+            spawn(settle_moved_lane(moved_lane));
         };
 
-        let handle_drag_end = {
-            move |event: DragEvent| {
-                target_lane_id.set(None);
-                snapshot.set(None);
-                let Some(over) = &event.over else {
-                    return;
-                };
-                let current = columns.cloned();
-                let next = reorder_in_lane(&current, &event.active, &over.id);
-                columns.set(next);
-            }
+        let handle_drag_end = move |event: DragEvent| {
+            target_lane_id.set(None);
+            snapshot.set(None);
+            let Some(over) = &event.over else {
+                return;
+            };
+            let current = columns.cloned();
+            let next = reorder_in_lane(&current, &event.active, &over.id);
+            columns.set(next);
         };
 
-        let handle_drag_cancel = {
-            move |_: DragEvent| {
-                let saved = snapshot.cloned();
-                if let Some(saved) = saved {
-                    columns.set(saved);
-                }
-                snapshot.set(None);
-                target_lane_id.set(None);
+        let handle_drag_cancel = move |_: DragEvent| {
+            let saved = snapshot.cloned();
+            if let Some(saved) = saved {
+                columns.set(saved);
             }
+            snapshot.set(None);
+            target_lane_id.set(None);
         };
 
         let open_composer = use_callback(window, cx, {

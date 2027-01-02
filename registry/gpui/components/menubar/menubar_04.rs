@@ -130,11 +130,9 @@ impl RenderOnce for Menubar04 {
         let is_playing = use_signal(window, cx, || false);
         let speed = use_signal(window, cx, || "1".to_string());
         let repeats = use_signal(window, cx, || false);
-        let go_to = {
-            move |next: usize| {
-                index.set(next);
-                elapsed.set(0.0);
-            }
+        let go_to = move |next: usize| {
+            index.set(next);
+            elapsed.set(0.0);
         };
         use_cleanup_effect(window, cx, {
             move || {

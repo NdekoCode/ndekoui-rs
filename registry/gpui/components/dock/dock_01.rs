@@ -262,22 +262,18 @@ impl RenderOnce for Dock01 {
         let stop = use_signal(window, cx, || 0_usize);
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
-        let focus_tile = {
-            move |index: usize| {
-                stop.set(index);
-                near.set(Some(index));
-            }
+        let focus_tile = move |index: usize| {
+            stop.set(index);
+            near.set(Some(index));
         };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let next = neighbour_of(*stop.peek(), &html::key_of(&event).to_string());
-                let Some(next) = next else {
-                    return;
-                };
-                prevent_default();
-                stop.set(next);
-                focus_on(&tile_id_of(&base.peek(), next));
-            }
+        let press_key = move |event: KeyDownEvent| {
+            let next = neighbour_of(*stop.peek(), &html::key_of(&event).to_string());
+            let Some(next) = next else {
+                return;
+            };
+            prevent_default();
+            stop.set(next);
+            focus_on(&tile_id_of(&base.peek(), next));
         };
         div()
             .look(Look::new().w_full().max_w(rems(42.0)))

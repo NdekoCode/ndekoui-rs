@@ -370,15 +370,13 @@ impl RenderOnce for Kanban05 {
         let on_drop = use_callback(window, cx, {
             move |landing: Landing| last.set(Some(landing))
         });
-        let fold = {
-            move |id: &'static str, wants_fold: bool| {
-                focus_on(&fold_id_of(&base.peek(), id));
-                if wants_fold {
-                    folded.write().push(id.to_string());
-                    return;
-                }
-                folded.write().retain(|listed| listed != id);
+        let fold = move |id: &'static str, wants_fold: bool| {
+            focus_on(&fold_id_of(&base.peek(), id));
+            if wants_fold {
+                folded.write().push(id.to_string());
+                return;
             }
+            folded.write().retain(|listed| listed != id);
         };
         let news = news_of(last.read().as_ref());
         div()

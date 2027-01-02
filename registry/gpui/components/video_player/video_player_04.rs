@@ -196,12 +196,10 @@ impl RenderOnce for VideoPlayer04 {
         let clip = use_signal(window, cx, || CLIPS[0]);
         let layout = use_signal(window, cx, || Layout::Beside);
         let is_corner = layout() == Layout::Corner;
-        let pick = {
-            move |next: Clip| {
-                clip.set(next);
-                player.load(options_of(next));
-                player.play();
-            }
+        let pick = move |next: Clip| {
+            clip.set(next);
+            player.load(options_of(next));
+            player.play();
         };
         div()
             .look(cn([card_look(), root_look()]))

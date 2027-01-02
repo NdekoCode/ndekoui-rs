@@ -83,11 +83,9 @@ impl RenderOnce for AuthKit05 {
             }
         });
 
-        let send_link = {
-            move |_: ()| {
-                seconds.set(LINK_SECONDS);
-                state.set(LinkState::Waiting);
-            }
+        let send_link = move |_: ()| {
+            seconds.set(LINK_SECONDS);
+            state.set(LinkState::Waiting);
         };
         let open_link = { move |_: ClickEvent| state.set(LinkState::Opened) };
         let expire = { move |_: ()| state.set(LinkState::Expired) };

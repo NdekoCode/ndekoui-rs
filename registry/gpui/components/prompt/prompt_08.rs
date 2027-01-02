@@ -1757,13 +1757,11 @@ impl RenderOnce for AskFilter {
         let answer_week = use_callback(window, cx, {
             move |next: WeekReading| reading.set(Some(next))
         });
-        let clear_filters = {
-            move |_: ClickEvent| {
-                query.set(String::new());
-                dismissed.set(Vec::new());
-                reading.set(None);
-                page::focus_on(&autosize.selector());
-            }
+        let clear_filters = move |_: ClickEvent| {
+            query.set(String::new());
+            dismissed.set(Vec::new());
+            reading.set(None);
+            page::focus_on(&autosize.selector());
         };
         let owner = use_hook(window, cx, next_filter_number);
         let kept_actions = handle.actions;

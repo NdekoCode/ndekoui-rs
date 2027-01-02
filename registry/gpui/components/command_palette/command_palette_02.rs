@@ -186,20 +186,18 @@ impl CommandPalette02 {
 impl RenderOnce for CommandPalette02 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let order = use_signal(window, cx, Order::new);
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                let is_empty = order.peek().query.is_empty();
-                let is_erasing_nothing = key == "Backspace" && is_empty;
-                let goes_back = key == "Escape" || is_erasing_nothing;
-                if !goes_back {
-                    return;
-                }
-                let has_moved = order.write().go_back();
-                if has_moved {
-                    prevent_default();
-                    stop_propagation();
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            let is_empty = order.peek().query.is_empty();
+            let is_erasing_nothing = key == "Backspace" && is_empty;
+            let goes_back = key == "Escape" || is_erasing_nothing;
+            if !goes_back {
+                return;
+            }
+            let has_moved = order.write().go_back();
+            if has_moved {
+                prevent_default();
+                stop_propagation();
             }
         };
         div()

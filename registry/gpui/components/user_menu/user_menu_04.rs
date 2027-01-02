@@ -177,11 +177,9 @@ impl RenderOnce for UserMenu04 {
             }
         });
         let account = account_of(&current());
-        let choose = {
-            move |mail: String| {
-                current.set(mail);
-                is_switching.set(true);
-            }
+        let choose = move |mail: String| {
+            current.set(mail);
+            is_switching.set(true);
         };
         FaceStage::new()
             .child(

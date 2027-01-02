@@ -243,18 +243,16 @@ impl RenderOnce for AiStudio06 {
             }
         });
 
-        let toggle = {
-            move |_| {
-                if *is_running.peek() {
-                    is_running.set(false);
-                    return;
-                }
-                if *step.peek() >= LAST_STEP {
-                    step.set(0);
-                    picked.set(None);
-                }
-                is_running.set(true);
+        let toggle = move |_| {
+            if *is_running.peek() {
+                is_running.set(false);
+                return;
             }
+            if *step.peek() >= LAST_STEP {
+                step.set(0);
+                picked.set(None);
+            }
+            is_running.set(true);
         };
 
         PanelCard::new()

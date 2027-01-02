@@ -562,115 +562,99 @@ impl RenderOnce for Textarea20 {
             }
         });
         let count_now = { move || frames_of(&history.peek(), &text.peek()).len() };
-        let open_rewind = {
-            move |index: isize| {
-                let total = count_now();
-                rewind_index.set(Some(clamped_index(index, total)));
-            }
+        let open_rewind = move |index: isize| {
+            let total = count_now();
+            rewind_index.set(Some(clamped_index(index, total)));
         };
-        let keep_version = {
-            move || {
-                let Some(index) = *rewind_index.peek() else {
-                    return;
-                };
-                let kept = frames_of(&history.peek(), &text.peek()).get(index).cloned();
-                if let Some(kept) = kept {
-                    text.set(kept);
-                }
-                rewind_index.set(None);
+        let keep_version = move || {
+            let Some(index) = *rewind_index.peek() else {
+                return;
+            };
+            let kept = frames_of(&history.peek(), &text.peek()).get(index).cloned();
+            if let Some(kept) = kept {
+                text.set(kept);
             }
+            rewind_index.set(None);
         };
         let cancel_rewind = { move || rewind_index.set(None) };
-        let open_from_button = {
-            move |_| {
-                if is_rewinding {
-                    cancel_rewind();
-                    return;
-                }
-                let total = count as isize;
-                open_rewind(total - 2);
-                wants_slider_focus.set(true);
-                let opened = clamped_index(total - 2, count);
-                announcement.set(version_label_of(opened, count));
+        let open_from_button = move |_| {
+            if is_rewinding {
+                cancel_rewind();
+                return;
             }
+            let total = count as isize;
+            open_rewind(total - 2);
+            wants_slider_focus.set(true);
+            let opened = clamped_index(total - 2, count);
+            announcement.set(version_label_of(opened, count));
         };
-        let hold_undo = {
-            move |event: KeyDownEvent| {
-                let is_escape = html::key_of(&event) == WebKey::Escape;
-                let cancels = is_escape && is_rewinding;
-                if cancels {
-                    prevent_default();
-                    cancel_rewind();
-                    return;
-                }
-                if !is_undo_key(&event) {
-                    return;
-                }
+        let hold_undo = move |event: KeyDownEvent| {
+            let is_escape = html::key_of(&event) == WebKey::Escape;
+            let cancels = is_escape && is_rewinding;
+            if cancels {
                 prevent_default();
-                let is_blocked = event.keystroke.modifiers.shift || !can_rewind;
-                if is_blocked {
-                    return;
-                }
-                let held = *held_undo.peek();
-                let total = count as isize;
-                if !held.is_held {
-                    held_undo.set(HeldUndo {
-                        is_held: true,
-                        repeats: 0,
-                    });
-                    open_rewind(total - 2);
-                    return;
-                }
-                let repeats = held.repeats + 1;
+                cancel_rewind();
+                return;
+            }
+            if !is_undo_key(&event) {
+                return;
+            }
+            prevent_default();
+            let is_blocked = event.keystroke.modifiers.shift || !can_rewind;
+            if is_blocked {
+                return;
+            }
+            let held = *held_undo.peek();
+            let total = count as isize;
+            if !held.is_held {
                 held_undo.set(HeldUndo {
                     is_held: true,
-                    repeats,
+                    repeats: 0,
                 });
-                let is_step_due = repeats.is_multiple_of(HELD_UNDO_REPEATS_PER_STEP);
-                let Some(index) = rewind_index() else {
-                    return;
-                };
-                if is_step_due {
-                    open_rewind(index as isize - 1);
-                }
+                open_rewind(total - 2);
+                return;
+            }
+            let repeats = held.repeats + 1;
+            held_undo.set(HeldUndo {
+                is_held: true,
+                repeats,
+            });
+            let is_step_due = repeats.is_multiple_of(HELD_UNDO_REPEATS_PER_STEP);
+            let Some(index) = rewind_index() else {
+                return;
+            };
+            if is_step_due {
+                open_rewind(index as isize - 1);
             }
         };
-        let release_undo = {
-            move |event: KeyDownEvent| {
-                let held = *held_undo.peek();
-                if !held.is_held {
-                    return;
-                }
-                let key = html::key_of(&event);
-                let is_modifier = key == WebKey::Meta || key == WebKey::Control;
-                let releases_undo = is_undo_key(&event) || is_modifier;
-                if !releases_undo {
-                    return;
-                }
-                held_undo.set(HeldUndo::default());
-                keep_version();
+        let release_undo = move |event: KeyDownEvent| {
+            let held = *held_undo.peek();
+            if !held.is_held {
+                return;
             }
+            let key = html::key_of(&event);
+            let is_modifier = key == WebKey::Meta || key == WebKey::Control;
+            let releases_undo = is_undo_key(&event) || is_modifier;
+            if !releases_undo {
+                return;
+            }
+            held_undo.set(HeldUndo::default());
+            keep_version();
         };
-        let start_writing = {
-            move || {
-                history.set(Vec::new());
-                rewind_index.set(None);
-                text.set(String::new());
-            }
+        let start_writing = move || {
+            history.set(Vec::new());
+            rewind_index.set(None);
+            text.set(String::new());
         };
-        let start_over = {
-            move || {
-                history.set(versions());
-                rewind_index.set(None);
-                text.set(final_text());
-            }
+        let start_over = move || {
+            history.set(versions());
+            rewind_index.set(None);
+            text.set(final_text());
         };
-        let set_back = {
-            move |steps_back: isize| {
-                let total = count_now();
-                let index = clamped_index(total as isize - steps_back, total);
-                rewind_index.set(Some(index));
-            }
+        let set_back = move |steps_back: isize| {
+            let total = count_now();
+            let index = clamped_index(total as isize - steps_back, total);
+            rewind_index.set(Some(index));
         };
         let lead = PRESS_LEAD_MS as f64;
         let first = TypingOptions {

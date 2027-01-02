@@ -698,11 +698,9 @@ impl RenderRoots for TaskListPage {
         let shows_done_empty = is_empty && !is_active_scope;
         let meta = count_label(active_count, "open task", "open tasks");
         let scope_value = scope_value_of(current_scope);
-        let change_scope = {
-            move |value: String| {
-                if let Some(next) = scope_of(&value) {
-                    scope.set(next);
-                }
+        let change_scope = move |value: String| {
+            if let Some(next) = scope_of(&value) {
+                scope.set(next);
             }
         };
         Roots::new()
@@ -1014,11 +1012,9 @@ impl RenderRoots for InboxPage {
         let is_empty = visible.is_empty();
         let meta = count_label(unread_count, "unread", "unread");
         let scope_value = inbox_scope_value_of(current_scope);
-        let change_scope = {
-            move |value: String| {
-                if let Some(next) = inbox_scope_of(&value) {
-                    scope.set(next);
-                }
+        let change_scope = move |value: String| {
+            if let Some(next) = inbox_scope_of(&value) {
+                scope.set(next);
             }
         };
         Roots::new()

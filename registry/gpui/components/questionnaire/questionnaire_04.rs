@@ -135,11 +135,9 @@ impl RenderOnce for Questionnaire04 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let wishes = use_signal(window, cx, first_wishes);
         let is_sent = use_signal(window, cx, || false);
-        let reorder = {
-            move |next: Vec<&'static str>| {
-                wishes.set(next);
-                is_sent.set(false);
-            }
+        let reorder = move |next: Vec<&'static str>| {
+            wishes.set(next);
+            is_sent.set(false);
         };
         div()
             .look(cn([card_look(), Look::new().max_w(rems(28.0)).gap_4().p_5()]))

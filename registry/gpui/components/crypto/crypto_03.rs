@@ -217,11 +217,9 @@ impl RenderOnce for Crypto03 {
 
         use_work(window, cx, is_loading, LOAD_MS, move || {});
 
-        let clear = {
-            move |_| {
-                search.set(String::new());
-                hides_small.set(false);
-            }
+        let clear = move |_| {
+            search.set(String::new());
+            hides_small.set(false);
         };
 
         Panel::new()

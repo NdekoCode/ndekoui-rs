@@ -252,16 +252,14 @@ impl RenderOnce for EmojiPicker {
         let current = section_at(&sections, scrolled());
         let current_name = sections.get(current).map(|section| section.name);
         let shown = emoji_at(&sections, active());
-        let scroll_body = {
-            move |top: f64| {
-                let mounted = body.peek().clone();
-                spawn(async move {
-                    if let Some(mounted) = mounted {
-                        let target = PixelsVector2D::new(0.0, top);
-                        let _ = page::scroll_node(&mounted, target, ScrollBehavior::Instant);
-                    }
-                });
-            }
+        let scroll_body = move |top: f64| {
+            let mounted = body.peek().clone();
+            spawn(async move {
+                if let Some(mounted) = mounted {
+                    let target = PixelsVector2D::new(0.0, top);
+                    let _ = page::scroll_node(&mounted, target, ScrollBehavior::Instant);
+                }
+            });
         };
         let pick = use_callback(window, cx, {
             move |emoji: Emoji| {

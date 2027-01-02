@@ -252,22 +252,18 @@ impl RenderOnce for DiffViewer02 {
         let lines = use_signal(window, cx, || lines);
         let opened = use_signal(window, cx, Vec::<usize>::new);
         let wraps = use_signal(window, cx, || false);
-        let has_hidden = {
-            move || {
-                let blocks = blocks_of(&lines.read(), &opened.read());
-                blocks.iter().any(Block::is_hidden)
-            }
+        let has_hidden = move || {
+            let blocks = blocks_of(&lines.read(), &opened.read());
+            blocks.iter().any(Block::is_hidden)
         };
-        let toggle_all = {
-            move |_: ClickEvent| {
-                let starts = hidden_starts(&lines.peek());
-                let is_all_open = opened.peek().len() >= starts.len();
-                if is_all_open {
-                    opened.set(Vec::new());
-                    return;
-                }
-                opened.set(starts);
+        let toggle_all = move |_: ClickEvent| {
+            let starts = hidden_starts(&lines.peek());
+            let is_all_open = opened.peek().len() >= starts.len();
+            if is_all_open {
+                opened.set(Vec::new());
+                return;
             }
+            opened.set(starts);
         };
         div()
             .look(cn([card_look(), Look::new().max_w(rems(48.0))]))

@@ -268,13 +268,11 @@ impl ContextMenu04 {
 impl RenderOnce for ContextMenu04 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let days = use_signal(window, cx, first_week);
-        let repeat = {
-            move |index: usize| {
-                let mut listed = days.write();
-                let value = listed[index];
-                let week_end = (index / WEEKDAYS.len() + 1) * WEEKDAYS.len();
-                listed[index..week_end].fill(value);
-            }
+        let repeat = move |index: usize| {
+            let mut listed = days.write();
+            let value = listed[index];
+            let week_end = (index / WEEKDAYS.len() + 1) * WEEKDAYS.len();
+            listed[index..week_end].fill(value);
         };
         let hours = hours_of(&days.read());
         let open_text = open_text_of(&days.read());

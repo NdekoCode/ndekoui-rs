@@ -392,18 +392,14 @@ impl RenderOnce for Docs01 {
                 );
             }
         });
-        let yield_to_wheel = {
-            move |_: ScrollEvent| {
-                if session.is_autoplaying() {
-                    session.take_over();
-                }
+        let yield_to_wheel = move |_: ScrollEvent| {
+            if session.is_autoplaying() {
+                session.take_over();
             }
         };
-        let open_sheet = {
-            move |_: ClickEvent| {
-                is_sheet_open.set(true);
-                focus_later("[data-docs-search]");
-            }
+        let open_sheet = move |_: ClickEvent| {
+            is_sheet_open.set(true);
+            focus_later("[data-docs-search]");
         };
         let close_sheet = use_callback(window, cx, move |()| {
             is_sheet_open.set(false);
@@ -413,44 +409,38 @@ impl RenderOnce for Docs01 {
             let behavior = scroll_behavior_of(should_reduce_motion());
             scroll_frame_to(Some(heading_id), behavior, true);
         };
-        let copy_command = {
-            move |()| {
-                let manager = session.state().manager;
-                let command = init_command_of(manager);
-                spawn({
-                    let session = session;
-                    async move {
-                        let is_copied = write_text(command).await;
-                        if !is_copied {
-                            return;
-                        }
-                        session.act(DocsAction::CommandCopied);
+        let copy_command = move |()| {
+            let manager = session.state().manager;
+            let command = init_command_of(manager);
+            spawn({
+                let session = session;
+                async move {
+                    let is_copied = write_text(command).await;
+                    if !is_copied {
+                        return;
                     }
-                });
-            }
+                    session.act(DocsAction::CommandCopied);
+                }
+            });
         };
-        let copy_page = {
-            move |format: TextFormat| {
-                let manager = session.state().manager;
-                let text = page_text_of(manager, format);
-                spawn({
-                    let session = session;
-                    async move {
-                        let is_copied = write_text(text).await;
-                        if !is_copied {
-                            return;
-                        }
-                        session.act(DocsAction::PageCopied { format });
+        let copy_page = move |format: TextFormat| {
+            let manager = session.state().manager;
+            let text = page_text_of(manager, format);
+            spawn({
+                let session = session;
+                async move {
+                    let is_copied = write_text(text).await;
+                    if !is_copied {
+                        return;
                     }
-                });
-            }
+                    session.act(DocsAction::PageCopied { format });
+                }
+            });
         };
         let open_page = move |()| open_in_new_tab();
-        let replay = {
-            move |()| {
-                scroll_frame_to(None, "auto", false);
-                session.restart();
-            }
+        let replay = move |()| {
+            scroll_frame_to(None, "auto", false);
+            session.restart();
         };
         let search = { move |query: String| session.act(DocsAction::NavSearched { query }) };
         let pick_manager =

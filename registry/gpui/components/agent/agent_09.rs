@@ -116,11 +116,9 @@ impl RenderOnce for Agent09 {
                 }
             }
         });
-        let start_over = {
-            move |_: ClickEvent| {
-                timeouts.clear_all();
-                session.restart();
-            }
+        let start_over = move |_: ClickEvent| {
+            timeouts.clear_all();
+            session.restart();
         };
         div()
             .look(cn([

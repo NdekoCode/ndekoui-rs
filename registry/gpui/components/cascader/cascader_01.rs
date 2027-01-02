@@ -120,11 +120,9 @@ impl RenderOnce for PlaceOption {
         let name = name_at(&path);
         let id = option_id_of(&base.peek(), &path);
         let path = use_signal(window, cx, || path);
-        let step = {
-            move |_: ClickEvent| {
-                let path = path.peek().clone();
-                choice.write().step(path);
-            }
+        let step = move |_: ClickEvent| {
+            let path = path.peek().clone();
+            choice.write().step(path);
         };
         html::tag()
             .look(option_look())
@@ -176,16 +174,14 @@ impl RenderOnce for Cascader01 {
         let choice = use_signal(window, cx, Choice::default);
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let is_handled = choice.write().press(&html::key_of(&event).to_string());
-                if !is_handled {
-                    return;
-                }
-                prevent_default();
-                let id = option_id_of(&base.peek(), &choice.peek().lit);
-                reveal_in(&base.peek(), &id, 8.0);
+        let press_key = move |event: KeyDownEvent| {
+            let is_handled = choice.write().press(&html::key_of(&event).to_string());
+            if !is_handled {
+                return;
             }
+            prevent_default();
+            let id = option_id_of(&base.peek(), &choice.peek().lit);
+            reveal_in(&base.peek(), &id, 8.0);
         };
         div()
             .look(Look::new().flex().w_full().max_w_96().flex_col().gap_1p5())

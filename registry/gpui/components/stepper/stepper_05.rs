@@ -53,17 +53,13 @@ impl RenderOnce for Stepper05 {
         let cannot_go_forward = is_finished || is_loading();
         let current_step_value = current_step();
         let go_to_previous_step = { move |_| current_step.with_mut(|current| *current -= 1) };
-        let finish_loading = {
-            move || {
-                current_step.with_mut(|current| *current += 1);
-                is_loading.set(false);
-            }
+        let finish_loading = move || {
+            current_step.with_mut(|current| *current += 1);
+            is_loading.set(false);
         };
-        let go_to_next_step = {
-            move |_| {
-                is_loading.set(true);
-                start_timeout(finish_loading, SAVE_DELAY_MS);
-            }
+        let go_to_next_step = move |_| {
+            is_loading.set(true);
+            start_timeout(finish_loading, SAVE_DELAY_MS);
         };
         div()
             .look(

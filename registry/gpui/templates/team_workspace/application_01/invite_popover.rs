@@ -105,37 +105,31 @@ impl RenderOnce for InvitePopover {
             let target_id = focus_target.clone();
             InitialFocusTarget::Element(target_id)
         });
-        let change_open = {
-            move |(next_open, _): (bool, OpenChangeReason)| {
-                if next_open {
-                    email.set(String::new());
-                    error.set(None);
-                }
-                is_open.set(next_open);
-            }
-        };
-        let change_email = {
-            move |text: String| {
-                email.set(text);
+        let change_open = move |(next_open, _): (bool, OpenChangeReason)| {
+            if next_open {
+                email.set(String::new());
                 error.set(None);
             }
+            is_open.set(next_open);
         };
-        let invite = {
-            move |_: FormEvent| {
-                prevent_default();
-                let address = normalize_address(&email.peek());
-                if !is_email(&address) {
-                    error.set(Some(INVALID_ADDRESS.to_string()));
-                    return;
-                }
-                let is_taken = taken_emails.contains(&address);
-                if is_taken {
-                    error.set(Some(format!("{address} is already invited")));
-                    return;
-                }
-                on_invite.call(address);
-                is_open.set(false);
+        let change_email = move |text: String| {
+            email.set(text);
+            error.set(None);
+        };
+        let invite = move |_: FormEvent| {
+            prevent_default();
+            let address = normalize_address(&email.peek());
+            if !is_email(&address) {
+                error.set(Some(INVALID_ADDRESS.to_string()));
+                return;
             }
+            let is_taken = taken_emails.contains(&address);
+            if is_taken {
+                error.set(Some(format!("{address} is already invited")));
+                return;
+            }
+            on_invite.call(address);
+            is_open.set(false);
         };
         Popover::new()
             .open(is_open())

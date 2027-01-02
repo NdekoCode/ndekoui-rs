@@ -582,16 +582,14 @@ impl RenderOnce for Notification26 {
         let state = use_signal(window, cx, || InviteState::Pending);
         let timer = use_hook(window, cx, || CopyValue::new(None::<Task>));
         use_drop(window, cx, move || stop(timer));
-        let accept = {
-            move |_: ()| {
-                let is_pending = *state.peek() == InviteState::Pending;
-                if !is_pending {
-                    return;
-                }
-                state.set(InviteState::Joining);
-                let task = spawn(finish_joining(state, timer));
-                timer.set(Some(task));
+        let accept = move |_: ()| {
+            let is_pending = *state.peek() == InviteState::Pending;
+            if !is_pending {
+                return;
             }
+            state.set(InviteState::Joining);
+            let task = spawn(finish_joining(state, timer));
+            timer.set(Some(task));
         };
         let decline = { move |_: ()| state.set(InviteState::Declined) };
         let undo = { move |_: ()| state.set(InviteState::Pending) };

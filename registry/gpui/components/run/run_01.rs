@@ -1191,11 +1191,9 @@ impl RenderOnce for Run01 {
                 );
             }
         });
-        let replay = {
-            move |()| {
-                timeouts.clear_all();
-                session.restart();
-            }
+        let replay = move |()| {
+            timeouts.clear_all();
+            session.restart();
         };
         div()
             .look(cn([

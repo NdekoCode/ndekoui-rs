@@ -489,36 +489,28 @@ impl RenderOnce for AgentChat02 {
         let is_send_pressed = pressed == Some("send");
         let send_look = pressed_solid_of(is_send_pressed);
         let shown_draft = is_field_mounted().then_some(state.draft.clone());
-        let handle_keys = {
-            move |event: KeyDownEvent| {
-                if !is_send_key(&event) {
-                    return;
-                }
-                prevent_default();
-                session.act(ArtifactAction::Sent);
+        let handle_keys = move |event: KeyDownEvent| {
+            if !is_send_key(&event) {
+                return;
             }
+            prevent_default();
+            session.act(ArtifactAction::Sent);
         };
-        let open_version = {
-            move |version: u8| {
-                session.act(ArtifactAction::Version(version));
-                session.act(ArtifactAction::Sheet(true));
-            }
+        let open_version = move |version: u8| {
+            session.act(ArtifactAction::Version(version));
+            session.act(ArtifactAction::Sheet(true));
         };
-        let apply = {
-            move |_: ()| {
-                session.act(ArtifactAction::Applying);
-                let applied = {
-                    let session = session;
-                    move || session.act(ArtifactAction::Applied)
-                };
-                timeouts.schedule(applied, u64::from(APPLY_MS));
-            }
+        let apply = move |_: ()| {
+            session.act(ArtifactAction::Applying);
+            let applied = {
+                let session = session;
+                move || session.act(ArtifactAction::Applied)
+            };
+            timeouts.schedule(applied, u64::from(APPLY_MS));
         };
-        let change_split = {
-            move |next: f64| {
-                dragged_split.set(None);
-                split.set(next);
-            }
+        let change_split = move |next: f64| {
+            dragged_split.set(None);
+            split.set(next);
         };
         let act = { move |action: ArtifactAction| session.act(action) };
 

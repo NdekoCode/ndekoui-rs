@@ -100,42 +100,34 @@ impl RenderOnce for AuthKit17 {
         let code = use_signal(window, cx, String::new);
         let error = use_signal(window, cx, || None::<String>);
         let is_checking = use_signal(window, cx, || false);
-        let finish = {
-            move || {
-                is_checking.set(false);
-                let problem = code_problem_of(&code.peek());
-                let is_right = problem.is_none();
-                error.set(problem);
-                if is_right {
-                    step.set(Step::Confirm);
-                }
+        let finish = move || {
+            is_checking.set(false);
+            let problem = code_problem_of(&code.peek());
+            let is_right = problem.is_none();
+            error.set(problem);
+            if is_right {
+                step.set(Step::Confirm);
             }
         };
         use_after(window, cx, move || *is_checking.read(), CHECK_MS, finish);
 
-        let change_code = {
-            move |text: String| {
-                code.set(text);
-                error.set(None);
-            }
+        let change_code = move |text: String| {
+            code.set(text);
+            error.set(None);
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let is_short = code.peek().len() < CODE_LENGTH;
-                if is_short {
-                    error.set(code_problem_of(&code.peek()));
-                    return;
-                }
-                is_checking.set(true);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let is_short = code.peek().len() < CODE_LENGTH;
+            if is_short {
+                error.set(code_problem_of(&code.peek()));
+                return;
             }
+            is_checking.set(true);
         };
-        let start_over = {
-            move |_: ()| {
-                code.set(String::new());
-                error.set(None);
-                step.set(Step::Code);
-            }
+        let start_over = move |_: ()| {
+            code.set(String::new());
+            error.set(None);
+            step.set(Step::Code);
         };
         let uppercase = use_callback(window, cx, move |text: String| text.to_ascii_uppercase());
 

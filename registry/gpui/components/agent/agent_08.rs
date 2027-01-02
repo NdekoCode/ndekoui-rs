@@ -79,34 +79,26 @@ impl RenderOnce for Agent08 {
         let spoken = spoken_unless(session.is_autoplaying(), &state.note).to_string();
         let chosen = variant();
         let rounds = [round()];
-        let edit = {
-            move |(memory_id, text): (&'static str, String)| {
-                session.act(MemoryAction::Edit { memory_id, text });
-                message.set("Memory saved".to_string());
-            }
+        let edit = move |(memory_id, text): (&'static str, String)| {
+            session.act(MemoryAction::Edit { memory_id, text });
+            message.set("Memory saved".to_string());
         };
-        let change_pin = {
-            move |(memory_id, is_pinned): (&'static str, bool)| {
-                session.act(MemoryAction::Pin {
-                    memory_id,
-                    is_pinned,
-                });
-                message.set(pin_message_of(is_pinned).to_string());
-            }
+        let change_pin = move |(memory_id, is_pinned): (&'static str, bool)| {
+            session.act(MemoryAction::Pin {
+                memory_id,
+                is_pinned,
+            });
+            message.set(pin_message_of(is_pinned).to_string());
         };
-        let forget = {
-            move |memory_ids: Vec<&'static str>| {
-                let word = count_of(memory_ids.len(), "memory", Some("memories"));
-                session.act(MemoryAction::Forget(memory_ids));
-                message.set(format!("Forgot {word} for good"));
-            }
+        let forget = move |memory_ids: Vec<&'static str>| {
+            let word = count_of(memory_ids.len(), "memory", Some("memories"));
+            session.act(MemoryAction::Forget(memory_ids));
+            message.set(format!("Forgot {word} for good"));
         };
-        let start_over = {
-            move |_: ClickEvent| {
-                message.set("Every memory is back".to_string());
-                round.with_mut(|current| *current += 1);
-                session.restart();
-            }
+        let start_over = move |_: ClickEvent| {
+            message.set("Every memory is back".to_string());
+            round.with_mut(|current| *current += 1);
+            session.restart();
         };
         let change_variant = move |value: String| variant.set(variant_of(&value));
         div()
@@ -869,32 +861,28 @@ impl RenderOnce for AgentMemory {
         slide.follow(&order, &spring, reduce);
         let list = use_presence_list(window, cx, &entries, ListEntry::key, PresenceMode::Sync);
         let rows = list.rows();
-        let commit = {
-            move |forget: PendingForget| {
-                let was_undone = undone_keys.read().contains(&forget.key);
-                if was_undone {
-                    return;
-                }
-                pending
-                    .write()
-                    .retain(|candidate| candidate.key != forget.key);
-                on_forget.call(forget.memory_ids);
+        let commit = move |forget: PendingForget| {
+            let was_undone = undone_keys.read().contains(&forget.key);
+            if was_undone {
+                return;
             }
+            pending
+                .write()
+                .retain(|candidate| candidate.key != forget.key);
+            on_forget.call(forget.memory_ids);
         };
-        let hold_forget = {
-            move |forget: PendingForget| {
-                let selector = format!("[data-undo=\"{}\"]", forget.key);
-                pending.write().push(forget.clone());
-                confirming_id.set(None);
-                focus_later(selector);
-                timeouts.schedule(
-                    {
-                        let commit = commit.clone();
-                        move || commit(forget)
-                    },
-                    UNDO_MS,
-                );
-            }
+        let hold_forget = move |forget: PendingForget| {
+            let selector = format!("[data-undo=\"{}\"]", forget.key);
+            pending.write().push(forget.clone());
+            confirming_id.set(None);
+            focus_later(selector);
+            timeouts.schedule(
+                {
+                    let commit = commit.clone();
+                    move || commit(forget)
+                },
+                UNDO_MS,
+            );
         };
         let forget_one = {
             let hold_forget = hold_forget.clone();
@@ -936,46 +924,36 @@ impl RenderOnce for AgentMemory {
             let selector = memory_selector_of(forget.anchor_id, "forget");
             focus_later(selector);
         };
-        let ask_forget_source = {
-            move |memory_id: &'static str| {
-                confirming_id.set(Some(memory_id));
-                let selector = memory_selector_of(memory_id, "confirm");
-                focus_later(selector);
-            }
+        let ask_forget_source = move |memory_id: &'static str| {
+            confirming_id.set(Some(memory_id));
+            let selector = memory_selector_of(memory_id, "confirm");
+            focus_later(selector);
         };
-        let cancel_forget_source = {
-            move |memory_id: &'static str| {
-                confirming_id.set(None);
-                let selector = memory_selector_of(memory_id, "source");
-                focus_later(selector);
-            }
+        let cancel_forget_source = move |memory_id: &'static str| {
+            confirming_id.set(None);
+            let selector = memory_selector_of(memory_id, "source");
+            focus_later(selector);
         };
-        let start_edit = {
-            move |memory_id: &'static str| {
-                editing_id.set(Some(memory_id));
-                confirming_id.set(None);
-            }
+        let start_edit = move |memory_id: &'static str| {
+            editing_id.set(Some(memory_id));
+            confirming_id.set(None);
         };
-        let end_edit = {
-            move |(memory_id, text): (&'static str, Option<String>)| {
-                editing_id.set(None);
-                if let Some(text) = text {
-                    on_edit.call((memory_id, text));
-                }
-                let selector = memory_selector_of(memory_id, "edit");
-                focus_later(selector);
+        let end_edit = move |(memory_id, text): (&'static str, Option<String>)| {
+            editing_id.set(None);
+            if let Some(text) = text {
+                on_edit.call((memory_id, text));
             }
+            let selector = memory_selector_of(memory_id, "edit");
+            focus_later(selector);
         };
         let pin = move |(memory_id, is_pinned): (&'static str, bool)| {
             on_pin_change.call((memory_id, is_pinned));
             let selector = memory_selector_of(memory_id, "pin");
             focus_later(selector);
         };
-        let clear_search = {
-            move |_: ClickEvent| {
-                query.set(String::new());
-                scopes.set(SCOPES.to_vec());
-            }
+        let clear_search = move |_: ClickEvent| {
+            query.set(String::new());
+            scopes.set(SCOPES.to_vec());
         };
         let handles = ListHandles {
             memories: &memories,
@@ -1455,11 +1433,9 @@ impl RenderOnce for MemoryRow {
         let source = memory.source;
         let source_label = format!("Source: {}, more actions", source.title);
         let shown_text = memory.text.clone();
-        let start_edit = {
-            move |_: ClickEvent| {
-                draft.set(shown_text.clone());
-                on_start_edit.call(memory_id);
-            }
+        let start_edit = move |_: ClickEvent| {
+            draft.set(shown_text.clone());
+            on_start_edit.call(memory_id);
         };
         let save = {
             let on_end_edit = on_end_edit.clone();

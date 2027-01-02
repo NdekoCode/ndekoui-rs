@@ -148,49 +148,37 @@ impl RenderOnce for Application09 {
         };
         let can_review = !state.pending.is_empty();
         let notifications = state.notifications.clone();
-        let decide = {
-            move |(request_id, decision): (RequestId, Decision)| {
-                session.act(DashboardAction::Decided(request_id, decision));
-                focus_later(NEEDS_YOU);
-            }
+        let decide = move |(request_id, decision): (RequestId, Decision)| {
+            session.act(DashboardAction::Decided(request_id, decision));
+            focus_later(NEEDS_YOU);
         };
         let review = move |()| {
             let behavior = scroll_behavior_of(should_reduce_motion());
             review_in(behavior);
         };
-        let show_requests = {
-            move |()| {
-                session.act(DashboardAction::Page(PageId::Overview));
-                review(());
-            }
+        let show_requests = move |()| {
+            session.act(DashboardAction::Page(PageId::Overview));
+            review(());
         };
-        let navigate = {
-            move |next_id: PageId| {
-                session.act(DashboardAction::Page(next_id));
-                session.act(DashboardAction::Nav(false));
-            }
+        let navigate = move |next_id: PageId| {
+            session.act(DashboardAction::Page(next_id));
+            session.act(DashboardAction::Nav(false));
         };
         let change_workspace = move |next_id: &'static str| workspace_id.set(next_id);
-        let open_navigation = {
-            move |()| {
-                session.act(DashboardAction::Nav(true));
-                focus_later(SHEET_CLOSE);
-            }
+        let open_navigation = move |()| {
+            session.act(DashboardAction::Nav(true));
+            focus_later(SHEET_CLOSE);
         };
-        let close_navigation = {
-            move |()| {
-                session.act(DashboardAction::Nav(false));
-                focus_later(NAV_OPEN);
-            }
+        let close_navigation = move |()| {
+            session.act(DashboardAction::Nav(false));
+            focus_later(NAV_OPEN);
         };
-        let open_search_from_keys = {
-            move |event: KeyDownEvent| {
-                if !is_search_shortcut(&event) {
-                    return;
-                }
-                prevent_default();
-                is_search_open.toggle();
+        let open_search_from_keys = move |event: KeyDownEvent| {
+            if !is_search_shortcut(&event) {
+                return;
             }
+            prevent_default();
+            is_search_open.toggle();
         };
         html::tag()
             .look(

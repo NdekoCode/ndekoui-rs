@@ -70,100 +70,88 @@ impl RenderOnce for Settings06 {
 
         let reveal = { move |id: LicenseId| session.act(LicenseAction::RevealToggled { id }) };
 
-        let copy = {
-            move |license: License| {
-                let text = key_text_of(&license.groups);
-                let id = license.id;
-                spawn({
-                    let session = session;
-                    let timeouts = timeouts;
-                    async move {
-                        let has_written = write_text(text).await;
-                        if !has_written {
-                            session.act(LicenseAction::CopyFailed);
-                            return;
-                        }
-                        session.act(LicenseAction::Copied { id });
-                        timeouts.schedule(move || session.act(LicenseAction::CopyFaded), COPIED_MS);
+        let copy = move |license: License| {
+            let text = key_text_of(&license.groups);
+            let id = license.id;
+            spawn({
+                let session = session;
+                let timeouts = timeouts;
+                async move {
+                    let has_written = write_text(text).await;
+                    if !has_written {
+                        session.act(LicenseAction::CopyFailed);
+                        return;
                     }
-                });
-            }
-        };
-
-        let toggle_regenerate = {
-            move |id: LicenseId| {
-                let current = session.state();
-                let action = LicenseAction::RegenerateToggled { id };
-                let after = reducer(&current, &action);
-                session.act(action);
-                if after.confirming_id == Some(id) {
-                    let selector = keep_key_of(id);
-                    focus_later(&selector);
+                    session.act(LicenseAction::Copied { id });
+                    timeouts.schedule(move || session.act(LicenseAction::CopyFaded), COPIED_MS);
                 }
+            });
+        };
+
+        let toggle_regenerate = move |id: LicenseId| {
+            let current = session.state();
+            let action = LicenseAction::RegenerateToggled { id };
+            let after = reducer(&current, &action);
+            session.act(action);
+            if after.confirming_id == Some(id) {
+                let selector = keep_key_of(id);
+                focus_later(&selector);
             }
         };
 
-        let keep = {
-            move |_: ()| {
-                let id = session.state().confirming_id;
-                session.act(LicenseAction::RegenerateCancelled);
-                if let Some(id) = id {
-                    let selector = regenerate_of(id);
-                    focus_later(&selector);
-                }
-            }
-        };
-
-        let bring_machines_back = {
-            move |id: LicenseId, used: u32, round: u32| {
-                let returns = returns_of(used);
-                let mut wait = 0;
-                for (count, gap) in returns.into_iter().zip(RETURN_GAPS_MS) {
-                    wait += gap;
-                    let action = LicenseAction::Activated {
-                        id,
-                        used: count,
-                        round,
-                    };
-                    timeouts.schedule(
-                        {
-                            let session = session;
-                            move || session.act(action)
-                        },
-                        wait,
-                    );
-                }
-            }
-        };
-
-        let confirm = {
-            move |id: LicenseId| {
-                let current = session.state();
-                let Some(license) = license_of(&current, id) else {
-                    return;
-                };
-                let made = current.made.of(id);
-                let round = made + 1;
-                session.act(LicenseAction::RegenerateConfirmed { id });
+        let keep = move |_: ()| {
+            let id = session.state().confirming_id;
+            session.act(LicenseAction::RegenerateCancelled);
+            if let Some(id) = id {
                 let selector = regenerate_of(id);
                 focus_later(&selector);
-                let issue = {
-                    let bring_machines_back = bring_machines_back;
-                    let session = session;
-                    move || {
-                        session.act(LicenseAction::Regenerated { id });
-                        bring_machines_back(id, license.used, round);
-                    }
-                };
-                timeouts.schedule(issue, REGENERATE_MS);
             }
         };
 
-        let replay = {
-            move |_: ()| {
-                timeouts.clear_all();
-                session.restart();
+        let bring_machines_back = move |id: LicenseId, used: u32, round: u32| {
+            let returns = returns_of(used);
+            let mut wait = 0;
+            for (count, gap) in returns.into_iter().zip(RETURN_GAPS_MS) {
+                wait += gap;
+                let action = LicenseAction::Activated {
+                    id,
+                    used: count,
+                    round,
+                };
+                timeouts.schedule(
+                    {
+                        let session = session;
+                        move || session.act(action)
+                    },
+                    wait,
+                );
             }
+        };
+
+        let confirm = move |id: LicenseId| {
+            let current = session.state();
+            let Some(license) = license_of(&current, id) else {
+                return;
+            };
+            let made = current.made.of(id);
+            let round = made + 1;
+            session.act(LicenseAction::RegenerateConfirmed { id });
+            let selector = regenerate_of(id);
+            focus_later(&selector);
+            let issue = {
+                let bring_machines_back = bring_machines_back;
+                let session = session;
+                move || {
+                    session.act(LicenseAction::Regenerated { id });
+                    bring_machines_back(id, license.used, round);
+                }
+            };
+            timeouts.schedule(issue, REGENERATE_MS);
+        };
+
+        let replay = move |_: ()| {
+            timeouts.clear_all();
+            session.restart();
         };
 
         ClockGate::new().is_active(session.is_in_view()).child(

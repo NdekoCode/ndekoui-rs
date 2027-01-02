@@ -165,13 +165,11 @@ fn use_save_state(window: &mut Window, cx: &mut App) -> (SaveState, impl Fn() + 
     let state = use_signal(window, cx, || SaveState::Idle);
     let timer = use_hook(window, cx, || CopyValue::new(None::<Task>));
     use_drop(window, cx, move || stop(timer));
-    let save = {
-        move || {
-            stop(timer);
-            state.set(SaveState::Saving);
-            let task = spawn(finish_saving(state, timer));
-            timer.set(Some(task));
-        }
+    let save = move || {
+        stop(timer);
+        state.set(SaveState::Saving);
+        let task = spawn(finish_saving(state, timer));
+        timer.set(Some(task));
     };
     (state(), save)
 }
@@ -285,12 +283,10 @@ impl RenderOnce for Notification30 {
         let enabled_count_label = enabled_count_label_of(enabled_count);
         let save_label = save_label_of(save_state);
         let swap_key = is_saving.to_string();
-        let toggle = {
-            move |(kind, is_enabled): (NotificationKind, bool)| {
-                let next = with_kind(*enabled.peek(), kind, is_enabled);
-                enabled.set(next);
-                save();
-            }
+        let toggle = move |(kind, is_enabled): (NotificationKind, bool)| {
+            let next = with_kind(*enabled.peek(), kind, is_enabled);
+            enabled.set(next);
+            save();
         };
         div()
             .look(panel_look())

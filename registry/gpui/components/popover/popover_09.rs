@@ -177,13 +177,11 @@ impl RenderOnce for Popover09 {
         let step_rows = step_swap.rows();
         let label_swap = use_swap(window, cx, &is_last_step, |is_last: &bool| *is_last);
         let label_rows = label_swap.rows();
-        let restart_when_opening = {
-            move |(is_open, _reason): (bool, OpenChangeReason)| {
-                if !is_open {
-                    return;
-                }
-                step_index.set(0);
+        let restart_when_opening = move |(is_open, _reason): (bool, OpenChangeReason)| {
+            if !is_open {
+                return;
             }
+            step_index.set(0);
         };
         let show_next_step = move |_| {
             if is_last_step {

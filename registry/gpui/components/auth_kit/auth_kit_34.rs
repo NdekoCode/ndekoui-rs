@@ -233,32 +233,28 @@ impl RenderOnce for AuthKit34 {
         let rules = rules_of(&next.read(), &current.read());
         let is_weak = !passes_all(rules);
         let has_error = current_error.read().is_some();
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = current_problem_of(&current.peek());
-                let has_problem = problem.is_some();
-                current_error.set(problem);
-                let is_editing = *phase.peek() == Phase::Editing;
-                let can_save = !has_problem && !is_weak && is_editing;
-                if can_save {
-                    phase.set(Phase::Saving);
-                    timeouts.schedule(
-                        {
-                            let phase = phase;
-                            move || phase.set(Phase::Saved)
-                        },
-                        SAVE_MS,
-                    );
-                }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let problem = current_problem_of(&current.peek());
+            let has_problem = problem.is_some();
+            current_error.set(problem);
+            let is_editing = *phase.peek() == Phase::Editing;
+            let can_save = !has_problem && !is_weak && is_editing;
+            if can_save {
+                phase.set(Phase::Saving);
+                timeouts.schedule(
+                    {
+                        let phase = phase;
+                        move || phase.set(Phase::Saved)
+                    },
+                    SAVE_MS,
+                );
             }
         };
-        let restart = {
-            move |_: ClickEvent| {
-                current.set(String::new());
-                next.set(String::new());
-                phase.set(Phase::Editing);
-            }
+        let restart = move |_: ClickEvent| {
+            current.set(String::new());
+            next.set(String::new());
+            phase.set(Phase::Editing);
         };
         let step = Drawing::new({
             move || {

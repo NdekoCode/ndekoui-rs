@@ -534,50 +534,44 @@ impl RenderOnce for AuthKit38 {
         let is_enabled = test() == Test::Enabled;
         let is_running = test() == Test::Running;
 
-        let forward = {
-            move |_: FormEvent| {
-                prevent_default();
-                let position = *step.peek();
-                if position == 3 {
-                    let found = problems_of(*protocol.peek(), &values.peek());
-                    let can_go = has_none(&found);
-                    problems.set(found);
-                    if !can_go {
-                        return;
-                    }
-                }
-                if position < LAST_STEP {
-                    step.set(position + 1);
+        let forward = move |_: FormEvent| {
+            prevent_default();
+            let position = *step.peek();
+            if position == 3 {
+                let found = problems_of(*protocol.peek(), &values.peek());
+                let can_go = has_none(&found);
+                problems.set(found);
+                if !can_go {
                     return;
                 }
-                if is_proven(*test.peek()) {
-                    test.set(Test::Enabled);
-                    toast::success("Single sign-on is on", ToastOptions::new());
-                    return;
-                }
-                test.set(Test::Running);
-                timeouts.schedule(
-                    {
-                        let test = test;
-                        move || test.set(Test::Passed)
-                    },
-                    TEST_MS,
-                );
             }
+            if position < LAST_STEP {
+                step.set(position + 1);
+                return;
+            }
+            if is_proven(*test.peek()) {
+                test.set(Test::Enabled);
+                toast::success("Single sign-on is on", ToastOptions::new());
+                return;
+            }
+            test.set(Test::Running);
+            timeouts.schedule(
+                {
+                    let test = test;
+                    move || test.set(Test::Passed)
+                },
+                TEST_MS,
+            );
         };
-        let back = {
-            move |_: ClickEvent| {
-                timeouts.clear_all();
-                test.set(Test::Untested);
-                let position = *step.peek();
-                step.set(position - 1);
-            }
+        let back = move |_: ClickEvent| {
+            timeouts.clear_all();
+            test.set(Test::Untested);
+            let position = *step.peek();
+            step.set(position - 1);
         };
-        let turn_off = {
-            move |_: ClickEvent| {
-                test.set(Test::Untested);
-                step.set(1);
-            }
+        let turn_off = move |_: ClickEvent| {
+            test.set(Test::Untested);
+            step.set(1);
         };
         let content = Drawing::new({
             move || match current {

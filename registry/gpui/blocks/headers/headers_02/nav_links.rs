@@ -199,15 +199,13 @@ impl RenderOnce for NavLinks {
         let presence = use_presence(window, cx, is_hovering, highlight_motion_of(is_still));
         let layout_transition = layout_transition_of(is_still);
         let group = use_travel_group(window, cx);
-        let highlight = {
-            move |id: &'static str| {
-                let is_shown = presence.is_mounted();
-                if !is_shown {
-                    *round.write() += 1;
-                }
-                drawn.set(Some(id));
-                hovered.set(Some(id));
+        let highlight = move |id: &'static str| {
+            let is_shown = presence.is_mounted();
+            if !is_shown {
+                *round.write() += 1;
             }
+            drawn.set(Some(id));
+            hovered.set(Some(id));
         };
         let is_shown = presence.is_mounted();
         let drawn_id = drawn();

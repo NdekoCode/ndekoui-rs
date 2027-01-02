@@ -179,17 +179,13 @@ impl RenderOnce for AuthKit33 {
         let timeouts = use_timeouts(window, cx);
         let current = accesses();
         let open = open_count_of(&current);
-        let settle = {
-            move || {
-                let next = all_settled(*accesses.peek());
-                accesses.set(next);
-            }
+        let settle = move || {
+            let next = all_settled(*accesses.peek());
+            accesses.set(next);
         };
-        let revoke = {
-            move |index: usize| {
-                accesses.write()[index] = Access::Revoking;
-                timeouts.schedule(settle, REVOKE_MS);
-            }
+        let revoke = move |index: usize| {
+            accesses.write()[index] = Access::Revoking;
+            timeouts.schedule(settle, REVOKE_MS);
         };
         let revoke_all = move |_: ClickEvent| {
             let next = all_revoking(*accesses.peek());

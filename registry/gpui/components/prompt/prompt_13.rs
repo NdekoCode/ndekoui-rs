@@ -934,66 +934,58 @@ impl RenderOnce for SlashComposer {
         let spoken_notice = spoken_unless(shows_unfocused, &notice_text).to_string();
         use_active_row_in_view(window, cx, &list_id, active_descendant.clone());
 
-        let move_by = {
-            move |step: isize| {
-                let found = current_matches();
-                let ids = ids_of(&found);
-                let active = current_active();
-                let current = ids.iter().position(|id| Some(id) == active.as_ref());
-                let Some(next) = wrapped_index_of(current, step, ids.len()) else {
-                    return;
-                };
-                let Some(entry) = found.get(next) else {
-                    return;
-                };
-                highlighted_id.set(Some(entry.id));
+        let move_by = move |step: isize| {
+            let found = current_matches();
+            let ids = ids_of(&found);
+            let active = current_active();
+            let current = ids.iter().position(|id| Some(id) == active.as_ref());
+            let Some(next) = wrapped_index_of(current, step, ids.len()) else {
+                return;
+            };
+            let Some(entry) = found.get(next) else {
+                return;
+            };
+            highlighted_id.set(Some(entry.id));
+        };
+        let pick = move |picked: SlashCommand| {
+            command.set(Some(picked));
+            value.set(String::new());
+            highlighted_id.set(None);
+            is_dismissed.set(false);
+            notice.set(format!(
+                "/{} chosen, {} comes next",
+                picked.name, picked.argument
+            ));
+        };
+        let pick_highlighted = move || {
+            let found = current_matches();
+            let active = current_active();
+            let mut entries = found.iter();
+            let picked = entries.find(|entry| Some(entry.id) == active.as_deref());
+            if let Some(picked) = picked.copied() {
+                pick(picked);
             }
         };
-        let pick = {
-            move |picked: SlashCommand| {
-                command.set(Some(picked));
-                value.set(String::new());
-                highlighted_id.set(None);
-                is_dismissed.set(false);
-                notice.set(format!(
-                    "/{} chosen, {} comes next",
-                    picked.name, picked.argument
-                ));
+        let send = move || {
+            if !has_content {
+                return;
             }
-        };
-        let pick_highlighted = {
-            move || {
-                let found = current_matches();
-                let active = current_active();
-                let mut entries = found.iter();
-                let picked = entries.find(|entry| Some(entry.id) == active.as_deref());
-                if let Some(picked) = picked.copied() {
-                    pick(picked);
+            if is_missing {
+                nudges.with_mut(|count| *count += 1);
+                if let Some(chosen) = chosen {
+                    notice.set(format!("/{} needs {}", chosen.name, chosen.argument));
                 }
+                return;
             }
-        };
-        let send = {
-            move || {
-                if !has_content {
-                    return;
-                }
-                if is_missing {
-                    nudges.with_mut(|count| *count += 1);
-                    if let Some(chosen) = chosen {
-                        notice.set(format!("/{} needs {}", chosen.name, chosen.argument));
-                    }
-                    return;
-                }
-                let typed = value.cloned();
-                let argument = typed.trim().to_string();
-                on_send.call(SlashMessage {
-                    command: chosen,
-                    argument,
-                });
-                command.set(None);
-                value.set(String::new());
-                notice.set("Sent".to_string());
-            }
+            let typed = value.cloned();
+            let argument = typed.trim().to_string();
+            on_send.call(SlashMessage {
+                command: chosen,
+                argument,
+            });
+            command.set(None);
+            value.set(String::new());
+            notice.set("Sent".to_string());
         };
         let pick_callback = use_callback(window, cx, move |()| pick_highlighted());
         let send_callback = use_callback(window, cx, {
@@ -1005,32 +997,28 @@ impl RenderOnce for SlashComposer {
             pick_highlighted: pick_callback,
             send: send_callback,
         }));
-        let take_command_back = {
-            move || {
-                let Some(chosen) = chosen else {
-                    return;
-                };
-                command.set(None);
-                value.set(format!("/{}", chosen.name));
-                is_dismissed.set(false);
-                notice.set(format!("/{} taken back", chosen.name));
-            }
+        let take_command_back = move || {
+            let Some(chosen) = chosen else {
+                return;
+            };
+            command.set(None);
+            value.set(format!("/{}", chosen.name));
+            is_dismissed.set(false);
+            notice.set(format!("/{} taken back", chosen.name));
         };
-        let change_value = {
-            move |event: FormEvent| {
-                let next = event.value();
-                is_dismissed.set(false);
-                if has_command {
-                    value.set(next);
-                    return;
-                }
-                let Some((typed_command, rest)) = typed_command_of(&next) else {
-                    value.set(next);
-                    return;
-                };
-                command.set(Some(typed_command));
-                value.set(rest);
+        let change_value = move |event: FormEvent| {
+            let next = event.value();
+            is_dismissed.set(false);
+            if has_command {
+                value.set(next);
+                return;
             }
+            let Some((typed_command, rest)) = typed_command_of(&next) else {
+                value.set(next);
+                return;
+            };
+            command.set(Some(typed_command));
+            value.set(rest);
         };
         let handle_keys = {
             let send = send.clone();
@@ -1363,23 +1351,21 @@ impl RenderOnce for Prompt13 {
         let pressed_now = pressed.cloned();
         let pressed_key = list_key_of(pressed_now);
         let is_send_pressed = pressed_now == Some(DemoPress::Send);
-        let note_sent = {
-            move |message: SlashMessage| {
-                let Some(sent_command) = message.command else {
-                    return;
-                };
-                next_sent_id.with_mut(|id| *id += 1);
-                let entry = SentEntry {
-                    id: next_sent_id.cloned(),
-                    command: sent_command,
-                    argument: message.argument,
-                };
-                sent.with_mut(|current| {
-                    current.push(entry);
-                    let extra = current.len().saturating_sub(MAX_SENT);
-                    current.drain(..extra);
-                });
-            }
+        let note_sent = move |message: SlashMessage| {
+            let Some(sent_command) = message.command else {
+                return;
+            };
+            next_sent_id.with_mut(|id| *id += 1);
+            let entry = SentEntry {
+                id: next_sent_id.cloned(),
+                command: sent_command,
+                argument: message.argument,
+            };
+            sent.with_mut(|current| {
+                current.push(entry);
+                let extra = current.len().saturating_sub(MAX_SENT);
+                current.drain(..extra);
+            });
         };
         let first_typing = TypingOptions {
             start_after: 1500.0,

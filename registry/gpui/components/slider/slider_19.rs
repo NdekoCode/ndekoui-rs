@@ -55,13 +55,11 @@ impl RenderOnce for Slider19 {
         let value_3 = input_values()[1].clone();
         let commit_input =
             { move |index: usize| slider.validate_and_update_value(&input_values()[index], index) };
-        let commit_on_enter = {
-            move |event: KeyDownEvent, index: usize| {
-                if html::key_of(&event).to_string() != "Enter" {
-                    return;
-                }
-                commit_input(index);
+        let commit_on_enter = move |event: KeyDownEvent, index: usize| {
+            if html::key_of(&event).to_string() != "Enter" {
+                return;
             }
+            commit_input(index);
         };
         div()
             .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())

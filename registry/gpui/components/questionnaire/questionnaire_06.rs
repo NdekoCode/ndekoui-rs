@@ -188,26 +188,20 @@ impl RenderOnce for EntryRow {
             ..
         } = self;
 
-        let start = {
-            move |_: ClickEvent| {
-                review.write().edit(index);
-                focus_on(&field_id_of(&base.peek(), index));
-            }
+        let start = move |_: ClickEvent| {
+            review.write().edit(index);
+            focus_on(&field_id_of(&base.peek(), index));
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                review.write().keep();
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            review.write().keep();
+            focus_on(&button_id_of(&base.peek(), index));
+        };
+        let press_key = move |event: KeyDownEvent| {
+            if html::key_of(&event).to_string() == "Escape" {
+                stop_propagation();
+                review.write().cancel();
                 focus_on(&button_id_of(&base.peek(), index));
-            }
-        };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event).to_string() == "Escape" {
-                    stop_propagation();
-                    review.write().cancel();
-                    focus_on(&button_id_of(&base.peek(), index));
-                }
             }
         };
         div()

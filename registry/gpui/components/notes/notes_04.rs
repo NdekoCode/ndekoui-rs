@@ -251,15 +251,13 @@ impl RenderOnce for Notes04 {
         let toggle = { move |id: u32| toggle_task(&mut tasks.write(), id) };
         let rename = { move |(id, text): (u32, String)| rename_task(&mut tasks.write(), id, text) };
         let remove = { move |id: u32| tasks.write().retain(|task| task.id != id) };
-        let add = {
-            move |_: FormEvent| {
-                prevent_default();
-                let text = std::mem::take(&mut *draft.write());
-                if text.trim().is_empty() {
-                    return;
-                }
-                add_task(&mut tasks.write(), &text);
+        let add = move |_: FormEvent| {
+            prevent_default();
+            let text = std::mem::take(&mut *draft.write());
+            if text.trim().is_empty() {
+                return;
             }
+            add_task(&mut tasks.write(), &text);
         };
         div()
             .look(cn([

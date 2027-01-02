@@ -58,11 +58,9 @@ impl RenderOnce for Slider10 {
         let strength = use_signal(window, cx, || INITIAL_STRENGTH);
         let slider_value = vec![strength()];
         let thumb_labels = vec!["Noise reduction".to_string()];
-        let change_strength = {
-            move |values: Vec<f64>| {
-                let next_strength = first_value_of(&values);
-                strength.set(next_strength);
-            }
+        let change_strength = move |values: Vec<f64>| {
+            let next_strength = first_value_of(&values);
+            strength.set(next_strength);
         };
         let render_strength = move |_index: usize| {
             SliderThumbValue::new()

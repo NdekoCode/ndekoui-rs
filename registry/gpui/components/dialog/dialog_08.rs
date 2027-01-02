@@ -42,11 +42,9 @@ impl RenderOnce for Dialog08 {
             button_variants(ButtonVariant::Destructive, ButtonSize::Lg),
             Look::new().flex_1(),
         ]);
-        let clear_on_open = {
-            move |open: bool| {
-                if open {
-                    typed_name.set("".to_string());
-                }
+        let clear_on_open = move |open: bool| {
+            if open {
+                typed_name.set("".to_string());
             }
         };
         let update_typed_name = { move |value: String| typed_name.set(value.clone()) };

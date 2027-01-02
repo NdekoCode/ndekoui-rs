@@ -143,12 +143,10 @@ impl RenderOnce for GroupFoot {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { id, query, .. } = self;
 
-        let add_group = {
-            move |_: ClickEvent| {
-                let mut query = query.write();
-                let group = query.add_group(id, true);
-                query.add_rule(group, Rule::new(Field::Town));
-            }
+        let add_group = move |_: ClickEvent| {
+            let mut query = query.write();
+            let group = query.add_group(id, true);
+            query.add_rule(group, Rule::new(Field::Town));
         };
         div()
             .look(Look::new().flex().flex_wrap().items_center().gap_1())

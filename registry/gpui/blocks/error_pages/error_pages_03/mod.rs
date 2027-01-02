@@ -166,21 +166,17 @@ impl RenderOnce for ErrorPages03 {
                 on_cleanup(move || timer.clear());
             }
         });
-        let submit = {
-            move |()| {
-                let email = session.state().email;
-                let is_refused = error_of(&email).is_some();
-                session.act(NotifyAction::Submitted);
-                if is_refused {
-                    focus_later(FIELD);
-                }
-            }
-        };
-        let edit = {
-            move |()| {
-                session.act(NotifyAction::Edited);
+        let submit = move |()| {
+            let email = session.state().email;
+            let is_refused = error_of(&email).is_some();
+            session.act(NotifyAction::Submitted);
+            if is_refused {
                 focus_later(FIELD);
             }
+        };
+        let edit = move |()| {
+            session.act(NotifyAction::Edited);
+            focus_later(FIELD);
         };
         let paused = paused_unless(is_in_view);
         let own_pulse_look = cn([pulse_look(), paused]);

@@ -190,14 +190,12 @@ impl RenderOnce for TeamSections03 {
         }
         let options = AutoplayOptions::new().loop_after(0.0);
         let autoplay = use_autoplay(window, cx, steps, options);
-        let pick = {
-            move |member_id: String| {
-                let Some(picked) = member_index_of(&member_id) else {
-                    return;
-                };
-                active_index.set(picked);
-                message.set(spoken_member_of(picked));
-            }
+        let pick = move |member_id: String| {
+            let Some(picked) = member_index_of(&member_id) else {
+                return;
+            };
+            active_index.set(picked);
+            message.set(spoken_member_of(picked));
         };
         let shown = [index];
         let profiles = use_presence_list(

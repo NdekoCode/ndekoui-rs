@@ -203,29 +203,25 @@ impl RenderOnce for Composer {
         let recording = store.read().recording;
         let is_empty = draft.trim().is_empty();
         let is_room = place == Place::Room;
-        let send = {
-            move || {
-                act(store, |chat| {
-                    chat.send(place);
-                });
-            }
+        let send = move || {
+            act(store, |chat| {
+                chat.send(place);
+            });
         };
-        let press = {
-            move |event: KeyDownEvent| {
-                let modifiers = event.keystroke.modifiers;
-                if !modifiers.alt {
-                    hold_typing(&event);
-                }
-                let is_writing = modifiers.shift || html::is_composing(&event);
-                let sends = html::key_of(&event) == WebKey::Enter && !is_writing;
-                let closes = html::key_of(&event) == WebKey::Escape && place == Place::Thread;
-                if closes {
-                    close_thread(store);
-                }
-                if sends {
-                    prevent_default();
-                    send();
-                }
+        let press = move |event: KeyDownEvent| {
+            let modifiers = event.keystroke.modifiers;
+            if !modifiers.alt {
+                hold_typing(&event);
+            }
+            let is_writing = modifiers.shift || html::is_composing(&event);
+            let sends = html::key_of(&event) == WebKey::Enter && !is_writing;
+            let closes = html::key_of(&event) == WebKey::Escape && place == Place::Thread;
+            if closes {
+                close_thread(store);
+            }
+            if sends {
+                prevent_default();
+                send();
             }
         };
         if let Some(seconds) = recording.filter(|_| is_room) {

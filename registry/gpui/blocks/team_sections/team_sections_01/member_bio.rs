@@ -110,11 +110,9 @@ impl RenderOnce for MemberBio {
 
         let bio_id = use_id(window, cx);
         let can_expand = use_signal(window, cx, || true);
-        let measure = {
-            move |event: ResizeEvent| {
-                let Ok(whole) = event.get_border_box_size();
-                can_expand.set(whole.height > CUT_HEIGHT + 1.0);
-            }
+        let measure = move |event: ResizeEvent| {
+            let Ok(whole) = event.get_border_box_size();
+            can_expand.set(whole.height > CUT_HEIGHT + 1.0);
         };
         let shows_toggle = can_expand() || is_open;
         let text_look = cn([bio_look(), clamp_of(is_open)]);

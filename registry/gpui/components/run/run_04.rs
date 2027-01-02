@@ -453,11 +453,9 @@ impl RenderOnce for CommandBlock {
         let copy_text = copy_text_of(&command);
         let copy_label = format!("Copy {} and its output", command.command);
         let rerun_label = format!("Run {} again", command.command);
-        let toggle_fold = {
-            move |_: ClickEvent| {
-                let next = !is_expanded();
-                is_expanded.set(next);
-            }
+        let toggle_fold = move |_: ClickEvent| {
+            let next = !is_expanded();
+            is_expanded.set(next);
         };
         let rerun = move |_: ClickEvent| {
             is_expanded.set(false);
@@ -1225,65 +1223,57 @@ impl RenderOnce for Run04 {
         let can_replay = is_over && !is_autoplaying;
         let is_approve_pressed = session.pressed() == Some("run");
         let scripted_id = state.scripted_id;
-        let stream = {
-            move |id: &'static str| {
-                let Some(spec) = spec_of(id) else {
-                    return;
-                };
-                let ends = batch_ends_of(spec.lines.len());
-                for (index, count) in ends.iter().copied().enumerate() {
-                    let batch_number = index + 1;
-                    let print_delay = BATCH_MS * batch_number as u64;
-                    let print = ShellAction::Print {
-                        id,
-                        count,
-                        by: Source::Hand,
-                    };
-                    timeouts.schedule(
-                        {
-                            let session = session;
-                            move || session.act(print)
-                        },
-                        print_delay,
-                    );
-                }
-                let print_time = BATCH_MS * ends.len() as u64;
-                let exit_delay = print_time + SETTLE_MS;
-                let exit = ShellAction::Exit {
+        let stream = move |id: &'static str| {
+            let Some(spec) = spec_of(id) else {
+                return;
+            };
+            let ends = batch_ends_of(spec.lines.len());
+            for (index, count) in ends.iter().copied().enumerate() {
+                let batch_number = index + 1;
+                let print_delay = BATCH_MS * batch_number as u64;
+                let print = ShellAction::Print {
                     id,
+                    count,
                     by: Source::Hand,
                 };
                 timeouts.schedule(
                     {
                         let session = session;
-                        move || session.act(exit)
+                        move || session.act(print)
                     },
-                    exit_delay,
+                    print_delay,
                 );
             }
+            let print_time = BATCH_MS * ends.len() as u64;
+            let exit_delay = print_time + SETTLE_MS;
+            let exit = ShellAction::Exit {
+                id,
+                by: Source::Hand,
+            };
+            timeouts.schedule(
+                {
+                    let session = session;
+                    move || session.act(exit)
+                },
+                exit_delay,
+            );
         };
-        let approve = {
-            move |id: &'static str| {
-                let is_scripted = scripted_id == Some(id);
-                session.act(ShellAction::Approve(id));
-                if !is_scripted {
-                    stream(id);
-                }
+        let approve = move |id: &'static str| {
+            let is_scripted = scripted_id == Some(id);
+            session.act(ShellAction::Approve(id));
+            if !is_scripted {
+                stream(id);
             }
         };
-        let rerun_command = {
-            move |id: &'static str| {
-                session.act(ShellAction::Rerun(id));
-                if !needs_approval(id) {
-                    stream(id);
-                }
+        let rerun_command = move |id: &'static str| {
+            session.act(ShellAction::Rerun(id));
+            if !needs_approval(id) {
+                stream(id);
             }
         };
-        let replay = {
-            move |()| {
-                timeouts.clear_all();
-                session.restart();
-            }
+        let replay = move |()| {
+            timeouts.clear_all();
+            session.restart();
         };
         let kept = use_kept_height(window, cx);
         div()

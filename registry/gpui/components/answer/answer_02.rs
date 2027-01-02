@@ -798,14 +798,12 @@ impl RenderOnce for GroundedAnswer {
         let active_id = hovered.or(pinned);
         let active_sentence = sentence_of(active_id);
         let announcement = announcement_of(active_sentence);
-        let unpin_on_escape = {
-            move |event: KeyDownEvent| {
-                let is_escape = html::key_of(&event) == WebKey::Escape;
-                let has_pin = pinned_id.peek().is_some();
-                if is_escape && has_pin {
-                    prevent_default();
-                    pinned_id.set(None);
-                }
+        let unpin_on_escape = move |event: KeyDownEvent| {
+            let is_escape = html::key_of(&event) == WebKey::Escape;
+            let has_pin = pinned_id.peek().is_some();
+            if is_escape && has_pin {
+                prevent_default();
+                pinned_id.set(None);
             }
         };
         let looks = cn([Look::new().container(), look]);

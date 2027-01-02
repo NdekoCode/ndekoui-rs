@@ -175,12 +175,10 @@ impl RenderOnce for Meetings {
             .filter_map(|id| recorder.meeting_of(*id).cloned())
             .collect();
         let is_busy = recorder.phase != Phase::Idle;
-        let press = {
-            move |event: KeyDownEvent| {
-                hold_typing(&event);
-                if html::key_of(&event) == WebKey::Escape {
-                    act(store, |recorder| recorder.query = String::new());
-                }
+        let press = move |event: KeyDownEvent| {
+            hold_typing(&event);
+            if html::key_of(&event) == WebKey::Escape {
+                act(store, |recorder| recorder.query = String::new());
             }
         };
         div()

@@ -133,24 +133,20 @@ impl RenderOnce for UserMenu09 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_open = use_signal(window, cx, || false);
         let last = use_signal(window, cx, || REST_HINT);
-        let run = {
-            move |action: &'static Action| {
-                last.set(action.done);
-                is_open.set(false);
-            }
+        let run = move |action: &'static Action| {
+            last.set(action.done);
+            is_open.set(false);
         };
-        let follow_keys = {
-            move |event: KeyDownEvent| {
-                if !event.keystroke.modifiers.shift {
-                    return;
-                }
-                let Some(action) = action_for(&html::key_of(&event).to_string()) else {
-                    return;
-                };
-                prevent_default();
-                stop_propagation();
-                run(action);
+        let follow_keys = move |event: KeyDownEvent| {
+            if !event.keystroke.modifiers.shift {
+                return;
             }
+            let Some(action) = action_for(&html::key_of(&event).to_string()) else {
+                return;
+            };
+            prevent_default();
+            stop_propagation();
+            run(action);
         };
         html::tag()
             .look(Look::new().flex().w_full().max_w_64().flex_col().gap_2())

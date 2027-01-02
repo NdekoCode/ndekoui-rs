@@ -965,56 +965,46 @@ impl RenderOnce for InvitePopover {
         let current_draft = draft();
         let is_draft_blank = current_draft.trim().is_empty();
         let has_no_draft = current_draft.is_empty();
-        let focus_input = {
-            move || {
-                let Some(element) = input_ref() else {
-                    return;
-                };
-                spawn(async move {
-                    control::focus(&element);
-                });
-            }
+        let focus_input = move || {
+            let Some(element) = input_ref() else {
+                return;
+            };
+            spawn(async move {
+                control::focus(&element);
+            });
         };
         let focus_id = input_id.clone();
         let focus_field = use_callback(window, cx, move |_: Option<InteractionType>| {
             let target_id = focus_id.clone();
             InitialFocusTarget::Element(target_id)
         });
-        let change_open = {
-            move |(next_open, _): (bool, OpenChangeReason)| {
-                if next_open {
-                    stop(timer);
-                    addresses.set(Vec::new());
-                    draft.set(String::new());
-                    send_state.set(SendState::Idle);
-                }
-                is_open.set(next_open);
-            }
-        };
-        let add_from_text = {
-            move |text: &str| {
-                let added = split_addresses(text);
-                let merged = merge_addresses(&addresses.peek(), &added);
-                addresses.set(merged);
-            }
-        };
-        let commit_draft = {
-            move || {
-                let typed = draft.peek().clone();
-                let typed = typed.trim();
-                if typed.is_empty() {
-                    return false;
-                }
-                add_from_text(typed);
+        let change_open = move |(next_open, _): (bool, OpenChangeReason)| {
+            if next_open {
+                stop(timer);
+                addresses.set(Vec::new());
                 draft.set(String::new());
-                true
+                send_state.set(SendState::Idle);
             }
+            is_open.set(next_open);
         };
-        let remove_address = {
-            move |email: String| {
-                addresses.with_mut(|current| current.retain(|item| *item != email));
-                focus_input();
+        let add_from_text = move |text: &str| {
+            let added = split_addresses(text);
+            let merged = merge_addresses(&addresses.peek(), &added);
+            addresses.set(merged);
+        };
+        let commit_draft = move || {
+            let typed = draft.peek().clone();
+            let typed = typed.trim();
+            if typed.is_empty() {
+                return false;
             }
+            add_from_text(typed);
+            draft.set(String::new());
+            true
+        };
+        let remove_address = move |email: String| {
+            addresses.with_mut(|current| current.retain(|item| *item != email));
+            focus_input();
         };
         let take_paste = use_callback(window, cx, {
             move |pasted: String| {
@@ -1040,90 +1030,82 @@ impl RenderOnce for InvitePopover {
                 let _ = script.send(());
             }
         });
-        let change_draft = {
-            move |event: FormEvent| {
-                let value = event.value();
-                draft.set(value);
-            }
+        let change_draft = move |event: FormEvent| {
+            let value = event.value();
+            draft.set(value);
         };
-        let handle_key_down = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                let is_enter = key == "Enter";
-                let sends_from_empty_line = is_enter && is_draft_blank;
-                if sends_from_empty_line {
-                    return;
-                }
-                let is_commit_key = COMMIT_KEYS.contains(&key.as_str());
-                if is_commit_key {
-                    let has_committed = commit_draft();
-                    let is_tab = key == "Tab";
-                    let keeps_tab_moving = is_tab && !has_committed;
-                    if !keeps_tab_moving {
-                        prevent_default();
-                    }
-                    return;
-                }
-                let is_backspace = key == "Backspace";
-                let takes_last_chip = is_backspace && has_no_draft;
-                if !takes_last_chip {
-                    return;
-                }
-                let Some(last_email) = last_email.clone() else {
-                    return;
-                };
-                remove_address(last_email);
+        let handle_key_down = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            let is_enter = key == "Enter";
+            let sends_from_empty_line = is_enter && is_draft_blank;
+            if sends_from_empty_line {
+                return;
             }
+            let is_commit_key = COMMIT_KEYS.contains(&key.as_str());
+            if is_commit_key {
+                let has_committed = commit_draft();
+                let is_tab = key == "Tab";
+                let keeps_tab_moving = is_tab && !has_committed;
+                if !keeps_tab_moving {
+                    prevent_default();
+                }
+                return;
+            }
+            let is_backspace = key == "Backspace";
+            let takes_last_chip = is_backspace && has_no_draft;
+            if !takes_last_chip {
+                return;
+            }
+            let Some(last_email) = last_email.clone() else {
+                return;
+            };
+            remove_address(last_email);
         };
         let commit_on_blur = move |_| {
             commit_draft();
         };
-        let deliver = {
-            move |queued: Vec<String>| {
-                let picked = *role.peek();
-                for email in &queued {
-                    on_invite.call((email.clone(), picked));
-                }
-                addresses.with_mut(|current| current.retain(|email| !queued.contains(email)));
+        let deliver = move |queued: Vec<String>| {
+            let picked = *role.peek();
+            for email in &queued {
+                on_invite.call((email.clone(), picked));
             }
+            addresses.with_mut(|current| current.retain(|email| !queued.contains(email)));
         };
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                let is_idle = *send_state.peek() == SendState::Idle;
-                if !is_idle {
-                    return;
-                }
-                let queued = new_emails.clone();
-                addresses.set(with_draft.clone());
-                draft.set(String::new());
-                if queued.is_empty() {
-                    return;
-                }
-                send_state.set(SendState::Sending);
-                restart(
-                    timer,
-                    {
-                        let deliver = deliver.clone();
-                        let is_open = is_open;
-                        let send_state = send_state;
-                        let timer = timer;
-                        move || {
-                            deliver(queued);
-                            send_state.set(SendState::Sent);
-                            restart(
-                                timer,
-                                {
-                                    let is_open = is_open;
-                                    move || is_open.set(false)
-                                },
-                                SENT_MS,
-                            );
-                        }
-                    },
-                    SENDING_MS,
-                );
+        let send = move |_: FormEvent| {
+            prevent_default();
+            let is_idle = *send_state.peek() == SendState::Idle;
+            if !is_idle {
+                return;
             }
+            let queued = new_emails.clone();
+            addresses.set(with_draft.clone());
+            draft.set(String::new());
+            if queued.is_empty() {
+                return;
+            }
+            send_state.set(SendState::Sending);
+            restart(
+                timer,
+                {
+                    let deliver = deliver.clone();
+                    let is_open = is_open;
+                    let send_state = send_state;
+                    let timer = timer;
+                    move || {
+                        deliver(queued);
+                        send_state.set(SendState::Sent);
+                        restart(
+                            timer,
+                            {
+                                let is_open = is_open;
+                                move || is_open.set(false)
+                            },
+                            SENT_MS,
+                        );
+                    }
+                },
+                SENDING_MS,
+            );
         };
         Popover::new()
             .open(is_open())

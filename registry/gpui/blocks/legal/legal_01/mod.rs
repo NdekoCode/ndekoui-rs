@@ -414,13 +414,11 @@ impl RenderOnce for Legal01 {
             document_id.set(id);
             bring_article_into_view();
         };
-        let pick_option = {
-            move |value: Option<String>| {
-                let Some(value) = value else {
-                    return;
-                };
-                open_document(value);
-            }
+        let pick_option = move |value: Option<String>| {
+            let Some(value) = value else {
+                return;
+            };
+            open_document(value);
         };
         let items = document_labels();
         let option_value = Some(current_id.to_string());

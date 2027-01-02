@@ -510,30 +510,28 @@ impl RenderOnce for HelpSearch {
         });
         use_drop(window, cx, move || stop_listening(script));
         let opened_list = list_id.clone();
-        let handle_keys = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event);
-                if key == WebKey::ArrowDown {
-                    prevent_default();
-                    on_move.call(1);
-                    return;
-                }
-                if key == WebKey::ArrowUp {
-                    prevent_default();
-                    on_move.call(-1);
-                    return;
-                }
-                if key == WebKey::Escape {
-                    prevent_default();
-                    on_escape.call(());
-                    return;
-                }
-                let is_enter = key == WebKey::Enter;
-                let opens = is_enter && is_listed;
-                if opens {
-                    prevent_default();
-                    open_active(&opened_list, active_index);
-                }
+        let handle_keys = move |event: KeyDownEvent| {
+            let key = html::key_of(&event);
+            if key == WebKey::ArrowDown {
+                prevent_default();
+                on_move.call(1);
+                return;
+            }
+            if key == WebKey::ArrowUp {
+                prevent_default();
+                on_move.call(-1);
+                return;
+            }
+            if key == WebKey::Escape {
+                prevent_default();
+                on_escape.call(());
+                return;
+            }
+            let is_enter = key == WebKey::Enter;
+            let opens = is_enter && is_listed;
+            if opens {
+                prevent_default();
+                open_active(&opened_list, active_index);
             }
         };
         let close_when_leaving = move |_: ()| {

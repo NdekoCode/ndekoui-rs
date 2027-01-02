@@ -116,13 +116,11 @@ impl RenderOnce for Button51 {
         let swap_rows = swap.rows();
         let row = use_presence(window, cx, has_file_name, row_variants);
         let remove_label = remove_label_of(&shown_name);
-        let remove_image = {
-            move |_| {
-                let Some(id) = image_id.clone() else {
-                    return;
-                };
-                actions.remove_file(&id);
-            }
+        let remove_image = move |_| {
+            let Some(id) = image_id.clone() else {
+                return;
+            };
+            actions.remove_file(&id);
         };
         div()
             .look(Look::new().flex().flex_col().items_center())

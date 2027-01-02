@@ -249,63 +249,49 @@ impl RenderOnce for Tour01 {
         let veil_place = use_signal(window, cx, Bounds::default);
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
-        let card_id = {
-            move || {
-                let base = base.peek();
-                format!("{}-card", *base)
-            }
+        let card_id = move || {
+            let base = base.peek();
+            format!("{}-card", *base)
         };
         let start_id = move || {
             let base = base.peek();
             format!("{}-start", *base)
         };
-        let settle_focus = {
-            move || {
-                if tour.peek().stop.is_some() {
-                    focus_on(&card_id());
-                    return;
-                }
-                focus_on(&start_id());
+        let settle_focus = move || {
+            if tour.peek().stop.is_some() {
+                focus_on(&card_id());
+                return;
             }
+            focus_on(&start_id());
         };
-        let go_on = {
-            move |_: ClickEvent| {
-                tour.write().go_on();
-                settle_focus();
-            }
+        let go_on = move |_: ClickEvent| {
+            tour.write().go_on();
+            settle_focus();
         };
-        let go_back = {
-            move |_: ClickEvent| {
-                tour.write().go_back();
-                settle_focus();
-            }
+        let go_back = move |_: ClickEvent| {
+            tour.write().go_back();
+            settle_focus();
         };
-        let leave = {
-            move |_: ClickEvent| {
-                tour.write().leave();
-                settle_focus();
-            }
+        let leave = move |_: ClickEvent| {
+            tour.write().leave();
+            settle_focus();
         };
-        let start = {
-            move |_: ClickEvent| {
-                tour.write().start();
-                settle_focus();
-            }
+        let start = move |_: ClickEvent| {
+            tour.write().start();
+            settle_focus();
         };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                if tour.peek().stop.is_none() {
-                    return;
-                }
-                match html::key_of(&event).to_string().as_str() {
-                    "ArrowRight" => tour.write().go_on(),
-                    "ArrowLeft" => tour.write().go_back(),
-                    "Escape" => tour.write().leave(),
-                    _ => return,
-                }
-                prevent_default();
-                settle_focus();
+        let press_key = move |event: KeyDownEvent| {
+            if tour.peek().stop.is_none() {
+                return;
             }
+            match html::key_of(&event).to_string().as_str() {
+                "ArrowRight" => tour.write().go_on(),
+                "ArrowLeft" => tour.write().go_back(),
+                "Escape" => tour.write().leave(),
+                _ => return,
+            }
+            prevent_default();
+            settle_focus();
         };
         html::tag()
             .look(

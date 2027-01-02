@@ -59,17 +59,15 @@ pub fn use_code_check(
     let code = use_signal(window, cx, String::new);
     let error = use_signal(window, cx, || None::<String>);
     let checking = use_signal(window, cx, || None::<String>);
-    let finish = {
-        move || {
-            let typed = checking.peek().clone();
-            checking.set(None);
-            let is_right = typed.as_deref() == Some(expected);
-            if is_right {
-                on_right();
-                return;
-            }
-            error.set(Some(MISMATCH.to_string()));
+    let finish = move || {
+        let typed = checking.peek().clone();
+        checking.set(None);
+        let is_right = typed.as_deref() == Some(expected);
+        if is_right {
+            on_right();
+            return;
         }
+        error.set(Some(MISMATCH.to_string()));
     };
     use_after(
         window,

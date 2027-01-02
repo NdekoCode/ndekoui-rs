@@ -117,11 +117,9 @@ impl RenderOnce for Domains {
         let domains = organization.read().domains.clone();
         let domain = organization.read().domain.clone();
         let error = organization.read().domain_error.clone();
-        let add = {
-            move |_: FormEvent| {
-                prevent_default();
-                organization.write().add_domain();
-            }
+        let add = move |_: FormEvent| {
+            prevent_default();
+            organization.write().add_domain();
         };
         div()
             .look(cn([

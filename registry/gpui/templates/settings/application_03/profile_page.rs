@@ -308,118 +308,88 @@ impl RenderOnce for ProfilePage {
             .iter()
             .map(|section| nav_item_of(section, &changed_keys))
             .collect();
-        let open_section = {
-            move |next_section: ProfileSectionId| {
-                section.set(next_section);
-                has_switched.set(true);
-            }
+        let open_section = move |next_section: ProfileSectionId| {
+            section.set(next_section);
+            has_switched.set(true);
         };
-        let save = {
-            move |()| {
-                let errors = settings.with_draft(errors_of);
-                let first_field = first_error_field_of(&errors);
-                shown_errors.set(errors);
-                let Some(first_field) = first_field else {
-                    settings.save();
-                    return;
-                };
-                let field_section = field_section_of(first_field);
-                if field_section != *section.peek() {
-                    open_section(field_section);
-                }
-                focus_field(first_field);
+        let save = move |()| {
+            let errors = settings.with_draft(errors_of);
+            let first_field = first_error_field_of(&errors);
+            shown_errors.set(errors);
+            let Some(first_field) = first_field else {
+                settings.save();
+                return;
+            };
+            let field_section = field_section_of(first_field);
+            if field_section != *section.peek() {
+                open_section(field_section);
             }
+            focus_field(first_field);
         };
-        let discard = {
-            move |()| {
-                settings.discard();
-                shown_errors.set(ProfileErrors::new());
-                photo_error.set(None);
-            }
+        let discard = move |()| {
+            settings.discard();
+            shown_errors.set(ProfileErrors::new());
+            photo_error.set(None);
         };
-        let change_photo = {
-            move |photo: String| {
-                change_field(settings, shown_errors, "photo", move |draft| {
-                    draft.photo = photo
-                });
-            }
+        let change_photo = move |photo: String| {
+            change_field(settings, shown_errors, "photo", move |draft| {
+                draft.photo = photo
+            });
         };
         let change_photo_error = { move |error: Option<String>| photo_error.set(error) };
-        let change_name = {
-            move |name: String| {
-                change_field(settings, shown_errors, "name", move |draft| {
-                    draft.name = name
-                });
-            }
+        let change_name = move |name: String| {
+            change_field(settings, shown_errors, "name", move |draft| {
+                draft.name = name
+            });
         };
-        let change_username = {
-            move |username: String| {
-                let lowered = username.to_lowercase();
-                change_field(settings, shown_errors, "username", move |draft| {
-                    draft.username = lowered;
-                });
-            }
+        let change_username = move |username: String| {
+            let lowered = username.to_lowercase();
+            change_field(settings, shown_errors, "username", move |draft| {
+                draft.username = lowered;
+            });
         };
-        let change_title = {
-            move |title: String| {
-                change_field(settings, shown_errors, "title", move |draft| {
-                    draft.title = title
-                });
-            }
+        let change_title = move |title: String| {
+            change_field(settings, shown_errors, "title", move |draft| {
+                draft.title = title
+            });
         };
-        let change_bio = {
-            move |bio: String| {
-                change_field(settings, shown_errors, "bio", move |draft| draft.bio = bio);
-            }
+        let change_bio = move |bio: String| {
+            change_field(settings, shown_errors, "bio", move |draft| draft.bio = bio);
         };
-        let change_email = {
-            move |email: String| {
-                change_field(settings, shown_errors, "email", move |draft| {
-                    draft.email = email
-                });
-            }
+        let change_email = move |email: String| {
+            change_field(settings, shown_errors, "email", move |draft| {
+                draft.email = email
+            });
         };
-        let change_phone = {
-            move |phone: String| {
-                change_field(settings, shown_errors, "phone", move |draft| {
-                    draft.phone = phone
-                });
-            }
+        let change_phone = move |phone: String| {
+            change_field(settings, shown_errors, "phone", move |draft| {
+                draft.phone = phone
+            });
         };
-        let change_show_email = {
-            move |show_email: bool| {
-                change_field(settings, shown_errors, "showEmail", move |draft| {
-                    draft.show_email = show_email;
-                });
-            }
+        let change_show_email = move |show_email: bool| {
+            change_field(settings, shown_errors, "showEmail", move |draft| {
+                draft.show_email = show_email;
+            });
         };
-        let change_language = {
-            move |language: &'static str| {
-                change_field(settings, shown_errors, "language", move |draft| {
-                    draft.language = language;
-                });
-            }
+        let change_language = move |language: &'static str| {
+            change_field(settings, shown_errors, "language", move |draft| {
+                draft.language = language;
+            });
         };
-        let change_time_zone = {
-            move |time_zone: &'static str| {
-                change_field(settings, shown_errors, "timeZone", move |draft| {
-                    draft.time_zone = time_zone;
-                });
-            }
+        let change_time_zone = move |time_zone: &'static str| {
+            change_field(settings, shown_errors, "timeZone", move |draft| {
+                draft.time_zone = time_zone;
+            });
         };
-        let change_week_start = {
-            move |week_start: &'static str| {
-                change_field(settings, shown_errors, "weekStart", move |draft| {
-                    draft.week_start = week_start;
-                });
-            }
+        let change_week_start = move |week_start: &'static str| {
+            change_field(settings, shown_errors, "weekStart", move |draft| {
+                draft.week_start = week_start;
+            });
         };
-        let change_time_format = {
-            move |time_format: &'static str| {
-                change_field(settings, shown_errors, "timeFormat", move |draft| {
-                    draft.time_format = time_format;
-                });
-            }
+        let change_time_format = move |time_format: &'static str| {
+            change_field(settings, shown_errors, "timeFormat", move |draft| {
+                draft.time_format = time_format;
+            });
         };
         let animates_in = has_switched();
         let bar = UnsavedBar::new(settings.status())

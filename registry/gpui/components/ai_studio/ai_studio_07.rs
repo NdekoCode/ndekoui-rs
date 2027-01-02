@@ -132,45 +132,39 @@ impl RenderOnce for AiStudio07 {
             }
         });
 
-        let draw_from = {
-            move |next: u32| {
-                seed.set(next);
-                seed_text.set(next.to_string());
-                picked.set(None);
-                shown.set(0);
-                is_running.set(true);
-            }
+        let draw_from = move |next: u32| {
+            seed.set(next);
+            seed_text.set(next.to_string());
+            picked.set(None);
+            shown.set(0);
+            is_running.set(true);
         };
-        let generate = {
-            move |_: FormEvent| {
-                prevent_default();
-                let typed = seed_from(&seed_text.peek());
-                let Some(typed) = typed else {
-                    return;
-                };
-                let is_busy = *is_running.peek();
-                let is_blank = prompt.peek().trim().is_empty();
-                if is_busy || is_blank {
-                    return;
-                }
-                let is_edited = typed != *seed.peek();
-                let keeps_seed = *is_locked.peek() || is_edited;
-                if keeps_seed {
-                    draw_from(typed);
-                    return;
-                }
-                draw_from(next_seed(typed));
+        let generate = move |_: FormEvent| {
+            prevent_default();
+            let typed = seed_from(&seed_text.peek());
+            let Some(typed) = typed else {
+                return;
+            };
+            let is_busy = *is_running.peek();
+            let is_blank = prompt.peek().trim().is_empty();
+            if is_busy || is_blank {
+                return;
             }
+            let is_edited = typed != *seed.peek();
+            let keeps_seed = *is_locked.peek() || is_edited;
+            if keeps_seed {
+                draw_from(typed);
+                return;
+            }
+            draw_from(next_seed(typed));
         };
-        let vary = {
-            move |_| {
-                let tile = *picked.peek();
-                let Some(tile) = tile else {
-                    return;
-                };
-                let base = tile_seed_of(*seed.peek(), tile);
-                draw_from(base);
-            }
+        let vary = move |_| {
+            let tile = *picked.peek();
+            let Some(tile) = tile else {
+                return;
+            };
+            let base = tile_seed_of(*seed.peek(), tile);
+            draw_from(base);
         };
 
         PanelCard::new()

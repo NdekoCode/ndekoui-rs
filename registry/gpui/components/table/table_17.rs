@@ -307,14 +307,12 @@ impl RenderOnce for Table17 {
         let is_all_selected = selected_count == ACCOUNTS.len();
         let has_selection = selected_count > 0;
         let is_partly_selected = has_selection && !is_all_selected;
-        let toggle_all = {
-            move |checked: bool| {
-                if checked {
-                    selected_ids.set(all_ids());
-                    return;
-                }
-                selected_ids.set(Vec::new());
+        let toggle_all = move |checked: bool| {
+            if checked {
+                selected_ids.set(all_ids());
+                return;
             }
+            selected_ids.set(Vec::new());
         };
         div().look(Look::new().w_full()).child(
             Table::new()

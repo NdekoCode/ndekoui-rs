@@ -253,20 +253,16 @@ impl RenderOnce for TaskDrawer {
                 on_patch.call((number, TaskPatch::Description(description)));
             }
         };
-        let change_children = {
-            move |items: Vec<ChildIssue>| {
-                on_patch.call((number, TaskPatch::Children(items)));
-            }
+        let change_children = move |items: Vec<ChildIssue>| {
+            on_patch.call((number, TaskPatch::Children(items)));
         };
-        let post_comment = {
-            move |body: String| {
-                let comment = comment_of(body);
-                fresh_item_id.set(Some(comment.id.clone()));
-                on_comment.call((number, comment));
-                let is_history = *feed_filter.peek() == FeedFilter::History;
-                if is_history {
-                    feed_filter.set(FeedFilter::All);
-                }
+        let post_comment = move |body: String| {
+            let comment = comment_of(body);
+            fresh_item_id.set(Some(comment.id.clone()));
+            on_comment.call((number, comment));
+            let is_history = *feed_filter.peek() == FeedFilter::History;
+            if is_history {
+                feed_filter.set(FeedFilter::All);
             }
         };
         let parent_line = task.parent.map(parent_line_of);

@@ -129,11 +129,9 @@ impl RenderOnce for VideoPlayer02 {
                 .child(Scene::new(scene_at(time)).time(time))
                 .into_any_element()
         });
-        let jump_to = {
-            move |start: f64| {
-                player.seek(start);
-                player.play();
-            }
+        let jump_to = move |start: f64| {
+            player.seek(start);
+            player.play();
         };
         div()
             .look(

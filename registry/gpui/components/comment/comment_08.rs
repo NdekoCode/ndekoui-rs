@@ -325,17 +325,15 @@ fn answer(timeouts: Timeouts, entries: Signal<Vec<Entry>>, reply: Reply, reply_i
         at: NOW,
         body: None,
     };
-    let start_typing = {
-        move || {
-            entries.write().push(typing);
-            let send = {
-                let entries = entries;
-                let reply = reply;
-                let typing_id = typing_id.clone();
-                move || with_body(&mut entries.write(), &typing_id, reply.body)
-            };
-            timeouts.schedule(send, TYPING_LASTS_MS);
-        }
+    let start_typing = move || {
+        entries.write().push(typing);
+        let send = {
+            let entries = entries;
+            let reply = reply;
+            let typing_id = typing_id.clone();
+            move || with_body(&mut entries.write(), &typing_id, reply.body)
+        };
+        timeouts.schedule(send, TYPING_LASTS_MS);
     };
     timeouts.schedule(start_typing, TYPING_STARTS_AFTER_MS);
 }

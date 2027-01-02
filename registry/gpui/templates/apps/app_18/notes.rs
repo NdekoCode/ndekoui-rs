@@ -153,12 +153,10 @@ impl RenderOnce for Notes {
         let notes = course.read().shown_notes();
         let draft = course.read().draft.clone();
         let is_blank = draft.trim().is_empty();
-        let add = {
-            move |_: FormEvent| {
-                prevent_default();
-                let at = player.position();
-                course.write().add_note(at);
-            }
+        let add = move |_: FormEvent| {
+            prevent_default();
+            let at = player.position();
+            course.write().add_note(at);
         };
         div()
             .look(Look::new().flex().flex_col().gap_3())

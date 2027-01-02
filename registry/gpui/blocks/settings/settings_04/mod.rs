@@ -207,92 +207,76 @@ impl RenderOnce for Settings04 {
             "Keys that make no request for {IDLE_AFTER_DAYS} days are flagged as idle. Revoking asks for a two-second hold, so it never happens by accident."
         );
 
-        let open_create = {
-            move |_: ClickEvent| {
-                session.act(KeysAction::CreateOpened);
+        let open_create = move |_: ClickEvent| {
+            session.act(KeysAction::CreateOpened);
+            focus_later(KEY_NAME);
+        };
+
+        let close_create = move |_: ()| {
+            let is_editing = session.state().status == CreateStatus::Editing;
+            if !is_editing {
+                return;
+            }
+            session.act(KeysAction::CreateClosed);
+            focus_later(CREATE_KEY);
+        };
+
+        let reveal_created = move || {
+            session.act(KeysAction::KeyCreated);
+            focus_later(SECRET_COPY);
+        };
+
+        let submit = move |_: ()| {
+            let current = session.state();
+            let after = reducer(&current, &KeysAction::CreateSubmitted);
+            session.act(KeysAction::CreateSubmitted);
+            if after.status != CreateStatus::Creating {
                 focus_later(KEY_NAME);
+                return;
             }
+            timeouts.schedule(reveal_created, CREATE_MS);
         };
 
-        let close_create = {
-            move |_: ()| {
-                let is_editing = session.state().status == CreateStatus::Editing;
-                if !is_editing {
-                    return;
-                }
-                session.act(KeysAction::CreateClosed);
-                focus_later(CREATE_KEY);
-            }
-        };
-
-        let reveal_created = {
-            move || {
-                session.act(KeysAction::KeyCreated);
-                focus_later(SECRET_COPY);
-            }
-        };
-
-        let submit = {
-            move |_: ()| {
-                let current = session.state();
-                let after = reducer(&current, &KeysAction::CreateSubmitted);
-                session.act(KeysAction::CreateSubmitted);
-                if after.status != CreateStatus::Creating {
-                    focus_later(KEY_NAME);
-                    return;
-                }
-                timeouts.schedule(reveal_created, CREATE_MS);
-            }
-        };
-
-        let copy = {
-            move |_: ()| {
-                let current = session.state();
-                let Some(value) = secret_value_of(&current) else {
-                    return;
-                };
-                spawn({
-                    let session = session;
-                    async move {
-                        let has_written = write_text(value).await;
-                        if !has_written {
-                            session.act(KeysAction::CopyFailed);
-                            return;
-                        }
-                        session.act(KeysAction::SecretCopied);
+        let copy = move |_: ()| {
+            let current = session.state();
+            let Some(value) = secret_value_of(&current) else {
+                return;
+            };
+            spawn({
+                let session = session;
+                async move {
+                    let has_written = write_text(value).await;
+                    if !has_written {
+                        session.act(KeysAction::CopyFailed);
+                        return;
                     }
-                });
-            }
+                    session.act(KeysAction::SecretCopied);
+                }
+            });
         };
 
-        let hide = {
-            move |_: ()| {
-                let current = session.state();
-                let key_id = secret_key_id_of(&current);
-                session.act(KeysAction::SecretHidden);
-                if let Some(key_id) = key_id {
-                    let selector = row_toggle_of(&key_id);
-                    focus_later(&selector);
-                }
+        let hide = move |_: ()| {
+            let current = session.state();
+            let key_id = secret_key_id_of(&current);
+            session.act(KeysAction::SecretHidden);
+            if let Some(key_id) = key_id {
+                let selector = row_toggle_of(&key_id);
+                focus_later(&selector);
             }
         };
 
         let toggle = { move |id: String| session.act(KeysAction::RowToggled { id }) };
 
-        let revoke = {
-            move |id: String| {
-                let current = session.state();
-                let target = focus_after_revoke_of(&current.keys, &id);
-                session.act(KeysAction::Revoked { id });
-                focus_later(&target);
-            }
+        let revoke = move |id: String| {
+            let current = session.state();
+            let target = focus_after_revoke_of(&current.keys, &id);
+            session.act(KeysAction::Revoked { id });
+            focus_later(&target);
         };
 
-        let replay = {
-            move |_: ()| {
-                timeouts.clear_all();
-                session.restart();
-            }
+        let replay = move |_: ()| {
+            timeouts.clear_all();
+            session.restart();
         };
 
         ClockGate::new().is_active(session.is_in_view()).child(

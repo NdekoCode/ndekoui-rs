@@ -87,19 +87,15 @@ impl RenderOnce for DescriptionBlock {
         let shows_text = is_reading && !is_empty;
         let shows_add = is_reading && is_empty;
         let joined = paragraphs.join("\n\n");
-        let start_editing = {
-            move |text: String| {
-                draft.set(text);
-                is_editing.set(true);
-            }
+        let start_editing = move |text: String| {
+            draft.set(text);
+            is_editing.set(true);
         };
         let cancel = { move || is_editing.set(false) };
-        let save = {
-            move || {
-                let saved = paragraphs_of(&draft.peek());
-                on_save.call(saved);
-                is_editing.set(false);
-            }
+        let save = move || {
+            let saved = paragraphs_of(&draft.peek());
+            on_save.call(saved);
+            is_editing.set(false);
         };
         let handle_key_down = {
             let save = save.clone();

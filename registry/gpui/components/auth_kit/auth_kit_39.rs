@@ -236,8 +236,18 @@ impl RenderOnce for AuthKit39 {
         let mapped = mapped_people_of(&current_roles);
         let is_paused = current == SyncState::Paused;
         let is_running = current == SyncState::Running;
-        let run = {
-            move |_: ClickEvent| {
+        let run = move |_: ClickEvent| {
+            sync.set(SyncState::Running);
+            timeouts.schedule(
+                {
+                    let sync = sync;
+                    move || sync.set(SyncState::Fresh)
+                },
+                SYNC_MS,
+            );
+        };
+        let toggle_pause = move |_: ClickEvent| {
+            if is_paused {
                 sync.set(SyncState::Running);
                 timeouts.schedule(
                     {
@@ -246,24 +256,10 @@ impl RenderOnce for AuthKit39 {
                     },
                     SYNC_MS,
                 );
+                return;
             }
-        };
-        let toggle_pause = {
-            move |_: ClickEvent| {
-                if is_paused {
-                    sync.set(SyncState::Running);
-                    timeouts.schedule(
-                        {
-                            let sync = sync;
-                            move || sync.set(SyncState::Fresh)
-                        },
-                        SYNC_MS,
-                    );
-                    return;
-                }
-                timeouts.clear_all();
-                sync.set(SyncState::Paused);
-            }
+            timeouts.clear_all();
+            sync.set(SyncState::Paused);
         };
 
         AccountPanel::new()

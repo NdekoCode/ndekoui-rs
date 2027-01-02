@@ -202,20 +202,18 @@ impl RenderOnce for LeadTrend {
                 reading.set(Some(index));
             });
         };
-        let read_from_keys = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                if key == "Escape" {
-                    reading.set(None);
-                    return;
-                }
-                let next = roving_target_of(&key, shown_index, NEW_LEADS.len());
-                let Some(next) = next else {
-                    return;
-                };
-                prevent_default();
-                reading.set(Some(next));
+        let read_from_keys = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            if key == "Escape" {
+                reading.set(None);
+                return;
             }
+            let next = roving_target_of(&key, shown_index, NEW_LEADS.len());
+            let Some(next) = next else {
+                return;
+            };
+            prevent_default();
+            reading.set(Some(next));
         };
         div()
             .look(

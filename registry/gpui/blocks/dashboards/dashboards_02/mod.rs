@@ -279,26 +279,22 @@ impl RenderOnce for Dashboards02 {
         let export_rows = csv_rows_of(&bars);
         let shown_scope_value = shown_query.scope.value();
         let file_name = format!("tidewell-week-{}-{shown_scope_value}.csv", week.number);
-        let change_week = {
-            move |value: &'static str| {
-                let Some(week_id) = week_id_of(value) else {
-                    return;
-                };
-                let requested = requested;
-                requested.write().week_id = week_id;
-            }
+        let change_week = move |value: &'static str| {
+            let Some(week_id) = week_id_of(value) else {
+                return;
+            };
+            let requested = requested;
+            requested.write().week_id = week_id;
         };
-        let change_scope = {
-            move |value: Option<String>| {
-                let Some(value) = value else {
-                    return;
-                };
-                let Some(scope) = scope_of(&value) else {
-                    return;
-                };
-                let requested = requested;
-                requested.write().scope = scope;
-            }
+        let change_scope = move |value: Option<String>| {
+            let Some(value) = value else {
+                return;
+            };
+            let Some(scope) = scope_of(&value) else {
+                return;
+            };
+            let requested = requested;
+            requested.write().scope = scope;
         };
         let show_everyone = move |_: ClickEvent| {
             let requested = requested;

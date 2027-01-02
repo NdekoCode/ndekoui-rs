@@ -81,20 +81,18 @@ impl RenderOnce for PlaceCard {
         let progress = progress_of(place);
         let link = invite_link_of(&email);
 
-        let invite = {
-            move |_: FormEvent| {
-                prevent_default();
-                let address = friend.peek().trim().to_lowercase();
-                let problem = invite_problem_of(&address, &email, &invited.peek());
-                let has_problem = problem.is_some();
-                friend_error.set(problem);
-                if has_problem {
-                    focus_problem();
-                    return;
-                }
-                invited.write().insert(0, address);
-                friend.set(String::new());
+        let invite = move |_: FormEvent| {
+            prevent_default();
+            let address = friend.peek().trim().to_lowercase();
+            let problem = invite_problem_of(&address, &email, &invited.peek());
+            let has_problem = problem.is_some();
+            friend_error.set(problem);
+            if has_problem {
+                focus_problem();
+                return;
             }
+            invited.write().insert(0, address);
+            friend.set(String::new());
         };
 
         div()

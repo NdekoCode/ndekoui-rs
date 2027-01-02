@@ -382,11 +382,9 @@ impl RenderOnce for FocusPanel {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { desk, .. } = self;
 
-        let toggle_pause = {
-            move |_: ClickEvent| {
-                let is_paused = desk.peek().is_focus_paused;
-                desk.write().is_focus_paused = !is_paused;
-            }
+        let toggle_pause = move |_: ClickEvent| {
+            let is_paused = desk.peek().is_focus_paused;
+            desk.write().is_focus_paused = !is_paused;
         };
         div()
             .look(panel_look())
@@ -471,11 +469,9 @@ impl RenderOnce for CallPanel {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { desk, .. } = self;
 
-        let toggle_mute = {
-            move |_: ClickEvent| {
-                let is_muted = desk.peek().is_muted;
-                desk.write().is_muted = !is_muted;
-            }
+        let toggle_mute = move |_: ClickEvent| {
+            let is_muted = desk.peek().is_muted;
+            desk.write().is_muted = !is_muted;
         };
         div().look(panel_look()).child(
             div()
@@ -577,11 +573,9 @@ impl RenderOnce for Dock04 {
                 on_cleanup(move || timer.clear());
             }
         });
-        let press_key = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event).to_string() == "Escape" {
-                    desk.write().open = None;
-                }
+        let press_key = move |event: KeyDownEvent| {
+            if html::key_of(&event).to_string() == "Escape" {
+                desk.write().open = None;
             }
         };
         html::tag()

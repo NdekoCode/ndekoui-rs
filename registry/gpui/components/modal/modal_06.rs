@@ -323,42 +323,34 @@ impl RenderOnce for ManageAccess {
         let own_hint_look = cn([hint_look(), hint_tone_of(has_error)]);
         let reset_label = format!("Reset to {role_label}");
         let role_line = format!("Set by the {role_label} role");
-        let change_email = {
-            move |next_email: String| {
-                email.set(next_email);
-                error.set(None);
-            }
+        let change_email = move |next_email: String| {
+            email.set(next_email);
+            error.set(None);
         };
-        let change_role = {
-            move |next_role: &'static str| {
-                role.set(next_role);
-                permissions.set(preset_of(next_role));
-            }
+        let change_role = move |next_role: &'static str| {
+            role.set(next_role);
+            permissions.set(preset_of(next_role));
         };
-        let reset_permissions = {
-            move |_| {
-                let picked_role = *role.peek();
-                permissions.set(preset_of(picked_role));
-            }
+        let reset_permissions = move |_| {
+            let picked_role = *role.peek();
+            permissions.set(preset_of(picked_role));
         };
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                let address = normalized_of(&email.peek());
-                if !is_email(&address) {
-                    error.set(Some(INVALID_HINT));
-                    return;
+        let send = move |_: FormEvent| {
+            prevent_default();
+            let address = normalized_of(&email.peek());
+            if !is_email(&address) {
+                error.set(Some(INVALID_HINT));
+                return;
+            }
+            let line = format!("Invitation sent to {address} as {role_label}");
+            action.run({
+                let email = email;
+                let sent_line = sent_line;
+                move || {
+                    sent_line.set(Some(line));
+                    email.set(String::new());
                 }
-                let line = format!("Invitation sent to {address} as {role_label}");
-                action.run({
-                    let email = email;
-                    let sent_line = sent_line;
-                    move || {
-                        sent_line.set(Some(line));
-                        email.set(String::new());
-                    }
-                });
-            }
+            });
         };
         control::form(
             send,

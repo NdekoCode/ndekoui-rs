@@ -137,12 +137,10 @@ impl RenderOnce for Input27 {
         let swap = use_swap(window, cx, &glyph, |glyph: &&'static str| *glyph);
         let swap_rows = swap.rows();
         let text = text_when(is_searching(), "Searching");
-        let change_query = {
-            move |value: String| {
-                let next_query = value.clone();
-                query.set(next_query.clone());
-                is_searching.set(!next_query.is_empty());
-            }
+        let change_query = move |value: String| {
+            let next_query = value.clone();
+            query.set(next_query.clone());
+            is_searching.set(!next_query.is_empty());
         };
         use_cleanup_effect(window, cx, {
             move || {

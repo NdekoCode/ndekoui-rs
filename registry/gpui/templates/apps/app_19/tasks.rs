@@ -160,11 +160,9 @@ impl RenderOnce for Tasks {
         let waiting = desk.read().waiting_count();
         let request = desk.read().request.clone();
         let is_blank = request.trim().is_empty();
-        let ask = {
-            move |_: FormEvent| {
-                prevent_default();
-                desk.write().ask();
-            }
+        let ask = move |_: FormEvent| {
+            prevent_default();
+            desk.write().ask();
         };
         div()
             .look(

@@ -362,65 +362,57 @@ impl RenderOnce for UptimeBar {
         let is_reading_by_keys = key.is_some();
         let spoken_reading = format!("{shown_date}: {shown_word}. {shown_minutes}");
         let cells = cells_of(service.id, today_event, active_day);
-        let leave = {
-            move |event: PointerEvent| {
-                let is_mouse = event.pointer_type() == "mouse";
-                if is_mouse {
-                    pointer_day.set(None);
-                }
-            }
-        };
-        let focus = {
-            move |_: ()| {
-                spawn({
-                    let key_day = key_day;
-                    let last_day = last_day;
-                    async move {
-                        let is_keyboard = is_keyboard_focus().await;
-                        if !is_keyboard {
-                            return;
-                        }
-                        let last = last_day.cloned();
-                        key_day.set(Some(last));
-                    }
-                });
-            }
-        };
-        let blur = {
-            move |_: ()| {
-                key_day.set(None);
+        let leave = move |event: PointerEvent| {
+            let is_mouse = event.pointer_type() == "mouse";
+            if is_mouse {
                 pointer_day.set(None);
             }
         };
-        let step = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                if key == "Escape" {
-                    key_day.set(None);
-                    return;
-                }
-                if !is_step_key(&key) {
-                    return;
-                }
-                prevent_default();
-                spawn({
-                    let key_day = key_day;
-                    let last_day = last_day;
-                    let pointer_day = pointer_day;
-                    async move {
-                        let first_day = first_day_for(&key).await;
-                        let held = *key_day.peek();
-                        let last = last_day.cloned();
-                        let current = held.unwrap_or(last);
-                        let next = stepped_day_of(&key, current, first_day);
-                        let Some(next) = next else {
-                            return;
-                        };
-                        pointer_day.set(None);
-                        key_day.set(Some(next));
+        let focus = move |_: ()| {
+            spawn({
+                let key_day = key_day;
+                let last_day = last_day;
+                async move {
+                    let is_keyboard = is_keyboard_focus().await;
+                    if !is_keyboard {
+                        return;
                     }
-                });
+                    let last = last_day.cloned();
+                    key_day.set(Some(last));
+                }
+            });
+        };
+        let blur = move |_: ()| {
+            key_day.set(None);
+            pointer_day.set(None);
+        };
+        let step = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            if key == "Escape" {
+                key_day.set(None);
+                return;
             }
+            if !is_step_key(&key) {
+                return;
+            }
+            prevent_default();
+            spawn({
+                let key_day = key_day;
+                let last_day = last_day;
+                let pointer_day = pointer_day;
+                async move {
+                    let first_day = first_day_for(&key).await;
+                    let held = *key_day.peek();
+                    let last = last_day.cloned();
+                    let current = held.unwrap_or(last);
+                    let next = stepped_day_of(&key, current, first_day);
+                    let Some(next) = next else {
+                        return;
+                    };
+                    pointer_day.set(None);
+                    key_day.set(Some(next));
+                }
+            });
         };
 
         div()

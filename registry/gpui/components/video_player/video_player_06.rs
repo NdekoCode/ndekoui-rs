@@ -200,12 +200,10 @@ impl RenderOnce for VideoPlayer06 {
         let done = use_signal(window, cx, || STARTING_PROGRESS);
         let lesson = LESSONS[current()];
         let count = done_count_of(done());
-        let open_lesson = {
-            move |index: usize| {
-                current.set(index);
-                player.load(options_of(index));
-                player.play();
-            }
+        let open_lesson = move |index: usize| {
+            current.set(index);
+            player.load(options_of(index));
+            player.play();
         };
         use_effect(window, cx, {
             move || {

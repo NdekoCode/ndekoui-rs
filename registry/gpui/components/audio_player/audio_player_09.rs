@@ -148,24 +148,20 @@ impl RenderOnce for AudioPlayer09 {
         let switch_id = use_id(window, cx);
         let heard = use_signal(window, cx, || Mix::Before);
         let is_matched = use_signal(window, cx, || true);
-        let choose = {
-            move |mix: Mix| {
-                let was_playing = *player.is_playing.peek();
-                let position = *player.position.peek();
-                let is_matched = *is_matched.peek();
-                heard.set(mix);
-                if !was_playing {
-                    player.pause();
-                }
-                player.load(options_of(mix).starting_at(position));
-                player.set_volume(volume_of(mix, is_matched));
+        let choose = move |mix: Mix| {
+            let was_playing = *player.is_playing.peek();
+            let position = *player.position.peek();
+            let is_matched = *is_matched.peek();
+            heard.set(mix);
+            if !was_playing {
+                player.pause();
             }
+            player.load(options_of(mix).starting_at(position));
+            player.set_volume(volume_of(mix, is_matched));
         };
-        let match_loudness = {
-            move |next: bool| {
-                is_matched.set(next);
-                player.set_volume(volume_of(*heard.peek(), next));
-            }
+        let match_loudness = move |next: bool| {
+            is_matched.set(next);
+            player.set_volume(volume_of(*heard.peek(), next));
         };
         div()
             .look(cn([card_look(), root_look()]))

@@ -92,20 +92,18 @@ impl RenderOnce for Loading07 {
         let should_fail = use_signal(window, cx, || false);
         let (pressed, press) = use_press::<Control>(window, cx);
         let timeouts = use_timeouts(window, cx);
-        let load = {
-            move || {
-                timeouts.clear_all();
-                status.set(GateStatus::Loading);
-                let duration = load_duration_of(*is_slow.peek());
-                let outcome = outcome_of(*should_fail.peek());
-                timeouts.schedule(
-                    {
-                        let status = status;
-                        move || status.set(outcome)
-                    },
-                    duration,
-                );
-            }
+        let load = move || {
+            timeouts.clear_all();
+            status.set(GateStatus::Loading);
+            let duration = load_duration_of(*is_slow.peek());
+            let outcome = outcome_of(*should_fail.peek());
+            timeouts.schedule(
+                {
+                    let status = status;
+                    move || status.set(outcome)
+                },
+                duration,
+            );
         };
         let press_lead_ms = PRESS_LEAD_MS as f64;
         let steps = vec![

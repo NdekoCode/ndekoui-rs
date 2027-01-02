@@ -292,77 +292,63 @@ impl RenderOnce for AuthKit08 {
         let password = use_signal(window, cx, String::new);
         let password_error = use_signal(window, cx, || None::<String>);
 
-        let pick = {
-            move |account: Account| {
-                let has_session = account.has_session;
-                picked.set(Some(account));
-                password.set(String::new());
-                password_error.set(None);
-                let next = match has_session {
-                    true => Step::Done,
-                    false => Step::Password,
-                };
-                step.set(next);
-            }
+        let pick = move |account: Account| {
+            let has_session = account.has_session;
+            picked.set(Some(account));
+            password.set(String::new());
+            password_error.set(None);
+            let next = match has_session {
+                true => Step::Done,
+                false => Step::Password,
+            };
+            step.set(next);
         };
-        let remove = {
-            move |email: String| {
-                accounts.write().retain(|account| account.email != email);
-                let is_empty = accounts.peek().is_empty();
-                if is_empty {
-                    is_managing.set(false);
-                }
+        let remove = move |email: String| {
+            accounts.write().retain(|account| account.email != email);
+            let is_empty = accounts.peek().is_empty();
+            if is_empty {
+                is_managing.set(false);
             }
         };
         let open_list = { move |_: ()| step.set(Step::List) };
-        let open_add = {
-            move |_: ()| {
-                draft.set(String::new());
-                draft_error.set(None);
-                is_managing.set(false);
-                step.set(Step::Add);
-            }
+        let open_add = move |_: ()| {
+            draft.set(String::new());
+            draft_error.set(None);
+            is_managing.set(false);
+            step.set(Step::Add);
         };
-        let change_draft = {
-            move |text: String| {
-                draft.set(text);
-                draft_error.set(None);
-            }
+        let change_draft = move |text: String| {
+            draft.set(text);
+            draft_error.set(None);
         };
-        let add_account = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = add_problem_of(&draft.peek(), &accounts.peek());
-                let is_ready = problem.is_none();
-                draft_error.set(problem);
-                if !is_ready {
-                    return;
-                }
-                let account = new_account_of(&draft.peek());
-                accounts.write().push(account);
-                step.set(Step::List);
+        let add_account = move |_: FormEvent| {
+            prevent_default();
+            let problem = add_problem_of(&draft.peek(), &accounts.peek());
+            let is_ready = problem.is_none();
+            draft_error.set(problem);
+            if !is_ready {
+                return;
             }
+            let account = new_account_of(&draft.peek());
+            accounts.write().push(account);
+            step.set(Step::List);
         };
-        let change_password = {
-            move |text: String| {
-                password.set(text);
-                password_error.set(None);
-            }
+        let change_password = move |text: String| {
+            password.set(text);
+            password_error.set(None);
         };
-        let sign_in = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = password_problem_of(&password.peek());
-                let is_ready = problem.is_none();
-                password_error.set(problem);
-                if !is_ready {
-                    return;
-                }
-                let account = picked.peek().clone();
-                let email = account.map(|account| account.email);
-                open_session(&mut accounts.write(), &email.unwrap_or_default());
-                step.set(Step::Done);
+        let sign_in = move |_: FormEvent| {
+            prevent_default();
+            let problem = password_problem_of(&password.peek());
+            let is_ready = problem.is_none();
+            password_error.set(problem);
+            if !is_ready {
+                return;
             }
+            let account = picked.peek().clone();
+            let email = account.map(|account| account.email);
+            open_session(&mut accounts.write(), &email.unwrap_or_default());
+            step.set(Step::Done);
         };
 
         let current = step();

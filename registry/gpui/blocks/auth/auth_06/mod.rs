@@ -66,38 +66,33 @@ impl RenderOnce for Auth06 {
             }
         });
 
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if is_creating() {
-                    return;
-                }
-                let workspace_problem =
-                    required_problem_of(&workspace.peek(), "Name your workspace");
-                let person_problem = required_problem_of(&person.peek(), "Enter your name");
-                let email_problem = email_problem_of(&email.peek());
-                let problems = [&workspace_problem, &person_problem, &email_problem];
-                let has_problem = problems.iter().any(|problem| problem.is_some());
-                workspace_error.set(workspace_problem);
-                person_error.set(person_problem);
-                email_error.set(email_problem);
-                if has_problem {
-                    focus_problem();
-                    return;
-                }
-                is_creating.set(true);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if is_creating() {
+                return;
             }
+            let workspace_problem = required_problem_of(&workspace.peek(), "Name your workspace");
+            let person_problem = required_problem_of(&person.peek(), "Enter your name");
+            let email_problem = email_problem_of(&email.peek());
+            let problems = [&workspace_problem, &person_problem, &email_problem];
+            let has_problem = problems.iter().any(|problem| problem.is_some());
+            workspace_error.set(workspace_problem);
+            person_error.set(person_problem);
+            email_error.set(email_problem);
+            if has_problem {
+                focus_problem();
+                return;
+            }
+            is_creating.set(true);
         };
 
-        let start_again = {
-            move |_| {
-                workspace.set(String::new());
-                person.set(String::new());
-                email.set(String::new());
-                color.set(COLORS[0].1.to_string());
-                team.set(TEAM_TYPES[0].to_string());
-                step.set(FORM);
-            }
+        let start_again = move |_| {
+            workspace.set(String::new());
+            person.set(String::new());
+            email.set(String::new());
+            color.set(COLORS[0].1.to_string());
+            team.set(TEAM_TYPES[0].to_string());
+            step.set(FORM);
         };
 
         let takes_focus = *has_moved.peek();

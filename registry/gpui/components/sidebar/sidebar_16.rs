@@ -149,21 +149,17 @@ impl RenderOnce for ResizeEdge {
                 ..DragOptions::new(Some(DragDirection::X))
             },
         );
-        let reset = {
-            move |_: ClickEvent| {
-                width.set(DEFAULT_WIDTH);
-                is_open.set(true);
-            }
+        let reset = move |_: ClickEvent| {
+            width.set(DEFAULT_WIDTH);
+            is_open.set(true);
         };
-        let follow_keys = {
-            move |event: KeyDownEvent| {
-                let Some(next) = width_from_key(&html::key_of(&event), width()) else {
-                    return;
-                };
-                prevent_default();
-                is_open.set(true);
-                width.set(next);
-            }
+        let follow_keys = move |event: KeyDownEvent| {
+            let Some(next) = width_from_key(&html::key_of(&event), width()) else {
+                return;
+            };
+            prevent_default();
+            is_open.set(true);
+            width.set(next);
         };
         html::tag()
             .look(edge_look())

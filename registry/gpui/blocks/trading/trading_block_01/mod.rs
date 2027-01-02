@@ -255,37 +255,29 @@ impl RenderOnce for TradingBlock01 {
         let book = book_of(quote.price, listing.seed, BOOK_DEPTH);
         let is_ticket = side_view.read().as_str() == "ticket";
         let is_held = record_view.read().as_str() == "held";
-        let pick_symbol = {
-            move |next: &'static str| {
-                picked_price.set(None);
-                symbol.set(next);
-            }
+        let pick_symbol = move |next: &'static str| {
+            picked_price.set(None);
+            symbol.set(next);
         };
-        let pick_price = {
-            move |price: f64| {
-                picked_price.set(Some(price));
-                side_view.set("ticket".to_string());
-            }
+        let pick_price = move |price: f64| {
+            picked_price.set(Some(price));
+            side_view.set("ticket".to_string());
         };
-        let place = {
-            move |order: Order| {
-                let last = board.peek().price(order.symbol);
-                let is_filled = desk.write().place(order, last);
-                let mut next_view = "waiting";
-                if is_filled {
-                    next_view = "held";
-                }
-                record_view.set(next_view.to_string());
-                toast::success(placed_words_of(&order, is_filled), ToastOptions::new());
+        let place = move |order: Order| {
+            let last = board.peek().price(order.symbol);
+            let is_filled = desk.write().place(order, last);
+            let mut next_view = "waiting";
+            if is_filled {
+                next_view = "held";
             }
+            record_view.set(next_view.to_string());
+            toast::success(placed_words_of(&order, is_filled), ToastOptions::new());
         };
-        let move_line = {
-            move |change: LineMove| {
-                let Ok(id) = change.id.parse::<u32>() else {
-                    return;
-                };
-                desk.write().reprice(id, cents_of(change.price));
-            }
+        let move_line = move |change: LineMove| {
+            let Ok(id) = change.id.parse::<u32>() else {
+                return;
+            };
+            desk.write().reprice(id, cents_of(change.price));
         };
 
         div()

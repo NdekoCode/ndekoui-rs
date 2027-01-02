@@ -450,12 +450,10 @@ impl RenderOnce for TradingBlock04 {
         let is_ready = order.quantity > 0 && !has_too_many;
         let done_order = filled().unwrap_or(order);
         let held = wallet.read().held(symbol());
-        let confirm = {
-            move |_: ()| {
-                wallet.write().take(order);
-                filled.set(Some(order));
-                step.set(Step::Done);
-            }
+        let confirm = move |_: ()| {
+            wallet.write().take(order);
+            filled.set(Some(order));
+            step.set(Step::Done);
         };
         let content = Drawing::new({
             let listing = *listing;

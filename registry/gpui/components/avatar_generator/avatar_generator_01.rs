@@ -68,13 +68,11 @@ impl RenderOnce for AvatarGenerator01 {
         let style = use_signal(window, cx, || ArtStyle::Critter);
         let recent = use_signal(window, cx, Vec::<String>::new);
         let shown = seed();
-        let shuffle = {
-            move |_| {
-                let next = *number.peek() + 1;
-                remember(&mut recent.write(), seed.peek().clone());
-                number.set(next);
-                seed.set(seed_of(next));
-            }
+        let shuffle = move |_| {
+            let next = *number.peek() + 1;
+            remember(&mut recent.write(), seed.peek().clone());
+            number.set(next);
+            seed.set(seed_of(next));
         };
         div()
             .look(cn([

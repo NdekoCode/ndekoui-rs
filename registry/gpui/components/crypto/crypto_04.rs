@@ -240,12 +240,10 @@ impl RenderOnce for Crypto04 {
             move || step.set(Step::Sent)
         });
 
-        let restart = {
-            move |_| {
-                address.set(String::new());
-                amount.set(String::new());
-                step.set(Step::To);
-            }
+        let restart = move |_| {
+            address.set(String::new());
+            amount.set(String::new());
+            step.set(Step::To);
         };
 
         Panel::new()

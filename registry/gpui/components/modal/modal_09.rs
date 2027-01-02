@@ -750,17 +750,15 @@ impl RenderOnce for FeedbackForm {
                 on_kind_change.call(next_kind);
             }
         };
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                if !has_message {
-                    return;
-                }
-                action.run({
-                    let on_sent = on_sent.clone();
-                    move || on_sent.call(())
-                });
+        let send = move |_: FormEvent| {
+            prevent_default();
+            if !has_message {
+                return;
             }
+            action.run({
+                let on_sent = on_sent.clone();
+                move || on_sent.call(())
+            });
         };
         control::form(
             send,
@@ -1041,11 +1039,9 @@ impl RenderOnce for FeedbackContent {
         let steps = vec![step_of(is_sent(), form_key())];
         let list = use_presence_list(window, cx, &steps, step_key_of, PresenceMode::PopLayout);
         let rows = list.rows();
-        let send_more = {
-            move |_| {
-                *form_key.write() += 1;
-                is_sent.set(false);
-            }
+        let send_more = move |_| {
+            *form_key.write() += 1;
+            is_sent.set(false);
         };
         div()
             .look(Look::new().relative())

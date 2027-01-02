@@ -2846,14 +2846,12 @@ impl RenderOnce for Composer {
                 on_send.call(());
             }
         };
-        let press = {
-            move |_: ClickEvent| {
-                if is_answering {
-                    on_stop.call(());
-                    return;
-                }
-                on_send.call(());
+        let press = move |_: ClickEvent| {
+            if is_answering {
+                on_stop.call(());
+                return;
             }
+            on_send.call(());
         };
         div()
             .look(composer_look())
@@ -3016,48 +3014,40 @@ impl RenderOnce for Answer01 {
                 timeouts.schedule(send, send_at);
             }
         };
-        let send = {
-            move |()| {
-                if is_answering {
-                    return;
-                }
-                let question = draft();
-                ask.call(question);
+        let send = move |()| {
+            if is_answering {
+                return;
             }
+            let question = draft();
+            ask.call(question);
         };
-        let stop = {
-            move |()| {
-                let current_turn = turn();
-                let index = current_turn.answer_id.index();
-                let store = &stores[index];
-                let run = store.snapshot();
-                let running = run
-                    .plan
-                    .iter()
-                    .find(|step| step.status == StepStatus::Running);
-                if let Some(step) = running {
-                    store.dispatch(step_event(&step.id, StepStatus::Skipped));
-                }
-                store.dispatch(RunEvent::RunFinished(RunOutcome::Cancelled));
-                is_stopped.set(true);
+        let stop = move |()| {
+            let current_turn = turn();
+            let index = current_turn.answer_id.index();
+            let store = &stores[index];
+            let run = store.snapshot();
+            let running = run
+                .plan
+                .iter()
+                .find(|step| step.status == StepStatus::Running);
+            if let Some(step) = running {
+                store.dispatch(step_event(&step.id, StepStatus::Skipped));
             }
+            store.dispatch(RunEvent::RunFinished(RunOutcome::Cancelled));
+            is_stopped.set(true);
         };
-        let regenerate = {
-            move |()| {
-                is_stopped.set(false);
-                feedback.set(None);
-                notice.set(String::new());
-                let current_turn = turn();
-                let index = current_turn.answer_id.index();
-                restarts[index].call(());
-            }
+        let regenerate = move |()| {
+            is_stopped.set(false);
+            feedback.set(None);
+            notice.set(String::new());
+            let current_turn = turn();
+            let index = current_turn.answer_id.index();
+            restarts[index].call(());
         };
-        let change_feedback = {
-            move |next: Option<Feedback>| {
-                feedback.set(next);
-                let said = feedback_notice_of(next);
-                notice.set(said.to_string());
-            }
+        let change_feedback = move |next: Option<Feedback>| {
+            feedback.set(next);
+            let said = feedback_notice_of(next);
+            notice.set(said.to_string());
         };
         let copied = move |()| notice.set("Answer copied".to_string());
         let change_draft = { move |text: String| draft.set(text) };

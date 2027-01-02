@@ -348,24 +348,18 @@ impl RenderOnce for AuthKit30 {
         let picked = use_signal(window, cx, || 1_usize);
         let change_count = change_count_of(&grants.read(), &saved.read());
         let has_changes = change_count > 0;
-        let change = {
-            move |(permission, role, is_on): (usize, usize, bool)| {
-                let current = *grants.peek();
-                grants.set(changed(current, permission, role, is_on));
-            }
+        let change = move |(permission, role, is_on): (usize, usize, bool)| {
+            let current = *grants.peek();
+            grants.set(changed(current, permission, role, is_on));
         };
-        let save = {
-            move |_: ClickEvent| {
-                let current = *grants.peek();
-                saved.set(current);
-                toast::success("Permissions saved", ToastOptions::new());
-            }
+        let save = move |_: ClickEvent| {
+            let current = *grants.peek();
+            saved.set(current);
+            toast::success("Permissions saved", ToastOptions::new());
         };
-        let discard = {
-            move |_: ClickEvent| {
-                let before = *saved.peek();
-                grants.set(before);
-            }
+        let discard = move |_: ClickEvent| {
+            let before = *saved.peek();
+            grants.set(before);
         };
 
         AccountPanel::new()

@@ -259,11 +259,9 @@ impl RenderOnce for ShipStep {
 
         let error = shop.read().tracking_error.clone();
         let draft = shop.read().tracking_draft.clone();
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                shop.write().ship();
-            }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            shop.write().ship();
         };
         control::form(
             submit,

@@ -286,28 +286,26 @@ impl RenderOnce for Notes01 {
         let shown = shown_note(&found, selected());
         let shown_id = shown.map(|note| note.id);
         let result_text = result_text_of(&query.read(), found.len());
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event);
-                if key == WebKey::Escape {
-                    query.set(String::new());
-                    return;
-                }
-                if key == WebKey::Enter {
-                    is_reading.set(true);
-                    return;
-                }
-                let is_down = key == WebKey::ArrowDown;
-                let is_arrow = is_down || key == WebKey::ArrowUp;
-                if !is_arrow {
-                    return;
-                }
-                prevent_default();
-                let found = found_notes(&query.peek());
-                let next = stepped_id(&found, *selected.peek(), is_down);
-                if let Some(next) = next {
-                    selected.set(next);
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let key = html::key_of(&event);
+            if key == WebKey::Escape {
+                query.set(String::new());
+                return;
+            }
+            if key == WebKey::Enter {
+                is_reading.set(true);
+                return;
+            }
+            let is_down = key == WebKey::ArrowDown;
+            let is_arrow = is_down || key == WebKey::ArrowUp;
+            if !is_arrow {
+                return;
+            }
+            prevent_default();
+            let found = found_notes(&query.peek());
+            let next = stepped_id(&found, *selected.peek(), is_down);
+            if let Some(next) = next {
+                selected.set(next);
             }
         };
         div()

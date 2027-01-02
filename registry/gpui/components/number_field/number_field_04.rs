@@ -231,24 +231,22 @@ impl RenderOnce for NumberField04 {
         let problem = problem_of(stock(), count);
         let is_blocked = problem.is_some() || count == 0;
         let next = next_stock_of(stock(), count);
-        let send = {
-            move |_: ClickEvent| {
-                let before = stock();
-                stock.set(before.after(count));
-                wanted.set(Some(0.0));
-                let undo = ToastAction::new("Bring them back", {
+        let send = move |_: ClickEvent| {
+            let before = stock();
+            stock.set(before.after(count));
+            wanted.set(Some(0.0));
+            let undo = ToastAction::new("Bring them back", {
+                let stock = stock;
+                move |_| {
                     let stock = stock;
-                    move |_| {
-                        let stock = stock;
-                        stock.set(before);
-                    }
-                });
-                let options = ToastOptions::new().action(undo);
-                toast::success(
-                    format!("{} on the way to the shop", jars_text_of(count)),
-                    options,
-                );
-            }
+                    stock.set(before);
+                }
+            });
+            let options = ToastOptions::new().action(undo);
+            toast::success(
+                format!("{} on the way to the shop", jars_text_of(count)),
+                options,
+            );
         };
         div()
             .look(card_look())

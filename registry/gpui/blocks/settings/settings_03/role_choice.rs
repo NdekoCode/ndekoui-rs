@@ -75,12 +75,10 @@ impl RenderOnce for RoleChoice {
             ..
         } = self;
 
-        let change_value = {
-            move |next: String| {
-                let found = options.iter().find(|candidate| candidate.value == next);
-                if let Some(option) = found {
-                    on_value_change.call(option.value);
-                }
+        let change_value = move |next: String| {
+            let found = options.iter().find(|candidate| candidate.value == next);
+            if let Some(option) = found {
+                on_value_change.call(option.value);
             }
         };
         RadioGroup::new()

@@ -283,17 +283,15 @@ impl RenderOnce for AuthKit47 {
         let active = active_of(&current);
         let missing_count = missing.len();
         let has_active = !active.is_empty();
-        let start = {
-            move |index: usize| {
-                powers.write()[index] = Power::Starting;
-                timeouts.schedule(
-                    {
-                        let powers = powers;
-                        move || powers.write()[index] = Power::On
-                    },
-                    TURN_ON_MS,
-                );
-            }
+        let start = move |index: usize| {
+            powers.write()[index] = Power::Starting;
+            timeouts.schedule(
+                {
+                    let powers = powers;
+                    move || powers.write()[index] = Power::On
+                },
+                TURN_ON_MS,
+            );
         };
 
         AccountPanel::new()

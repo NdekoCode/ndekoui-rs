@@ -563,12 +563,10 @@ impl RenderRoots for TopWidget {
                 on_action.call(GraphAction::ParamsChanged(change));
             }
         };
-        let raise = {
-            move |_: ClickEvent| {
-                let more = top_k + 1;
-                let change = ParamsChange::TopK(more);
-                on_action.call(GraphAction::ParamsChanged(change));
-            }
+        let raise = move |_: ClickEvent| {
+            let more = top_k + 1;
+            let change = ParamsChange::TopK(more);
+            on_action.call(GraphAction::ParamsChanged(change));
         };
         Roots::new()
             .child(
@@ -921,19 +919,17 @@ impl RenderOnce for InputPort {
         } = self;
 
         let node = node_of(id);
-        let choose = {
-            move |next: String| {
-                let others = NODES.iter().filter(|candidate| candidate.id != id);
-                let mut found = others.filter(|candidate| candidate.key == next);
-                if let Some(source) = found.next() {
-                    on_action.call(GraphAction::Connected {
-                        from: source.id,
-                        to: id,
-                    });
-                    return;
-                }
-                on_action.call(GraphAction::Disconnected { to: id });
+        let choose = move |next: String| {
+            let others = NODES.iter().filter(|candidate| candidate.id != id);
+            let mut found = others.filter(|candidate| candidate.key == next);
+            if let Some(source) = found.next() {
+                on_action.call(GraphAction::Connected {
+                    from: source.id,
+                    to: id,
+                });
+                return;
             }
+            on_action.call(GraphAction::Disconnected { to: id });
         };
         let word = type_word_of(port_type);
         let source = source_word_of(source_id);

@@ -1059,11 +1059,9 @@ impl RenderOnce for Chart02 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let mode = use_signal(window, cx, || BarMode::Grouped);
         let guide = use_signal(window, cx, || None::<usize>);
-        let change_mode = {
-            move |next: BarMode| {
-                guide.set(None);
-                mode.set(next);
-            }
+        let change_mode = move |next: BarMode| {
+            guide.set(None);
+            mode.set(next);
         };
         let set_guide = { move |index: usize| guide.set(Some(index)) };
         let grouped_walk = WalkOptions {

@@ -361,29 +361,21 @@ impl RenderOnce for Notifications01 {
         let dot = use_presence(window, cx, has_unread, dot_motion);
         let bell_label = bell_label_of(unread_count);
         let unread_label = unread_label_of(unread_count);
-        let open = {
-            move |item_id: &'static str| {
-                let mut current = items.write();
-                mark_read(&mut current, item_id);
-            }
+        let open = move |item_id: &'static str| {
+            let mut current = items.write();
+            mark_read(&mut current, item_id);
         };
-        let toggle = {
-            move |item_id: &'static str| {
-                let mut current = items.write();
-                toggle_read(&mut current, item_id);
-            }
+        let toggle = move |item_id: &'static str| {
+            let mut current = items.write();
+            toggle_read(&mut current, item_id);
         };
-        let archive = {
-            move |item_id: &'static str| {
-                let mut current = items.write();
-                current.retain(|item| item.id != item_id);
-            }
+        let archive = move |item_id: &'static str| {
+            let mut current = items.write();
+            current.retain(|item| item.id != item_id);
         };
-        let read_all = {
-            move |_| {
-                let mut current = items.write();
-                mark_all_read(&mut current);
-            }
+        let read_all = move |_| {
+            let mut current = items.write();
+            mark_all_read(&mut current);
         };
         let trigger_variants = button_variants(ButtonVariant::Ghost, ButtonSize::IconSm);
         let trigger_look = trigger_variants;

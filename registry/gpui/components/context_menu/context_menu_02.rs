@@ -189,13 +189,11 @@ impl RenderOnce for ContextMenu02 {
         let has_grid = use_signal(window, cx, || true);
         let has_names = use_signal(window, cx, || true);
         let has_areas = use_signal(window, cx, || false);
-        let reset = {
-            move |_: ClickEvent| {
-                zoom.set(DEFAULT_ZOOM.to_string());
-                has_grid.set(true);
-                has_names.set(true);
-                has_areas.set(false);
-            }
+        let reset = move |_: ClickEvent| {
+            zoom.set(DEFAULT_ZOOM.to_string());
+            has_grid.set(true);
+            has_names.set(true);
+            has_areas.set(false);
         };
         let scale = zoom.read().parse::<f32>().unwrap_or(1.0);
         let summary = summary_of(&zoom.read(), has_grid(), has_areas());

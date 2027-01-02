@@ -60,47 +60,37 @@ impl RenderOnce for AuthKit03 {
         let password = use_signal(window, cx, String::new);
         let password_error = use_signal(window, cx, || None::<String>);
 
-        let finish = {
-            move || {
-                is_creating.set(false);
-                is_done.set(true);
-            }
+        let finish = move || {
+            is_creating.set(false);
+            is_done.set(true);
         };
         use_after(window, cx, move || *is_creating.read(), WORK_MS, finish);
 
-        let change_email = {
-            move |text: String| {
-                email.set(text);
-                email_error.set(None);
-            }
+        let change_email = move |text: String| {
+            email.set(text);
+            email_error.set(None);
         };
-        let change_password = {
-            move |text: String| {
-                password.set(text);
-                password_error.set(None);
-            }
+        let change_password = move |text: String| {
+            password.set(text);
+            password_error.set(None);
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if *is_creating.peek() {
-                    return;
-                }
-                let email_problem = email_problem_of(&email.peek());
-                let password_problem = password_problem_of(&password.peek(), &email.peek());
-                let has_email = email_problem.is_none();
-                let has_password = password_problem.is_none();
-                email_error.set(email_problem);
-                password_error.set(password_problem);
-                is_creating.set(has_email && has_password);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if *is_creating.peek() {
+                return;
             }
+            let email_problem = email_problem_of(&email.peek());
+            let password_problem = password_problem_of(&password.peek(), &email.peek());
+            let has_email = email_problem.is_none();
+            let has_password = password_problem.is_none();
+            email_error.set(email_problem);
+            password_error.set(password_problem);
+            is_creating.set(has_email && has_password);
         };
-        let start_over = {
-            move |_: ()| {
-                email.set(String::new());
-                password.set(String::new());
-                is_done.set(false);
-            }
+        let start_over = move |_: ()| {
+            email.set(String::new());
+            password.set(String::new());
+            is_done.set(false);
         };
 
         let rules = rules_of(&password.read(), &email.read());

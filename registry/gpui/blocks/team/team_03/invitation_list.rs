@@ -536,22 +536,20 @@ impl RenderOnce for RevokeButton {
         let armed = is_armed();
         let faces = use_swap(window, cx, &armed, |armed: &bool| *armed);
         let face_rows = faces.rows();
-        let press = {
-            move |_| {
-                if *is_armed.peek() {
-                    on_revoke.call(());
-                    return;
-                }
-                is_armed.set(true);
-                restart(
-                    timer,
-                    {
-                        let is_armed = is_armed;
-                        move || is_armed.set(false)
-                    },
-                    REVOKE_ARMED_MS,
-                );
+        let press = move |_| {
+            if *is_armed.peek() {
+                on_revoke.call(());
+                return;
             }
+            is_armed.set(true);
+            restart(
+                timer,
+                {
+                    let is_armed = is_armed;
+                    move || is_armed.set(false)
+                },
+                REVOKE_ARMED_MS,
+            );
         };
         let disarm = move |_| {
             stop(timer);

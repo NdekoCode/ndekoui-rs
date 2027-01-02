@@ -91,30 +91,22 @@ impl RenderOnce for Legal02 {
         let can_replay = session.is_finished() && !is_autoplaying;
         let page_inert = inert_of(state.is_dialog_open);
         let guide_label = format!("{SITE_NAME} guide");
-        let decide = {
-            move |action: ConsentAction| {
-                session.act(action);
-                focus_later(SETTINGS);
-            }
+        let decide = move |action: ConsentAction| {
+            session.act(action);
+            focus_later(SETTINGS);
         };
-        let open_dialog = {
-            move |()| {
-                session.act(ConsentAction::DialogOpened);
-                focus_later(DIALOG_TITLE);
-            }
+        let open_dialog = move |()| {
+            session.act(ConsentAction::DialogOpened);
+            focus_later(DIALOG_TITLE);
         };
-        let close_dialog = {
-            move |()| {
-                let consent = session.state().consent;
-                let had_choice = consent.is_some();
-                session.act(ConsentAction::DialogClosed);
-                focus_later(return_focus_of(had_choice));
-            }
+        let close_dialog = move |()| {
+            let consent = session.state().consent;
+            let had_choice = consent.is_some();
+            session.act(ConsentAction::DialogClosed);
+            focus_later(return_focus_of(had_choice));
         };
-        let switch_category = {
-            move |(id, is_on): (OptionalCategoryId, bool)| {
-                session.act(ConsentAction::CategorySwitched { id, is_on });
-            }
+        let switch_category = move |(id, is_on): (OptionalCategoryId, bool)| {
+            session.act(ConsentAction::CategorySwitched { id, is_on });
         };
         ClockGate::new().is_active(session.is_in_view()).child(
             div()

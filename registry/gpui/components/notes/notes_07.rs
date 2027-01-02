@@ -216,11 +216,9 @@ impl RenderOnce for Notes07 {
         let message = use_signal(window, cx, String::new);
         let count = pinned.read().len();
         let is_full = count >= MOST_PINS;
-        let toggle = {
-            move |note: &'static Note| {
-                let next = toggle_pin(&mut pinned.write(), note);
-                message.set(next);
-            }
+        let toggle = move |note: &'static Note| {
+            let next = toggle_pin(&mut pinned.write(), note);
+            message.set(next);
         };
         div()
             .look(

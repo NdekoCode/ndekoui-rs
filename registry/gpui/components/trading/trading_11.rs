@@ -197,15 +197,13 @@ impl RenderOnce for Trading11 {
         let picked = use_signal(window, cx, || None::<&'static str>);
         let live = board();
         let shown = picked().map(|symbol| live.quote(symbol));
-        let pick = {
-            move |symbol: &'static str| {
-                let is_same = picked() == Some(symbol);
-                if is_same {
-                    picked.set(None);
-                    return;
-                }
-                picked.set(Some(symbol));
+        let pick = move |symbol: &'static str| {
+            let is_same = picked() == Some(symbol);
+            if is_same {
+                picked.set(None);
+                return;
             }
+            picked.set(Some(symbol));
         };
         div()
             .look(

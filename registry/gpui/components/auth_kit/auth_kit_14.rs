@@ -154,17 +154,15 @@ impl RenderOnce for AuthKit14 {
         let is_saved = use_signal(window, cx, || false);
         let open_codes = { move |_: ()| step.set(Step::Codes) };
         let ask_replace = { move |_: ()| step.set(Step::Replacing) };
-        let replace = {
-            move |_: ClickEvent| {
-                let next = next_set_of(*set.peek());
-                set.set(next);
-                is_saved.set(false);
-                step.set(Step::Codes);
-                toast::success(
-                    "Ten new codes, the old ones no longer work",
-                    ToastOptions::new(),
-                );
-            }
+        let replace = move |_: ClickEvent| {
+            let next = next_set_of(*set.peek());
+            set.set(next);
+            is_saved.set(false);
+            step.set(Step::Codes);
+            toast::success(
+                "Ten new codes, the old ones no longer work",
+                ToastOptions::new(),
+            );
         };
 
         let current = step();

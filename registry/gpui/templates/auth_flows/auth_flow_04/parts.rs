@@ -357,11 +357,9 @@ impl RenderOnce for TextField {
         } = self;
 
         let has_error = error.read().is_some();
-        let change = {
-            move |next: String| {
-                value.set(next);
-                error.set(None);
-            }
+        let change = move |next: String| {
+            value.set(next);
+            error.set(None);
         };
         let mount_input = move |event: FocusHandle| {
             if takes_focus {

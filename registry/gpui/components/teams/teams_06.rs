@@ -691,20 +691,18 @@ impl RenderRoots for HoldButton {
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let is_filled = filled_of(hold_state() == HoldState::Holding);
         let fill_look = cn([hold_layer_look(), hold_fill_of(should_reduce_motion())]);
-        let start_hold = {
-            move || {
-                if *hold_state.peek() != HoldState::Idle {
-                    return;
-                }
-                hold_state.set(HoldState::Holding);
-                schedule.run(
-                    {
-                        let hold_state = hold_state;
-                        move || hold_state.set(HoldState::Archived)
-                    },
-                    HOLD_DURATION_MS,
-                );
+        let start_hold = move || {
+            if *hold_state.peek() != HoldState::Idle {
+                return;
             }
+            hold_state.set(HoldState::Holding);
+            schedule.run(
+                {
+                    let hold_state = hold_state;
+                    move || hold_state.set(HoldState::Archived)
+                },
+                HOLD_DURATION_MS,
+            );
         };
         let cancel_hold = move || {
             if *hold_state.peek() != HoldState::Holding {
@@ -713,13 +711,11 @@ impl RenderRoots for HoldButton {
             schedule.cancel();
             hold_state.set(HoldState::Idle);
         };
-        let press_pointer = {
-            move |event: PointerEvent| {
-                let pressed = event.trigger_button();
-                let is_main_button = pressed == Some(MouseButton::Left);
-                if is_main_button {
-                    start_hold();
-                }
+        let press_pointer = move |event: PointerEvent| {
+            let pressed = event.trigger_button();
+            let is_main_button = pressed == Some(MouseButton::Left);
+            if is_main_button {
+                start_hold();
             }
         };
         let press_key = move |event: KeyDownEvent| {
@@ -732,12 +728,10 @@ impl RenderRoots for HoldButton {
                 start_hold();
             }
         };
-        let release_key = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                if is_hold_key(&key) {
-                    cancel_hold();
-                }
+        let release_key = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            if is_hold_key(&key) {
+                cancel_hold();
             }
         };
         Roots::new()

@@ -231,11 +231,9 @@ impl RenderOnce for ResultOption {
         let name = name_at(&path);
         let parents = parents_text_of(&path);
         let path = use_signal(window, cx, || path);
-        let choose = {
-            move |_: ClickEvent| {
-                let path = path.peek().clone();
-                finder.write().choose(path);
-            }
+        let choose = move |_: ClickEvent| {
+            let path = path.peek().clone();
+            finder.write().choose(path);
         };
         html::tag()
             .look(cn([option_look(), Look::new().h_11()]))
@@ -297,12 +295,10 @@ impl RenderOnce for Cascader02 {
         let finder = use_signal(window, cx, Finder::default);
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let is_handled = finder.write().press(&html::key_of(&event).to_string());
-                if is_handled {
-                    prevent_default();
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let is_handled = finder.write().press(&html::key_of(&event).to_string());
+            if is_handled {
+                prevent_default();
             }
         };
         div()

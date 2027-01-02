@@ -331,18 +331,16 @@ impl RenderRoots for PaymentRecordContent {
         let fee = earned * FEE_PERCENT / 100.0;
         let take_home = earned - fee;
         let payment_labels = payment_labels_of(is_paid());
-        let toggle_paid = {
-            move |_| {
-                let flip = {
-                    let is_paid = is_paid;
-                    move || {
-                        let paid = is_paid;
-                        let next = !paid();
-                        paid.set(next);
-                    }
-                };
-                payment.run(flip);
-            }
+        let toggle_paid = move |_| {
+            let flip = {
+                let is_paid = is_paid;
+                move || {
+                    let paid = is_paid;
+                    let next = !paid();
+                    paid.set(next);
+                }
+            };
+            payment.run(flip);
         };
         let export_invoice = { move |_| exporting.run(|| {}) };
         let rate = money(HOURLY_RATE);

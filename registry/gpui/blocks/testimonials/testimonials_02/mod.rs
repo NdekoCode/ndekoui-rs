@@ -251,11 +251,9 @@ impl RenderOnce for Testimonials02 {
         );
         let layer_rows = layers.rows();
 
-        let show = {
-            move |index: usize, next_direction: Direction| {
-                direction.set(next_direction);
-                active_index.set(index);
-            }
+        let show = move |index: usize, next_direction: Direction| {
+            direction.set(next_direction);
+            active_index.set(index);
         };
         let turn = use_callback(window, cx, {
             move |_: ()| {
@@ -272,24 +270,18 @@ impl RenderOnce for Testimonials02 {
             SLIDE_MS,
             turn,
         );
-        let show_by_person = {
-            move |index: usize, next_direction: Direction| {
-                rotation.set(Rotation::Off);
-                show(index, next_direction);
-                message.set(spoken_slide_of(index));
-            }
+        let show_by_person = move |index: usize, next_direction: Direction| {
+            rotation.set(Rotation::Off);
+            show(index, next_direction);
+            message.set(spoken_slide_of(index));
         };
-        let show_previous = {
-            move |_: ()| {
-                let previous = index_before(active_index());
-                show_by_person(previous, Direction::Back);
-            }
+        let show_previous = move |_: ()| {
+            let previous = index_before(active_index());
+            show_by_person(previous, Direction::Back);
         };
-        let show_next = {
-            move |_: ()| {
-                let next = index_after(active_index());
-                show_by_person(next, Direction::Forward);
-            }
+        let show_next = move |_: ()| {
+            let next = index_after(active_index());
+            show_by_person(next, Direction::Forward);
         };
         let pick = move |slide_id: String| {
             let found = SLIDES.iter().position(|slide| slide.id == slide_id);
@@ -302,17 +294,15 @@ impl RenderOnce for Testimonials02 {
             }
             show_by_person(index, direction_between(current, index));
         };
-        let toggle_rotation = {
-            move |_: ()| {
-                if is_rotating {
-                    rotation.set(Rotation::Off);
-                    message.set("Quotes paused".to_string());
-                    return;
-                }
-                rotation.set(Rotation::On);
-                is_focus_held.set(false);
-                message.set(PLAYING_LINE.to_string());
+        let toggle_rotation = move |_: ()| {
+            if is_rotating {
+                rotation.set(Rotation::Off);
+                message.set("Quotes paused".to_string());
+                return;
             }
+            rotation.set(Rotation::On);
+            is_focus_held.set(false);
+            message.set(PLAYING_LINE.to_string());
         };
 
         let hold_on_keyboard_focus = move |_| {

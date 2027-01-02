@@ -107,11 +107,9 @@ impl RenderOnce for AvatarGenerator03 {
         let style = use_signal(window, cx, || ArtStyle::Face);
         let rounds = use_signal(window, cx, Vec::<String>::new);
         let names = names_of(&text.read());
-        let round_of = {
-            move |name: &str| {
-                let redrawn = rounds.read();
-                redrawn.iter().filter(|kept| *kept == name).count() as u32
-            }
+        let round_of = move |name: &str| {
+            let redrawn = rounds.read();
+            redrawn.iter().filter(|kept| *kept == name).count() as u32
         };
         let hidden = names.len().saturating_sub(STACKED);
         div()

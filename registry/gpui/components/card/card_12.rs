@@ -676,14 +676,12 @@ impl RenderOnce for RouteGlobe {
         };
         let destinations = destinations_of(selected_id, &cities, &routes);
         let globe_label = format!("Globe of {title}, {} in front", hub.name);
-        let let_go_on_arrow_turn = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event);
-                let is_arrow_key = is_arrow(&key);
-                let is_first_turn = is_arrow_key && is_held;
-                if is_first_turn {
-                    let_go(released_id, selected_id);
-                }
+        let let_go_on_arrow_turn = move |event: KeyDownEvent| {
+            let key = html::key_of(&event);
+            let is_arrow_key = is_arrow(&key);
+            let is_first_turn = is_arrow_key && is_held;
+            if is_first_turn {
+                let_go(released_id, selected_id);
             }
         };
         let pick =

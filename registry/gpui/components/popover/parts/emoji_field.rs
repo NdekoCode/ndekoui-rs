@@ -530,18 +530,16 @@ impl RenderOnce for EmojiField {
             focus_first,
         }));
         let area = use_pointer_area(window, cx);
-        let start_drag = {
-            move |spot: PointerSpot| {
-                let point = Spot::from(spot.position);
-                drag.set(Some(Drag {
-                    start_x: point.x,
-                    start_y: point.y,
-                    last_x: point.x,
-                    last_y: point.y,
-                    last_time: now_ms(),
-                    has_moved: false,
-                }));
-            }
+        let start_drag = move |spot: PointerSpot| {
+            let point = Spot::from(spot.position);
+            drag.set(Some(Drag {
+                start_x: point.x,
+                start_y: point.y,
+                last_x: point.x,
+                last_y: point.y,
+                last_time: now_ms(),
+                has_moved: false,
+            }));
         };
         let move_drag = {
             let field = field.clone();

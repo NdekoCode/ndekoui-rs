@@ -264,11 +264,9 @@ impl RenderOnce for Trace06 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let only_changes = use_signal(window, cx, || true);
         let open = use_signal(window, cx, || Some(4_usize));
-        let toggle = {
-            move |index: usize| {
-                let current = *open.peek();
-                open.set(toggled(current, index));
-            }
+        let toggle = move |index: usize| {
+            let current = *open.peek();
+            open.set(toggled(current, index));
         };
         div()
             .look(cn([card_look(), Look::new().max_w(rems(48.0))]))

@@ -147,20 +147,16 @@ impl RenderOnce for App11 {
         });
 
         let last = use_signal(window, cx, || place_of(&studio.peek()));
-        let keep = {
-            move || {
-                let now = place_of(&studio.peek());
-                let before = std::mem::replace(&mut *last.write(), now);
-                keep_focus(landings_of(before, now));
-            }
+        let keep = move || {
+            let now = place_of(&studio.peek());
+            let before = std::mem::replace(&mut *last.write(), now);
+            keep_focus(landings_of(before, now));
         };
-        let handle_keys = {
-            move |event: KeyDownEvent| {
-                let is_escape = html::key_of(&event) == WebKey::Escape;
-                if is_escape {
-                    studio.write().close();
-                    keep();
-                }
+        let handle_keys = move |event: KeyDownEvent| {
+            let is_escape = html::key_of(&event) == WebKey::Escape;
+            if is_escape {
+                studio.write().close();
+                keep();
             }
         };
 

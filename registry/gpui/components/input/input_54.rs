@@ -146,19 +146,17 @@ impl RenderOnce for Input54 {
         let swap = use_swap(window, cx, &glyph, |glyph: &&'static str| *glyph);
         let swap_rows = swap.rows();
         let text = text_when(is_copied(), "Invite link copied");
-        let copy_invite_link = {
-            move |_| {
-                spawn({
-                    let is_copied = is_copied;
-                    async move {
-                        let has_written = write_text(INVITE_LINK.to_string()).await;
-                        if !has_written {
-                            return;
-                        }
-                        is_copied.set(true);
+        let copy_invite_link = move |_| {
+            spawn({
+                let is_copied = is_copied;
+                async move {
+                    let has_written = write_text(INVITE_LINK.to_string()).await;
+                    if !has_written {
+                        return;
                     }
-                });
-            }
+                    is_copied.set(true);
+                }
+            });
         };
         use_cleanup_effect(window, cx, move || {
             if !is_copied() {

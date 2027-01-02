@@ -438,25 +438,21 @@ impl RenderOnce for Notification28 {
         let list = use_presence_list(window, cx, &toasts.read(), key_of, PresenceMode::Sync);
         let rows = list.rows();
         let empty = use_presence(window, cx, !has_toasts, EMPTY_MOTION);
-        let send_toast = {
-            move |_| {
-                let id = *next_id.peek();
-                let sent_before = id - 1;
-                let position = sent_before as usize;
-                let message_index = position % MESSAGES.len();
-                let message = MESSAGES[message_index];
-                let toast = StackToast { id, message };
-                let next = with_newest(&toasts.peek(), toast);
-                toasts.set(next);
-                next_id.set(id + 1);
-            }
+        let send_toast = move |_| {
+            let id = *next_id.peek();
+            let sent_before = id - 1;
+            let position = sent_before as usize;
+            let message_index = position % MESSAGES.len();
+            let message = MESSAGES[message_index];
+            let toast = StackToast { id, message };
+            let next = with_newest(&toasts.peek(), toast);
+            toasts.set(next);
+            next_id.set(id + 1);
         };
         let dismiss = { move |toast_id: u32| toasts.write().retain(|toast| toast.id != toast_id) };
-        let hover_starts = {
-            move |event: PointerEvent| {
-                if event.pointer_type() == "mouse" {
-                    is_hovered.set(true);
-                }
+        let hover_starts = move |event: PointerEvent| {
+            if event.pointer_type() == "mouse" {
+                is_hovered.set(true);
             }
         };
         div()

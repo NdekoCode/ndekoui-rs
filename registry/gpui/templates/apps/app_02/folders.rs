@@ -184,19 +184,17 @@ impl RenderOnce for NewFolder {
 
         let name = use_signal(window, cx, String::new);
         let problem = use_signal(window, cx, || None::<&'static str>);
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let found = store.peek().folder_problem(&name.peek());
-                if found.is_some() {
-                    problem.set(found);
-                    return;
-                }
-                act(store, |notebook| notebook.create_folder(&name.peek()));
-                is_open.set(false);
-                focus_later(NAMING_OPENER.to_string(), Caret::Kept);
-                focus_later(FOLDERS_OPENER.to_string(), Caret::Kept);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let found = store.peek().folder_problem(&name.peek());
+            if found.is_some() {
+                problem.set(found);
+                return;
             }
+            act(store, |notebook| notebook.create_folder(&name.peek()));
+            is_open.set(false);
+            focus_later(NAMING_OPENER.to_string(), Caret::Kept);
+            focus_later(FOLDERS_OPENER.to_string(), Caret::Kept);
         };
         let press = move |event: KeyDownEvent| {
             hold_typing(&event);

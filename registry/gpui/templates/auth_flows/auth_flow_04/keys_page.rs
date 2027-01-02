@@ -55,19 +55,17 @@ impl RenderRoots for KeyForm {
         let scope = use_signal(window, cx, || KEY_SCOPES[0].to_string());
         let secret = use_signal(window, cx, || None::<String>);
 
-        let create = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = required_problem_of(&name.peek(), "Name the key");
-                let has_problem = problem.is_some();
-                error.set(problem);
-                if has_problem {
-                    focus_problem();
-                    return;
-                }
-                let id = console.create_key(name.peek().trim(), &scope.peek());
-                secret.set(Some(secret_of(id)));
+        let create = move |_: FormEvent| {
+            prevent_default();
+            let problem = required_problem_of(&name.peek(), "Name the key");
+            let has_problem = problem.is_some();
+            error.set(problem);
+            if has_problem {
+                focus_problem();
+                return;
             }
+            let id = console.create_key(name.peek().trim(), &scope.peek());
+            secret.set(Some(secret_of(id)));
         };
 
         if let Some(secret) = secret() {

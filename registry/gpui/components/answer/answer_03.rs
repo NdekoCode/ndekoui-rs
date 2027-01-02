@@ -620,33 +620,31 @@ impl RenderOnce for ReasonPanel {
         let has_note = !trimmed_note.is_empty();
         let can_send = has_reason || has_note;
         let hint = send_hint_of(can_send);
-        let send = {
-            move |_: ClickEvent| {
-                if !can_send {
-                    return;
-                }
-                send_state.set(MorphState::Busy);
-                let sent_reasons = reasons();
-                let sent_text = note();
-                let sent_note = sent_text.trim().to_string();
-                let deliver = {
-                    let on_send = on_send.clone();
-                    let send_state = send_state;
-                    move || {
-                        send_state.set(MorphState::Done);
-                        on_send.call((sent_reasons, sent_note));
-                    }
-                };
-                timeouts.schedule(deliver, SENDING_MS);
-                let close_at = SENDING_MS + THANKS_MS;
-                timeouts.schedule(
-                    {
-                        let on_done = on_done.clone();
-                        move || on_done.call(())
-                    },
-                    close_at,
-                );
+        let send = move |_: ClickEvent| {
+            if !can_send {
+                return;
             }
+            send_state.set(MorphState::Busy);
+            let sent_reasons = reasons();
+            let sent_text = note();
+            let sent_note = sent_text.trim().to_string();
+            let deliver = {
+                let on_send = on_send.clone();
+                let send_state = send_state;
+                move || {
+                    send_state.set(MorphState::Done);
+                    on_send.call((sent_reasons, sent_note));
+                }
+            };
+            timeouts.schedule(deliver, SENDING_MS);
+            let close_at = SENDING_MS + THANKS_MS;
+            timeouts.schedule(
+                {
+                    let on_done = on_done.clone();
+                    move || on_done.call(())
+                },
+                close_at,
+            );
         };
         div()
             .look(Look::new().flex().flex_col().gap_3())
@@ -1133,19 +1131,17 @@ impl RenderOnce for MessageActionBar {
                 on_feedback.call(Some(Feedback::Up));
             }
         };
-        let change_reason_open = {
-            move |(next_open, _reason): (bool, OpenChangeReason)| {
-                if !next_open {
-                    is_reason_open.set(false);
-                    return;
-                }
-                if is_down {
-                    on_feedback.call(None);
-                    return;
-                }
-                on_feedback.call(Some(Feedback::Down));
-                is_reason_open.set(true);
+        let change_reason_open = move |(next_open, _reason): (bool, OpenChangeReason)| {
+            if !next_open {
+                is_reason_open.set(false);
+                return;
             }
+            if is_down {
+                on_feedback.call(None);
+                return;
+            }
+            on_feedback.call(Some(Feedback::Down));
+            is_reason_open.set(true);
         };
         let bad_answer = use_callback(window, cx, move |trigger: TriggerRender| {
             bad_answer_trigger_of(trigger, is_down)

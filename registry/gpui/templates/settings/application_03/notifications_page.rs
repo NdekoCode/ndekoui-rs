@@ -236,55 +236,41 @@ impl RenderOnce for NotificationsPage {
             .iter()
             .map(|channel| nav_item_of(channel, &changed_keys))
             .collect();
-        let open_channel = {
-            move |next_channel_id: ChannelId| {
-                channel_id.set(next_channel_id);
-                has_switched.set(true);
-            }
+        let open_channel = move |next_channel_id: ChannelId| {
+            channel_id.set(next_channel_id);
+            has_switched.set(true);
         };
         let switch_value =
             { move |(key, checked): (SwitchKey, bool)| set_switch(settings, key, checked) };
-        let change_delivery = {
-            move |delivery: &'static str| {
-                settings.change(move |draft| draft.email_delivery = delivery);
-            }
+        let change_delivery = move |delivery: &'static str| {
+            settings.change(move |draft| draft.email_delivery = delivery);
         };
-        let change_quiet_hours = {
-            move |checked: bool| {
-                set_switch(settings, "quietHours", checked);
-                is_quiet_error_shown.set(false);
-            }
+        let change_quiet_hours = move |checked: bool| {
+            set_switch(settings, "quietHours", checked);
+            is_quiet_error_shown.set(false);
         };
-        let change_quiet_from = {
-            move |time: &'static str| {
-                settings.change(move |draft| draft.quiet_from = time);
-                is_quiet_error_shown.set(false);
-            }
+        let change_quiet_from = move |time: &'static str| {
+            settings.change(move |draft| draft.quiet_from = time);
+            is_quiet_error_shown.set(false);
         };
-        let change_quiet_to = {
-            move |time: &'static str| {
-                settings.change(move |draft| draft.quiet_to = time);
-                is_quiet_error_shown.set(false);
-            }
+        let change_quiet_to = move |time: &'static str| {
+            settings.change(move |draft| draft.quiet_to = time);
+            is_quiet_error_shown.set(false);
         };
         let change_sound = { move |checked: bool| set_switch(settings, "desktopSound", checked) };
         let change_preview =
             { move |checked: bool| set_switch(settings, "desktopPreview", checked) };
-        let save = {
-            move |()| {
-                if has_quiet_error {
-                    is_quiet_error_shown.set(true);
-                    open_channel("push");
-                    return;
-                }
-                settings.save();
+        let save = move |()| {
+            if has_quiet_error {
+                is_quiet_error_shown.set(true);
+                open_channel("push");
+                return;
             }
+            settings.save();
         };
-        let discard = {
-            move |()| {
-                settings.discard();
-                is_quiet_error_shown.set(false);
-            }
+        let discard = move |()| {
+            settings.discard();
+            is_quiet_error_shown.set(false);
         };
         let animates_in = has_switched();
         let is_email_off = !draft.is_on("emailOn");

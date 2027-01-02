@@ -1186,20 +1186,16 @@ impl RenderOnce for StagedDemo {
         let describe_result =
             use_callback(window, cx, |values: StagedValues| describe_refund(&values));
         let (pressed, press) = use_press::<StagedActionPress>(window, cx);
-        let change_value = {
-            move |(field_id, value): (&'static str, String)| {
-                values.with_mut(|current| {
-                    current.insert(field_id, value);
-                });
-            }
+        let change_value = move |(field_id, value): (&'static str, String)| {
+            values.with_mut(|current| {
+                current.insert(field_id, value);
+            });
         };
         let type_amount = { move |typed: String| change_value(("amount", typed)) };
-        let reset_demo = {
-            move || {
-                values.set(original_values());
-                pointed_id.set(None);
-                *round.write() += 1;
-            }
+        let reset_demo = move || {
+            values.set(original_values());
+            pointed_id.set(None);
+            *round.write() += 1;
         };
         let typing = TypingOptions {
             start_after: 1100.0,

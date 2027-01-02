@@ -294,19 +294,15 @@ impl RenderOnce for CapEditor {
         let cap_aria_text = use_callback(window, cx, |(_, value, _): (String, f64, usize)| {
             cap_aria_text_of(value)
         });
-        let thumb_content = {
-            move |_index: usize| {
-                let amount = format_whole_money(draft().amount);
-                SliderThumbValue::new().child(amount).into_any_element()
-            }
+        let thumb_content = move |_index: usize| {
+            let amount = format_whole_money(draft().amount);
+            SliderThumbValue::new().child(amount).into_any_element()
         };
-        let change_amount = {
-            move |values: Vec<f64>| {
-                let Some(amount) = values.first().copied() else {
-                    return;
-                };
-                set_amount(draft, amount);
-            }
+        let change_amount = move |values: Vec<f64>| {
+            let Some(amount) = values.first().copied() else {
+                return;
+            };
+            set_amount(draft, amount);
         };
         let lowest = format_whole_money(CAP_BOUNDS.min);
         let highest = format_whole_money(CAP_BOUNDS.max);
@@ -513,19 +509,15 @@ impl RenderOnce for SpendCapCard {
                 on_cleanup(move || timer.clear());
             }
         });
-        let start_editing = {
-            move |_: ClickEvent| {
-                draft.set(cap);
-                is_editing.set(true);
-                focus_after_frame(EDITOR_CONTROL);
-            }
+        let start_editing = move |_: ClickEvent| {
+            draft.set(cap);
+            is_editing.set(true);
+            focus_after_frame(EDITOR_CONTROL);
         };
-        let cancel = {
-            move |()| {
-                is_editing.set(false);
-                draft.set(cap);
-                focus_after_frame(CHANGE_BUTTON);
-            }
+        let cancel = move |()| {
+            is_editing.set(false);
+            draft.set(cap);
+            focus_after_frame(CHANGE_BUTTON);
         };
         let save = { move |()| status.set(SaveStatus::Saving) };
         html::tag()

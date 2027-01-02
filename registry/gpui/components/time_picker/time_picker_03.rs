@@ -126,20 +126,16 @@ impl RenderOnce for TimePicker03 {
         let next_text = next_text_of(&doses.read());
         let is_full = doses.read().len() >= MOST;
         let is_empty = doses.read().is_empty();
-        let set_time = {
-            move |id: u32, time: Option<u16>| {
-                let mut listed = doses.write();
-                let found = listed.iter_mut().find(|dose| dose.id == id);
-                if let Some(dose) = found {
-                    dose.time = time;
-                }
+        let set_time = move |id: u32, time: Option<u16>| {
+            let mut listed = doses.write();
+            let found = listed.iter_mut().find(|dose| dose.id == id);
+            if let Some(dose) = found {
+                dose.time = time;
             }
         };
-        let add = {
-            move |_: ClickEvent| {
-                let next = with_one_more(&doses.read());
-                doses.set(next);
-            }
+        let add = move |_: ClickEvent| {
+            let next = with_one_more(&doses.read());
+            doses.set(next);
         };
         div()
             .look(card_look())

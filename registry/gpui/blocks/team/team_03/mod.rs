@@ -440,34 +440,24 @@ impl RenderOnce for Team03 {
         let pending_count = listed.len();
         let member_text = count_label(MEMBERS.len(), "member", "members");
         let pending_text = count_label(pending_count, "pending invitation", "pending invitations");
-        let open_invite = {
-            move || {
-                sheet_tab.set(InviteTab::Invite);
-                is_sheet_open.set(true);
-            }
+        let open_invite = move || {
+            sheet_tab.set(InviteTab::Invite);
+            is_sheet_open.set(true);
         };
-        let open_invited = {
-            move |_| {
-                sheet_tab.set(InviteTab::Invited);
-                is_sheet_open.set(true);
-            }
+        let open_invited = move |_| {
+            sheet_tab.set(InviteTab::Invited);
+            is_sheet_open.set(true);
         };
-        let send = {
-            move |(emails, role): (Vec<String>, RoleName)| {
-                let next = with_created(&invitations.peek(), &emails, role);
-                invitations.set(next);
-            }
+        let send = move |(emails, role): (Vec<String>, RoleName)| {
+            let next = with_created(&invitations.peek(), &emails, role);
+            invitations.set(next);
         };
-        let resend = {
-            move |invitation_id: String| {
-                mark_resent(&mut invitations.write(), &invitation_id);
-            }
+        let resend = move |invitation_id: String| {
+            mark_resent(&mut invitations.write(), &invitation_id);
         };
-        let revoke = {
-            move |invitation_id: String| {
-                let mut list = invitations.write();
-                list.retain(|invitation| invitation.id != invitation_id);
-            }
+        let revoke = move |invitation_id: String| {
+            let mut list = invitations.write();
+            list.retain(|invitation| invitation.id != invitation_id);
         };
         div()
             .look(

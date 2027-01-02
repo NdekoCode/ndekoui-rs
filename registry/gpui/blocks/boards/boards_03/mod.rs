@@ -266,35 +266,27 @@ impl RenderOnce for Boards03 {
             on_drag_end: say_ended,
             on_drag_cancel: say_cancelled,
         };
-        let end_drag = {
-            move |event: DragEvent| {
-                let Some(action) = move_of(event) else {
-                    return;
-                };
-                session.act(action);
-            }
+        let end_drag = move |event: DragEvent| {
+            let Some(action) = move_of(event) else {
+                return;
+            };
+            session.act(action);
         };
-        let change_view = {
-            move |value: String| {
-                let picked = view_of(&value);
-                session.act(BoardAction::ViewChanged(picked));
-            }
+        let change_view = move |value: String| {
+            let picked = view_of(&value);
+            session.act(BoardAction::ViewChanged(picked));
         };
-        let open_composer = {
-            move |column: ColumnId| {
-                session.act(BoardAction::ComposerOpened(column));
-                let selector = composer_selector_of(column);
+        let open_composer = move |column: ColumnId| {
+            session.act(BoardAction::ComposerOpened(column));
+            let selector = composer_selector_of(column);
+            focus_later(&selector);
+        };
+        let close_composer = move |()| {
+            let column = session.state().composer_column;
+            session.act(BoardAction::ComposerClosed);
+            if let Some(column) = column {
+                let selector = add_selector_of(column);
                 focus_later(&selector);
-            }
-        };
-        let close_composer = {
-            move |()| {
-                let column = session.state().composer_column;
-                session.act(BoardAction::ComposerClosed);
-                if let Some(column) = column {
-                    let selector = add_selector_of(column);
-                    focus_later(&selector);
-                }
             }
         };
         let type_composer = { move |value: String| session.act(BoardAction::ComposerTyped(value)) };

@@ -47,22 +47,18 @@ impl RenderOnce for ImageCropper08 {
         let slider_value = vec![target_zoom()];
         let thumb_labels = vec!["Zoom".to_string()];
         let zoom_label = zoom_label_of(target_zoom());
-        let change_zoom_from_slider = {
-            move |values: Vec<f64>| {
-                let next_zoom = first_value_of(&values);
-                target_zoom.set(next_zoom);
-                if should_reduce_motion() {
-                    zoom_spring.jump(next_zoom);
-                    return;
-                }
-                zoom_spring.set(next_zoom);
-            }
-        };
-        let follow_cropper_zoom = {
-            move |next_zoom: f64| {
-                target_zoom.set(next_zoom);
+        let change_zoom_from_slider = move |values: Vec<f64>| {
+            let next_zoom = first_value_of(&values);
+            target_zoom.set(next_zoom);
+            if should_reduce_motion() {
                 zoom_spring.jump(next_zoom);
+                return;
             }
+            zoom_spring.set(next_zoom);
+        };
+        let follow_cropper_zoom = move |next_zoom: f64| {
+            target_zoom.set(next_zoom);
+            zoom_spring.jump(next_zoom);
         };
 
         div()

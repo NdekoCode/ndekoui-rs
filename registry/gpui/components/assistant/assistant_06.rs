@@ -229,31 +229,25 @@ impl RenderOnce for Assistant06 {
         let rows = rows_of(&parts.read());
         let has_past = !past.read().is_empty();
         let has_parts = !parts.read().is_empty();
-        let apply = {
-            move |next: Vec<Part>| {
-                let before = parts();
-                past.write().push(before);
-                parts.set(next);
-                is_lost.set(false);
-            }
+        let apply = move |next: Vec<Part>| {
+            let before = parts();
+            past.write().push(before);
+            parts.set(next);
+            is_lost.set(false);
         };
-        let ask = {
-            move |question: String| {
-                let next = parts_of(&question);
-                if next.is_empty() {
-                    is_lost.set(true);
-                    return;
-                }
-                apply(next);
-                draft.set(String::new());
+        let ask = move |question: String| {
+            let next = parts_of(&question);
+            if next.is_empty() {
+                is_lost.set(true);
+                return;
             }
+            apply(next);
+            draft.set(String::new());
         };
-        let undo = {
-            move |_| {
-                let before = past.write().pop();
-                if let Some(before) = before {
-                    parts.set(before);
-                }
+        let undo = move |_| {
+            let before = past.write().pop();
+            if let Some(before) = before {
+                parts.set(before);
             }
         };
 

@@ -137,15 +137,13 @@ impl RenderOnce for CalendarDatePicker19 {
         let today = use_hook(window, cx, clock_today);
         let date = use_signal(window, cx, || DaySelection::Single(Some(today)));
         let time = use_signal(window, cx, || None::<&'static str>);
-        let pick_day = {
-            move |next: DaySelection| {
-                let day = day_of(&next);
-                let Some(day) = day else {
-                    return;
-                };
-                date.set(DaySelection::Single(Some(day)));
-                time.set(None);
-            }
+        let pick_day = move |next: DaySelection| {
+            let day = day_of(&next);
+            let Some(day) = day else {
+                return;
+            };
+            date.set(DaySelection::Single(Some(day)));
+            time.set(None);
         };
         let picked = date.with(day_of);
         let shown_day = picked.unwrap_or(today);

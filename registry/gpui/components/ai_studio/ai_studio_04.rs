@@ -240,47 +240,39 @@ impl RenderOnce for AiStudio04 {
         let done = done_count(&current);
         let total = EXAMPLES.len();
 
-        let go_to = {
-            move |index: usize| {
-                active.set(index);
-                reveal_in(&base.peek(), &row_id_of(&base.peek(), index), 2.0);
-            }
+        let go_to = move |index: usize| {
+            active.set(index);
+            reveal_in(&base.peek(), &row_id_of(&base.peek(), index), 2.0);
         };
-        let put = {
-            move |tag: Tag| {
-                let before = *tags.peek();
-                let index = *active.peek();
-                let is_visible = is_listed(before[index], &view.peek());
-                if !is_visible {
-                    return;
-                }
-                past.write().push(before);
-                tags.write()[index] = Some(tag);
-                let after = *tags.peek();
-                go_to(next_open(&after, index));
+        let put = move |tag: Tag| {
+            let before = *tags.peek();
+            let index = *active.peek();
+            let is_visible = is_listed(before[index], &view.peek());
+            if !is_visible {
+                return;
             }
+            past.write().push(before);
+            tags.write()[index] = Some(tag);
+            let after = *tags.peek();
+            go_to(next_open(&after, index));
         };
-        let press = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                if let Some(tag) = tag_of_key(&key) {
-                    put(tag);
-                    return;
-                }
-                let rows = listed_rows(&tags.peek(), &view.peek());
-                let Some(next) = moved(&rows, *active.peek(), &key) else {
-                    return;
-                };
-                prevent_default();
-                go_to(next);
+        let press = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            if let Some(tag) = tag_of_key(&key) {
+                put(tag);
+                return;
             }
+            let rows = listed_rows(&tags.peek(), &view.peek());
+            let Some(next) = moved(&rows, *active.peek(), &key) else {
+                return;
+            };
+            prevent_default();
+            go_to(next);
         };
-        let undo = {
-            move |_| {
-                let last = past.write().pop();
-                if let Some(last) = last {
-                    tags.set(last);
-                }
+        let undo = move |_| {
+            let last = past.write().pop();
+            if let Some(last) = last {
+                tags.set(last);
             }
         };
 

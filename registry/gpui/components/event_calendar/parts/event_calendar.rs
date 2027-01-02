@@ -592,20 +592,16 @@ impl RenderOnce for EventCalendar {
         let can_open_day = views.contains(&CalendarView::Day);
         let can_open_month = views.contains(&CalendarView::Month);
         let has_switcher = views.len() > 1;
-        let change_date = {
-            move |next_date: Moment, next_direction: i64| {
-                own_date.set(next_date);
-                direction.set(next_direction);
-                if let Some(on_date_change) = on_date_change.clone() {
-                    on_date_change.call(next_date);
-                }
+        let change_date = move |next_date: Moment, next_direction: i64| {
+            own_date.set(next_date);
+            direction.set(next_direction);
+            if let Some(on_date_change) = on_date_change.clone() {
+                on_date_change.call(next_date);
             }
         };
-        let change_view = {
-            move |next_view: CalendarView| {
-                calendar_view.set(next_view);
-                direction.set(0);
-            }
+        let change_view = move |next_view: CalendarView| {
+            calendar_view.set(next_view);
+            direction.set(0);
         };
         let navigate = {
             let change_date = change_date.clone();

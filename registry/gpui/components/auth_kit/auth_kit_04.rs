@@ -56,53 +56,41 @@ impl RenderOnce for AuthKit04 {
         let draft_error = use_signal(window, cx, || None::<String>);
         let check = use_code_check(window, cx, PREVIEW_CODE, move || step.set(Step::Done));
 
-        let open_code = {
-            move |_: ()| {
-                check.reset();
-                has_moved.set(true);
-                step.set(Step::Code);
-            }
+        let open_code = move |_: ()| {
+            check.reset();
+            has_moved.set(true);
+            step.set(Step::Code);
         };
-        let submit_code = {
-            move |_: FormEvent| {
-                prevent_default();
-                check.submit();
-            }
+        let submit_code = move |_: FormEvent| {
+            prevent_default();
+            check.submit();
         };
-        let resend = {
-            move |_: ()| {
-                check.reset();
-                toast::success("A new code would be on its way", ToastOptions::new());
-            }
+        let resend = move |_: ()| {
+            check.reset();
+            toast::success("A new code would be on its way", ToastOptions::new());
         };
-        let open_email = {
-            move |_: ()| {
-                draft.set(email.peek().clone());
-                draft_error.set(None);
-                step.set(Step::Email);
-            }
+        let open_email = move |_: ()| {
+            draft.set(email.peek().clone());
+            draft_error.set(None);
+            step.set(Step::Email);
         };
-        let change_draft = {
-            move |text: String| {
-                draft.set(text);
-                draft_error.set(None);
-            }
+        let change_draft = move |text: String| {
+            draft.set(text);
+            draft_error.set(None);
         };
-        let submit_draft = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = email_problem_of(&draft.peek());
-                let is_ready = problem.is_none();
-                draft_error.set(problem);
-                if !is_ready {
-                    return;
-                }
-                let next = draft.peek().trim().to_string();
-                email.set(next);
-                check.reset();
-                has_moved.set(true);
-                step.set(Step::Code);
+        let submit_draft = move |_: FormEvent| {
+            prevent_default();
+            let problem = email_problem_of(&draft.peek());
+            let is_ready = problem.is_none();
+            draft_error.set(problem);
+            if !is_ready {
+                return;
             }
+            let next = draft.peek().trim().to_string();
+            email.set(next);
+            check.reset();
+            has_moved.set(true);
+            step.set(Step::Code);
         };
 
         let current = step();

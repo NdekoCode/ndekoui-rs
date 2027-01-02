@@ -387,11 +387,9 @@ impl RenderOnce for RoomRow {
         let is_muted = muted.read().contains(&room.id);
         let count = unread_for(&unread.read(), room.id);
         let has_count = count > 0 && !is_muted;
-        let open = {
-            move |_: ClickEvent| {
-                active.set(room.id);
-                mark_read(&mut unread.write(), room.id);
-            }
+        let open = move |_: ClickEvent| {
+            active.set(room.id);
+            mark_read(&mut unread.write(), room.id);
         };
         SidebarMenuItem::new()
             .child(

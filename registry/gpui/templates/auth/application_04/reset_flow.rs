@@ -221,87 +221,71 @@ impl RenderRoots for ResetFlow {
             }
         });
 
-        let change_email = {
-            move |value: String| {
-                email.set(value);
-                email_error.set(None);
+        let change_email = move |value: String| {
+            email.set(value);
+            email_error.set(None);
+        };
+        let mount_email = move |event: FocusHandle| {
+            let node = event;
+            email_node.set(Some(node.clone()));
+            if *has_moved.peek() {
+                focus_node(node);
             }
         };
-        let mount_email = {
-            move |event: FocusHandle| {
-                let node = event;
-                email_node.set(Some(node.clone()));
-                if *has_moved.peek() {
-                    focus_node(node);
-                }
+        let request_link = move |_: FormEvent| {
+            prevent_default();
+            if *is_sending.peek() {
+                return;
             }
-        };
-        let request_link = {
-            move |_: FormEvent| {
-                prevent_default();
-                if *is_sending.peek() {
-                    return;
-                }
-                let problem = email_problem_of(&email.peek(), "Enter the email you sign in with");
-                let has_problem = problem.is_some();
-                email_error.set(problem);
-                if has_problem {
-                    focus_kept(email_node);
-                    return;
-                }
-                is_sending.set(true);
+            let problem = email_problem_of(&email.peek(), "Enter the email you sign in with");
+            let has_problem = problem.is_some();
+            email_error.set(problem);
+            if has_problem {
+                focus_kept(email_node);
+                return;
             }
+            is_sending.set(true);
         };
         let resend_link = move |_| {
             is_resent.set(true);
             countdown.set(RESEND_SECONDS);
         };
-        let switch_email = {
-            move |_| {
-                step.set(Step::Request);
-                has_moved.set(true);
-            }
+        let switch_email = move |_| {
+            step.set(Step::Request);
+            has_moved.set(true);
         };
-        let open_link = {
-            move |_| {
-                password_error.set(None);
-                confirmation_error.set(None);
-                step.set(Step::Choose);
-                has_moved.set(true);
-            }
+        let open_link = move |_| {
+            password_error.set(None);
+            confirmation_error.set(None);
+            step.set(Step::Choose);
+            has_moved.set(true);
         };
-        let change_password = {
-            move |value: String| {
-                password.set(value);
-                password_error.set(None);
-            }
+        let change_password = move |value: String| {
+            password.set(value);
+            password_error.set(None);
         };
-        let change_confirmation = {
-            move |value: String| {
-                confirmation.set(value);
-                confirmation_error.set(None);
-            }
+        let change_confirmation = move |value: String| {
+            confirmation.set(value);
+            confirmation_error.set(None);
         };
-        let change_password_now = {
-            move |_: FormEvent| {
-                prevent_default();
-                if *is_changing.peek() {
-                    return;
-                }
-                if !is_password_ready {
-                    let problem = WEAK_PASSWORD.to_string();
-                    password_error.set(Some(problem));
-                    focus_kept(password_node);
-                    return;
-                }
-                if !is_match {
-                    let problem = MISMATCH.to_string();
-                    confirmation_error.set(Some(problem));
-                    focus_kept(confirmation_node);
-                    return;
-                }
-                is_changing.set(true);
+        let change_password_now = move |_: FormEvent| {
+            prevent_default();
+            if *is_changing.peek() {
+                return;
             }
+            if !is_password_ready {
+                let problem = WEAK_PASSWORD.to_string();
+                password_error.set(Some(problem));
+                focus_kept(password_node);
+                return;
+            }
+            if !is_match {
+                let problem = MISMATCH.to_string();
+                confirmation_error.set(Some(problem));
+                focus_kept(confirmation_node);
+                return;
+            }
+            is_changing.set(true);
         };
 
         let shown_step = Drawing::new({

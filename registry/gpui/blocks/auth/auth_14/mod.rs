@@ -188,19 +188,15 @@ impl RenderOnce for Auth14 {
         let is_turning_off = use_signal(window, cx, || false);
         let has_alerts = use_signal(window, cx, || true);
 
-        let open_at = {
-            move |next: Stage| {
-                stage.set(next);
-                is_dialog_open.set(true);
-            }
+        let open_at = move |next: Stage| {
+            stage.set(next);
+            is_dialog_open.set(true);
         };
 
-        let turn_off = {
-            move |_| {
-                is_on.set(false);
-                is_turning_off.set(false);
-                toast::message("Two-step sign-in is off", ToastOptions::new());
-            }
+        let turn_off = move |_| {
+            is_on.set(false);
+            is_turning_off.set(false);
+            toast::message("Two-step sign-in is off", ToastOptions::new());
         };
 
         let on = is_on();

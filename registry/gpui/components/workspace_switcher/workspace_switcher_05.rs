@@ -133,17 +133,15 @@ impl RenderOnce for CreateForm {
                 on_cleanup(move || timer.clear());
             }
         });
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if is_working() {
-                    return;
-                }
-                let problem = problem_of(&name.peek(), &workspaces);
-                let is_ready = problem.is_none();
-                error.set(problem);
-                is_working.set(is_ready);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if is_working() {
+                return;
             }
+            let problem = problem_of(&name.peek(), &workspaces);
+            let is_ready = problem.is_none();
+            error.set(problem);
+            is_working.set(is_ready);
         };
         control::form(
             submit,
@@ -220,22 +218,18 @@ impl RenderOnce for WorkspaceSwitcher05 {
         let is_open = use_signal(window, cx, || false);
         let is_creating = use_signal(window, cx, || false);
         let hint = count_text(workspaces.read().len() as u32, "workspace", "workspaces");
-        let follow_open = {
-            move |(next, _): (bool, OpenChangeReason)| {
-                is_open.set(next);
-                if next {
-                    is_creating.set(false);
-                }
+        let follow_open = move |(next, _): (bool, OpenChangeReason)| {
+            is_open.set(next);
+            if next {
+                is_creating.set(false);
             }
         };
-        let create = {
-            move |name: String| {
-                workspaces.write().push(name.clone());
-                chosen.set(name);
-                is_creating.set(false);
-                is_open.set(false);
-                toast::success("Workspace created", ToastOptions::new());
-            }
+        let create = move |name: String| {
+            workspaces.write().push(name.clone());
+            chosen.set(name);
+            is_creating.set(false);
+            is_open.set(false);
+            toast::success("Workspace created", ToastOptions::new());
         };
         div().look(Look::new().w_full().max_w_72()).child(
             Popover::new()

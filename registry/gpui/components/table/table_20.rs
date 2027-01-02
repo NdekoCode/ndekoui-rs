@@ -989,51 +989,39 @@ impl RenderOnce for Table20 {
         let delete_presence = use_presence(window, cx, has_selection, presence_variants);
         let shown = shown_columns(&hidden);
         let visible_column_count = shown.len() + EDGE_COLUMN_COUNT;
-        let delete_selected = {
-            move |()| {
-                let ids = selected();
-                accounts.with_mut(|current| current.retain(|account| !ids.contains(&account.id)));
-                selected.set(Vec::new());
-                page_index.set(0);
-            }
+        let delete_selected = move |()| {
+            let ids = selected();
+            accounts.with_mut(|current| current.retain(|account| !ids.contains(&account.id)));
+            selected.set(Vec::new());
+            page_index.set(0);
         };
-        let change_name = {
-            move |text: String| {
-                name_filter.set(text);
-                page_index.set(0);
-            }
+        let change_name = move |text: String| {
+            name_filter.set(text);
+            page_index.set(0);
         };
-        let change_statuses = {
-            move |next: Vec<Status>| {
-                status_filter.set(next);
-                page_index.set(0);
-            }
+        let change_statuses = move |next: Vec<Status>| {
+            status_filter.set(next);
+            page_index.set(0);
         };
-        let clear_filters = {
-            move |_| {
-                name_filter.set(String::new());
-                status_filter.set(Vec::new());
-                page_index.set(0);
-            }
+        let clear_filters = move |_| {
+            name_filter.set(String::new());
+            status_filter.set(Vec::new());
+            page_index.set(0);
         };
-        let sort = {
-            move |column: AccountColumn| {
-                sorting.with_mut(|current| *current = next_sorting(*current, column));
-                page_index.set(0);
-            }
+        let sort = move |column: AccountColumn| {
+            sorting.with_mut(|current| *current = next_sorting(*current, column));
+            page_index.set(0);
         };
-        let change_page_size = {
-            move |value: Option<String>| {
-                let Some(value) = value else {
-                    return;
-                };
-                let Ok(new_size) = value.parse::<usize>() else {
-                    return;
-                };
-                let new_size = new_size.max(1);
-                page_index.set(resized_page_index(index, size, new_size));
-                page_size.set(new_size);
-            }
+        let change_page_size = move |value: Option<String>| {
+            let Some(value) = value else {
+                return;
+            };
+            let Ok(new_size) = value.parse::<usize>() else {
+                return;
+            };
+            let new_size = new_size.max(1);
+            page_index.set(resized_page_index(index, size, new_size));
+            page_size.set(new_size);
         };
         let items = page_sizes_item_labels();
         let size_value = Some(size.to_string());

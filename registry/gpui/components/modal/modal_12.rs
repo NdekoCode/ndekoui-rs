@@ -425,11 +425,9 @@ impl RenderOnce for FilterPill {
         let menu_value = value.unwrap_or(ANY);
         let variants = button_variants(ButtonVariant::Outline, ButtonSize::Sm);
         let trigger_look = cn([variants, trigger_tone_of(is_set)]);
-        let change_value = {
-            move |next_value: String| {
-                let picked = option_value_of(options, &next_value);
-                on_change.call(picked);
-            }
+        let change_value = move |next_value: String| {
+            let picked = option_value_of(options, &next_value);
+            on_change.call(picked);
         };
         let any_label = format!("Any {}", label.to_lowercase());
         DropdownMenu::new()
@@ -710,11 +708,9 @@ impl RenderOnce for RecentSection {
         );
         let recent_rows = rows.rows();
         let empty = use_presence(window, cx, !has_recent, motion);
-        let remove_search = {
-            move |search_id: String| {
-                let mut list = recent.write();
-                list.retain(|search| search.id != search_id);
-            }
+        let remove_search = move |search_id: String| {
+            let mut list = recent.write();
+            list.retain(|search| search.id != search_id);
         };
         div()
             .look(Look::new().flex().flex_col().gap_1())
@@ -809,21 +805,19 @@ impl RenderRoots for RecentSearchesContent {
         let count_label = recent_count_label_of(recent.read().len());
         let kept_text = lowered.clone();
         let kept_scope = scope.clone();
-        let keep_search = {
-            move || {
-                if !has_query {
-                    return;
-                }
-                let id = format!("recent-{}", next_id.peek());
-                let kept = RecentSearch {
-                    id,
-                    text: kept_text.clone(),
-                    scope: kept_scope.clone(),
-                };
-                keep_first(&mut recent.write(), kept);
-                *next_id.write() += 1;
-                query.set(String::new());
+        let keep_search = move || {
+            if !has_query {
+                return;
             }
+            let id = format!("recent-{}", next_id.peek());
+            let kept = RecentSearch {
+                id,
+                text: kept_text.clone(),
+                scope: kept_scope.clone(),
+            };
+            keep_first(&mut recent.write(), kept);
+            *next_id.write() += 1;
+            query.set(String::new());
         };
         let keep_on_enter = keep_search.clone();
         let handle_key_down = move |event: KeyDownEvent| {

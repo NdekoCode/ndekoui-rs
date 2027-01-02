@@ -146,14 +146,12 @@ impl RenderOnce for ThinkingRow {
         let headline = headline_of(is_thinking, &duration, effort);
         let is_open = is_open_of(choice(), is_thinking);
         let own_chevron_look = cn([chevron_look(), chevron_turn_of(is_open)]);
-        let toggle = {
-            move |_| {
-                let next = OpenChoice {
-                    made_while_thinking: is_thinking,
-                    is_open: !is_open,
-                };
-                choice.set(Some(next));
-            }
+        let toggle = move |_| {
+            let next = OpenChoice {
+                made_while_thinking: is_thinking,
+                is_open: !is_open,
+            };
+            choice.set(Some(next));
         };
 
         let fold_id = panel_id.clone();

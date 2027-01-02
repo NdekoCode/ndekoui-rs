@@ -71,18 +71,16 @@ fn choice_control(
     _described_by: Option<String>,
     on_change: EventHandler<String>,
 ) -> AnyElement {
-    let change = {
-        move |next: Option<String>| {
-            let Some(next) = next else {
-                return;
-            };
-            let choice = look
-                .choices
-                .iter()
-                .find(|candidate| candidate.value == next);
-            if let Some(choice) = choice {
-                on_change.call(choice.value.to_string());
-            }
+    let change = move |next: Option<String>| {
+        let Some(next) = next else {
+            return;
+        };
+        let choice = look
+            .choices
+            .iter()
+            .find(|candidate| candidate.value == next);
+        if let Some(choice) = choice {
+            on_change.call(choice.value.to_string());
         }
     };
     let items = look.choices.iter().map(|choice| {

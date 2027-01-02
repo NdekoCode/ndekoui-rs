@@ -69,15 +69,13 @@ impl RenderOnce for TitleEditor {
         });
         let trimmed = trimmed_of(&draft.read());
         let cannot_save = trimmed.is_empty();
-        let save = {
-            move |_: FormEvent| {
-                prevent_default();
-                let next = trimmed_of(&draft.peek());
-                if next.is_empty() {
-                    return;
-                }
-                on_save.call(next);
+        let save = move |_: FormEvent| {
+            prevent_default();
+            let next = trimmed_of(&draft.peek());
+            if next.is_empty() {
+                return;
             }
+            on_save.call(next);
         };
         let cancel_on_escape = {
             let on_cancel = on_cancel.clone();

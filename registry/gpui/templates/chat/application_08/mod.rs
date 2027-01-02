@@ -237,84 +237,62 @@ impl RenderOnce for Application08 {
         let is_send_pressed = pressed == Some("send");
         let sheet_label = format!("{BRAND_NAME} chats");
 
-        let send = {
-            move |_: ()| {
-                if !can_send {
-                    return;
-                }
-                session.act(ChatAction::Sent);
+        let send = move |_: ()| {
+            if !can_send {
+                return;
             }
+            session.act(ChatAction::Sent);
         };
         let stop = { move |_: ()| session.act(ChatAction::Stopped) };
-        let decide = {
-            move |decision: Decision| {
-                session.act(ChatAction::Decided(decision));
-                focus_later("[data-request]");
-            }
+        let decide = move |decision: Decision| {
+            session.act(ChatAction::Decided(decision));
+            focus_later("[data-request]");
         };
-        let toggle_sidebar = {
-            move |_: ()| {
-                if has_sidebar_sheet {
-                    session.act(ChatAction::SidebarSheet(true));
-                    focus_later("[data-sheet-close=\"chats\"]");
-                    return;
-                }
-                session.act(ChatAction::SidebarCollapsed(!is_collapsed));
+        let toggle_sidebar = move |_: ()| {
+            if has_sidebar_sheet {
+                session.act(ChatAction::SidebarSheet(true));
+                focus_later("[data-sheet-close=\"chats\"]");
+                return;
             }
+            session.act(ChatAction::SidebarCollapsed(!is_collapsed));
         };
-        let close_sidebar_sheet = {
-            move |_: ()| {
-                session.act(ChatAction::SidebarSheet(false));
-                focus_later("[data-sidebar-toggle]");
-            }
+        let close_sidebar_sheet = move |_: ()| {
+            session.act(ChatAction::SidebarSheet(false));
+            focus_later("[data-sidebar-toggle]");
         };
-        let open_details_sheet = {
-            move || {
-                session.act(ChatAction::DetailsSheet(true));
-                focus_later("[data-sheet-close=\"details\"]");
-            }
+        let open_details_sheet = move || {
+            session.act(ChatAction::DetailsSheet(true));
+            focus_later("[data-sheet-close=\"details\"]");
         };
-        let close_details_sheet = {
-            move |_: ()| {
-                session.act(ChatAction::DetailsSheet(false));
-                focus_later("[data-details-toggle]");
-            }
+        let close_details_sheet = move |_: ()| {
+            session.act(ChatAction::DetailsSheet(false));
+            focus_later("[data-details-toggle]");
         };
-        let toggle_details = {
-            move |_: ()| {
-                if has_details_sheet {
-                    open_details_sheet();
-                    return;
-                }
-                session.act(ChatAction::Panel(!is_panel_open));
+        let toggle_details = move |_: ()| {
+            if has_details_sheet {
+                open_details_sheet();
+                return;
             }
+            session.act(ChatAction::Panel(!is_panel_open));
         };
-        let show_details = {
-            move |_: ()| {
-                if has_details_sheet {
-                    open_details_sheet();
-                    return;
-                }
-                session.act(ChatAction::Panel(true));
+        let show_details = move |_: ()| {
+            if has_details_sheet {
+                open_details_sheet();
+                return;
             }
+            session.act(ChatAction::Panel(true));
         };
-        let open_chat = {
-            move |id: &'static str| {
-                session.act(ChatAction::ChatOpened(id));
-                focus_later("[data-composer-field]");
-            }
+        let open_chat = move |id: &'static str| {
+            session.act(ChatAction::ChatOpened(id));
+            focus_later("[data-composer-field]");
         };
-        let start_new_chat = {
-            move |_: ()| {
-                session.act(ChatAction::NewChat);
-                focus_later("[data-composer-field]");
-            }
+        let start_new_chat = move |_: ()| {
+            session.act(ChatAction::NewChat);
+            focus_later("[data-composer-field]");
         };
-        let suggest = {
-            move |text: &'static str| {
-                session.act(ChatAction::Typed(text.to_string()));
-                focus_later("[data-composer-field]");
-            }
+        let suggest = move |text: &'static str| {
+            session.act(ChatAction::Typed(text.to_string()));
+            focus_later("[data-composer-field]");
         };
         let change_search = { move |text: String| session.act(ChatAction::Searched(text)) };
         let change_model = { move |next: ModelId| session.act(ChatAction::ModelSet(next)) };

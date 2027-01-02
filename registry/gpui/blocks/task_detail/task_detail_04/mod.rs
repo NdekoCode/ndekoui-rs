@@ -253,27 +253,25 @@ fn answer(
         id: typing_id.clone(),
         author_id: reply.author_id,
     };
-    let start_typing = {
-        move || {
-            typing.set(Some(shown));
-            let arrive = {
-                let reply = reply.clone();
-                let typing = typing;
-                let typing_id = typing_id.clone();
-                let work = work;
-                move || {
-                    let arrived = TaskComment {
-                        id: typing_id,
-                        seq: next_seq(),
-                        ..reply
-                    };
-                    typing.set(None);
-                    let next = with_comment(&work.peek(), arrived);
-                    work.set(next);
-                }
-            };
-            timeouts.schedule(arrive, TYPING_LASTS_MS);
-        }
+    let start_typing = move || {
+        typing.set(Some(shown));
+        let arrive = {
+            let reply = reply.clone();
+            let typing = typing;
+            let typing_id = typing_id.clone();
+            let work = work;
+            move || {
+                let arrived = TaskComment {
+                    id: typing_id,
+                    seq: next_seq(),
+                    ..reply
+                };
+                typing.set(None);
+                let next = with_comment(&work.peek(), arrived);
+                work.set(next);
+            }
+        };
+        timeouts.schedule(arrive, TYPING_LASTS_MS);
     };
     timeouts.schedule(start_typing, TYPING_STARTS_AFTER_MS);
 }
@@ -310,31 +308,25 @@ impl RenderOnce for TaskDetail04 {
                 pane.set(next);
             }
         };
-        let toggle = {
-            move |subtask_id: String| {
-                let next = toggled_subtask(&work.peek(), &subtask_id);
-                work.set(next);
-            }
+        let toggle = move |subtask_id: String| {
+            let next = toggled_subtask(&work.peek(), &subtask_id);
+            work.set(next);
         };
-        let add = {
-            move |title: String| {
-                let next = added_subtask(&work.peek(), &title);
-                work.set(next);
-            }
+        let add = move |title: String| {
+            let next = added_subtask(&work.peek(), &title);
+            work.set(next);
         };
-        let post = {
-            move |body: String| {
-                let next = posted_comment(&work.peek(), &body);
-                work.set(next);
-                let used = *replies_used.peek();
-                let replies = later_replies();
-                let found = replies.get(used);
-                let Some(reply) = found.cloned() else {
-                    return;
-                };
-                replies_used.set(used + 1);
-                answer(timeouts, work, typing, reply, used);
-            }
+        let post = move |body: String| {
+            let next = posted_comment(&work.peek(), &body);
+            work.set(next);
+            let used = *replies_used.peek();
+            let replies = later_replies();
+            let found = replies.get(used);
+            let Some(reply) = found.cloned() else {
+                return;
+            };
+            replies_used.set(used + 1);
+            answer(timeouts, work, typing, reply, used);
         };
         div()
             .look(

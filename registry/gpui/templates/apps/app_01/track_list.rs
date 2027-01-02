@@ -342,17 +342,15 @@ impl RenderOnce for TrackList {
         let player = store.read();
         let is_playing = player.is_playing;
         let ids: Vec<u32> = tracks.iter().map(|track| track.id).collect();
-        let press = {
-            move |ids: &[u32], index: usize| {
-                let track = ids[index];
-                act(store, |player| {
-                    if player.is_current_track(track) {
-                        player.toggle();
-                        return;
-                    }
-                    player.play_from(ids, index);
-                });
-            }
+        let press = move |ids: &[u32], index: usize| {
+            let track = ids[index];
+            act(store, |player| {
+                if player.is_current_track(track) {
+                    player.toggle();
+                    return;
+                }
+                player.play_from(ids, index);
+            });
         };
         div()
             .look(Look::new().flex().flex_col().gap_px())

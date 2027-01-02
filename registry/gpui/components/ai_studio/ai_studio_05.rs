@@ -378,23 +378,19 @@ impl RenderOnce for AiStudio05 {
             }
         });
 
-        let start = {
-            move |_| {
-                finished.set(0);
-                open.set(None);
-                view.set("all".to_string());
-                is_running.set(true);
-            }
+        let start = move |_| {
+            finished.set(0);
+            open.set(None);
+            view.set("all".to_string());
+            is_running.set(true);
         };
-        let toggle = {
-            move |index: usize| {
-                let is_open = *open.peek() == Some(index);
-                if is_open {
-                    open.set(None);
-                    return;
-                }
-                open.set(Some(index));
+        let toggle = move |index: usize| {
+            let is_open = *open.peek() == Some(index);
+            if is_open {
+                open.set(None);
+                return;
             }
+            open.set(Some(index));
         };
 
         PanelCard::new()

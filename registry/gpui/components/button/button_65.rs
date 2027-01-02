@@ -599,21 +599,17 @@ impl RenderOnce for Button65 {
             }
         });
 
-        let toggle_from_demo = {
-            move || {
-                let shown = shown_dark_of(*reveal.peek(), *is_dark.peek());
-                let next_is_dark = !shown;
-                let origin = center_of(switch);
-                change_theme.call((next_is_dark, origin));
-            }
+        let toggle_from_demo = move || {
+            let shown = shown_dark_of(*reveal.peek(), *is_dark.peek());
+            let next_is_dark = !shown;
+            let origin = center_of(switch);
+            change_theme.call((next_is_dark, origin));
         };
 
-        let start_over = {
-            move || {
-                mode.set(RevealMode::Circle);
-                is_dark.set(false);
-                reveal.set(None);
-            }
+        let start_over = move || {
+            mode.set(RevealMode::Circle);
+            is_dark.set(false);
+            reveal.set(None);
         };
 
         let press_switch = move || press.call(SWITCH);

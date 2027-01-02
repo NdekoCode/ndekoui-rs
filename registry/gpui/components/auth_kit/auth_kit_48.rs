@@ -282,23 +282,19 @@ impl RenderOnce for AuthKit48 {
             }
         });
 
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = email_mismatch_of(&email.peek());
-                let has_problem = problem.is_some();
-                error.set(problem);
-                if !has_problem {
-                    phase.set(Phase::Sent);
-                }
+        let send = move |_: FormEvent| {
+            prevent_default();
+            let problem = email_mismatch_of(&email.peek());
+            let has_problem = problem.is_some();
+            error.set(problem);
+            if !has_problem {
+                phase.set(Phase::Sent);
             }
         };
-        let ask_again = {
-            move |_: ClickEvent| {
-                email.set(String::new());
-                error.set(None);
-                phase.set(Phase::Asking);
-            }
+        let ask_again = move |_: ClickEvent| {
+            email.set(String::new());
+            error.set(None);
+            phase.set(Phase::Asking);
         };
         let step = Drawing::new({
             move || {

@@ -109,18 +109,14 @@ impl RenderOnce for Pagination10 {
         let href_2 = href_of(previous_page);
         let href_3 = href_of(next_page);
         let href_4 = href_of(total_pages as i32);
-        let show_page = {
-            move |target: i32| {
-                let at_least_first = FIRST_PAGE.max(target);
-                let next_current = (total_pages as i32).min(at_least_first);
-                page.set(next_current);
-            }
+        let show_page = move |target: i32| {
+            let at_least_first = FIRST_PAGE.max(target);
+            let next_current = (total_pages as i32).min(at_least_first);
+            page.set(next_current);
         };
-        let go_to_page = {
-            move |_: ClickEvent, target: i32| {
-                prevent_default();
-                show_page(target);
-            }
+        let go_to_page = move |_: ClickEvent, target: i32| {
+            prevent_default();
+            show_page(target);
         };
         let change_rows_per_page = move |rows: i32| {
             rows_per_page.set(rows);

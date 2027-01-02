@@ -163,13 +163,11 @@ impl RenderOnce for RenameForm {
         let label = format!("New name for {name}");
         let draft = use_signal(window, cx, || name);
         let is_blank = draft.read().trim().is_empty();
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let next = draft.peek().trim().to_string();
-                if !next.is_empty() {
-                    on_save.call(next);
-                }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let next = draft.peek().trim().to_string();
+            if !next.is_empty() {
+                on_save.call(next);
             }
         };
         let cancel_on_escape = {
@@ -241,35 +239,29 @@ impl RenderOnce for AuthKit32 {
         let list = passkeys();
         let count = list.len();
         let current = mode();
-        let add = {
-            move |_: ClickEvent| {
-                is_waiting.set(true);
-                let finish = {
-                    let is_waiting = is_waiting;
-                    let mode = mode;
-                    let passkeys = passkeys;
-                    move || {
-                        let id = next_id_of(&passkeys.peek());
-                        passkeys.write().push(new_passkey(id));
-                        is_waiting.set(false);
-                        mode.set(Mode::Renaming(id));
-                    }
-                };
-                timeouts.schedule(finish, WAIT_MS);
-            }
+        let add = move |_: ClickEvent| {
+            is_waiting.set(true);
+            let finish = {
+                let is_waiting = is_waiting;
+                let mode = mode;
+                let passkeys = passkeys;
+                move || {
+                    let id = next_id_of(&passkeys.peek());
+                    passkeys.write().push(new_passkey(id));
+                    is_waiting.set(false);
+                    mode.set(Mode::Renaming(id));
+                }
+            };
+            timeouts.schedule(finish, WAIT_MS);
         };
-        let cancel = {
-            move |_: ClickEvent| {
-                timeouts.clear_all();
-                is_waiting.set(false);
-            }
+        let cancel = move |_: ClickEvent| {
+            timeouts.clear_all();
+            is_waiting.set(false);
         };
-        let remove = {
-            move |id: u32| {
-                passkeys.write().retain(|passkey| passkey.id != id);
-                mode.set(Mode::Reading);
-                toast::success("Passkey removed", ToastOptions::new());
-            }
+        let remove = move |id: u32| {
+            passkeys.write().retain(|passkey| passkey.id != id);
+            mode.set(Mode::Reading);
+            toast::success("Passkey removed", ToastOptions::new());
         };
 
         AccountPanel::new()

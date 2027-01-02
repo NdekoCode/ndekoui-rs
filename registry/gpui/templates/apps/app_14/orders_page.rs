@@ -325,16 +325,14 @@ impl RenderOnce for OrdersPage {
         let filter_id = shop.read().stage_filter_id();
         let query = shop.read().order_query.clone();
         let shown_total = shop.read().shown_total();
-        let walk = {
-            move |event: KeyDownEvent| {
-                let step = step_of(&html::key_of(&event).to_string());
-                if step == 0 {
-                    return;
-                }
-                prevent_default();
-                shop.write().step_open(step);
-                focus_later(OPEN_ROW);
+        let walk = move |event: KeyDownEvent| {
+            let step = step_of(&html::key_of(&event).to_string());
+            if step == 0 {
+                return;
             }
+            prevent_default();
+            shop.write().step_open(step);
+            focus_later(OPEN_ROW);
         };
         div()
             .look(Look::new().flex().min_h_0().flex_1())

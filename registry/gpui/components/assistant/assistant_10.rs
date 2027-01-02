@@ -410,17 +410,13 @@ impl RenderOnce for Assistant10 {
         let saved = use_signal(window, cx, || [false; 3]);
         let asked = use_signal(window, cx, || [false; 3]);
         let current = refine();
-        let save = {
-            move |index: usize| {
-                let next = toggled(saved(), index);
-                saved.set(next);
-            }
+        let save = move |index: usize| {
+            let next = toggled(saved(), index);
+            saved.set(next);
         };
-        let visit = {
-            move |index: usize| {
-                let next = toggled(asked(), index);
-                asked.set(next);
-            }
+        let visit = move |index: usize| {
+            let next = toggled(asked(), index);
+            asked.set(next);
         };
 
         PanelCard::new()

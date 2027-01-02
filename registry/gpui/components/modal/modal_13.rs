@@ -258,23 +258,19 @@ impl RenderOnce for DeleteWorkspaceContent {
         let deleted = use_presence(window, cx, is_deleted(), row_variants);
         let change_typed_name = { move |value: String| typed_name.set(value) };
         let mark_deleted = { move || is_deleted.set(true) };
-        let delete_workspace = {
-            move |_: FormEvent| {
-                prevent_default();
-                let is_still_there = !*is_deleted.peek();
-                let can_delete = is_match && is_still_there;
-                if !can_delete {
-                    return;
-                }
-                deletion.run(mark_deleted);
+        let delete_workspace = move |_: FormEvent| {
+            prevent_default();
+            let is_still_there = !*is_deleted.peek();
+            let can_delete = is_match && is_still_there;
+            if !can_delete {
+                return;
             }
+            deletion.run(mark_deleted);
         };
         let export_data = { move |_| exporting.run(|| {}) };
-        let restore = {
-            move |_| {
-                is_deleted.set(false);
-                typed_name.set(String::new());
-            }
+        let restore = move |_| {
+            is_deleted.set(false);
+            typed_name.set(String::new());
         };
         let title = format!("Delete the {WORKSPACE_NAME} workspace");
         let deleted_text = format!(

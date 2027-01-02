@@ -56,19 +56,17 @@ impl RenderOnce for AddDomainForm {
 
         let name = use_signal(window, cx, String::new);
         let error = use_signal(window, cx, || None::<String>);
-        let add = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = domain_problem_of(&console.domains.peek(), &name.peek());
-                let has_problem = problem.is_some();
-                error.set(problem);
-                if has_problem {
-                    focus_problem();
-                    return;
-                }
-                console.add_domain(&name.peek());
-                name.set(String::new());
+        let add = move |_: FormEvent| {
+            prevent_default();
+            let problem = domain_problem_of(&console.domains.peek(), &name.peek());
+            let has_problem = problem.is_some();
+            error.set(problem);
+            if has_problem {
+                focus_problem();
+                return;
             }
+            console.add_domain(&name.peek());
+            name.set(String::new());
         };
         Panel::new().child(control::form(
             add,

@@ -182,11 +182,9 @@ impl RenderOnce for FilterChip {
         let Self { filter, active, .. } = self;
 
         let is_active = active.read().contains(&filter.id);
-        let toggle = {
-            move |_| {
-                let next = toggled(&active.peek(), filter.id);
-                active.set(next);
-            }
+        let toggle = move |_| {
+            let next = toggled(&active.peek(), filter.id);
+            active.set(next);
         };
         html::button()
             .look(chip_look_of(is_active))

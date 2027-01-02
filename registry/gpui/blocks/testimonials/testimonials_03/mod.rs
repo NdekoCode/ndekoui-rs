@@ -134,12 +134,10 @@ impl RenderOnce for Testimonials03 {
             chevron_turn_of(is_open),
         ]);
         let id = note_id.clone();
-        let toggle_note = {
-            move |_| {
-                let next = toggled_of(is_open);
-                note_state.set(next);
-                message.set(spoken_of(next));
-            }
+        let toggle_note = move |_| {
+            let next = toggled_of(is_open);
+            note_state.set(next);
+            message.set(spoken_of(next));
         };
         div()
             .look(cn([

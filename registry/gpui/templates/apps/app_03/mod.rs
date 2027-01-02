@@ -135,11 +135,9 @@ impl RenderOnce for MeetingHeader {
             Segment::new("transcript", "Transcript"),
             Segment::new("notes", "Summary"),
         ];
-        let change = {
-            move |value: String| {
-                let tab = tab_from(&value);
-                act(store, |recorder| recorder.tab = tab);
-            }
+        let change = move |value: String| {
+            let tab = tab_from(&value);
+            act(store, |recorder| recorder.tab = tab);
         };
         div()
             .look(
@@ -313,31 +311,25 @@ impl RenderOnce for App03 {
             }
         });
 
-        let press = {
-            move |event: KeyDownEvent| {
-                let recorder = store.peek();
-                let is_asking = recorder.is_sharing || recorder.is_discarding;
-                drop(recorder);
-                let is_ignored = is_asking || has_command(&event);
-                if is_ignored {
-                    return;
-                }
-                if press_shortcut(store, &html::key_of(&event).to_string()) {
-                    prevent_default();
-                }
+        let press = move |event: KeyDownEvent| {
+            let recorder = store.peek();
+            let is_asking = recorder.is_sharing || recorder.is_discarding;
+            drop(recorder);
+            let is_ignored = is_asking || has_command(&event);
+            if is_ignored {
+                return;
+            }
+            if press_shortcut(store, &html::key_of(&event).to_string()) {
+                prevent_default();
             }
         };
-        let open_list = {
-            move |()| {
-                act(store, |recorder| recorder.is_list_open = true);
-                focus_later("[data-sheet-close=\"meetings\"]");
-            }
+        let open_list = move |()| {
+            act(store, |recorder| recorder.is_list_open = true);
+            focus_later("[data-sheet-close=\"meetings\"]");
         };
-        let close_list = {
-            move |()| {
-                act(store, |recorder| recorder.is_list_open = false);
-                focus_later("[data-sheet-open=\"meetings\"]");
-            }
+        let close_list = move |()| {
+            act(store, |recorder| recorder.is_list_open = false);
+            focus_later("[data-sheet-open=\"meetings\"]");
         };
 
         html::tag()

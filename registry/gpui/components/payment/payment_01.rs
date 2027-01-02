@@ -291,22 +291,18 @@ impl RenderOnce for Payment01 {
             move || is_saved.set(true)
         });
 
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                has_tried.set(true);
-                let errors = errors_of(&draft(), today());
-                if errors.is_clear() {
-                    is_saving.set(true);
-                }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            has_tried.set(true);
+            let errors = errors_of(&draft(), today());
+            if errors.is_clear() {
+                is_saving.set(true);
             }
         };
-        let restart = {
-            move |_| {
-                draft.set(Draft::default());
-                has_tried.set(false);
-                is_saved.set(false);
-            }
+        let restart = move |_| {
+            draft.set(Draft::default());
+            has_tried.set(false);
+            is_saved.set(false);
         };
 
         if is_saved() {

@@ -111,12 +111,10 @@ impl RenderOnce for PhoneInput04 {
                 on_cleanup(move || timer.clear());
             }
         });
-        let call = {
-            move |_: FormEvent| {
-                prevent_default();
-                if phone.read().is_complete() {
-                    stage.set(Some(0));
-                }
+        let call = move |_: FormEvent| {
+            prevent_default();
+            if phone.read().is_complete() {
+                stage.set(Some(0));
             }
         };
         let number = phone.read().international();

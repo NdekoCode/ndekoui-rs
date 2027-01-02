@@ -230,32 +230,26 @@ impl RenderOnce for Blog02 {
             read_from(frame, &jump_base_id, section_id);
             page::focus_id(&heading_id_of(&jump_base_id, section_id));
         };
-        let copy_link = {
-            move |()| {
-                spawn({
-                    let session = session;
-                    async move {
-                        let link = POST.link.to_string();
-                        let is_copied = write_text(link).await;
-                        if !is_copied {
-                            return;
-                        }
-                        session.act(PostAction::LinkCopied);
+        let copy_link = move |()| {
+            spawn({
+                let session = session;
+                async move {
+                    let link = POST.link.to_string();
+                    let is_copied = write_text(link).await;
+                    if !is_copied {
+                        return;
                     }
-                });
-            }
-        };
-        let replay = {
-            move |()| {
-                frame.scroll_to_top(0.0);
-                session.restart();
-            }
-        };
-        let yield_to_wheel = {
-            move |_: WheelEvent| {
-                if session.is_autoplaying() {
-                    session.take_over();
+                    session.act(PostAction::LinkCopied);
                 }
+            });
+        };
+        let replay = move |()| {
+            frame.scroll_to_top(0.0);
+            session.restart();
+        };
+        let yield_to_wheel = move |_: WheelEvent| {
+            if session.is_autoplaying() {
+                session.take_over();
             }
         };
         let own_previous_look = cn([card_look(), neighbour_look(), focus_ring()]);

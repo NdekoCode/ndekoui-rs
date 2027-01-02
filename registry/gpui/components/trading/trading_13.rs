@@ -196,12 +196,10 @@ impl RenderOnce for Trading13 {
         let picked = use_signal(window, cx, || "KAIO");
         let shown = listing_of(picked());
         let is_watched = watched.read().contains(&picked());
-        let pick = {
-            move |symbol: &'static str| {
-                let next = with_recent(&recent.peek(), symbol);
-                recent.set(next);
-                picked.set(symbol);
-            }
+        let pick = move |symbol: &'static str| {
+            let next = with_recent(&recent.peek(), symbol);
+            recent.set(next);
+            picked.set(symbol);
         };
         div()
             .look(card_look())

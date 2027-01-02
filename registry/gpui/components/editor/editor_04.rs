@@ -346,58 +346,50 @@ impl RenderOnce for Editor04 {
         let current_line = line_of(&draft.text, caret());
         let column = column_of(&draft.text, caret());
         let is_changed = draft.is_changed();
-        let read_caret = {
-            move || {
-                with_selection(&read_id.peek(), {
+        let read_caret = move || {
+            with_selection(&read_id.peek(), {
+                let caret = caret;
+                move |start, _end| {
                     let caret = caret;
-                    move |start, _end| {
-                        let caret = caret;
-                        caret.set(start);
-                    }
-                });
-            }
-        };
-        let save = {
-            move || {
-                let mut drafts = drafts.write();
-                let draft = &mut drafts[*active.peek()];
-                draft.saved = draft.text.clone();
-            }
-        };
-        let edit = {
-            move |key: EditKey| {
-                let id = read_id.peek().clone();
-                with_selection(&id.clone(), {
-                    let active = active;
-                    let caret = caret;
-                    let drafts = drafts;
-                    move |start, end| {
-                        let drafts = drafts;
-                        let caret = caret;
-                        let index = *active.peek();
-                        let next = edit_of(key, &drafts.peek()[index].text, start, end);
-                        drafts.write()[index].text = next.text;
-                        caret.set(next.start);
-                        select_range(&id, next.start, next.end);
-                    }
-                });
-            }
-        };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let modifiers = event.keystroke.modifiers;
-                let has_command = modifiers.control || modifiers.platform;
-                let key = html::key_of(&event).to_string();
-                let Some(key) = edit_key_of(&key, modifiers.shift, has_command) else {
-                    return;
-                };
-                prevent_default();
-                if key == EditKey::Save {
-                    save();
-                    return;
+                    caret.set(start);
                 }
-                edit(key);
+            });
+        };
+        let save = move || {
+            let mut drafts = drafts.write();
+            let draft = &mut drafts[*active.peek()];
+            draft.saved = draft.text.clone();
+        };
+        let edit = move |key: EditKey| {
+            let id = read_id.peek().clone();
+            with_selection(&id.clone(), {
+                let active = active;
+                let caret = caret;
+                let drafts = drafts;
+                move |start, end| {
+                    let drafts = drafts;
+                    let caret = caret;
+                    let index = *active.peek();
+                    let next = edit_of(key, &drafts.peek()[index].text, start, end);
+                    drafts.write()[index].text = next.text;
+                    caret.set(next.start);
+                    select_range(&id, next.start, next.end);
+                }
+            });
+        };
+        let press_key = move |event: KeyDownEvent| {
+            let modifiers = event.keystroke.modifiers;
+            let has_command = modifiers.control || modifiers.platform;
+            let key = html::key_of(&event).to_string();
+            let Some(key) = edit_key_of(&key, modifiers.shift, has_command) else {
+                return;
+            };
+            prevent_default();
+            if key == EditKey::Save {
+                save();
+                return;
             }
+            edit(key);
         };
         div()
             .look(cn([

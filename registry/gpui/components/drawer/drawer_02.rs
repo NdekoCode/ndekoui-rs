@@ -203,21 +203,17 @@ impl RenderOnce for Drawer02 {
         let is_open = use_signal(window, cx, || false);
         let picked = use_signal(window, cx, || None::<&'static str>);
         let held = use_signal(window, cx, || None::<&'static str>);
-        let open_dock = {
-            move |name: &'static str| {
-                picked.set(Some(name));
-                is_open.set(true);
-            }
+        let open_dock = move |name: &'static str| {
+            picked.set(Some(name));
+            is_open.set(true);
         };
-        let hold = {
-            move |name: &'static str| {
-                let is_held = held() == Some(name);
-                if is_held {
-                    held.set(None);
-                    return;
-                }
-                held.set(Some(name));
+        let hold = move |name: &'static str| {
+            let is_held = held() == Some(name);
+            if is_held {
+                held.set(None);
+                return;
             }
+            held.set(Some(name));
         };
         let detail = dock_of(picked());
         div()

@@ -319,36 +319,32 @@ impl RenderOnce for Auth08 {
             }
         });
 
-        let open_form = {
-            move |_| {
-                has_moved.set(true);
-                detail.set(String::new());
-                detail_error.set(None);
-                choice.set(role.choices[0].to_string());
-                step.set(Step::Form);
-            }
+        let open_form = move |_| {
+            has_moved.set(true);
+            detail.set(String::new());
+            detail_error.set(None);
+            choice.set(role.choices[0].to_string());
+            step.set(Step::Form);
         };
 
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if is_creating() {
-                    return;
-                }
-                let name_problem = required_problem_of(&name.peek(), "Enter your name");
-                let email_problem = email_problem_of(&email.peek());
-                let detail_problem = required_problem_of(&detail.peek(), role.detail_problem);
-                let problems = [&name_problem, &email_problem, &detail_problem];
-                let has_problem = problems.iter().any(|problem| problem.is_some());
-                name_error.set(name_problem);
-                email_error.set(email_problem);
-                detail_error.set(detail_problem);
-                if has_problem {
-                    focus_problem();
-                    return;
-                }
-                is_creating.set(true);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if is_creating() {
+                return;
             }
+            let name_problem = required_problem_of(&name.peek(), "Enter your name");
+            let email_problem = email_problem_of(&email.peek());
+            let detail_problem = required_problem_of(&detail.peek(), role.detail_problem);
+            let problems = [&name_problem, &email_problem, &detail_problem];
+            let has_problem = problems.iter().any(|problem| problem.is_some());
+            name_error.set(name_problem);
+            email_error.set(email_problem);
+            detail_error.set(detail_problem);
+            if has_problem {
+                focus_problem();
+                return;
+            }
+            is_creating.set(true);
         };
 
         let current = step();

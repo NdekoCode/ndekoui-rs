@@ -82,73 +82,59 @@ impl RenderOnce for AuthKit02 {
         let has_failed = use_signal(window, cx, || false);
         let is_checking = use_signal(window, cx, || false);
 
-        let check = {
-            move || {
-                is_checking.set(false);
-                let is_right = password.peek().as_str() == PREVIEW_PASSWORD;
-                if is_right {
-                    step.set(Step::Done);
-                    return;
-                }
-                has_failed.set(true);
-                password_error.set(Some(WRONG.to_string()));
+        let check = move || {
+            is_checking.set(false);
+            let is_right = password.peek().as_str() == PREVIEW_PASSWORD;
+            if is_right {
+                step.set(Step::Done);
+                return;
             }
+            has_failed.set(true);
+            password_error.set(Some(WRONG.to_string()));
         };
         use_after(window, cx, move || *is_checking.read(), WORK_MS, check);
 
-        let open_password = {
-            move || {
-                password.set(String::new());
-                password_error.set(None);
-                has_failed.set(false);
-                has_moved.set(true);
-                step.set(Step::Password);
-            }
+        let open_password = move || {
+            password.set(String::new());
+            password_error.set(None);
+            has_failed.set(false);
+            has_moved.set(true);
+            step.set(Step::Password);
         };
-        let change_password = {
-            move |text: String| {
-                password.set(text);
-                password_error.set(None);
-            }
+        let change_password = move |text: String| {
+            password.set(text);
+            password_error.set(None);
         };
-        let submit_password = {
-            move |_: FormEvent| {
-                prevent_default();
-                if *is_checking.peek() {
-                    return;
-                }
-                let problem = password_problem_of(&password.peek());
-                let is_ready = problem.is_none();
-                password_error.set(problem);
-                is_checking.set(is_ready);
+        let submit_password = move |_: FormEvent| {
+            prevent_default();
+            if *is_checking.peek() {
+                return;
             }
+            let problem = password_problem_of(&password.peek());
+            let is_ready = problem.is_none();
+            password_error.set(problem);
+            is_checking.set(is_ready);
         };
-        let change_draft = {
-            move |text: String| {
-                draft.set(text);
-                draft_error.set(None);
-            }
+        let change_draft = move |text: String| {
+            draft.set(text);
+            draft_error.set(None);
         };
-        let submit_draft = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = email_problem_of(&draft.peek());
-                let is_ready = problem.is_none();
-                draft_error.set(problem);
-                if !is_ready {
-                    return;
-                }
-                let next = draft.peek().trim().to_string();
-                email.set(next);
-                open_password();
+        let submit_draft = move |_: FormEvent| {
+            prevent_default();
+            let problem = email_problem_of(&draft.peek());
+            let is_ready = problem.is_none();
+            draft_error.set(problem);
+            if !is_ready {
+                return;
             }
+            let next = draft.peek().trim().to_string();
+            email.set(next);
+            open_password();
         };
-        let switch_email = {
-            move |_: ClickEvent| {
-                draft.set(String::new());
-                draft_error.set(None);
-                step.set(Step::Email);
-            }
+        let switch_email = move |_: ClickEvent| {
+            draft.set(String::new());
+            draft_error.set(None);
+            step.set(Step::Email);
         };
         let send_link = move |_: ClickEvent| {
             toast::success("A sign in link would be on its way", ToastOptions::new());

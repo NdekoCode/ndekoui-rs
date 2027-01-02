@@ -1648,12 +1648,10 @@ impl RenderOnce for Review05 {
         let decided_words = decided_words_of(current.len(), hunk_count);
         let layout_presence = use_presence(window, cx, is_wide, LAYOUT_FADE);
         let layout_value = layout_key_of(choice);
-        let decide = {
-            move |(hunk_key, decision): (String, Option<HunkDecision>)| {
-                apply_decision(decisions, hunk_key, decision);
-                let message = notice_of(decision);
-                notice.set(message.to_string());
-            }
+        let decide = move |(hunk_key, decision): (String, Option<HunkDecision>)| {
+            apply_decision(decisions, hunk_key, decision);
+            let message = notice_of(decision);
+            notice.set(message.to_string());
         };
         div()
             .look(

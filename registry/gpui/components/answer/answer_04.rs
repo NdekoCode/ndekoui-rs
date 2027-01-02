@@ -1065,23 +1065,21 @@ impl RenderOnce for Answer04 {
         let has_answer = answer_shown > 0;
         let announcement = announcement_of(&thinking.snapshot, &answer.snapshot);
         let thinking_store = thinking.store.clone();
-        let answer_now = {
-            move |()| {
-                let snapshot = thinking_store.snapshot();
-                let unfinished = snapshot.plan.iter().filter(|step| is_unfinished(step));
-                for step in unfinished {
-                    thinking_store.dispatch(step_event(&step.id, StepStatus::Skipped));
-                }
-                let running_calls = snapshot
-                    .calls
-                    .iter()
-                    .filter(|call| call.status == CallStatus::Running);
-                for call in running_calls {
-                    thinking_store.dispatch(call_done_event(&call.id));
-                }
-                thinking_store.dispatch(RunEvent::RunFinished(RunOutcome::Cancelled));
-                is_cut.set(true);
+        let answer_now = move |()| {
+            let snapshot = thinking_store.snapshot();
+            let unfinished = snapshot.plan.iter().filter(|step| is_unfinished(step));
+            for step in unfinished {
+                thinking_store.dispatch(step_event(&step.id, StepStatus::Skipped));
             }
+            let running_calls = snapshot
+                .calls
+                .iter()
+                .filter(|call| call.status == CallStatus::Running);
+            for call in running_calls {
+                thinking_store.dispatch(call_done_event(&call.id));
+            }
+            thinking_store.dispatch(RunEvent::RunFinished(RunOutcome::Cancelled));
+            is_cut.set(true);
         };
         let restart_thinking = thinking.restart.clone();
         let restart_answer = answer.restart.clone();

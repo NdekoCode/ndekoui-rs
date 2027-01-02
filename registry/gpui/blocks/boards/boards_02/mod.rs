@@ -523,78 +523,68 @@ impl RenderOnce for Boards02 {
             on_drag_cancel: on_drag_cancel_spoken,
         };
 
-        let handle_drag_start = {
-            move |event: DragEvent| {
-                let current = columns.cloned();
-                let lane = lane_of(&current, &event.active);
-                snapshot.set(Some(current));
-                let now = now_ms();
-                drag_x.with_mut(|drag_x| drag_x.set(0.0, now));
-                target_lane_id.set(lane);
-                composer_lane_id.set(None);
-            }
+        let handle_drag_start = move |event: DragEvent| {
+            let current = columns.cloned();
+            let lane = lane_of(&current, &event.active);
+            snapshot.set(Some(current));
+            let now = now_ms();
+            drag_x.with_mut(|drag_x| drag_x.set(0.0, now));
+            target_lane_id.set(lane);
+            composer_lane_id.set(None);
         };
 
-        let handle_drag_move = {
-            move |event: DragEvent| {
-                let now = now_ms();
-                drag_x.with_mut(|drag_x| drag_x.set(event.delta.x, now));
-            }
+        let handle_drag_move = move |event: DragEvent| {
+            let now = now_ms();
+            drag_x.with_mut(|drag_x| drag_x.set(event.delta.x, now));
         };
 
-        let handle_drag_over = {
-            move |event: DragEvent| {
-                let Some(over) = &event.over else {
-                    return;
-                };
-                let hidden_lane = hidden_lane_of(&over.id);
-                if hidden_lane.is_some() {
-                    target_lane_id.set(hidden_lane);
-                    return;
-                }
-                let current = columns.cloned();
-                let over_lane = target_lane_of(&current, &over.id);
-                target_lane_id.set(over_lane);
-                let from_lane = lane_of(&current, &event.active);
-                let is_other_lane = from_lane != over_lane;
-                if !is_other_lane {
-                    return;
-                }
-                moved_lane.set(true);
-                let next = move_across_lanes(&current, &event, over);
+        let handle_drag_over = move |event: DragEvent| {
+            let Some(over) = &event.over else {
+                return;
+            };
+            let hidden_lane = hidden_lane_of(&over.id);
+            if hidden_lane.is_some() {
+                target_lane_id.set(hidden_lane);
+                return;
+            }
+            let current = columns.cloned();
+            let over_lane = target_lane_of(&current, &over.id);
+            target_lane_id.set(over_lane);
+            let from_lane = lane_of(&current, &event.active);
+            let is_other_lane = from_lane != over_lane;
+            if !is_other_lane {
+                return;
+            }
+            moved_lane.set(true);
+            let next = move_across_lanes(&current, &event, over);
+            columns.set(next);
+            spawn(settle_moved_lane(moved_lane));
+        };
+
+        let handle_drag_end = move |event: DragEvent| {
+            target_lane_id.set(None);
+            snapshot.set(None);
+            let Some(over) = &event.over else {
+                return;
+            };
+            let current = columns.cloned();
+            let hidden_lane = hidden_lane_of(&over.id);
+            if let Some(hidden_lane) = hidden_lane {
+                let next = move_to_lane_end(&current, &event.active, hidden_lane);
                 columns.set(next);
-                spawn(settle_moved_lane(moved_lane));
+                return;
             }
+            let next = reorder_in_lane(&current, &event.active, &over.id);
+            columns.set(next);
         };
 
-        let handle_drag_end = {
-            move |event: DragEvent| {
-                target_lane_id.set(None);
-                snapshot.set(None);
-                let Some(over) = &event.over else {
-                    return;
-                };
-                let current = columns.cloned();
-                let hidden_lane = hidden_lane_of(&over.id);
-                if let Some(hidden_lane) = hidden_lane {
-                    let next = move_to_lane_end(&current, &event.active, hidden_lane);
-                    columns.set(next);
-                    return;
-                }
-                let next = reorder_in_lane(&current, &event.active, &over.id);
-                columns.set(next);
+        let handle_drag_cancel = move |_: DragEvent| {
+            let saved = snapshot.cloned();
+            if let Some(saved) = saved {
+                columns.set(saved);
             }
-        };
-
-        let handle_drag_cancel = {
-            move |_: DragEvent| {
-                let saved = snapshot.cloned();
-                if let Some(saved) = saved {
-                    columns.set(saved);
-                }
-                snapshot.set(None);
-                target_lane_id.set(None);
-            }
+            snapshot.set(None);
+            target_lane_id.set(None);
         };
 
         let open_composer = use_callback(window, cx, {
@@ -626,49 +616,47 @@ impl RenderOnce for Boards02 {
         let change_filters = use_callback(window, cx, move |next: Filters| filters.set(next));
         let clear_filters = use_callback(window, cx, move |_: ()| filters.set(Filters::default()));
 
-        let entry_view = {
-            move |entry: Entry| -> AnyElement {
-                let Entry::Lane(lane) = entry else {
-                    return HiddenColumns::new(hidden_lanes.clone(), columns())
-                        .when_some(target_lane_id(), |parent, target_lane_id| {
-                            parent.target_lane_id(target_lane_id)
+        let entry_view = move |entry: Entry| -> AnyElement {
+            let Entry::Lane(lane) = entry else {
+                return HiddenColumns::new(hidden_lanes.clone(), columns())
+                    .when_some(target_lane_id(), |parent, target_lane_id| {
+                        parent.target_lane_id(target_lane_id)
+                    })
+                    .on_show({
+                        let show_lane = show_lane.clone();
+                        move |event| show_lane.call(event)
+                    })
+                    .into_any_element();
+            };
+            let all_columns = columns.read();
+            let lane_task_ids = &all_columns[lane as usize];
+            let task_ids = filtered_ids_of(lane_task_ids, &tasks.read(), &filters.read());
+            let empty_line = empty_line_of(&all_columns, lane);
+            BoardLane::new(lane, task_ids, tasks, new_task_ids)
+                .is_target(target_lane_id() == Some(lane))
+                .is_composer_open(composer_lane_id() == Some(lane))
+                .empty_line(empty_line)
+                .menu(
+                    LaneMenu::new(lane)
+                        .on_hide({
+                            let hide_lane = hide_lane.clone();
+                            move |event| hide_lane.call(event)
                         })
-                        .on_show({
-                            let show_lane = show_lane.clone();
-                            move |event| show_lane.call(event)
-                        })
-                        .into_any_element();
-                };
-                let all_columns = columns.read();
-                let lane_task_ids = &all_columns[lane as usize];
-                let task_ids = filtered_ids_of(lane_task_ids, &tasks.read(), &filters.read());
-                let empty_line = empty_line_of(&all_columns, lane);
-                BoardLane::new(lane, task_ids, tasks, new_task_ids)
-                    .is_target(target_lane_id() == Some(lane))
-                    .is_composer_open(composer_lane_id() == Some(lane))
-                    .empty_line(empty_line)
-                    .menu(
-                        LaneMenu::new(lane)
-                            .on_hide({
-                                let hide_lane = hide_lane.clone();
-                                move |event| hide_lane.call(event)
-                            })
-                            .into_any_element(),
-                    )
-                    .on_open_composer({
-                        let open_composer = open_composer.clone();
-                        move |event| open_composer.call(event)
-                    })
-                    .on_close_composer({
-                        let close_composer = close_composer.clone();
-                        move |event| close_composer.call(event)
-                    })
-                    .on_create_task({
-                        let create_task = create_task.clone();
-                        move |event| create_task.call(event)
-                    })
-                    .into_any_element()
-            }
+                        .into_any_element(),
+                )
+                .on_open_composer({
+                    let open_composer = open_composer.clone();
+                    move |event| open_composer.call(event)
+                })
+                .on_close_composer({
+                    let close_composer = close_composer.clone();
+                    move |event| close_composer.call(event)
+                })
+                .on_create_task({
+                    let create_task = create_task.clone();
+                    move |event| create_task.call(event)
+                })
+                .into_any_element()
         };
 
         div()

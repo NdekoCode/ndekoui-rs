@@ -228,13 +228,11 @@ impl RenderOnce for ColorPicker08 {
         let ground = use_signal(window, cx, first_ground);
         let ratio = ink().contrast_with(ground());
         let suggestion = suggestion_for(ink(), ground());
-        let swap = {
-            move |_| {
-                let previous = *ink.peek();
-                let next = *ground.peek();
-                ink.set(next);
-                ground.set(previous);
-            }
+        let swap = move |_| {
+            let previous = *ink.peek();
+            let next = *ground.peek();
+            ink.set(next);
+            ground.set(previous);
         };
         div()
             .look(cn([

@@ -306,18 +306,14 @@ impl RenderOnce for Filters01 {
             kept_line.set(line);
         }
         let line = kept_line.cloned();
-        let pick_status = {
-            move |value: String| {
-                if let Some(filter) = status_filter_of(&value) {
-                    status.set(filter);
-                }
+        let pick_status = move |value: String| {
+            if let Some(filter) = status_filter_of(&value) {
+                status.set(filter);
             }
         };
-        let reset_filters = {
-            move |()| {
-                status.set(StatusFilter::All);
-                range.set(FULL_RANGE);
-            }
+        let reset_filters = move |()| {
+            status.set(StatusFilter::All);
+            range.set(FULL_RANGE);
         };
         div()
             .look(

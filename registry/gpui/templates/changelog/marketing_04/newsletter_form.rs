@@ -370,20 +370,18 @@ impl RenderOnce for FormPanel {
             PresenceMode::PopLayout,
         );
         let spinner_rows = spinners.rows();
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let is_sending = form.submit();
-                if is_sending {
-                    return;
-                }
-                let Some(input) = input_ref.peek().clone() else {
-                    return;
-                };
-                spawn(async move {
-                    control::focus(&input);
-                });
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let is_sending = form.submit();
+            if is_sending {
+                return;
             }
+            let Some(input) = input_ref.peek().clone() else {
+                return;
+            };
+            spawn(async move {
+                control::focus(&input);
+            });
         };
         control::form(
             submit,

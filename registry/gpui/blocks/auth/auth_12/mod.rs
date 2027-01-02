@@ -69,29 +69,25 @@ impl RenderOnce for Auth12 {
             }
         });
 
-        let join = {
-            move |_: FormEvent| {
-                prevent_default();
-                if is_joining() {
-                    return;
-                }
-                let problem = email_problem_of(&email.peek());
-                let has_problem = problem.is_some();
-                email_error.set(problem);
-                if has_problem {
-                    focus_problem();
-                    return;
-                }
-                is_joining.set(true);
+        let join = move |_: FormEvent| {
+            prevent_default();
+            if is_joining() {
+                return;
             }
+            let problem = email_problem_of(&email.peek());
+            let has_problem = problem.is_some();
+            email_error.set(problem);
+            if has_problem {
+                focus_problem();
+                return;
+            }
+            is_joining.set(true);
         };
 
-        let leave = {
-            move |_| {
-                email.set(String::new());
-                step.set(FORM);
-                focus_title();
-            }
+        let leave = move |_| {
+            email.set(String::new());
+            step.set(FORM);
+            focus_title();
         };
 
         let is_joined = step() == JOINED;

@@ -862,11 +862,9 @@ impl RenderOnce for ScheduledAgent {
         let badge_label = badge_label_of(is_paused);
         let badge_variant = badge_variant_of(is_paused);
         let is_running = has_running_of(&runs);
-        let toggle_pause = {
-            move |_: ClickEvent| {
-                if let Some(on_paused_change) = on_paused_change.clone() {
-                    on_paused_change.call(!is_paused);
-                }
+        let toggle_pause = move |_: ClickEvent| {
+            if let Some(on_paused_change) = on_paused_change.clone() {
+                on_paused_change.call(!is_paused);
             }
         };
         let run_now = move |_: ClickEvent| {

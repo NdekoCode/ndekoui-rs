@@ -434,94 +434,78 @@ impl RenderOnce for Notes02 {
         let next_number = use_signal(window, cx, || FIRST_NOTES.len() as u32 + 1);
         let count = notes.read().len();
         let held_id = hold().map(|hold| hold.id);
-        let inside = {
-            move |place: Place| {
-                let Some(size) = board.size() else {
-                    return place;
-                };
-                place.inside(size.width, size.height)
-            }
+        let inside = move |place: Place| {
+            let Some(size) = board.size() else {
+                return place;
+            };
+            place.inside(size.width, size.height)
         };
         let take_number = move || {
             let number = next_number();
             next_number.set(number + 1);
             number
         };
-        let change = {
-            move |id: u32, next: StickyNote| {
-                let mut notes = notes.write();
-                let found = notes.iter_mut().find(|note| note.id == id);
-                if let Some(note) = found {
-                    *note = next;
-                }
+        let change = move |id: u32, next: StickyNote| {
+            let mut notes = notes.write();
+            let found = notes.iter_mut().find(|note| note.id == id);
+            if let Some(note) = found {
+                *note = next;
             }
         };
-        let raise = {
-            move |id: u32| {
-                let layer = take_number();
-                let mut notes = notes.write();
-                let found = notes.iter_mut().find(|note| note.id == id);
-                if let Some(note) = found {
-                    note.layer = layer;
-                }
+        let raise = move |id: u32| {
+            let layer = take_number();
+            let mut notes = notes.write();
+            let found = notes.iter_mut().find(|note| note.id == id);
+            if let Some(note) = found {
+                note.layer = layer;
             }
         };
-        let place_at = {
-            move |id: u32, place: Place| {
-                let placed = inside(place);
-                let mut notes = notes.write();
-                let found = notes.iter_mut().find(|note| note.id == id);
-                if let Some(note) = found {
-                    note.place = placed;
-                }
+        let place_at = move |id: u32, place: Place| {
+            let placed = inside(place);
+            let mut notes = notes.write();
+            let found = notes.iter_mut().find(|note| note.id == id);
+            if let Some(note) = found {
+                note.place = placed;
             }
         };
-        let grab = {
-            move |point: Point<Pixels>, id: u32, place: Place| {
-                let pointer = Place {
-                    x: f64::from(point.x),
-                    y: f64::from(point.y),
-                };
-                hold.set(Some(Hold { id, pointer, place }));
-                raise(id);
-            }
+        let grab = move |point: Point<Pixels>, id: u32, place: Place| {
+            let pointer = Place {
+                x: f64::from(point.x),
+                y: f64::from(point.y),
+            };
+            hold.set(Some(Hold { id, pointer, place }));
+            raise(id);
         };
-        let follow = {
-            move |point: Point<Pixels>| {
-                let Some(held) = hold() else {
-                    return;
-                };
-                let across = f64::from(point.x) - held.pointer.x;
-                let down = f64::from(point.y) - held.pointer.y;
-                place_at(held.id, held.place.moved(across, down));
-            }
+        let follow = move |point: Point<Pixels>| {
+            let Some(held) = hold() else {
+                return;
+            };
+            let across = f64::from(point.x) - held.pointer.x;
+            let down = f64::from(point.y) - held.pointer.y;
+            place_at(held.id, held.place.moved(across, down));
         };
-        let remove = {
-            move |note: StickyNote| {
-                notes.write().retain(|kept| kept.id != note.id);
-                let restore = {
+        let remove = move |note: StickyNote| {
+            notes.write().retain(|kept| kept.id != note.id);
+            let restore = {
+                let notes = notes;
+                move |_: &ClickEvent| {
                     let notes = notes;
-                    move |_: &ClickEvent| {
-                        let notes = notes;
-                        notes.write().push(note.clone());
-                    }
-                };
-                let options = ToastOptions::new().action(ToastAction::new("Undo", restore));
-                toast::message("Note removed", options);
-            }
+                    notes.write().push(note.clone());
+                }
+            };
+            let options = ToastOptions::new().action(ToastAction::new("Undo", restore));
+            toast::message("Note removed", options);
         };
-        let add = {
-            move |_| {
-                let number = take_number();
-                let note = StickyNote {
-                    id: number,
-                    text: String::new(),
-                    tone: number as usize % TONES.len(),
-                    place: new_place_of(number),
-                    layer: number,
-                };
-                notes.write().push(note);
-            }
+        let add = move |_| {
+            let number = take_number();
+            let note = StickyNote {
+                id: number,
+                text: String::new(),
+                tone: number as usize % TONES.len(),
+                place: new_place_of(number),
+                layer: number,
+            };
+            notes.write().push(note);
         };
         div()
             .look(cn([

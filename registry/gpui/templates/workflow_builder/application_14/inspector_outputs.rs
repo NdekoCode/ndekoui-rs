@@ -220,12 +220,10 @@ impl RenderOnce for BranchFields {
         let list = use_presence_list(window, cx, &step.outputs, output_id_of, PresenceMode::Sync);
         let rows = list.rows();
         let outputs = step.outputs;
-        let remove = {
-            move |output_id: String| {
-                on_remove.call(output_id);
-                if let Some(node) = add_node() {
-                    focus_node(node);
-                }
+        let remove = move |output_id: String| {
+            on_remove.call(output_id);
+            if let Some(node) = add_node() {
+                focus_node(node);
             }
         };
         div()

@@ -250,56 +250,46 @@ impl RenderOnce for ColorPicker04 {
             .copied();
         let count = stops.read().len();
         let track_width = { move || track.size().map_or(1.0, |size| size.width.max(1.0)) };
-        let remove = {
-            move || {
-                let next = remove_stop(&mut stops.write(), *active.peek());
-                if let Some(next) = next {
-                    active.set(next);
-                }
+        let remove = move || {
+            let next = remove_stop(&mut stops.write(), *active.peek());
+            if let Some(next) = next {
+                active.set(next);
             }
         };
-        let add = {
-            move |event: PointerEvent| {
-                let is_primary = event.trigger_button() == Some(MouseButton::Left);
-                if !is_primary {
-                    return;
-                }
-                let at = event.element_coordinates().x / track_width() * 100.0;
-                let added = add_stop(&mut stops.write(), at.clamp(0.0, 100.0));
-                if let Some(id) = added {
-                    active.set(id);
-                }
+        let add = move |event: PointerEvent| {
+            let is_primary = event.trigger_button() == Some(MouseButton::Left);
+            if !is_primary {
+                return;
+            }
+            let at = event.element_coordinates().x / track_width() * 100.0;
+            let added = add_stop(&mut stops.write(), at.clamp(0.0, 100.0));
+            if let Some(id) = added {
+                active.set(id);
             }
         };
-        let grab = {
-            move |event: PointerEvent, stop: Stop| {
-                stop_propagation();
-                active.set(stop.id);
-                drag.set(Some((event.client_coordinates().x, stop.at)));
-            }
+        let grab = move |event: PointerEvent, stop: Stop| {
+            stop_propagation();
+            active.set(stop.id);
+            drag.set(Some((event.client_coordinates().x, stop.at)));
         };
-        let follow = {
-            move |event: PointerEvent, id: u32| {
-                let Some((pointer, at)) = drag() else {
-                    return;
-                };
-                let moved = (event.client_coordinates().x - pointer) / track_width() * 100.0;
-                move_stop(&mut stops.write(), id, at + moved);
-            }
+        let follow = move |event: PointerEvent, id: u32| {
+            let Some((pointer, at)) = drag() else {
+                return;
+            };
+            let moved = (event.client_coordinates().x - pointer) / track_width() * 100.0;
+            move_stop(&mut stops.write(), id, at + moved);
         };
-        let press_key = {
-            move |event: KeyDownEvent, stop: Stop| {
-                let key = html::key_of(&event).to_string();
-                let is_removal = key == "Delete" || key == "Backspace";
-                if is_removal {
-                    prevent_default();
-                    remove();
-                    return;
-                }
-                if let Some(step) = step_of(&key) {
-                    prevent_default();
-                    move_stop(&mut stops.write(), stop.id, stop.at + step);
-                }
+        let press_key = move |event: KeyDownEvent, stop: Stop| {
+            let key = html::key_of(&event).to_string();
+            let is_removal = key == "Delete" || key == "Backspace";
+            if is_removal {
+                prevent_default();
+                remove();
+                return;
+            }
+            if let Some(step) = step_of(&key) {
+                prevent_default();
+                move_stop(&mut stops.write(), stop.id, stop.at + step);
             }
         };
         div()

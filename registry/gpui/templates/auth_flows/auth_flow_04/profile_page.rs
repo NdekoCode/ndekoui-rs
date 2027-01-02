@@ -62,36 +62,32 @@ impl RenderOnce for ProfilePage {
             }
         });
 
-        let save = {
-            move |_: FormEvent| {
-                prevent_default();
-                let is_busy = *is_saving.peek();
-                if is_busy || !is_changed {
-                    return;
-                }
-                let name_problem = required_problem_of(&name.peek(), "Enter your name");
-                let email_problem = email_problem_of(&email.peek());
-                let has_problem = name_problem.is_some() || email_problem.is_some();
-                name_error.set(name_problem);
-                email_error.set(email_problem);
-                if has_problem {
-                    focus_problem();
-                    return;
-                }
-                is_saving.set(true);
+        let save = move |_: FormEvent| {
+            prevent_default();
+            let is_busy = *is_saving.peek();
+            if is_busy || !is_changed {
+                return;
             }
+            let name_problem = required_problem_of(&name.peek(), "Enter your name");
+            let email_problem = email_problem_of(&email.peek());
+            let has_problem = name_problem.is_some() || email_problem.is_some();
+            name_error.set(name_problem);
+            email_error.set(email_problem);
+            if has_problem {
+                focus_problem();
+                return;
+            }
+            is_saving.set(true);
         };
 
-        let discard = {
-            move |_| {
-                let saved = console.profile.peek().clone();
-                name.set(saved.name);
-                email.set(saved.email);
-                title.set(saved.title);
-                name_error.set(None);
-                email_error.set(None);
-                title_error.set(None);
-            }
+        let discard = move |_| {
+            let saved = console.profile.peek().clone();
+            name.set(saved.name);
+            email.set(saved.email);
+            title.set(saved.title);
+            name_error.set(None);
+            email_error.set(None);
+            title_error.set(None);
         };
 
         Panel::new().child(control::form(

@@ -168,12 +168,10 @@ impl RenderOnce for StoryForm {
 
         let text = use_signal(window, cx, String::new);
         let is_blank = text.read().trim().is_empty();
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                on_add.call(text());
-                text.set(String::new());
-            }
+        let send = move |_: FormEvent| {
+            prevent_default();
+            on_add.call(text());
+            text.set(String::new());
         };
         let press_key = {
             let on_close = on_close.clone();
@@ -298,23 +296,19 @@ impl RenderOnce for Kanban06 {
                     .into_any_element()
             }
         });
-        let add = {
-            move |stage: &'static str, text: String| {
-                let story = story_of(stories.peek().len(), &text);
-                let Some(story) = story else {
-                    return;
-                };
-                let next = sent_to(&zones.peek(), &story.id, stage);
-                stories.write().push(story);
-                zones.set(next);
-                removal.set(None);
-            }
+        let add = move |stage: &'static str, text: String| {
+            let story = story_of(stories.peek().len(), &text);
+            let Some(story) = story else {
+                return;
+            };
+            let next = sent_to(&zones.peek(), &story.id, stage);
+            stories.write().push(story);
+            zones.set(next);
+            removal.set(None);
         };
-        let undo = {
-            move |_: ClickEvent| {
-                if let Some(removal) = std::mem::take(&mut *removal.write()) {
-                    zones.set(removal.before);
-                }
+        let undo = move |_: ClickEvent| {
+            if let Some(removal) = std::mem::take(&mut *removal.write()) {
+                zones.set(removal.before);
             }
         };
         let removed_title = removal.read().as_ref().map(|removal| removal.title.clone());

@@ -208,14 +208,12 @@ impl RenderOnce for ReplyForm {
 
         let draft = use_signal(window, cx, String::new);
         let is_blank = draft.read().trim().is_empty();
-        let send = {
-            move || {
-                let text = std::mem::take(&mut *draft.write());
-                if text.trim().is_empty() {
-                    return;
-                }
-                on_send.call(text);
+        let send = move || {
+            let text = std::mem::take(&mut *draft.write());
+            if text.trim().is_empty() {
+                return;
             }
+            on_send.call(text);
         };
         control::form(
             {
@@ -493,16 +491,14 @@ impl RenderOnce for Editor05 {
         let new_passage =
             active().filter(|passage| !open.contains(passage) && !resolved.contains(passage));
         let resolved_passages = resolved.clone();
-        let pick = {
-            move |passage: usize| {
-                let is_resolved = resolved_passages.contains(&passage);
-                let next_tab = match is_resolved {
-                    true => "resolved",
-                    false => "open",
-                };
-                active.set(Some(passage));
-                tab.set(next_tab.to_string());
-            }
+        let pick = move |passage: usize| {
+            let is_resolved = resolved_passages.contains(&passage);
+            let next_tab = match is_resolved {
+                true => "resolved",
+                false => "open",
+            };
+            active.set(Some(passage));
+            tab.set(next_tab.to_string());
         };
         div()
             .look(cn([

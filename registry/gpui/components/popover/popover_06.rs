@@ -116,21 +116,17 @@ impl RenderOnce for Popover06 {
         let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);
         let tip_number_value = tip_number as f64;
         let text = TIPS.len();
-        let show_previous_tip = {
-            move |_| {
-                if is_first_tip {
-                    return;
-                }
-                tip_index.set(tip_index() - 1);
+        let show_previous_tip = move |_| {
+            if is_first_tip {
+                return;
             }
+            tip_index.set(tip_index() - 1);
         };
-        let show_next_tip = {
-            move |_| {
-                if is_last_tip {
-                    return;
-                }
-                tip_index.set(tip_index() + 1);
+        let show_next_tip = move |_| {
+            if is_last_tip {
+                return;
             }
+            tip_index.set(tip_index() + 1);
         };
         Popover::new()
             .child(PopoverTrigger::new().look(look).child("Quick tour"))

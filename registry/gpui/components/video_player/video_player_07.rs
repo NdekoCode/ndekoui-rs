@@ -170,30 +170,24 @@ impl RenderOnce for VideoPlayer07 {
                 }
             }
         });
-        let change_cut = {
-            move |values: Vec<f64>| {
-                let Some(next) = cut_of(&values) else {
-                    return;
-                };
-                let edge = changed_edge_of(cut(), next);
-                cut.set(next);
-                is_saved.set(false);
-                player.pause();
-                player.seek(edge);
-            }
+        let change_cut = move |values: Vec<f64>| {
+            let Some(next) = cut_of(&values) else {
+                return;
+            };
+            let edge = changed_edge_of(cut(), next);
+            cut.set(next);
+            is_saved.set(false);
+            player.pause();
+            player.seek(edge);
         };
-        let reset = {
-            move |_| {
-                cut.set(WHOLE);
-                is_saved.set(false);
-                player.seek(0.0);
-            }
+        let reset = move |_| {
+            cut.set(WHOLE);
+            is_saved.set(false);
+            player.seek(0.0);
         };
-        let save = {
-            move |_| {
-                player.pause();
-                is_saved.set(true);
-            }
+        let save = move |_| {
+            player.pause();
+            is_saved.set(true);
         };
         let speak_edge = use_callback(window, cx, move |(_, value, _): (String, f64, usize)| {
             spoken_clock_of(value)

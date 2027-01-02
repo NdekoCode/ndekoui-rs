@@ -189,30 +189,24 @@ impl RenderRoots for HoldButton {
                 on_cleanup(move || timer.clear());
             }
         });
-        let press_pointer = {
-            move |event: PointerEvent| {
-                let is_main_button = event.trigger_button() == Some(MouseButton::Left);
-                if is_main_button {
-                    start_hold(is_holding);
-                }
+        let press_pointer = move |event: PointerEvent| {
+            let is_main_button = event.trigger_button() == Some(MouseButton::Left);
+            if is_main_button {
+                start_hold(is_holding);
             }
         };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                if !is_hold_key(&event) {
-                    return;
-                }
-                prevent_default();
-                if !event.is_held {
-                    start_hold(is_holding);
-                }
+        let press_key = move |event: KeyDownEvent| {
+            if !is_hold_key(&event) {
+                return;
+            }
+            prevent_default();
+            if !event.is_held {
+                start_hold(is_holding);
             }
         };
-        let release_key = {
-            move |event: KeyDownEvent| {
-                if is_hold_key(&event) {
-                    stop_hold(is_holding);
-                }
+        let release_key = move |event: KeyDownEvent| {
+            if is_hold_key(&event) {
+                stop_hold(is_holding);
             }
         };
         Roots::new()

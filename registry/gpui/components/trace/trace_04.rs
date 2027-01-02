@@ -211,16 +211,14 @@ impl RenderOnce for ServiceRow {
         let day = use_signal(window, cx, || DAYS - 1);
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let current = *day.peek();
-                if let Some(next) = moved_day(current, &html::key_of(&event).to_string()) {
-                    prevent_default();
-                    if next == 0 {
-                        focus_on(&day_id_of(&base.peek(), service, NARROW_START));
-                    }
-                    focus_on(&day_id_of(&base.peek(), service, next));
+        let press_key = move |event: KeyDownEvent| {
+            let current = *day.peek();
+            if let Some(next) = moved_day(current, &html::key_of(&event).to_string()) {
+                prevent_default();
+                if next == 0 {
+                    focus_on(&day_id_of(&base.peek(), service, NARROW_START));
                 }
+                focus_on(&day_id_of(&base.peek(), service, next));
             }
         };
         div()

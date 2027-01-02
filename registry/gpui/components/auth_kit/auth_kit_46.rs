@@ -275,23 +275,21 @@ impl RenderOnce for AuthKit46 {
         let timeouts = use_timeouts(window, cx);
         let current = phase();
         let has_error = error.read().is_some();
-        let send = {
-            move |_: ClickEvent| {
-                let problem = reason_problem_of(&reason.peek());
-                let has_problem = problem.is_some();
-                error.set(problem);
-                if has_problem {
-                    return;
-                }
-                phase.set(Phase::Sending);
-                timeouts.schedule(
-                    {
-                        let phase = phase;
-                        move || phase.set(Phase::Sent)
-                    },
-                    SEND_MS,
-                );
+        let send = move |_: ClickEvent| {
+            let problem = reason_problem_of(&reason.peek());
+            let has_problem = problem.is_some();
+            error.set(problem);
+            if has_problem {
+                return;
             }
+            phase.set(Phase::Sending);
+            timeouts.schedule(
+                {
+                    let phase = phase;
+                    move || phase.set(Phase::Sent)
+                },
+                SEND_MS,
+            );
         };
         let actions = move || match current {
             Phase::Sent => div()

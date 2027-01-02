@@ -79,16 +79,14 @@ impl RenderOnce for MobileSheet {
         let is_open = use_signal(window, cx, || false);
         let trigger_variant = button_variants(ButtonVariant::Ghost, ButtonSize::Icon);
         let trigger_look = cn([trigger_variant, Look::new().md(|look| look.hidden())]);
-        let follow_link = {
-            move |href: &'static str, _: ClickEvent| {
-                let section_hash = section_hash_of(href);
-                is_open.set(false);
-                let Some(hash) = section_hash else {
-                    return;
-                };
-                prevent_default();
-                start_timeout(move || scroll_to_section(hash), CLOSE_MS);
-            }
+        let follow_link = move |href: &'static str, _: ClickEvent| {
+            let section_hash = section_hash_of(href);
+            is_open.set(false);
+            let Some(hash) = section_hash else {
+                return;
+            };
+            prevent_default();
+            start_timeout(move || scroll_to_section(hash), CLOSE_MS);
         };
         Sheet::new()
             .open(is_open())

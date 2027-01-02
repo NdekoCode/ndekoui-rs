@@ -425,12 +425,10 @@ impl RenderOnce for Sidebar {
         let rooms = store.read().rooms.clone();
         let (direct, channels): (Vec<Room>, Vec<Room>) =
             rooms.into_iter().partition(|room| room.person.is_some());
-        let press = {
-            move |event: KeyDownEvent| {
-                hold_typing(&event);
-                if html::key_of(&event) == WebKey::Escape {
-                    act(store, |chat| chat.query = String::new());
-                }
+        let press = move |event: KeyDownEvent| {
+            hold_typing(&event);
+            if html::key_of(&event) == WebKey::Escape {
+                act(store, |chat| chat.query = String::new());
             }
         };
         let is_searching = !query.trim().is_empty();

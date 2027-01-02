@@ -122,36 +122,32 @@ impl RenderOnce for Input58 {
         );
         let tag_rows = rows.rows();
         let change_draft = { move |text: String| draft.set(text) };
-        let add_draft_tag = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event).to_string() != "Enter" {
-                    return;
-                }
-                if html::is_composing(&event) {
-                    return;
-                }
-                prevent_default();
-                let typed = draft.peek().clone();
-                let tag = typed.trim().to_string();
-                draft.set(String::new());
-                if tag.is_empty() {
-                    return;
-                }
-                let is_known = has_tag(&tags.peek(), &tag);
-                if is_known {
-                    return;
-                }
-                tags.with_mut(|current| current.push(tag));
+        let add_draft_tag = move |event: KeyDownEvent| {
+            if html::key_of(&event).to_string() != "Enter" {
+                return;
             }
+            if html::is_composing(&event) {
+                return;
+            }
+            prevent_default();
+            let typed = draft.peek().clone();
+            let tag = typed.trim().to_string();
+            draft.set(String::new());
+            if tag.is_empty() {
+                return;
+            }
+            let is_known = has_tag(&tags.peek(), &tag);
+            if is_known {
+                return;
+            }
+            tags.with_mut(|current| current.push(tag));
         };
-        let remove_tag = {
-            move |tag_to_remove: String| {
-                tags.with_mut(|current| current.retain(|tag| *tag != tag_to_remove));
-                if let Some(element) = input_ref() {
-                    spawn(async move {
-                        control::focus(&element);
-                    });
-                }
+        let remove_tag = move |tag_to_remove: String| {
+            tags.with_mut(|current| current.retain(|tag| *tag != tag_to_remove));
+            if let Some(element) = input_ref() {
+                spawn(async move {
+                    control::focus(&element);
+                });
             }
         };
         Field::new()

@@ -291,13 +291,11 @@ impl RenderOnce for Settings08 {
         let editor = use_signal(window, cx, Editor::new);
         let is_changed = editor.read().is_changed();
         let message = editor.read().spoken.clone();
-        let save = {
-            move |_: FormEvent| {
-                prevent_default();
-                let is_saved = editor.write().save();
-                if is_saved {
-                    toast::success("Profile saved", ToastOptions::new());
-                }
+        let save = move |_: FormEvent| {
+            prevent_default();
+            let is_saved = editor.write().save();
+            if is_saved {
+                toast::success("Profile saved", ToastOptions::new());
             }
         };
         div()

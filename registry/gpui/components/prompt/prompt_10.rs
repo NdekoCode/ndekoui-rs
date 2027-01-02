@@ -1052,23 +1052,19 @@ impl RenderOnce for ConversationList {
         let shown_list_mark = is_list_mounted().then(|| list_mark.clone());
 
         let focus_mark = list_mark.clone();
-        let focus_row = {
-            move |id: &'static str, action: &'static str| {
-                focus_id.set(Some(id));
-                if is_demonstrated {
-                    return;
-                }
-                focus_in(&focus_mark, id, action);
+        let focus_row = move |id: &'static str, action: &'static str| {
+            focus_id.set(Some(id));
+            if is_demonstrated {
+                return;
             }
+            focus_in(&focus_mark, id, action);
         };
-        let start_rename = {
-            move |id: &'static str| {
-                let title = title_in(&conversations.read(), id);
-                confirming_id.set(None);
-                rename_draft.set(title);
-                renaming_id.set(Some(id));
-                focus_id.set(Some(id));
-            }
+        let start_rename = move |id: &'static str| {
+            let title = title_in(&conversations.read(), id);
+            confirming_id.set(None);
+            rename_draft.set(title);
+            renaming_id.set(Some(id));
+            focus_id.set(Some(id));
         };
         let end_rename = {
             let focus_row = focus_row.clone();
@@ -1151,11 +1147,9 @@ impl RenderOnce for ConversationList {
                 }
             }
         };
-        let select = {
-            move |id: &'static str| {
-                focus_id.set(Some(id));
-                active_id.set(id);
-            }
+        let select = move |id: &'static str| {
+            focus_id.set(Some(id));
+            active_id.set(id);
         };
         let handle_row_keys = {
             let ask_delete = ask_delete.clone();
@@ -1188,15 +1182,13 @@ impl RenderOnce for ConversationList {
                 }
             }
         };
-        let end_scripted_rename = {
-            move || {
-                let is_renaming = renaming_id().is_some();
-                let is_scripted = is_demonstrated && is_renaming;
-                if !is_scripted {
-                    return;
-                }
-                renaming_id.set(None);
+        let end_scripted_rename = move || {
+            let is_renaming = renaming_id().is_some();
+            let is_scripted = is_demonstrated && is_renaming;
+            if !is_scripted {
+                return;
             }
+            renaming_id.set(None);
         };
         let select_callback = use_callback(window, cx, move |id: &'static str| select(id));
         let pin_callback = use_callback(window, cx, move |change: (&'static str, bool)| {

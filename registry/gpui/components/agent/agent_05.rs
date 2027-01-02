@@ -679,11 +679,9 @@ impl RenderOnce for Agent05 {
                 );
             }
         });
-        let replay = {
-            move |_| {
-                timeouts.clear_all();
-                session.restart();
-            }
+        let replay = move |_| {
+            timeouts.clear_all();
+            session.restart();
         };
         div()
             .look(cn([

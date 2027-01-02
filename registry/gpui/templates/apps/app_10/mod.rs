@@ -169,28 +169,24 @@ impl RenderOnce for App10 {
         });
 
         let last = use_signal(window, cx, || place_of(&studio.peek()));
-        let keep = {
-            move || {
-                let now = place_of(&studio.peek());
-                let before = std::mem::replace(&mut *last.write(), now);
-                keep_focus(landings_of(before, now));
-            }
+        let keep = move || {
+            let now = place_of(&studio.peek());
+            let before = std::mem::replace(&mut *last.write(), now);
+            keep_focus(landings_of(before, now));
         };
-        let handle_keys = {
-            move |event: KeyDownEvent| {
-                let is_escape = html::key_of(&event) == WebKey::Escape;
-                if !is_escape {
-                    return;
-                }
-
-                let was_side_open = last.peek().is_side_open;
-                if was_side_open {
-                    studio.write().is_side_open = false;
-                } else {
-                    studio.write().escape();
-                }
-                keep();
+        let handle_keys = move |event: KeyDownEvent| {
+            let is_escape = html::key_of(&event) == WebKey::Escape;
+            if !is_escape {
+                return;
             }
+
+            let was_side_open = last.peek().is_side_open;
+            if was_side_open {
+                studio.write().is_side_open = false;
+            } else {
+                studio.write().escape();
+            }
+            keep();
         };
 
         let canvas = div()

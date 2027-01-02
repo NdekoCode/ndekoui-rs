@@ -230,11 +230,9 @@ impl RenderOnce for NoteForm {
         let note = desk.read().note.clone();
         let can_note = desk.read().can_note();
         let cannot_send = !can_note || note.trim().is_empty();
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                desk.write().send_note();
-            }
+        let send = move |_: FormEvent| {
+            prevent_default();
+            desk.write().send_note();
         };
         control::form(
             send,

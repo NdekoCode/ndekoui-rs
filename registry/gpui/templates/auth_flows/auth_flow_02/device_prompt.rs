@@ -58,11 +58,9 @@ impl RenderOnce for DevicePrompt {
             }
         });
 
-        let cancel = {
-            move || {
-                is_checking.set(false);
-                session.cancel_prompt();
-            }
+        let cancel = move || {
+            is_checking.set(false);
+            session.cancel_prompt();
         };
 
         Dialog::new()

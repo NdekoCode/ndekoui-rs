@@ -86,20 +86,16 @@ impl RenderOnce for App14 {
         let page = shop.read().page;
         let message = shop.read().spoken.clone();
         let last = use_signal(window, cx, || place_of(&shop.peek()));
-        let keep = {
-            move || {
-                let now = place_of(&shop.peek());
-                let before = std::mem::replace(&mut *last.write(), now);
-                keep_focus(landings_of(before, now));
-            }
+        let keep = move || {
+            let now = place_of(&shop.peek());
+            let before = std::mem::replace(&mut *last.write(), now);
+            keep_focus(landings_of(before, now));
         };
-        let close_on_escape = {
-            move |event: KeyDownEvent| {
-                let is_escape = html::key_of(&event) == WebKey::Escape;
-                if is_escape {
-                    shop.write().close_detail();
-                    keep();
-                }
+        let close_on_escape = move |event: KeyDownEvent| {
+            let is_escape = html::key_of(&event) == WebKey::Escape;
+            if is_escape {
+                shop.write().close_detail();
+                keep();
             }
         };
         html::tag()

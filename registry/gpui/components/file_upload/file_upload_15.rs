@@ -740,17 +740,13 @@ impl RenderOnce for FileUpload15 {
         if has_lost_files {
             is_over.set(false);
         }
-        let add_from_person = {
-            move |files: Vec<FileData>| {
-                add_files(entries, added_count, &files);
-                let count_text = file_count_of(files.len());
-                announcement.set(format!("{count_text} added to the folder"));
-            }
+        let add_from_person = move |files: Vec<FileData>| {
+            add_files(entries, added_count, &files);
+            let count_text = file_count_of(files.len());
+            announcement.set(format!("{count_text} added to the folder"));
         };
-        let remove_entry = {
-            move |id: String| {
-                entries.with_mut(|current| current.retain(|entry| entry.id != id));
-            }
+        let remove_entry = move |id: String| {
+            entries.with_mut(|current| current.retain(|entry| entry.id != id));
         };
         let autoplay = use_autoplay(
             window,

@@ -124,54 +124,44 @@ impl RenderOnce for Assistant08 {
         let base_id = use_id(window, cx);
         let base = use_signal(window, cx, || base_id);
         let count = memories.read().len();
-        let stop_edit = {
-            move |id: usize| {
-                editing.set(None);
+        let stop_edit = move |id: usize| {
+            editing.set(None);
+            focus_on(&edit_id_of(&base.peek(), id));
+        };
+        let save = move |id: usize| {
+            let text = draft.peek().trim().to_string();
+            if !text.is_empty() {
+                let next = rewritten(&memories.peek(), id, &text);
+                memories.set(next);
+            }
+            stop_edit(id);
+        };
+        let forget = move |place: usize| {
+            let memory = memories.write().remove(place);
+            forgotten.set(Some(Forgotten { place, memory }));
+            editing.set(None);
+            focus_on(&undo_id_of(&base.peek()));
+        };
+        let bring_back = move |_| {
+            let last = forgotten.write().take();
+            if let Some(last) = last {
+                let place = last.place.min(memories.peek().len());
+                let id = next_id_of(&memories.peek());
+                let memory = Memory { id, ..last.memory };
+                memories.write().insert(place, memory);
                 focus_on(&edit_id_of(&base.peek(), id));
             }
         };
-        let save = {
-            move |id: usize| {
-                let text = draft.peek().trim().to_string();
-                if !text.is_empty() {
-                    let next = rewritten(&memories.peek(), id, &text);
-                    memories.set(next);
-                }
-                stop_edit(id);
+        let add = move |_: FormEvent| {
+            prevent_default();
+            let text = added.peek().trim().to_string();
+            if text.is_empty() {
+                return;
             }
-        };
-        let forget = {
-            move |place: usize| {
-                let memory = memories.write().remove(place);
-                forgotten.set(Some(Forgotten { place, memory }));
-                editing.set(None);
-                focus_on(&undo_id_of(&base.peek()));
-            }
-        };
-        let bring_back = {
-            move |_| {
-                let last = forgotten.write().take();
-                if let Some(last) = last {
-                    let place = last.place.min(memories.peek().len());
-                    let id = next_id_of(&memories.peek());
-                    let memory = Memory { id, ..last.memory };
-                    memories.write().insert(place, memory);
-                    focus_on(&edit_id_of(&base.peek(), id));
-                }
-            }
-        };
-        let add = {
-            move |_: FormEvent| {
-                prevent_default();
-                let text = added.peek().trim().to_string();
-                if text.is_empty() {
-                    return;
-                }
-                let id = next_id_of(&memories.peek());
-                let origin = "Added by you, just now".to_string();
-                memories.write().insert(0, Memory { id, text, origin });
-                added.set(String::new());
-            }
+            let id = next_id_of(&memories.peek());
+            let origin = "Added by you, just now".to_string();
+            memories.write().insert(0, Memory { id, text, origin });
+            added.set(String::new());
         };
 
         PanelCard::new()

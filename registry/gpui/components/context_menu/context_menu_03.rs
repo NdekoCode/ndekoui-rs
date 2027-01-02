@@ -365,38 +365,32 @@ impl RenderOnce for ContextMenu03 {
         let messages = use_signal(window, cx, first_messages);
         let quote = use_signal(window, cx, || None::<String>);
         let draft = use_signal(window, cx, String::new);
-        let update = {
-            move |id: u32, change: fn(&mut Message)| {
-                let mut listed = messages.write();
-                let found = listed.iter_mut().find(|message| message.id == id);
-                if let Some(message) = found {
-                    change(message);
-                }
+        let update = move |id: u32, change: fn(&mut Message)| {
+            let mut listed = messages.write();
+            let found = listed.iter_mut().find(|message| message.id == id);
+            if let Some(message) = found {
+                change(message);
             }
         };
-        let react = {
-            move |id: u32, reaction: Reaction| {
-                let mut listed = messages.write();
-                let found = listed.iter_mut().find(|message| message.id == id);
-                if let Some(message) = found {
-                    message.reaction = toggled_of(message.reaction, reaction);
-                }
+        let react = move |id: u32, reaction: Reaction| {
+            let mut listed = messages.write();
+            let found = listed.iter_mut().find(|message| message.id == id);
+            if let Some(message) = found {
+                message.reaction = toggled_of(message.reaction, reaction);
             }
         };
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                let text = draft.read().trim().to_string();
-                if text.is_empty() {
-                    return;
-                }
-                let id = next_id_of(&messages.read());
-                let mut message = message_of(id, ME, &text);
-                message.quote = quote.cloned();
-                messages.write().push(message);
-                draft.set(String::new());
-                quote.set(None);
+        let send = move |_: FormEvent| {
+            prevent_default();
+            let text = draft.read().trim().to_string();
+            if text.is_empty() {
+                return;
             }
+            let id = next_id_of(&messages.read());
+            let mut message = message_of(id, ME, &text);
+            message.quote = quote.cloned();
+            messages.write().push(message);
+            draft.set(String::new());
+            quote.set(None);
         };
         let is_blank = draft.read().trim().is_empty();
         div()

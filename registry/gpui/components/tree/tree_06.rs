@@ -141,11 +141,9 @@ fn rename_focused_row(tree: TreeInstance) {
 }
 
 fn tree_config(nodes: Signal<FlatNodes>) -> TreeConfig<NodeItem> {
-    let get_item = {
-        move |node_id: &str| {
-            let nodes = nodes.read();
-            nodes.get(node_id).cloned()
-        }
+    let get_item = move |node_id: &str| {
+        let nodes = nodes.read();
+        nodes.get(node_id).cloned()
     };
     let get_children = move |node_id: &str| {
         let nodes = nodes.read();
@@ -290,10 +288,8 @@ impl RenderOnce for Tree06 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let nodes = use_signal(window, cx, || flatten_branches(&LIBRARY));
         let notice = use_signal(window, cx, String::new);
-        let on_rename = {
-            move |row: TreeItemInstance, typed_name: String| {
-                rename_row(nodes, notice, row, typed_name)
-            }
+        let on_rename = move |row: TreeItemInstance, typed_name: String| {
+            rename_row(nodes, notice, row, typed_name)
         };
         let features = TreeFeatures {
             selection: true,

@@ -348,11 +348,9 @@ impl RenderOnce for DataGrid03 {
         let orders = board.read().orders.clone();
         let has_choice = !board.read().selected.is_empty();
         let notice = board.read().notice.clone();
-        let press_key = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event) == WebKey::Escape {
-                    board.write().clear();
-                }
+        let press_key = move |event: KeyDownEvent| {
+            if html::key_of(&event) == WebKey::Escape {
+                board.write().clear();
             }
         };
         html::tag()

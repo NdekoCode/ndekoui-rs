@@ -116,11 +116,9 @@ impl RenderOnce for PasswordField {
         let is_revealed = use_signal(window, cx, || false);
         let revealed = is_revealed();
         let has_error = error.read().is_some();
-        let change = {
-            move |next: String| {
-                value.set(next);
-                error.set(None);
-            }
+        let change = move |next: String| {
+            value.set(next);
+            error.set(None);
         };
         let mount_input = move |event: FocusHandle| {
             if takes_focus {

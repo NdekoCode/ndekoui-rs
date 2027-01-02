@@ -336,34 +336,28 @@ impl RenderOnce for Button58 {
                 on_cleanup(move || timeout.clear());
             }
         });
-        let press_pointer = {
-            move |event: PointerEvent| {
-                let is_primary_button = event.trigger_button() == Some(MouseButton::Left);
-                if !is_primary_button {
-                    return;
-                }
-                start_hold(status);
+        let press_pointer = move |event: PointerEvent| {
+            let is_primary_button = event.trigger_button() == Some(MouseButton::Left);
+            if !is_primary_button {
+                return;
             }
+            start_hold(status);
         };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                if !is_hold_key(&event) {
-                    return;
-                }
-                prevent_default();
-                if event.is_held {
-                    return;
-                }
-                start_hold(status);
+        let press_key = move |event: KeyDownEvent| {
+            if !is_hold_key(&event) {
+                return;
             }
+            prevent_default();
+            if event.is_held {
+                return;
+            }
+            start_hold(status);
         };
-        let release_key = {
-            move |event: KeyDownEvent| {
-                if !is_hold_key(&event) {
-                    return;
-                }
-                cancel_hold(status);
+        let release_key = move |event: KeyDownEvent| {
+            if !is_hold_key(&event) {
+                return;
             }
+            cancel_hold(status);
         };
         let fill_motion = fill_motion_of(should_reduce_motion());
         let fill_look = cn([fill_layer_look(), fill_motion]);

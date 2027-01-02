@@ -282,20 +282,16 @@ impl RenderOnce for ColorPicker06 {
         };
         let is_untouched = theme == first_theme_of(&mode.read());
         let weak = weak_pairs_of(&theme);
-        let change = {
-            move |next: Theme| {
-                let is_dark = *mode.peek() == "dark";
-                match is_dark {
-                    true => dark.set(next),
-                    false => light.set(next),
-                }
+        let change = move |next: Theme| {
+            let is_dark = *mode.peek() == "dark";
+            match is_dark {
+                true => dark.set(next),
+                false => light.set(next),
             }
         };
-        let reset = {
-            move |_| {
-                let first = first_theme_of(&mode.peek());
-                change(first);
-            }
+        let reset = move |_| {
+            let first = first_theme_of(&mode.peek());
+            change(first);
         };
         div()
             .look(cn([

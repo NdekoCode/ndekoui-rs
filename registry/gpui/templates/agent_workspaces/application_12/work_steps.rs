@@ -340,11 +340,9 @@ impl RenderOnce for FileList {
         let open_choice = use_signal(window, cx, || None::<(bool, bool)>);
         let list_id = use_id(window, cx);
         let is_open = open_of(open_choice(), is_working);
-        let toggle = {
-            move |_| {
-                let next = !is_open;
-                open_choice.set(Some((is_working, next)));
-            }
+        let toggle = move |_| {
+            let next = !is_open;
+            open_choice.set(Some((is_working, next)));
         };
         let count_text = count_of(files_read, "file", None);
         let own_chevron_look = cn([chevron_look(), chevron_turn_of(is_open)]);

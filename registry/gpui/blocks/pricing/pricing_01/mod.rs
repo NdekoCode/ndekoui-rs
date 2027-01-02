@@ -271,13 +271,11 @@ impl RenderOnce for Pricing01 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let period: Signal<BillingPeriod> = use_signal(window, cx, || DEFAULT_PERIOD);
         let value = billing_period_text(period());
-        let change_period = {
-            move |value: String| {
-                if let Some(value) = billing_period_from_text(&value)
-                    && is_billing_period(value)
-                {
-                    period.set(value);
-                }
+        let change_period = move |value: String| {
+            if let Some(value) = billing_period_from_text(&value)
+                && is_billing_period(value)
+            {
+                period.set(value);
             }
         };
         div()

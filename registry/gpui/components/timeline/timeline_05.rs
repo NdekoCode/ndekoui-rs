@@ -183,20 +183,18 @@ impl RenderOnce for Timeline05 {
         let progress_label = progress_label_of(count);
         let action_label = action_label_of(is_complete);
         let done_value = f64::from(count);
-        let advance = {
-            move |_: ClickEvent| {
-                if is_complete {
-                    done_count.set(0);
-                    notice.set("Checklist cleared".to_string());
-                    return;
-                }
-                let index = count as usize;
-                let finished = &FIRST_WEEK[index];
-                let next_count = count + 1;
-                let next_progress = progress_label_of(next_count);
-                done_count.set(next_count);
-                notice.set(format!("{} done. {next_progress}", finished.title));
+        let advance = move |_: ClickEvent| {
+            if is_complete {
+                done_count.set(0);
+                notice.set("Checklist cleared".to_string());
+                return;
             }
+            let index = count as usize;
+            let finished = &FIRST_WEEK[index];
+            let next_count = count + 1;
+            let next_progress = progress_label_of(next_count);
+            done_count.set(next_count);
+            notice.set(format!("{} done. {next_progress}", finished.title));
         };
         div()
             .look(

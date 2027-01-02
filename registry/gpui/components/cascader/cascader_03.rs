@@ -178,21 +178,17 @@ impl RenderOnce for ZoneRow {
         let name = name_at(&path);
         let is_final = is_leaf(&path);
         let path = use_signal(window, cx, || path);
-        let toggle = {
-            move |_: bool| {
-                let path = path.peek().clone();
-                zones.write().toggle(&path);
-            }
+        let toggle = move |_: bool| {
+            let path = path.peek().clone();
+            zones.write().toggle(&path);
         };
-        let open = {
-            move |_: ClickEvent| {
-                let path = path.peek().clone();
-                if is_leaf(&path) {
-                    zones.write().toggle(&path);
-                    return;
-                }
-                zones.write().column = path;
+        let open = move |_: ClickEvent| {
+            let path = path.peek().clone();
+            if is_leaf(&path) {
+                zones.write().toggle(&path);
+                return;
             }
+            zones.write().column = path;
         };
         div()
             .look(

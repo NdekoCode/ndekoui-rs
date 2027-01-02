@@ -1128,11 +1128,9 @@ impl RenderOnce for QuestionDemo {
         let round = use_signal(window, cx, || 0_u32);
         let card = use_agent_question_handle(window, cx);
         let (pressed, press) = use_press::<AgentQuestionPress>(window, cx);
-        let reset_demo = {
-            move || {
-                other.set(String::new());
-                *round.write() += 1;
-            }
+        let reset_demo = move || {
+            other.set(String::new());
+            *round.write() += 1;
         };
         let typing = TypingOptions {
             start_after: 1100.0,

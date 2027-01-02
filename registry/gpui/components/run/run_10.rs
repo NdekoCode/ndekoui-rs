@@ -1521,71 +1521,61 @@ impl RenderOnce for Run10 {
         let summary_timers = use_timeouts(window, cx);
         let action_timers = use_timeouts(window, cx);
         let (pressed, press) = use_press::<PressKey>(window, cx);
-        let generate_summary = {
-            move || {
-                summary_timers.clear_all();
-                let thinking = SummaryState {
-                    status: SummaryStatus::Thinking,
-                    shown_words: 0,
-                };
-                summary.set(thinking);
-                let text = summary_of(*period_id.peek());
-                let word_count = words_of(text).len();
-                let first_group = {
-                    let summary = summary;
-                    let summary_timers = summary_timers;
-                    move || stream_from(WORDS_PER_GROUP, word_count, summary, summary_timers)
-                };
-                summary_timers.schedule(first_group, THINK_MS);
-            }
+        let generate_summary = move || {
+            summary_timers.clear_all();
+            let thinking = SummaryState {
+                status: SummaryStatus::Thinking,
+                shown_words: 0,
+            };
+            summary.set(thinking);
+            let text = summary_of(*period_id.peek());
+            let word_count = words_of(text).len();
+            let first_group = {
+                let summary = summary;
+                let summary_timers = summary_timers;
+                move || stream_from(WORDS_PER_GROUP, word_count, summary, summary_timers)
+            };
+            summary_timers.schedule(first_group, THINK_MS);
         };
-        let stop_summary = {
-            move || {
-                summary_timers.clear_all();
-                summary.with_mut(|current| current.status = SummaryStatus::Stopped);
-            }
+        let stop_summary = move || {
+            summary_timers.clear_all();
+            summary.with_mut(|current| current.status = SummaryStatus::Stopped);
         };
-        let change_period = {
-            move |next: PeriodId| {
-                summary_timers.clear_all();
-                summary.set(IDLE_SUMMARY);
-                period_id.set(next);
-                period_line.set(period_line_of(next));
-            }
+        let change_period = move |next: PeriodId| {
+            summary_timers.clear_all();
+            summary.set(IDLE_SUMMARY);
+            period_id.set(next);
+            period_line.set(period_line_of(next));
         };
-        let apply_action = {
-            move || {
-                let status = *action_status.peek();
-                let is_busy = status == ActionStatus::Pending;
-                let is_done = status == ActionStatus::Done;
-                if is_busy || is_done {
-                    return;
-                }
-                let is_first_try = *attempts.peek() == 0;
-                *attempts.write() += 1;
-                action_status.set(ActionStatus::Pending);
-                let settle = {
-                    let action_status = action_status;
-                    move || {
-                        if is_first_try {
-                            action_status.set(ActionStatus::Failed);
-                            return;
-                        }
-                        action_status.set(ActionStatus::Done);
+        let apply_action = move || {
+            let status = *action_status.peek();
+            let is_busy = status == ActionStatus::Pending;
+            let is_done = status == ActionStatus::Done;
+            if is_busy || is_done {
+                return;
+            }
+            let is_first_try = *attempts.peek() == 0;
+            *attempts.write() += 1;
+            action_status.set(ActionStatus::Pending);
+            let settle = {
+                let action_status = action_status;
+                move || {
+                    if is_first_try {
+                        action_status.set(ActionStatus::Failed);
+                        return;
                     }
-                };
-                action_timers.schedule(settle, APPLY_MS);
-            }
+                    action_status.set(ActionStatus::Done);
+                }
+            };
+            action_timers.schedule(settle, APPLY_MS);
         };
-        let reset_demo = {
-            move || {
-                summary_timers.clear_all();
-                action_timers.clear_all();
-                period_id.set(PeriodId::Week);
-                summary.set(IDLE_SUMMARY);
-                action_status.set(ActionStatus::Idle);
-                attempts.set(0);
-            }
+        let reset_demo = move || {
+            summary_timers.clear_all();
+            action_timers.clear_all();
+            period_id.set(PeriodId::Week);
+            summary.set(IDLE_SUMMARY);
+            action_status.set(ActionStatus::Idle);
+            attempts.set(0);
         };
         let week_words = words_of(WEEK_SUMMARY);
         let writing_time = writing_time_of(week_words.len());

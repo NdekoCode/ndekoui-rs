@@ -77,13 +77,11 @@ impl RenderOnce for Badge14 {
                 .enabled(!hover.is_hovered()),
         );
         let kept = use_kept_height(window, cx);
-        let choose = {
-            move |phase: String| {
-                let is_scanned_now = phase == "scanned";
-                is_scanned.set(is_scanned_now);
-                let line = status_line_of(is_scanned_now);
-                announcement.set(line.to_string());
-            }
+        let choose = move |phase: String| {
+            let is_scanned_now = phase == "scanned";
+            is_scanned.set(is_scanned_now);
+            let line = status_line_of(is_scanned_now);
+            announcement.set(line.to_string());
         };
         let scanned = is_scanned();
         html::tag()

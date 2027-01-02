@@ -169,24 +169,20 @@ impl RenderOnce for Table19 {
         let cannot_go_forward = index + 1 >= page_count;
         let page_value = current_page as f64;
         let total_value = total_pages as f64;
-        let sort = {
-            move |column: AccountColumn| {
-                sorting.with_mut(|current| *current = next_sorting(*current, column));
-                page_index.set(0);
-            }
+        let sort = move |column: AccountColumn| {
+            sorting.with_mut(|current| *current = next_sorting(*current, column));
+            page_index.set(0);
         };
-        let change_page_size = {
-            move |value: Option<String>| {
-                let Some(value) = value else {
-                    return;
-                };
-                let Ok(new_size) = value.parse::<usize>() else {
-                    return;
-                };
-                let new_size = new_size.max(1);
-                page_index.set(resized_page_index(index, size, new_size));
-                page_size.set(new_size);
-            }
+        let change_page_size = move |value: Option<String>| {
+            let Some(value) = value else {
+                return;
+            };
+            let Ok(new_size) = value.parse::<usize>() else {
+                return;
+            };
+            let new_size = new_size.max(1);
+            page_index.set(resized_page_index(index, size, new_size));
+            page_size.set(new_size);
         };
         let items = page_sizes_item_labels();
         let size_value = Some(size.to_string());

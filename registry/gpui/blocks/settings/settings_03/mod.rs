@@ -246,84 +246,64 @@ impl RenderOnce for Settings03 {
             .iter()
             .map(|section| nav_item_of(section, &changed_keys))
             .collect();
-        let open_section = {
-            move |next_section: SectionId| {
-                section.set(next_section);
-                has_switched.set(true);
-            }
+        let open_section = move |next_section: SectionId| {
+            section.set(next_section);
+            has_switched.set(true);
         };
-        let save = {
-            move |()| {
-                let errors = settings.with_draft(errors_of);
-                let first_field = first_error_field_of(&errors);
-                shown_errors.set(errors);
-                let Some(first_field) = first_field else {
-                    settings.save();
-                    return;
-                };
-                let field_section = field_section_of(first_field);
-                if field_section != *section.peek() {
-                    open_section(field_section);
-                }
-                focus_field(first_field);
+        let save = move |()| {
+            let errors = settings.with_draft(errors_of);
+            let first_field = first_error_field_of(&errors);
+            shown_errors.set(errors);
+            let Some(first_field) = first_field else {
+                settings.save();
+                return;
+            };
+            let field_section = field_section_of(first_field);
+            if field_section != *section.peek() {
+                open_section(field_section);
             }
+            focus_field(first_field);
         };
-        let discard = {
-            move |()| {
-                settings.discard();
-                shown_errors.set(WorkspaceErrors::new());
-            }
+        let discard = move |()| {
+            settings.discard();
+            shown_errors.set(WorkspaceErrors::new());
         };
-        let change_name = {
-            move |name: String| {
-                change_field(settings, shown_errors, "name", move |draft| {
-                    draft.name = name
-                });
-            }
+        let change_name = move |name: String| {
+            change_field(settings, shown_errors, "name", move |draft| {
+                draft.name = name
+            });
         };
-        let change_slug = {
-            move |slug: String| {
-                let lowered = slug.to_lowercase();
-                change_field(settings, shown_errors, "slug", move |draft| {
-                    draft.slug = lowered
-                });
-            }
+        let change_slug = move |slug: String| {
+            let lowered = slug.to_lowercase();
+            change_field(settings, shown_errors, "slug", move |draft| {
+                draft.slug = lowered
+            });
         };
-        let change_time_zone = {
-            move |time_zone: &'static str| {
-                change_field(settings, shown_errors, "timeZone", move |draft| {
-                    draft.time_zone = time_zone;
-                });
-            }
+        let change_time_zone = move |time_zone: &'static str| {
+            change_field(settings, shown_errors, "timeZone", move |draft| {
+                draft.time_zone = time_zone;
+            });
         };
-        let change_role = {
-            move |role: &'static str| {
-                change_field(settings, shown_errors, "defaultRole", move |draft| {
-                    draft.default_role = role;
-                });
-            }
+        let change_role = move |role: &'static str| {
+            change_field(settings, shown_errors, "defaultRole", move |draft| {
+                draft.default_role = role;
+            });
         };
-        let change_invite_policy = {
-            move |policy: &'static str| {
-                change_field(settings, shown_errors, "invitePolicy", move |draft| {
-                    draft.invite_policy = policy;
-                });
-            }
+        let change_invite_policy = move |policy: &'static str| {
+            change_field(settings, shown_errors, "invitePolicy", move |draft| {
+                draft.invite_policy = policy;
+            });
         };
-        let change_approve_joins = {
-            move |checked: bool| {
-                change_field(settings, shown_errors, "approveJoins", move |draft| {
-                    draft.approve_joins = checked;
-                });
-            }
+        let change_approve_joins = move |checked: bool| {
+            change_field(settings, shown_errors, "approveJoins", move |draft| {
+                draft.approve_joins = checked;
+            });
         };
-        let change_domain = {
-            move |domain: String| {
-                let lowered = domain.to_lowercase();
-                change_field(settings, shown_errors, "allowedDomain", move |draft| {
-                    draft.allowed_domain = lowered;
-                });
-            }
+        let change_domain = move |domain: String| {
+            let lowered = domain.to_lowercase();
+            change_field(settings, shown_errors, "allowedDomain", move |draft| {
+                draft.allowed_domain = lowered;
+            });
         };
         let animates_in = has_switched();
         let role_choice_labelled_by = role_heading_id.clone();

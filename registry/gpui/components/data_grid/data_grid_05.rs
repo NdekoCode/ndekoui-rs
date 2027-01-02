@@ -275,17 +275,13 @@ impl RenderOnce for DataGrid05 {
         let closed = use_signal(window, cx, || vec!["Draft".to_string()]);
         let columns = shown_columns(grouping());
         let has_closed = !closed.read().is_empty();
-        let choose = {
-            move |value: String| {
-                grouping.set(grouping_of(&value));
-                closed.set(Vec::new());
-            }
+        let choose = move |value: String| {
+            grouping.set(grouping_of(&value));
+            closed.set(Vec::new());
         };
-        let fold_all = {
-            move |_| {
-                let next = closed_after_all(&closed.peek(), grouping());
-                closed.set(next);
-            }
+        let fold_all = move |_| {
+            let next = closed_after_all(&closed.peek(), grouping());
+            closed.set(next);
         };
         div()
             .look(cn([grid_card_look(), Look::new().max_w(rems(48.0))]))

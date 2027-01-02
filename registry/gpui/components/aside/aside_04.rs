@@ -243,12 +243,10 @@ impl RenderOnce for SmallSelect {
 
         let items = item_labels_of(options);
         let picked = Some(value().to_string());
-        let change_value = {
-            move |next_value: Option<String>| {
-                let option = option_of(options, next_value);
-                if let Some(option) = option {
-                    value.set(option.value);
-                }
+        let change_value = move |next_value: Option<String>| {
+            let option = option_of(options, next_value);
+            if let Some(option) = option {
+                value.set(option.value);
             }
         };
         Select::new()
@@ -307,12 +305,10 @@ impl RenderOnce for GroupRows {
         let is_some_on = on_count > 0;
         let is_not_all_on = !is_all_on;
         let is_mixed = is_some_on && is_not_all_on;
-        let toggle_group = {
-            move |_: bool| {
-                let slots: Vec<usize> = group.events.iter().map(|event| event.slot).collect();
-                let next = with_channels(&settings.read(), &slots, None, !is_all_on);
-                settings.set(next);
-            }
+        let toggle_group = move |_: bool| {
+            let slots: Vec<usize> = group.events.iter().map(|event| event.slot).collect();
+            let next = with_channels(&settings.read(), &slots, None, !is_all_on);
+            settings.set(next);
         };
         let current = *settings.read();
         html::table_part()

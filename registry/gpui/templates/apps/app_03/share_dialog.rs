@@ -44,23 +44,19 @@ impl RenderOnce for InviteForm {
 
         let email = use_signal(window, cx, String::new);
         let problem = use_signal(window, cx, || None::<&'static str>);
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let typed = email.peek().clone();
-                let found = email_problem(&typed, &guests);
-                problem.set(found);
-                if found.is_none() {
-                    act(store, |recorder| recorder.invite(&typed));
-                    email.set(String::new());
-                }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let typed = email.peek().clone();
+            let found = email_problem(&typed, &guests);
+            problem.set(found);
+            if found.is_none() {
+                act(store, |recorder| recorder.invite(&typed));
+                email.set(String::new());
             }
         };
-        let change = {
-            move |text: String| {
-                email.set(text);
-                problem.set(None);
-            }
+        let change = move |text: String| {
+            email.set(text);
+            problem.set(None);
         };
         control::form(
             submit,

@@ -276,14 +276,12 @@ impl RenderOnce for ToolRow {
                 });
             }
         };
-        let set_asks_first = {
-            move |asks_first: bool| {
-                on_action.call(McpAction::ToolAsks {
-                    id: server_id.clone(),
-                    tool: tool.name,
-                    asks_first,
-                });
-            }
+        let set_asks_first = move |asks_first: bool| {
+            on_action.call(McpAction::ToolAsks {
+                id: server_id.clone(),
+                tool: tool.name,
+                asks_first,
+            });
         };
         let ask_look = cn([ask_label_look(), ask_look_of(setting.is_enabled)]);
         let enabled_label = format!("Let the agent use {}", tool.name);

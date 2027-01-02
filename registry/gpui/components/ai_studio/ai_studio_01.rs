@@ -335,23 +335,19 @@ impl RenderOnce for AiStudio01 {
             }
         });
 
-        let reset = {
-            move || {
-                step.set(0);
-                is_running.set(false);
-                kept.set(None);
-            }
+        let reset = move || {
+            step.set(0);
+            is_running.set(false);
+            kept.set(None);
         };
-        let toggle_run = {
-            move |_| {
-                if *is_running.peek() {
-                    is_running.set(false);
-                    return;
-                }
-                step.set(0);
-                kept.set(None);
-                is_running.set(true);
+        let toggle_run = move |_| {
+            if *is_running.peek() {
+                is_running.set(false);
+                return;
             }
+            step.set(0);
+            kept.set(None);
+            is_running.set(true);
         };
         let has_prompt = !prompt.read().trim().is_empty();
         let has_output = step() > 0;

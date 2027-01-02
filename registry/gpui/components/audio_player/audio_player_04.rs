@@ -140,11 +140,9 @@ impl RenderOnce for AudioPlayer04 {
                 });
             }
         });
-        let close_on_escape = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event) == WebKey::Escape {
-                    is_open.set(false);
-                }
+        let close_on_escape = move |event: KeyDownEvent| {
+            if html::key_of(&event) == WebKey::Escape {
+                is_open.set(false);
             }
         };
         let progress = progress_style_of(player.position(), player.duration());

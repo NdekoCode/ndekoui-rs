@@ -134,43 +134,35 @@ impl RenderOnce for HoldButton {
 
         let is_holding = use_signal(window, cx, || false);
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
-        let finish = {
-            move || {
-                is_holding.set(false);
-                on_held.call(());
-            }
+        let finish = move || {
+            is_holding.set(false);
+            on_held.call(());
         };
         use_after(window, cx, move || *is_holding.read(), HOLD_MS, finish);
 
-        let release = {
-            move || {
-                let was_holding = *is_holding.peek();
-                if !was_holding {
-                    return;
-                }
-                is_holding.set(false);
-                on_early.call(());
+        let release = move || {
+            let was_holding = *is_holding.peek();
+            if !was_holding {
+                return;
             }
+            is_holding.set(false);
+            on_early.call(());
         };
-        let press_pointer = {
-            move |event: PointerEvent| {
-                let is_primary_button = event.trigger_button() == Some(MouseButton::Left);
-                if is_primary_button {
-                    is_holding.set(true);
-                }
-            }
-        };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                if !is_hold_key(&event) {
-                    return;
-                }
-                prevent_default();
-                if event.is_held {
-                    return;
-                }
+        let press_pointer = move |event: PointerEvent| {
+            let is_primary_button = event.trigger_button() == Some(MouseButton::Left);
+            if is_primary_button {
                 is_holding.set(true);
             }
+        };
+        let press_key = move |event: KeyDownEvent| {
+            if !is_hold_key(&event) {
+                return;
+            }
+            prevent_default();
+            if event.is_held {
+                return;
+            }
+            is_holding.set(true);
         };
         let release_key = {
             let release = release.clone();
@@ -239,21 +231,17 @@ impl RenderOnce for AuthKit24 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let step = use_signal(window, cx, || Step::Hold);
         let problem = use_signal(window, cx, || None::<String>);
-        let open = {
-            move |next: Step| {
-                problem.set(None);
-                step.set(next);
-            }
+        let open = move |next: Step| {
+            problem.set(None);
+            step.set(next);
         };
-        let pick = {
-            move |answer: &'static str| {
-                if answer == RIGHT_ANSWER {
-                    open(Step::Verified);
-                    return;
-                }
-                let text = format!("{answer} is not a bird. Pick another word");
-                problem.set(Some(text));
+        let pick = move |answer: &'static str| {
+            if answer == RIGHT_ANSWER {
+                open(Step::Verified);
+                return;
             }
+            let text = format!("{answer} is not a bird. Pick another word");
+            problem.set(Some(text));
         };
 
         let current = step();

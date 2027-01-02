@@ -321,17 +321,15 @@ impl RenderOnce for Coverflow {
                 go_to.call((target, positions_per_second));
             }
         };
-        let move_with_keys = {
-            move |event: KeyDownEvent| {
-                let pressed = html::key_of(&event);
-                let key = pressed.to_string();
-                let current = *active.peek();
-                let Some(target) = key_target_of(&key, current) else {
-                    return;
-                };
-                prevent_default();
-                go_to.call((target, 0.0));
-            }
+        let move_with_keys = move |event: KeyDownEvent| {
+            let pressed = html::key_of(&event);
+            let key = pressed.to_string();
+            let current = *active.peek();
+            let Some(target) = key_target_of(&key, current) else {
+                return;
+            };
+            prevent_default();
+            go_to.call((target, 0.0));
         };
 
         let active_index = active();

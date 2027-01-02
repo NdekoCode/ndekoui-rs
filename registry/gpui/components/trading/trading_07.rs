@@ -294,13 +294,11 @@ impl RenderOnce for OrderRow {
                 }
             }
         };
-        let stop_on_escape = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event) == WebKey::Escape {
-                    error.set(None);
-                    draft.set(None);
-                    focus_by_id(&closed_id);
-                }
+        let stop_on_escape = move |event: KeyDownEvent| {
+            if html::key_of(&event) == WebKey::Escape {
+                error.set(None);
+                draft.set(None);
+                focus_by_id(&closed_id);
             }
         };
         div()
@@ -509,18 +507,16 @@ impl RenderOnce for Trading07 {
         let spoken = use_signal(window, cx, String::new);
         let working = working_count_of(&orders.read());
         let has_cancelled = working < orders.read().len();
-        let change = {
-            move |next: OpenOrder| {
-                let mut rows = orders.write();
-                for order in rows.iter_mut() {
-                    if order.id == next.id {
-                        *order = next;
-                    }
+        let change = move |next: OpenOrder| {
+            let mut rows = orders.write();
+            for order in rows.iter_mut() {
+                if order.id == next.id {
+                    *order = next;
                 }
-                let title = order_title_of(&next);
-                let words = filled_words_of(&next);
-                spoken.set(format!("{title}: {words}"));
             }
+            let title = order_title_of(&next);
+            let words = filled_words_of(&next);
+            spoken.set(format!("{title}: {words}"));
         };
         Panel::new()
             .look(Look::new().max_w(rems(28.0)))

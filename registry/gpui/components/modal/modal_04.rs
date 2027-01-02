@@ -415,27 +415,23 @@ impl RenderRoots for InviteToProject {
         let member_rows = list.rows();
         let change_query = { move |next_query: String| query.set(next_query) };
         let change_default_access = { move |access: &'static str| default_access.set(access) };
-        let add_candidate = {
-            move |values: Vec<String>| {
-                let Some(value) = values.first() else {
-                    return;
-                };
-                let Some(person) = person_by_id(value) else {
-                    return;
-                };
-                let added = ProjectMember {
-                    person_id: person.id,
-                    access: *default_access.peek(),
-                };
-                members.write().insert(0, added);
-                query.set(String::new());
-            }
+        let add_candidate = move |values: Vec<String>| {
+            let Some(value) = values.first() else {
+                return;
+            };
+            let Some(person) = person_by_id(value) else {
+                return;
+            };
+            let added = ProjectMember {
+                person_id: person.id,
+                access: *default_access.peek(),
+            };
+            members.write().insert(0, added);
+            query.set(String::new());
         };
-        let change_access = {
-            move |(person_id, access): (&'static str, &'static str)| {
-                let mut list = members.write();
-                set_access(&mut list, person_id, access);
-            }
+        let change_access = move |(person_id, access): (&'static str, &'static str)| {
+            let mut list = members.write();
+            set_access(&mut list, person_id, access);
         };
         let remove_member = move |person_id: &'static str| {
             let mut list = members.write();

@@ -99,11 +99,9 @@ impl RenderOnce for InsertButton {
         let anchor_style = Look::new().translate(px(x as f32), px(y as f32));
         let label = format!("Add a step {placement}");
         let shown_placement = capitalized(&placement);
-        let pick = {
-            move |entry: PaletteEntry| {
-                is_open.set(false);
-                on_pick.call(entry);
-            }
+        let pick = move |entry: PaletteEntry| {
+            is_open.set(false);
+            on_pick.call(entry);
         };
         html::tag()
             .look(cn([

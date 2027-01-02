@@ -646,21 +646,17 @@ impl RenderOnce for Chart01 {
         let percent = percent_change_of(current, previous);
         let reference = format!("the {days} days before");
         let change = change_words_of(percent, &reference);
-        let change_period = {
-            move |next: String| {
-                guide.set(None);
-                period_id.set(next);
-            }
+        let change_period = move |next: String| {
+            guide.set(None);
+            period_id.set(next);
         };
-        let toggle_referral = {
-            move || {
-                let is_hidden = is_hidden_in(&hidden_ids.read(), REFERRAL);
-                if is_hidden {
-                    hidden_ids.set(Vec::new());
-                    return;
-                }
-                hidden_ids.set(vec![REFERRAL.to_string()]);
+        let toggle_referral = move || {
+            let is_hidden = is_hidden_in(&hidden_ids.read(), REFERRAL);
+            if is_hidden {
+                hidden_ids.set(Vec::new());
+                return;
             }
+            hidden_ids.set(vec![REFERRAL.to_string()]);
         };
         let set_guide = { move |position: usize| guide.set(Some(position)) };
         let month_walk = WalkOptions {

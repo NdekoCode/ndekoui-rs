@@ -125,16 +125,14 @@ impl RenderOnce for ThinkingDemo {
             }),
         );
         let kept = use_kept_height(window, cx);
-        let choose = {
-            move |phase: String| {
-                let is_done_chosen = phase == DONE;
-                if is_done_chosen {
-                    is_done.set(true);
-                    return;
-                }
-                step_index.set(0);
-                is_done.set(false);
+        let choose = move |phase: String| {
+            let is_done_chosen = phase == DONE;
+            if is_done_chosen {
+                is_done.set(true);
+                return;
             }
+            step_index.set(0);
+            is_done.set(false);
         };
         let done = is_done();
         let index = step_index();

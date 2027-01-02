@@ -204,13 +204,11 @@ impl CommandPalette06 {
 impl RenderOnce for CommandPalette06 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let search = use_signal(window, cx, Search::default);
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let is_empty = search.peek().query.is_empty();
-                let drops_scope = is_empty && html::key_of(&event).to_string() == "Backspace";
-                if drops_scope {
-                    search.write().scopes.pop();
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let is_empty = search.peek().query.is_empty();
+            let drops_scope = is_empty && html::key_of(&event).to_string() == "Backspace";
+            if drops_scope {
+                search.write().scopes.pop();
             }
         };
         div()

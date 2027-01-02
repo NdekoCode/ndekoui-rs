@@ -140,25 +140,19 @@ impl RenderOnce for Maps01 {
         let message = spoken_unless(is_autoplaying, &state.notice).to_string();
         let facing_line = facing_line_of(&state.facing);
         let globe_label = format!("Globe of agent activity, {facing_line}");
-        let pick = {
-            move |id: RegionId| {
-                released_id.set(None);
-                session.act(ActivityAction::Selected { id });
+        let pick = move |id: RegionId| {
+            released_id.set(None);
+            session.act(ActivityAction::Selected { id });
+        };
+        let let_go_on_arrows = move |event: KeyDownEvent| {
+            let key = html::key_of(&event);
+            if is_arrow_key(&key) {
+                let_go(released_id, selected_id);
             }
         };
-        let let_go_on_arrows = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event);
-                if is_arrow_key(&key) {
-                    let_go(released_id, selected_id);
-                }
-            }
-        };
-        let replay = {
-            move |_: ()| {
-                released_id.set(None);
-                session.restart();
-            }
+        let replay = move |_: ()| {
+            released_id.set(None);
+            session.restart();
         };
         div()
             .look(

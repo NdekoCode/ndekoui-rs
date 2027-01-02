@@ -115,13 +115,11 @@ impl RenderOnce for Slider15 {
         let thumb_labels = vec!["Temperature".to_string()];
         let commit_temperature =
             { move || slider.validate_and_update_value(&input_values()[0], 0) };
-        let commit_on_enter = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event).to_string() != "Enter" {
-                    return;
-                }
-                commit_temperature();
+        let commit_on_enter = move |event: KeyDownEvent| {
+            if html::key_of(&event).to_string() != "Enter" {
+                return;
             }
+            commit_temperature();
         };
         div()
             .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())

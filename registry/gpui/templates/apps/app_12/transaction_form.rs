@@ -58,11 +58,9 @@ impl RenderOnce for TransactionForm {
 
         let is_adding = ledger.read().is_adding;
         let draft = ledger.read().draft.clone();
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                ledger.write().save_draft();
-            }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            ledger.write().save_draft();
         };
         Dialog::new()
             .open(is_adding)

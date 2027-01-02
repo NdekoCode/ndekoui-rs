@@ -132,47 +132,39 @@ impl RenderOnce for AgentOps08 {
         let can_replay = session.is_finished() && !is_autoplaying;
         let reduce = should_reduce_motion();
         let drop_animation = drop_animation_of(reduce);
-        let rework_if_running = {
-            move |id: &'static str, lane: LaneId| {
-                if lane != LaneId::Running {
-                    return;
-                }
-                let resubmit = {
-                    let session = session;
-                    move || session.act(BoardAction::Submitted(id, REWORK_USD))
-                };
-                timeouts.schedule(resubmit, REWORK_MS);
+        let rework_if_running = move |id: &'static str, lane: LaneId| {
+            if lane != LaneId::Running {
+                return;
             }
+            let resubmit = {
+                let session = session;
+                move || session.act(BoardAction::Submitted(id, REWORK_USD))
+            };
+            timeouts.schedule(resubmit, REWORK_MS);
         };
         let approve = { move |id: &'static str| session.act(BoardAction::Approved(id)) };
-        let send_back = {
-            move |(id, note): (&'static str, String)| {
-                session.act(BoardAction::SentBack(id, note));
-                rework_if_running(id, LaneId::Running);
-            }
+        let send_back = move |(id, note): (&'static str, String)| {
+            session.act(BoardAction::SentBack(id, note));
+            rework_if_running(id, LaneId::Running);
         };
-        let move_task = {
-            move |(id, to): (&'static str, LaneId)| {
-                session.act(BoardAction::Moved(id, to));
-                rework_if_running(id, to);
-                let selector = format!("[data-card-menu=\"{id}\"]");
-                focus_later(&selector);
-            }
+        let move_task = move |(id, to): (&'static str, LaneId)| {
+            session.act(BoardAction::Moved(id, to));
+            rework_if_running(id, to);
+            let selector = format!("[data-card-menu=\"{id}\"]");
+            focus_later(&selector);
         };
-        let end_drag = {
-            move |event: DragEvent| {
-                let Some(over) = event.over else {
-                    return;
-                };
-                let Some(to) = lane_id_of(&over.id) else {
-                    return;
-                };
-                let Some(id) = task_id_of(&event.active) else {
-                    return;
-                };
-                session.act(BoardAction::Dropped(id, to));
-                rework_if_running(id, to);
-            }
+        let end_drag = move |event: DragEvent| {
+            let Some(over) = event.over else {
+                return;
+            };
+            let Some(to) = lane_id_of(&over.id) else {
+                return;
+            };
+            let Some(id) = task_id_of(&event.active) else {
+                return;
+            };
+            session.act(BoardAction::Dropped(id, to));
+            rework_if_running(id, to);
         };
 
         ClockGate::new().is_active(session.is_in_view()).child(

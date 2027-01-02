@@ -132,79 +132,61 @@ impl RenderOnce for AiData01 {
         let filters_now = state.filters.clone();
         let chosen = chosen_of(&result, &state.selected);
         let owners = state.owners.clone();
-        let act_on_table = {
-            move |action: AccountsAction| {
-                let clears_filters = action == AccountsAction::FiltersCleared;
-                session.act(action);
-                if clears_filters {
-                    focus_later(ASK_FIELD);
-                }
-            }
-        };
-        let remove_filter = {
-            move |kind: FilterKind| {
-                let neighbour = neighbour_of(&filters_now, kind);
-                session.act(AccountsAction::FilterRemoved(kind));
-                let Some(neighbour) = neighbour else {
-                    focus_later(ASK_FIELD);
-                    return;
-                };
-                let selector = format!("[data-filter-remove=\"{}\"]", neighbour.name());
-                focus_later(&selector);
-            }
-        };
-        let clear_filters = {
-            move |_: ()| {
-                session.act(AccountsAction::FiltersCleared);
+        let act_on_table = move |action: AccountsAction| {
+            let clears_filters = action == AccountsAction::FiltersCleared;
+            session.act(action);
+            if clears_filters {
                 focus_later(ASK_FIELD);
             }
         };
-        let pick_view = {
-            move |value: String| {
-                let picked = VIEWS.iter().find(|candidate| candidate.id.value() == value);
-                if let Some(picked) = picked {
-                    session.act(AccountsAction::ViewPicked(picked.id));
-                }
+        let remove_filter = move |kind: FilterKind| {
+            let neighbour = neighbour_of(&filters_now, kind);
+            session.act(AccountsAction::FilterRemoved(kind));
+            let Some(neighbour) = neighbour else {
+                focus_later(ASK_FIELD);
+                return;
+            };
+            let selector = format!("[data-filter-remove=\"{}\"]", neighbour.name());
+            focus_later(&selector);
+        };
+        let clear_filters = move |_: ()| {
+            session.act(AccountsAction::FiltersCleared);
+            focus_later(ASK_FIELD);
+        };
+        let pick_view = move |value: String| {
+            let picked = VIEWS.iter().find(|candidate| candidate.id.value() == value);
+            if let Some(picked) = picked {
+                session.act(AccountsAction::ViewPicked(picked.id));
             }
         };
-        let show_owners = {
-            move |_: ()| {
-                session.act(AccountsAction::BulkModeSet(BulkMode::Owners));
-                focus_later("[data-bulk-owner]");
-            }
+        let show_owners = move |_: ()| {
+            session.act(AccountsAction::BulkModeSet(BulkMode::Owners));
+            focus_later("[data-bulk-owner]");
         };
-        let hide_owners = {
-            move |_: ()| {
-                session.act(AccountsAction::BulkModeSet(BulkMode::Actions));
-                focus_later("[data-bulk-assign]");
-            }
+        let hide_owners = move |_: ()| {
+            session.act(AccountsAction::BulkModeSet(BulkMode::Actions));
+            focus_later("[data-bulk-assign]");
         };
-        let assign = {
-            move |owner: OwnerId| {
-                session.act(AccountsAction::OwnerAssigned(owner));
-                focus_later(SELECT_PAGE);
-            }
+        let assign = move |owner: OwnerId| {
+            session.act(AccountsAction::OwnerAssigned(owner));
+            focus_later(SELECT_PAGE);
         };
-        let clear_selection = {
-            move |_: ()| {
-                session.act(AccountsAction::SelectionCleared);
-                focus_later(SELECT_PAGE);
-            }
+        let clear_selection = move |_: ()| {
+            session.act(AccountsAction::SelectionCleared);
+            focus_later(SELECT_PAGE);
         };
-        let export_selected = {
-            move |_: ()| {
-                let csv_rows = csv_rows_of(&chosen, &owners);
-                download_csv(FILE_NAME, &csv_rows);
-                session.act(AccountsAction::Exported);
-                is_exported.set(true);
-                timeouts.schedule(
-                    {
-                        let is_exported = is_exported;
-                        move || is_exported.set(false)
-                    },
-                    EXPORTED_FOR_MS,
-                );
-            }
+        let export_selected = move |_: ()| {
+            let csv_rows = csv_rows_of(&chosen, &owners);
+            download_csv(FILE_NAME, &csv_rows);
+            session.act(AccountsAction::Exported);
+            is_exported.set(true);
+            timeouts.schedule(
+                {
+                    let is_exported = is_exported;
+                    move || is_exported.set(false)
+                },
+                EXPORTED_FOR_MS,
+            );
         };
         ClockGate::new()
             .is_active(session.is_in_view())

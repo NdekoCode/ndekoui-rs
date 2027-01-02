@@ -339,34 +339,26 @@ impl RenderOnce for NoteForm {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { base, review, .. } = self;
 
-        let back_to = {
-            move |line: Option<usize>| {
-                if let Some(line) = line {
-                    focus_on(&line_id_of(&base.peek(), line));
-                }
+        let back_to = move |line: Option<usize>| {
+            if let Some(line) = line {
+                focus_on(&line_id_of(&base.peek(), line));
             }
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let line = review.peek().writing;
-                review.write().post();
-                back_to(line);
-            }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let line = review.peek().writing;
+            review.write().post();
+            back_to(line);
         };
-        let cancel = {
-            move || {
-                let line = review.peek().writing;
-                review.write().stop_writing();
-                back_to(line);
-            }
+        let cancel = move || {
+            let line = review.peek().writing;
+            review.write().stop_writing();
+            back_to(line);
         };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event).to_string() == "Escape" {
-                    stop_propagation();
-                    cancel();
-                }
+        let press_key = move |event: KeyDownEvent| {
+            if html::key_of(&event).to_string() == "Escape" {
+                stop_propagation();
+                cancel();
             }
         };
         control::form(
@@ -445,11 +437,9 @@ impl RenderOnce for FileLine {
         } = self;
 
         let index = line.index;
-        let write_note = {
-            move |_: ClickEvent| {
-                review.write().write_on(index);
-                focus_on(&field_id_of(&base.peek()));
-            }
+        let write_note = move |_: ClickEvent| {
+            review.write().write_on(index);
+            focus_on(&field_id_of(&base.peek()));
         };
         div()
             .child(
@@ -587,16 +577,14 @@ impl RenderOnce for DiffViewer04 {
         let review = use_signal(window, cx, Review::new);
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
-        let finish_file = {
-            move |_: ClickEvent| {
-                let file = review.peek().file;
-                let was_seen = review.peek().seen.contains(&file);
-                if !was_seen {
-                    review.write().toggle_seen(file);
-                }
-                let next = (file + 1) % FILES.len();
-                review.write().open(next);
+        let finish_file = move |_: ClickEvent| {
+            let file = review.peek().file;
+            let was_seen = review.peek().seen.contains(&file);
+            if !was_seen {
+                review.write().toggle_seen(file);
             }
+            let next = (file + 1) % FILES.len();
+            review.write().open(next);
         };
         div()
             .look(cn([

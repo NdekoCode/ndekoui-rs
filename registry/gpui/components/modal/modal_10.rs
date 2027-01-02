@@ -436,22 +436,18 @@ impl RenderOnce for ScheduleContent {
         let is_ready = is_ready_of(&typed_title, attendees.len());
         let is_idle = action.state() == ActionState::Idle;
         let is_schedule_disabled = is_idle && !is_ready;
-        let change_slot = {
-            move |value: String| {
-                let picked = slot_matching(&value);
-                if let Some(picked) = picked {
-                    slot_id.set(picked.id);
-                }
+        let change_slot = move |value: String| {
+            let picked = slot_matching(&value);
+            if let Some(picked) = picked {
+                slot_id.set(picked.id);
             }
         };
-        let schedule = {
-            move |_: FormEvent| {
-                prevent_default();
-                if !is_ready {
-                    return;
-                }
-                action.run(|| {});
+        let schedule = move |_: FormEvent| {
+            prevent_default();
+            if !is_ready {
+                return;
             }
+            action.run(|| {});
         };
         control::form(
             schedule,

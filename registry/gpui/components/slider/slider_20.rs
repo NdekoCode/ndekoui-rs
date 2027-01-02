@@ -51,20 +51,16 @@ impl RenderOnce for Slider20 {
         let is_at_max = current.value == MAX_CREDITS;
         let slider_value = vec![current.value];
         let thumb_labels = vec!["Credits a month".to_string()];
-        let change_credits = {
-            move |(values, reason): (Vec<f64>, SliderChangeReason)| {
-                let next_value = first_value_of(&values);
-                let should_slide = slides_on(reason);
-                let previous = *readout.peek();
-                readout.set(readout_after(previous, next_value, should_slide));
-            }
+        let change_credits = move |(values, reason): (Vec<f64>, SliderChangeReason)| {
+            let next_value = first_value_of(&values);
+            let should_slide = slides_on(reason);
+            let previous = *readout.peek();
+            readout.set(readout_after(previous, next_value, should_slide));
         };
-        let decrease_credits = {
-            move |_| {
-                readout.with_mut(|current| {
-                    *current = stepped_readout(*current, -CREDIT_STEP);
-                })
-            }
+        let decrease_credits = move |_| {
+            readout.with_mut(|current| {
+                *current = stepped_readout(*current, -CREDIT_STEP);
+            })
         };
         let increase_credits =
             move |_| readout.with_mut(|current| *current = stepped_readout(*current, CREDIT_STEP));

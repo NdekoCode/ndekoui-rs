@@ -86,30 +86,24 @@ impl RenderOnce for Popover08 {
         let presence = use_presence(window, cx, is_sent(), notice_variants);
         let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);
         let disabled = !has_message;
-        let update_message = {
-            move |value: String| {
-                message.set(value.clone());
-                is_sent.set(false);
-            }
+        let update_message = move |value: String| {
+            message.set(value.clone());
+            is_sent.set(false);
         };
-        let send_feedback = {
-            move |_: FormEvent| {
-                prevent_default();
-                if !has_message {
-                    return;
-                }
-                message.set("".to_string());
-                is_sent.set(true);
+        let send_feedback = move |_: FormEvent| {
+            prevent_default();
+            if !has_message {
+                return;
             }
+            message.set("".to_string());
+            is_sent.set(true);
         };
-        let reset_after_closing = {
-            move |is_open: bool| {
-                if is_open {
-                    return;
-                }
-                message.set("".to_string());
-                is_sent.set(false);
+        let reset_after_closing = move |is_open: bool| {
+            if is_open {
+                return;
             }
+            message.set("".to_string());
+            is_sent.set(false);
         };
         Popover::new()
             .on_open_change_complete(reset_after_closing)

@@ -147,12 +147,10 @@ impl RenderOnce for FeedbackCard {
         let thanks_look = cn([thanks_title_look(), focus_ring()]);
         let change_look = cn([change_link_look(), focus_ring()]);
         let thanks_line = thanks_line_of(state.has_note);
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                if can_send {
-                    on_send.call(());
-                }
+        let send = move |_: FormEvent| {
+            prevent_default();
+            if can_send {
+                on_send.call(());
             }
         };
         div().look(card_look()).child(

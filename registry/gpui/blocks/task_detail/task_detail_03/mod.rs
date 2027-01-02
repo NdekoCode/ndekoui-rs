@@ -189,17 +189,13 @@ impl RenderOnce for TaskDetail03 {
                 tab.set(next);
             }
         };
-        let toggle = {
-            move |subtask_id: String| {
-                let next = toggled_subtask(&work.peek(), &subtask_id);
-                work.set(next);
-            }
+        let toggle = move |subtask_id: String| {
+            let next = toggled_subtask(&work.peek(), &subtask_id);
+            work.set(next);
         };
-        let add = {
-            move |title: String| {
-                let next = added_subtask(&work.peek(), &title);
-                work.set(next);
-            }
+        let add = move |title: String| {
+            let next = added_subtask(&work.peek(), &title);
+            work.set(next);
         };
         let post = move |body: String| {
             let next = posted_comment(&work.peek(), &body);

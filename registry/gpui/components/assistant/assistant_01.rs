@@ -167,33 +167,27 @@ impl RenderOnce for Assistant01 {
             }
         });
 
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                let text = draft.peek().trim().to_string();
-                let is_busy = *is_thinking.peek();
-                if text.is_empty() || is_busy {
-                    return;
-                }
-                messages.write().push(Message {
-                    is_mine: true,
-                    text,
-                });
-                draft.set(String::new());
-                is_thinking.set(true);
+        let send = move |_: FormEvent| {
+            prevent_default();
+            let text = draft.peek().trim().to_string();
+            let is_busy = *is_thinking.peek();
+            if text.is_empty() || is_busy {
+                return;
             }
+            messages.write().push(Message {
+                is_mine: true,
+                text,
+            });
+            draft.set(String::new());
+            is_thinking.set(true);
         };
-        let hide = {
-            move || {
-                is_open.set(false);
-                focus_on(&launcher.peek());
-            }
+        let hide = move || {
+            is_open.set(false);
+            focus_on(&launcher.peek());
         };
-        let show = {
-            move |_| {
-                unread.set(0);
-                is_open.set(true);
-            }
+        let show = move |_| {
+            unread.set(0);
+            is_open.set(true);
         };
 
         div()

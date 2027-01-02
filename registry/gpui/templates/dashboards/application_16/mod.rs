@@ -139,27 +139,23 @@ impl RenderOnce for Application16 {
             session.act(MarketingAction::Sidebar(false));
             focus_later("[data-menu-open]");
         };
-        let navigate = {
-            move |id: SectionId| {
-                active_id.set(id);
-                let glides = !should_reduce_motion();
-                scroll_to_section(id, glides);
-                if is_sheet_shown {
-                    close_sidebar(());
-                }
+        let navigate = move |id: SectionId| {
+            active_id.set(id);
+            let glides = !should_reduce_motion();
+            scroll_to_section(id, glides);
+            if is_sheet_shown {
+                close_sidebar(());
             }
         };
         let change_period = move |period: PeriodId| session.act(MarketingAction::PeriodSet(period));
         let sort_by = move |key: SortKey| session.act(MarketingAction::Sorted(key));
-        let select_campaign = {
-            move |id: &'static str| {
-                let is_selected = selected_id == Some(id);
-                if is_selected {
-                    session.act(MarketingAction::CampaignSelected(None));
-                    return;
-                }
-                session.act(MarketingAction::CampaignSelected(Some(id)));
+        let select_campaign = move |id: &'static str| {
+            let is_selected = selected_id == Some(id);
+            if is_selected {
+                session.act(MarketingAction::CampaignSelected(None));
+                return;
             }
+            session.act(MarketingAction::CampaignSelected(Some(id)));
         };
         ClockGate::new().is_active(is_in_view).child(
             html::tag()

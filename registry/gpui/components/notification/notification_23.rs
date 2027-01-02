@@ -391,24 +391,18 @@ impl RenderOnce for Notification23 {
         let entries = use_signal(window, cx, || ENTRIES.to_vec());
         let unread_count = unread_count_of(&entries.read());
         let has_unread = unread_count > 0;
-        let open = {
-            move |entry_id: &'static str| {
-                let next = with_read(&entries.peek(), entry_id, false);
-                entries.set(next);
-            }
+        let open = move |entry_id: &'static str| {
+            let next = with_read(&entries.peek(), entry_id, false);
+            entries.set(next);
         };
-        let toggle_read = {
-            move |entry_id: &'static str| {
-                let is_unread = is_unread_in(&entries.peek(), entry_id);
-                let next = with_read(&entries.peek(), entry_id, !is_unread);
-                entries.set(next);
-            }
+        let toggle_read = move |entry_id: &'static str| {
+            let is_unread = is_unread_in(&entries.peek(), entry_id);
+            let next = with_read(&entries.peek(), entry_id, !is_unread);
+            entries.set(next);
         };
-        let mark_all_read = {
-            move |_| {
-                let next = all_read(&entries.peek());
-                entries.set(next);
-            }
+        let mark_all_read = move |_| {
+            let next = all_read(&entries.peek());
+            entries.set(next);
         };
         div()
             .look(panel_look())

@@ -202,22 +202,18 @@ impl RenderOnce for SubtaskPanel {
         let can_add = !typed.trim().is_empty();
         let list = use_presence_list(window, cx, &subtasks, subtask_key_of, PresenceMode::Sync);
         let rows = list.rows();
-        let add = {
-            move |_: FormEvent| {
-                prevent_default();
-                let trimmed = title.peek().trim().to_string();
-                if trimmed.is_empty() {
-                    return;
-                }
-                on_add.call(trimmed);
-                title.set(String::new());
+        let add = move |_: FormEvent| {
+            prevent_default();
+            let trimmed = title.peek().trim().to_string();
+            if trimmed.is_empty() {
+                return;
             }
+            on_add.call(trimmed);
+            title.set(String::new());
         };
-        let handle_key_down = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event) == WebKey::Escape {
-                    title.set(String::new());
-                }
+        let handle_key_down = move |event: KeyDownEvent| {
+            if html::key_of(&event) == WebKey::Escape {
+                title.set(String::new());
             }
         };
         div()

@@ -73,21 +73,17 @@ impl RenderOnce for Dialog10 {
         let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);
         let readonly = !is_idle;
         let disabled = !is_idle;
-        let reset_on_open = {
-            move |open: bool| {
-                if open {
-                    submit_state.set(SubmitState::Idle);
-                }
+        let reset_on_open = move |open: bool| {
+            if open {
+                submit_state.set(SubmitState::Idle);
             }
         };
-        let send_feedback = {
-            move |_: FormEvent| {
-                prevent_default();
-                if !is_idle {
-                    return;
-                }
-                submit_state.set(SubmitState::Sending);
+        let send_feedback = move |_: FormEvent| {
+            prevent_default();
+            if !is_idle {
+                return;
             }
+            submit_state.set(SubmitState::Sending);
         };
         use_cleanup_effect(window, cx, move || {
             if submit_state() != SubmitState::Sending {

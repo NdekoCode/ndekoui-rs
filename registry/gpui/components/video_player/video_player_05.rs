@@ -192,20 +192,16 @@ impl RenderOnce for VideoPlayer05 {
         let message = use_signal(window, cx, String::new);
         let echo = echo_at(&marks(), player.position());
         let has_mine = marks().iter().any(|mark| mark.is_mine);
-        let react = {
-            move |reaction: Reaction| {
-                let at = *player.position.peek();
-                let next = with_mark(&marks(), reaction, at);
-                marks.set(next);
-                message.set(added_words_of(reaction, at));
-            }
+        let react = move |reaction: Reaction| {
+            let at = *player.position.peek();
+            let next = with_mark(&marks(), reaction, at);
+            marks.set(next);
+            message.set(added_words_of(reaction, at));
         };
-        let undo = {
-            move |_| {
-                let next = without_last_of_mine(&marks());
-                marks.set(next);
-                message.set("Reaction removed".to_string());
-            }
+        let undo = move |_| {
+            let next = without_last_of_mine(&marks());
+            marks.set(next);
+            message.set("Reaction removed".to_string());
         };
         div()
             .look(cn([card_look(), root_look()]))

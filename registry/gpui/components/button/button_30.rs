@@ -119,20 +119,18 @@ impl RenderOnce for Button30 {
         ]);
         let button_disabled = is_copied();
         let aria_label = copy_label_of(is_copied());
-        let copy_text = {
-            move |_| {
-                spawn({
-                    let is_copied = is_copied;
-                    async move {
-                        let has_written = write_text(TEXT_TO_COPY.to_string()).await;
-                        if !has_written {
-                            is_copied.set(false);
-                            return;
-                        }
-                        is_copied.set(true);
+        let copy_text = move |_| {
+            spawn({
+                let is_copied = is_copied;
+                async move {
+                    let has_written = write_text(TEXT_TO_COPY.to_string()).await;
+                    if !has_written {
+                        is_copied.set(false);
+                        return;
                     }
-                });
-            }
+                    is_copied.set(true);
+                }
+            });
         };
         use_cleanup_effect(window, cx, move || {
             if !is_copied() {

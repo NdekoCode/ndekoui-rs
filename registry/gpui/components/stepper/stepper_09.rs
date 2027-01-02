@@ -58,13 +58,11 @@ impl RenderOnce for Stepper09 {
         let text = STEPS.len();
         let step_value_2 = step() as f64;
         let text_2 = STEPS.len();
-        let move_by = {
-            move |step_count: i32| {
-                let step_count_offset = isize::try_from(step_count).unwrap_or_default();
-                step.with_mut(|current| {
-                    *current = current.saturating_add_signed(step_count_offset);
-                });
-            }
+        let move_by = move |step_count: i32| {
+            let step_count_offset = isize::try_from(step_count).unwrap_or_default();
+            step.with_mut(|current| {
+                *current = current.saturating_add_signed(step_count_offset);
+            });
         };
         div()
             .look(

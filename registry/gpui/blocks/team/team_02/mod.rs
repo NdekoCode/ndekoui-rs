@@ -592,13 +592,11 @@ impl RenderOnce for Team02 {
         let current_open_tasks = open_tasks();
         let rows = use_presence_list(window, cx, &visible_entries, key_of, PresenceMode::Sync);
         let entry_rows = rows.rows();
-        let return_task = {
-            move |task: Option<MemberTask>| {
-                let Some(task) = task else {
-                    return;
-                };
-                open_tasks.with_mut(|tasks| tasks.insert(0, task));
-            }
+        let return_task = move |task: Option<MemberTask>| {
+            let Some(task) = task else {
+                return;
+            };
+            open_tasks.with_mut(|tasks| tasks.insert(0, task));
         };
         let assign_task = use_callback(window, cx, {
             move |(member_id, task): (&'static str, MemberTask)| {
@@ -653,28 +651,22 @@ impl RenderOnce for Team02 {
             change_role,
             remove_member,
         };
-        let sort_by = {
-            move |key: SortKey| {
-                let current = *sort.peek();
-                let next = next_sort(current, key);
-                sort.set(next);
-            }
+        let sort_by = move |key: SortKey| {
+            let current = *sort.peek();
+            let next = next_sort(current, key);
+            sort.set(next);
         };
-        let invite = {
-            move |(email, role): (String, RoleName)| {
-                let invitation = Invitation {
-                    id: format!("invite-{email}"),
-                    email,
-                    role,
-                    sent_label: "Sent just now",
-                };
-                invitations.with_mut(|list| list.push(invitation));
-            }
+        let invite = move |(email, role): (String, RoleName)| {
+            let invitation = Invitation {
+                id: format!("invite-{email}"),
+                email,
+                role,
+                sent_label: "Sent just now",
+            };
+            invitations.with_mut(|list| list.push(invitation));
         };
-        let resend = {
-            move |invitation_id: String| {
-                invitations.with_mut(|list| mark_resent(list, &invitation_id));
-            }
+        let resend = move |invitation_id: String| {
+            invitations.with_mut(|list| mark_resent(list, &invitation_id));
         };
         let revoke = move |invitation_id: String| {
             invitations.with_mut(|list| list.retain(|invitation| invitation.id != invitation_id));

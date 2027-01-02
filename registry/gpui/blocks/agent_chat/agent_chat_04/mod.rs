@@ -66,15 +66,13 @@ impl RenderOnce for AgentChat04 {
         let announcement = announcement_of(state.status, latest_text);
         let message = spoken_unless(is_autoplaying, &announcement);
         let can_call_again = is_ended && !is_autoplaying;
-        let share = {
-            move |_: ()| {
-                session.act(VoiceAction::Sharing);
-                let shared = {
-                    let session = session;
-                    move || session.act(VoiceAction::Shared)
-                };
-                timeouts.schedule(shared, u64::from(SHARE_MS));
-            }
+        let share = move |_: ()| {
+            session.act(VoiceAction::Sharing);
+            let shared = {
+                let session = session;
+                move || session.act(VoiceAction::Shared)
+            };
+            timeouts.schedule(shared, u64::from(SHARE_MS));
         };
 
         ClockGate::new().is_active(is_in_view).child(

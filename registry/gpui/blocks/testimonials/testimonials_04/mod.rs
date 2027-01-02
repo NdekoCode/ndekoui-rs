@@ -203,35 +203,27 @@ impl RenderOnce for Testimonials04 {
         );
         let layer_rows = layers.rows();
 
-        let show_by_person = {
-            move |index: usize| {
-                active_index.set(index);
-                message.set(spoken_story_of(index));
+        let show_by_person = move |index: usize| {
+            active_index.set(index);
+            message.set(spoken_story_of(index));
+        };
+        let pick = move |story_id: String| {
+            let found = STORIES.iter().position(|story| story.id == story_id);
+            if let Some(index) = found {
+                show_by_person(index);
             }
         };
-        let pick = {
-            move |story_id: String| {
-                let found = STORIES.iter().position(|story| story.id == story_id);
-                if let Some(index) = found {
-                    show_by_person(index);
-                }
-            }
-        };
-        let show_previous = {
-            move |_: ClickEvent| {
-                let previous = index_before(active_index());
-                show_by_person(previous);
-            }
+        let show_previous = move |_: ClickEvent| {
+            let previous = index_before(active_index());
+            show_by_person(previous);
         };
         let show_next = move |_: ClickEvent| {
             let next = index_after(active_index());
             show_by_person(next);
         };
-        let hold_under_pointer = {
-            move |event: PointerEvent| {
-                if event.pointer_type() == "mouse" {
-                    is_hovered.set(true);
-                }
+        let hold_under_pointer = move |event: PointerEvent| {
+            if event.pointer_type() == "mouse" {
+                is_hovered.set(true);
             }
         };
 

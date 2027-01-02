@@ -123,35 +123,29 @@ impl RenderOnce for AuthKit09 {
             REDIRECT_MS,
             move || step.set(Step::Done),
         );
-        let change_email = {
-            move |text: String| {
-                let next_found = organization_index_of(&text);
-                if next_found.is_some() {
-                    last_found.set(next_found);
-                }
-                email.set(text);
-                error.set(None);
+        let change_email = move |text: String| {
+            let next_found = organization_index_of(&text);
+            if next_found.is_some() {
+                last_found.set(next_found);
+            }
+            email.set(text);
+            error.set(None);
+        };
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if *step.peek() == Step::Redirecting {
+                return;
+            }
+            let problem = sso_problem_of(&email.peek());
+            let is_ready = problem.is_none();
+            error.set(problem);
+            if is_ready {
+                step.set(Step::Redirecting);
             }
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if *step.peek() == Step::Redirecting {
-                    return;
-                }
-                let problem = sso_problem_of(&email.peek());
-                let is_ready = problem.is_none();
-                error.set(problem);
-                if is_ready {
-                    step.set(Step::Redirecting);
-                }
-            }
-        };
-        let start_over = {
-            move |_: ()| {
-                email.set(String::new());
-                step.set(Step::Email);
-            }
+        let start_over = move |_: ()| {
+            email.set(String::new());
+            step.set(Step::Email);
         };
 
         let shown = last_found();

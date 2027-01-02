@@ -438,11 +438,9 @@ impl RenderOnce for WorkspaceSwitcher {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let workspace_id = use_signal(window, cx, || "lattice".to_string());
         let workspace = workspace_of(&workspace_id.read());
-        let change_workspace = {
-            move |next: String| {
-                if is_workspace_id(&next) {
-                    workspace_id.set(next);
-                }
+        let change_workspace = move |next: String| {
+            if is_workspace_id(&next) {
+                workspace_id.set(next);
             }
         };
         DropdownMenu::new()

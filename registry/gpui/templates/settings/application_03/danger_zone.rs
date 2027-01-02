@@ -316,22 +316,18 @@ impl RenderRoots for HoldButton {
                 on_cleanup(move || timer.clear());
             }
         });
-        let press_key = {
-            move |event: KeyDownEvent| {
-                if !is_hold_key(&event) {
-                    return;
-                }
-                prevent_default();
-                if !event.is_held {
-                    start_hold(is_holding);
-                }
+        let press_key = move |event: KeyDownEvent| {
+            if !is_hold_key(&event) {
+                return;
+            }
+            prevent_default();
+            if !event.is_held {
+                start_hold(is_holding);
             }
         };
-        let release_key = {
-            move |event: KeyDownEvent| {
-                if is_hold_key(&event) {
-                    stop_hold(is_holding);
-                }
+        let release_key = move |event: KeyDownEvent| {
+            if is_hold_key(&event) {
+                stop_hold(is_holding);
             }
         };
         Roots::new()
@@ -698,15 +694,13 @@ impl RenderRoots for DangerZone {
         let loss_line = format!("{} and {} are deleted", projects_label(), tasks_label());
         let archive_content =
             { move |is_archived_now: bool| archive_control_of(is_archived_now, is_archived) };
-        let delete_content = {
-            move |is_scheduled: bool| {
-                delete_control_of(
-                    is_scheduled,
-                    is_deletion_scheduled,
-                    is_dialog_open,
-                    typed_name,
-                )
-            }
+        let delete_content = move |is_scheduled: bool| {
+            delete_control_of(
+                is_scheduled,
+                is_deletion_scheduled,
+                is_dialog_open,
+                typed_name,
+            )
         };
         Roots::new()
             .child(

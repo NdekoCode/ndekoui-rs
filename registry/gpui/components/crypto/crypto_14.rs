@@ -206,23 +206,19 @@ impl RenderOnce for Crypto14 {
         let has_error = use_signal(window, cx, || false);
         let check_id = use_id(window, cx);
 
-        let verify = {
-            move |_| {
-                if are_all_right(answers()) {
-                    is_shown.set(false);
-                    step.set(Step::Done);
-                    return;
-                }
-                has_error.set(true);
-            }
-        };
-        let go_back = {
-            move || {
-                answers.set(Answers::default());
-                has_error.set(false);
+        let verify = move |_| {
+            if are_all_right(answers()) {
                 is_shown.set(false);
-                step.set(Step::Write);
+                step.set(Step::Done);
+                return;
             }
+            has_error.set(true);
+        };
+        let go_back = move || {
+            answers.set(Answers::default());
+            has_error.set(false);
+            is_shown.set(false);
+            step.set(Step::Write);
         };
 
         Panel::new()

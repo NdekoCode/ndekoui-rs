@@ -672,14 +672,12 @@ impl RenderOnce for AgentReview04 {
             on_toggle_addon: toggle_addon,
             on_period_change: change_period,
         };
-        let toggle_control = {
-            move |_: ClickEvent| {
-                if has_control {
-                    session.act(ComputerAction::HandedBack);
-                    return;
-                }
-                session.act(ComputerAction::TookOver);
+        let toggle_control = move |_: ClickEvent| {
+            if has_control {
+                session.act(ComputerAction::HandedBack);
+                return;
             }
+            session.act(ComputerAction::TookOver);
         };
         let scrub = Callback::new(move |index: usize| {
             session.act(ComputerAction::Viewed(Some(index)));

@@ -313,11 +313,9 @@ impl RenderOnce for Trace03 {
                 on_cleanup(move || timer.clear());
             }
         });
-        let toggle_live = {
-            move |_: ClickEvent| {
-                let was_live = journal.peek().is_live;
-                journal.write().is_live = !was_live;
-            }
+        let toggle_live = move |_: ClickEvent| {
+            let was_live = journal.peek().is_live;
+            journal.write().is_live = !was_live;
         };
         div()
             .look(cn([card_look(), Look::new().max_w(rems(56.0))]))

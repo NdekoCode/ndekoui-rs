@@ -193,12 +193,10 @@ impl RenderOnce for Badge15 {
                 .enabled(!hover.is_hovered()),
         );
         let kept = use_kept_height(window, cx);
-        let choose = {
-            move |value: String| {
-                let next = period_of(&value);
-                period.set(next);
-                announcement.set(announcement_of(next));
-            }
+        let choose = move |value: String| {
+            let next = period_of(&value);
+            period.set(next);
+            announcement.set(announcement_of(next));
         };
         let shown = period();
         html::tag()

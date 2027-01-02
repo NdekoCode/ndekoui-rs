@@ -265,20 +265,16 @@ impl RenderOnce for Fields {
 
         let title_problem = draft.title_problem().filter(|_| draft.has_tried);
         let time_problem = draft.time_problem().filter(|_| draft.has_tried);
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                act(store, |agenda| {
-                    agenda.save();
-                });
-            }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            act(store, |agenda| {
+                agenda.save();
+            });
         };
-        let write = {
-            move |change: fn(&mut Draft, String), text: String| {
-                act(store, |agenda| {
-                    agenda.change_draft(|draft| change(draft, text))
-                });
-            }
+        let write = move |change: fn(&mut Draft, String), text: String| {
+            act(store, |agenda| {
+                agenda.change_draft(|draft| change(draft, text))
+            });
         };
         control::form(
             submit,

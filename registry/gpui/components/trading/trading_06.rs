@@ -301,15 +301,13 @@ impl RenderOnce for Trading06 {
             .map(close_words_of)
             .unwrap_or_default();
         let title = closing().unwrap_or("the position");
-        let close = {
-            move |_: ClickEvent| {
-                let Some(symbol) = closing() else {
-                    return;
-                };
-                holdings.write().retain(|holding| holding.symbol != symbol);
-                is_asking.set(false);
-                toast::success(format!("{symbol} position closed"), ToastOptions::new());
-            }
+        let close = move |_: ClickEvent| {
+            let Some(symbol) = closing() else {
+                return;
+            };
+            holdings.write().retain(|holding| holding.symbol != symbol);
+            is_asking.set(false);
+            toast::success(format!("{symbol} position closed"), ToastOptions::new());
         };
 
         Panel::new()

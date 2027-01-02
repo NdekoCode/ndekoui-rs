@@ -204,25 +204,21 @@ impl RenderOnce for WorkspaceSwitcher06 {
         let is_open = use_signal(window, cx, || false);
         let hint = hint_of(waiting.read().len() as u32);
         let has_waiting = !waiting.read().is_empty();
-        let accept = {
-            move |invitation: Invitation| {
-                waiting.write().retain(|other| *other != invitation);
-                own.write().push(invitation.name);
-                toast::success("You joined the workspace", ToastOptions::new());
-            }
+        let accept = move |invitation: Invitation| {
+            waiting.write().retain(|other| *other != invitation);
+            own.write().push(invitation.name);
+            toast::success("You joined the workspace", ToastOptions::new());
         };
-        let decline = {
-            move |invitation: Invitation| {
-                waiting.write().retain(|other| *other != invitation);
-                let undo = ToastAction::new("Undo", {
+        let decline = move |invitation: Invitation| {
+            waiting.write().retain(|other| *other != invitation);
+            let undo = ToastAction::new("Undo", {
+                let waiting = waiting;
+                move |_: &ClickEvent| {
                     let waiting = waiting;
-                    move |_: &ClickEvent| {
-                        let waiting = waiting;
-                        waiting.write().push(invitation);
-                    }
-                });
-                toast::message("Invitation declined", ToastOptions::new().action(undo));
-            }
+                    waiting.write().push(invitation);
+                }
+            });
+            toast::message("Invitation declined", ToastOptions::new().action(undo));
         };
         div()
             .look(Look::new().relative().w_full().max_w_72())

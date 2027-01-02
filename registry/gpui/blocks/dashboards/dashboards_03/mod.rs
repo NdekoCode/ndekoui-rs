@@ -236,13 +236,11 @@ impl RenderOnce for Dashboards03 {
             let requested = requested;
             requested.set(sprint_id);
         };
-        let change_filter = {
-            move |value: String| {
-                let Some(next) = row_filter_of(&value) else {
-                    return;
-                };
-                filter.set(next);
-            }
+        let change_filter = move |value: String| {
+            let Some(next) = row_filter_of(&value) else {
+                return;
+            };
+            filter.set(next);
         };
         let export_health = move |_: ()| download_csv(&file_name, &csv_rows);
         let table_look = cn([

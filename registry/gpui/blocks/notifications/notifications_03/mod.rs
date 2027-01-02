@@ -285,21 +285,17 @@ impl RenderOnce for Notifications03 {
         let dismissed_ids = use_signal(window, cx, Vec::<&'static str>::new);
         let phases = use_signal(window, cx, Phases::new);
         let timeouts = use_timeouts(window, cx);
-        let act = {
-            move |notice_id: &'static str| {
-                set_phase(phases, notice_id, NoticePhase::Working);
-                let resolve = {
-                    let phases = phases;
-                    move || set_phase(phases, notice_id, NoticePhase::Resolved)
-                };
-                timeouts.schedule(resolve, WORKING_DURATION_MS);
-            }
+        let act = move |notice_id: &'static str| {
+            set_phase(phases, notice_id, NoticePhase::Working);
+            let resolve = {
+                let phases = phases;
+                move || set_phase(phases, notice_id, NoticePhase::Resolved)
+            };
+            timeouts.schedule(resolve, WORKING_DURATION_MS);
         };
-        let dismiss = {
-            move |notice_id: &'static str| {
-                let mut ids = dismissed_ids.write();
-                ids.push(notice_id);
-            }
+        let dismiss = move |notice_id: &'static str| {
+            let mut ids = dismissed_ids.write();
+            ids.push(notice_id);
         };
         let show_dismissed = { move |_: ClickEvent| dismissed_ids.set(Vec::new()) };
         let shown_notices = shown_notices_of(&dismissed_ids.read());

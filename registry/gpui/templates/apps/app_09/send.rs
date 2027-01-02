@@ -53,11 +53,9 @@ impl RenderOnce for SendForm {
         let holding = wallet.read().holding_label(token);
         let worth = wallet.read().amount_worth();
         let speed = wallet.read().speed;
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                wallet.write().review();
-            }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            wallet.write().review();
         };
         control::form(
             submit,

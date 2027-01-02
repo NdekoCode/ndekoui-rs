@@ -203,83 +203,67 @@ impl RenderRoots for SignInFlow {
             }
         });
 
-        let change_email = {
-            move |value: String| {
-                email.set(value);
-                email_error.set(None);
+        let change_email = move |value: String| {
+            email.set(value);
+            email_error.set(None);
+        };
+        let mount_email = move |event: FocusHandle| {
+            let node = event;
+            email_node.set(Some(node.clone()));
+            if *has_moved.peek() {
+                focus_node(node);
             }
         };
-        let mount_email = {
-            move |event: FocusHandle| {
-                let node = event;
-                email_node.set(Some(node.clone()));
-                if *has_moved.peek() {
+        let submit_email = move |_: FormEvent| {
+            prevent_default();
+            if *is_sending.peek() {
+                return;
+            }
+            let problem = email_problem_of(&email.peek(), "Enter your work email");
+            let has_problem = problem.is_some();
+            email_error.set(problem);
+            if has_problem {
+                let node = email_node.peek().clone();
+                if let Some(node) = node {
                     focus_node(node);
                 }
+                return;
             }
+            is_sending.set(true);
         };
-        let submit_email = {
-            move |_: FormEvent| {
-                prevent_default();
-                if *is_sending.peek() {
-                    return;
-                }
-                let problem = email_problem_of(&email.peek(), "Enter your work email");
-                let has_problem = problem.is_some();
-                email_error.set(problem);
-                if has_problem {
-                    let node = email_node.peek().clone();
-                    if let Some(node) = node {
-                        focus_node(node);
-                    }
-                    return;
-                }
-                is_sending.set(true);
-            }
-        };
-        let change_code = {
-            move |value: String| {
-                code.set(value);
-                code_error.set(None);
-            }
+        let change_code = move |value: String| {
+            code.set(value);
+            code_error.set(None);
         };
         let complete_code = { move |value: String| checking_code.set(Some(value)) };
-        let submit_code = {
-            move |_: FormEvent| {
-                prevent_default();
-                if checking_code.peek().is_some() {
-                    return;
-                }
-                let is_complete = code.peek().len() == CODE_LENGTH;
-                if !is_complete {
-                    let problem = format!("Enter the {CODE_LENGTH} digits from the email");
-                    code_error.set(Some(problem));
-                    return;
-                }
-                let typed = code.peek().clone();
-                checking_code.set(Some(typed));
+        let submit_code = move |_: FormEvent| {
+            prevent_default();
+            if checking_code.peek().is_some() {
+                return;
             }
+            let is_complete = code.peek().len() == CODE_LENGTH;
+            if !is_complete {
+                let problem = format!("Enter the {CODE_LENGTH} digits from the email");
+                code_error.set(Some(problem));
+                return;
+            }
+            let typed = code.peek().clone();
+            checking_code.set(Some(typed));
         };
-        let resend_code = {
-            move |_| {
-                code.set(String::new());
-                code_error.set(None);
-                is_resent.set(true);
-                countdown.set(RESEND_SECONDS);
-            }
+        let resend_code = move |_| {
+            code.set(String::new());
+            code_error.set(None);
+            is_resent.set(true);
+            countdown.set(RESEND_SECONDS);
         };
-        let switch_email = {
-            move |_| {
-                step.set(Step::Email);
-                has_moved.set(true);
-            }
+        let switch_email = move |_| {
+            step.set(Step::Email);
+            has_moved.set(true);
         };
-        let sign_out = {
-            move |_| {
-                code.set(String::new());
-                step.set(Step::Email);
-                has_moved.set(true);
-            }
+        let sign_out = move |_| {
+            code.set(String::new());
+            step.set(Step::Email);
+            has_moved.set(true);
         };
         let shown_step = Drawing::new({
             move || match current_step {

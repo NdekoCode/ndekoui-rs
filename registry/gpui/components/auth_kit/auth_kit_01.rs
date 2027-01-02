@@ -133,24 +133,20 @@ impl RenderOnce for AuthKit01 {
             }
         });
 
-        let change_email = {
-            move |value: String| {
-                email.set(value);
-                error.set(None);
-            }
+        let change_email = move |value: String| {
+            email.set(value);
+            error.set(None);
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if busy.peek().is_some() {
-                    return;
-                }
-                let problem = problem_of(&email.peek());
-                let is_ready = problem.is_none();
-                error.set(problem);
-                if is_ready {
-                    busy.set(Some(Way::Email));
-                }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if busy.peek().is_some() {
+                return;
+            }
+            let problem = problem_of(&email.peek());
+            let is_ready = problem.is_none();
+            error.set(problem);
+            if is_ready {
+                busy.set(Some(Way::Email));
             }
         };
 

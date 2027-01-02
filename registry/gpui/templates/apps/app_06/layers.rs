@@ -97,11 +97,9 @@ impl RenderOnce for LayerRow {
 
         let id = shape.id;
         let icon = icon_of(Tool::Draw(shape.kind));
-        let pick = {
-            move |event: ClickEvent| {
-                let adds = event.modifiers().shift;
-                act(store, |studio| studio.select(id, adds));
-            }
+        let pick = move |event: ClickEvent| {
+            let adds = event.modifiers().shift;
+            act(store, |studio| studio.select(id, adds));
         };
         div()
             .look(row_look())

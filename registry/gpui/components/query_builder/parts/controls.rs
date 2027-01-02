@@ -154,21 +154,15 @@ impl RenderOnce for RuleRow {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let Self { id, query, .. } = self;
 
-        let set_field = {
-            move |next: String| {
-                let field = field_named(&next);
-                query.write().edit_rule(id, |rule| rule.set_field(field));
-            }
+        let set_field = move |next: String| {
+            let field = field_named(&next);
+            query.write().edit_rule(id, |rule| rule.set_field(field));
         };
-        let set_test = {
-            move |next: String| {
-                query.write().edit_rule(id, |rule| rule.set_test(&next));
-            }
+        let set_test = move |next: String| {
+            query.write().edit_rule(id, |rule| rule.set_test(&next));
         };
-        let set_value = {
-            move |next: String| {
-                query.write().edit_rule(id, |rule| rule.value = next);
-            }
+        let set_value = move |next: String| {
+            query.write().edit_rule(id, |rule| rule.value = next);
         };
         div()
             .look(row_look())

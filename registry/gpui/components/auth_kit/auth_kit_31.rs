@@ -179,25 +179,21 @@ impl RenderOnce for ProfileSection {
         let title = use_signal(window, cx, || FIRST_TITLE.to_string());
         let has_changes = saved() != (name(), title());
         let is_nameless = name.read().trim().is_empty();
-        let save = {
-            move |_: FormEvent| {
-                prevent_default();
-                let is_blocked = name.peek().trim().is_empty();
-                if is_blocked {
-                    return;
-                }
-                let next = (name.peek().clone(), title.peek().clone());
-                shown_name.set(next.0.clone());
-                saved.set(next);
-                toast::success("Profile saved", ToastOptions::new());
+        let save = move |_: FormEvent| {
+            prevent_default();
+            let is_blocked = name.peek().trim().is_empty();
+            if is_blocked {
+                return;
             }
+            let next = (name.peek().clone(), title.peek().clone());
+            shown_name.set(next.0.clone());
+            saved.set(next);
+            toast::success("Profile saved", ToastOptions::new());
         };
-        let discard = {
-            move |_: ClickEvent| {
-                let (first_name, first_title) = saved.peek().clone();
-                name.set(first_name);
-                title.set(first_title);
-            }
+        let discard = move |_: ClickEvent| {
+            let (first_name, first_title) = saved.peek().clone();
+            name.set(first_name);
+            title.set(first_title);
         };
         control::form(
             save,
@@ -404,47 +400,39 @@ impl RenderRoots for EmailSection {
         let draft = use_signal(window, cx, String::new);
         let error = use_signal(window, cx, || None::<String>);
         let has_error = error.read().is_some();
-        let add = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = new_email_problem_of(&draft.peek(), &addresses.peek());
-                let has_problem = problem.is_some();
-                error.set(problem);
-                if has_problem {
-                    return;
-                }
-                let email = draft.peek().trim().to_lowercase();
-                addresses.write().push(Address {
-                    email,
-                    is_primary: false,
-                    is_verified: false,
-                });
-                draft.set(String::new());
-                is_adding.set(false);
-                toast::success("Check that inbox for a link", ToastOptions::new());
+        let add = move |_: FormEvent| {
+            prevent_default();
+            let problem = new_email_problem_of(&draft.peek(), &addresses.peek());
+            let has_problem = problem.is_some();
+            error.set(problem);
+            if has_problem {
+                return;
             }
+            let email = draft.peek().trim().to_lowercase();
+            addresses.write().push(Address {
+                email,
+                is_primary: false,
+                is_verified: false,
+            });
+            draft.set(String::new());
+            is_adding.set(false);
+            toast::success("Check that inbox for a link", ToastOptions::new());
         };
-        let toggle = {
-            move |_: ClickEvent| {
-                draft.set(String::new());
-                error.set(None);
-                is_adding.toggle();
-            }
+        let toggle = move |_: ClickEvent| {
+            draft.set(String::new());
+            error.set(None);
+            is_adding.toggle();
         };
-        let verify = {
-            move |email: &str| {
-                for address in addresses.write().iter_mut() {
-                    if address.email == email {
-                        address.is_verified = true;
-                    }
+        let verify = move |email: &str| {
+            for address in addresses.write().iter_mut() {
+                if address.email == email {
+                    address.is_verified = true;
                 }
             }
         };
-        let make_primary = {
-            move |email: &str| {
-                let next = with_primary(&addresses.peek(), email);
-                addresses.set(next);
-            }
+        let make_primary = move |email: &str| {
+            let next = with_primary(&addresses.peek(), email);
+            addresses.set(next);
         };
         Roots::new()
             .child(

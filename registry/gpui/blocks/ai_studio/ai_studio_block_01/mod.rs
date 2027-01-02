@@ -112,22 +112,20 @@ impl RenderOnce for AiStudioBlock01 {
         let live_text = live_words[..written().min(live_words.len())].join(" ");
         let is_blank = prompt.input.trim().is_empty();
 
-        let finish = {
-            move |is_stopped: bool| {
-                let words = reply_of(*open_prompt.peek(), &settings.peek());
-                let count = (*written.peek()).min(words.len());
-                let number = runs.peek().len() + 1;
-                let run = Run {
-                    number,
-                    prompt: *open_prompt.peek(),
-                    settings: settings.peek().clone(),
-                    text: words[..count].join(" "),
-                    is_stopped,
-                };
-                is_running.set(false);
-                runs.write().push(run);
-                open_run.set(Some(number));
-            }
+        let finish = move |is_stopped: bool| {
+            let words = reply_of(*open_prompt.peek(), &settings.peek());
+            let count = (*written.peek()).min(words.len());
+            let number = runs.peek().len() + 1;
+            let run = Run {
+                number,
+                prompt: *open_prompt.peek(),
+                settings: settings.peek().clone(),
+                text: words[..count].join(" "),
+                is_stopped,
+            };
+            is_running.set(false);
+            runs.write().push(run);
+            open_run.set(Some(number));
         };
         use_steps(window, cx, is_running, WORD_MS, {
             move || {
@@ -139,24 +137,20 @@ impl RenderOnce for AiStudioBlock01 {
                 }
             }
         });
-        let start = {
-            move |_| {
-                written.set(0);
-                open_run.set(None);
-                is_running.set(true);
-            }
+        let start = move |_| {
+            written.set(0);
+            open_run.set(None);
+            is_running.set(true);
         };
-        let show_run = {
-            move |number: usize| {
-                let found = run_numbered(&runs.peek(), Some(number));
-                let is_busy = *is_running.peek();
-                let Some(run) = found.filter(|_| !is_busy) else {
-                    return;
-                };
-                open_prompt.set(run.prompt);
-                settings.set(run.settings);
-                open_run.set(Some(number));
-            }
+        let show_run = move |number: usize| {
+            let found = run_numbered(&runs.peek(), Some(number));
+            let is_busy = *is_running.peek();
+            let Some(run) = found.filter(|_| !is_busy) else {
+                return;
+            };
+            open_prompt.set(run.prompt);
+            settings.set(run.settings);
+            open_run.set(Some(number));
         };
 
         div()

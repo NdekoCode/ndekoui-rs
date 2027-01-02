@@ -618,45 +618,39 @@ impl RenderOnce for PostCard {
         let share_label = share_label_of(is_shared);
         let pressed = pressed_quiet_of(is_like_pressed);
         let like_look = cn([action_look(), pressed]);
-        let grab = {
-            move |event: PointerEvent| {
-                let is_main_button = event.trigger_button() == Some(MouseButton::Left);
-                let can_grab = answers_drag && is_main_button;
-                if !can_grab {
-                    return;
-                }
-                let start_x = event.client_coordinates().x;
-                drag.set(Some(Drag {
-                    start_x,
-                    offset_x: 0.0,
-                }));
+        let grab = move |event: PointerEvent| {
+            let is_main_button = event.trigger_button() == Some(MouseButton::Left);
+            let can_grab = answers_drag && is_main_button;
+            if !can_grab {
+                return;
             }
+            let start_x = event.client_coordinates().x;
+            drag.set(Some(Drag {
+                start_x,
+                offset_x: 0.0,
+            }));
         };
-        let follow = {
-            move |event: PointerEvent| {
-                let Some(held) = drag() else {
-                    return;
-                };
-                let pointer_x = event.client_coordinates().x;
-                let offset_x = pointer_x - held.start_x;
-                drag.set(Some(Drag { offset_x, ..held }));
+        let follow = move |event: PointerEvent| {
+            let Some(held) = drag() else {
+                return;
+            };
+            let pointer_x = event.client_coordinates().x;
+            let offset_x = pointer_x - held.start_x;
+            drag.set(Some(Drag { offset_x, ..held }));
+        };
+        let release = move |event: PointerEvent| {
+            let Some(held) = drag() else {
+                return;
+            };
+            drag.set(None);
+            let pointer_x = event.client_coordinates().x;
+            let offset = pointer_x - held.start_x;
+            if offset <= -SWIPE_PX {
+                on_swipe.call(1);
+                return;
             }
-        };
-        let release = {
-            move |event: PointerEvent| {
-                let Some(held) = drag() else {
-                    return;
-                };
-                drag.set(None);
-                let pointer_x = event.client_coordinates().x;
-                let offset = pointer_x - held.start_x;
-                if offset <= -SWIPE_PX {
-                    on_swipe.call(1);
-                    return;
-                }
-                if offset >= SWIPE_PX {
-                    on_swipe.call(-1);
-                }
+            if offset >= SWIPE_PX {
+                on_swipe.call(-1);
             }
         };
         let keep_press = move |_: PointerEvent| stop_propagation();
@@ -929,26 +923,20 @@ impl RenderOnce for PostDeck {
         let front_post = posts.get(front).cloned();
         let front_id = front_post.as_ref().map(|post| post.id);
         let is_front_liked = front_id.is_some_and(|post_id| is_in(&liked_ids, post_id));
-        let show_next = {
-            move || {
-                replies_post_id.set(None);
-                deck.next();
-            }
+        let show_next = move || {
+            replies_post_id.set(None);
+            deck.next();
         };
-        let show_previous = {
-            move || {
-                replies_post_id.set(None);
-                deck.previous();
-            }
+        let show_previous = move || {
+            replies_post_id.set(None);
+            deck.previous();
         };
-        let turn = {
-            move |step: isize| {
-                if step == 1 {
-                    show_next();
-                    return;
-                }
-                show_previous();
+        let turn = move |step: isize| {
+            if step == 1 {
+                show_next();
+                return;
             }
+            show_previous();
         };
         let show_next_callback = use_callback(window, cx, move |_: ()| show_next());
         let toggle_front_like = use_callback(window, cx, {
@@ -974,35 +962,31 @@ impl RenderOnce for PostDeck {
                 .child("No posts yet")
                 .into_any_element();
         };
-        let toggle_replies = {
-            move |post_id: &'static str| {
-                let is_open = *replies_post_id.peek() == Some(post_id);
-                if is_open {
-                    replies_post_id.set(None);
-                    return;
-                }
-                replies_post_id.set(Some(post_id));
+        let toggle_replies = move |post_id: &'static str| {
+            let is_open = *replies_post_id.peek() == Some(post_id);
+            if is_open {
+                replies_post_id.set(None);
+                return;
             }
+            replies_post_id.set(Some(post_id));
         };
-        let share = {
-            move |post_id: &'static str, link: Option<String>| {
-                let Some(link) = link else {
-                    return;
-                };
-                spawn({
-                    let shared_post_id = shared_post_id;
-                    let timeouts = timeouts;
-                    async move {
-                        let is_copied = write_text(link).await;
-                        if !is_copied {
-                            return;
-                        }
-                        timeouts.clear_all();
-                        shared_post_id.set(Some(post_id));
-                        timeouts.schedule(move || shared_post_id.set(None), SHARED_FOR_MS);
+        let share = move |post_id: &'static str, link: Option<String>| {
+            let Some(link) = link else {
+                return;
+            };
+            spawn({
+                let shared_post_id = shared_post_id;
+                let timeouts = timeouts;
+                async move {
+                    let is_copied = write_text(link).await;
+                    if !is_copied {
+                        return;
                     }
-                });
-            }
+                    timeouts.clear_all();
+                    shared_post_id.set(Some(post_id));
+                    timeouts.schedule(move || shared_post_id.set(None), SHARED_FOR_MS);
+                }
+            });
         };
         let turn_with_keys = {
             let cards_id = cards_id.clone();

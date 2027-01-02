@@ -179,20 +179,16 @@ impl CommandPalette03 {
 impl RenderOnce for CommandPalette03 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let shelf = use_signal(window, cx, Shelf::new);
-        let pin_lit = {
-            move |_: ClickEvent| {
-                let lit = shelf.peek().lit;
-                if let Some(index) = lit {
-                    shelf.write().toggle_pin(index);
-                }
+        let pin_lit = move |_: ClickEvent| {
+            let lit = shelf.peek().lit;
+            if let Some(index) = lit {
+                shelf.write().toggle_pin(index);
             }
         };
-        let forget_lit = {
-            move |_: ClickEvent| {
-                let lit = shelf.peek().lit;
-                if let Some(index) = lit {
-                    shelf.write().forget(index);
-                }
+        let forget_lit = move |_: ClickEvent| {
+            let lit = shelf.peek().lit;
+            if let Some(index) = lit {
+                shelf.write().forget(index);
             }
         };
         div()

@@ -160,43 +160,31 @@ impl RenderOnce for Application06 {
         let status_word = status_word_of(last);
         let rows = rows_of(&state);
         let sheet_label = format!("{} sessions", BRAND.name);
-        let send = {
-            move |()| {
-                if !can_send {
-                    return;
-                }
-                session.act(WorkspaceAction::Sent);
+        let send = move |()| {
+            if !can_send {
+                return;
             }
+            session.act(WorkspaceAction::Sent);
         };
-        let decide = {
-            move |decision: Decision| {
-                session.act(WorkspaceAction::Decided(decision));
-                focus_later("[data-request]");
-            }
+        let decide = move |decision: Decision| {
+            session.act(WorkspaceAction::Decided(decision));
+            focus_later("[data-request]");
         };
-        let open_sessions = {
-            move |()| {
-                session.act(WorkspaceAction::Sidebar(true));
-                focus_later("[data-sheet-close=\"sessions\"]");
-            }
+        let open_sessions = move |()| {
+            session.act(WorkspaceAction::Sidebar(true));
+            focus_later("[data-sheet-close=\"sessions\"]");
         };
-        let close_sessions = {
-            move |()| {
-                session.act(WorkspaceAction::Sidebar(false));
-                focus_later("[data-sidebar-open]");
-            }
+        let close_sessions = move |()| {
+            session.act(WorkspaceAction::Sidebar(false));
+            focus_later("[data-sidebar-open]");
         };
-        let open_session = {
-            move |id: &'static str| {
-                session.act(WorkspaceAction::SessionOpened(id));
-                focus_later("[data-composer-field]");
-            }
+        let open_session = move |id: &'static str| {
+            session.act(WorkspaceAction::SessionOpened(id));
+            focus_later("[data-composer-field]");
         };
-        let start_new_session = {
-            move |()| {
-                session.act(WorkspaceAction::NewSession);
-                focus_later("[data-composer-field]");
-            }
+        let start_new_session = move |()| {
+            session.act(WorkspaceAction::NewSession);
+            focus_later("[data-composer-field]");
         };
         let search_sessions = { move |text: String| session.act(WorkspaceAction::Searched(text)) };
         let type_draft = { move |text: String| session.act(WorkspaceAction::Typed(text)) };

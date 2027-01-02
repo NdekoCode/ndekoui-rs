@@ -219,15 +219,13 @@ impl RenderOnce for ReplyThread {
         let thread = replies_of(&replies, item_id);
         let list = use_presence_list(window, cx, &thread, key_of_reply, PresenceMode::Sync);
         let rows = list.rows();
-        let submit = {
-            move || {
-                let trimmed = draft.peek().trim().to_string();
-                if trimmed.is_empty() {
-                    return;
-                }
-                on_reply.call((item_id, trimmed));
-                draft.set(String::new());
+        let submit = move || {
+            let trimmed = draft.peek().trim().to_string();
+            if trimmed.is_empty() {
+                return;
             }
+            on_reply.call((item_id, trimmed));
+            draft.set(String::new());
         };
         let handle_submit = {
             let submit = submit.clone();

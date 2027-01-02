@@ -529,25 +529,23 @@ impl RenderOnce for Workflows01 {
                 page::focus_on("[data-canvas-frame]");
             }
         });
-        let publish = {
-            move |_: ClickEvent| {
-                let current = session.state();
-                let current_graph = graph_of(&current);
-                let current_problems = problems_of(&current_graph);
-                session.act(BuilderAction::PublishStarted);
-                if !current_problems.is_empty() {
-                    page::focus_on(PROBLEM_FIELD);
-                    return;
-                }
-                if current.publish != PublishState::Draft {
-                    return;
-                }
-                let done = {
-                    let session = session;
-                    move || session.act(BuilderAction::PublishDone)
-                };
-                timeouts.schedule(done, PUBLISH_MS);
+        let publish = move |_: ClickEvent| {
+            let current = session.state();
+            let current_graph = graph_of(&current);
+            let current_problems = problems_of(&current_graph);
+            session.act(BuilderAction::PublishStarted);
+            if !current_problems.is_empty() {
+                page::focus_on(PROBLEM_FIELD);
+                return;
             }
+            if current.publish != PublishState::Draft {
+                return;
+            }
+            let done = {
+                let session = session;
+                move || session.act(BuilderAction::PublishDone)
+            };
+            timeouts.schedule(done, PUBLISH_MS);
         };
         let close_on_escape = {
             let close = close.clone();

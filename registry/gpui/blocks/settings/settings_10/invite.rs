@@ -44,11 +44,9 @@ impl RenderOnce for InviteForm {
         let email = team.read().email.clone();
         let error = team.read().email_error.clone();
         let role = team.read().role;
-        let invite = {
-            move |_: FormEvent| {
-                prevent_default();
-                team.write().invite();
-            }
+        let invite = move |_: FormEvent| {
+            prevent_default();
+            team.write().invite();
         };
         control::form(
             invite,

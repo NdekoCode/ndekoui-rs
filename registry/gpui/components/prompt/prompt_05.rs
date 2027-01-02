@@ -518,60 +518,54 @@ impl RenderOnce for GhostTextarea {
         let shows_waiting = is_waiting() && is_showing;
         let hint = hint_of(&suggestion.read());
 
-        let cancel_pending = {
-            move || {
-                request.with_mut(|number| *number += 1);
-                is_waiting.set(false);
-            }
+        let cancel_pending = move || {
+            request.with_mut(|number| *number += 1);
+            is_waiting.set(false);
         };
-        let ask = {
-            move |text: String| {
-                let asked = request.cloned();
-                let current = text.clone();
-                with_caret(&autosize.selector(), &current, move |is_at_end| {
-                    let is_current = request.try_peek().is_ok_and(|number| *number == asked);
-                    let should_ask = is_at_end && is_current;
-                    if !should_ask {
-                        return;
-                    }
-                    is_waiting.set(true);
-                    let answer = move || {
-                        let is_current = request.try_peek().is_ok_and(|number| *number == asked);
-                        if !is_current {
-                            return;
-                        }
-                        is_waiting.set(false);
-                        let next = suggester.suggestion_for(&text);
-                        let has_text = !next.trim().is_empty();
-                        suggestion.set(next);
-                        if has_text {
-                            announcement.set(AVAILABLE_MESSAGE.to_string());
-                        }
-                    };
-                    timeouts.schedule(answer, ANSWER_MS);
-                });
-            }
-        };
-        let ask_after_pause = {
-            move |text: String| {
-                cancel_pending();
-                if text.trim().is_empty() {
+        let ask = move |text: String| {
+            let asked = request.cloned();
+            let current = text.clone();
+            with_caret(&autosize.selector(), &current, move |is_at_end| {
+                let is_current = request.try_peek().is_ok_and(|number| *number == asked);
+                let should_ask = is_at_end && is_current;
+                if !should_ask {
                     return;
                 }
-                let asked = request.cloned();
-                let after_pause = {
-                    let ask = ask;
-                    let request = request;
-                    move || {
-                        let is_current = request.try_peek().is_ok_and(|number| *number == asked);
-                        if !is_current {
-                            return;
-                        }
-                        ask(text);
+                is_waiting.set(true);
+                let answer = move || {
+                    let is_current = request.try_peek().is_ok_and(|number| *number == asked);
+                    if !is_current {
+                        return;
+                    }
+                    is_waiting.set(false);
+                    let next = suggester.suggestion_for(&text);
+                    let has_text = !next.trim().is_empty();
+                    suggestion.set(next);
+                    if has_text {
+                        announcement.set(AVAILABLE_MESSAGE.to_string());
                     }
                 };
-                timeouts.schedule(after_pause, DELAY_MS);
+                timeouts.schedule(answer, ANSWER_MS);
+            });
+        };
+        let ask_after_pause = move |text: String| {
+            cancel_pending();
+            if text.trim().is_empty() {
+                return;
             }
+            let asked = request.cloned();
+            let after_pause = {
+                let ask = ask;
+                let request = request;
+                move || {
+                    let is_current = request.try_peek().is_ok_and(|number| *number == asked);
+                    if !is_current {
+                        return;
+                    }
+                    ask(text);
+                }
+            };
+            timeouts.schedule(after_pause, DELAY_MS);
         };
         let change_value = {
             let on_value_change = on_value_change.clone();
@@ -594,25 +588,23 @@ impl RenderOnce for GhostTextarea {
                 }
             }
         };
-        let accept = {
-            move |part: String| {
-                let current = latest.cloned();
-                let next = format!("{current}{part}");
-                let rest = rest_after(&suggestion.peek(), &part);
-                next_landed_id.with_mut(|id| *id += 1);
-                let id = next_landed_id.cloned();
-                let from = current.len();
-                let to = next.len();
-                landed.set(Some(Landed { from, to, id }));
-                latest.set(next.clone());
-                on_value_change.call(next.clone());
-                let is_used_up = rest.is_empty();
-                suggestion.set(rest);
-                announcement.set(ACCEPTED_MESSAGE.to_string());
-                caret_to_end(&autosize.selector());
-                if is_used_up {
-                    ask_after_pause(next);
-                }
+        let accept = move |part: String| {
+            let current = latest.cloned();
+            let next = format!("{current}{part}");
+            let rest = rest_after(&suggestion.peek(), &part);
+            next_landed_id.with_mut(|id| *id += 1);
+            let id = next_landed_id.cloned();
+            let from = current.len();
+            let to = next.len();
+            landed.set(Some(Landed { from, to, id }));
+            latest.set(next.clone());
+            on_value_change.call(next.clone());
+            let is_used_up = rest.is_empty();
+            suggestion.set(rest);
+            announcement.set(ACCEPTED_MESSAGE.to_string());
+            caret_to_end(&autosize.selector());
+            if is_used_up {
+                ask_after_pause(next);
             }
         };
         let accept_all = {
@@ -627,30 +619,24 @@ impl RenderOnce for GhostTextarea {
                 on_suggestion_accept.call(AcceptKind::All);
             }
         };
-        let accept_word = {
-            move || {
-                let whole = suggestion.peek().clone();
-                if whole.is_empty() {
-                    return;
-                }
-                accept(first_word_of(&whole));
-                on_suggestion_accept.call(AcceptKind::Word);
+        let accept_word = move || {
+            let whole = suggestion.peek().clone();
+            if whole.is_empty() {
+                return;
             }
+            accept(first_word_of(&whole));
+            on_suggestion_accept.call(AcceptKind::Word);
         };
-        let suggest_now = {
-            move || {
-                landed.set(None);
-                suggestion.set(String::new());
-                ask_after_pause(latest.cloned());
-            }
+        let suggest_now = move || {
+            landed.set(None);
+            suggestion.set(String::new());
+            ask_after_pause(latest.cloned());
         };
-        let dismiss = {
-            move || {
-                cancel_pending();
-                suggestion.set(String::new());
-                announcement.set(DISMISSED_MESSAGE.to_string());
-                on_suggestion_dismiss.call(());
-            }
+        let dismiss = move || {
+            cancel_pending();
+            suggestion.set(String::new());
+            announcement.set(DISMISSED_MESSAGE.to_string());
+            on_suggestion_dismiss.call(());
         };
         let accept_callback = use_callback(window, cx, {
             let accept_all = accept_all.clone();
@@ -673,54 +659,48 @@ impl RenderOnce for GhostTextarea {
             suggest: suggest_callback,
         }));
 
-        let handle_keys = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event);
-                let is_enter = key == WebKey::Enter;
-                let blocks_new_line = is_enter && single_line;
-                if blocks_new_line {
-                    prevent_default();
-                    return;
-                }
-                let has_suggestion_now = !suggestion.peek().is_empty();
-                if !has_suggestion_now {
-                    return;
-                }
-                let modifiers = event.keystroke.modifiers;
-                let is_tab = key == WebKey::Tab && !modifiers.shift;
-                if is_tab {
-                    prevent_default();
-                    accept_all();
-                    return;
-                }
-                let has_word_modifier = modifiers.control || modifiers.platform;
-                let is_word_key = key == WebKey::ArrowRight && has_word_modifier;
-                if is_word_key {
-                    prevent_default();
-                    accept_word();
-                    return;
-                }
-                if key == WebKey::Escape {
-                    prevent_default();
-                    dismiss();
-                }
+        let handle_keys = move |event: KeyDownEvent| {
+            let key = html::key_of(&event);
+            let is_enter = key == WebKey::Enter;
+            let blocks_new_line = is_enter && single_line;
+            if blocks_new_line {
+                prevent_default();
+                return;
+            }
+            let has_suggestion_now = !suggestion.peek().is_empty();
+            if !has_suggestion_now {
+                return;
+            }
+            let modifiers = event.keystroke.modifiers;
+            let is_tab = key == WebKey::Tab && !modifiers.shift;
+            if is_tab {
+                prevent_default();
+                accept_all();
+                return;
+            }
+            let has_word_modifier = modifiers.control || modifiers.platform;
+            let is_word_key = key == WebKey::ArrowRight && has_word_modifier;
+            if is_word_key {
+                prevent_default();
+                accept_word();
+                return;
+            }
+            if key == WebKey::Escape {
+                prevent_default();
+                dismiss();
             }
         };
-        let handle_focus = {
-            move |_: ()| {
-                is_focused.set(true);
-                let has_suggestion_now = !suggestion.peek().is_empty();
-                let has_pending = has_suggestion_now || *is_waiting.peek();
-                if !has_pending {
-                    ask_after_pause(latest.cloned());
-                }
+        let handle_focus = move |_: ()| {
+            is_focused.set(true);
+            let has_suggestion_now = !suggestion.peek().is_empty();
+            let has_pending = has_suggestion_now || *is_waiting.peek();
+            if !has_pending {
+                ask_after_pause(latest.cloned());
             }
         };
-        let handle_blur = {
-            move |_: ()| {
-                is_focused.set(false);
-                cancel_pending();
-            }
+        let handle_blur = move |_: ()| {
+            is_focused.set(false);
+            cancel_pending();
         };
         let handle_select = move |()| {
             let current = latest.cloned();
@@ -1005,17 +985,15 @@ impl RenderOnce for Prompt05 {
         let timeouts = use_timeouts(window, cx);
         let email_id = use_id(window, cx);
         let code_id = use_id(window, cx);
-        let press_hint = {
-            move |key: HintKey| {
-                pressed.set(Some(key));
-                timeouts.schedule(
-                    {
-                        let pressed = pressed;
-                        move || pressed.set(None)
-                    },
-                    KEY_PRESS_MS,
-                );
-            }
+        let press_hint = move |key: HintKey| {
+            pressed.set(Some(key));
+            timeouts.schedule(
+                {
+                    let pressed = pressed;
+                    move || pressed.set(None)
+                },
+                KEY_PRESS_MS,
+            );
         };
         let email_typing = TypingOptions {
             start_after: 900.0,

@@ -452,13 +452,11 @@ impl RenderOnce for Activity05 {
                 on_cleanup(move || timer.clear());
             }
         });
-        let reveal = {
-            move |_: ()| {
-                let pending = inbox.peek().pending.clone();
-                let merged = merged_feed(&pending, &feed.peek());
-                feed.set(merged);
-                inbox.with_mut(|current| current.pending.clear());
-            }
+        let reveal = move |_: ()| {
+            let pending = inbox.peek().pending.clone();
+            let merged = merged_feed(&pending, &feed.peek());
+            feed.set(merged);
+            inbox.with_mut(|current| current.pending.clear());
         };
         let pending_count = inbox.read().pending.len();
         let pill = Pill { pending_count };

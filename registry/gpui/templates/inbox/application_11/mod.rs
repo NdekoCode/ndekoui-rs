@@ -166,103 +166,81 @@ impl RenderOnce for Application11 {
         let is_insert_pressed = pressed == Some("insert");
         let is_send_pressed = pressed == Some("send");
 
-        let open_ticket = {
-            move |id: &'static str| {
-                session.act(InboxAction::Opened(id));
-                if is_list_shown {
-                    focus_later("[data-sheet-open=\"list\"]");
-                }
-            }
-        };
-        let open_now = open.clone();
-        let send = {
-            move |()| {
-                let Some(current) = &open_now else {
-                    return;
-                };
-                if current.live.send == SendStatus::Sending {
-                    return;
-                }
-                let id = current.id;
-                let text = current.live.reply.trim();
-                let is_empty = text.is_empty();
-                session.act(InboxAction::SendPressed);
-                if is_empty {
-                    return;
-                }
-                timeouts.schedule(
-                    {
-                        let session = session;
-                        move || session.act(InboxAction::Delivered(id))
-                    },
-                    SEND_MS,
-                );
-            }
-        };
-        let insert = {
-            move |()| {
-                session.act(InboxAction::DraftInserted);
-                focus_later("[data-reply-send]");
-            }
-        };
-        let edit = {
-            move |()| {
-                session.act(InboxAction::DraftInserted);
-                focus_reply_at_end();
-            }
-        };
-        let discard = {
-            move |()| {
-                session.act(InboxAction::DraftDiscarded);
-                focus_later("[data-draft-restore]");
-            }
-        };
-        let restore = {
-            move |()| {
-                session.act(InboxAction::DraftRestored);
-                focus_later("[data-reply-field]");
-            }
-        };
-        let type_reply = { move |text: String| session.act(InboxAction::ReplyTyped(text)) };
-        let decide = {
-            move |decision: Decision| {
-                session.act(InboxAction::RefundDecided(decision));
-                focus_later("[data-request]");
-                if decision == Decision::Denied {
-                    return;
-                }
-                timeouts.schedule(
-                    {
-                        let session = session;
-                        move || session.act(InboxAction::Refunded)
-                    },
-                    REFUND_MS,
-                );
-            }
-        };
-        let open_list = {
-            move |()| {
-                session.act(InboxAction::ListSheet(true));
-                focus_later("[data-sheet-close=\"list\"]");
-            }
-        };
-        let close_list = {
-            move |()| {
-                session.act(InboxAction::ListSheet(false));
+        let open_ticket = move |id: &'static str| {
+            session.act(InboxAction::Opened(id));
+            if is_list_shown {
                 focus_later("[data-sheet-open=\"list\"]");
             }
         };
-        let open_copilot = {
-            move |()| {
-                session.act(InboxAction::CopilotSheet(true));
-                focus_later("[data-sheet-close=\"copilot\"]");
+        let open_now = open.clone();
+        let send = move |()| {
+            let Some(current) = &open_now else {
+                return;
+            };
+            if current.live.send == SendStatus::Sending {
+                return;
             }
+            let id = current.id;
+            let text = current.live.reply.trim();
+            let is_empty = text.is_empty();
+            session.act(InboxAction::SendPressed);
+            if is_empty {
+                return;
+            }
+            timeouts.schedule(
+                {
+                    let session = session;
+                    move || session.act(InboxAction::Delivered(id))
+                },
+                SEND_MS,
+            );
         };
-        let close_copilot = {
-            move |()| {
-                session.act(InboxAction::CopilotSheet(false));
-                focus_later("[data-sheet-open=\"copilot\"]");
+        let insert = move |()| {
+            session.act(InboxAction::DraftInserted);
+            focus_later("[data-reply-send]");
+        };
+        let edit = move |()| {
+            session.act(InboxAction::DraftInserted);
+            focus_reply_at_end();
+        };
+        let discard = move |()| {
+            session.act(InboxAction::DraftDiscarded);
+            focus_later("[data-draft-restore]");
+        };
+        let restore = move |()| {
+            session.act(InboxAction::DraftRestored);
+            focus_later("[data-reply-field]");
+        };
+        let type_reply = { move |text: String| session.act(InboxAction::ReplyTyped(text)) };
+        let decide = move |decision: Decision| {
+            session.act(InboxAction::RefundDecided(decision));
+            focus_later("[data-request]");
+            if decision == Decision::Denied {
+                return;
             }
+            timeouts.schedule(
+                {
+                    let session = session;
+                    move || session.act(InboxAction::Refunded)
+                },
+                REFUND_MS,
+            );
+        };
+        let open_list = move |()| {
+            session.act(InboxAction::ListSheet(true));
+            focus_later("[data-sheet-close=\"list\"]");
+        };
+        let close_list = move |()| {
+            session.act(InboxAction::ListSheet(false));
+            focus_later("[data-sheet-open=\"list\"]");
+        };
+        let open_copilot = move |()| {
+            session.act(InboxAction::CopilotSheet(true));
+            focus_later("[data-sheet-close=\"copilot\"]");
+        };
+        let close_copilot = move |()| {
+            session.act(InboxAction::CopilotSheet(false));
+            focus_later("[data-sheet-open=\"copilot\"]");
         };
 
         ClockGate::new().is_active(is_in_view).child(

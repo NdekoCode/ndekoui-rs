@@ -216,12 +216,10 @@ impl RenderOnce for Auth10 {
         let repeated = use_signal(window, cx, String::new);
         let repeated_error = use_signal(window, cx, || None::<String>);
 
-        let mark_sent = {
-            move || {
-                *sent_count.write() += 1;
-                seconds.set(RESEND_SECONDS);
-                stage.set(Stage::Sent);
-            }
+        let mark_sent = move || {
+            *sent_count.write() += 1;
+            seconds.set(RESEND_SECONDS);
+            stage.set(Stage::Sent);
         };
 
         use_delay(window, cx, is_working, WORK_MS, {
@@ -237,57 +235,49 @@ impl RenderOnce for Auth10 {
             }
         });
 
-        let ask_link = {
-            move |_: FormEvent| {
-                prevent_default();
-                if is_working() {
-                    return;
-                }
-                let problem = email_problem_of(&email.peek());
-                let has_problem = problem.is_some();
-                email_error.set(problem);
-                if has_problem {
-                    focus_problem();
-                    return;
-                }
-                is_working.set(true);
+        let ask_link = move |_: FormEvent| {
+            prevent_default();
+            if is_working() {
+                return;
             }
+            let problem = email_problem_of(&email.peek());
+            let has_problem = problem.is_some();
+            email_error.set(problem);
+            if has_problem {
+                focus_problem();
+                return;
+            }
+            is_working.set(true);
         };
 
-        let save_password = {
-            move |_: FormEvent| {
-                prevent_default();
-                if is_working() {
-                    return;
-                }
-                let password_problem = password_problem_of(&password.peek());
-                let is_same = *password.peek() == *repeated.peek();
-                let repeated_problem =
-                    (!is_same).then(|| "The two passwords are different".to_string());
-                let has_password_problem = password_problem.is_some();
-                password_error.set(password_problem);
-                repeated_error.set(repeated_problem);
-                if has_password_problem || !is_same {
-                    focus_problem();
-                    return;
-                }
-                is_working.set(true);
+        let save_password = move |_: FormEvent| {
+            prevent_default();
+            if is_working() {
+                return;
             }
+            let password_problem = password_problem_of(&password.peek());
+            let is_same = *password.peek() == *repeated.peek();
+            let repeated_problem =
+                (!is_same).then(|| "The two passwords are different".to_string());
+            let has_password_problem = password_problem.is_some();
+            password_error.set(password_problem);
+            repeated_error.set(repeated_problem);
+            if has_password_problem || !is_same {
+                focus_problem();
+                return;
+            }
+            is_working.set(true);
         };
 
-        let open_link = {
-            move |_| {
-                password.set(String::new());
-                repeated.set(String::new());
-                stage.set(Stage::Choose);
-            }
+        let open_link = move |_| {
+            password.set(String::new());
+            repeated.set(String::new());
+            stage.set(Stage::Choose);
         };
 
-        let start_again = {
-            move || {
-                has_moved.set(true);
-                stage.set(Stage::Forgot);
-            }
+        let start_again = move || {
+            has_moved.set(true);
+            stage.set(Stage::Forgot);
         };
 
         let current = stage();

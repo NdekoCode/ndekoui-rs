@@ -358,22 +358,20 @@ impl RenderOnce for RevokeButton {
         let label_variants = label_swap_of(should_reduce_motion());
         let armed = is_armed();
         let label = revoke_label_of(armed);
-        let press = {
-            move |_| {
-                if *is_armed.peek() {
-                    on_revoke.call(());
-                    return;
-                }
-                is_armed.set(true);
-                restart(
-                    timer,
-                    {
-                        let is_armed = is_armed;
-                        move || is_armed.set(false)
-                    },
-                    REVOKE_ARMED_MS,
-                );
+        let press = move |_| {
+            if *is_armed.peek() {
+                on_revoke.call(());
+                return;
             }
+            is_armed.set(true);
+            restart(
+                timer,
+                {
+                    let is_armed = is_armed;
+                    move || is_armed.set(false)
+                },
+                REVOKE_ARMED_MS,
+            );
         };
         let disarm = move |_| {
             stop(timer);

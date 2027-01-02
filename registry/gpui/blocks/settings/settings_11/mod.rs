@@ -121,11 +121,9 @@ impl RenderOnce for Settings11 {
         let preset = matrix.read().preset();
         let reach = matrix.read().reach_text();
         let message = matrix.read().spoken.clone();
-        let apply = {
-            move |label: String| {
-                if let Some(preset) = Preset::named(&label) {
-                    matrix.write().apply(preset);
-                }
+        let apply = move |label: String| {
+            if let Some(preset) = Preset::named(&label) {
+                matrix.write().apply(preset);
             }
         };
         div()

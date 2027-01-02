@@ -280,24 +280,20 @@ impl RenderOnce for Sidebar01 {
         });
         let is_full = projects.read().len() >= MAX_PROJECTS;
         let open_project = project_of(&active());
-        let add_project = {
-            move |_: ClickEvent| {
-                if is_full {
-                    message.set("Six projects is the limit of this list".to_string());
-                    return;
-                }
-                let name = next_project_name(&projects.peek());
-                projects.write().push(name.clone());
-                active.set(project_id_of(&name));
-                message.set(format!("{name} added"));
+        let add_project = move |_: ClickEvent| {
+            if is_full {
+                message.set("Six projects is the limit of this list".to_string());
+                return;
             }
+            let name = next_project_name(&projects.peek());
+            projects.write().push(name.clone());
+            active.set(project_id_of(&name));
+            message.set(format!("{name} added"));
         };
-        let remove_project = {
-            move |name: String| {
-                projects.write().retain(|project| *project != name);
-                active.set("tasks".to_string());
-                message.set(format!("{name} removed"));
-            }
+        let remove_project = move |name: String| {
+            projects.write().retain(|project| *project != name);
+            active.set("tasks".to_string());
+            message.set(format!("{name} removed"));
         };
         DemoFrame::new()
             .child(

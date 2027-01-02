@@ -486,23 +486,19 @@ impl RenderOnce for BlockRow {
         let is_empty = block.text.is_empty();
         let field_looks = cn([field_look(), text_look_of(&block)]);
         let drawn_looks = cn([drawn_look(), text_look_of(&block)]);
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let heard = on_key.as_ref();
-                let is_taken = heard.is_some_and(|on_key| on_key.call(event.clone()));
-                if is_taken {
-                    prevent_default();
-                    return;
-                }
-                editor.press_key(id, &event);
+        let press_key = move |event: KeyDownEvent| {
+            let heard = on_key.as_ref();
+            let is_taken = heard.is_some_and(|on_key| on_key.call(event.clone()));
+            if is_taken {
+                prevent_default();
+                return;
             }
+            editor.press_key(id, &event);
         };
-        let leave = {
-            move |_| {
-                let is_still_active = *editor.active.peek() == Some(id);
-                if is_still_active {
-                    editor.set_active(None);
-                }
+        let leave = move |_| {
+            let is_still_active = *editor.active.peek() == Some(id);
+            if is_still_active {
+                editor.set_active(None);
             }
         };
         div()

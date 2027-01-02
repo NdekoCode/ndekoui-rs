@@ -272,74 +272,66 @@ impl RenderOnce for Auth09 {
             }
         });
 
-        let go_to = {
-            move |next: usize| {
-                has_moved.set(true);
-                step.set(next);
-            }
+        let go_to = move |next: usize| {
+            has_moved.set(true);
+            step.set(next);
         };
 
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                if is_creating() {
-                    return;
-                }
-                let current = *step.peek();
-                let has_problem = match current {
-                    0 => {
-                        let email_problem = email_problem_of(&email.peek());
-                        let password_problem = password_problem_of(&password.peek());
-                        let has_email_problem = email_problem.is_some();
-                        let has_password_problem = password_problem.is_some();
-                        email_error.set(email_problem);
-                        password_error.set(password_problem);
-                        has_email_problem || has_password_problem
-                    }
-                    1 => {
-                        let name_problem = required_problem_of(&name.peek(), "Enter your name");
-                        let headline_problem = headline_problem_of(&headline.peek());
-                        let has_name_problem = name_problem.is_some();
-                        let has_headline_problem = headline_problem.is_some();
-                        name_error.set(name_problem);
-                        headline_error.set(headline_problem);
-                        has_name_problem || has_headline_problem
-                    }
-                    _ => false,
-                };
-                if has_problem {
-                    focus_problem();
-                    return;
-                }
-                let is_last = current + 1 == STEP_COUNT;
-                if is_last {
-                    is_creating.set(true);
-                    return;
-                }
-                go_to(current + 1);
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            if is_creating() {
+                return;
             }
+            let current = *step.peek();
+            let has_problem = match current {
+                0 => {
+                    let email_problem = email_problem_of(&email.peek());
+                    let password_problem = password_problem_of(&password.peek());
+                    let has_email_problem = email_problem.is_some();
+                    let has_password_problem = password_problem.is_some();
+                    email_error.set(email_problem);
+                    password_error.set(password_problem);
+                    has_email_problem || has_password_problem
+                }
+                1 => {
+                    let name_problem = required_problem_of(&name.peek(), "Enter your name");
+                    let headline_problem = headline_problem_of(&headline.peek());
+                    let has_name_problem = name_problem.is_some();
+                    let has_headline_problem = headline_problem.is_some();
+                    name_error.set(name_problem);
+                    headline_error.set(headline_problem);
+                    has_name_problem || has_headline_problem
+                }
+                _ => false,
+            };
+            if has_problem {
+                focus_problem();
+                return;
+            }
+            let is_last = current + 1 == STEP_COUNT;
+            if is_last {
+                is_creating.set(true);
+                return;
+            }
+            go_to(current + 1);
         };
 
-        let toggle_topic = {
-            move |topic: &'static str| {
-                let is_chosen = topics.peek().contains(&topic);
-                if is_chosen {
-                    topics.write().retain(|chosen| *chosen != topic);
-                    return;
-                }
-                topics.write().push(topic);
+        let toggle_topic = move |topic: &'static str| {
+            let is_chosen = topics.peek().contains(&topic);
+            if is_chosen {
+                topics.write().retain(|chosen| *chosen != topic);
+                return;
             }
+            topics.write().push(topic);
         };
 
-        let start_again = {
-            move |_| {
-                email.set(String::new());
-                password.set(String::new());
-                name.set(String::new());
-                headline.set(String::new());
-                topics.set(Vec::new());
-                step.set(0);
-            }
+        let start_again = move |_| {
+            email.set(String::new());
+            password.set(String::new());
+            name.set(String::new());
+            headline.set(String::new());
+            topics.set(Vec::new());
+            step.set(0);
         };
 
         let current = step();

@@ -627,68 +627,60 @@ impl RenderRoots for SearchPeopleContent {
             PresenceMode::PopLayout,
         );
         let token_rows = token.rows();
-        let focus_input = {
-            move |_| {
-                if let Some(element) = input_ref() {
-                    spawn(async move {
-                        control::focus(&element);
-                    });
-                }
+        let focus_input = move |_| {
+            if let Some(element) = input_ref() {
+                spawn(async move {
+                    control::focus(&element);
+                });
             }
         };
-        let change_query = {
-            move |event: FormEvent| {
-                let value = event.value();
-                let types_the_token = !*has_token.peek() && value.starts_with('@');
-                if types_the_token {
-                    has_token.set(true);
-                    query.set(value[1..].to_string());
-                    return;
-                }
-                query.set(value);
+        let change_query = move |event: FormEvent| {
+            let value = event.value();
+            let types_the_token = !*has_token.peek() && value.starts_with('@');
+            if types_the_token {
+                has_token.set(true);
+                query.set(value[1..].to_string());
+                return;
             }
+            query.set(value);
         };
         let moving_results = results.clone();
         let moving_base = base_id.clone();
-        let move_active = {
-            move |step: i64| {
-                if moving_results.is_empty() {
-                    return;
-                }
-                let current_index = index_of(&moving_results, shown_active_id);
-                let next_index = next_index_of(current_index, step, moving_results.len());
-                let next = moving_results[next_index];
-                active_id.set(Some(next.id));
-                let option_id = option_id_of(&moving_base, next.id);
-                scroll_nearest(&option_id);
+        let move_active = move |step: i64| {
+            if moving_results.is_empty() {
+                return;
             }
+            let current_index = index_of(&moving_results, shown_active_id);
+            let next_index = next_index_of(current_index, step, moving_results.len());
+            let next = moving_results[next_index];
+            active_id.set(Some(next.id));
+            let option_id = option_id_of(&moving_base, next.id);
+            scroll_nearest(&option_id);
         };
-        let handle_key_down = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event);
-                if key == WebKey::ArrowDown {
-                    prevent_default();
-                    move_active(1);
-                    return;
-                }
-                if key == WebKey::ArrowUp {
-                    prevent_default();
-                    move_active(-1);
-                    return;
-                }
-                let is_enter = key == WebKey::Enter;
-                let picks = shown_active.filter(|_| is_enter);
-                if let Some(active) = picks {
-                    prevent_default();
-                    picked_id.set(Some(active.id));
-                    return;
-                }
-                let is_backspace = key == WebKey::Backspace;
-                let is_query_empty = query.peek().is_empty();
-                let removes_token = is_backspace && is_query_empty;
-                if removes_token {
-                    has_token.set(false);
-                }
+        let handle_key_down = move |event: KeyDownEvent| {
+            let key = html::key_of(&event);
+            if key == WebKey::ArrowDown {
+                prevent_default();
+                move_active(1);
+                return;
+            }
+            if key == WebKey::ArrowUp {
+                prevent_default();
+                move_active(-1);
+                return;
+            }
+            let is_enter = key == WebKey::Enter;
+            let picks = shown_active.filter(|_| is_enter);
+            if let Some(active) = picks {
+                prevent_default();
+                picked_id.set(Some(active.id));
+                return;
+            }
+            let is_backspace = key == WebKey::Backspace;
+            let is_query_empty = query.peek().is_empty();
+            let removes_token = is_backspace && is_query_empty;
+            if removes_token {
+                has_token.set(false);
             }
         };
         let own_field_look = cn([control_recipe(), field_look(), field_focus_look()]);

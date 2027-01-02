@@ -182,20 +182,16 @@ impl RenderOnce for PageHeaders01 {
                 frame.glide_to_top(top);
             },
         );
-        let yield_to_wheel = {
-            move |_: WheelEvent| {
-                if session.is_autoplaying() {
-                    session.take_over();
-                }
+        let yield_to_wheel = move |_: WheelEvent| {
+            if session.is_autoplaying() {
+                session.take_over();
             }
         };
-        let pick_tab = {
-            move |value: String| {
-                let Some(tab) = tab_of(&value) else {
-                    return;
-                };
-                session.act(HeaderAction::TabPicked { tab });
-            }
+        let pick_tab = move |value: String| {
+            let Some(tab) = tab_of(&value) else {
+                return;
+            };
+            session.act(HeaderAction::TabPicked { tab });
         };
         let start_editing = use_callback(window, cx, {
             move |()| {
@@ -218,47 +214,39 @@ impl RenderOnce for PageHeaders01 {
                 leave_editing.call(());
             }
         };
-        let share = {
-            move |()| {
-                spawn({
-                    let copy_timer = copy_timer;
-                    let is_link_copied = is_link_copied;
-                    let spoken = spoken;
-                    async move {
-                        let link = PROJECT_LINK.to_string();
-                        let is_copied = write_text(link).await;
-                        if !is_copied {
-                            spoken.set("The link could not be copied".to_string());
-                            return;
-                        }
-                        is_link_copied.set(true);
-                        spoken.set("Link to the project copied".to_string());
-                        copy_timer.schedule(move || is_link_copied.set(false), COPIED_FOR_MS);
+        let share = move |()| {
+            spawn({
+                let copy_timer = copy_timer;
+                let is_link_copied = is_link_copied;
+                let spoken = spoken;
+                async move {
+                    let link = PROJECT_LINK.to_string();
+                    let is_copied = write_text(link).await;
+                    if !is_copied {
+                        spoken.set("The link could not be copied".to_string());
+                        return;
                     }
-                });
-            }
+                    is_link_copied.set(true);
+                    spoken.set("Link to the project copied".to_string());
+                    copy_timer.schedule(move || is_link_copied.set(false), COPIED_FOR_MS);
+                }
+            });
         };
-        let toggle_watching = {
-            move |()| {
-                let next = !is_watching();
-                is_watching.set(next);
-                let line = watch_line_of(next);
-                spoken.set(line.to_string());
-            }
+        let toggle_watching = move |()| {
+            let next = !is_watching();
+            is_watching.set(next);
+            let line = watch_line_of(next);
+            spoken.set(line.to_string());
         };
-        let toggle_archived = {
-            move |()| {
-                let next = !is_archived();
-                is_archived.set(next);
-                let line = archive_line_of(next);
-                spoken.set(line.to_string());
-            }
+        let toggle_archived = move |()| {
+            let next = !is_archived();
+            is_archived.set(next);
+            let line = archive_line_of(next);
+            spoken.set(line.to_string());
         };
-        let replay = {
-            move |()| {
-                frame.scroll_to_top(0.0);
-                session.restart();
-            }
+        let replay = move |()| {
+            frame.scroll_to_top(0.0);
+            session.restart();
         };
         div()
             .look(

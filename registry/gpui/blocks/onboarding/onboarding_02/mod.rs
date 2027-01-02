@@ -410,66 +410,54 @@ impl RenderOnce for Onboarding02 {
         let message = spoken.to_string();
         let can_replay = session.is_finished() && !is_autoplaying;
 
-        let act_and_follow = {
-            move |action: WizardAction| {
-                let before = session.state();
-                let after = reducer(&before, &action);
-                session.act(action);
-                if after.step != before.step {
-                    focus_later("[data-step-heading]");
-                    return;
-                }
-                let was_refused = after.attempts != before.attempts;
-                let Some((field, _)) = first_error_of(&after.errors) else {
-                    return;
-                };
-                if was_refused {
-                    let name = field.as_str();
-                    let selector = format!("[data-field=\"{name}\"]");
-                    focus_later(&selector);
-                }
+        let act_and_follow = move |action: WizardAction| {
+            let before = session.state();
+            let after = reducer(&before, &action);
+            session.act(action);
+            if after.step != before.step {
+                focus_later("[data-step-heading]");
+                return;
+            }
+            let was_refused = after.attempts != before.attempts;
+            let Some((field, _)) = first_error_of(&after.errors) else {
+                return;
+            };
+            if was_refused {
+                let name = field.as_str();
+                let selector = format!("[data-field=\"{name}\"]");
+                focus_later(&selector);
             }
         };
-        let create = {
-            move || {
-                focus_success_if_on_finish_script();
-                session.act(WizardAction::Created);
-            }
+        let create = move || {
+            focus_success_if_on_finish_script();
+            session.act(WizardAction::Created);
         };
-        let finish = {
-            move |_: ()| {
-                let current = session.state();
-                let is_editable = current.finish == FinishStatus::Idle;
-                if !is_editable {
-                    return;
-                }
-                session.act(WizardAction::FinishPressed);
-                timeouts.schedule(create, CREATE_MS);
+        let finish = move |_: ()| {
+            let current = session.state();
+            let is_editable = current.finish == FinishStatus::Idle;
+            if !is_editable {
+                return;
             }
+            session.act(WizardAction::FinishPressed);
+            timeouts.schedule(create, CREATE_MS);
         };
-        let jump_to_number = {
-            move |number: usize| {
-                let Some(index) = number.checked_sub(1) else {
-                    return;
-                };
-                let Some(target) = STEPS.get(index) else {
-                    return;
-                };
-                act_and_follow(WizardAction::Jumped(target.id));
-            }
+        let jump_to_number = move |number: usize| {
+            let Some(index) = number.checked_sub(1) else {
+                return;
+            };
+            let Some(target) = STEPS.get(index) else {
+                return;
+            };
+            act_and_follow(WizardAction::Jumped(target.id));
         };
-        let remove_invite = {
-            move |address: String| {
-                session.act(WizardAction::InviteRemoved(address));
-                focus_later("[data-field=\"invites\"]");
-            }
+        let remove_invite = move |address: String| {
+            session.act(WizardAction::InviteRemoved(address));
+            focus_later("[data-field=\"invites\"]");
         };
         let restart_setup = { move |_: ()| act_and_follow(WizardAction::Restarted) };
-        let replay = {
-            move |_: ()| {
-                timeouts.clear_all();
-                session.restart();
-            }
+        let replay = move |_: ()| {
+            timeouts.clear_all();
+            session.restart();
         };
         let mut steps = Vec::new();
         for (index, candidate) in STEPS.iter().enumerate() {

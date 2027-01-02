@@ -47,12 +47,10 @@ impl RenderOnce for Pagination05 {
         let page_value = f64::from(page());
         let href = href_of(previous_page);
         let href_2 = href_of(next_page);
-        let go_to_page = {
-            move |_: ClickEvent, target: i32| {
-                prevent_default();
-                let next_current = clamp_page(target);
-                page.set(next_current);
-            }
+        let go_to_page = move |_: ClickEvent, target: i32| {
+            prevent_default();
+            let next_current = clamp_page(target);
+            page.set(next_current);
         };
         div()
             .look(Look::new().flex().items_center().justify_between().gap_3())

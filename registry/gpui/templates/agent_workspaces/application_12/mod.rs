@@ -132,49 +132,39 @@ impl RenderOnce for Application12 {
         let is_send_pressed = pressed == Some("send");
         let placeholder = placeholder_of(stage);
 
-        let send = {
-            move |_| {
-                if !can_send {
-                    return;
-                }
-                session.act(CodingAction::Sent);
+        let send = move |_| {
+            if !can_send {
+                return;
             }
+            session.act(CodingAction::Sent);
         };
-        let decide = {
-            move |decision: Decision| {
-                session.act(CodingAction::Decided(decision));
-                focus_later("[data-request]");
-                if decision == Decision::Denied {
-                    return;
-                }
-                timeouts.schedule(
-                    {
-                        let session = session;
-                        move || session.act(CodingAction::Opened)
-                    },
-                    OPEN_MS,
-                );
+        let decide = move |decision: Decision| {
+            session.act(CodingAction::Decided(decision));
+            focus_later("[data-request]");
+            if decision == Decision::Denied {
+                return;
             }
+            timeouts.schedule(
+                {
+                    let session = session;
+                    move || session.act(CodingAction::Opened)
+                },
+                OPEN_MS,
+            );
         };
-        let open_sheet = {
-            move |_| {
-                session.act(CodingAction::Sheet(true));
-                focus_later("[data-sheet-close=\"work\"]");
-            }
+        let open_sheet = move |_| {
+            session.act(CodingAction::Sheet(true));
+            focus_later("[data-sheet-close=\"work\"]");
         };
-        let close_sheet = {
-            move |_| {
-                session.act(CodingAction::Sheet(false));
-                focus_later("[data-work-open]");
-            }
+        let close_sheet = move |_| {
+            session.act(CodingAction::Sheet(false));
+            focus_later("[data-work-open]");
         };
         let pick_tab = { move |picked: PanelTab| session.act(CodingAction::TabPicked(picked)) };
-        let show_tab = {
-            move |picked: PanelTab| {
-                session.act(CodingAction::TabPicked(picked));
-                if is_narrow {
-                    open_sheet(());
-                }
+        let show_tab = move |picked: PanelTab| {
+            session.act(CodingAction::TabPicked(picked));
+            if is_narrow {
+                open_sheet(());
             }
         };
         let preview = { move |view: PageVersion| session.act(CodingAction::Previewed(view)) };

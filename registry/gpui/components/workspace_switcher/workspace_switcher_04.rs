@@ -141,11 +141,9 @@ impl RenderOnce for GuardDialog {
 
         let typed = use_signal(window, cx, String::new);
         let is_ready = is_guard_word(&typed.read());
-        let confirm = {
-            move || {
-                typed.set(String::new());
-                on_confirm.call(());
-            }
+        let confirm = move || {
+            typed.set(String::new());
+            on_confirm.call(());
         };
         let confirm_with_enter = confirm.clone();
         let confirm_with_press = confirm;
@@ -219,22 +217,18 @@ impl RenderOnce for WorkspaceSwitcher04 {
         let environment = use_signal(window, cx, || Environment::Staging);
         let is_asking = use_signal(window, cx, || false);
         let current = environment();
-        let choose = {
-            move |value: String| {
-                let next = Environment::parse(&value);
-                let needs_guard = next == Environment::Production && next != environment();
-                if needs_guard {
-                    is_asking.set(true);
-                    return;
-                }
-                environment.set(next);
+        let choose = move |value: String| {
+            let next = Environment::parse(&value);
+            let needs_guard = next == Environment::Production && next != environment();
+            if needs_guard {
+                is_asking.set(true);
+                return;
             }
+            environment.set(next);
         };
-        let confirm = {
-            move |()| {
-                environment.set(Environment::Production);
-                is_asking.set(false);
-            }
+        let confirm = move |()| {
+            environment.set(Environment::Production);
+            is_asking.set(false);
         };
         div()
             .look(Look::new().flex().w_full().max_w_72().flex_col().gap_2())

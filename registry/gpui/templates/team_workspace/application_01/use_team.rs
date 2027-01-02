@@ -83,13 +83,11 @@ pub fn use_team(window: &mut Window, cx: &mut App) -> TeamState {
     let members = use_signal(window, cx, first_members);
     let invitations = use_signal(window, cx, first_invitations);
     let open_tasks = use_signal(window, cx, || OPEN_TASKS.to_vec());
-    let return_task = {
-        move |task: Option<MemberTask>| {
-            let Some(task) = task else {
-                return;
-            };
-            open_tasks.with_mut(|tasks| tasks.insert(0, task));
-        }
+    let return_task = move |task: Option<MemberTask>| {
+        let Some(task) = task else {
+            return;
+        };
+        open_tasks.with_mut(|tasks| tasks.insert(0, task));
     };
     let assign_task = use_callback(window, cx, {
         move |(member_id, task): (&'static str, MemberTask)| {

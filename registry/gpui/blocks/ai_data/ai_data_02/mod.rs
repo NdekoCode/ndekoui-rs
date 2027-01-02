@@ -130,12 +130,10 @@ impl RenderOnce for AiData02 {
         let shown_values = values_of(&state.shown);
         let offer_later =
             move || timeouts.schedule(move || session.act(CalendarAction::Offered), THINK_MS);
-        let ask = {
-            move |_: FormEvent| {
-                prevent_default();
-                session.act(CalendarAction::Asked);
-                offer_later();
-            }
+        let ask = move |_: FormEvent| {
+            prevent_default();
+            session.act(CalendarAction::Asked);
+            offer_later();
         };
         let ask_example = move |text: &'static str| {
             session.act(CalendarAction::QuestionTyped(text.to_string()));

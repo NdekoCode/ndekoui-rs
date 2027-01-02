@@ -930,31 +930,25 @@ impl RenderOnce for PropertyList {
         let placeholder = format!("Name of the {kind}");
         let field_label = format!("Name of the new {kind}");
         let add_label = format!("Add {kind}");
-        let start_adding = {
-            move |_: ClickEvent| {
-                draft.set(String::new());
-                error.set(None);
-                is_adding.set(true);
-            }
+        let start_adding = move |_: ClickEvent| {
+            draft.set(String::new());
+            error.set(None);
+            is_adding.set(true);
         };
-        let change_draft = {
-            move |next: String| {
-                draft.set(next);
-                error.set(None);
-            }
+        let change_draft = move |next: String| {
+            draft.set(next);
+            error.set(None);
         };
-        let add_value = {
-            move |_: FormEvent| {
-                prevent_default();
-                let name = draft.peek().trim().to_string();
-                let problem = add_problem_of(kind, &name, &values);
-                if let Some(problem) = problem {
-                    error.set(Some(problem));
-                    return;
-                }
-                on_add.call(name);
-                draft.set(String::new());
+        let add_value = move |_: FormEvent| {
+            prevent_default();
+            let name = draft.peek().trim().to_string();
+            let problem = add_problem_of(kind, &name, &values);
+            if let Some(problem) = problem {
+                error.set(Some(problem));
+                return;
             }
+            on_add.call(name);
+            draft.set(String::new());
         };
         div()
             .look(Look::new().flex().flex_col().gap_2())

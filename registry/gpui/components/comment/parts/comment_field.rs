@@ -103,15 +103,13 @@ impl RenderOnce for CommentField {
         let me = current_user();
         let trimmed = body.read().trim().to_string();
         let can_send = !trimmed.is_empty();
-        let submit = {
-            move || {
-                let trimmed = body.peek().trim().to_string();
-                if trimmed.is_empty() {
-                    return;
-                }
-                on_submit.call(trimmed);
-                body.set(String::new());
+        let submit = move || {
+            let trimmed = body.peek().trim().to_string();
+            if trimmed.is_empty() {
+                return;
             }
+            on_submit.call(trimmed);
+            body.set(String::new());
         };
         let handle_submit = {
             let submit = submit.clone();

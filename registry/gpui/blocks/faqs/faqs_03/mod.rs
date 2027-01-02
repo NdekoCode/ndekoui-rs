@@ -194,22 +194,20 @@ impl RenderOnce for Faqs03 {
             }
         });
 
-        let copy_link = {
-            move |question_id: &'static str| {
-                spawn({
-                    let session = session;
-                    async move {
-                        let Some(link) = link_of(question_id).await else {
-                            return;
-                        };
-                        let has_written = write_text(link).await;
-                        if !has_written {
-                            return;
-                        }
-                        session.act(FaqAction::Copied { id: question_id });
+        let copy_link = move |question_id: &'static str| {
+            spawn({
+                let session = session;
+                async move {
+                    let Some(link) = link_of(question_id).await else {
+                        return;
+                    };
+                    let has_written = write_text(link).await;
+                    if !has_written {
+                        return;
                     }
-                });
-            }
+                    session.act(FaqAction::Copied { id: question_id });
+                }
+            });
         };
 
         div()

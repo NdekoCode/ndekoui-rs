@@ -315,11 +315,9 @@ impl RenderOnce for SpanRow {
         } = self;
 
         let is_open = view.read().is_open(index);
-        let toggle = {
-            move |_: ClickEvent| {
-                stop_propagation();
-                view.write().toggle(index);
-            }
+        let toggle = move |_: ClickEvent| {
+            stop_propagation();
+            view.write().toggle(index);
         };
         html::tag()
             .look(row_look())
@@ -421,13 +419,11 @@ impl RenderOnce for Trace01 {
         let view = use_signal(window, cx, || first);
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let is_handled = view.write().press(&html::key_of(&event).to_string());
-                if is_handled {
-                    prevent_default();
-                    focus_on(&row_id_of(&base.peek(), view.peek().lit));
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let is_handled = view.write().press(&html::key_of(&event).to_string());
+            if is_handled {
+                prevent_default();
+                focus_on(&row_id_of(&base.peek(), view.peek().lit));
             }
         };
         div()

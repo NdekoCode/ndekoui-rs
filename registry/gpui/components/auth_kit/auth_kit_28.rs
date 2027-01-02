@@ -246,51 +246,43 @@ impl RenderOnce for AuthKit28 {
         let is_blocked = ready == 0;
         let left_out_line = left_out_line_of(&list);
 
-        let add = {
-            move || {
-                let text = draft.peek().clone();
-                let before = entries.peek().len();
-                let next = with_added(&entries.peek(), &text, *role.peek());
-                let added = next.len() - before;
-                let typed = addresses_of(&text).len();
-                notice.set(added_line_of(typed, added));
-                entries.set(next);
-                draft.set(String::new());
+        let add = move || {
+            let text = draft.peek().clone();
+            let before = entries.peek().len();
+            let next = with_added(&entries.peek(), &text, *role.peek());
+            let added = next.len() - before;
+            let typed = addresses_of(&text).len();
+            notice.set(added_line_of(typed, added));
+            entries.set(next);
+            draft.set(String::new());
+        };
+        let add_on_key = move |event: KeyDownEvent| {
+            let is_enter = html::key_of(&event) == WebKey::Enter;
+            let modifiers = event.keystroke.modifiers;
+            let has_modifier = modifiers.platform || modifiers.control;
+            if is_enter && has_modifier {
+                prevent_default();
+                add();
             }
         };
-        let add_on_key = {
-            move |event: KeyDownEvent| {
-                let is_enter = html::key_of(&event) == WebKey::Enter;
-                let modifiers = event.keystroke.modifiers;
-                let has_modifier = modifiers.platform || modifiers.control;
-                if is_enter && has_modifier {
-                    prevent_default();
-                    add();
+        let send = move |_: ClickEvent| {
+            phase.set(Phase::Sending);
+            let finish = {
+                let entries = entries;
+                let phase = phase;
+                move || {
+                    let sent = ready_count_of(&entries.peek());
+                    phase.set(Phase::Sent(sent));
                 }
-            }
+            };
+            timeouts.schedule(finish, SEND_MS);
         };
-        let send = {
-            move |_: ClickEvent| {
-                phase.set(Phase::Sending);
-                let finish = {
-                    let entries = entries;
-                    let phase = phase;
-                    move || {
-                        let sent = ready_count_of(&entries.peek());
-                        phase.set(Phase::Sent(sent));
-                    }
-                };
-                timeouts.schedule(finish, SEND_MS);
-            }
-        };
-        let restart = {
-            move |_: ClickEvent| {
-                entries
-                    .write()
-                    .retain(|entry| verdict_of(&entry.email) == Verdict::Broken);
-                notice.set(String::new());
-                phase.set(Phase::Editing);
-            }
+        let restart = move |_: ClickEvent| {
+            entries
+                .write()
+                .retain(|entry| verdict_of(&entry.email) == Verdict::Broken);
+            notice.set(String::new());
+            phase.set(Phase::Editing);
         };
 
         if let Phase::Sent(sent) = phase() {

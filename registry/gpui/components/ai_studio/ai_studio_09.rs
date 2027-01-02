@@ -212,20 +212,16 @@ impl RenderOnce for AiStudio09 {
             }
         });
 
-        let forget = {
-            move || {
-                stage.set(Stage::Empty);
-                is_making.set(false);
-                is_playing.set(false);
-                elapsed.set(0.0);
-            }
+        let forget = move || {
+            stage.set(Stage::Empty);
+            is_making.set(false);
+            is_playing.set(false);
+            elapsed.set(0.0);
         };
-        let make = {
-            move |_| {
-                stage.set(Stage::Making);
-                is_playing.set(false);
-                is_making.set(true);
-            }
+        let make = move |_| {
+            stage.set(Stage::Making);
+            is_playing.set(false);
+            is_making.set(true);
         };
 
         PanelCard::new()

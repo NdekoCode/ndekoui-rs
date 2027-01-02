@@ -462,17 +462,15 @@ impl RenderOnce for EdgeHandle {
             drag_start.set(None);
             on_dragging_change.call(false);
         };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                let target = key_target_of(&key, level.rate, &step);
-                let Some(target) = target else {
-                    return;
-                };
-                prevent_default();
-                let next = clamp(target, limits.min, limits.max);
-                on_rate_change.call((step, next));
-            }
+        let press_key = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            let target = key_target_of(&key, level.rate, &step);
+            let Some(target) = target else {
+                return;
+            };
+            prevent_default();
+            let next = clamp(target, limits.min, limits.max);
+            on_rate_change.call((step, next));
         };
         html::tag()
             .look(cn([
@@ -717,14 +715,12 @@ impl RenderOnce for FlowFunnel {
         let summary = format!(
             "{outcome_text} {outcome} from {entrant_text} who enter, {gain_text} against the real rates."
         );
-        let say = {
-            move |next_trial: &FunnelTrial| {
-                let next_levels = levels_of(entrants, steps, next_trial);
-                let next_outcome = trial_outcome_of(&next_levels);
-                let difference = next_outcome - real_outcome;
-                let next_gain = format_signed(difference);
-                spoken.set(format!("{next_gain} {outcome}"));
-            }
+        let say = move |next_trial: &FunnelTrial| {
+            let next_levels = levels_of(entrants, steps, next_trial);
+            let next_outcome = trial_outcome_of(&next_levels);
+            let difference = next_outcome - real_outcome;
+            let next_gain = format_signed(difference);
+            spoken.set(format!("{next_gain} {outcome}"));
         };
         let rate_trial = trial.clone();
         let change_rate = use_callback(window, cx, {
@@ -947,13 +943,11 @@ impl RenderOnce for Chart13 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let trial = use_signal(window, cx, resting_trial);
         let (pressed, press) = use_press::<PressKey>(window, cx);
-        let try_rate = {
-            move |step_id: &'static str| {
-                let trial = trial;
-                move |rate: usize| {
-                    let mut current = trial.write();
-                    current.insert(step_id, rate as f64);
-                }
+        let try_rate = move |step_id: &'static str| {
+            let trial = trial;
+            move |rate: usize| {
+                let mut current = trial.write();
+                current.insert(step_id, rate as f64);
             }
         };
         let activated_pull = WalkOptions {

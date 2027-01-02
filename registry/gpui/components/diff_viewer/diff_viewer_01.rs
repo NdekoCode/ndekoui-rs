@@ -215,27 +215,21 @@ impl RenderOnce for DiffViewer01 {
         let lit = use_signal(window, cx, || None::<usize>);
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
-        let go_to = {
-            move |next: usize| {
-                let row = starts.peek()[next];
-                place.set(Some(next));
-                lit.set(Some(row));
-                reveal_in(&base.peek(), &row_id_of(&base.peek(), Side::New, row), 48.0);
-            }
+        let go_to = move |next: usize| {
+            let row = starts.peek()[next];
+            place.set(Some(next));
+            lit.set(Some(row));
+            reveal_in(&base.peek(), &row_id_of(&base.peek(), Side::New, row), 48.0);
         };
-        let go_on = {
-            move |_: ClickEvent| {
-                let next = place.peek().map_or(0, |place| (place + 1) % count);
-                go_to(next);
-            }
+        let go_on = move |_: ClickEvent| {
+            let next = place.peek().map_or(0, |place| (place + 1) % count);
+            go_to(next);
         };
-        let go_back = {
-            move |_: ClickEvent| {
-                let next = place
-                    .peek()
-                    .map_or(count - 1, |place| (place + count - 1) % count);
-                go_to(next);
-            }
+        let go_back = move |_: ClickEvent| {
+            let next = place
+                .peek()
+                .map_or(count - 1, |place| (place + count - 1) % count);
+            go_to(next);
         };
         div()
             .look(cn([card_look(), Look::new().max_w(rems(64.0))]))

@@ -421,30 +421,26 @@ impl RenderOnce for AuthKit26 {
         let declined = declined_of(&current);
         let is_blocked = opening().is_some();
 
-        let open = {
-            move |organisation: &'static Organisation| {
-                opening.set(Some(organisation.id));
-                let finish = {
-                    let opening = opening;
-                    move || {
-                        opening.set(None);
-                        toast::message(opened_line_of(organisation.name), ToastOptions::new());
-                    }
-                };
-                timeouts.schedule(finish, OPEN_MS);
-            }
+        let open = move |organisation: &'static Organisation| {
+            opening.set(Some(organisation.id));
+            let finish = {
+                let opening = opening;
+                move || {
+                    opening.set(None);
+                    toast::message(opened_line_of(organisation.name), ToastOptions::new());
+                }
+            };
+            timeouts.schedule(finish, OPEN_MS);
         };
-        let accept = {
-            move |index: usize| {
-                answers.write()[index] = Answer::Joining;
-                timeouts.schedule(
-                    {
-                        let answers = answers;
-                        move || answers.write()[index] = Answer::Joined
-                    },
-                    JOIN_MS,
-                );
-            }
+        let accept = move |index: usize| {
+            answers.write()[index] = Answer::Joining;
+            timeouts.schedule(
+                {
+                    let answers = answers;
+                    move || answers.write()[index] = Answer::Joined
+                },
+                JOIN_MS,
+            );
         };
 
         AuthCard::new()

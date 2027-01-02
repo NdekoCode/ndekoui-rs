@@ -172,30 +172,24 @@ impl RenderOnce for AiProduct06 {
         let connected = state.connected.read().clone();
         let connected_count = connected.len() as f64;
         let pressed_now = pressed();
-        let enter_row = {
-            move |event: PointerEvent| {
-                let is_mouse = event.pointer_type() == "mouse";
-                if is_mouse {
-                    is_pointer_inside.set(true);
-                }
+        let enter_row = move |event: PointerEvent| {
+            let is_mouse = event.pointer_type() == "mouse";
+            if is_mouse {
+                is_pointer_inside.set(true);
             }
         };
-        let leave_row = {
-            move |event: PointerEvent| {
-                let is_mouse = event.pointer_type() == "mouse";
-                if !is_mouse {
-                    return;
-                }
-                is_pointer_inside.set(false);
+        let leave_row = move |event: PointerEvent| {
+            let is_mouse = event.pointer_type() == "mouse";
+            if !is_mouse {
+                return;
+            }
+            is_pointer_inside.set(false);
+            show(state, None);
+        };
+        let close_on_escape = move |event: KeyDownEvent| {
+            let is_escape = html::key_of(&event) == WebKey::Escape;
+            if is_escape {
                 show(state, None);
-            }
-        };
-        let close_on_escape = {
-            move |event: KeyDownEvent| {
-                let is_escape = html::key_of(&event) == WebKey::Escape;
-                if is_escape {
-                    show(state, None);
-                }
             }
         };
         let walk = move |(id, event): (AppId, KeyDownEvent)| {

@@ -114,21 +114,17 @@ impl RenderOnce for DraftRow {
                 }
             }
         };
-        let handle_blur = {
-            move |_| {
-                let is_empty = title.peek().trim().is_empty();
-                if is_empty {
-                    on_cancel.call(());
-                }
+        let handle_blur = move |_| {
+            let is_empty = title.peek().trim().is_empty();
+            if is_empty {
+                on_cancel.call(());
             }
         };
-        let start_draft = {
-            move |event: FocusHandle| {
-                title.set(String::new());
-                spawn(async move {
-                    control::focus(&event);
-                });
-            }
+        let start_draft = move |event: FocusHandle| {
+            title.set(String::new());
+            spawn(async move {
+                control::focus(&event);
+            });
         };
         let own_row_look = cn([
             task_grid_look(),

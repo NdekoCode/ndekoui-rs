@@ -315,12 +315,10 @@ impl RenderOnce for NoteList {
             .iter()
             .filter_map(|id| notebook.note(*id).cloned())
             .collect();
-        let press = {
-            move |event: KeyDownEvent| {
-                hold_typing(&event);
-                if html::key_of(&event) == WebKey::Escape {
-                    act(store, |notebook| notebook.query = String::new());
-                }
+        let press = move |event: KeyDownEvent| {
+            hold_typing(&event);
+            if html::key_of(&event) == WebKey::Escape {
+                act(store, |notebook| notebook.query = String::new());
             }
         };
         div()

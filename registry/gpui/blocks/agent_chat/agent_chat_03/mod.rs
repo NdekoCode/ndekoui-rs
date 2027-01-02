@@ -457,32 +457,26 @@ impl RenderOnce for AgentChat03 {
         let is_run_pressed = pressed == Some("run");
         let run_look = pressed_solid_of(is_run_pressed);
         let shown_draft = is_field_mounted().then_some(state.draft.clone());
-        let handle_keys = {
-            move |event: KeyDownEvent| {
-                if !is_send_key(&event) {
-                    return;
-                }
-                prevent_default();
-                session.act(CanvasAction::Sent);
+        let handle_keys = move |event: KeyDownEvent| {
+            if !is_send_key(&event) {
+                return;
             }
+            prevent_default();
+            session.act(CanvasAction::Sent);
         };
-        let run_rule = {
-            move |_: ClickEvent| {
-                session.act(CanvasAction::Run);
-                let go_live = {
-                    let session = session;
-                    move || session.act(CanvasAction::Live)
-                };
-                timeouts.schedule(go_live, u64::from(GO_LIVE_MS));
-            }
+        let run_rule = move |_: ClickEvent| {
+            session.act(CanvasAction::Run);
+            let go_live = {
+                let session = session;
+                move || session.act(CanvasAction::Live)
+            };
+            timeouts.schedule(go_live, u64::from(GO_LIVE_MS));
         };
         let edit =
             { move |(id, text): (FieldId, String)| session.act(CanvasAction::Edited(id, text)) };
-        let fill_prompt = {
-            move |_: ClickEvent| {
-                let text = PROMPT.to_string();
-                session.act(CanvasAction::Typed(text));
-            }
+        let fill_prompt = move |_: ClickEvent| {
+            let text = PROMPT.to_string();
+            session.act(CanvasAction::Typed(text));
         };
 
         ClockGate::new()

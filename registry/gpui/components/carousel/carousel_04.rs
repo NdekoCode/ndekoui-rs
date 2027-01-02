@@ -107,11 +107,9 @@ impl RenderOnce for Carousel04 {
         let answers = use_signal(window, cx, || vec![None::<usize>; QUESTIONS.len()]);
         let is_end = index() == QUESTIONS.len();
         let has_answer = answers.read().get(index()).copied().flatten().is_some();
-        let restart = {
-            move |_: ClickEvent| {
-                answers.set(vec![None; QUESTIONS.len()]);
-                index.set(0);
-            }
+        let restart = move |_: ClickEvent| {
+            answers.set(vec![None; QUESTIONS.len()]);
+            index.set(0);
         };
         div()
             .look(card_look())

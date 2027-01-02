@@ -103,11 +103,9 @@ impl RenderOnce for Stats01 {
             let is_shown_by_demonstration = shown_lit_id == Some(id);
             is_autoplaying && is_shown_by_demonstration
         };
-        let pick_period = {
-            move |next: PeriodId| {
-                period.set(next);
-                message.set(spoken_period_of(next));
-            }
+        let pick_period = move |next: PeriodId| {
+            period.set(next);
+            message.set(spoken_period_of(next));
         };
         let shown = period();
         let weekday_caption = format!("{} by day of the week, illustrative", HANDOFF.label);

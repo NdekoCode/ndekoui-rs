@@ -133,11 +133,9 @@ impl RenderOnce for Gantt02 {
                 plans.set(next);
             }
         });
-        let shift = {
-            move |by: i64| {
-                let next = shifted(&plans.peek(), *selected.peek(), by, *pushes.peek());
-                plans.set(next);
-            }
+        let shift = move |by: i64| {
+            let next = shifted(&plans.peek(), *selected.peek(), by, *pushes.peek());
+            plans.set(next);
         };
         let early = early_count_of(&plans.read());
         let last_day = day_text(FIRST_DAY, last_day_of(&plans.read()));

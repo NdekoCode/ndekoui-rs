@@ -135,20 +135,16 @@ impl RenderOnce for QueryBuilder04 {
                 on_cleanup(move || timer.clear());
             }
         });
-        let cannot_send = {
-            move || {
-                let is_busy = *is_counting.read() || *letter.read() == Letter::Sending;
-                let is_wrong = !query.read().is_ready() || counted.read().is_empty();
-                is_busy || is_wrong
-            }
+        let cannot_send = move || {
+            let is_busy = *is_counting.read() || *letter.read() == Letter::Sending;
+            let is_wrong = !query.read().is_ready() || counted.read().is_empty();
+            is_busy || is_wrong
         };
-        let sent_text = {
-            move || match *letter.read() {
-                Letter::Sent(count) => {
-                    format!("The letter went to {}", count_of(count, "customer", None))
-                }
-                _ => String::new(),
+        let sent_text = move || match *letter.read() {
+            Letter::Sent(count) => {
+                format!("The letter went to {}", count_of(count, "customer", None))
             }
+            _ => String::new(),
         };
         div()
             .look(cn([

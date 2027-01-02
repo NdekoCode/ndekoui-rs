@@ -213,20 +213,16 @@ impl RenderOnce for Trading05 {
             }
         });
 
-        let refresh = {
-            move |_: ClickEvent| {
-                let next = requoted(order());
-                order.set(next);
-                seconds.set(QUOTE_SECONDS);
-                stage.set(Stage::Review);
-            }
+        let refresh = move |_: ClickEvent| {
+            let next = requoted(order());
+            order.set(next);
+            seconds.set(QUOTE_SECONDS);
+            stage.set(Stage::Review);
         };
-        let start_over = {
-            move |_: ClickEvent| {
-                order.set(first_order());
-                seconds.set(QUOTE_SECONDS);
-                stage.set(Stage::Review);
-            }
+        let start_over = move |_: ClickEvent| {
+            order.set(first_order());
+            seconds.set(QUOTE_SECONDS);
+            stage.set(Stage::Review);
         };
         let content = Drawing::new({
             move || match shown_stage {

@@ -109,13 +109,11 @@ impl RenderOnce for Dashboards04 {
         let selection = use_signal(window, cx, || INITIAL_SELECTION);
         let cohort_count = cohort_count_label_of(COHORTS.len());
         let mode_value = value_of(mode());
-        let pick_mode = {
-            move |value: String| {
-                let Some(picked) = mode_of(&value) else {
-                    return;
-                };
-                mode.set(picked);
-            }
+        let pick_mode = move |value: String| {
+            let Some(picked) = mode_of(&value) else {
+                return;
+            };
+            mode.set(picked);
         };
         let grid_look = cn([
             report_surface_look(),

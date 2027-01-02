@@ -283,34 +283,28 @@ impl RenderOnce for ChatRow {
         let id = chat.id;
         let is_editing = editing() == Some(id);
         let action_look = cn([sidebar_action(), sidebar_action_on_hover()]);
-        let start_rename = {
-            move |_: ClickEvent| {
-                editing.set(Some(id));
-            }
+        let start_rename = move |_: ClickEvent| {
+            editing.set(Some(id));
         };
-        let pin = {
-            move |_: ClickEvent| {
-                flip_pin(&mut chats.write(), id);
-            }
+        let pin = move |_: ClickEvent| {
+            flip_pin(&mut chats.write(), id);
         };
-        let delete = {
-            move |_: ClickEvent| {
-                let Some((index, removed)) = take_out(&mut chats.write(), id) else {
-                    return;
-                };
-                if active() == Some(id) {
-                    active.set(None);
-                }
-                let restore = {
+        let delete = move |_: ClickEvent| {
+            let Some((index, removed)) = take_out(&mut chats.write(), id) else {
+                return;
+            };
+            if active() == Some(id) {
+                active.set(None);
+            }
+            let restore = {
+                let chats = chats;
+                move |_: &ClickEvent| {
                     let chats = chats;
-                    move |_: &ClickEvent| {
-                        let chats = chats;
-                        put_back(&mut chats.write(), index, removed.clone());
-                    }
-                };
-                let undo = ToastAction::new("Undo", restore);
-                toast::message("Chat deleted", ToastOptions::new().action(undo));
-            }
+                    put_back(&mut chats.write(), index, removed.clone());
+                }
+            };
+            let undo = ToastAction::new("Undo", restore);
+            toast::message("Chat deleted", ToastOptions::new().action(undo));
         };
         if is_editing {
             return SidebarMenuItem::new()
@@ -407,15 +401,13 @@ impl RenderOnce for Sidebar09 {
         let is_empty = chats.read().is_empty();
         let open_title = title_of(&chats.read(), active());
         let bar_title = open_title.clone().unwrap_or_else(|| "New chat".to_string());
-        let start_chat = {
-            move |_: ClickEvent| {
-                let id = last_id() + 1;
-                last_id.set(id);
-                chats
-                    .write()
-                    .insert(0, chat(id, "Untitled chat", Group::Today));
-                active.set(Some(id));
-            }
+        let start_chat = move |_: ClickEvent| {
+            let id = last_id() + 1;
+            last_id.set(id);
+            chats
+                .write()
+                .insert(0, chat(id, "Untitled chat", Group::Today));
+            active.set(Some(id));
         };
         DemoFrame::new().child(
             SidebarProvider::new()

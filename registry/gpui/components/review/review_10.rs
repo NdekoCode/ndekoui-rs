@@ -2278,13 +2278,11 @@ impl RenderOnce for Review10 {
         let pause_label = pause_label_of(current_control);
         let take_over_label = take_over_label_of(current_control);
         let banner = banner_view(current_control, denied, toggle_take_over.clone());
-        let replay = {
-            move |_: ClickEvent| {
-                control.set(Control::Agent);
-                is_denied.set(false);
-                view_index.set(None);
-                restart.call(());
-            }
+        let replay = move |_: ClickEvent| {
+            control.set(Control::Agent);
+            is_denied.set(false);
+            view_index.set(None);
+            restart.call(());
         };
         div()
             .look(cn([

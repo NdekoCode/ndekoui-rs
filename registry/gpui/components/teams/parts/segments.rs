@@ -82,13 +82,11 @@ impl RenderOnce for Segments {
         } = self;
 
         let pressed_values = vec![value.to_string()];
-        let change_value = {
-            move |next_values: Vec<String>| {
-                let Some(picked) = picked_of(segments, &next_values) else {
-                    return;
-                };
-                on_value_change.call(picked);
-            }
+        let change_value = move |next_values: Vec<String>| {
+            let Some(picked) = picked_of(segments, &next_values) else {
+                return;
+            };
+            on_value_change.call(picked);
         };
         let caller_looks = look.unwrap_or_default();
         let looks = cn([

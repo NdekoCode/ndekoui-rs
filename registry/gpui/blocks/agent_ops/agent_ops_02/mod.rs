@@ -258,18 +258,14 @@ impl RenderOnce for AgentOps02 {
         let has_no_open = open_case.is_none();
         let is_run_pressed = pressed == Some("run");
         let is_ship_pressed = pressed == Some("ship");
-        let pick_filter = {
-            move |value: String| {
-                let filter = filter_of(&value);
-                session.act(EvalAction::Filter(filter));
-            }
+        let pick_filter = move |value: String| {
+            let filter = filter_of(&value);
+            session.act(EvalAction::Filter(filter));
         };
         let open = { move |id: &'static str| session.act(EvalAction::Opened(id)) };
         let show_all = { move |_: ()| session.act(EvalAction::Filter(Filter::All)) };
-        let decide = {
-            move |(id, verdict): (&'static str, Verdict)| {
-                session.act(EvalAction::Verdict(id, verdict));
-            }
+        let decide = move |(id, verdict): (&'static str, Verdict)| {
+            session.act(EvalAction::Verdict(id, verdict));
         };
 
         ClockGate::new()

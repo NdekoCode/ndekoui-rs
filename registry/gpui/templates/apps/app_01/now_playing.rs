@@ -246,12 +246,10 @@ impl RenderOnce for Progress {
 
         let elapsed = store.read().elapsed;
         let length = f64::from(track.seconds);
-        let spoken = {
-            move |(_, value, _): (String, f64, usize)| {
-                let at = clock_of(value);
-                let end = clock_of(length);
-                format!("{at} of {end}")
-            }
+        let spoken = move |(_, value, _): (String, f64, usize)| {
+            let at = clock_of(value);
+            let end = clock_of(length);
+            format!("{at} of {end}")
         };
         let seek = move |values: Vec<f64>| {
             let Some(seconds) = values.first().copied() else {
@@ -322,13 +320,11 @@ impl RenderOnce for Volume {
 
         let volume = store.read().heard_volume();
         let is_silent = volume <= 0.0;
-        let change = {
-            move |values: Vec<f64>| {
-                let Some(volume) = values.first().copied() else {
-                    return;
-                };
-                act(store, |player| player.set_volume(volume));
-            }
+        let change = move |values: Vec<f64>| {
+            let Some(volume) = values.first().copied() else {
+                return;
+            };
+            act(store, |player| player.set_volume(volume));
         };
         div()
             .look(

@@ -129,42 +129,34 @@ impl RenderOnce for Application10 {
         let message = said.to_string();
         let is_send_pressed = pressed == Some("send");
         let step_in_progress = step_in_progress_of(&state);
-        let send = {
-            move |()| {
-                if !can_send {
-                    return;
-                }
-                session.act(ResearchAction::Sent);
+        let send = move |()| {
+            if !can_send {
+                return;
             }
+            session.act(ResearchAction::Sent);
         };
         let type_draft = { move |text: String| session.act(ResearchAction::Typed(text)) };
-        let decide = {
-            move |decision: Decision| {
-                session.act(ResearchAction::Decided(decision));
-                focus_later("[data-request]");
-                if decision == Decision::Denied {
-                    return;
-                }
-                timeouts.schedule(
-                    {
-                        let session = session;
-                        move || session.act(ResearchAction::Shared)
-                    },
-                    SHARE_MS,
-                );
+        let decide = move |decision: Decision| {
+            session.act(ResearchAction::Decided(decision));
+            focus_later("[data-request]");
+            if decision == Decision::Denied {
+                return;
             }
+            timeouts.schedule(
+                {
+                    let session = session;
+                    move || session.act(ResearchAction::Shared)
+                },
+                SHARE_MS,
+            );
         };
-        let open_sheet = {
-            move |()| {
-                session.act(ResearchAction::Sheet(true));
-                focus_later("[data-sheet-close=\"memo\"]");
-            }
+        let open_sheet = move |()| {
+            session.act(ResearchAction::Sheet(true));
+            focus_later("[data-sheet-close=\"memo\"]");
         };
-        let close_sheet = {
-            move |()| {
-                session.act(ResearchAction::Sheet(false));
-                focus_later("[data-memo-open]");
-            }
+        let close_sheet = move |()| {
+            session.act(ResearchAction::Sheet(false));
+            focus_later("[data-memo-open]");
         };
         let toggle_section =
             { move |id: &'static str| session.act(ResearchAction::SectionToggled(id)) };

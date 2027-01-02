@@ -161,15 +161,13 @@ impl RenderRoots for PriceChart {
         let pointed = desk.read().pointed;
         let reading = desk.read().candle_reading();
         let interval = desk.read().interval_label();
-        let walk = {
-            move |event: KeyDownEvent| {
-                let step = step_of(&html::key_of(&event).to_string());
-                if step == 0 {
-                    return;
-                }
-                prevent_default();
-                desk.write().step_pointed(step);
+        let walk = move |event: KeyDownEvent| {
+            let step = step_of(&html::key_of(&event).to_string());
+            if step == 0 {
+                return;
             }
+            prevent_default();
+            desk.write().step_pointed(step);
         };
         Roots::new()
             .child(

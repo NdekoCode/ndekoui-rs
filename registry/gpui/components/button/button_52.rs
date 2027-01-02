@@ -105,13 +105,11 @@ impl RenderOnce for Button52 {
         let row_variants = row_variants_of(should_reduce_motion());
         let pop = use_presence(window, cx, has_image, pop_variants);
         let row = use_presence(window, cx, has_file_name, row_variants);
-        let remove_image = {
-            move |_| {
-                let Some(id) = image_id.clone() else {
-                    return;
-                };
-                actions.remove_file(&id);
-            }
+        let remove_image = move |_| {
+            let Some(id) = image_id.clone() else {
+                return;
+            };
+            actions.remove_file(&id);
         };
         div()
             .look(Look::new().flex().flex_col().items_center())

@@ -322,11 +322,9 @@ fn day_number_of(
             .child(number)
             .into_any_element();
     };
-    let open_day = {
-        move |_: ClickEvent| {
-            stop_propagation();
-            on_day_select.call(day);
-        }
+    let open_day = move |_: ClickEvent| {
+        stop_propagation();
+        on_day_select.call(day);
     };
     let key = day_key_of(day);
     let label = day_label_of(day, event_count);
@@ -441,11 +439,9 @@ impl RenderOnce for MonthCell {
         let more_events = all_events_for_day(&events, day);
         let on_event_create = context.on_event_create.clone();
         let on_event_select = context.on_event_select.clone();
-        let create_event_on = {
-            move |()| {
-                let start_time = at_time(day_of(day), DEFAULT_START_HOUR, 0);
-                on_event_create.call(start_time);
-            }
+        let create_event_on = move |()| {
+            let start_time = at_time(day_of(day), DEFAULT_START_HOUR, 0);
+            on_event_create.call(start_time);
         };
         let measure = move |resize: ResizeEvent| {
             if is_reference_cell {

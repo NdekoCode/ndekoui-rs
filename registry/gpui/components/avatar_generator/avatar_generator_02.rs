@@ -115,30 +115,24 @@ impl RenderOnce for AvatarGenerator02 {
         let feature = use_signal(window, cx, || FaceFeature::Hair);
         let number = use_signal(window, cx, || 1_usize);
         let current = look();
-        let change = {
-            move |next: Appearance| {
-                let before = *look.peek();
-                if before == next {
-                    return;
-                }
-                history.write().push(before);
-                look.set(next);
+        let change = move |next: Appearance| {
+            let before = *look.peek();
+            if before == next {
+                return;
+            }
+            history.write().push(before);
+            look.set(next);
+        };
+        let undo = move |_| {
+            let before = history.write().pop();
+            if let Some(before) = before {
+                look.set(before);
             }
         };
-        let undo = {
-            move |_| {
-                let before = history.write().pop();
-                if let Some(before) = before {
-                    look.set(before);
-                }
-            }
-        };
-        let draw = {
-            move |_| {
-                let next = *number.peek() + 1;
-                number.set(next);
-                change(drawn_look(next));
-            }
+        let draw = move |_| {
+            let next = *number.peek() + 1;
+            number.set(next);
+            change(drawn_look(next));
         };
         div()
             .look(cn([

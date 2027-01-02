@@ -312,13 +312,11 @@ impl RenderOnce for ColorPicker07 {
             let y = place.y as f32 * unit;
             Some(part_at(x, y))
         };
-        let paint = {
-            move |index: usize| {
-                let chosen = *color.peek();
-                picture.write()[index] = chosen;
-                let next = used(&recent.peek(), chosen);
-                recent.set(next);
-            }
+        let paint = move |index: usize| {
+            let chosen = *color.peek();
+            picture.write()[index] = chosen;
+            let next = used(&recent.peek(), chosen);
+            recent.set(next);
         };
         div()
             .look(

@@ -452,17 +452,13 @@ impl RenderOnce for FormPanel {
         let hint_id = format!("{message_id}-hint");
         let error_id = format!("{message_id}-error");
         let label_for = message_id.clone();
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                form.submit(&message_id);
-            }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            form.submit(&message_id);
         };
-        let change_team_size = {
-            move |value: Option<String>| {
-                let next_value = value.unwrap_or_default();
-                form.update_value(ContactField::TeamSize, next_value);
-            }
+        let change_team_size = move |value: Option<String>| {
+            let next_value = value.unwrap_or_default();
+            form.update_value(ContactField::TeamSize, next_value);
         };
         control::form(
             submit,

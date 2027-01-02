@@ -128,22 +128,20 @@ impl RenderOnce for InviteTile {
         let field_id = use_id(window, cx);
         let email = use_signal(window, cx, || INVITE_EMAIL.to_string());
         let is_invalid = use_signal(window, cx, || false);
-        let send = {
-            move |_: FormEvent| {
-                prevent_default();
-                let typed = email.peek().clone();
-                let trimmed = typed.trim();
-                let is_email = is_email_shaped(trimmed);
-                if !is_email {
-                    is_invalid.set(true);
-                    return;
-                }
-                is_invalid.set(false);
-                let description = format!("They can join {TEAM_NAME} from the email");
-                let options = ToastOptions::new().description(description);
-                let title = format!("Invite sent to {trimmed}");
-                toast::success(title, options);
+        let send = move |_: FormEvent| {
+            prevent_default();
+            let typed = email.peek().clone();
+            let trimmed = typed.trim();
+            let is_email = is_email_shaped(trimmed);
+            if !is_email {
+                is_invalid.set(true);
+                return;
             }
+            is_invalid.set(false);
+            let description = format!("They can join {TEAM_NAME} from the email");
+            let options = ToastOptions::new().description(description);
+            let title = format!("Invite sent to {trimmed}");
+            toast::success(title, options);
         };
         let invalid = is_invalid();
         Tile::new()
@@ -301,22 +299,20 @@ impl ExportTile {
 impl RenderOnce for ExportTile {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_exporting = use_signal(window, cx, || false);
-        let start_export = {
-            move |_: ClickEvent| {
-                is_exporting.set(true);
-                let loading = ToastContent::view(preparing_title);
-                let ready = ToastContent::view(ready_title);
-                let description = format!("Sent to {REPORT_RECIPIENT} as a PDF");
-                let success = ToastResult::new(ready).description(description);
-                let toasts = PromiseToasts::new()
-                    .loading(loading)
-                    .success(success)
-                    .finally({
-                        let is_exporting = is_exporting;
-                        move || is_exporting.set(false)
-                    });
-                toast::promise(wait_for_export(), toasts);
-            }
+        let start_export = move |_: ClickEvent| {
+            is_exporting.set(true);
+            let loading = ToastContent::view(preparing_title);
+            let ready = ToastContent::view(ready_title);
+            let description = format!("Sent to {REPORT_RECIPIENT} as a PDF");
+            let success = ToastResult::new(ready).description(description);
+            let toasts = PromiseToasts::new()
+                .loading(loading)
+                .success(success)
+                .finally({
+                    let is_exporting = is_exporting;
+                    move || is_exporting.set(false)
+                });
+            toast::promise(wait_for_export(), toasts);
         };
         let exporting = is_exporting();
         let swap_key = exporting.to_string();
@@ -514,17 +510,15 @@ impl ArchiveTile {
 impl RenderOnce for ArchiveTile {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_archived = use_signal(window, cx, || false);
-        let archive = {
-            move |_: ClickEvent| {
-                is_archived.set(true);
-                let description = format!("{} {}", ARCHIVABLE_TASK.key, ARCHIVABLE_TASK.title);
-                let undo = ToastAction::new("Undo", {
-                    let is_archived = is_archived;
-                    move |_| restore_task(is_archived)
-                });
-                let options = ToastOptions::new().description(description).action(undo);
-                toast::message("Task archived", options);
-            }
+        let archive = move |_: ClickEvent| {
+            is_archived.set(true);
+            let description = format!("{} {}", ARCHIVABLE_TASK.key, ARCHIVABLE_TASK.title);
+            let undo = ToastAction::new("Undo", {
+                let is_archived = is_archived;
+                move |_| restore_task(is_archived)
+            });
+            let options = ToastOptions::new().description(description).action(undo);
+            toast::message("Task archived", options);
         };
         let archived = is_archived();
         let swap = use_swap(window, cx, &archived, |archived: &bool| *archived);

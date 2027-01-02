@@ -39,12 +39,10 @@ impl RenderOnce for CalendarDatePicker15 {
         let four_weeks_ago = today.add_days(-WEEKS_BACK);
         let month = use_signal(window, cx, || four_weeks_ago);
         let date = use_signal(window, cx, || DaySelection::Single(Some(four_weeks_ago)));
-        let select_today = {
-            move |_: ClickEvent| {
-                let current = clock_today();
-                date.set(DaySelection::Single(Some(current)));
-                month.set(current);
-            }
+        let select_today = move |_: ClickEvent| {
+            let current = clock_today();
+            date.set(DaySelection::Single(Some(current)));
+            month.set(current);
         };
 
         div()

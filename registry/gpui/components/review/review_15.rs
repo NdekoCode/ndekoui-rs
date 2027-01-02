@@ -796,11 +796,9 @@ impl RenderOnce for GuardrailCheck {
         let words = summary_words_of(&checks);
         let sentence = summary_sentence_of(&checks);
         let message = spoken_unless(is_demonstrating, &sentence).to_string();
-        let decide = {
-            move |choice: (&'static str, GuardrailDecision)| {
-                hand_off.mark_if_focus_inside();
-                on_decide.call(choice);
-            }
+        let decide = move |choice: (&'static str, GuardrailDecision)| {
+            hand_off.mark_if_focus_inside();
+            on_decide.call(choice);
         };
         div()
             .look(
@@ -1084,17 +1082,15 @@ impl RenderOnce for GuardrailDemo {
         let timeouts = use_timeouts(window, cx);
         let (pressed, press) = use_press::<GuardrailPress>(window, cx);
         let flags_this_round = round().is_multiple_of(2);
-        let start_run = {
-            move || {
-                for step in beats_of(flags_this_round) {
-                    let apply = {
-                        let checks = checks;
-                        move || {
-                            checks.with_mut(|current| patch_checks(current, step.id, step.patch));
-                        }
-                    };
-                    timeouts.schedule(apply, step.at);
-                }
+        let start_run = move || {
+            for step in beats_of(flags_this_round) {
+                let apply = {
+                    let checks = checks;
+                    move || {
+                        checks.with_mut(|current| patch_checks(current, step.id, step.patch));
+                    }
+                };
+                timeouts.schedule(apply, step.at);
             }
         };
         let decide = use_callback(window, cx, {
@@ -1103,12 +1099,10 @@ impl RenderOnce for GuardrailDemo {
                 checks.with_mut(|current| patch_checks(current, id, patch));
             }
         });
-        let reset_demo = {
-            move || {
-                timeouts.clear_all();
-                checks.set(start_checks());
-                *round.write() += 1;
-            }
+        let reset_demo = move || {
+            timeouts.clear_all();
+            checks.set(start_checks());
+            *round.write() += 1;
         };
         let mut steps = vec![AutoplayStep::new(1300.0, start_run)];
         if flags_this_round {

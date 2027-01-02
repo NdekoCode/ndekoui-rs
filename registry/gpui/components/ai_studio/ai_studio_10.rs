@@ -209,33 +209,27 @@ impl RenderOnce for AiStudio10 {
         let current = snapshot();
         let unsure = unsure_count(&current, &checked.read());
 
-        let start_edit = {
-            move |speaker: usize| {
-                draft.set(snapshot.peek().names[speaker].clone());
-                editing.set(Some(speaker));
-            }
+        let start_edit = move |speaker: usize| {
+            draft.set(snapshot.peek().names[speaker].clone());
+            editing.set(Some(speaker));
         };
-        let stop_edit = {
-            move |speaker: usize| {
-                editing.set(None);
-                focus_on(&rename_id_of(&base.peek(), speaker));
-            }
+        let stop_edit = move |speaker: usize| {
+            editing.set(None);
+            focus_on(&rename_id_of(&base.peek(), speaker));
         };
-        let save = {
-            move |_: FormEvent| {
-                prevent_default();
-                let speaker = *editing.peek();
-                let Some(speaker) = speaker else {
-                    return;
-                };
-                let name = draft.peek().trim().to_string();
-                if !is_name_ready(&name) {
-                    return;
-                }
-                let next = renamed(&snapshot.peek(), speaker, &name);
-                snapshot.set(next);
-                stop_edit(speaker);
+        let save = move |_: FormEvent| {
+            prevent_default();
+            let speaker = *editing.peek();
+            let Some(speaker) = speaker else {
+                return;
+            };
+            let name = draft.peek().trim().to_string();
+            if !is_name_ready(&name) {
+                return;
             }
+            let next = renamed(&snapshot.peek(), speaker, &name);
+            snapshot.set(next);
+            stop_edit(speaker);
         };
 
         PanelCard::new()

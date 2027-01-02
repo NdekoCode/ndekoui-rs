@@ -681,17 +681,13 @@ impl RenderOnce for Notification24 {
         let caught_up = use_presence(window, cx, is_caught_up, row_collapse_of(reduce));
         let day_list = use_presence_list(window, cx, &days, day_key_of, PresenceMode::Sync);
         let day_rows = day_list.rows();
-        let snooze = {
-            move |(entry_id, until): (&'static str, &'static str)| {
-                let next = with_snooze(&entries.peek(), entry_id, until);
-                entries.set(next);
-            }
+        let snooze = move |(entry_id, until): (&'static str, &'static str)| {
+            let next = with_snooze(&entries.peek(), entry_id, until);
+            entries.set(next);
         };
-        let toggle_mute = {
-            move |entry_id: &'static str| {
-                let next = with_mute_toggled(&entries.peek(), entry_id);
-                entries.set(next);
-            }
+        let toggle_mute = move |entry_id: &'static str| {
+            let next = with_mute_toggled(&entries.peek(), entry_id);
+            entries.set(next);
         };
         let wake_all = move |_| {
             let next = all_awake(&entries.peek());

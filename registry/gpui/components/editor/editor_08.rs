@@ -180,14 +180,12 @@ impl RenderOnce for Editor08 {
         let share = use_signal(window, cx, || 0.0_f64);
         let active = active_at(&heights.read(), top(), share());
         let minutes = minutes_of(total_words());
-        let follow = {
-            move |event: ScrollEvent| {
-                let next_top = event.scroll_top();
-                let height = f64::from(event.scroll_height());
-                let visible = f64::from(event.client_height());
-                top.set(next_top);
-                share.set(share_of(next_top, height, visible));
-            }
+        let follow = move |event: ScrollEvent| {
+            let next_top = event.scroll_top();
+            let height = f64::from(event.scroll_height());
+            let visible = f64::from(event.client_height());
+            top.set(next_top);
+            share.set(share_of(next_top, height, visible));
         };
         div()
             .look(cn([

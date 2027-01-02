@@ -599,12 +599,10 @@ impl RenderOnce for Card08 {
                 })
                 .enabled(!is_hovered),
         );
-        let open_from_folder = {
-            move |next_is_open: bool| {
-                is_open.set(next_is_open);
-                let message = announcement_of(next_is_open);
-                announcement.set(message);
-            }
+        let open_from_folder = move |next_is_open: bool| {
+            is_open.set(next_is_open);
+            let message = announcement_of(next_is_open);
+            announcement.set(message);
         };
         let holds_demo_pose = demo.is_autoplaying() || is_hovered;
         let is_demo_fanned = is_fanned() && holds_demo_pose;

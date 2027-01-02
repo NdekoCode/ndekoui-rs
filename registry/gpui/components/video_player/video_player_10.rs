@@ -165,24 +165,20 @@ impl RenderOnce for VideoPlayer10 {
         let comments = use_signal(window, cx, first_comments);
         let draft = use_signal(window, cx, String::new);
         let is_blank = draft.read().trim().is_empty();
-        let write = {
-            move |text: String| {
-                player.pause();
-                draft.set(text);
-            }
+        let write = move |text: String| {
+            player.pause();
+            draft.set(text);
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let text = draft.peek().trim().to_string();
-                if text.is_empty() {
-                    return;
-                }
-                let at = *player.position.peek();
-                let next = with_comment(&comments.peek(), at, &text);
-                comments.set(next);
-                draft.set(String::new());
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let text = draft.peek().trim().to_string();
+            if text.is_empty() {
+                return;
             }
+            let at = *player.position.peek();
+            let next = with_comment(&comments.peek(), at, &text);
+            comments.set(next);
+            draft.set(String::new());
         };
         div().look(cn([card_look(), root_look()])).child(
             div()

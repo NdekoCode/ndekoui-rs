@@ -1076,22 +1076,18 @@ impl RenderOnce for ReviewCard {
         let field_name = field.label.to_lowercase();
         let input_id = format!("edit-{}", field.id);
         let label_for = input_id.clone();
-        let save = {
-            move || {
-                let text = draft.peek().trim().to_string();
-                if text.is_empty() {
-                    return;
-                }
-                on_edit.call((field.id, text));
+        let save = move || {
+            let text = draft.peek().trim().to_string();
+            if text.is_empty() {
+                return;
             }
+            on_edit.call((field.id, text));
         };
-        let cancel_edit = {
-            move || {
-                let editing = is_editing;
-                editing.set(false);
-                let text = draft;
-                text.set(field.value.to_string());
-            }
+        let cancel_edit = move || {
+            let editing = is_editing;
+            editing.set(false);
+            let text = draft;
+            text.set(field.value.to_string());
         };
         let handle_keys = {
             let save = save.clone();
@@ -1755,50 +1751,42 @@ impl RenderOnce for Review09 {
             move |id: &'static str| hovered_id.set(Some(id))
         });
         let leave = use_callback(window, cx, move |()| hovered_id.set(None));
-        let confirm = {
-            move |field_id: &'static str| {
-                checks.write().insert(field_id, FieldCheck::Confirmed);
-                let label = label_of(field_id);
-                notice.set(format!("{label} confirmed"));
-            }
+        let confirm = move |field_id: &'static str| {
+            checks.write().insert(field_id, FieldCheck::Confirmed);
+            let label = label_of(field_id);
+            notice.set(format!("{label} confirmed"));
         };
-        let edit = {
-            move |(field_id, value): (&'static str, String)| {
-                let label = label_of(field_id);
-                notice.set(format!("{label} changed to {value}"));
-                edits.write().insert(field_id, value);
-                checks.write().insert(field_id, FieldCheck::Edited);
-            }
+        let edit = move |(field_id, value): (&'static str, String)| {
+            let label = label_of(field_id);
+            notice.set(format!("{label} changed to {value}"));
+            edits.write().insert(field_id, value);
+            checks.write().insert(field_id, FieldCheck::Edited);
         };
-        let accept_all = {
-            move |_: ClickEvent| {
-                if !is_reviewed {
-                    return;
+        let accept_all = move |_: ClickEvent| {
+            if !is_reviewed {
+                return;
+            }
+            save_state.set(MorphState::Busy);
+            let finish = {
+                let notice = notice;
+                let save_state = save_state;
+                let total = total;
+                move || {
+                    save_state.set(MorphState::Done);
+                    let fields = count_of(total, "field", None);
+                    notice.set(format!("Saved {fields} to Payables"));
                 }
-                save_state.set(MorphState::Busy);
-                let finish = {
-                    let notice = notice;
-                    let save_state = save_state;
-                    let total = total;
-                    move || {
-                        save_state.set(MorphState::Done);
-                        let fields = count_of(total, "field", None);
-                        notice.set(format!("Saved {fields} to Payables"));
-                    }
-                };
-                timeouts.schedule(finish, SAVING_MS);
-            }
+            };
+            timeouts.schedule(finish, SAVING_MS);
         };
-        let replay = {
-            move |()| {
-                timeouts.clear_all();
-                checks.set(HashMap::new());
-                edits.set(HashMap::new());
-                hovered_id.set(None);
-                save_state.set(MorphState::Idle);
-                notice.set(String::new());
-                restart.call(());
-            }
+        let replay = move |()| {
+            timeouts.clear_all();
+            checks.set(HashMap::new());
+            edits.set(HashMap::new());
+            hovered_id.set(None);
+            save_state.set(MorphState::Idle);
+            notice.set(String::new());
+            restart.call(());
         };
         let regions = Pointing {
             active_id,

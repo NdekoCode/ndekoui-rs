@@ -359,24 +359,20 @@ impl RenderOnce for ScrubWord {
         let dial = use_hook(window, cx, || CopyValue::new(None::<Dial>));
         let is_dragging = use_signal(window, cx, || false);
         let is_held = is_dragging() || is_dialing;
-        let change = {
-            move |next: i32| {
-                let bounded = next.clamp(min, max);
-                if bounded != value {
-                    on_value_change.call(bounded);
-                }
+        let change = move |next: i32| {
+            let bounded = next.clamp(min, max);
+            if bounded != value {
+                on_value_change.call(bounded);
             }
         };
         let area = use_pointer_area(window, cx);
-        let start_dial = {
-            move |x: f64| {
-                dial.set(Some(Dial {
-                    start_x: x,
-                    start_value: value,
-                    has_moved: false,
-                }));
-                is_dragging.set(true);
-            }
+        let start_dial = move |x: f64| {
+            dial.set(Some(Dial {
+                start_x: x,
+                start_value: value,
+                has_moved: false,
+            }));
+            is_dragging.set(true);
         };
         let move_dial = {
             let change = change.clone();
@@ -400,31 +396,29 @@ impl RenderOnce for ScrubWord {
             dial.set(None);
             is_dragging.set(false);
         };
-        let step_with_keys = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event).to_string();
-                if is_decrease_key(&key) {
-                    change(value - 1);
-                }
-                if is_increase_key(&key) {
-                    change(value + 1);
-                }
-                if key == "PageDown" {
-                    change(value - PAGE_STEPS);
-                }
-                if key == "PageUp" {
-                    change(value + PAGE_STEPS);
-                }
-                if key == "Home" {
-                    change(min);
-                }
-                if key == "End" {
-                    change(max);
-                }
-                let is_handled = HANDLED_KEYS.contains(&key.as_str());
-                if is_handled {
-                    prevent_default();
-                }
+        let step_with_keys = move |event: KeyDownEvent| {
+            let key = html::key_of(&event).to_string();
+            if is_decrease_key(&key) {
+                change(value - 1);
+            }
+            if is_increase_key(&key) {
+                change(value + 1);
+            }
+            if key == "PageDown" {
+                change(value - PAGE_STEPS);
+            }
+            if key == "PageUp" {
+                change(value + PAGE_STEPS);
+            }
+            if key == "Home" {
+                change(min);
+            }
+            if key == "End" {
+                change(max);
+            }
+            let is_handled = HANDLED_KEYS.contains(&key.as_str());
+            if is_handled {
+                prevent_default();
             }
         };
         let looks = cn([word_look(), scrub_word_look(), held_of(is_held)]);
@@ -640,57 +634,45 @@ impl RenderOnce for Select53 {
         let highlights = use_signal(window, cx, || NO_HIGHLIGHTS);
         let dialing = use_signal(window, cx, || None::<DialId>);
         let announcement = use_signal(window, cx, String::new);
-        let highlight_for = {
-            move |id: WordId, value: Option<&'static str>| {
-                highlights.write().put(id, value);
-            }
+        let highlight_for = move |id: WordId, value: Option<&'static str>| {
+            highlights.write().put(id, value);
         };
-        let open_list = {
-            move |id: WordId| {
+        let open_list = move |id: WordId| {
+            open_id.set(Some(id));
+            let value = word_value_of(*rule.peek(), id);
+            highlight_for(id, Some(value));
+        };
+        let change_open = move |id: WordId, is_open: bool| {
+            if is_open {
                 open_id.set(Some(id));
-                let value = word_value_of(*rule.peek(), id);
-                highlight_for(id, Some(value));
+                return;
+            }
+            let is_this = *open_id.peek() == Some(id);
+            if is_this {
+                open_id.set(None);
             }
         };
-        let change_open = {
-            move |id: WordId, is_open: bool| {
-                if is_open {
-                    open_id.set(Some(id));
-                    return;
-                }
-                let is_this = *open_id.peek() == Some(id);
-                if is_this {
-                    open_id.set(None);
-                }
+        let set_frequency = move |value: &'static str| {
+            if is_frequency(value) {
+                rule.write().frequency = value;
             }
         };
-        let set_frequency = {
-            move |value: &'static str| {
-                if is_frequency(value) {
-                    rule.write().frequency = value;
-                }
-            }
-        };
-        let set_scope = {
-            move |value: &'static str| {
-                if is_scope(value) {
-                    rule.write().scope = value;
-                }
+        let set_scope = move |value: &'static str| {
+            if is_scope(value) {
+                rule.write().scope = value;
             }
         };
         let set_hour = { move |hour: i32| rule.write().hour = hour };
         let set_copies = { move |copies: i32| rule.write().copies = copies };
-        let pick_from_demo = {
-            move |id: WordId, value: &'static str| {
-                if id == WordId::Frequency {
-                    set_frequency(value);
-                }
-                if id == WordId::Scope {
-                    set_scope(value);
-                }
-                open_id.set(None);
-                highlight_for(id, None);
+        let pick_from_demo = move |id: WordId, value: &'static str| {
+            if id == WordId::Frequency {
+                set_frequency(value);
             }
+            if id == WordId::Scope {
+                set_scope(value);
+            }
+            open_id.set(None);
+            highlight_for(id, None);
         };
         let mut steps = vec![
             AutoplayStep::new(2400.0, move || open_list(WordId::Frequency)),
@@ -735,25 +717,21 @@ impl RenderOnce for Select53 {
             }),
         );
         let kept = use_kept_height(window, cx);
-        let choose_frequency = {
-            move |value: &'static str| {
-                if !is_frequency(value) {
-                    return;
-                }
-                set_frequency(value);
-                let next = *rule.peek();
-                announcement.set(spoken_rule_of(next));
+        let choose_frequency = move |value: &'static str| {
+            if !is_frequency(value) {
+                return;
             }
+            set_frequency(value);
+            let next = *rule.peek();
+            announcement.set(spoken_rule_of(next));
         };
-        let choose_scope = {
-            move |value: &'static str| {
-                if !is_scope(value) {
-                    return;
-                }
-                set_scope(value);
-                let next = *rule.peek();
-                announcement.set(spoken_rule_of(next));
+        let choose_scope = move |value: &'static str| {
+            if !is_scope(value) {
+                return;
             }
+            set_scope(value);
+            let next = *rule.peek();
+            announcement.set(spoken_rule_of(next));
         };
         let shown = rule();
         let shown_open_id = open_id();

@@ -135,13 +135,11 @@ impl RenderOnce for FileUpload01 {
         let label = upload_label_of(has_image);
         let swap = use_swap(window, cx, &label, |label: &&'static str| *label);
         let label_rows = swap.rows();
-        let remove_image = {
-            move |_| {
-                let Some(id) = image_id.clone() else {
-                    return;
-                };
-                actions.remove_file(&id);
-            }
+        let remove_image = move |_| {
+            let Some(id) = image_id.clone() else {
+                return;
+            };
+            actions.remove_file(&id);
         };
         div()
             .look(Look::new().flex().flex_col().items_center().gap_2())

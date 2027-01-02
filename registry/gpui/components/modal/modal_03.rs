@@ -407,15 +407,13 @@ impl RenderOnce for InviteLinkContent {
         let code_key = code_key_of(link);
         let expiry_line = expiry_line_of(expiry());
         let approval_line = approval_line_of(needs_approval());
-        let change_expiry = {
-            move |value: Option<String>| {
-                let Some(value) = value else {
-                    return;
-                };
-                let picked = expiry_matching(&value);
-                if let Some(picked) = picked {
-                    expiry.set(picked.value);
-                }
+        let change_expiry = move |value: Option<String>| {
+            let Some(value) = value else {
+                return;
+            };
+            let picked = expiry_matching(&value);
+            if let Some(picked) = picked {
+                expiry.set(picked.value);
             }
         };
         let commit_reset = move || {

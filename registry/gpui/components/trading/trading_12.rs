@@ -176,44 +176,38 @@ impl RenderOnce for Trading12 {
         let is_ready = problem.is_none();
         let percent = price.map_or(0.0, |price| percent_change_of(last, price));
         let slider_value = percent.clamp(-REACH, REACH);
-        let change_direction = {
-            move |id: String| {
-                let next = direction_from(&id);
-                direction.set(next);
-                let target = target_of(last, first_percent_of(next));
-                price_text.set(format!("{target:.2}"));
-            }
+        let change_direction = move |id: String| {
+            let next = direction_from(&id);
+            direction.set(next);
+            let target = target_of(last, first_percent_of(next));
+            price_text.set(format!("{target:.2}"));
         };
-        let slide = {
-            move |values: Vec<f64>| {
-                let percent = values.first().copied().unwrap_or(0.0);
-                let mut next = Direction::Above;
-                if percent < 0.0 {
-                    next = Direction::Below;
-                }
-                direction.set(next);
-                price_text.set(format!("{:.2}", target_of(last, percent)));
+        let slide = move |values: Vec<f64>| {
+            let percent = values.first().copied().unwrap_or(0.0);
+            let mut next = Direction::Above;
+            if percent < 0.0 {
+                next = Direction::Below;
             }
+            direction.set(next);
+            price_text.set(format!("{:.2}", target_of(last, percent)));
         };
-        let create = {
-            move |_: FormEvent| {
-                prevent_default();
-                let Some(price) = price.filter(|_| is_ready) else {
-                    return;
-                };
-                let id = next_id_of(&alerts.peek());
-                let alert = PriceAlert {
-                    id,
-                    direction: direction(),
-                    price,
-                    is_on: true,
-                };
-                alerts.write().insert(0, alert);
-                toast::success(
-                    format!("{SYMBOL}: {}", alert_words_of(&alert)),
-                    ToastOptions::new(),
-                );
-            }
+        let create = move |_: FormEvent| {
+            prevent_default();
+            let Some(price) = price.filter(|_| is_ready) else {
+                return;
+            };
+            let id = next_id_of(&alerts.peek());
+            let alert = PriceAlert {
+                id,
+                direction: direction(),
+                price,
+                is_on: true,
+            };
+            alerts.write().insert(0, alert);
+            toast::success(
+                format!("{SYMBOL}: {}", alert_words_of(&alert)),
+                ToastOptions::new(),
+            );
         };
         Panel::new()
             .look(Look::new().max_w_96())

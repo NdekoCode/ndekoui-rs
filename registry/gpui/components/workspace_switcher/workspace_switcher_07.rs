@@ -119,11 +119,9 @@ impl RenderOnce for WorkspaceSwitcher07 {
         let current = recent.read().first().copied().unwrap_or(FIRST_RECENT[0]);
         let previous = recent.read().get(1).copied();
         let rest = rest_of(&recent.read());
-        let open_workspace = {
-            move |name: &'static str| {
-                let next = moved_to_front(&recent.peek(), name);
-                recent.set(next);
-            }
+        let open_workspace = move |name: &'static str| {
+            let next = moved_to_front(&recent.peek(), name);
+            recent.set(next);
         };
         div()
             .look(Look::new().flex().w_full().max_w_72().flex_col().gap_2())

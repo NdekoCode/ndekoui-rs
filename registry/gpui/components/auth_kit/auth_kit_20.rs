@@ -95,29 +95,23 @@ impl RenderOnce for AuthKit20 {
             finish,
         );
 
-        let change_password = {
-            move |text: String| {
-                password.set(text);
-                error.set(None);
+        let change_password = move |text: String| {
+            password.set(text);
+            error.set(None);
+        };
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let problem = password_problem_of(&password.peek());
+            let is_ready = problem.is_none();
+            error.set(problem);
+            if is_ready {
+                session.set(Session::Working);
             }
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = password_problem_of(&password.peek());
-                let is_ready = problem.is_none();
-                error.set(problem);
-                if is_ready {
-                    session.set(Session::Working);
-                }
-            }
-        };
-        let expire = {
-            move |_: ClickEvent| {
-                password.set(String::new());
-                *round.write() += 1;
-                session.set(Session::Expired);
-            }
+        let expire = move |_: ClickEvent| {
+            password.set(String::new());
+            *round.write() += 1;
+            session.set(Session::Expired);
         };
 
         div()

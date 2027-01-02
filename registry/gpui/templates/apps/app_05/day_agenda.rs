@@ -101,10 +101,8 @@ impl RenderOnce for AgendaRow {
         let id = event.id;
         let is_open = store.read().open == Some(id);
         let color = CALENDARS[event.calendar].color;
-        let change = {
-            move |(is_open, _): (bool, OpenChangeReason)| {
-                act(store, |agenda| agenda.set_open(id, is_open));
-            }
+        let change = move |(is_open, _): (bool, OpenChangeReason)| {
+            act(store, |agenda| agenda.set_open(id, is_open));
         };
         div().child(
             Popover::new()

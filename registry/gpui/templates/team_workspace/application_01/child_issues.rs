@@ -398,52 +398,44 @@ impl RenderOnce for ChildIssues {
                 on_change.call(next);
             }
         };
-        let add = {
-            move || {
-                let trimmed = trimmed_of(&title.peek());
-                if trimmed.is_empty() {
-                    return;
-                }
-                let child = ChildIssue {
-                    number: next_number,
-                    title: trimmed,
-                    status: StatusId::Todo,
-                    assignee_id: None,
-                };
-                let mut next = add_items.clone();
-                next.push(child);
-                on_change.call(next);
-                title.set(String::new());
+        let add = move || {
+            let trimmed = trimmed_of(&title.peek());
+            if trimmed.is_empty() {
+                return;
+            }
+            let child = ChildIssue {
+                number: next_number,
+                title: trimmed,
+                status: StatusId::Todo,
+                assignee_id: None,
+            };
+            let mut next = add_items.clone();
+            next.push(child);
+            on_change.call(next);
+            title.set(String::new());
+        };
+        let stop_adding = move || {
+            is_adding.set(false);
+            title.set(String::new());
+        };
+        let handle_key_down = move |event: KeyDownEvent| {
+            let key = html::key_of(&event);
+            if key == WebKey::Enter {
+                prevent_default();
+                add();
+                return;
+            }
+            if key == WebKey::Escape {
+                prevent_default();
+                stop_propagation();
+                stop_adding();
             }
         };
-        let stop_adding = {
-            move || {
-                is_adding.set(false);
-                title.set(String::new());
-            }
-        };
-        let handle_key_down = {
-            move |event: KeyDownEvent| {
-                let key = html::key_of(&event);
-                if key == WebKey::Enter {
-                    prevent_default();
-                    add();
-                    return;
-                }
-                if key == WebKey::Escape {
-                    prevent_default();
-                    stop_propagation();
-                    stop_adding();
-                }
-            }
-        };
-        let handle_blur = {
-            move |_: ()| {
-                let trimmed = trimmed_of(&title.peek());
-                let is_empty = trimmed.is_empty();
-                if is_empty {
-                    stop_adding();
-                }
+        let handle_blur = move |_: ()| {
+            let trimmed = trimmed_of(&title.peek());
+            let is_empty = trimmed.is_empty();
+            if is_empty {
+                stop_adding();
             }
         };
         let add_button_look = cn([

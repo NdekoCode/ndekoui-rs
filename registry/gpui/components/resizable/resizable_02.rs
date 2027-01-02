@@ -184,13 +184,11 @@ impl RenderOnce for Resizable02 {
                 on_cleanup(move || timer.clear());
             }
         });
-        let run = {
-            move |_: ClickEvent| {
-                if down.is_collapsed(OUTPUT_PANEL) {
-                    down.toggle(OUTPUT_PANEL);
-                }
-                shown.set(1);
+        let run = move |_: ClickEvent| {
+            if down.is_collapsed(OUTPUT_PANEL) {
+                down.toggle(OUTPUT_PANEL);
             }
+            shown.set(1);
         };
         let source = SOURCES[file()];
         let toggle_label = toggle_label_of(down.is_collapsed(OUTPUT_PANEL));

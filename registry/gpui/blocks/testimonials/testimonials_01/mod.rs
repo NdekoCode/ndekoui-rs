@@ -128,11 +128,9 @@ impl RenderOnce for Testimonials01 {
             .loop_after(LOOP_AFTER_MS)
             .on_reset(start_over);
         let autoplay = use_autoplay(window, cx, demo_steps_of(press, choice), options);
-        let pick = {
-            move |picked: ThemeChoice| {
-                choice.set(picked);
-                message.set(spoken_line_of(picked));
-            }
+        let pick = move |picked: ThemeChoice| {
+            choice.set(picked);
+            message.set(spoken_line_of(picked));
         };
         let chosen = choice();
         let area = use_box(window, cx);

@@ -297,15 +297,13 @@ impl RenderOnce for Kanban07 {
                 picked.set(Vec::new());
             }
         });
-        let send = {
-            move |id: &'static str| {
-                let next = all_sent_to(&zones.peek(), &picked.peek(), id);
-                let count = count_of(picked.peek().len(), "parcel", None);
-                let stage = stage_label_of(id);
-                zones.set(next);
-                news.set(format!("{count} moved to {stage}"));
-                picked.set(Vec::new());
-            }
+        let send = move |id: &'static str| {
+            let next = all_sent_to(&zones.peek(), &picked.peek(), id);
+            let count = count_of(picked.peek().len(), "parcel", None);
+            let stage = stage_label_of(id);
+            zones.set(next);
+            news.set(format!("{count} moved to {stage}"));
+            picked.set(Vec::new());
         };
         let count = picked.read().len();
         let is_idle = count == 0;

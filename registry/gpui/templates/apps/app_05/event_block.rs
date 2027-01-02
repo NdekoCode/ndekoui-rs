@@ -170,20 +170,16 @@ impl RenderOnce for EventBlock {
         let is_open = store.read().open == Some(id);
         let is_held = store.read().is_dragged(id);
         let label = format!("{}, {}", event.title, time_span_of(&event));
-        let press = {
-            move |event: PointerEvent, grip: Grip| {
-                stop_propagation();
-                let can_drag = is_main_press(&event) && is_mouse(&event);
-                if can_drag {
-                    let (x, y) = place_of(&event);
-                    act(store, |agenda| agenda.press_event(id, grip, x, y));
-                }
+        let press = move |event: PointerEvent, grip: Grip| {
+            stop_propagation();
+            let can_drag = is_main_press(&event) && is_mouse(&event);
+            if can_drag {
+                let (x, y) = place_of(&event);
+                act(store, |agenda| agenda.press_event(id, grip, x, y));
             }
         };
-        let change = {
-            move |(is_open, _): (bool, OpenChangeReason)| {
-                act(store, |agenda| agenda.set_open(id, is_open));
-            }
+        let change = move |(is_open, _): (bool, OpenChangeReason)| {
+            act(store, |agenda| agenda.set_open(id, is_open));
         };
         html::tag()
             .look(cn([block_look(), place_style_of(&placed)]))

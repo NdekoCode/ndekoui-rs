@@ -59,15 +59,13 @@ impl RenderOnce for CommentComposer {
         let me = current_user();
         let trimmed = trimmed_of(&body.read());
         let can_send = !trimmed.is_empty();
-        let submit = {
-            move || {
-                let text = trimmed_of(&body.peek());
-                if text.is_empty() {
-                    return;
-                }
-                on_submit.call(text);
-                body.set(String::new());
+        let submit = move || {
+            let text = trimmed_of(&body.peek());
+            if text.is_empty() {
+                return;
             }
+            on_submit.call(text);
+            body.set(String::new());
         };
         let handle_submit = {
             let submit = submit.clone();

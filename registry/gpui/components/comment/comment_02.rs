@@ -476,147 +476,129 @@ impl RenderOnce for Comment02 {
         );
         let rows = list.rows();
         let popup = use_presence(window, cx, shows_suggestions, popup_motion);
-        let read_query = {
-            move |text: &str, caret: usize| {
-                query.set(mention_query_before(text, caret));
-                active_index.set(0);
-            }
+        let read_query = move |text: &str, caret: usize| {
+            query.set(mention_query_before(text, caret));
+            active_index.set(0);
         };
-        let apply = {
-            move |edit: TextEdit, mark: String| {
-                body.set(edit.value.clone());
-                read_query(&edit.value, edit.caret);
-                place_caret(&mark, &edit.value, edit.caret);
-            }
+        let apply = move |edit: TextEdit, mark: String| {
+            body.set(edit.value.clone());
+            read_query(&edit.value, edit.caret);
+            place_caret(&mark, &edit.value, edit.caret);
         };
         let pick_mark = field_mark.clone();
-        let pick = {
-            move |person: Person| {
-                let Some(current) = query.peek().clone() else {
-                    return;
-                };
-                let mark = pick_mark.clone();
-                spawn({
-                    let apply = apply;
-                    let body = body;
-                    async move {
-                        let mention = format!("{MENTION_TRIGGER}{} ", person.name);
-                        let text = body.peek().clone();
-                        let caret = caret_of(mark.clone(), text.clone()).await;
-                        let edit = inserted_at(&text, current.start, caret, &mention);
-                        apply(edit, mark);
-                    }
-                });
-            }
+        let pick = move |person: Person| {
+            let Some(current) = query.peek().clone() else {
+                return;
+            };
+            let mark = pick_mark.clone();
+            spawn({
+                let apply = apply;
+                let body = body;
+                async move {
+                    let mention = format!("{MENTION_TRIGGER}{} ", person.name);
+                    let text = body.peek().clone();
+                    let caret = caret_of(mark.clone(), text.clone()).await;
+                    let edit = inserted_at(&text, current.start, caret, &mention);
+                    apply(edit, mark);
+                }
+            });
         };
         let start_mark = field_mark.clone();
-        let start_mention = {
-            move |_| {
-                let mark = start_mark.clone();
-                spawn({
-                    let apply = apply;
-                    let body = body;
-                    async move {
-                        let text = body.peek().clone();
-                        let caret = caret_of(mark.clone(), text.clone()).await;
-                        let trigger = trigger_for(&text, caret);
-                        let edit = inserted_at(&text, caret, caret, &trigger);
-                        apply(edit, mark);
-                    }
-                });
-            }
-        };
-        let send = {
-            move || {
-                if !can_send {
-                    return;
+        let start_mention = move |_| {
+            let mark = start_mark.clone();
+            spawn({
+                let apply = apply;
+                let body = body;
+                async move {
+                    let text = body.peek().clone();
+                    let caret = caret_of(mark.clone(), text.clone()).await;
+                    let trigger = trigger_for(&text, caret);
+                    let edit = inserted_at(&text, caret, caret, &trigger);
+                    apply(edit, mark);
                 }
-                let trimmed = body.peek().trim().to_string();
-                let comment = draft_comment_of(&trimmed);
-                comments.write().push(comment);
-                body.set(String::new());
-                query.set(None);
+            });
+        };
+        let send = move || {
+            if !can_send {
+                return;
             }
+            let trimmed = body.peek().trim().to_string();
+            let comment = draft_comment_of(&trimmed);
+            comments.write().push(comment);
+            body.set(String::new());
+            query.set(None);
         };
         let pick_highlighted = pick.clone();
-        let handle_suggestion_key = {
-            move |event: &KeyDownEvent| -> bool {
-                let count = suggestions.len();
-                let current = highlighted as isize;
-                let key = html::key_of(event);
-                if key == WebKey::ArrowDown {
-                    prevent_default();
-                    active_index.set(wrapped_index(current + 1, count));
-                    return true;
-                }
-                if key == WebKey::ArrowUp {
-                    prevent_default();
-                    active_index.set(wrapped_index(current - 1, count));
-                    return true;
-                }
-                let is_pick_key = key == WebKey::Enter || key == WebKey::Tab;
-                if is_pick_key {
-                    prevent_default();
-                    if let Some(person) = suggestions.get(highlighted) {
-                        pick_highlighted(*person);
-                    }
-                    return true;
-                }
-                if key == WebKey::Escape {
-                    prevent_default();
-                    stop_propagation();
-                    query.set(None);
-                    return true;
-                }
-                false
+        let handle_suggestion_key = move |event: &KeyDownEvent| -> bool {
+            let count = suggestions.len();
+            let current = highlighted as isize;
+            let key = html::key_of(event);
+            if key == WebKey::ArrowDown {
+                prevent_default();
+                active_index.set(wrapped_index(current + 1, count));
+                return true;
             }
+            if key == WebKey::ArrowUp {
+                prevent_default();
+                active_index.set(wrapped_index(current - 1, count));
+                return true;
+            }
+            let is_pick_key = key == WebKey::Enter || key == WebKey::Tab;
+            if is_pick_key {
+                prevent_default();
+                if let Some(person) = suggestions.get(highlighted) {
+                    pick_highlighted(*person);
+                }
+                return true;
+            }
+            if key == WebKey::Escape {
+                prevent_default();
+                stop_propagation();
+                query.set(None);
+                return true;
+            }
+            false
         };
-        let handle_key_down = {
-            move |event: KeyDownEvent| {
-                if shows_suggestions {
-                    let is_handled = handle_suggestion_key(&event);
-                    if is_handled {
-                        return;
-                    }
+        let handle_key_down = move |event: KeyDownEvent| {
+            if shows_suggestions {
+                let is_handled = handle_suggestion_key(&event);
+                if is_handled {
+                    return;
                 }
-                let modifiers = event.keystroke.modifiers;
-                let is_command = modifiers.platform || modifiers.control;
-                let is_send_key = is_command && html::key_of(&event) == WebKey::Enter;
-                if is_send_key {
-                    prevent_default();
-                    send();
-                }
+            }
+            let modifiers = event.keystroke.modifiers;
+            let is_command = modifiers.platform || modifiers.control;
+            let is_send_key = is_command && html::key_of(&event) == WebKey::Enter;
+            if is_send_key {
+                prevent_default();
+                send();
             }
         };
         let input_mark = field_mark.clone();
-        let handle_input = {
-            move |event: FormEvent| {
-                let text = event.value();
-                body.set(text.clone());
-                let mark = input_mark.clone();
-                spawn({
-                    let read_query = read_query;
-                    async move {
-                        let caret = caret_of(mark, text.clone()).await;
-                        read_query(&text, caret);
-                    }
-                });
-            }
+        let handle_input = move |event: FormEvent| {
+            let text = event.value();
+            body.set(text.clone());
+            let mark = input_mark.clone();
+            spawn({
+                let read_query = read_query;
+                async move {
+                    let caret = caret_of(mark, text.clone()).await;
+                    read_query(&text, caret);
+                }
+            });
         };
         let select_mark = field_mark.clone();
-        let handle_select = {
-            move |_| {
-                let mark = select_mark.clone();
-                spawn({
-                    let body = body;
-                    let query = query;
-                    async move {
-                        let text = body.peek().clone();
-                        let caret = caret_of(mark, text.clone()).await;
-                        query.set(mention_query_before(&text, caret));
-                    }
-                });
-            }
+        let handle_select = move |_| {
+            let mark = select_mark.clone();
+            spawn({
+                let body = body;
+                let query = query;
+                async move {
+                    let text = body.peek().clone();
+                    let caret = caret_of(mark, text.clone()).await;
+                    query.set(mention_query_before(&text, caret));
+                }
+            });
         };
         let field_looks = cn([
             field_box_look(),

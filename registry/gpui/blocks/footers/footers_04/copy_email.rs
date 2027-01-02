@@ -137,21 +137,19 @@ impl RenderOnce for CopyEmail {
         ]);
         let text = tooltip_label_of(is_copied());
         let text_2 = text_when(is_copied(), "Email address copied");
-        let copy_email = {
-            move |_| {
-                spawn({
-                    let email = email;
-                    let is_copied = is_copied;
-                    async move {
-                        let has_written = write_text(email.to_string()).await;
-                        if !has_written {
-                            is_copied.set(false);
-                            return;
-                        }
-                        is_copied.set(true);
+        let copy_email = move |_| {
+            spawn({
+                let email = email;
+                let is_copied = is_copied;
+                async move {
+                    let has_written = write_text(email.to_string()).await;
+                    if !has_written {
+                        is_copied.set(false);
+                        return;
                     }
-                });
-            }
+                    is_copied.set(true);
+                }
+            });
         };
         use_cleanup_effect(window, cx, move || {
             if !is_copied() {

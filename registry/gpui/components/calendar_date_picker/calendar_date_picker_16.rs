@@ -65,30 +65,26 @@ impl RenderOnce for CalendarDatePicker16 {
         let month = use_signal(window, cx, || today);
         let date = use_signal(window, cx, || DaySelection::Single(Some(today)));
         let input_value = use_signal(window, cx, || today.iso_string());
-        let select_day = {
-            move |next: DaySelection| {
-                let day = day_of(&next);
-                let Some(day) = day else {
-                    input_value.set(String::new());
-                    date.set(DaySelection::Single(None));
-                    return;
-                };
-                date.set(DaySelection::Single(Some(day)));
-                month.set(day);
-                input_value.set(day.iso_string());
-            }
+        let select_day = move |next: DaySelection| {
+            let day = day_of(&next);
+            let Some(day) = day else {
+                input_value.set(String::new());
+                date.set(DaySelection::Single(None));
+                return;
+            };
+            date.set(DaySelection::Single(Some(day)));
+            month.set(day);
+            input_value.set(day.iso_string());
         };
-        let type_date = {
-            move |value: String| {
-                let typed = CalendarDate::parse_iso(&value);
-                input_value.set(value);
-                let Some(typed) = typed else {
-                    date.set(DaySelection::Single(None));
-                    return;
-                };
-                date.set(DaySelection::Single(Some(typed)));
-                month.set(typed);
-            }
+        let type_date = move |value: String| {
+            let typed = CalendarDate::parse_iso(&value);
+            input_value.set(value);
+            let Some(typed) = typed else {
+                date.set(DaySelection::Single(None));
+                return;
+            };
+            date.set(DaySelection::Single(Some(typed)));
+            month.set(typed);
         };
 
         div()

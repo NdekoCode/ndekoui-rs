@@ -130,34 +130,26 @@ impl RenderOnce for Pagination12 {
         let next_page = current + 1;
         let is_first_page = current == FIRST_PAGE;
         let is_last_page = current == TOTAL_PAGES;
-        let show_page = {
-            move |page: i64| {
-                let target = clamp_page(page);
-                current_page.set(target);
-                typed_page.set(target.to_string());
-            }
+        let show_page = move |page: i64| {
+            let target = clamp_page(page);
+            current_page.set(target);
+            typed_page.set(target.to_string());
         };
-        let go_to_page = {
-            move |_: ClickEvent, page: i64| {
-                prevent_default();
-                show_page(page);
-            }
+        let go_to_page = move |_: ClickEvent, page: i64| {
+            prevent_default();
+            show_page(page);
         };
-        let commit_typed_page = {
-            move || {
-                let typed = typed_page();
-                let Some(requested_page) = leading_integer_of(&typed) else {
-                    typed_page.set(current.to_string());
-                    return;
-                };
-                show_page(requested_page);
-            }
+        let commit_typed_page = move || {
+            let typed = typed_page();
+            let Some(requested_page) = leading_integer_of(&typed) else {
+                typed_page.set(current.to_string());
+                return;
+            };
+            show_page(requested_page);
         };
-        let go_to_typed_page = {
-            move |_: FormEvent| {
-                prevent_default();
-                commit_typed_page();
-            }
+        let go_to_typed_page = move |_: FormEvent| {
+            prevent_default();
+            commit_typed_page();
         };
         div()
             .look(

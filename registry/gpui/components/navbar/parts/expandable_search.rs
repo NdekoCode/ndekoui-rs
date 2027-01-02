@@ -189,22 +189,18 @@ impl RenderOnce for OpenSearch {
         } = self;
 
         let presence = use_row_presence(window, cx, presence, FADE_VARIANTS);
-        let close_on_escape = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event) != WebKey::Escape {
-                    return;
-                }
-                should_restore_focus.set(true);
-                query.set(String::new());
-                is_open.set(false);
+        let close_on_escape = move |event: KeyDownEvent| {
+            if html::key_of(&event) != WebKey::Escape {
+                return;
             }
+            should_restore_focus.set(true);
+            query.set(String::new());
+            is_open.set(false);
         };
-        let close_when_empty = {
-            move |_: ()| {
-                let is_empty = query.read().trim().is_empty();
-                if is_empty {
-                    is_open.set(false);
-                }
+        let close_when_empty = move |_: ()| {
+            let is_empty = query.read().trim().is_empty();
+            if is_empty {
+                is_open.set(false);
             }
         };
         div()

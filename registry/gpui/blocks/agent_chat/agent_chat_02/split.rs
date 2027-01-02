@@ -115,36 +115,32 @@ impl RenderOnce for ResizeHandle {
         } = self;
 
         let dragged = use_hook(window, cx, || CopyValue::new(None::<f64>));
-        let start_drag = {
-            move |_: PointerEvent| {
-                dragged.set(Some(split));
-            }
+        let start_drag = move |_: PointerEvent| {
+            dragged.set(Some(split));
         };
-        let drag = {
-            move |event: PointerEvent| {
-                let is_dragging = dragged.cloned().is_some();
-                if !is_dragging {
-                    return;
-                }
-                let client_x = event.client_coordinates().x;
-                let element = container.cloned();
-                spawn({
-                    let dragged = dragged;
-                    let on_drag = on_drag.clone();
-                    async move {
-                        let Some(percent) = percent_of(element, client_x).await else {
-                            return;
-                        };
-                        let is_still_dragging = dragged.cloned().is_some();
-                        if !is_still_dragging {
-                            return;
-                        }
-                        let next = bounded(percent);
-                        dragged.set(Some(next));
-                        on_drag.call(next);
-                    }
-                });
+        let drag = move |event: PointerEvent| {
+            let is_dragging = dragged.cloned().is_some();
+            if !is_dragging {
+                return;
             }
+            let client_x = event.client_coordinates().x;
+            let element = container.cloned();
+            spawn({
+                let dragged = dragged;
+                let on_drag = on_drag.clone();
+                async move {
+                    let Some(percent) = percent_of(element, client_x).await else {
+                        return;
+                    };
+                    let is_still_dragging = dragged.cloned().is_some();
+                    if !is_still_dragging {
+                        return;
+                    }
+                    let next = bounded(percent);
+                    dragged.set(Some(next));
+                    on_drag.call(next);
+                }
+            });
         };
         let end_drag = {
             let on_split_change = on_split_change.clone();

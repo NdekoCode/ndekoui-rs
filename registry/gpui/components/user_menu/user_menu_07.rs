@@ -173,11 +173,9 @@ impl RenderOnce for UserMenu07 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let plan = use_signal(window, cx, || Plan::Starter);
         let is_starter = plan() == Plan::Starter;
-        let upgrade = {
-            move |_: ClickEvent| {
-                plan.set(Plan::Team);
-                toast::success("You are now on the Team plan", ToastOptions::new());
-            }
+        let upgrade = move |_: ClickEvent| {
+            plan.set(Plan::Team);
+            toast::success("You are now on the Team plan", ToastOptions::new());
         };
         FaceStage::new().child(
             Popover::new()

@@ -88,40 +88,30 @@ impl RenderOnce for AgentOps06 {
         ]);
         let selected_id = state.selected_id.clone();
         let act = { move |action: WebhookAction| session.act(action) };
-        let select = {
-            move |id: String| {
-                session.act(WebhookAction::Selected(id));
-                focus_later("[data-back]");
-            }
+        let select = move |id: String| {
+            session.act(WebhookAction::Selected(id));
+            focus_later("[data-back]");
         };
-        let back = {
-            move |_: ()| {
-                session.act(WebhookAction::Back);
-                let selector = format!("[data-endpoint=\"{selected_id}\"]");
-                focus_later(&selector);
-            }
+        let back = move |_: ()| {
+            session.act(WebhookAction::Back);
+            let selector = format!("[data-endpoint=\"{selected_id}\"]");
+            focus_later(&selector);
         };
-        let retry = {
-            move |id: &'static str| {
-                session.act(WebhookAction::Retry(id));
-                let retried = {
-                    let session = session;
-                    move || session.act(WebhookAction::Retried(id))
-                };
-                timeouts.schedule(retried, u64::from(RETRY_MS));
-            }
+        let retry = move |id: &'static str| {
+            session.act(WebhookAction::Retry(id));
+            let retried = {
+                let session = session;
+                move || session.act(WebhookAction::Retried(id))
+            };
+            timeouts.schedule(retried, u64::from(RETRY_MS));
         };
-        let open_form = {
-            move |_: ()| {
-                session.act(WebhookAction::FormOpened);
-                focus_later("[data-form-first]");
-            }
+        let open_form = move |_: ()| {
+            session.act(WebhookAction::FormOpened);
+            focus_later("[data-form-first]");
         };
-        let close_form = {
-            move |_: ()| {
-                session.act(WebhookAction::FormClosed);
-                focus_later("[data-add-endpoint]");
-            }
+        let close_form = move |_: ()| {
+            session.act(WebhookAction::FormClosed);
+            focus_later("[data-add-endpoint]");
         };
 
         ClockGate::new().is_active(session.is_in_view()).child(

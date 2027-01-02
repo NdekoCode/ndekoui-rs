@@ -956,11 +956,9 @@ impl RenderOnce for SecretDemo {
         let round = use_signal(window, cx, || 0_u32);
         let card = use_secret_request_handle(window, cx);
         let (pressed, press) = use_press::<SecretRequestPress>(window, cx);
-        let reset_demo = {
-            move || {
-                value.set(String::new());
-                *round.write() += 1;
-            }
+        let reset_demo = move || {
+            value.set(String::new());
+            *round.write() += 1;
         };
         let wrong_typing = TypingOptions {
             start_after: 1400.0,

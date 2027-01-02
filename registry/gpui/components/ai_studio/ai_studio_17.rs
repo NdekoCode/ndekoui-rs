@@ -412,12 +412,10 @@ impl RenderOnce for AiStudio17 {
         let schema = schema_of(&current);
         let reply = reply_of(&picked.read());
         let findings = findings_of(&current, reply);
-        let change = {
-            move |next: FieldRow| {
-                for field in fields.write().iter_mut() {
-                    if field.id == next.id {
-                        *field = next.clone();
-                    }
+        let change = move |next: FieldRow| {
+            for field in fields.write().iter_mut() {
+                if field.id == next.id {
+                    *field = next.clone();
                 }
             }
         };

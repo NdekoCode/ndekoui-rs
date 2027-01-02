@@ -130,11 +130,9 @@ impl RenderOnce for App15 {
         let has_picked = office.read().has_picked;
         let present = office.read().present_text();
         let message = office.read().spoken.clone();
-        let choose = {
-            move |id: String| {
-                tab.set(id);
-                office.write().close();
-            }
+        let choose = move |id: String| {
+            tab.set(id);
+            office.write().close();
         };
         html::tag()
             .look(

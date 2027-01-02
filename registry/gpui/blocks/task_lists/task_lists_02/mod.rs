@@ -495,25 +495,21 @@ impl RenderOnce for TaskLists02 {
         let panes = use_swap(window, cx, &pane, pane_key_of);
         let pane_rows = panes.rows();
 
-        let apply_status = {
-            move |numbers: Vec<u32>, status: StatusId| {
-                let moving = moving_of(&tasks.peek(), &numbers, status);
-                for (number, previous) in moving {
-                    placement.hold(number, previous);
-                }
-                let change = move |task: &mut Task| task.status = status;
-                tasks.with_mut(|current| {
-                    *current = patched_where(current, &numbers, change);
-                });
+        let apply_status = move |numbers: Vec<u32>, status: StatusId| {
+            let moving = moving_of(&tasks.peek(), &numbers, status);
+            for (number, previous) in moving {
+                placement.hold(number, previous);
             }
+            let change = move |task: &mut Task| task.status = status;
+            tasks.with_mut(|current| {
+                *current = patched_where(current, &numbers, change);
+            });
         };
-        let apply_priority = {
-            move |numbers: Vec<u32>, priority: PriorityId| {
-                let change = move |task: &mut Task| task.priority = priority;
-                tasks.with_mut(|current| {
-                    *current = patched_where(current, &numbers, change);
-                });
-            }
+        let apply_priority = move |numbers: Vec<u32>, priority: PriorityId| {
+            let change = move |task: &mut Task| task.priority = priority;
+            tasks.with_mut(|current| {
+                *current = patched_where(current, &numbers, change);
+            });
         };
         let targets_from = {
             let selected_now = shown_selected.clone();
@@ -584,16 +580,14 @@ impl RenderOnce for TaskLists02 {
             apply_priority(bar_priority_targets.clone(), priority);
         };
         let bar_assignee_targets = shown_selected.clone();
-        let bar_assignee = {
-            move |(person_id, is_included): (&'static str, bool)| {
-                let change = move |task: &mut Task| {
-                    task.assignee_ids = toggled_ids(&task.assignee_ids, person_id, is_included);
-                };
-                let numbers = &bar_assignee_targets;
-                tasks.with_mut(|current| {
-                    *current = patched_where(current, numbers, change);
-                });
-            }
+        let bar_assignee = move |(person_id, is_included): (&'static str, bool)| {
+            let change = move |task: &mut Task| {
+                task.assignee_ids = toggled_ids(&task.assignee_ids, person_id, is_included);
+            };
+            let numbers = &bar_assignee_targets;
+            tasks.with_mut(|current| {
+                *current = patched_where(current, numbers, change);
+            });
         };
         let clear_selection = move |()| selected_ids.set(Vec::new());
         let toggle_collapsed = EventHandler::new({
@@ -624,12 +618,10 @@ impl RenderOnce for TaskLists02 {
             }
         });
         let cancel_draft = EventHandler::new(move |()| draft_status.set(None));
-        let toggle_filter = {
-            move |(key, value, is_included): (FilterKey, &'static str, bool)| {
-                filters.with_mut(|current| {
-                    *current = toggled_filters(current, key, value, is_included);
-                });
-            }
+        let toggle_filter = move |(key, value, is_included): (FilterKey, &'static str, bool)| {
+            filters.with_mut(|current| {
+                *current = toggled_filters(current, key, value, is_included);
+            });
         };
         let clear_filters = EventHandler::new({
             move |()| {

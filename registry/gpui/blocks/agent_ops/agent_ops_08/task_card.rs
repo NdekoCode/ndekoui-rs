@@ -207,23 +207,19 @@ impl RenderOnce for Approval {
         let note = use_signal(window, cx, String::new);
         let approve_look = pressed_solid_of(is_approve_pressed);
         let field_id = note_id.clone();
-        let ask = {
-            move |_| {
-                is_asking.set(true);
-                focus_field(&field_id);
-            }
+        let ask = move |_| {
+            is_asking.set(true);
+            focus_field(&field_id);
         };
-        let send_back = {
-            move |_: FormEvent| {
-                prevent_default();
-                let Some(on_send_back) = on_send_back.clone() else {
-                    return;
-                };
-                let text = note();
-                let trimmed = text.trim();
-                let note_text = trimmed.to_string();
-                on_send_back.call((task_id, note_text));
-            }
+        let send_back = move |_: FormEvent| {
+            prevent_default();
+            let Some(on_send_back) = on_send_back.clone() else {
+                return;
+            };
+            let text = note();
+            let trimmed = text.trim();
+            let note_text = trimmed.to_string();
+            on_send_back.call((task_id, note_text));
         };
         div()
             .look(approval_look())

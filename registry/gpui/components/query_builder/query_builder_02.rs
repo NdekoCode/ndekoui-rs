@@ -198,62 +198,46 @@ impl RenderOnce for QueryBuilder02 {
         let query = use_signal(window, cx, || first);
         let id = use_id(window, cx);
         let field_id = use_signal(window, cx, || id);
-        let open = {
-            move |id: usize| {
-                let next = library.peek().query_of(id);
-                library.write().current = id;
-                library.write().stop_naming();
-                query.set(next);
-            }
+        let open = move |id: usize| {
+            let next = library.peek().query_of(id);
+            library.write().current = id;
+            library.write().stop_naming();
+            query.set(next);
         };
-        let save = {
-            move |_: ClickEvent| {
-                let next = query.peek().clone();
-                library.write().update(next);
-            }
+        let save = move |_: ClickEvent| {
+            let next = query.peek().clone();
+            library.write().update(next);
         };
-        let start_naming = {
-            move |_: ClickEvent| {
-                library.write().is_naming = true;
-                focus_on(&field_id.peek());
-            }
+        let start_naming = move |_: ClickEvent| {
+            library.write().is_naming = true;
+            focus_on(&field_id.peek());
         };
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let next = query.peek().clone();
-                let is_saved = library.write().save_as(next);
-                if is_saved {
-                    focus_on(&opener_id_of(&field_id.peek()));
-                }
-            }
-        };
-        let cancel = {
-            move || {
-                library.write().stop_naming();
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let next = query.peek().clone();
+            let is_saved = library.write().save_as(next);
+            if is_saved {
                 focus_on(&opener_id_of(&field_id.peek()));
             }
         };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                if html::key_of(&event) == WebKey::Escape {
-                    cancel();
-                }
+        let cancel = move || {
+            library.write().stop_naming();
+            focus_on(&opener_id_of(&field_id.peek()));
+        };
+        let press_key = move |event: KeyDownEvent| {
+            if html::key_of(&event) == WebKey::Escape {
+                cancel();
             }
         };
-        let remove = {
-            move |_: ClickEvent| {
-                let next = library.write().remove_current();
-                let query_left = library.peek().query_of(next);
-                query.set(query_left);
-            }
+        let remove = move |_: ClickEvent| {
+            let next = library.write().remove_current();
+            let query_left = library.peek().query_of(next);
+            query.set(query_left);
         };
-        let undo_changes = {
-            move |_: ClickEvent| {
-                let current = library.peek().current;
-                let before = library.peek().query_of(current);
-                query.set(before);
-            }
+        let undo_changes = move |_: ClickEvent| {
+            let current = library.peek().current;
+            let before = library.peek().query_of(current);
+            query.set(before);
         };
         div()
             .look(cn([card_look(), Look::new().max_w(rems(42.0))]))

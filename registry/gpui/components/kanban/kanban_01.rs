@@ -215,11 +215,9 @@ impl RenderOnce for Kanban01 {
         let on_drop = use_callback(window, cx, {
             move |landing: Landing| last.set(Some(landing))
         });
-        let undo = {
-            move |_: ClickEvent| {
-                if let Some(landing) = std::mem::take(&mut *last.write()) {
-                    zones.set(landing.before);
-                }
+        let undo = move |_: ClickEvent| {
+            if let Some(landing) = std::mem::take(&mut *last.write()) {
+                zones.set(landing.before);
             }
         };
         let ready_text = ready_text_of(&zones.read());

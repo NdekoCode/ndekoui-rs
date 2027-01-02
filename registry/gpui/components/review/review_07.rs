@@ -1342,74 +1342,66 @@ impl RenderOnce for Review07 {
         let strategies_presence = use_presence(window, cx, shows_strategies, STRATEGIES_FADE);
         let labels = apply_labels_of(current_strategy);
         let strategy_value = strategy_value_of(current_strategy);
-        let change_strategy = {
-            move |value: String| {
-                let next = strategy_from(&value);
-                strategy.set(next);
-                restore_id.set(None);
-                apply_state.set(MorphState::Idle);
-                let line = preview_line_of(next, feature_count);
-                notice.set(line);
-            }
+        let change_strategy = move |value: String| {
+            let next = strategy_from(&value);
+            strategy.set(next);
+            restore_id.set(None);
+            apply_state.set(MorphState::Idle);
+            let line = preview_line_of(next, feature_count);
+            notice.set(line);
         };
         let apply_history = history.clone();
-        let apply = {
-            move |_: ClickEvent| {
-                if !is_previewing {
-                    return;
-                }
-                apply_state.set(MorphState::Busy);
-                let current = apply_history.clone();
-                let finish = {
-                    let apply_state = apply_state;
-                    let current_strategy = current_strategy;
-                    let is_integrated = is_integrated;
-                    let notice = notice;
-                    let own_history = own_history;
-                    let strategy = strategy;
-                    move || {
-                        let applied = applied_history_of(&current, current_strategy);
-                        own_history.set(Some(applied));
-                        apply_state.set(MorphState::Done);
-                        is_integrated.set(true);
-                        strategy.set(Strategy::Current);
-                        let verb = strategy_verb_of(current_strategy);
-                        notice.set(format!("Applied the {verb}: coder/flat-fee is in main"));
-                    }
-                };
-                timeouts.schedule(finish, APPLYING_MS);
+        let apply = move |_: ClickEvent| {
+            if !is_previewing {
+                return;
             }
+            apply_state.set(MorphState::Busy);
+            let current = apply_history.clone();
+            let finish = {
+                let apply_state = apply_state;
+                let current_strategy = current_strategy;
+                let is_integrated = is_integrated;
+                let notice = notice;
+                let own_history = own_history;
+                let strategy = strategy;
+                move || {
+                    let applied = applied_history_of(&current, current_strategy);
+                    own_history.set(Some(applied));
+                    apply_state.set(MorphState::Done);
+                    is_integrated.set(true);
+                    strategy.set(Strategy::Current);
+                    let verb = strategy_verb_of(current_strategy);
+                    notice.set(format!("Applied the {verb}: coder/flat-fee is in main"));
+                }
+            };
+            timeouts.schedule(finish, APPLYING_MS);
         };
         let ask_restore =
             Callback::new(move |commit_id: &'static str| restore_id.set(Some(commit_id)));
         let restore_history = history.clone();
-        let confirm_restore = {
-            move |()| {
-                let id = restore_id();
-                if id.is_none() {
-                    return;
-                }
-                let later = later_commits_of(&restore_history, id);
-                let kept_commits = kept_after_restore(&restore_history, &later);
-                own_history.set(Some(kept_commits));
-                restore_id.set(None);
-                let moved = count_of(later.len(), "commit", None);
-                notice.set(format!(
-                    "Restored coder/flat-fee. {moved} kept on backup/flat-fee"
-                ));
+        let confirm_restore = move |()| {
+            let id = restore_id();
+            if id.is_none() {
+                return;
             }
+            let later = later_commits_of(&restore_history, id);
+            let kept_commits = kept_after_restore(&restore_history, &later);
+            own_history.set(Some(kept_commits));
+            restore_id.set(None);
+            let moved = count_of(later.len(), "commit", None);
+            notice.set(format!(
+                "Restored coder/flat-fee. {moved} kept on backup/flat-fee"
+            ));
         };
-        let replay = {
-            move |()| {
-                timeouts.clear_all();
-                own_history.set(None);
-                strategy.set(Strategy::Current);
-                apply_state.set(MorphState::Idle);
-                restore_id.set(None);
-                is_integrated.set(false);
-                notice.set(String::new());
-                restart.call(());
-            }
+        let replay = move |()| {
+            timeouts.clear_all();
+            own_history.set(None);
+            strategy.set(Strategy::Current);
+            apply_state.set(MorphState::Idle);
+            restore_id.set(None);
+            is_integrated.set(false);
+            notice.set(String::new());
+            restart.call(());
         };
         div()
             .look(cn([

@@ -808,70 +808,62 @@ impl RenderOnce for Subtask08 {
         let transition = travel_of(reduce);
         let signature = signature_of(&items.read());
         slide.follow(&signature, &transition, reduce);
-        let add_item = {
-            move |title: String, group: OpenGroup, person_id: &'static str| {
-                let number = *added_count.peek() + 1;
-                added_count.set(number);
-                let id = format!("live-{number}");
-                let item = LiveItem {
-                    id: id.clone(),
-                    title,
-                    group,
-                    added_by: person_id,
-                    is_done: false,
-                    done_by: None,
-                    done_order: 0,
-                };
-                let mut next = items.peek().clone();
-                next.push(item);
-                items.set(with_cap(next));
-                typing.set(None);
-                fresh_id.set(Some(id));
-                timeouts.schedule(
-                    {
-                        let fresh_id = fresh_id;
-                        move || fresh_id.set(None)
-                    },
-                    FRESH_FOR_MS,
-                );
-            }
+        let add_item = move |title: String, group: OpenGroup, person_id: &'static str| {
+            let number = *added_count.peek() + 1;
+            added_count.set(number);
+            let id = format!("live-{number}");
+            let item = LiveItem {
+                id: id.clone(),
+                title,
+                group,
+                added_by: person_id,
+                is_done: false,
+                done_by: None,
+                done_order: 0,
+            };
+            let mut next = items.peek().clone();
+            next.push(item);
+            items.set(with_cap(next));
+            typing.set(None);
+            fresh_id.set(Some(id));
+            timeouts.schedule(
+                {
+                    let fresh_id = fresh_id;
+                    move || fresh_id.set(None)
+                },
+                FRESH_FOR_MS,
+            );
         };
-        let set_ticked = {
-            move |id: &str, person_id: &'static str| {
-                let order = *tick_count.peek() + 1;
-                tick_count.set(order);
-                let next = with_ticked(&items.peek(), id, person_id, order);
-                items.set(next);
-            }
+        let set_ticked = move |id: &str, person_id: &'static str| {
+            let order = *tick_count.peek() + 1;
+            tick_count.set(order);
+            let next = with_ticked(&items.peek(), id, person_id, order);
+            items.set(next);
         };
-        let toggle_from_person = {
-            move |id: String| {
-                let item = item_by_id(&items.peek(), &id);
-                set_ticked(&id, CURRENT_USER_ID);
-                let Some(item) = item else {
-                    return;
-                };
-                if item.is_done {
-                    announcement.set(format!("{} is open again", item.title));
-                    return;
-                }
-                announcement.set(format!("{} moved to Done", item.title));
+        let toggle_from_person = move |id: String| {
+            let item = item_by_id(&items.peek(), &id);
+            set_ticked(&id, CURRENT_USER_ID);
+            let Some(item) = item else {
+                return;
+            };
+            if item.is_done {
+                announcement.set(format!("{} is open again", item.title));
+                return;
             }
+            announcement.set(format!("{} moved to Done", item.title));
         };
-        let submit_draft = {
-            move |_: FormEvent| {
-                prevent_default();
-                let title = draft.peek().trim().to_string();
-                let is_empty = title.is_empty();
-                if is_empty {
-                    return;
-                }
-                let group = *add_group.peek();
-                add_item(title.clone(), group, CURRENT_USER_ID);
-                draft.set(String::new());
-                let group_name = group_name_of(group);
-                announcement.set(format!("{title} added to {group_name}"));
+        let submit_draft = move |_: FormEvent| {
+            prevent_default();
+            let title = draft.peek().trim().to_string();
+            let is_empty = title.is_empty();
+            if is_empty {
+                return;
             }
+            let group = *add_group.peek();
+            add_item(title.clone(), group, CURRENT_USER_ID);
+            draft.set(String::new());
+            let group_name = group_name_of(group);
+            announcement.set(format!("{title} added to {group_name}"));
         };
         let autoplay = use_autoplay(
             window,

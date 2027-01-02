@@ -53,9 +53,8 @@ impl RenderOnce for Heroes09 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let change: Signal<Change> = use_signal(window, cx, || INITIAL_CHANGE);
         let (pressed, press) = use_press::<AgentId>(window, cx);
-        let pick = {
-            move |agent: AgentId| change.with_mut(|current| *current = changed_to(*current, agent))
-        };
+        let pick =
+            move |agent: AgentId| change.with_mut(|current| *current = changed_to(*current, agent));
         let start_over = { move || change.set(INITIAL_CHANGE) };
         let autoplay = use_autoplay(
             window,

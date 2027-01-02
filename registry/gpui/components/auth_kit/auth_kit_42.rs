@@ -191,25 +191,21 @@ impl RenderOnce for AuthKit42 {
         let left = seconds();
         let is_viewing = left > 0;
         let is_longest = left > LONGEST_SECONDS - EXTENSION_SECONDS;
-        let start = {
-            move |_: ClickEvent| {
-                is_starting.set(true);
-                let finish = {
-                    let is_starting = is_starting;
-                    let seconds = seconds;
-                    move || {
-                        is_starting.set(false);
-                        seconds.set(SESSION_SECONDS);
-                    }
-                };
-                timeouts.schedule(finish, START_MS);
-            }
+        let start = move |_: ClickEvent| {
+            is_starting.set(true);
+            let finish = {
+                let is_starting = is_starting;
+                let seconds = seconds;
+                move || {
+                    is_starting.set(false);
+                    seconds.set(SESSION_SECONDS);
+                }
+            };
+            timeouts.schedule(finish, START_MS);
         };
-        let extend = {
-            move |_: ClickEvent| {
-                let current = *seconds.peek();
-                seconds.set(extended(current));
-            }
+        let extend = move |_: ClickEvent| {
+            let current = *seconds.peek();
+            seconds.set(extended(current));
         };
 
         div()

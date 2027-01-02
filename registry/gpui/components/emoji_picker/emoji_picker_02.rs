@@ -185,12 +185,10 @@ impl RenderOnce for EmojiPicker02 {
         let is_open = use_signal(window, cx, || false);
         let current = chosen();
         let current = current.as_deref();
-        let choose = {
-            move |glyph: &str| {
-                let next = next_choice_of(chosen.peek().as_deref(), glyph);
-                chosen.set(next);
-                is_open.set(false);
-            }
+        let choose = move |glyph: &str| {
+            let next = next_choice_of(chosen.peek().as_deref(), glyph);
+            chosen.set(next);
+            is_open.set(false);
         };
         div()
             .look(Look::new().flex().w_full().max_w(rems(28.0)).flex_col().gap_2())

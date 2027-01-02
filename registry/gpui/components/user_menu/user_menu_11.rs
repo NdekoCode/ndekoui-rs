@@ -129,11 +129,9 @@ impl UserMenu11 {
 impl RenderOnce for UserMenu11 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_open = use_signal(window, cx, || false);
-        let open = {
-            move |_: ClickEvent| {
-                is_open.set(true);
-                focus_later(CLOSER);
-            }
+        let open = move |_: ClickEvent| {
+            is_open.set(true);
+            focus_later(CLOSER);
         };
         let close = use_callback(window, cx, {
             move |()| {

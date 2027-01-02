@@ -1845,9 +1845,11 @@ impl RenderOnce for FinishedSteps {
                     .look(Look::new().flex().flex_col())
                     .role(Role::List)
                     .aria_label("Finished steps")
-                    .children(rows.into_iter().map(|row| {
-                        FinishedStep::new(row.item, row.presence, motion).key(row.key.clone())
-                    })),
+                    .children(
+                        rows.into_iter().map(|row| {
+                            FinishedStep::new(row.item, row.presence, motion).key(row.key)
+                        }),
+                    ),
             )
     }
 }

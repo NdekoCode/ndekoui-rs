@@ -401,14 +401,12 @@ impl RenderOnce for PeriodSwitch {
             ..
         } = self;
 
-        let change_value = {
-            move |next_value: String| {
-                let option = options.iter().find(|candidate| candidate.id == next_value);
-                let Some(option) = option else {
-                    return;
-                };
-                on_value_change.call(option.id);
-            }
+        let change_value = move |next_value: String| {
+            let option = options.iter().find(|candidate| candidate.id == next_value);
+            let Some(option) = option else {
+                return;
+            };
+            on_value_change.call(option.id);
         };
         div()
             .look(

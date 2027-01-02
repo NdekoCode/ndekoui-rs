@@ -407,13 +407,11 @@ impl RenderOnce for StoryQuotes {
         let can_play = !reduces_motion;
         let keys_hint = keys_hint_of(can_play);
         let rise = rise_presence_of(reduces_motion);
-        let advance = {
-            move |_: ()| {
-                let current = active_index as isize;
-                let stepped = current + 1;
-                let next_index = wrap_index(stepped, count);
-                index.set(next_index as isize);
-            }
+        let advance = move |_: ()| {
+            let current = active_index as isize;
+            let stepped = current + 1;
+            let next_index = wrap_index(stepped, count);
+            index.set(next_index as isize);
         };
         let step_from_side = {
             let step = step.clone();

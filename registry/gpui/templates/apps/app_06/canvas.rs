@@ -254,28 +254,24 @@ impl RenderOnce for Canvas {
             CORNERS.map(|corner| handle(&shape, corner, zoom).into_any_element())
         });
         let press_page = move |event: PointerEvent| press_place(store, &event);
-        let move_pointer = {
-            move |event: PointerEvent| {
-                if !store.peek().is_dragging() {
-                    return;
-                }
-                let (x, y) = place_of(&event);
-                act(store, |studio| studio.drag_to(x, y));
+        let move_pointer = move |event: PointerEvent| {
+            if !store.peek().is_dragging() {
+                return;
             }
+            let (x, y) = place_of(&event);
+            act(store, |studio| studio.drag_to(x, y));
         };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let is_placing =
-                    html::key_of(&event) == WebKey::Enter && store.peek().tool != Tool::Select;
-                if is_placing {
-                    prevent_default();
-                    act(store, |studio| studio.place_in_centre());
-                    return;
-                }
-                let has_shift = event.keystroke.modifiers.shift;
-                if press_canvas(store, &html::key_of(&event).to_string(), has_shift) {
-                    prevent_default();
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let is_placing =
+                html::key_of(&event) == WebKey::Enter && store.peek().tool != Tool::Select;
+            if is_placing {
+                prevent_default();
+                act(store, |studio| studio.place_in_centre());
+                return;
+            }
+            let has_shift = event.keystroke.modifiers.shift;
+            if press_canvas(store, &html::key_of(&event).to_string(), has_shift) {
+                prevent_default();
             }
         };
         html::tag()

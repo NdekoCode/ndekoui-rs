@@ -115,15 +115,13 @@ impl RenderOnce for Rating02 {
         let is_sent = use_signal(window, cx, || false);
         let has_score = score() > 0.0;
         let message = message_of(is_sent(), score());
-        let rate = {
-            move |next: f64| {
-                let was_low = score() <= LOW_LIMIT;
-                let is_low = next <= LOW_LIMIT;
-                if was_low != is_low {
-                    picked.set(Vec::new());
-                }
-                score.set(next);
+        let rate = move |next: f64| {
+            let was_low = score() <= LOW_LIMIT;
+            let is_low = next <= LOW_LIMIT;
+            if was_low != is_low {
+                picked.set(Vec::new());
             }
+            score.set(next);
         };
         div()
             .look(card_look())

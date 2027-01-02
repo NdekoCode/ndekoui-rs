@@ -185,31 +185,27 @@ impl RenderOnce for AuthKit45 {
             }
         });
 
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let problem = name_problem_of(&name.peek());
-                let has_problem = problem.is_some();
-                name_error.set(problem);
-                let is_editing = *phase.peek() == Phase::Editing;
-                let can_save = !has_problem && is_free && is_editing;
-                if can_save {
-                    phase.set(Phase::Saving);
-                    timeouts.schedule(
-                        {
-                            let phase = phase;
-                            move || phase.set(Phase::Saved)
-                        },
-                        SAVE_MS,
-                    );
-                }
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let problem = name_problem_of(&name.peek());
+            let has_problem = problem.is_some();
+            name_error.set(problem);
+            let is_editing = *phase.peek() == Phase::Editing;
+            let can_save = !has_problem && is_free && is_editing;
+            if can_save {
+                phase.set(Phase::Saving);
+                timeouts.schedule(
+                    {
+                        let phase = phase;
+                        move || phase.set(Phase::Saved)
+                    },
+                    SAVE_MS,
+                );
             }
         };
-        let edit = {
-            move |_: ClickEvent| {
-                picture.set(None);
-                phase.set(Phase::Editing);
-            }
+        let edit = move |_: ClickEvent| {
+            picture.set(None);
+            phase.set(Phase::Editing);
         };
         let step = Drawing::new({
             move || match phase() {

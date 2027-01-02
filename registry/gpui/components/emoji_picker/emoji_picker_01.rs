@@ -84,16 +84,14 @@ impl RenderOnce for EmojiPicker01 {
         let memory = use_picker_memory(window, cx);
         let text = use_signal(window, cx, || FIRST_TEXT.to_string());
         let sent = use_signal(window, cx, || None::<String>);
-        let submit = {
-            move |_: FormEvent| {
-                prevent_default();
-                let current = text.peek().clone();
-                if is_blank(&current) {
-                    return;
-                }
-                sent.set(Some(current));
-                text.set(String::new());
+        let submit = move |_: FormEvent| {
+            prevent_default();
+            let current = text.peek().clone();
+            if is_blank(&current) {
+                return;
             }
+            sent.set(Some(current));
+            text.set(String::new());
         };
         div()
             .look(

@@ -143,11 +143,9 @@ impl RenderOnce for Scrollspy02 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let pages = use_named_scroll(window, cx, &base.peek());
-        let back_to_top = {
-            move |_: ClickEvent| {
-                let base = base.peek();
-                scroll_to_start(&base, &section_id_of(&base, 0), 200.0);
-            }
+        let back_to_top = move |_: ClickEvent| {
+            let base = base.peek();
+            scroll_to_start(&base, &section_id_of(&base, 0), 200.0);
         };
         div()
             .look(frame_look())

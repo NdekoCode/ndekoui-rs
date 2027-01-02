@@ -183,14 +183,12 @@ impl RenderOnce for LogoField {
                 }
             }
         });
-        let remove = {
-            move |_| {
-                if let Some(id) = image_id.clone() {
-                    actions.remove_file(&id);
-                }
-                preview.set(None);
-                focus_title();
+        let remove = move |_| {
+            if let Some(id) = image_id.clone() {
+                actions.remove_file(&id);
             }
+            preview.set(None);
+            focus_title();
         };
         div()
             .look(Look::new().flex().flex_col().gap_2())

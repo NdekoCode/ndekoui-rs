@@ -332,15 +332,13 @@ impl RenderOnce for EmailChipsField {
         slide.follow(&layout, &CHIP_TRANSITION, reduce);
         let has_draft = !draft.trim().is_empty();
         let last_email = chips.last().map(|chip| chip.email.clone());
-        let focus_input = {
-            move || {
-                let Some(element) = input_ref() else {
-                    return;
-                };
-                spawn(async move {
-                    control::focus(&element);
-                });
-            }
+        let focus_input = move || {
+            let Some(element) = input_ref() else {
+                return;
+            };
+            spawn(async move {
+                control::focus(&element);
+            });
         };
         let change_draft = {
             let on_commit = on_commit.clone();

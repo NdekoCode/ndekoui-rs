@@ -203,11 +203,9 @@ impl RenderOnce for Assistant09 {
         let cited = use_signal(window, cx, || None::<Place>);
         let current = page();
 
-        let show = {
-            move |place: Place| {
-                page.set(place.page);
-                cited.set(Some(place));
-            }
+        let show = move |place: Place| {
+            page.set(place.page);
+            cited.set(Some(place));
         };
         use_delay(window, cx, is_reading, READ_MS, {
             move || {

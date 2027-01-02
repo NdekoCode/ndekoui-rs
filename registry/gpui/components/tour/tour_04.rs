@@ -433,12 +433,10 @@ impl RenderOnce for Tour04 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let board = use_signal(window, cx, Board::new);
         let is_open = use_signal(window, cx, || false);
-        let open_first = {
-            move |_: ClickEvent| {
-                let current = board.peek().current;
-                board.write().show(current);
-                is_open.set(true);
-            }
+        let open_first = move |_: ClickEvent| {
+            let current = board.peek().current;
+            board.write().show(current);
+            is_open.set(true);
         };
         div()
             .look(Look::new().flex().flex_col().items_center().gap_2())

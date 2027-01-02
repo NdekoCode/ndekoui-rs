@@ -170,17 +170,15 @@ impl RenderOnce for ThemeTile {
                 }
             }
         });
-        let follow_keys = {
-            move |event: KeyDownEvent| {
-                let step = match html::key_of(&event) {
-                    WebKey::ArrowRight | WebKey::ArrowDown => FORWARD,
-                    WebKey::ArrowLeft | WebKey::ArrowUp => BACKWARD,
-                    _ => return,
-                };
-                prevent_default();
-                chosen.set(neighbour_of(option.id, step));
-                wants_focus.set(true);
-            }
+        let follow_keys = move |event: KeyDownEvent| {
+            let step = match html::key_of(&event) {
+                WebKey::ArrowRight | WebKey::ArrowDown => FORWARD,
+                WebKey::ArrowLeft | WebKey::ArrowUp => BACKWARD,
+                _ => return,
+            };
+            prevent_default();
+            chosen.set(neighbour_of(option.id, step));
+            wants_focus.set(true);
         };
         html::button()
             .look(tile_look())

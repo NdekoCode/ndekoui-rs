@@ -347,11 +347,9 @@ impl RenderOnce for AuthKit16 {
         let number = use_signal(window, cx, String::new);
         let error = use_signal(window, cx, || None::<String>);
         let check = use_code_check(window, cx, PREVIEW_CODE, move || step.set(Step::Done));
-        let finish_sending = {
-            move || {
-                is_sending.set(false);
-                step.set(Step::Code);
-            }
+        let finish_sending = move || {
+            is_sending.set(false);
+            step.set(Step::Code);
         };
         use_after(
             window,
@@ -361,52 +359,40 @@ impl RenderOnce for AuthKit16 {
             finish_sending,
         );
 
-        let change_number = {
-            move |text: String| {
-                let current = &COUNTRIES[*country.peek()];
-                let digits = national_digits_of(&text, current);
-                number.set(grouped_of(&digits));
-                error.set(None);
-            }
+        let change_number = move |text: String| {
+            let current = &COUNTRIES[*country.peek()];
+            let digits = national_digits_of(&text, current);
+            number.set(grouped_of(&digits));
+            error.set(None);
         };
-        let pick_country = {
-            move |index: usize| {
-                let digits = national_digits_of(&number.peek(), &COUNTRIES[index]);
-                country.set(index);
-                number.set(grouped_of(&digits));
-                error.set(None);
-            }
+        let pick_country = move |index: usize| {
+            let digits = national_digits_of(&number.peek(), &COUNTRIES[index]);
+            country.set(index);
+            number.set(grouped_of(&digits));
+            error.set(None);
         };
-        let submit_number = {
-            move |_: FormEvent| {
-                prevent_default();
-                if *is_sending.peek() {
-                    return;
-                }
-                let current = &COUNTRIES[*country.peek()];
-                let problem = phone_problem_of(&number.peek(), current);
-                let is_ready = problem.is_none();
-                error.set(problem);
-                is_sending.set(is_ready);
+        let submit_number = move |_: FormEvent| {
+            prevent_default();
+            if *is_sending.peek() {
+                return;
             }
+            let current = &COUNTRIES[*country.peek()];
+            let problem = phone_problem_of(&number.peek(), current);
+            let is_ready = problem.is_none();
+            error.set(problem);
+            is_sending.set(is_ready);
         };
-        let submit_code = {
-            move |_: FormEvent| {
-                prevent_default();
-                check.submit();
-            }
+        let submit_code = move |_: FormEvent| {
+            prevent_default();
+            check.submit();
         };
-        let resend = {
-            move |_: ()| {
-                check.reset();
-                toast::success("Another text would be on its way", ToastOptions::new());
-            }
+        let resend = move |_: ()| {
+            check.reset();
+            toast::success("Another text would be on its way", ToastOptions::new());
         };
-        let open_phone = {
-            move |_: ()| {
-                check.reset();
-                step.set(Step::Phone);
-            }
+        let open_phone = move |_: ()| {
+            check.reset();
+            step.set(Step::Phone);
         };
 
         let current = step();

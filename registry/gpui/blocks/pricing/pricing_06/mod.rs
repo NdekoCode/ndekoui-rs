@@ -45,17 +45,13 @@ impl RenderOnce for Pricing06 {
         let is_only_differences = use_signal(window, cx, || false);
         let open_plans = use_signal(window, cx, open_at_start);
         let announcement = use_signal(window, cx, String::new);
-        let change_only_differences = {
-            move |is_on: bool| {
-                is_only_differences.set(is_on);
-                announcement.set(filter_summary_of(is_on));
-            }
+        let change_only_differences = move |is_on: bool| {
+            is_only_differences.set(is_on);
+            announcement.set(filter_summary_of(is_on));
         };
-        let start_over = {
-            move || {
-                is_only_differences.set(false);
-                open_plans.set(open_at_start());
-            }
+        let start_over = move || {
+            is_only_differences.set(false);
+            open_plans.set(open_at_start());
         };
         let steps = vec![
             AutoplayStep::new(2200.0, move || is_only_differences.set(true)),

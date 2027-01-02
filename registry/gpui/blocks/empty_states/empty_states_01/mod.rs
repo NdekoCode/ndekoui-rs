@@ -375,20 +375,16 @@ impl RenderOnce for EmptyStates01 {
         let swap_motion = fade_presence();
         let start_creating = { move |()| is_creating.set(true) };
         let cancel_creating = { move |()| is_creating.set(false) };
-        let create = {
-            move |name: String| {
-                let number = *next_id.peek();
-                let id = format!("project-{number}");
-                let project = Project { id, name };
-                projects.with_mut(|current| current.insert(0, project));
-                *next_id.write() += 1;
-                is_creating.set(false);
-            }
+        let create = move |name: String| {
+            let number = *next_id.peek();
+            let id = format!("project-{number}");
+            let project = Project { id, name };
+            projects.with_mut(|current| current.insert(0, project));
+            *next_id.write() += 1;
+            is_creating.set(false);
         };
-        let remove = {
-            move |project_id: String| {
-                projects.with_mut(|current| current.retain(|project| project.id != project_id));
-            }
+        let remove = move |project_id: String| {
+            projects.with_mut(|current| current.retain(|project| project.id != project_id));
         };
         div()
             .look(

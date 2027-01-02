@@ -423,19 +423,17 @@ impl RenderOnce for PlaylistPage {
                 .into_any_element();
         };
         let name = playlist.name.clone();
-        let delete = {
-            move |_| {
-                let deleted = playlist.clone();
-                act(store, |player| player.delete_playlist(id));
-                let restore = {
-                    let store = store;
-                    move |_: &ClickEvent| {
-                        act(store, |player| player.restore_playlist(deleted.clone()));
-                    }
-                };
-                let options = ToastOptions::new().action(ToastAction::new("Undo", restore));
-                toast::message("Playlist deleted", options);
-            }
+        let delete = move |_| {
+            let deleted = playlist.clone();
+            act(store, |player| player.delete_playlist(id));
+            let restore = {
+                let store = store;
+                move |_: &ClickEvent| {
+                    act(store, |player| player.restore_playlist(deleted.clone()));
+                }
+            };
+            let options = ToastOptions::new().action(ToastAction::new("Undo", restore));
+            toast::message("Playlist deleted", options);
         };
         div()
             .look(page_look())

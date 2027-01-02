@@ -151,51 +151,41 @@ impl RenderOnce for Integrations04 {
             }
         });
 
-        let open_by_person = {
-            move |id: ToolId| {
-                session.act(ToolsAction::Opened { id });
-                focus_later("[data-connect]");
-            }
+        let open_by_person = move |id: ToolId| {
+            session.act(ToolsAction::Opened { id });
+            focus_later("[data-connect]");
         };
-        let close_by_person = {
-            move |_: ()| {
-                let closing = session.state().open_id;
-                session.act(ToolsAction::Closed);
-                let Some(closing) = closing else {
-                    return;
-                };
-                let Some(selector) = pill_selector_of(closing) else {
-                    return;
-                };
-                focus_later(&selector);
-            }
+        let close_by_person = move |_: ()| {
+            let closing = session.state().open_id;
+            session.act(ToolsAction::Closed);
+            let Some(closing) = closing else {
+                return;
+            };
+            let Some(selector) = pill_selector_of(closing) else {
+                return;
+            };
+            focus_later(&selector);
         };
-        let disconnect_open = {
-            move |_: ()| {
-                let Some(id) = session.state().open_id else {
-                    return;
-                };
-                session.act(ToolsAction::Disconnected { id });
-            }
+        let disconnect_open = move |_: ()| {
+            let Some(id) = session.state().open_id else {
+                return;
+            };
+            session.act(ToolsAction::Disconnected { id });
         };
-        let close_on_escape = {
-            move |event: KeyDownEvent| {
-                let is_escape = html::key_of(&event) == WebKey::Escape;
-                let is_shown_open = session.state().open_id.is_some();
-                let should_close = is_escape && is_shown_open;
-                if !should_close {
-                    return;
-                }
-                prevent_default();
-                close_by_person(());
+        let close_on_escape = move |event: KeyDownEvent| {
+            let is_escape = html::key_of(&event) == WebKey::Escape;
+            let is_shown_open = session.state().open_id.is_some();
+            let should_close = is_escape && is_shown_open;
+            if !should_close {
+                return;
             }
+            prevent_default();
+            close_by_person(());
         };
-        let hold_while_hovering = {
-            move |event: PointerEvent| {
-                let is_mouse = event.pointer_type() == "mouse";
-                if is_mouse {
-                    is_hovering.set(true);
-                }
+        let hold_while_hovering = move |event: PointerEvent| {
+            let is_mouse = event.pointer_type() == "mouse";
+            if is_mouse {
+                is_hovering.set(true);
             }
         };
 

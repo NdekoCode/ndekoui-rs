@@ -897,13 +897,11 @@ impl RenderOnce for Answer07 {
         let can_replay = is_finished && !is_autoplaying;
         let message = announcement_of(&state.used);
         let announcement = spoken_unless(is_autoplaying, &message).to_string();
-        let change_passage = {
-            move |(passage_id, is_used): (&'static str, bool)| {
-                session.act(PassageAction::Use {
-                    passage_id,
-                    is_used,
-                });
-            }
+        let change_passage = move |(passage_id, is_used): (&'static str, bool)| {
+            session.act(PassageAction::Use {
+                passage_id,
+                is_used,
+            });
         };
         div()
             .look(cn([Look::new().min_h(kept.min_height()), root_look()]))

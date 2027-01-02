@@ -516,96 +516,72 @@ impl RenderOnce for Automations01 {
             }
         });
 
-        let change_trigger = {
-            move |trigger: TriggerId| {
-                rule.with_mut(|rule| rule.trigger = trigger);
-            }
+        let change_trigger = move |trigger: TriggerId| {
+            rule.with_mut(|rule| rule.trigger = trigger);
         };
-        let change_match = {
-            move |match_mode: MatchMode| {
-                rule.with_mut(|rule| rule.match_mode = match_mode);
-            }
+        let change_match = move |match_mode: MatchMode| {
+            rule.with_mut(|rule| rule.match_mode = match_mode);
         };
-        let add_condition = {
-            move |()| {
-                let id = next_id_of(next_id, "condition");
-                let field = unused_field_of(&rule.read().conditions);
-                let condition = condition_for_field(&id, field);
-                rule.with_mut(|rule| rule.conditions.push(condition));
-                focus_first_control_of(&id);
-            }
+        let add_condition = move |()| {
+            let id = next_id_of(next_id, "condition");
+            let field = unused_field_of(&rule.read().conditions);
+            let condition = condition_for_field(&id, field);
+            rule.with_mut(|rule| rule.conditions.push(condition));
+            focus_first_control_of(&id);
         };
-        let change_condition = {
-            move |condition: Condition| {
-                rule.with_mut(|rule| {
-                    rule.conditions = replaced_by_id(&rule.conditions, &condition);
-                });
-            }
+        let change_condition = move |condition: Condition| {
+            rule.with_mut(|rule| {
+                rule.conditions = replaced_by_id(&rule.conditions, &condition);
+            });
         };
-        let change_condition_field = {
-            move |(id, field): (String, FieldId)| {
-                let condition = condition_for_field(&id, field);
-                rule.with_mut(|rule| {
-                    rule.conditions = replaced_by_id(&rule.conditions, &condition);
-                });
-            }
+        let change_condition_field = move |(id, field): (String, FieldId)| {
+            let condition = condition_for_field(&id, field);
+            rule.with_mut(|rule| {
+                rule.conditions = replaced_by_id(&rule.conditions, &condition);
+            });
         };
-        let remove_condition = {
-            move |id: String| {
-                rule.with_mut(|rule| {
-                    rule.conditions = without_id(&rule.conditions, &id);
-                });
-                focus_slot(add_condition_node());
-            }
+        let remove_condition = move |id: String| {
+            rule.with_mut(|rule| {
+                rule.conditions = without_id(&rule.conditions, &id);
+            });
+            focus_slot(add_condition_node());
         };
-        let add_action = {
-            move |()| {
-                let id = next_id_of(next_id, "action");
-                let kind = unused_action_kind_of(&rule.read().actions);
-                let action = action_for_kind(&id, kind);
-                rule.with_mut(|rule| rule.actions.push(action));
-                focus_first_control_of(&id);
-            }
+        let add_action = move |()| {
+            let id = next_id_of(next_id, "action");
+            let kind = unused_action_kind_of(&rule.read().actions);
+            let action = action_for_kind(&id, kind);
+            rule.with_mut(|rule| rule.actions.push(action));
+            focus_first_control_of(&id);
         };
-        let change_action = {
-            move |action: Action| {
-                rule.with_mut(|rule| {
-                    rule.actions = replaced_by_id(&rule.actions, &action);
-                });
-            }
+        let change_action = move |action: Action| {
+            rule.with_mut(|rule| {
+                rule.actions = replaced_by_id(&rule.actions, &action);
+            });
         };
-        let change_action_kind = {
-            move |(id, kind): (String, ActionKind)| {
-                let action = action_for_kind(&id, kind);
-                rule.with_mut(|rule| {
-                    rule.actions = replaced_by_id(&rule.actions, &action);
-                });
-            }
+        let change_action_kind = move |(id, kind): (String, ActionKind)| {
+            let action = action_for_kind(&id, kind);
+            rule.with_mut(|rule| {
+                rule.actions = replaced_by_id(&rule.actions, &action);
+            });
         };
-        let remove_action = {
-            move |id: String| {
-                rule.with_mut(|rule| rule.actions = without_id(&rule.actions, &id));
-                focus_slot(add_action_node());
-            }
+        let remove_action = move |id: String| {
+            rule.with_mut(|rule| rule.actions = without_id(&rule.actions, &id));
+            focus_slot(add_action_node());
         };
-        let discard = {
-            move |_: ClickEvent| {
-                let saved = saved_rule();
-                rule.set(saved);
-                shows_errors.set(false);
-            }
+        let discard = move |_: ClickEvent| {
+            let saved = saved_rule();
+            rule.set(saved);
+            shows_errors.set(false);
         };
-        let save = {
-            move |()| {
-                if !errors.is_empty() {
-                    shows_errors.set(true);
-                    return;
-                }
-                shows_errors.set(false);
-                let latest = rule();
-                saved_rule.set(latest);
-                status.set(SaveStatus::Saving);
+        let save = move |()| {
+            if !errors.is_empty() {
+                shows_errors.set(true);
+                return;
             }
+            shows_errors.set(false);
+            let latest = rule();
+            saved_rule.set(latest);
+            status.set(SaveStatus::Saving);
         };
         let match_aside = if match_presence.is_mounted() {
             div()

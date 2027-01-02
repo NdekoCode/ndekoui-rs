@@ -105,134 +105,110 @@ impl RenderOnce for Auth04 {
         let is_start = state.step == AuthStep::Start;
         let is_code = state.step == AuthStep::Code;
         let is_workspace = state.step == AuthStep::Workspace;
-        let after_of = {
-            move |action: AuthAction| {
-                let current = session.state();
-                reducer(&current, &action)
-            }
+        let after_of = move |action: AuthAction| {
+            let current = session.state();
+            reducer(&current, &action)
         };
 
-        let act_and_land = {
-            move |action: AuthAction| {
-                session.act(action);
-                focus_later(HEADING);
-            }
+        let act_and_land = move |action: AuthAction| {
+            session.act(action);
+            focus_later(HEADING);
         };
 
-        let request_code = {
-            move |_: ()| {
-                let after = after_of(AuthAction::CodeRequested);
-                session.act(AuthAction::CodeRequested);
-                if !after.is_sending {
-                    focus_later(EMAIL_FIELD);
-                    return;
+        let request_code = move |_: ()| {
+            let after = after_of(AuthAction::CodeRequested);
+            session.act(AuthAction::CodeRequested);
+            if !after.is_sending {
+                focus_later(EMAIL_FIELD);
+                return;
+            }
+            let sent = {
+                let act_and_land = act_and_land;
+                move || act_and_land(AuthAction::CodeSent)
+            };
+            timeouts.schedule(sent, SEND_MS);
+        };
+
+        let press_provider = move |id: ProviderId| {
+            session.act(AuthAction::ProviderPressed { id });
+            let returned = {
+                let act_and_land = act_and_land;
+                move || act_and_land(AuthAction::ProviderReturned { id })
+            };
+            timeouts.schedule(returned, PROVIDER_MS);
+        };
+
+        let submit_code = move |_: ()| {
+            let after = after_of(AuthAction::CodeSubmitted);
+            session.act(AuthAction::CodeSubmitted);
+            if !after.is_checking {
+                focus_later(FIRST_SLOT);
+                return;
+            }
+            let checked = reducer(&after, &AuthAction::CodeChecked);
+            let is_in = checked.step == AuthStep::Workspace;
+            let check = {
+                let session = session;
+                move || {
+                    session.act(AuthAction::CodeChecked);
+                    let target = checked_target_of(is_in);
+                    focus_later(target);
                 }
-                let sent = {
-                    let act_and_land = act_and_land;
-                    move || act_and_land(AuthAction::CodeSent)
-                };
-                timeouts.schedule(sent, SEND_MS);
-            }
+            };
+            timeouts.schedule(check, CHECK_MS);
         };
 
-        let press_provider = {
-            move |id: ProviderId| {
-                session.act(AuthAction::ProviderPressed { id });
-                let returned = {
-                    let act_and_land = act_and_land;
-                    move || act_and_land(AuthAction::ProviderReturned { id })
-                };
-                timeouts.schedule(returned, PROVIDER_MS);
-            }
+        let resend = move |_: ()| {
+            session.act(AuthAction::ResendPressed);
+            let faded = {
+                let session = session;
+                move || session.act(AuthAction::ResendFaded)
+            };
+            timeouts.schedule(faded, RESENT_MS);
         };
 
-        let submit_code = {
-            move |_: ()| {
-                let after = after_of(AuthAction::CodeSubmitted);
-                session.act(AuthAction::CodeSubmitted);
-                if !after.is_checking {
-                    focus_later(FIRST_SLOT);
-                    return;
-                }
-                let checked = reducer(&after, &AuthAction::CodeChecked);
-                let is_in = checked.step == AuthStep::Workspace;
-                let check = {
-                    let session = session;
-                    move || {
-                        session.act(AuthAction::CodeChecked);
-                        let target = checked_target_of(is_in);
-                        focus_later(target);
-                    }
-                };
-                timeouts.schedule(check, CHECK_MS);
-            }
+        let restart_sign_in = move |_: ()| {
+            timeouts.clear_all();
+            act_and_land(AuthAction::Restarted);
         };
 
-        let resend = {
-            move |_: ()| {
-                session.act(AuthAction::ResendPressed);
-                let faded = {
-                    let session = session;
-                    move || session.act(AuthAction::ResendFaded)
-                };
-                timeouts.schedule(faded, RESENT_MS);
-            }
+        let open_when_ready = move || {
+            let open = {
+                let act_and_land = act_and_land;
+                move || act_and_land(AuthAction::Opened)
+            };
+            timeouts.schedule(open, OPEN_MS);
         };
 
-        let restart_sign_in = {
-            move |_: ()| {
-                timeouts.clear_all();
-                act_and_land(AuthAction::Restarted);
-            }
+        let pick = move |id: String| {
+            act_and_land(AuthAction::WorkspacePicked { id });
+            open_when_ready();
         };
 
-        let open_when_ready = {
-            move || {
-                let open = {
-                    let act_and_land = act_and_land;
-                    move || act_and_land(AuthAction::Opened)
-                };
-                timeouts.schedule(open, OPEN_MS);
-            }
+        let toggle_create = move |_: ()| {
+            let was_open = session.state().is_creating;
+            session.act(AuthAction::CreateToggled);
+            let target = toggled_target_of(was_open);
+            focus_later(target);
         };
 
-        let pick = {
-            move |id: String| {
-                act_and_land(AuthAction::WorkspacePicked { id });
-                open_when_ready();
+        let create = move |_: ()| {
+            let after = after_of(AuthAction::CreateSubmitted);
+            session.act(AuthAction::CreateSubmitted);
+            let is_opening = after.step == AuthStep::Opening;
+            if !is_opening {
+                focus_later(NEW_WORKSPACE);
+                return;
             }
-        };
-
-        let toggle_create = {
-            move |_: ()| {
-                let was_open = session.state().is_creating;
-                session.act(AuthAction::CreateToggled);
-                let target = toggled_target_of(was_open);
-                focus_later(target);
-            }
-        };
-
-        let create = {
-            move |_: ()| {
-                let after = after_of(AuthAction::CreateSubmitted);
-                session.act(AuthAction::CreateSubmitted);
-                let is_opening = after.step == AuthStep::Opening;
-                if !is_opening {
-                    focus_later(NEW_WORKSPACE);
-                    return;
-                }
-                focus_later(HEADING);
-                open_when_ready();
-            }
+            focus_later(HEADING);
+            open_when_ready();
         };
 
         let switch_workspace = move |_: ()| act_and_land(AuthAction::SwitchPressed);
 
-        let replay = {
-            move |_: ()| {
-                timeouts.clear_all();
-                session.restart();
-            }
+        let replay = move |_: ()| {
+            timeouts.clear_all();
+            session.restart();
         };
 
         ClockGate::new().is_active(session.is_in_view()).child(

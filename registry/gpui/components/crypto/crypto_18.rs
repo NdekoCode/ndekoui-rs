@@ -198,35 +198,29 @@ impl RenderOnce for Crypto18 {
         let name_error = problem.name.clone().filter(|_| has_tried());
         let address_error = problem.address.clone().filter(|_| has_tried());
 
-        let close_form = {
-            move || {
-                name.set(String::new());
-                address.set(String::new());
-                has_tried.set(false);
-                is_adding.set(false);
-            }
+        let close_form = move || {
+            name.set(String::new());
+            address.set(String::new());
+            has_tried.set(false);
+            is_adding.set(false);
         };
-        let save = {
-            move |_: FormEvent| {
-                prevent_default();
-                has_tried.set(true);
-                let problem = problem_of(&name(), &address(), &book());
-                let is_refused = problem.name.is_some() || problem.address.is_some();
-                if is_refused {
-                    return;
-                }
-                let contact = contact_of(&name(), &address());
-                book.write().insert(0, contact);
-                search.set(String::new());
-                close_form();
-                toast::success("Contact saved", ToastOptions::new());
+        let save = move |_: FormEvent| {
+            prevent_default();
+            has_tried.set(true);
+            let problem = problem_of(&name(), &address(), &book());
+            let is_refused = problem.name.is_some() || problem.address.is_some();
+            if is_refused {
+                return;
             }
+            let contact = contact_of(&name(), &address());
+            book.write().insert(0, contact);
+            search.set(String::new());
+            close_form();
+            toast::success("Contact saved", ToastOptions::new());
         };
-        let remove = {
-            move |_| {
-                let name = leaving();
-                book.write().retain(|contact| contact.name != name);
-            }
+        let remove = move |_| {
+            let name = leaving();
+            book.write().retain(|contact| contact.name != name);
         };
 
         Panel::new()

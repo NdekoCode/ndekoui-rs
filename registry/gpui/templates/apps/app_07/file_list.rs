@@ -156,23 +156,21 @@ impl RenderOnce for FileList {
         let cabinet = store.read();
         let items = cabinet.shown();
         let look = cabinet.look;
-        let press = {
-            move |event: KeyDownEvent| {
-                let is_ignored = has_command(&event) || event.keystroke.modifiers.alt;
-                if is_ignored {
-                    return;
-                }
-                let width = measured.size().map_or(0.0, |size| size.width);
-                let columns = columns_of(look, width);
-                let Some(step) = step_of(&html::key_of(&event), columns) else {
-                    return;
-                };
-                prevent_default();
-                let mut next = None;
-                act(store, |cabinet| next = cabinet.step(step));
-                if let Some(id) = next {
-                    focus_file(id);
-                }
+        let press = move |event: KeyDownEvent| {
+            let is_ignored = has_command(&event) || event.keystroke.modifiers.alt;
+            if is_ignored {
+                return;
+            }
+            let width = measured.size().map_or(0.0, |size| size.width);
+            let columns = columns_of(look, width);
+            let Some(step) = step_of(&html::key_of(&event), columns) else {
+                return;
+            };
+            prevent_default();
+            let mut next = None;
+            act(store, |cabinet| next = cabinet.step(step));
+            if let Some(id) = next {
+                focus_file(id);
             }
         };
         div()

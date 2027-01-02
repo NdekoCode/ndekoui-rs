@@ -165,19 +165,15 @@ impl RenderOnce for Scrollspy03 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let pages = use_named_scroll(window, cx, &base.peek());
-        let go_to = {
-            move |index: usize| {
-                let base = base.peek();
-                scroll_to_start(&base, &section_id_of(&base, index), 0.0);
-            }
+        let go_to = move |index: usize| {
+            let base = base.peek();
+            scroll_to_start(&base, &section_id_of(&base, index), 0.0);
         };
-        let press_key = {
-            move |event: KeyDownEvent| {
-                let index = reading.peek().index;
-                if let Some(next) = neighbour_of(index, &html::key_of(&event).to_string()) {
-                    prevent_default();
-                    go_to(next);
-                }
+        let press_key = move |event: KeyDownEvent| {
+            let index = reading.peek().index;
+            if let Some(next) = neighbour_of(index, &html::key_of(&event).to_string()) {
+                prevent_default();
+                go_to(next);
             }
         };
         html::tag()

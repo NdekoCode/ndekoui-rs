@@ -387,29 +387,25 @@ impl RenderOnce for TradingBlock03 {
         let stake = wallet.read().stake(listing.symbol);
         let cash = wallet.read().cash;
         let is_watched = watched.read().contains(&listing.symbol);
-        let place = {
-            move |order: Order| {
-                let filled = filled_at(order, &board.peek());
-                is_trading.set(false);
-                if !is_touched(&order, filled.price) {
-                    toast::success(format!("Waiting: {}", order.words()), ToastOptions::new());
-                    return;
-                }
-                wallet.write().take(filled);
-                toast::success(format!("Filled: {}", filled.words()), ToastOptions::new());
+        let place = move |order: Order| {
+            let filled = filled_at(order, &board.peek());
+            is_trading.set(false);
+            if !is_touched(&order, filled.price) {
+                toast::success(format!("Waiting: {}", order.words()), ToastOptions::new());
+                return;
             }
+            wallet.write().take(filled);
+            toast::success(format!("Filled: {}", filled.words()), ToastOptions::new());
         };
-        let toggle_watch = {
-            move |_: ClickEvent| {
-                let symbol = symbol();
-                let mut next = watched.peek().clone();
-                if next.contains(&symbol) {
-                    next.retain(|known| *known != symbol);
-                } else {
-                    next.push(symbol);
-                }
-                watched.set(next);
+        let toggle_watch = move |_: ClickEvent| {
+            let symbol = symbol();
+            let mut next = watched.peek().clone();
+            if next.contains(&symbol) {
+                next.retain(|known| *known != symbol);
+            } else {
+                next.push(symbol);
             }
+            watched.set(next);
         };
         div()
             .look(page_look())

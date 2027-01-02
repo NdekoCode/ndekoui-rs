@@ -148,17 +148,13 @@ impl RenderOnce for Tree10 {
             ..TreeFeatures::default()
         };
         let tree = use_tree_with(window, cx, config, features);
-        let open_every_category = {
-            move |_| {
-                tree.expand_all();
-                notice.set("Every category is open".to_string());
-            }
+        let open_every_category = move |_| {
+            tree.expand_all();
+            notice.set("Every category is open".to_string());
         };
-        let close_every_category = {
-            move |_| {
-                tree.collapse_all();
-                notice.set("Every category is closed".to_string());
-            }
+        let close_every_category = move |_| {
+            tree.collapse_all();
+            notice.set("Every category is closed".to_string());
         };
 
         div()
