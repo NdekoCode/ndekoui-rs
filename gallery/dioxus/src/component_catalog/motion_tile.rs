@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
-use ndekoui_dioxus::icons::ArrowRightIcon;
 
 use super::component_tile::{STAGE, TILE, stage_padding_of};
 use crate::docs::docs_examples_of;
@@ -12,8 +11,6 @@ use crate::registry::registry_item_of;
 use crate::site::lazy_preview::LazyPreview;
 use crate::site::tile_header::TileHeader;
 use crate::site::tray_style::TRAY_CELL;
-
-const PAGE_LINK: &str = "text-muted-foreground hover:text-foreground focus-visible:ring-ring/25 mx-2 my-1 flex h-7 w-fit items-center gap-1 rounded-full px-1.5 text-xs font-medium outline-none transition-colors focus-visible:ring-[3px]";
 
 fn motion_tile_of(slug: &str, width: PreviewWidth) -> Option<Element> {
     let item = registry_item_of(&motion_item_name_of(slug))?;
@@ -28,15 +25,8 @@ fn motion_tile_of(slug: &str, width: PreviewWidth) -> Option<Element> {
     let demo = entry.demo;
     Some(rsx! {
         article { id: "{name}", class: "{tile_class}",
-            TileHeader { title, name, full_page_href: full_page_path }
+            TileHeader { title, name, full_page_href: full_page_path, docs_href: page_path }
             LazyPreview { class: stage_class, {demo()} }
-            a {
-                href: page_path,
-                aria_label: "Examples and props of {title}",
-                class: PAGE_LINK,
-                "Examples and props"
-                ArrowRightIcon { class: "size-3" }
-            }
         }
     })
 }
