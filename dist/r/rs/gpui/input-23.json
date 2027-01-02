@@ -1,0 +1,34 @@
+{
+  "name": "input-23",
+  "type": "registry:component",
+  "title": "Password with show toggle",
+  "description": "An eye button reveals or hides the password and swaps its icon.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_23.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_23.rs",
+      "sha256": "b4a038b6d503b24c768e3b5ebf91f4df6b6cc77a9d7ccd47dbd7cc5608871d99",
+      "content": "use ndekoui_gpui::html;\nuse ndekoui_gpui::icons::{EyeIcon, EyeOffIcon};\nuse ndekoui_gpui::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nfn field_button_look() -> Look {\n    Look::new()\n        .text_color(theme().muted_foreground)\n        .absolute()\n        .top_0()\n        .bottom_0()\n        .right_1()\n        .my_auto()\n        .flex()\n        .size_6()\n        .items_center()\n        .justify_center()\n        .rounded(theme().radius_md)\n        .transition(Moves::COLORS | Moves::SHADOW, 150, Curve::Default)\n        .hover(|look| {\n            look.bg(theme().foreground.opacity(0.05))\n                .text_color(theme().foreground)\n        })\n        .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25)))\n        .disabled(|look| look.pointer_events_none().opacity(0.5))\n}\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst SWAP_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        scale: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn swap_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    SWAP_VARIANTS\n}\n\nfn input_type_of(is_visible: bool) -> &'static str {\n    if is_visible {\n        return \"text\";\n    }\n    \"password\"\n}\n\nfn visibility_glyph_of(is_visible: bool) -> &'static str {\n    if is_visible {\n        return \"hide\";\n    }\n    \"show\"\n}\n\nfn visibility_glyph_icon(key: &str) -> AnyElement {\n    match key {\n        \"hide\" => EyeOffIcon::new()\n            .look(Look::new().size_4())\n            .into_any_element(),\n        _ => EyeIcon::new().look(Look::new().size_4()).into_any_element(),\n    }\n}\n\npub struct Input23 {\n    key: Key,\n}\n\ncomponent!(Input23);\nndekoui_gpui::default_new!(Input23);\n\n#[allow(dead_code)]\nimpl Input23 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input23 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_visible = use_signal(window, cx, || false);\n        let input_id = use_id(window, cx);\n        let should_reduce_motion = use_prefers_reduced_motion(window, cx);\n        let swap_variants = swap_variants_of(should_reduce_motion());\n        let glyph = visibility_glyph_of(is_visible());\n        let swap = use_swap(window, cx, &glyph, |glyph: &&'static str| *glyph);\n        let swap_rows = swap.rows();\n        let type_value = input_type_of(is_visible());\n        let toggle_visibility = {\n            let is_visible = is_visible.clone();\n            move |_| is_visible.toggle()\n        };\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Password\"))\n            .child(\n                div()\n                    .look(Look::new().relative())\n                    .child(\n                        Input::new()\n                            .look(Look::new().pr_8())\n                            .id(input_id)\n                            .r#type(type_value)\n                            .placeholder(\"At least 8 characters\"),\n                    )\n                    .child(\n                        html::button()\n                            .look(field_button_look())\n                            .on_click(toggle_visibility)\n                            .aria_label(\"Show password\")\n                            .aria_pressed(is_visible())\n                            .children(swap_rows.into_iter().map(|row| {\n                                SwapRow::new(row.presence, swap_variants)\n                                    .key(row.key)\n                                    .glyph(row.item)\n                            })),\n                    ),\n            )\n    }\n}\n\nstruct SwapRow {\n    key: Key,\n    glyph: &'static str,\n    presence: PresenceRow,\n    motion: PresenceMotion,\n}\n\ncomponent!(SwapRow);\n\nimpl SwapRow {\n    #[track_caller]\n    pub fn new(presence: PresenceRow, motion: PresenceMotion) -> Self {\n        Self {\n            key: Key::here(),\n            glyph: \"\",\n            presence,\n            motion,\n        }\n    }\n\n    pub fn glyph(mut self, glyph: &'static str) -> Self {\n        self.glyph = glyph;\n        self\n    }\n}\n\nimpl RenderOnce for SwapRow {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let Self {\n            glyph,\n            presence,\n            motion,\n            ..\n        } = self;\n\n        let presence = use_row_presence(window, cx, presence, motion);\n        div()\n            .look(cn([Look::new().flex(), presence.look()]))\n            .child(visibility_glyph_icon(glyph))\n            .carried(presence)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

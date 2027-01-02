@@ -1,0 +1,31 @@
+{
+  "name": "stepper-01",
+  "type": "registry:component",
+  "title": "Numbered stepper",
+  "description": "Four numbered steps joined by a line that fills as you move on.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/stepper.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/stepper/stepper_01.rs",
+      "type": "registry:component",
+      "target": "src/components/stepper/stepper_01.rs",
+      "sha256": "0c229576cb7ec8f16f2655e8750c149a44446a1bd3b3791f727c4a7f40b61f9a",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::stepper::{\n    Stepper, StepperIndicator, StepperItem, StepperSeparator, StepperTrigger,\n};\n\nconst STEPS: [usize; 4] = [1, 2, 3, 4];\n\nfn connector_look() -> Look {\n    Look::new()\n        .relative()\n        .group_data(\"step\", \"state=completed\", |look| {\n            look.bg(theme().foreground.opacity(0.1))\n                .after(|look| look.scale_x(1.0).transition_duration(300))\n        })\n        .after(|look| {\n            look.bg(theme().primary)\n                .absolute()\n                .inset_0()\n                .origin(0.0, 0.5)\n                .scale_x(0.0)\n                .rounded_full()\n                .transition(Moves::MOVE, 200, Curve::OutStrong)\n        })\n}\n\npub struct Stepper01 {\n    key: Key,\n}\n\ncomponent!(Stepper01);\nndekoui_gpui::default_new!(Stepper01);\n\n#[allow(dead_code)]\nimpl Stepper01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Stepper01 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Stepper::new()\n            .look(Look::new().max_w(rems(36.0)))\n            .default_value(2)\n            .children(STEPS.into_iter().map(|step| {\n                StepperItem::new()\n                    .key(step)\n                    .look(Look::new().not_last(|look| look.flex_1()))\n                    .step(step)\n                    .child(\n                        StepperTrigger::new()\n                            .child(StepperIndicator::new().child(step.to_string())),\n                    )\n                    .when(step < STEPS.len(), |parent| {\n                        parent.child(StepperSeparator::new().look(connector_look()))\n                    })\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "stepper"
+  ]
+}

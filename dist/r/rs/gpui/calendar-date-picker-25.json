@@ -1,0 +1,42 @@
+{
+  "name": "calendar-date-picker-25",
+  "type": "registry:component",
+  "title": "Date picker",
+  "description": "A react-aria date field that opens a calendar.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/calendar-rac.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/datefield-rac.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/calendar_date_picker/calendar_date_picker_25.rs",
+      "type": "registry:component",
+      "target": "src/components/calendar_date_picker/calendar_date_picker_25.rs",
+      "sha256": "a18b74cb8f7d63ba4b62e903c04a259ed28db3c66051eb9e2d50e3a11b1ef29f",
+      "content": "use ndekoui_gpui::aria_date_field::Label;\nuse ndekoui_gpui::aria_date_picker::{Button, DatePicker, Dialog, Group, Popover};\nuse ndekoui_gpui::icons::CalendarIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::animated_size::AnimatedSize;\nuse crate::components::ui::calendar_rac::Calendar;\nuse crate::components::ui::datefield_rac::DateInput;\nuse crate::components::ui::label::label_recipe;\n\nuse super::parts::settling_days::settling_days_look;\n\nfn calendar_button_look() -> Look {\n    Look::new()\n        .z(10)\n        .ml_neg_8()\n        .flex()\n        .w_8()\n        .items_center()\n        .justify_center()\n        .rounded_r(theme().radius_md)\n        .text_color(theme().muted_foreground)\n        .transition(Moves::COLORS | Moves::SHADOW, 150, Curve::Default)\n        .when_data(\"hovered\", |look| look.text_color(theme().foreground))\n        .when_data(\"focus-visible\", |look| {\n            look.ring(px(3.0), theme().ring.opacity(0.25))\n        })\n}\n\nfn popover_look() -> Look {\n    Look::new()\n        .surface_raised()\n        .rounded(theme().radius_xl)\n        .transition(Moves::OPACITY | Moves::MOVE, 150, Curve::OutStrong)\n        .when_data(\"entering\", |look| look.scale(0.95).opacity(0.0))\n        .when_data(\"exiting\", |look| {\n            look.scale(0.95).opacity(0.0).transition_duration(100)\n        })\n}\n\npub struct CalendarDatePicker25 {\n    key: Key,\n}\n\ncomponent!(CalendarDatePicker25);\nndekoui_gpui::default_new!(CalendarDatePicker25);\n\n#[allow(dead_code)]\nimpl CalendarDatePicker25 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for CalendarDatePicker25 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        DatePicker::new()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_1p5())\n            .child(Label::new().look(label_recipe()).child(\"Date picker\"))\n            .child(\n                div()\n                    .look(Look::new().flex())\n                    .child(\n                        Group::new()\n                            .look(Look::new().w_full())\n                            .child(DateInput::new().look(Look::new().pr_8())),\n                    )\n                    .child(\n                        Button::new()\n                            .look(calendar_button_look())\n                            .child(CalendarIcon::new().look(Look::new().size_4())),\n                    ),\n            )\n            .child(\n                Popover::new().look(popover_look()).offset(6.0).child(\n                    Dialog::new()\n                        .look(Look::new().overflow_scroll().p_2())\n                        .child(\n                            AnimatedSize::new().child(Calendar::new().look(settling_days_look())),\n                        ),\n                ),\n            )\n    }\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/calendar_date_picker/parts/settling_days.rs",
+      "type": "registry:component",
+      "target": "src/components/calendar_date_picker/parts/settling_days.rs",
+      "sha256": "e256118dc876ec6c3a35744c1699749d4431f401d8348868a2061ba78ac8e044",
+      "content": "use ndekoui_gpui::prelude::*;\n\npub fn settling_days_look() -> Look {\n    Look::new().descendants(\"td\", |look| {\n        look.descendants(\"div\", |look| {\n            look.transition(\n                Moves::COLORS | Moves::SIZE | Moves::SHADOW | Moves::MOVE,\n                150,\n                Curve::OutStrong,\n            )\n        })\n        .descendants(\"pressed\", |look| look.scale(0.9))\n    })\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "calendar-date-picker"
+  ]
+}

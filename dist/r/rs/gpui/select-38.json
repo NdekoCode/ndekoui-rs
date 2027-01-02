@@ -1,0 +1,33 @@
+{
+  "name": "select-38",
+  "type": "registry:component",
+  "title": "Select with avatars",
+  "description": "Team members with their avatar, in the list and in the trigger.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_38.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_38.rs",
+      "sha256": "9553fe14ac4ecec20f26ac1aedb8f05d208b70c3ad92574ce697b663aa7fd487",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue,\n};\n\n#[derive(Clone)]\nstruct Member {\n    value: &'static str,\n    name: &'static str,\n}\n\nimpl PartialEq for Member {\n    fn eq(&self, other: &Self) -> bool {\n        std::ptr::eq(self, other)\n    }\n}\n\nconst MEMBERS: &[Member] = &[\n    Member {\n        value: \"jenny\",\n        name: \"Jenny Hamilton\",\n    },\n    Member {\n        value: \"paul\",\n        name: \"Paul Smith\",\n    },\n    Member {\n        value: \"luna\",\n        name: \"Luna Wyen\",\n    },\n];\n\nfn draw_member_label(value: String) -> AnyElement {\n    let found = MEMBERS.iter().find(|member| member.value == value);\n    let Some(member) = found else {\n        return value.into_any_element();\n    };\n    MemberName::new(member).into_any_element()\n}\n\nstruct MemberName {\n    key: Key,\n    member: &'static Member,\n}\n\ncomponent!(MemberName);\n\nimpl MemberName {\n    #[track_caller]\n    pub fn new(member: &'static Member) -> Self {\n        Self {\n            key: Key::here(),\n            member,\n        }\n    }\n}\n\nimpl RenderOnce for MemberName {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let Self { member, .. } = self;\n\n        div()\n            .look(Look::new().flex().min_w_0().items_center().gap_2())\n            .child(\n                Avatar::new()\n                    .look(Look::new().size_5())\n                    .data(\"aria-hidden\", true)\n                    .seed(member.name),\n            )\n            .child(div().look(Look::new().truncate()).child(member.name))\n    }\n}\n\npub struct Select38 {\n    key: Key,\n}\n\ncomponent!(Select38);\nndekoui_gpui::default_new!(Select38);\n\n#[allow(dead_code)]\nimpl Select38 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select38 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Assignee\"))\n            .child(\n                Select::new()\n                    .label_view(Callback::new(draw_member_label))\n                    .default_value(\"jenny\")\n                    .child(\n                        SelectTrigger::new()\n                            .look(Look::new().pl_1p5())\n                            .child(SelectValue::new().placeholder(\"Pick a team member\")),\n                    )\n                    .child(\n                        SelectContent::new().child(\n                            SelectGroup::new()\n                                .child(SelectLabel::new().child(\"Team members\"))\n                                .children(MEMBERS.iter().map(|member| {\n                                    SelectItem::new()\n                                        .key(member.value)\n                                        .value(member.value)\n                                        .label(member.name)\n                                        .child(MemberName::new(member))\n                                })),\n                        ),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

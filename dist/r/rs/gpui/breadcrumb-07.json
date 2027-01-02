@@ -1,0 +1,32 @@
+{
+  "name": "breadcrumb-07",
+  "type": "registry:component",
+  "title": "Breadcrumb bar",
+  "description": "The trail on a small card with a hairline ring.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/breadcrumb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/breadcrumb/breadcrumb_07.rs",
+      "type": "registry:component",
+      "target": "src/components/breadcrumb/breadcrumb_07.rs",
+      "sha256": "c91f95c85963f74b97c57b76dfa390ff32f16d10878e66f43563c2df68c3f1f4",
+      "content": "use ndekoui_gpui::icons::HomeIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::breadcrumb::{\n    Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,\n};\n\npub struct Breadcrumb07 {\n    key: Key,\n}\n\ncomponent!(Breadcrumb07);\nndekoui_gpui::default_new!(Breadcrumb07);\n\n#[allow(dead_code)]\nimpl Breadcrumb07 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Breadcrumb07 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Breadcrumb::new().child(\n            BreadcrumbList::new()\n                .look(\n                    Look::new()\n                        .bg(theme().card)\n                        .ring(theme().hairline, theme().border)\n                        .rounded(theme().radius_lg)\n                        .px_3()\n                        .py_2()\n                        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04))\n                            .blur_radius(px(2.0))]),\n                )\n                .child(\n                    BreadcrumbItem::new().child(\n                        BreadcrumbLink::new()\n                            .href(\"#\")\n                            .aria_label(\"Home\")\n                            .child(HomeIcon::new().look(Look::new().size_4())),\n                    ),\n                )\n                .child(BreadcrumbSeparator::new())\n                .child(\n                    BreadcrumbItem::new()\n                        .child(BreadcrumbLink::new().href(\"#\").child(\"Components\")),\n                )\n                .child(BreadcrumbSeparator::new())\n                .child(BreadcrumbItem::new().child(BreadcrumbPage::new().child(\"Breadcrumb\"))),\n        )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "breadcrumb"
+  ]
+}

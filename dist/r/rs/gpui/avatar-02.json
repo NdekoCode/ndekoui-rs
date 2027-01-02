@@ -1,0 +1,31 @@
+{
+  "name": "avatar-02",
+  "type": "registry:component",
+  "title": "Initials avatar",
+  "description": "Initials on the muted fill, for a product that prefers letters to the gradient.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/avatar/avatar_02.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_02.rs",
+      "sha256": "c8528d34b3e1bd68338a4d8af05e1316fb6a5dce62ce165d133eca3587484dfd",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::{Avatar, AvatarFallback};\n\npub struct Avatar02 {\n    key: Key,\n}\n\ncomponent!(Avatar02);\nndekoui_gpui::default_new!(Avatar02);\n\n#[allow(dead_code)]\nimpl Avatar02 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Avatar02 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Avatar::new().child(AvatarFallback::new().child(\"KK\"))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

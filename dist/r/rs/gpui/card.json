@@ -1,0 +1,35 @@
+{
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "A surface on one hairline with a soft shadow.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/card.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/card.rs",
+      "sha256": "910a497df81fb10b4dadf885672d8e8b2725e255f952b3394b7c2a06f2f4b91b",
+      "content": "use gpui::BoxShadow;\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::prelude::*;\n\nconst HAS_ACTION: &str = \"slot=card-action\";\n\nfn card() -> Look {\n    let theme = theme();\n    let shade = BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0));\n    Look::new()\n        .flex()\n        .flex_col()\n        .gap_5()\n        .rounded(theme.radius_xl)\n        .bg(theme.card)\n        .py_5()\n        .text_color(theme.card_foreground)\n        .shadow_css(&[shade])\n        .ring(theme.hairline, theme.border)\n}\n\nfn card_header() -> Look {\n    Look::new()\n        .grid()\n        .grid_rows_min_content(2)\n        .items_start()\n        .gap_1()\n        .px_5()\n        .has_data(HAS_ACTION, |look| {\n            look.grid_columns(&[Track::Fr(1.0), Track::Auto])\n        })\n}\n\nfn card_title() -> Look {\n    Look::new()\n        .text_size(rems(0.875))\n        .line_height(relative(1.375))\n        .font_weight(FontWeight::MEDIUM)\n}\n\nfn card_description() -> Look {\n    Look::new()\n        .text_size(px(13.0))\n        .line_height(relative(1.5))\n        .text_color(theme().muted_foreground)\n}\n\nfn card_action() -> Look {\n    Look::new()\n        .col_start(2)\n        .row_start(1)\n        .row_span(2)\n        .self_start()\n        .flex()\n        .justify_end()\n}\n\nfn card_content() -> Look {\n    Look::new().px_5()\n}\n\nfn card_footer() -> Look {\n    Look::new().flex().items_center().gap_2().px_5()\n}\n\nmacro_rules! card_parts {\n    ($($name:ident as $slot:literal from $own:ident;)*) => {\n        $(\n            control! {\n                $name as $slot {}\n            }\n\n            impl RenderOnce for $name {\n                fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n                    let look = cn([$own(), self.look]);\n                    self.attributes.draw(look).children(self.children)\n                }\n            }\n        )*\n    };\n}\n\ncard_parts! {\n    Card as \"card\" from card;\n    CardHeader as \"card-header\" from card_header;\n    CardTitle as \"card-title\" from card_title;\n    CardDescription as \"card-description\" from card_description;\n    CardAction as \"card-action\" from card_action;\n    CardContent as \"card-content\" from card_content;\n    CardFooter as \"card-footer\" from card_footer;\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

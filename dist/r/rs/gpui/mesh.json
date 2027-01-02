@@ -1,0 +1,30 @@
+{
+  "name": "mesh",
+  "type": "registry:lib",
+  "title": "Mesh",
+  "description": "The gradient that stands for a name with no picture: a hue and a light drawn from the name, or a colour that already means something.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/seeded.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/lib/mesh.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/mesh.rs",
+      "sha256": "fc9fe6a3f34d667154a3be9cc06353ecba665e1686968f894f7ba26a775a16b0",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of them\")]\n\nuse ndekoui_gpui::mesh as lights;\nuse ndekoui_gpui::paint::oklch;\nuse ndekoui_gpui::prelude::*;\n\nconst PERCENT: f32 = 100.0;\n\nconst MIDDLE: (f32, f32) = (0.5, 0.5);\n\n/// A ball of colour under three lights, each at a place given in shares of the box.\n#[derive(Clone, Copy, Debug, PartialEq)]\npub struct MeshStyle {\n    pub mesh: Hsla,\n    pub key: (f32, f32),\n    pub shade: (f32, f32),\n    pub rim: (f32, f32),\n}\n\nimpl MeshStyle {\n    /// The whole background. It is made for square boxes.\n    pub fn look(self) -> Look {\n        Look::new().mesh_fill_at(self.mesh, self.key, self.shade, self.rim)\n    }\n}\n\nfn share_of(text: &str) -> f32 {\n    let number = text.trim_end_matches('%').parse::<f32>();\n    number.unwrap_or_default() / PERCENT\n}\n\n/// The core writes a place as `23% 83%`.\nfn place_of(css: &str) -> (f32, f32) {\n    let Some((left, top)) = css.split_once(' ') else {\n        return MIDDLE;\n    };\n    (share_of(left), share_of(top))\n}\n\n/// The core writes a colour as `oklch(0.77 0.125 220)`.\nfn color_of(css: &str) -> Hsla {\n    let inside = css.trim_start_matches(\"oklch(\").trim_end_matches(')');\n    let mut numbers = inside.split(' ').filter_map(|part| part.parse().ok());\n    let lightness = numbers.next().unwrap_or_default();\n    let chroma = numbers.next().unwrap_or_default();\n    let hue = numbers.next().unwrap_or_default();\n    oklch(lightness, chroma, hue)\n}\n\npub fn mesh_of(seed: &str) -> MeshStyle {\n    let found = lights::mesh_of(seed);\n    let body = color_of(&found.mesh);\n    mesh_in(body, seed)\n}\n\npub fn mesh_in(color: impl Into<Hsla>, seed: &str) -> MeshStyle {\n    let found = lights::mesh_of(seed);\n    MeshStyle {\n        mesh: color.into(),\n        key: place_of(found.key),\n        shade: place_of(found.shade),\n        rim: place_of(found.rim),\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}

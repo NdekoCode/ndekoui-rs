@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-06",
+  "type": "registry:component",
+  "title": "Animated todo item",
+  "description": "A round success checkbox that draws a line through its task.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/checkbox/checkbox_06.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_06.rs",
+      "sha256": "127d93a9028f907d6f0e9d68b4aea507ad0207700130bd3eee348ffa4ab1469a",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\nfn struck_label_look() -> Look {\n    Look::new()\n        .relative()\n        .transition(Moves::COLORS, 200, Curve::Default)\n        .peer_data(\"peer\", \"checked\", |look| {\n            look.text_color(theme().muted_foreground)\n                .after(|look| look.scale_x(1.0))\n        })\n        .after(|look| {\n            look.absolute()\n                .left_0()\n                .right_0()\n                .top_1_2()\n                .h_px()\n                .translate_y(relative(-0.5))\n                .origin(0.0, 0.5)\n                .scale_x(0.0)\n                .bg(theme().muted_foreground)\n                .transition(Moves::MOVE, 200, Curve::Standard)\n        })\n}\n\npub struct Checkbox06 {\n    key: Key,\n}\n\ncomponent!(Checkbox06);\nndekoui_gpui::default_new!(Checkbox06);\n\n#[allow(dead_code)]\nimpl Checkbox06 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Checkbox06 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(\n                Look::new()\n                    .flex()\n                    .items_center()\n                    .gap_2()\n                    .var(\"primary\", theme().success)\n                    .var(\"ring\", theme().success),\n            )\n            .child(\n                Checkbox::new()\n                    .look(Look::new().rounded_full())\n                    .id(id.clone())\n                    .default_checked(true),\n            )\n            .child(\n                Label::new()\n                    .look(struck_label_look())\n                    .r#for(id)\n                    .child(\"Book the venue\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

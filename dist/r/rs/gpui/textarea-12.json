@@ -1,0 +1,33 @@
+{
+  "name": "textarea-12",
+  "type": "registry:component",
+  "title": "Textarea with full-width button",
+  "description": "A field with a send button as wide as the field.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/textarea.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/textarea/textarea_12.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_12.rs",
+      "sha256": "bb8f945b2e23a04240cb9bed8e8e5b22b0089f9a802ec2aa5cc65b3b8fbd1896",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\npub struct Textarea12 {\n    key: Key,\n}\n\ncomponent!(Textarea12);\nndekoui_gpui::default_new!(Textarea12);\n\n#[allow(dead_code)]\nimpl Textarea12 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Textarea12 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Comment\"))\n            .child(Textarea::new().id(id).placeholder(\"Leave a comment\"))\n            .child(\n                Button::new()\n                    .look(Look::new().w_full())\n                    .variant(ButtonVariant::Outline)\n                    .child(\"Send comment\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

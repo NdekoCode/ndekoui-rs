@@ -1,0 +1,32 @@
+{
+  "name": "brand-tile",
+  "type": "registry:ui",
+  "title": "Brand Tile",
+  "description": "The mark of a known product on a key cap tile, so marks of every shape sit in the same square.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/brand-logos.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/brand_tile.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/brand_tile.rs",
+      "sha256": "24385a3a6d8f7181df07e3baaad4b9e29167296d6c332af7ac61e3d0fef4a9b5",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::brand_logos::{BrandLogo, BrandSlug};\n\n#[allow(dead_code, reason = \"an app uses only some of the sizes\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum BrandTileSize {\n    Sm,\n    #[default]\n    Md,\n    Lg,\n    Xl,\n    Xxl,\n}\n\nimpl BrandTileSize {\n    pub fn look(self) -> Look {\n        let theme = theme();\n        match self {\n            Self::Sm => Look::new().size_4().rounded(px(4.0)),\n            Self::Md => Look::new().size_5().rounded(px(5.0)),\n            Self::Lg => Look::new().size_7().rounded(theme.radius_md),\n            Self::Xl => Look::new().size_8().rounded(theme.radius_lg),\n            Self::Xxl => Look::new().size_10().rounded(px(10.0)),\n        }\n    }\n\n    pub fn mark_look(self) -> Look {\n        match self {\n            Self::Sm => Look::new().size_2p5(),\n            Self::Md => Look::new().size_3(),\n            Self::Lg | Self::Xl => Look::new().size_4(),\n            Self::Xxl => Look::new().size_5(),\n        }\n    }\n}\n\nfn brand_tile() -> Look {\n    Look::new()\n        .keycap_3d()\n        .flex()\n        .flex_shrink_0()\n        .items_center()\n        .justify_center()\n}\n\nfn logo_of(brand: BrandSlug, size: BrandTileSize, title: Option<SharedString>) -> BrandLogo {\n    let logo = BrandLogo::new().brand(brand).look(size.mark_look());\n    match title {\n        Some(title) => logo.title(title),\n        None => logo,\n    }\n}\n\npub struct BrandTile {\n    key: Key,\n    brand: Option<BrandSlug>,\n    size: BrandTileSize,\n    title: Option<SharedString>,\n    look: Look,\n}\n\ncomponent!(BrandTile);\nndekoui_gpui::default_new!(BrandTile);\n\nimpl BrandTile {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            brand: None,\n            size: BrandTileSize::default(),\n            title: None,\n            look: Look::new(),\n        }\n    }\n\n    pub fn brand(mut self, brand: BrandSlug) -> Self {\n        self.brand = Some(brand);\n        self\n    }\n\n    pub fn size(mut self, size: BrandTileSize) -> Self {\n        self.size = size;\n        self\n    }\n\n    pub fn title(mut self, title: impl Into<SharedString>) -> Self {\n        self.title = Some(title.into());\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for BrandTile {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let look = cn([brand_tile(), self.size.look(), self.look]);\n        let logo = self\n            .brand\n            .map(|brand| logo_of(brand, self.size, self.title));\n        div().look(look).children(logo)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

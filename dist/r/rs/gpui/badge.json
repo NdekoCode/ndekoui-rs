@@ -1,0 +1,35 @@
+{
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "Soft status pairs, readable in both themes.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/badge.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/badge.rs",
+      "sha256": "2b33661ac24c26ea2120051e57e198b2a2363fcb0bdb2f60bfbf8a3dc819aeb6",
+      "content": "use gpui::FontWeight;\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::prelude::*;\n\n#[allow(dead_code, reason = \"an app uses only some of the variants\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum BadgeVariant {\n    #[default]\n    Default,\n    Secondary,\n    Outline,\n    Success,\n    Warning,\n    Info,\n    Destructive,\n}\n\nfn tinted(tint: Hsla, ink: Hsla) -> Look {\n    Look::new().bg(tint.opacity(0.1)).text_color(ink)\n}\n\nimpl BadgeVariant {\n    pub fn look(self) -> Look {\n        let theme = theme();\n        let ink = theme.foreground;\n        match self {\n            Self::Default => tinted(theme.primary, theme.primary_ink),\n            Self::Secondary => Look::new().bg(ink.opacity(0.06)).text_color(ink),\n            Self::Outline => Look::new()\n                .bg(theme.card)\n                .text_color(ink)\n                .ring(theme.hairline, theme.border),\n            Self::Success => tinted(theme.success, theme.success_foreground),\n            Self::Warning => tinted(theme.warning, theme.warning_foreground),\n            Self::Info => tinted(theme.info, theme.info_foreground),\n            Self::Destructive => tinted(theme.destructive, theme.destructive_ink),\n        }\n    }\n}\n\nfn badge_base() -> Look {\n    Look::new()\n        .flex()\n        .h_5()\n        .w_fit()\n        .flex_shrink_0()\n        .items_center()\n        .justify_center()\n        .gap_1()\n        .whitespace_nowrap()\n        .rounded(theme().radius_md)\n        .px_1p5()\n        .text_size(rems(0.75))\n        .line_height(relative(4.0 / 3.0))\n        .font_weight(FontWeight::MEDIUM)\n        .svg_default(|look| look.size_3())\n}\n\npub fn badge_variants(variant: BadgeVariant) -> Look {\n    cn([badge_base(), variant.look()])\n}\n\ncontrol! {\n    Badge as \"badge\" {\n        props { variant: BadgeVariant = BadgeVariant::default() }\n    }\n}\n\nimpl RenderOnce for Badge {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let look = cn([badge_variants(self.variant), self.look]);\n        self.attributes.draw(look).children(self.children)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "chat-image",
+  "type": "registry:ui",
+  "title": "Chat Image",
+  "description": "An image a model produced, from base64 or raw bytes, with a placeholder until it is there.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/skeleton.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/chat_image.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/chat_image.rs",
+      "sha256": "7fe211a4792c02fe9aac7bd2b85b37d760119d0bb449aca2cf09c977906a8842",
+      "content": "use std::sync::Arc;\n\nuse gpui::{Image as Picture, ImageFormat, Role};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::skeleton::Skeleton;\n\nconst DEFAULT_MEDIA_TYPE: &str = \"image/png\";\n\nconst BITS_PER_SYMBOL: u32 = 6;\n\nconst BITS_PER_BYTE: u32 = 8;\n\nfn picture_look() -> Look {\n    Look::new()\n        .max_w_full()\n        .overflow_hidden()\n        .rounded(theme().radius_lg)\n        .transition(Moves::OPACITY, 200, Curve::Default)\n        .starting(|look| look.opacity(0.0))\n}\n\nfn placeholder_look() -> Look {\n    let mut look = Look::new()\n        .w_full()\n        .max_w(rems(24.0))\n        .rounded(theme().radius_lg);\n    look.style().aspect_ratio = Some(1.0);\n    look\n}\n\nfn symbol_value_of(symbol: u8) -> Option<u32> {\n    let value = match symbol {\n        b'A'..=b'Z' => symbol - b'A',\n        b'a'..=b'z' => symbol - b'a' + 26,\n        b'0'..=b'9' => symbol - b'0' + 52,\n        b'+' | b'-' => 62,\n        b'/' | b'_' => 63,\n        _ => return None,\n    };\n    Some(u32::from(value))\n}\n\nfn decoded(base64: &str) -> Vec<u8> {\n    let mut bytes = Vec::with_capacity(base64.len());\n    let mut held = 0_u32;\n    let mut held_bits = 0_u32;\n    for value in base64.bytes().filter_map(symbol_value_of) {\n        held = (held << BITS_PER_SYMBOL) | value;\n        held_bits += BITS_PER_SYMBOL;\n        let has_byte = held_bits >= BITS_PER_BYTE;\n        if !has_byte {\n            continue;\n        }\n        held_bits -= BITS_PER_BYTE;\n        bytes.push((held >> held_bits) as u8);\n        held &= (1 << held_bits) - 1;\n    }\n    bytes\n}\n\n/// What the picture is made from.\n#[derive(Clone, PartialEq)]\nstruct Origin {\n    base64: Option<SharedString>,\n    uint8_array: Option<Vec<u8>>,\n    media_type: SharedString,\n}\n\nfn picture_of(origin: Origin) -> Option<Arc<Picture>> {\n    let format = ImageFormat::from_mime_type(&origin.media_type)?;\n    let base64 = origin.base64.filter(|base64| !base64.is_empty());\n    let bytes = match base64 {\n        Some(base64) => decoded(&base64),\n        None => origin.uint8_array?,\n    };\n    let picture = Picture::from_bytes(format, bytes);\n    Some(Arc::new(picture))\n}\n\n#[derive(Clone)]\nstruct Kept {\n    origin: Origin,\n    picture: Option<Arc<Picture>>,\n}\n\n#[track_caller]\nfn use_picture(window: &mut Window, cx: &mut App, origin: Origin) -> Option<Arc<Picture>> {\n    let kept = use_hook(window, cx, || CopyValue::new(None::<Kept>));\n    let is_same = kept.with(|kept| kept.as_ref().is_some_and(|kept| kept.origin == origin));\n    if !is_same {\n        let picture = picture_of(origin.clone());\n        kept.set(Some(Kept { origin, picture }));\n    }\n    kept.with(|kept| kept.as_ref().and_then(|kept| kept.picture.clone()))\n}\n\npub struct Image {\n    key: Key,\n    base64: Option<SharedString>,\n    uint8_array: Option<Vec<u8>>,\n    media_type: SharedString,\n    alt: SharedString,\n    look: Look,\n}\n\ncomponent!(Image);\nndekoui_gpui::default_new!(Image);\n\nimpl Image {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            base64: None,\n            uint8_array: None,\n            media_type: SharedString::from(DEFAULT_MEDIA_TYPE),\n            alt: SharedString::default(),\n            look: Look::new(),\n        }\n    }\n\n    pub fn base64(mut self, base64: impl Into<SharedString>) -> Self {\n        self.base64 = Some(base64.into());\n        self\n    }\n\n    pub fn uint8_array(mut self, uint8_array: impl Into<Option<Vec<u8>>>) -> Self {\n        self.uint8_array = uint8_array.into();\n        self\n    }\n\n    pub fn media_type(mut self, media_type: impl Into<SharedString>) -> Self {\n        self.media_type = media_type.into();\n        self\n    }\n\n    pub fn alt(mut self, alt: impl Into<SharedString>) -> Self {\n        self.alt = alt.into();\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for Image {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let origin = Origin {\n            base64: self.base64,\n            uint8_array: self.uint8_array,\n            media_type: self.media_type,\n        };\n        let picture = use_picture(window, cx, origin);\n        let Some(picture) = picture else {\n            return Skeleton::new()\n                .role(Role::Image)\n                .aria_label(self.alt)\n                .aria_hidden(false)\n                .look(cn([placeholder_look(), self.look]))\n                .into_any_element();\n        };\n        let drawn = img(picture).max_w_full().rounded(theme().radius_lg);\n        div()\n            .id(\"image\")\n            .role(Role::Image)\n            .aria_label(self.alt)\n            .look(cn([picture_look(), self.look]))\n            .child(drawn)\n            .into_any_element()\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "chat"
+  ]
+}

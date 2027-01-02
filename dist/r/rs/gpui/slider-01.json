@@ -1,0 +1,32 @@
+{
+  "name": "slider-01",
+  "type": "registry:component",
+  "title": "Basic slider",
+  "description": "One thumb on a thin track, with a label above.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/slider.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/slider/slider_01.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_01.rs",
+      "sha256": "abfccd2681d970c6c2d1eda61f9f385b964fe932481f4b6791627b10349546f4",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\npub struct Slider01 {\n    key: Key,\n}\n\ncomponent!(Slider01);\nndekoui_gpui::default_new!(Slider01);\n\n#[allow(dead_code)]\nimpl Slider01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Slider01 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let default_value = vec![25.0];\n        let thumb_labels = vec![\"Opacity\".to_string()];\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())\n            .child(Label::new().child(\"Opacity\"))\n            .child(\n                Slider::new()\n                    .default_value(default_value)\n                    .thumb_labels(thumb_labels),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

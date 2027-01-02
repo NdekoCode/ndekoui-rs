@@ -1,0 +1,37 @@
+{
+  "name": "chat-prompt-suggestion",
+  "type": "registry:ui",
+  "title": "Chat Prompt Suggestion",
+  "description": "A prompt to start from, as a pill or as a list row that marks the typed match.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/chat_prompt_suggestion.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/chat_prompt_suggestion.rs",
+      "sha256": "44019fb400ecc41ee87f294c7e14bf495714da381434a5eaef6c68b5b3deddb0",
+      "content": "use std::ops::Range;\n\nuse gpui::{ClickEvent, HighlightStyle, StyledText};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nfn row_look() -> Look {\n    Look::new()\n        .h_auto()\n        .w_full()\n        .justify_start()\n        .py_2()\n        .text_left()\n        .font_weight(FontWeight::NORMAL)\n}\n\nfn end_of_characters(text: &str, count: usize) -> Option<usize> {\n    let starts = text.char_indices().map(|(index, _)| index);\n    let mut boundaries = starts.chain(std::iter::once(text.len()));\n    boundaries.nth(count)\n}\n\nfn matched_range_of(content: &str, highlight: &str) -> Option<Range<usize>> {\n    let lower_highlight = highlight.to_lowercase();\n    let length = highlight.chars().count();\n    for (start, _) in content.char_indices() {\n        let rest = &content[start..];\n        let end = end_of_characters(rest, length)?;\n        let is_match = rest[..end].to_lowercase() == lower_highlight;\n        if is_match {\n            return Some(start..start + end);\n        }\n    }\n    None\n}\n\nfn highlighted_text(content: SharedString, highlight: &str) -> impl IntoElement {\n    let matched = matched_range_of(&content, highlight);\n    let accent = HighlightStyle {\n        color: Some(theme().primary_ink),\n        font_weight: Some(FontWeight::MEDIUM),\n        ..HighlightStyle::default()\n    };\n    let highlights = matched.map(|range| (range, accent));\n    let text = StyledText::new(content).with_highlights(highlights);\n    div()\n        .min_w_0()\n        .text_color(theme().muted_foreground)\n        .child(text)\n}\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum SuggestionLook {\n    Pill,\n    Row,\n    TextRow,\n}\n\nfn look_of(is_highlight_mode: bool, is_text_content: bool) -> SuggestionLook {\n    if !is_highlight_mode {\n        return SuggestionLook::Pill;\n    }\n    if !is_text_content {\n        return SuggestionLook::Row;\n    }\n    SuggestionLook::TextRow\n}\n\nimpl SuggestionLook {\n    fn variant(self) -> ButtonVariant {\n        if self == Self::Pill {\n            return ButtonVariant::Outline;\n        }\n        ButtonVariant::Ghost\n    }\n\n    fn size(self) -> ButtonSize {\n        if self == Self::Pill {\n            return ButtonSize::Default;\n        }\n        ButtonSize::Sm\n    }\n\n    fn look(self) -> Look {\n        match self {\n            Self::Pill => Look::new().font_weight(FontWeight::NORMAL),\n            Self::Row => row_look(),\n            Self::TextRow => row_look().gap_0(),\n        }\n    }\n}\n\npub struct PromptSuggestion {\n    key: Key,\n    highlight: Option<SharedString>,\n    text: Option<SharedString>,\n    variant: Option<ButtonVariant>,\n    size: Option<ButtonSize>,\n    look: Look,\n    disabled: bool,\n    on_click: Option<Callback<ClickEvent>>,\n    children: Vec<AnyElement>,\n}\n\ncomponent!(PromptSuggestion);\nndekoui_gpui::default_new!(PromptSuggestion);\n\nimpl PromptSuggestion {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            highlight: None,\n            text: None,\n            variant: None,\n            size: None,\n            look: Look::new(),\n            disabled: false,\n            on_click: None,\n            children: Vec::new(),\n        }\n    }\n\n    pub fn highlight(mut self, highlight: impl Into<SharedString>) -> Self {\n        self.highlight = Some(highlight.into());\n        self\n    }\n\n    pub fn text(mut self, text: impl Into<SharedString>) -> Self {\n        self.text = Some(text.into());\n        self\n    }\n\n    pub fn variant(mut self, variant: impl Into<Option<ButtonVariant>>) -> Self {\n        self.variant = variant.into();\n        self\n    }\n\n    pub fn size(mut self, size: impl Into<Option<ButtonSize>>) -> Self {\n        self.size = size.into();\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n\n    pub fn disabled(mut self, disabled: bool) -> Self {\n        self.disabled = disabled;\n        self\n    }\n\n    pub fn on_click(mut self, on_click: impl Fn(ClickEvent) + 'static) -> Self {\n        self.on_click = Some(Callback::new(on_click));\n        self\n    }\n}\n\nimpl ParentElement for PromptSuggestion {\n    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {\n        self.children.extend(elements);\n    }\n}\n\nimpl RenderOnce for PromptSuggestion {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let highlight = self.highlight.unwrap_or_default();\n        let highlight = highlight.trim();\n        let is_highlight_mode = !highlight.is_empty();\n        let look = look_of(is_highlight_mode, self.text.is_some());\n        let is_text_row = look == SuggestionLook::TextRow;\n        let text = self.text.map(|text| {\n            if is_text_row {\n                return highlighted_text(text, highlight).into_any_element();\n            }\n            text.into_any_element()\n        });\n        let on_click = self.on_click;\n        Button::new()\n            .r#type(\"button\")\n            .variant(self.variant.unwrap_or(look.variant()))\n            .size(self.size.unwrap_or(look.size()))\n            .disabled(self.disabled)\n            .look(cn([look.look(), self.look]))\n            .when_some(on_click, |button, on_click| {\n                button.on_click(move |event| on_click.call(event))\n            })\n            .children(self.children)\n            .children(text)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "chat"
+  ]
+}

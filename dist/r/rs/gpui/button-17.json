@@ -1,0 +1,32 @@
+{
+  "name": "button-17",
+  "type": "registry:component",
+  "title": "Profile button",
+  "description": "A primary pill that starts with an avatar and shows a handle.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_17.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_17.rs",
+      "sha256": "e40c211914b4a83b133fe05682d4cdf9272b97a2130e2a2a135819a78497155e",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::Button;\n\npub struct Button17 {\n    key: Key,\n}\n\ncomponent!(Button17);\nndekoui_gpui::default_new!(Button17);\n\n#[allow(dead_code)]\nimpl Button17 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button17 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .look(Look::new().pl_1())\n            .child(Avatar::new().look(Look::new().size_6()).seed(\"Lena Moss\"))\n            .child(\"@lena.moss\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

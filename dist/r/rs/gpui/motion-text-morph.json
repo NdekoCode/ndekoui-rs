@@ -1,0 +1,36 @@
+{
+  "name": "motion-text-morph",
+  "type": "registry:component",
+  "title": "Text morph",
+  "description": "A component that morphs between different text strings with smooth transitions.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/core/text_morph.rs",
+      "type": "registry:component",
+      "target": "src/components/core/text_morph.rs",
+      "sha256": "8928635c5ddf655cd5614dd3192766cd5a75a7b6d44d3c9629c60fe3f350dae6",
+      "content": "use std::collections::HashMap;\n\nuse gpui::Role;\nuse ndekoui_gpui::motion::{\n    Carry, PresenceMode, PresenceMotion, PresenceRow, SlideItem, SpringOptions, Target, Transition,\n    use_layout_slide, use_presence_list, use_row_presence,\n};\nuse ndekoui_gpui::prelude::*;\n\nconst DEFAULT_TRANSITION: Transition =\n    Transition::Spring(SpringOptions::physical(280.0, 18.0, 0.3));\n\nconst NO_BREAK_SPACE: &str = \"\\u{a0}\";\n\nconst FADED: Target = Target {\n    opacity: Some(0.0),\n    ..Target::NONE\n};\n\nconst OPAQUE: Target = Target {\n    opacity: Some(1.0),\n    ..Target::NONE\n};\n\nconst FADE: TextMorphVariants = TextMorphVariants {\n    initial: FADED,\n    animate: OPAQUE,\n    exit: FADED,\n};\n\n#[allow(dead_code, reason = \"an app draws only some of the elements\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum TextMorphAs {\n    #[default]\n    P,\n    Span,\n}\n\n#[derive(Clone, Copy, Debug, PartialEq)]\npub struct TextMorphVariants {\n    pub initial: Target,\n    pub animate: Target,\n    pub exit: Target,\n}\n\n#[derive(Clone, Debug, PartialEq)]\nstruct Character {\n    id: String,\n    label: String,\n}\n\nfn label_of(character: char) -> String {\n    if character == ' ' {\n        return NO_BREAK_SPACE.to_string();\n    }\n    character.to_string()\n}\n\nfn characters_of(text: &str) -> Vec<Character> {\n    let mut counts: HashMap<String, usize> = HashMap::new();\n    let mut characters = Vec::new();\n    for character in text.chars() {\n        let lower = character.to_lowercase().to_string();\n        let count = counts.entry(lower.clone()).or_default();\n        *count += 1;\n        characters.push(Character {\n            id: format!(\"{lower}{count}\"),\n            label: label_of(character),\n        });\n    }\n    characters\n}\n\nfn id_of(character: &Character) -> String {\n    character.id.clone()\n}\n\nfn fading_only(look: Target, transition: Transition) -> Target {\n    Target {\n        opacity_transition: Some(transition),\n        ..look\n    }\n}\n\nfn motion_of(\n    variants: TextMorphVariants,\n    transition: Transition,\n    should_reduce_motion: bool,\n) -> PresenceMotion {\n    let motion = PresenceMotion {\n        initial: variants.initial,\n        animate: variants.animate,\n        exit: variants.exit,\n        transition,\n        delay: 0.0,\n        exit_transition: transition,\n        exit_delay: 0.0,\n    };\n    if !should_reduce_motion {\n        return motion;\n    }\n    PresenceMotion {\n        animate: fading_only(motion.animate, transition),\n        exit: fading_only(motion.exit, transition),\n        transition: Transition::Instant,\n        exit_transition: Transition::Instant,\n        ..motion\n    }\n}\n\npub struct TextMorph {\n    key: Key,\n    text: SharedString,\n    r#as: TextMorphAs,\n    look: Look,\n    variants: TextMorphVariants,\n    transition: Transition,\n}\n\ncomponent!(TextMorph);\nndekoui_gpui::default_new!(TextMorph);\n\nimpl TextMorph {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            text: SharedString::default(),\n            r#as: TextMorphAs::default(),\n            look: Look::new(),\n            variants: FADE,\n            transition: DEFAULT_TRANSITION,\n        }\n    }\n\n    pub fn text(mut self, text: impl Into<SharedString>) -> Self {\n        self.text = text.into();\n        self\n    }\n\n    pub fn r#as(mut self, element: TextMorphAs) -> Self {\n        self.r#as = element;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n\n    pub fn variants(mut self, variants: TextMorphVariants) -> Self {\n        self.variants = variants;\n        self\n    }\n\n    pub fn transition(mut self, transition: Transition) -> Self {\n        self.transition = transition;\n        self\n    }\n}\n\nimpl RenderOnce for TextMorph {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let should_reduce_motion = prefers_reduced_motion(cx);\n        let characters = characters_of(&self.text);\n        let slide = use_layout_slide(window, cx);\n        slide.follow(&self.text, &self.transition, should_reduce_motion);\n        let list = use_presence_list(window, cx, &characters, id_of, PresenceMode::PopLayout);\n        let motion = motion_of(self.variants, self.transition, should_reduce_motion);\n        let mut letters = Vec::new();\n        for row in list.rows() {\n            let slide_item = slide.item(row.key.clone());\n            let letter = Letter {\n                key: Key::here().named(SharedString::from(row.key)),\n                label: SharedString::from(row.item.label),\n                presence: row.presence,\n                motion,\n                slide_item,\n            };\n            letters.push(letter);\n        }\n        let mut role = Role::Paragraph;\n        if self.r#as == TextMorphAs::Span {\n            role = Role::Label;\n        }\n        let look = Look::new().relative().flex().flex_wrap();\n        div()\n            .id(\"text-morph\")\n            .role(role)\n            .aria_label(self.text)\n            .look(cn([look, self.look]))\n            .children(letters)\n    }\n}\n\nstruct Letter {\n    key: Key,\n    label: SharedString,\n    presence: PresenceRow,\n    motion: PresenceMotion,\n    slide_item: SlideItem,\n}\n\ncomponent!(Letter);\n\nimpl RenderOnce for Letter {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let presence = use_row_presence(window, cx, self.presence, self.motion);\n        div()\n            .look(presence.look())\n            .child(self.label)\n            .carried(presence)\n            .carried(self.slide_item)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

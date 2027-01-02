@@ -1,0 +1,33 @@
+{
+  "name": "select-40",
+  "type": "registry:component",
+  "title": "Select with portraits",
+  "description": "Two-line rows with an avatar, a name and a handle.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_40.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_40.rs",
+      "sha256": "161c659de2e96e6ebd138df93b98cc7bd81d68070b3b39a3003c94e99bf543eb",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    Select, SelectContent, SelectItem, SelectTrigger, SelectValue,\n};\n\n#[derive(Clone)]\nstruct Member {\n    value: &'static str,\n    name: &'static str,\n    handle: &'static str,\n}\n\nimpl PartialEq for Member {\n    fn eq(&self, other: &Self) -> bool {\n        std::ptr::eq(self, other)\n    }\n}\n\nconst MEMBERS: &[Member] = &[\n    Member {\n        value: \"jenny\",\n        name: \"Jenny Hamilton\",\n        handle: \"@jennycodes\",\n    },\n    Member {\n        value: \"paul\",\n        name: \"Paul Smith\",\n        handle: \"@paulsmith\",\n    },\n    Member {\n        value: \"luna\",\n        name: \"Luna Wyen\",\n        handle: \"@wyen.luna\",\n    },\n];\n\nfn draw_member_label(value: String) -> AnyElement {\n    let found = MEMBERS.iter().find(|member| member.value == value);\n    let Some(member) = found else {\n        return value.into_any_element();\n    };\n    MemberPortrait::new(member).into_any_element()\n}\n\nstruct MemberPortrait {\n    key: Key,\n    member: &'static Member,\n}\n\ncomponent!(MemberPortrait);\n\nimpl MemberPortrait {\n    #[track_caller]\n    pub fn new(member: &'static Member) -> Self {\n        Self {\n            key: Key::here(),\n            member,\n        }\n    }\n}\n\nimpl RenderOnce for MemberPortrait {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let Self { member, .. } = self;\n\n        div()\n            .look(Look::new().flex().min_w_0().items_center().gap_2p5())\n            .child(Avatar::new().data(\"aria-hidden\", true).seed(member.name))\n            .child(\n                div()\n                    .look(Look::new().flex().min_w_0().flex_col().gap_0p5())\n                    .child(\n                        div()\n                            .look(Look::new().truncate().font_weight(FontWeight::MEDIUM))\n                            .child(member.name),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .truncate()\n                                    .text_xs()\n                                    .line_height(rems(1.0)),\n                            )\n                            .child(member.handle),\n                    ),\n            )\n    }\n}\n\npub struct Select40 {\n    key: Key,\n}\n\ncomponent!(Select40);\nndekoui_gpui::default_new!(Select40);\n\n#[allow(dead_code)]\nimpl Select40 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select40 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Reviewer\"))\n            .child(\n                Select::new()\n                    .label_view(Callback::new(draw_member_label))\n                    .default_value(\"jenny\")\n                    .child(\n                        SelectTrigger::new()\n                            .look(Look::new().h_auto().py_1p5().pl_1p5())\n                            .child(SelectValue::new().placeholder(\"Pick a reviewer\")),\n                    )\n                    .child(SelectContent::new().children(MEMBERS.iter().map(|member| {\n                        SelectItem::new()\n                            .key(member.value)\n                            .look(Look::new().h_auto().py_1p5())\n                            .value(member.value)\n                            .label(member.name)\n                            .child(MemberPortrait::new(member))\n                    }))),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

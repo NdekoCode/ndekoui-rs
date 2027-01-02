@@ -1,0 +1,33 @@
+{
+  "name": "button-22",
+  "type": "registry:component",
+  "title": "Icon button with tooltip",
+  "description": "A round add button that names itself in a tooltip.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/tooltip.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_22.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_22.rs",
+      "sha256": "aad021430aab54e2b92d7400e23c43a8a222c023dd3e73f0312ecf578adaa1c2",
+      "content": "use ndekoui_gpui::icons::PlusIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\npub struct Button22 {\n    key: Key,\n}\n\ncomponent!(Button22);\nndekoui_gpui::default_new!(Button22);\n\n#[allow(dead_code)]\nimpl Button22 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button22 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let number_value = 0u32;\n        let look = button_variants(ButtonVariant::Outline, ButtonSize::Icon);\n        Tooltip::new()\n            .child(\n                TooltipTrigger::new()\n                    .look(look)\n                    .delay(number_value)\n                    .aria_label(\"Add item\")\n                    .child(PlusIcon::new()),\n            )\n            .child(TooltipContent::new().child(\"Add item\"))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

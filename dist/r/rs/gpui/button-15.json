@@ -1,0 +1,31 @@
+{
+  "name": "button-15",
+  "type": "registry:component",
+  "title": "Button with count",
+  "description": "An outline pill with a count on a key cap.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_15.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_15.rs",
+      "sha256": "151321779125c03e5754b09b3a89525e36de2b4d2e59123985515f3c1d324787",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\npub struct Button15 {\n    key: Key,\n}\n\ncomponent!(Button15);\nndekoui_gpui::default_new!(Button15);\n\n#[allow(dead_code)]\nimpl Button15 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button15 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .look(Look::new().gap_3())\n            .variant(ButtonVariant::Outline)\n            .child(\"Messages\")\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .keycap_3d()\n                            .text_color(theme().muted_foreground)\n                            .mr_neg_1()\n                            .flex()\n                            .h_5()\n                            .min_w_5()\n                            .items_center()\n                            .justify_center()\n                            .rounded(px(5.0))\n                            .px_1()\n                            .text_size(px(11.0))\n                            .font_weight(FontWeight::MEDIUM)\n                            .tabular(),\n                    )\n                    .child(\"18\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

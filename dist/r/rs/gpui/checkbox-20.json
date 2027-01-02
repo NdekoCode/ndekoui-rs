@@ -1,0 +1,33 @@
+{
+  "name": "checkbox-20",
+  "type": "registry:component",
+  "title": "Theme checkbox",
+  "description": "A checkbox drawn as an icon button that swaps the sun for the moon.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/checkbox/checkbox_20.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_20.rs",
+      "sha256": "5faf5a960fe48c1b61f483382d55922bf9ae3b555908623a78011602898b1bbd",
+      "content": "use ndekoui_gpui::checkbox::Checkbox as CheckboxPrimitive;\nuse ndekoui_gpui::icons::{MoonIcon, SunIcon};\nuse ndekoui_gpui::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst ICON_HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    scale: Some(0.6),\n    blur: Some(2.0),\n    ..Target::NONE\n};\n\nconst ICON_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: ICON_HIDDEN,\n    animate: Target {\n        opacity: Some(1.0),\n        scale: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: ICON_HIDDEN,\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    ..Target::NONE\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: FADE_HIDDEN,\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: FADE_HIDDEN,\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn icon_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    ICON_VARIANTS\n}\n\nfn theme_glyph_of(is_dark: bool) -> AnyElement {\n    if is_dark {\n        return MoonIcon::new().into_any_element();\n    }\n    SunIcon::new().into_any_element()\n}\n\npub struct Checkbox20 {\n    key: Key,\n}\n\ncomponent!(Checkbox20);\nndekoui_gpui::default_new!(Checkbox20);\n\n#[allow(dead_code)]\nimpl Checkbox20 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Checkbox20 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_dark = use_signal(window, cx, || false);\n        let should_reduce_motion = use_prefers_reduced_motion(window, cx);\n        let icon_motion = icon_variants_of(should_reduce_motion());\n        let swap = use_swap(window, cx, &is_dark(), |is_dark: &bool| *is_dark);\n        let swap_rows = swap.rows();\n        let theme_checkbox = button_variants(ButtonVariant::Outline, ButtonSize::Icon);\n        let change_theme = {\n            let is_dark = is_dark.clone();\n            move |next: bool| is_dark.set(next)\n        };\n        div()\n            .look(Look::new().flex().flex_col().gap_3())\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .text_color(theme().foreground)\n                            .text_size(px(13.0))\n                            .line_height(relative(1.0))\n                            .font_weight(FontWeight::MEDIUM),\n                    )\n                    .child(\"Dark mode\"),\n            )\n            .child(\n                CheckboxPrimitive::new()\n                    .look(theme_checkbox)\n                    .checked(is_dark())\n                    .on_checked_change(change_theme)\n                    .children(swap_rows.into_iter().map(|row| {\n                        GlyphRow::new(row.presence, icon_motion)\n                            .key(row.key.to_string())\n                            .is_dark(row.item)\n                    })),\n            )\n    }\n}\n\nstruct GlyphRow {\n    key: Key,\n    is_dark: bool,\n    presence: PresenceRow,\n    motion: PresenceMotion,\n}\n\ncomponent!(GlyphRow);\n\nimpl GlyphRow {\n    #[track_caller]\n    pub fn new(presence: PresenceRow, motion: PresenceMotion) -> Self {\n        Self {\n            key: Key::here(),\n            is_dark: false,\n            presence,\n            motion,\n        }\n    }\n\n    pub fn is_dark(mut self, is_dark: bool) -> Self {\n        self.is_dark = is_dark;\n        self\n    }\n}\n\nimpl RenderOnce for GlyphRow {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let Self {\n            is_dark,\n            presence,\n            motion,\n            ..\n        } = self;\n\n        let presence = use_row_presence(window, cx, presence, motion);\n        div()\n            .look(cn([Look::new().flex(), presence.look()]))\n            .child(theme_glyph_of(is_dark))\n            .carried(presence)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

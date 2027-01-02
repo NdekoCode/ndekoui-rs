@@ -1,0 +1,27 @@
+{
+  "name": "media-clock",
+  "type": "registry:lib",
+  "title": "Media clock",
+  "description": "Recording and playback times written as 0:07 and read aloud as 7 seconds.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/gpui/lib/media_clock.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/media_clock.rs",
+      "sha256": "898531d0254490782a11fdbc2c32b99288566cb7f867edf68884fe8a4ee0f206",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_gpui::media_clock::{format_clock, spoken_clock_of};\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}

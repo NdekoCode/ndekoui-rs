@@ -1,0 +1,32 @@
+{
+  "name": "segments",
+  "type": "registry:ui",
+  "title": "Segments",
+  "description": "A segmented switch whose thumb travels to the picked option.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/toggle-group.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/segments.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/segments.rs",
+      "sha256": "368ce8b04b964d132b198b195b43676e2699daf06a2c74831ca98239f0c1390f",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::toggle::ToggleSize;\nuse crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};\n\nfn thumb() -> Look {\n    let theme = theme();\n    let ink = theme.foreground;\n    let shade = BoxShadow::new(px(0.0), px(1.0), black().opacity(0.08)).blur_radius(px(2.0));\n    Look::new()\n        .bg(theme.card)\n        .shadow_css(&[shade])\n        .ring(theme.hairline, ink.opacity(0.1))\n        .dark(move |look| look.bg(ink.opacity(0.09)).ring_color(ink.opacity(0.15)))\n}\n\nfn segments() -> Look {\n    let theme = theme();\n    Look::new()\n        .rounded(theme.radius_lg)\n        .bg(theme.foreground.opacity(0.05))\n        .p_0p5()\n}\n\nfn segment() -> Look {\n    Look::new()\n        .h_6()\n        .flex_auto()\n        .rounded(theme().radius_md)\n        .px_2p5()\n        .text_size(rems(0.75))\n        .line_height(relative(4.0 / 3.0))\n}\n\n#[derive(Clone, Debug, PartialEq, Eq)]\npub struct Segment {\n    pub value: String,\n    pub label: String,\n    pub is_disabled: bool,\n}\n\nimpl Segment {\n    pub fn new(value: impl Into<String>, label: impl Into<String>) -> Self {\n        Self {\n            value: value.into(),\n            label: label.into(),\n            is_disabled: false,\n        }\n    }\n}\n\npub struct Segments {\n    key: Key,\n    value: SharedString,\n    segments: Vec<Segment>,\n    on_value_change: Option<EventHandler<String>>,\n    label: SharedString,\n    look: Look,\n    item_look: Look,\n}\n\ncomponent!(Segments);\nndekoui_gpui::default_new!(Segments);\n\nimpl Segments {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            value: SharedString::default(),\n            segments: Vec::new(),\n            on_value_change: None,\n            label: SharedString::default(),\n            look: Look::new(),\n            item_look: Look::new(),\n        }\n    }\n\n    pub fn value(mut self, value: impl Into<SharedString>) -> Self {\n        self.value = value.into();\n        self\n    }\n\n    pub fn segments(mut self, segments: Vec<Segment>) -> Self {\n        self.segments = segments;\n        self\n    }\n\n    pub fn on_value_change(mut self, on_value_change: impl Fn(String) + 'static) -> Self {\n        self.on_value_change = Some(EventHandler::new(on_value_change));\n        self\n    }\n\n    pub fn label(mut self, label: impl Into<SharedString>) -> Self {\n        self.label = label.into();\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n\n    #[allow(dead_code, reason = \"only some of the items change the segments\")]\n    pub fn item_look(mut self, item_look: Look) -> Self {\n        self.item_look = item_look;\n        self\n    }\n}\n\nimpl RenderOnce for Segments {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let on_value_change = self.on_value_change;\n        let change_value = move |next_values: Vec<String>| {\n            let picked = next_values.into_iter().next();\n            if let (Some(picked), Some(on_value_change)) = (picked, &on_value_change) {\n                on_value_change.call(picked);\n            }\n        };\n        let item_look = cn([segment(), self.item_look]);\n        let items = self.segments.into_iter().map(|segment| {\n            ToggleGroupItem::new()\n                .key(segment.value.clone())\n                .value(segment.value)\n                .disabled(segment.is_disabled)\n                .look(item_look.clone())\n                .child(segment.label)\n        });\n        ToggleGroup::new()\n            .aria_label(self.label)\n            .value(vec![self.value.to_string()])\n            .on_value_change(change_value)\n            .travel(true)\n            .size(ToggleSize::Sm)\n            .indicator_look(thumb())\n            .look(cn([segments(), self.look]))\n            .children(items)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

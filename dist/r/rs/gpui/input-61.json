@@ -1,0 +1,41 @@
+{
+  "name": "input-61",
+  "type": "registry:component",
+  "title": "Password with Caps Lock warning",
+  "description": "The hint under the field becomes a warning while Caps Lock is on and the field has focus.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/kbd.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_61.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_61.rs",
+      "sha256": "8874fbd7c6f687dfb325cec0ccec0bfa1eea63f47498c1998160a9870e9c02c9",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::drawing::Roots;\nuse ndekoui_gpui::icons::TriangleAlertIcon;\nuse ndekoui_gpui::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_gpui::page;\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::script::Script;\n\nuse crate::components::ui::field::{Field, FieldDescription, FieldLabel};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::kbd::Kbd;\n\nfn line_look() -> Look {\n    Look::new().flex().h_5().items_center().gap_1p5()\n}\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst LINE_HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    blur: Some(2.0),\n    ..Target::NONE\n};\n\nconst LINE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: LINE_HIDDEN,\n    animate: Target {\n        opacity: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: LINE_HIDDEN,\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    ..Target::NONE\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: FADE_HIDDEN,\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: FADE_HIDDEN,\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn line_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    LINE_VARIANTS\n}\n\nfn line_tone_of(shows_warning: bool) -> Look {\n    if shows_warning {\n        return Look::new().text_color(theme().warning_foreground);\n    }\n    Look::new()\n}\n\nfn status_of(shows_warning: bool) -> &'static str {\n    if shows_warning {\n        return \"Caps Lock is on\";\n    }\n    \"\"\n}\n\n#[derive(Clone)]\nstruct CapsLockWatch {\n    script: Script,\n}\n\nimpl CapsLockWatch {\n    fn start() -> Self {\n        let script = watch_caps_lock_script();\n        Self { script }\n    }\n\n    async fn next(&mut self) -> Option<bool> {\n        let received = self.script.recv::<bool>().await;\n        received.ok()\n    }\n}\n\nimpl Drop for CapsLockWatch {\n    fn drop(&mut self) {\n        let _ = self.script.send(false);\n    }\n}\n\nfn hint_line_of(shows_warning: bool) -> Roots {\n    if shows_warning {\n        return Roots::new()\n            .child(TriangleAlertIcon::new().look(Look::new().size_3p5()))\n            .child(Kbd::new().child(\"Caps Lock\"))\n            .child(\"is on\");\n    }\n    Roots::new().child(\"Use 12 or more characters\")\n}\n\npub struct Input61 {\n    key: Key,\n}\n\ncomponent!(Input61);\nndekoui_gpui::default_new!(Input61);\n\n#[allow(dead_code)]\nimpl Input61 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input61 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_caps_lock_on = use_signal(window, cx, || false);\n        let is_focused = use_signal(window, cx, || false);\n        let should_reduce_motion = use_prefers_reduced_motion(window, cx);\n        let line_motion = line_variants_of(should_reduce_motion());\n        let is_on = is_caps_lock_on();\n        let has_focus = is_focused();\n        let shows_warning = is_on && has_focus;\n        let swap = use_swap(window, cx, &shows_warning, |shows_warning: &bool| {\n            *shows_warning\n        });\n        let rows = swap.rows();\n        use_effect(window, cx, move || {\n            spawn({\n                let is_caps_lock_on = is_caps_lock_on.clone();\n                async move {\n                    let mut watch = CapsLockWatch::start();\n                    while let Some(is_on) = watch.next().await {\n                        is_caps_lock_on.set(is_on);\n                    }\n                }\n            });\n        });\n        let mark_focused = {\n            let is_focused = is_focused.clone();\n            move |_| is_focused.set(true)\n        };\n        let mark_blurred = move |_| is_focused.set(false);\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Password\"))\n            .child(\n                Input::new()\n                    .r#type(\"password\")\n                    .placeholder(\"Enter your password\")\n                    .on_focus(mark_focused)\n                    .on_blur(mark_blurred),\n            )\n            .child(\n                FieldDescription::new()\n                    .look(Look::new().relative().flex())\n                    .children(rows.into_iter().map(|row| {\n                        LineRow::new(row.presence, line_motion)\n                            .key(row.key.to_string())\n                            .shows_warning(row.item)\n                    })),\n            )\n            .child(\n                div()\n                    .look(Look::new().sr_only())\n                    .role(Role::Status)\n                    .child(status_of(shows_warning)),\n            )\n    }\n}\n\nstruct LineRow {\n    key: Key,\n    shows_warning: bool,\n    presence: PresenceRow,\n    motion: PresenceMotion,\n}\n\ncomponent!(LineRow);\n\nimpl LineRow {\n    #[track_caller]\n    pub fn new(presence: PresenceRow, motion: PresenceMotion) -> Self {\n        Self {\n            key: Key::here(),\n            shows_warning: false,\n            presence,\n            motion,\n        }\n    }\n\n    pub fn shows_warning(mut self, shows_warning: bool) -> Self {\n        self.shows_warning = shows_warning;\n        self\n    }\n}\n\nimpl RenderOnce for LineRow {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let Self {\n            shows_warning,\n            presence,\n            motion,\n            ..\n        } = self;\n\n        let presence = use_row_presence(window, cx, presence, motion);\n        let look = cn([line_look(), line_tone_of(shows_warning)]);\n        div()\n            .look(cn([look, presence.look()]))\n            .children(hint_line_of(shows_warning))\n            .carried(presence)\n    }\n}\n\nfn watch_caps_lock_script() -> Script {\n    Script::run(|item| async move {\n        let _keys = page::page_keys(move |pressed| {\n            let _ = item.send(pressed.is_caps_on);\n            false\n        });\n        let _ = item.recv::<()>().await;\n    })\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

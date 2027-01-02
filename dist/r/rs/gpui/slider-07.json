@@ -1,0 +1,33 @@
+{
+  "name": "slider-07",
+  "type": "registry:component",
+  "title": "Slider with ticks",
+  "description": "A tick for every month and a number on every other one.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/slider.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/slider/slider_07.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_07.rs",
+      "sha256": "606bf9b86ea5281db9223edcb206c4a0524ef3c71b0a4d4d523af6c187c664f4",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\nconst MAX_MONTHS: i32 = 12;\n\nconst LABEL_EVERY: i32 = 2;\n\nconst TICKS: [usize; 13] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];\n\nfn is_labelled_tick(tick: i32) -> bool {\n    let remainder = tick % LABEL_EVERY;\n    remainder == 0\n}\n\nfn look_when(is_set: bool, look: Look) -> Look {\n    if is_set {\n        return look;\n    }\n    Look::new()\n}\n\npub struct Slider07 {\n    key: Key,\n}\n\ncomponent!(Slider07);\nndekoui_gpui::default_new!(Slider07);\n\n#[allow(dead_code)]\nimpl Slider07 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Slider07 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let default_value = vec![5.0];\n        let max_months_value = f64::from(MAX_MONTHS);\n        let thumb_labels = vec![\"Retention in months\".to_string()];\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())\n            .child(Label::new().child(\"Retention in months\"))\n            .child(\n                div()\n                    .look(Look::new().flex().flex_col().gap_1p5())\n                    .child(\n                        Slider::new()\n                            .default_value(default_value)\n                            .max(max_months_value)\n                            .thumb_labels(thumb_labels),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .flex()\n                                    .w_full()\n                                    .items_start()\n                                    .justify_between()\n                                    .text_xs()\n                                    .line_height(rems(1.0))\n                                    .font_weight(FontWeight::MEDIUM)\n                                    .tabular(),\n                            )\n                            .data(\"aria-hidden\", true)\n                            .children(TICKS.into_iter().map(|tick| {\n                                let is_labelled = is_labelled_tick(tick as i32);\n                                div()\n                                    .id(tick)\n                                    .look(\n                                        Look::new()\n                                            .flex()\n                                            .w_0()\n                                            .flex_col()\n                                            .items_center()\n                                            .gap_1p5(),\n                                    )\n                                    .child(\n                                        div().look(cn([\n                                            Look::new()\n                                                .bg(theme().muted_foreground.opacity(0.6))\n                                                .h_1()\n                                                .w_px(),\n                                            look_when(!is_labelled, Look::new().h_0p5()),\n                                        ])),\n                                    )\n                                    .when(is_labelled, |parent| {\n                                        let label = div().look(Look::new().whitespace_nowrap());\n                                        parent.child(label.child(tick.to_string()))\n                                    })\n                                    .into_any_element()\n                            })),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

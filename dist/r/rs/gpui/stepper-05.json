@@ -1,0 +1,32 @@
+{
+  "name": "stepper-05",
+  "type": "registry:component",
+  "title": "Stepper with loading",
+  "description": "The current step shows a spinner while the next one is saved.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/stepper.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/stepper/stepper_05.rs",
+      "type": "registry:component",
+      "target": "src/components/stepper/stepper_05.rs",
+      "sha256": "4cb1581801b7fc0c36ffde7cf9e34f2aaf488f346c414ef016b7e79df425b35e",
+      "content": "use ndekoui_gpui::effect::start_timeout;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::stepper::{Stepper, StepperIndicator, StepperItem, StepperSeparator};\n\nconst STEPS: [usize; 4] = [1, 2, 3, 4];\n\nconst FIRST_STEP: i32 = 1;\n\nconst SAVE_DELAY_MS: u64 = 1000;\n\nfn connector_look() -> Look {\n    Look::new()\n        .relative()\n        .group_data(\"step\", \"state=completed\", |look| {\n            look.bg(theme().foreground.opacity(0.1))\n                .after(|look| look.scale_x(1.0).transition_duration(300))\n        })\n        .after(|look| {\n            look.bg(theme().primary)\n                .absolute()\n                .inset_0()\n                .origin(0.0, 0.5)\n                .scale_x(0.0)\n                .rounded_full()\n                .transition(Moves::MOVE, 200, Curve::OutStrong)\n        })\n}\n\npub struct Stepper05 {\n    key: Key,\n}\n\ncomponent!(Stepper05);\nndekoui_gpui::default_new!(Stepper05);\n\n#[allow(dead_code)]\nimpl Stepper05 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Stepper05 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let current_step = use_signal(window, cx, || 2);\n        let is_loading = use_signal(window, cx, || false);\n        let is_first_step = current_step() as i32 == FIRST_STEP;\n        let is_finished = current_step() > STEPS.len();\n        let cannot_go_back = is_first_step || is_loading();\n        let cannot_go_forward = is_finished || is_loading();\n        let current_step_value = current_step();\n        let go_to_previous_step = {\n            let current_step = current_step.clone();\n            move |_| current_step.with_mut(|current| *current -= 1)\n        };\n        let finish_loading = {\n            let current_step = current_step.clone();\n            let is_loading = is_loading.clone();\n            move || {\n                current_step.with_mut(|current| *current += 1);\n                is_loading.set(false);\n            }\n        };\n        let go_to_next_step = {\n            let is_loading = is_loading.clone();\n            move |_| {\n                is_loading.set(true);\n                start_timeout(finish_loading, SAVE_DELAY_MS);\n            }\n        };\n        div()\n            .look(\n                Look::new()\n                    .mx_auto()\n                    .flex()\n                    .w_full()\n                    .max_w(rems(36.0))\n                    .flex_col()\n                    .gap_8(),\n            )\n            .child(\n                Stepper::new()\n                    .value(current_step_value)\n                    .on_value_change(move |value: usize| current_step.set(value))\n                    .children(STEPS.into_iter().map(|step| {\n                        StepperItem::new()\n                            .key(step)\n                            .look(Look::new().not_last(|look| look.flex_1()))\n                            .step(step)\n                            .loading(is_loading())\n                            .child(StepperIndicator::new())\n                            .when(step < STEPS.len(), |parent| {\n                                parent.child(StepperSeparator::new().look(connector_look()))\n                            })\n                    })),\n            )\n            .child(\n                div()\n                    .look(Look::new().flex().justify_center().gap_3())\n                    .child(\n                        Button::new()\n                            .look(Look::new().w_32())\n                            .variant(ButtonVariant::Outline)\n                            .on_click(go_to_previous_step)\n                            .disabled(cannot_go_back)\n                            .focusable_when_disabled(true)\n                            .child(\"Previous step\"),\n                    )\n                    .child(\n                        Button::new()\n                            .look(Look::new().w_32())\n                            .variant(ButtonVariant::Outline)\n                            .on_click(go_to_next_step)\n                            .disabled(cannot_go_forward)\n                            .focusable_when_disabled(true)\n                            .child(\"Next step\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "stepper"
+  ]
+}

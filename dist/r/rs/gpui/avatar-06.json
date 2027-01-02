@@ -1,0 +1,36 @@
+{
+  "name": "avatar-06",
+  "type": "registry:component",
+  "title": "Offline avatar",
+  "description": "An avatar with a grey dot for someone offline.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/avatar/avatar_06.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_06.rs",
+      "sha256": "7b8f8329f7d6e77c9acad02f3259bec990084a02e9ddcffdc9cd07f4569cc000",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\npub struct Avatar06 {\n    key: Key,\n}\n\ncomponent!(Avatar06);\nndekoui_gpui::default_new!(Avatar06);\n\n#[allow(dead_code)]\nimpl Avatar06 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Avatar06 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(Look::new().relative().flex())\n            .child(\n                Avatar::new()\n                    .seed(\"Kelly King\")\n                    .role(Role::Image)\n                    .aria_label(\"Kelly King\"),\n            )\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .border_color(theme().card)\n                            .bg(theme().muted_foreground)\n                            .absolute()\n                            .right_neg_0p5()\n                            .bottom_neg_0p5()\n                            .size_3()\n                            .rounded_full()\n                            .border_2(),\n                    )\n                    .child(div().look(Look::new().sr_only()).child(\"Offline\")),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

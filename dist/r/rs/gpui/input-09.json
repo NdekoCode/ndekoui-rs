@@ -1,0 +1,33 @@
+{
+  "name": "input-09",
+  "type": "registry:component",
+  "title": "Input with start icon",
+  "description": "An at sign before a username.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_09.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_09.rs",
+      "sha256": "f425ca7dddb812440e39c955b830d182687a7ff835cef05f96abe72ac24c9baf",
+      "content": "use ndekoui_gpui::icons::AtSignIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\npub struct Input09 {\n    key: Key,\n}\n\ncomponent!(Input09);\nndekoui_gpui::default_new!(Input09);\n\n#[allow(dead_code)]\nimpl Input09 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input09 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Username\"))\n            .child(\n                div()\n                    .look(Look::new().relative())\n                    .child(\n                        Input::new()\n                            .look(Look::new().peer(\"peer\").pl_8())\n                            .placeholder(\"ada.lovelace\"),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .pointer_events_none()\n                                    .absolute()\n                                    .top_0()\n                                    .bottom_0()\n                                    .left_0()\n                                    .flex()\n                                    .w_8()\n                                    .items_center()\n                                    .justify_center()\n                                    .peer_data(\"peer\", \"disabled\", |look| look.opacity(0.5)),\n                            )\n                            .child(AtSignIcon::new().look(Look::new().size_4())),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

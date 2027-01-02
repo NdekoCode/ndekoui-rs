@@ -1,0 +1,34 @@
+{
+  "name": "agent-run",
+  "type": "registry:lib",
+  "title": "Agent run",
+  "description": "The shape of an agent run every AI view reads (agents, plan, tool calls, approvals, usage), a tiny store to feed it events from any backend, and the formats for time, tokens and cost.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/lib/agent_run.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/agent_run.rs",
+      "sha256": "eabc62ec3ce7c582c3b80580c1f57d04ee5fb1ad25e06cc0a170e5d65c3d2fb8",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of them\")]\n\nuse gpui::Hsla;\nuse ndekoui_gpui::theme::theme;\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_gpui::agent_run::*;\n\npub fn series_color_of(slot: SeriesSlot) -> Hsla {\n    let theme = theme();\n    match slot {\n        SeriesSlot::One => theme.series_1,\n        SeriesSlot::Two => theme.series_2,\n        SeriesSlot::Three => theme.series_3,\n        SeriesSlot::Four => theme.series_4,\n        SeriesSlot::Five => theme.series_5,\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}

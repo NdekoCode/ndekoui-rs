@@ -1,0 +1,32 @@
+{
+  "name": "select-36",
+  "type": "registry:component",
+  "title": "Select with descriptions",
+  "description": "Each plan has a line of detail in the list; the trigger keeps the name.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_36.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_36.rs",
+      "sha256": "db96dad06e95c96957f18e1c84a65f8db4ecbb370d67f00307d6504117919573",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    ItemLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,\n};\n\n#[derive(Clone)]\nstruct Plan {\n    value: &'static str,\n    label: &'static str,\n    description: &'static str,\n}\n\nconst PLANS: [Plan; 3] = [\n    Plan {\n        value: \"starter\",\n        label: \"Starter\",\n        description: \"For one person trying things out\",\n    },\n    Plan {\n        value: \"pro\",\n        label: \"Pro\",\n        description: \"For freelancers and small studios\",\n    },\n    Plan {\n        value: \"team\",\n        label: \"Team\",\n        description: \"For teams that share projects\",\n    },\n];\n\nfn plan_item_label(row: &Plan) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\nfn plans_item_labels() -> Vec<ItemLabel> {\n    PLANS.iter().map(plan_item_label).collect()\n}\n\npub struct Select36 {\n    key: Key,\n}\n\ncomponent!(Select36);\nndekoui_gpui::default_new!(Select36);\n\n#[allow(dead_code)]\nimpl Select36 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select36 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let items = plans_item_labels();\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Plan\"))\n            .child(\n                Select::new()\n                    .items(items)\n                    .default_value(\"pro\")\n                    .child(\n                        SelectTrigger::new().child(SelectValue::new().placeholder(\"Pick a plan\")),\n                    )\n                    .child(SelectContent::new().children(PLANS.iter().map(|plan| {\n                        SelectItem::new()\n                            .key(plan.value)\n                            .look(Look::new().h_auto().py_1p5())\n                            .value(plan.value)\n                            .label(plan.label)\n                            .child(\n                                div()\n                                    .look(Look::new().flex().min_w_0().flex_col().gap_0p5())\n                                    .child(div().look(Look::new().truncate()).child(plan.label))\n                                    .child(\n                                        div()\n                                            .look(\n                                                Look::new()\n                                                    .text_color(theme().muted_foreground)\n                                                    .truncate()\n                                                    .text_xs()\n                                                    .line_height(rems(1.0)),\n                                            )\n                                            .child(plan.description),\n                                    ),\n                            )\n                    }))),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "button-47",
+  "type": "registry:component",
+  "title": "Social sign in buttons",
+  "description": "Stacked outline buttons that name each sign in provider.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_47.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_47.rs",
+      "sha256": "602a905882896b0e77b7f8b6f61a9d79c1cbbec2dab8d19f96a12f98e43b8193",
+      "content": "use ndekoui_gpui::icons::{FacebookBrandIcon, GithubIcon, GoogleBrandIcon, Icon, TwitterXIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nstruct Provider {\n    name: &'static str,\n    icon: Icon,\n}\n\nconst PROVIDERS: [Provider; 4] = [\n    Provider {\n        name: \"Google\",\n        icon: GoogleBrandIcon,\n    },\n    Provider {\n        name: \"X\",\n        icon: TwitterXIcon,\n    },\n    Provider {\n        name: \"Facebook\",\n        icon: FacebookBrandIcon,\n    },\n    Provider {\n        name: \"GitHub\",\n        icon: GithubIcon,\n    },\n];\n\npub struct Button47 {\n    key: Key,\n}\n\ncomponent!(Button47);\nndekoui_gpui::default_new!(Button47);\n\n#[allow(dead_code)]\nimpl Button47 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button47 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(Look::new().flex().flex_col().gap_2())\n            .children(PROVIDERS.iter().map(|provider| {\n                Button::new()\n                    .key(provider.name)\n                    .variant(ButtonVariant::Outline)\n                    .child(\n                        (provider.icon)\n                            .draw()\n                            .look(Look::new().mr_1())\n                            .into_any_element(),\n                    )\n                    .child(format!(\"Sign in with {}\", provider.name))\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "badge-10",
+  "type": "registry:component",
+  "title": "Failed status badge",
+  "description": "An outline badge with a destructive dot.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/badge/badge_10.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_10.rs",
+      "sha256": "3419b17d94993273bab947dd7d1b6bcca96c000bea2843bd2fcfe625a2e39169",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\npub struct Badge10 {\n    key: Key,\n}\n\ncomponent!(Badge10);\nndekoui_gpui::default_new!(Badge10);\n\n#[allow(dead_code)]\nimpl Badge10 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Badge10 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Badge::new()\n            .look(Look::new().gap_1p5())\n            .variant(BadgeVariant::Outline)\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .bg(theme().destructive)\n                            .size_1p5()\n                            .rounded_full(),\n                    )\n                    .data(\"aria-hidden\", true),\n            )\n            .child(\"Failed\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

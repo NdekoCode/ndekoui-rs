@@ -1,0 +1,32 @@
+{
+  "name": "badge-07",
+  "type": "registry:component",
+  "title": "Verified badge",
+  "description": "An outline badge with a success check.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/badge/badge_07.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_07.rs",
+      "sha256": "a849964373792c5ac1ddbd29b662d84c87f02c2ea64fbed28b9c628c1278fe5e",
+      "content": "use ndekoui_gpui::icons::CheckIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\npub struct Badge07 {\n    key: Key,\n}\n\ncomponent!(Badge07);\nndekoui_gpui::default_new!(Badge07);\n\n#[allow(dead_code)]\nimpl Badge07 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Badge07 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Badge::new()\n            .variant(BadgeVariant::Outline)\n            .child(\n                CheckIcon::new()\n                    .look(Look::new().text_color(theme().success_foreground))\n                    .stroke_width(2.5),\n            )\n            .child(\"Verified\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

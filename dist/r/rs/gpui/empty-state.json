@@ -1,0 +1,29 @@
+{
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "An icon, a title, a sentence and the actions that lead out of an empty screen.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/empty_state.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/empty_state.rs",
+      "sha256": "3b90f0553307b25942c393fcfbf7e314a6ca8b085e776ca872afca5864b641f7",
+      "content": "use ndekoui_gpui::prelude::*;\n\nfn shell() -> Look {\n    Look::new()\n        .flex()\n        .w_full()\n        .flex_col()\n        .items_center()\n        .justify_center()\n        .gap_4()\n        .px_6()\n        .py_10()\n        .text_center()\n}\n\nfn icon_tile() -> Look {\n    let theme = theme();\n    Look::new()\n        .flex()\n        .size_10()\n        .flex_shrink_0()\n        .items_center()\n        .justify_center()\n        .rounded(theme.radius_xl)\n        .bg(theme.foreground.opacity(0.05))\n        .text_color(theme.muted_foreground)\n        .svg_default(|look| look.size_5())\n}\n\nfn words() -> Look {\n    Look::new().flex().max_w(rems(20.0)).flex_col().gap_1()\n}\n\nfn title() -> Look {\n    Look::new()\n        .text_size(rems(0.875))\n        .line_height(relative(1.25 / 0.875))\n        .font_weight(FontWeight::MEDIUM)\n        .balance()\n}\n\nfn description() -> Look {\n    Look::new()\n        .text_size(px(13.0))\n        .line_height(relative(1.5))\n        .text_color(theme().muted_foreground)\n}\n\nfn actions() -> Look {\n    Look::new()\n        .flex()\n        .flex_wrap()\n        .items_center()\n        .justify_center()\n        .gap_2()\n}\n\npub struct EmptyState {\n    key: Key,\n    title: SharedString,\n    description: Option<SharedString>,\n    icon: Option<AnyElement>,\n    look: Look,\n    children: Vec<AnyElement>,\n}\n\ncomponent!(EmptyState);\nndekoui_gpui::default_new!(EmptyState);\n\n#[allow(dead_code, reason = \"a project uses only some of the parts\")]\nimpl EmptyState {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            title: SharedString::default(),\n            description: None,\n            icon: None,\n            look: Look::new(),\n            children: Vec::new(),\n        }\n    }\n\n    pub fn title(mut self, title: impl Into<SharedString>) -> Self {\n        self.title = title.into();\n        self\n    }\n\n    pub fn description(mut self, description: impl Into<SharedString>) -> Self {\n        self.description = Some(description.into());\n        self\n    }\n\n    pub fn icon(mut self, icon: impl IntoElement) -> Self {\n        self.icon = Some(icon.into_any_element());\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl ParentElement for EmptyState {\n    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {\n        self.children.extend(elements);\n    }\n}\n\nimpl RenderOnce for EmptyState {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let icon = self.icon.map(|icon| div().look(icon_tile()).child(icon));\n        let description = self\n            .description\n            .map(|text| div().look(description()).child(text));\n        let words = div()\n            .look(words())\n            .child(div().look(title()).child(self.title))\n            .children(description);\n        let has_actions = !self.children.is_empty();\n        let actions = has_actions.then(|| div().look(actions()).children(self.children));\n        div()\n            .id(\"empty-state\")\n            .look(cn([shell(), self.look]))\n            .children(icon)\n            .child(words)\n            .children(actions)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

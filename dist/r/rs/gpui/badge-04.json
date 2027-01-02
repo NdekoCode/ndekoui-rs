@@ -1,0 +1,31 @@
+{
+  "name": "badge-04",
+  "type": "registry:component",
+  "title": "Count badge",
+  "description": "A compact badge that holds a single count.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/badge/badge_04.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_04.rs",
+      "sha256": "bd2e6db0b75b0aa2f5c17f31328634b03cb9986399b510f5024720297fa56b13",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\npub struct Badge04 {\n    key: Key,\n}\n\ncomponent!(Badge04);\nndekoui_gpui::default_new!(Badge04);\n\n#[allow(dead_code)]\nimpl Badge04 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Badge04 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Badge::new()\n            .look(Look::new().min_w_5().px_1().tabular())\n            .child(\"6\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

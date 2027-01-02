@@ -1,0 +1,33 @@
+{
+  "name": "dropdown-02",
+  "type": "registry:component",
+  "title": "Menu as wide as its trigger",
+  "description": "The menu takes at least the width of the button that opens it.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dropdown-menu.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/dropdown/dropdown_02.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_02.rs",
+      "sha256": "098897d459d1a827c57dd1f81ce368b006732262e2a2aefd6c633a48e72099ce",
+      "content": "use ndekoui_gpui::icons::ChevronDownIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,\n};\n\npub struct Dropdown02 {\n    key: Key,\n}\n\ncomponent!(Dropdown02);\nndekoui_gpui::default_new!(Dropdown02);\n\n#[allow(dead_code)]\nimpl Dropdown02 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Dropdown02 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);\n        DropdownMenu::new()\n            .child(\n                DropdownMenuTrigger::new()\n                    .look(look)\n                    .child(\"Export 1,284 contacts\")\n                    .child(ChevronDownIcon::new().look(Look::new().mr_neg_1().opacity(0.6))),\n            )\n            .child(\n                DropdownMenuContent::new()\n                    .look(Look::new().using(|look, vars| look.min_w(vars.px(\"anchor-width\"))))\n                    .child(DropdownMenuItem::new().child(\"CSV file\"))\n                    .child(DropdownMenuItem::new().child(\"Excel workbook\"))\n                    .child(DropdownMenuItem::new().child(\"vCard file\"))\n                    .child(DropdownMenuItem::new().child(\"Plain text\")),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

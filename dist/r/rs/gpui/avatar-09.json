@@ -1,0 +1,37 @@
+{
+  "name": "avatar-09",
+  "type": "registry:component",
+  "title": "Avatar with count",
+  "description": "An avatar with an unread count.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/avatar/avatar_09.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_09.rs",
+      "sha256": "01030f5890c7fa7e09f5c4ead39af0f2b858ca56894e11c882e909a38e3e9237",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::badge::Badge;\n\npub struct Avatar09 {\n    key: Key,\n}\n\ncomponent!(Avatar09);\nndekoui_gpui::default_new!(Avatar09);\n\n#[allow(dead_code)]\nimpl Avatar09 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Avatar09 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(Look::new().relative().flex())\n            .child(\n                Avatar::new()\n                    .seed(\"Kelly King\")\n                    .role(Role::Image)\n                    .aria_label(\"Kelly King\"),\n            )\n            .child(\n                Badge::new()\n                    .look(\n                        Look::new()\n                            .bg(theme().primary)\n                            .text_color(theme().primary_foreground)\n                            .ring(px(2.0), theme().card)\n                            .absolute()\n                            .left_full()\n                            .top_neg_1p5()\n                            .ml_neg_3p5()\n                            .min_w_5()\n                            .px_1()\n                            .tabular(),\n                    )\n                    .child(\"6\")\n                    .child(div().look(Look::new().sr_only()).child(\" unread messages\")),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

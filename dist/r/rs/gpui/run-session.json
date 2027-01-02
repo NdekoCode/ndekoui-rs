@@ -1,0 +1,30 @@
+{
+  "name": "run-session",
+  "type": "registry:lib",
+  "title": "Run session",
+  "description": "Plays the events of an agent run as a scripted session: batches that land together, times stamped as a backend would stream them, and the state a script ends on for reduced motion.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/agent-run.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-session.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/lib/run_session.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/run_session.rs",
+      "sha256": "bd66a652bbaac696635b50dd0129eed4505ffa26fb07edcade046001f8f4aead",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_gpui::run_session::{\n    RESTING_EPOCH_MS, RunBatch, RunStep, apply_batch_at, batch, batch_of, reduce_batch, resting_of,\n};\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "button-13",
+  "type": "registry:component",
+  "title": "Saving button",
+  "description": "A disabled pill with a spinning loader while work runs.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_13.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_13.rs",
+      "sha256": "51e2004255c911fda4b0176392f3987b1bbed137d759e6c2fe59a49aa8620308",
+      "content": "use ndekoui_gpui::icons::LoaderIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::Button;\n\npub struct Button13 {\n    key: Key,\n}\n\ncomponent!(Button13);\nndekoui_gpui::default_new!(Button13);\n\n#[allow(dead_code)]\nimpl Button13 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button13 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .disabled(true)\n            .child(LoaderIcon::new().look(Look::new().ml_neg_1().animate(Animation::Spin)))\n            .child(\"Saving\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

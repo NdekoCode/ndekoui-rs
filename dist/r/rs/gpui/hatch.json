@@ -1,0 +1,32 @@
+{
+  "name": "hatch",
+  "type": "registry:lib",
+  "title": "Hatch",
+  "description": "A diagonal hatch in any colour, for reserved space and failed bars.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/gpui/lib/hatch.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/hatch.rs",
+      "sha256": "65c7d4a475b1b410db60d99b148ac154a09ba835819f15493cf941783ff9fc44",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of them\")]\n\nuse std::f32::consts::SQRT_2;\n\nuse gpui::{Background, Hsla, pattern_slash};\nuse ndekoui_gpui::theme::theme;\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_gpui::hatch::HATCH_STRENGTH;\n\nconst STRIPE: f32 = 1.5;\n\nconst GAP: f32 = 3.5;\n\nconst PERCENT: f32 = 100.0;\n\n/// GPUI measures its stripes across the page, in the screen's own pixels, and a\n/// hairline is one of those.\nfn on_screen(width: f32) -> f32 {\n    let pixels_per_point = 1.0 / f32::from(theme().hairline);\n    width * SQRT_2 * pixels_per_point\n}\n\npub fn hatch_of(color: Hsla, strength: f64) -> Background {\n    let share = strength as f32 / PERCENT;\n    let stripe = color.opacity(share);\n    pattern_slash(stripe, on_screen(STRIPE), on_screen(GAP))\n}\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}

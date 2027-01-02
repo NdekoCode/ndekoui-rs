@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-05",
+  "type": "registry:component",
+  "title": "Todo item",
+  "description": "A task whose label is struck through once it is done.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/checkbox/checkbox_05.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_05.rs",
+      "sha256": "68c99bdd37157eacb97f886e9bc82bf1d5e9512a35d50e9b54db6df562bbac73",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\nfn struck_label_look() -> Look {\n    Look::new()\n        .line_through()\n        .text_decoration_color(transparent_black())\n        .transition(Moves::COLORS, 150, Curve::OutStrong)\n        .peer_data(\"peer\", \"checked\", |look| {\n            look.using(|look, vars| look.text_decoration_color(vars.current()))\n        })\n}\n\npub struct Checkbox05 {\n    key: Key,\n}\n\ncomponent!(Checkbox05);\nndekoui_gpui::default_new!(Checkbox05);\n\n#[allow(dead_code)]\nimpl Checkbox05 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Checkbox05 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().items_center().gap_2())\n            .child(Checkbox::new().id(id.clone()).default_checked(true))\n            .child(\n                Label::new()\n                    .look(struck_label_look())\n                    .r#for(id)\n                    .child(\"Draft the release notes\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

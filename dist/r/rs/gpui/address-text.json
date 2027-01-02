@@ -1,0 +1,35 @@
+{
+  "name": "address-text",
+  "type": "registry:ui",
+  "title": "Address text",
+  "description": "A long address shortened in the middle, with a copy button and the full text on focus.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/copy-button.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/address_text.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/address_text.rs",
+      "sha256": "fb8d4ab21d213435fa9bf149d9eb77f31801a6cdef2184ade710d731e6565779",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::control::use_focus_handle;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::copy_button::CopyButton;\n\nconst COPY_LABEL: &str = \"Copy address\";\n\nconst HEAD: usize = 8;\n\nconst TAIL: usize = 6;\n\nfn address() -> Look {\n    Look::new()\n        .flex()\n        .max_w_full()\n        .min_w_0()\n        .items_center()\n        .gap_1()\n}\n\nfn value() -> Look {\n    let theme = theme();\n    Look::new()\n        .min_w_0()\n        .rounded(theme.radius_sm)\n        .px_1()\n        .font_family(MONO)\n        .text_size(px(13.0))\n        .line_height(relative(1.5))\n        .focus_visible(move |look| look.ring(px(3.0), theme.ring.opacity(0.25)))\n}\n\npub fn short_address_of(address: &str) -> String {\n    let characters: Vec<char> = address.chars().collect();\n    let count = characters.len();\n    let shortest = HEAD + TAIL + 1;\n    if count <= shortest {\n        return address.to_string();\n    }\n    let tail_start = count - TAIL;\n    let head: String = characters[..HEAD].iter().collect();\n    let tail: String = characters[tail_start..].iter().collect();\n    format!(\"{head}…{tail}\")\n}\n\npub struct AddressText {\n    key: Key,\n    value: SharedString,\n    copy_label: SharedString,\n    is_copyable: bool,\n    look: Look,\n}\n\ncomponent!(AddressText);\nndekoui_gpui::default_new!(AddressText);\n\n#[allow(dead_code, reason = \"a project uses only some of them\")]\nimpl AddressText {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            value: SharedString::default(),\n            copy_label: COPY_LABEL.into(),\n            is_copyable: true,\n            look: Look::new(),\n        }\n    }\n\n    pub fn value(mut self, value: impl Into<SharedString>) -> Self {\n        self.value = value.into();\n        self\n    }\n\n    pub fn copy_label(mut self, copy_label: impl Into<SharedString>) -> Self {\n        self.copy_label = copy_label.into();\n        self\n    }\n\n    pub fn is_copyable(mut self, is_copyable: bool) -> Self {\n        self.is_copyable = is_copyable;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for AddressText {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let focus = use_focus_handle(window, cx);\n        let focus = focus.tab_index(0).tab_stop(true);\n        let is_focused = focus.is_focused(window);\n        let mut shown = SharedString::from(short_address_of(&self.value));\n        if is_focused {\n            shown = self.value.clone();\n        }\n        let text = div()\n            .id(\"address\")\n            .look(value())\n            .role(Role::Label)\n            .aria_label(self.value.clone())\n            .track_focus(&focus)\n            .when(!is_focused, |text| text.whitespace_nowrap())\n            .child(shown);\n        let copy = self\n            .is_copyable\n            .then(|| CopyButton::new().text(self.value).label(self.copy_label));\n        div()\n            .id(\"address-text\")\n            .look(cn([address(), self.look]))\n            .child(text)\n            .children(copy)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

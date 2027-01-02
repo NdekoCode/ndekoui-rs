@@ -1,0 +1,35 @@
+{
+  "name": "popover-01",
+  "type": "registry:component",
+  "title": "Filter popover",
+  "description": "Checkboxes to pick widgets, with clear and apply.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/popover.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/popover/popover_01.rs",
+      "type": "registry:component",
+      "target": "src/components/popover/popover_01.rs",
+      "sha256": "c1591fbbc8721c9375723c229d3bd5501ef85fd28a7274d9748f97c0dfd18c3a",
+      "content": "use ndekoui_gpui::icons::ListFilterIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\nuse crate::components::ui::popover::{\n    Popover, PopoverClose, PopoverContent, PopoverTitle, PopoverTrigger,\n};\n\n#[derive(Clone)]\nstruct Widget {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst WIDGETS: [Widget; 4] = [\n    Widget {\n        value: \"real-time\",\n        label: \"Real time\",\n    },\n    Widget {\n        value: \"top-channels\",\n        label: \"Top channels\",\n    },\n    Widget {\n        value: \"last-orders\",\n        label: \"Last orders\",\n    },\n    Widget {\n        value: \"total-spent\",\n        label: \"Total spent\",\n    },\n];\n\npub struct Popover01 {\n    key: Key,\n}\n\ncomponent!(Popover01);\nndekoui_gpui::default_new!(Popover01);\n\n#[allow(dead_code)]\nimpl Popover01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Popover01 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let shown_widgets: Signal<Vec<String>> = use_signal(window, cx, Vec::new);\n        let has_selection = !shown_widgets().is_empty();\n        let look = button_variants(ButtonVariant::Outline, ButtonSize::Icon);\n        let disabled = !has_selection;\n        let look_2 = button_variants(ButtonVariant::Default, ButtonSize::Sm);\n        let toggle_widget = {\n            let shown_widgets = shown_widgets.clone();\n            move |value: &str, is_checked: bool| {\n                shown_widgets.with_mut(|current| {\n                    let others = (*current)\n                        .iter()\n                        .filter(|widget| **widget != value)\n                        .cloned()\n                        .collect::<Vec<String>>();\n                    if is_checked {\n                        *current = [others, vec![value.to_string()]].concat();\n                        return;\n                    }\n                    *current = others;\n                });\n            }\n        };\n        let clear_widgets = {\n            let shown_widgets = shown_widgets.clone();\n            move |_| shown_widgets.set(Vec::new())\n        };\n        Popover::new()\n            .child(\n                PopoverTrigger::new()\n                    .look(look)\n                    .aria_label(\"Filter widgets\")\n                    .child(ListFilterIcon::new()),\n            )\n            .child(\n                PopoverContent::new()\n                    .look(Look::new().flex().w(rems(11.0)).flex_col().gap_3().p_3())\n                    .child(\n                        PopoverTitle::new()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .text_xs()\n                                    .line_height(rems(1.0)),\n                            )\n                            .child(\"Filters\"),\n                    )\n                    .child(div().look(Look::new().flex().flex_col().gap_3()).children(\n                        WIDGETS.iter().map(|widget| {\n                            let is_checked =\n                                shown_widgets().iter().any(|entry| entry == widget.value);\n                            Label::new()\n                                .key(widget.value)\n                                .look(Look::new().font_weight(FontWeight::NORMAL))\n                                .child(Checkbox::new().checked(is_checked).on_checked_change({\n                                    let toggle_widget = toggle_widget.clone();\n                                    let widget = widget.clone();\n                                    move |checked: bool| toggle_widget(widget.value, checked)\n                                }))\n                                .child(widget.label)\n                                .into_any_element()\n                        }),\n                    ))\n                    .child(\n                        div()\n                            .look(Look::new().flex().justify_between().gap_2().pt_1())\n                            .child(\n                                Button::new()\n                                    .variant(ButtonVariant::Outline)\n                                    .size(ButtonSize::Sm)\n                                    .on_click(clear_widgets)\n                                    .disabled(disabled)\n                                    .focusable_when_disabled(true)\n                                    .child(\"Clear\"),\n                            )\n                            .child(PopoverClose::new().look(look_2).child(\"Apply\")),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "popover"
+  ]
+}

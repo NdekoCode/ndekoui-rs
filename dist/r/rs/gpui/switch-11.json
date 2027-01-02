@@ -1,0 +1,33 @@
+{
+  "name": "switch-11",
+  "type": "registry:component",
+  "title": "Switch between icons",
+  "description": "A sun and a moon on each side of a dark mode switch.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/switch.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/switch/switch_11.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_11.rs",
+      "sha256": "f62c6df7171dafb567417bd495b290b9de312df5925226c55b43cf2d598dc2aa",
+      "content": "use ndekoui_gpui::html;\nuse ndekoui_gpui::icons::{MoonIcon, SunIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::switch::Switch;\n\nfn side_icon_look() -> Look {\n    Look::new()\n        .flex()\n        .cursor_pointer()\n        .transition(Moves::COLORS, 150, Curve::Default)\n}\n\nfn side_tone_of(is_active: bool) -> Look {\n    if is_active {\n        return Look::new().text_color(theme().foreground);\n    }\n    Look::new().text_color(theme().muted_foreground)\n}\n\npub struct Switch11 {\n    key: Key,\n}\n\ncomponent!(Switch11);\nndekoui_gpui::default_new!(Switch11);\n\n#[allow(dead_code)]\nimpl Switch11 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Switch11 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_dark = use_signal(window, cx, || false);\n        let light_tone = side_tone_of(!is_dark());\n        let dark_tone = side_tone_of(is_dark());\n        let look = cn([side_icon_look(), light_tone]);\n        let checked = is_dark();\n        let look_2 = cn([side_icon_look(), dark_tone]);\n        let choose_light = {\n            let is_dark = is_dark.clone();\n            move |_| is_dark.set(false)\n        };\n        let choose_dark = {\n            let is_dark = is_dark.clone();\n            move |_| is_dark.set(true)\n        };\n        div()\n            .look(Look::new().flex().items_center().gap_2())\n            .child(\n                html::tag()\n                    .look(look)\n                    .data(\"aria-hidden\", true)\n                    .on_click(choose_light)\n                    .child(SunIcon::new()),\n            )\n            .child(\n                Switch::new()\n                    .checked(checked)\n                    .on_checked_change(move |value: bool| is_dark.set(value))\n                    .aria_label(\"Dark mode\"),\n            )\n            .child(\n                html::tag()\n                    .look(look_2)\n                    .data(\"aria-hidden\", true)\n                    .on_click(choose_dark)\n                    .child(MoonIcon::new()),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

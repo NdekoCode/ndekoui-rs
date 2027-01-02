@@ -1,0 +1,32 @@
+{
+  "name": "switch-15",
+  "type": "registry:component",
+  "title": "Switch card",
+  "description": "A setting card that you switch as a whole and that takes a primary hairline.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/switch.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/switch/switch_15.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_15.rs",
+      "sha256": "f3dac313a0212d2e1fd509c587b971a7d56395443a1e91ecb4568d192f840924",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\nfn choice_card_look() -> Look {\n    Look::new()\n        .relative()\n        .flex()\n        .w_full()\n        .items_start()\n        .gap_2()\n        .rounded(theme().radius_xl)\n        .bg(theme().card)\n        .p_4()\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().border)\n        .transition(Moves::SHADOW, 150, Curve::Default)\n        .has_data(\"checked\", |look| {\n            look.shadow_css(&[\n                BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0)),\n                BoxShadow::new(px(0.0), px(6.0), theme().primary.opacity(0.35))\n                    .blur_radius(px(16.0))\n                    .spread_radius(px(-8.0)),\n            ])\n            .ring_color(theme().primary.opacity(0.45))\n        })\n}\n\npub struct Switch15 {\n    key: Key,\n}\n\ncomponent!(Switch15);\nndekoui_gpui::default_new!(Switch15);\n\n#[allow(dead_code)]\nimpl Switch15 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Switch15 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(choice_card_look())\n            .child(\n                Switch::new()\n                    .look(Look::new().order(1).after(|look| look.absolute().inset_0()))\n                    .id(id.clone()),\n            )\n            .child(\n                div()\n                    .look(Look::new().grid().flex_grow_1().gap_1p5())\n                    .child(\n                        Label::new()\n                            .r#for(id)\n                            .child(\"Two-factor authentication\")\n                            .child(\n                                div()\n                                    .look(\n                                        Look::new()\n                                            .text_color(theme().muted_foreground)\n                                            .text_xs()\n                                            .line_height(relative(1.0))\n                                            .font_weight(FontWeight::NORMAL),\n                                    )\n                                    .child(\"(Recommended)\"),\n                            ),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .text_xs()\n                                    .line_height(rems(1.0)),\n                            )\n                            .child(\"Ask for a code from your phone at every sign in.\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

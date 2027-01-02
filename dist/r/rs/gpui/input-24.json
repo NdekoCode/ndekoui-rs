@@ -1,0 +1,39 @@
+{
+  "name": "input-24",
+  "type": "registry:component",
+  "title": "Input with clear button",
+  "description": "A clear button that appears with a value and empties the field.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_24.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_24.rs",
+      "sha256": "eed5cb72cb24dc5358e90750491e05d11f2bf74d65604f122e6749e8014154f3",
+      "content": "use gpui::FocusHandle;\nuse ndekoui_gpui::icons::CircleXIcon;\nuse ndekoui_gpui::motion::{CubicBezier, PresenceMotion, Target, Transition, use_presence};\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::{control, html};\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nfn field_button_look() -> Look {\n    Look::new()\n        .text_color(theme().muted_foreground)\n        .absolute()\n        .top_0()\n        .bottom_0()\n        .right_1()\n        .my_auto()\n        .flex()\n        .size_6()\n        .items_center()\n        .justify_center()\n        .rounded(theme().radius_md)\n        .transition(Moves::COLORS | Moves::SHADOW, 150, Curve::Default)\n        .hover(|look| {\n            look.bg(theme().foreground.opacity(0.05))\n                .text_color(theme().foreground)\n        })\n        .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25)))\n        .disabled(|look| look.pointer_events_none().opacity(0.5))\n}\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst SWAP_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        scale: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn swap_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    SWAP_VARIANTS\n}\n\npub struct Input24 {\n    key: Key,\n}\n\ncomponent!(Input24);\nndekoui_gpui::default_new!(Input24);\n\n#[allow(dead_code)]\nimpl Input24 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input24 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let project_name = use_signal(window, cx, || \"Q3 launch plan\".to_string());\n        let input_ref = use_signal(window, cx, || None::<FocusHandle>);\n        let should_reduce_motion = use_prefers_reduced_motion(window, cx);\n        let swap_variants = swap_variants_of(should_reduce_motion());\n        let has_value = !project_name().is_empty();\n        let presence = use_presence(window, cx, has_value, swap_variants);\n        let change_project_name = {\n            let project_name = project_name.clone();\n            move |value: String| project_name.set(value.clone())\n        };\n        let clear_project_name = {\n            let input_ref = input_ref.clone();\n            let project_name = project_name.clone();\n            move |_| {\n                project_name.set(\"\".to_string());\n                if let Some(element) = input_ref() {\n                    spawn(async move {\n                        control::focus(&element);\n                    });\n                }\n            }\n        };\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Project name\"))\n            .child(\n                div()\n                    .look(Look::new().relative())\n                    .child(\n                        Input::new()\n                            .look(Look::new().pr_8())\n                            .on_mounted(move |event: FocusHandle| input_ref.set(Some(event)))\n                            .placeholder(\"Name your project\")\n                            .value(project_name())\n                            .on_value_change(change_project_name),\n                    )\n                    .when(presence.is_mounted(), |parent| {\n                        parent.child(\n                            html::button()\n                                .look(cn([field_button_look(), presence.look()]))\n                                .on_click(clear_project_name)\n                                .aria_label(\"Clear project name\")\n                                .child(CircleXIcon::new().look(Look::new().size_4()))\n                                .carried(presence),\n                        )\n                    }),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

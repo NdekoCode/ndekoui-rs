@@ -1,0 +1,31 @@
+{
+  "name": "badge-08",
+  "type": "registry:component",
+  "title": "Active status badge",
+  "description": "An outline badge with a success dot.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/badge/badge_08.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_08.rs",
+      "sha256": "2544f220341ce92963e15c524623573f26ed6f1b3618f377100a49ac7f5bb163",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\npub struct Badge08 {\n    key: Key,\n}\n\ncomponent!(Badge08);\nndekoui_gpui::default_new!(Badge08);\n\n#[allow(dead_code)]\nimpl Badge08 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Badge08 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Badge::new()\n            .look(Look::new().gap_1p5())\n            .variant(BadgeVariant::Outline)\n            .child(\n                div()\n                    .look(Look::new().bg(theme().success).size_1p5().rounded_full())\n                    .data(\"aria-hidden\", true),\n            )\n            .child(\"Active\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

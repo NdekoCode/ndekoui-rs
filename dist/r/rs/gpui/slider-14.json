@@ -1,0 +1,32 @@
+{
+  "name": "slider-14",
+  "type": "registry:component",
+  "title": "Slider with three thumbs",
+  "description": "Gradient stops with a percentage bubble on each thumb.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/slider.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/slider/slider_14.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_14.rs",
+      "sha256": "7eccd533144c8d36d02843cdbafab44402decfb95ff79490b87ba562f166f1e4",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::{Slider, SliderThumbValue};\n\nfn bubble_look() -> Look {\n    Look::new()\n        .mb_2p5()\n        .rounded(theme().radius_lg)\n        .bg(transparent_black())\n        .px_2()\n        .py_1()\n        .text_color(theme().popover_foreground)\n        .var(\"bubble-top\", theme().popover)\n        .var(\"bubble-bottom\", mix(theme().popover, theme().primary, 0.91))\n        .gradient(\n            180.0,\n            &[\n                (theme().popover, 0.0),\n                (mix(theme().popover, theme().primary, 0.91), 1.0),\n            ],\n        )\n        .ring(theme().hairline, theme().border)\n        .shadow_css(&[\n            BoxShadow::new(px(0.0), px(4.0), black().opacity(0.06))\n                .blur_radius(px(6.0))\n                .spread_radius(px(-1.0)),\n            BoxShadow::new(px(0.0), px(2.0), black().opacity(0.06))\n                .blur_radius(px(4.0))\n                .spread_radius(px(-2.0)),\n        ])\n}\n\nconst STOP_LABELS: [&str; 3] = [\"First stop\", \"Middle stop\", \"Last stop\"];\n\nconst INITIAL_STOPS: [f64; 3] = [25.0, 50.0, 100.0];\n\nfn stop_text_of(stops: &[f64], index: usize) -> String {\n    let stop = stops.get(index);\n    let value = stop.copied().unwrap_or_default();\n    format!(\"{value}%\")\n}\n\npub struct Slider14 {\n    key: Key,\n}\n\ncomponent!(Slider14);\nndekoui_gpui::default_new!(Slider14);\n\n#[allow(dead_code)]\nimpl Slider14 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Slider14 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let stops = use_signal(window, cx, || INITIAL_STOPS.to_vec());\n        let slider_value = stops();\n        let thumb_labels: Vec<String> = STOP_LABELS.iter().map(|label| label.to_string()).collect();\n        let change_stops = {\n            let stops = stops.clone();\n            move |values: Vec<f64>| stops.set(values)\n        };\n        let render_stop = move |index: usize| {\n            let text = stop_text_of(&stops.read(), index);\n            SliderThumbValue::new()\n                .look(bubble_look())\n                .child(text)\n                .into_any_element()\n        };\n        div()\n            .look(\n                Look::new()\n                    .flex()\n                    .w_full()\n                    .max_w_80()\n                    .flex_col()\n                    .gap_3()\n                    .px_3(),\n            )\n            .child(Label::new().child(\"Gradient stops\"))\n            .child(\n                Slider::new()\n                    .value(slider_value)\n                    .on_value_change(change_stops)\n                    .thumb_labels(thumb_labels)\n                    .thumb_content(Callback::new(render_stop)),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

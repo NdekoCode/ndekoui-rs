@@ -1,0 +1,34 @@
+{
+  "name": "dropdown-12",
+  "type": "registry:component",
+  "title": "Avatar menu",
+  "description": "The avatar itself opens the account menu.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dropdown-menu.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/dropdown/dropdown_12.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_12.rs",
+      "sha256": "9695c06e27bbd03618458be37e2bc1b4674f1810d108d8b63094032e9ac91417",
+      "content": "use ndekoui_gpui::icons::{\n    BoltIcon, BookOpenIcon, ChevronDownIcon, Layers2Icon, LogOutIcon, PinIcon, UserPenIcon,\n};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel,\n    DropdownMenuSeparator, DropdownMenuTrigger,\n};\n\npub struct Dropdown12 {\n    key: Key,\n}\n\ncomponent!(Dropdown12);\nndekoui_gpui::default_new!(Dropdown12);\n\n#[allow(dead_code)]\nimpl Dropdown12 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Dropdown12 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = cn([\n            button_variants(ButtonVariant::Ghost, ButtonSize::Default),\n            Look::new()\n                .h_auto()\n                .p_0()\n                .hover(|look| look.bg(transparent_black()))\n                .when_data(\"popup-open\", |look| look.bg(transparent_black())),\n        ]);\n        DropdownMenu::new()\n            .child(\n                DropdownMenuTrigger::new()\n                    .look(look)\n                    .aria_label(\"Open account menu\")\n                    .child(Avatar::new().seed(\"Keith Kennedy\"))\n                    .child(ChevronDownIcon::new().look(Look::new().opacity(0.6))),\n            )\n            .child(\n                DropdownMenuContent::new()\n                    .look(Look::new().max_w_64())\n                    .child(\n                        DropdownMenuLabel::new()\n                            .look(Look::new().flex().min_w_0().flex_col().gap_0p5())\n                            .child(\n                                div()\n                                    .look(\n                                        Look::new()\n                                            .text_color(theme().foreground)\n                                            .truncate()\n                                            .text_size(px(13.0)),\n                                    )\n                                    .child(\"Keith Kennedy\"),\n                            )\n                            .child(\n                                div()\n                                    .look(Look::new().truncate().font_weight(FontWeight::NORMAL))\n                                    .child(\"keith.kennedy@example.com\"),\n                            ),\n                    )\n                    .child(DropdownMenuSeparator::new())\n                    .child(\n                        DropdownMenuGroup::new()\n                            .child(\n                                DropdownMenuItem::new()\n                                    .child(BoltIcon::new())\n                                    .child(\"Preferences\"),\n                            )\n                            .child(\n                                DropdownMenuItem::new()\n                                    .child(Layers2Icon::new())\n                                    .child(\"Workspaces\"),\n                            )\n                            .child(\n                                DropdownMenuItem::new()\n                                    .child(BookOpenIcon::new())\n                                    .child(\"Documentation\"),\n                            ),\n                    )\n                    .child(DropdownMenuSeparator::new())\n                    .child(\n                        DropdownMenuGroup::new()\n                            .child(\n                                DropdownMenuItem::new()\n                                    .child(PinIcon::new())\n                                    .child(\"Pinned items\"),\n                            )\n                            .child(\n                                DropdownMenuItem::new()\n                                    .child(UserPenIcon::new())\n                                    .child(\"Edit profile\"),\n                            ),\n                    )\n                    .child(DropdownMenuSeparator::new())\n                    .child(\n                        DropdownMenuItem::new()\n                            .child(LogOutIcon::new())\n                            .child(\"Log out\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

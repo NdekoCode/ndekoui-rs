@@ -1,0 +1,32 @@
+{
+  "name": "input-12",
+  "type": "registry:component",
+  "title": "Input with end inline add-on",
+  "description": "A domain ending written inside the field after the name.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_12.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_12.rs",
+      "sha256": "3cc86707803b3840338075f0ba50100886c7f72ede7476bcfaa64a2659845d82",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\npub struct Input12 {\n    key: Key,\n}\n\ncomponent!(Input12);\nndekoui_gpui::default_new!(Input12);\n\n#[allow(dead_code)]\nimpl Input12 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input12 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Domain\"))\n            .child(\n                div()\n                    .look(Look::new().relative())\n                    .child(\n                        Input::new()\n                            .look(Look::new().peer(\"peer\").pr_11())\n                            .placeholder(\"acme\"),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .pointer_events_none()\n                                    .absolute()\n                                    .top_0()\n                                    .bottom_0()\n                                    .right_0()\n                                    .flex()\n                                    .items_center()\n                                    .pr_2p5()\n                                    .text_size(px(13.0))\n                                    .select_none()\n                                    .peer_data(\"peer\", \"disabled\", |look| look.opacity(0.5)),\n                            )\n                            .child(\".com\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

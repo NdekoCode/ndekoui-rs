@@ -1,0 +1,32 @@
+{
+  "name": "popover-04",
+  "type": "registry:component",
+  "title": "Hint popover",
+  "description": "A compact explanation with one action, too rich for a tooltip.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/popover.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/popover/popover_04.rs",
+      "type": "registry:component",
+      "target": "src/components/popover/popover_04.rs",
+      "sha256": "b2d49f9fc9646b721e8ab8852142121cd301025652d4bcb88b5b6882286820d8",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::popover::{\n    Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger, Side,\n};\n\npub struct Popover04 {\n    key: Key,\n}\n\ncomponent!(Popover04);\nndekoui_gpui::default_new!(Popover04);\n\n#[allow(dead_code)]\nimpl Popover04 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Popover04 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);\n        Popover::new()\n            .child(PopoverTrigger::new().look(look).child(\"About previews\"))\n            .child(\n                PopoverContent::new()\n                    .look(Look::new().flex().w_64().flex_col().gap_3().p_3())\n                    .side(Side::Top)\n                    .child(\n                        div()\n                            .look(Look::new().flex().flex_col().gap_1())\n                            .child(\n                                PopoverTitle::new()\n                                    .look(Look::new().text_size(px(13.0)))\n                                    .child(\"Branch previews\"),\n                            )\n                            .child(\n                                PopoverDescription::new()\n                                    .look(Look::new().text_xs().line_height(rems(1.0)))\n                                    .child(\n                                        \"Every pull request gets its own preview link. Turn them on in the project settings.\",\n                                    ),\n                            ),\n                    )\n                    .child(\n                        Button::new()\n                            .look(Look::new().self_start())\n                            .size(ButtonSize::Sm)\n                            .child(\"Open settings\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "popover"
+  ]
+}

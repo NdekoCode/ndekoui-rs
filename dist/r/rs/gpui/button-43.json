@@ -1,0 +1,33 @@
+{
+  "name": "button-43",
+  "type": "registry:component",
+  "title": "Like button",
+  "description": "An outline like button with its count behind a divider.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/motion-number.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_43.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_43.rs",
+      "sha256": "ef111c9012c0a058ec8c1e63f7003433f6a3c3b2b971fcf10357478aa0dd189a",
+      "content": "use ndekoui_gpui::icons::ThumbsUpIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::core::motion_number::MotionNumber;\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nconst BASE_LIKES: i32 = 86;\n\npub struct Button43 {\n    key: Key,\n}\n\ncomponent!(Button43);\nndekoui_gpui::default_new!(Button43);\n\n#[allow(dead_code)]\nimpl Button43 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button43 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_liked = use_signal(window, cx, || false);\n        let own_like = i32::from(is_liked());\n        let like_count = BASE_LIKES + own_like;\n        let like_count_value = f64::from(like_count);\n        let toggle_like = {\n            let is_liked = is_liked.clone();\n            move |_| is_liked.toggle()\n        };\n        Button::new()\n            .look(Look::new().py_0().pr_0())\n            .variant(ButtonVariant::Outline)\n            .aria_pressed(is_liked())\n            .on_click(toggle_like)\n            .child(\n                ThumbsUpIcon::new().look(\n                    Look::new()\n                        .opacity(0.6)\n                        .transition(Moves::OPACITY | Moves::COLORS, 150, Curve::Default)\n                        .group_data(\"button\", \"aria-pressed\", |look| {\n                            look.text_color(theme().primary_ink).opacity(1.0)\n                        }),\n                ),\n            )\n            .child(\"Like\")\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .hairline_l()\n                            .border_color(theme().foreground.opacity(0.12))\n                            .text_color(theme().muted_foreground)\n                            .ml_1()\n                            .flex()\n                            .h_full()\n                            .items_center()\n                            .px_3()\n                            .text_xs()\n                            .line_height(rems(1.0))\n                            .font_weight(FontWeight::MEDIUM)\n                            .tabular()\n                            .dark(|look| look.border_color(theme().foreground.opacity(0.15))),\n                    )\n                    .child(\n                        div()\n                            .look(Look::new().flex())\n                            .data(\"aria-hidden\", true)\n                            .child(MotionNumber::new().value(like_count_value)),\n                    )\n                    .child(\n                        div()\n                            .look(Look::new().sr_only())\n                            .child(format!(\"{like_count} likes\")),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

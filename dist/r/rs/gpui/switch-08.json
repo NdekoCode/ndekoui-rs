@@ -1,0 +1,33 @@
+{
+  "name": "switch-08",
+  "type": "registry:component",
+  "title": "Switch with state label",
+  "description": "A switch whose On and Off label swaps as it changes.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/switch.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/switch/switch_08.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_08.rs",
+      "sha256": "cc925b0aa347bba95827c603bb3db57adf1f4c278f0071055ae4059907b3e008",
+      "content": "use ndekoui_gpui::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst LABEL_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        scale: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn label_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    LABEL_VARIANTS\n}\n\nfn state_label_of(is_on: bool) -> &'static str {\n    if is_on {\n        return \"On\";\n    }\n    \"Off\"\n}\n\npub struct Switch08 {\n    key: Key,\n}\n\ncomponent!(Switch08);\nndekoui_gpui::default_new!(Switch08);\n\n#[allow(dead_code)]\nimpl Switch08 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Switch08 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_on = use_signal(window, cx, || true);\n        let id = use_id(window, cx);\n        let should_reduce_motion = use_prefers_reduced_motion(window, cx);\n        let label_variants = label_variants_of(should_reduce_motion());\n        let state_label = state_label_of(is_on());\n        let swap = use_swap(window, cx, &state_label, |state_label: &&'static str| {\n            *state_label\n        });\n        let swap_rows = swap.rows();\n        let checked = is_on();\n        div()\n            .look(Look::new().flex().items_center().gap_2())\n            .child(\n                Switch::new()\n                    .id(id.clone())\n                    .checked(checked)\n                    .on_checked_change(move |value: bool| is_on.set(value))\n                    .aria_label(\"Auto-save\"),\n            )\n            .child(\n                Label::new()\n                    .look(Look::new().relative())\n                    .r#for(id)\n                    .children(swap_rows.into_iter().map(|row| {\n                        SwapRow::new(row.presence, label_variants)\n                            .key(row.key)\n                            .state_label(row.item)\n                    })),\n            )\n    }\n}\n\nstruct SwapRow {\n    key: Key,\n    state_label: &'static str,\n    presence: PresenceRow,\n    motion: PresenceMotion,\n}\n\ncomponent!(SwapRow);\n\nimpl SwapRow {\n    #[track_caller]\n    pub fn new(presence: PresenceRow, motion: PresenceMotion) -> Self {\n        Self {\n            key: Key::here(),\n            state_label: \"\",\n            presence,\n            motion,\n        }\n    }\n\n    pub fn state_label(mut self, state_label: &'static str) -> Self {\n        self.state_label = state_label;\n        self\n    }\n}\n\nimpl RenderOnce for SwapRow {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let Self {\n            state_label,\n            presence,\n            motion,\n            ..\n        } = self;\n\n        let presence = use_row_presence(window, cx, presence, motion);\n        div()\n            .look(cn([Look::new().flex(), presence.look()]))\n            .child(state_label)\n            .carried(presence)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "slider-09",
+  "type": "registry:component",
+  "title": "Slider with end labels",
+  "description": "Low and high written above the two ends of the track.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/slider.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/slider/slider_09.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_09.rs",
+      "sha256": "a8c3506bbbbb71e8ee871287f127477d9ac361357a066f1039be5ceb4fc7ef1f",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\npub struct Slider09 {\n    key: Key,\n}\n\ncomponent!(Slider09);\nndekoui_gpui::default_new!(Slider09);\n\n#[allow(dead_code)]\nimpl Slider09 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Slider09 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let default_value = vec![50.0];\n        let thumb_labels = vec![\"Image quality\".to_string()];\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())\n            .child(Label::new().child(\"Image quality\"))\n            .child(\n                div()\n                    .look(Look::new().flex().flex_col().gap_2())\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .flex()\n                                    .w_full()\n                                    .items_center()\n                                    .justify_between()\n                                    .gap_2()\n                                    .text_xs()\n                                    .line_height(rems(1.0))\n                                    .font_weight(FontWeight::MEDIUM),\n                            )\n                            .data(\"aria-hidden\", true)\n                            .child(div().child(\"Low\"))\n                            .child(div().child(\"High\")),\n                    )\n                    .child(\n                        Slider::new()\n                            .default_value(default_value)\n                            .step(10.0)\n                            .thumb_labels(thumb_labels),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

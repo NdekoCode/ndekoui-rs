@@ -1,0 +1,32 @@
+{
+  "name": "button-10",
+  "type": "registry:component",
+  "title": "Email button",
+  "description": "A grey pill with a mail icon and an arrow that nudges on hover.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_10.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_10.rs",
+      "sha256": "b9bf659696cc5298738e4fae8572ea17edccaa44cc301be7623264174cafeb23",
+      "content": "use ndekoui_gpui::icons::{ArrowRightIcon, MailIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\npub struct Button10 {\n    key: Key,\n}\n\ncomponent!(Button10);\nndekoui_gpui::default_new!(Button10);\n\n#[allow(dead_code)]\nimpl Button10 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button10 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .variant(ButtonVariant::Secondary)\n            .child(MailIcon::new().look(Look::new().ml_neg_1().opacity(0.6)))\n            .child(\"Email\")\n            .child(\n                ArrowRightIcon::new().look(\n                    Look::new()\n                        .mr_neg_1()\n                        .opacity(0.6)\n                        .transition(Moves::MOVE, 150, Curve::Default)\n                        .group_hover(\"button\", |look| look.translate_x(rems(0.125))),\n                ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

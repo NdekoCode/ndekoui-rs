@@ -1,0 +1,40 @@
+{
+  "name": "sheet",
+  "type": "registry:ui",
+  "title": "Sheet",
+  "description": "A dialog docked to an edge, floating 8px from it.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dialog.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/popover.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/sheet.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/sheet.rs",
+      "sha256": "3f54e55ef4071f2e9b0a10027678515344ad2314d6a6b9a6b12dfc229141e2a6",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of the parts\")]\n\nuse gpui::{Pixels, Role};\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::control::use_focus_handle;\nuse ndekoui_gpui::icons::XIcon;\nuse ndekoui_gpui::layer::{floating, use_popup_focus, use_stage};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dialog::{\n    Dialog, DialogClose, DialogTrigger, Modal, dialog_description, dialog_shadow, float_modal,\n    use_dialog,\n};\nuse crate::components::ui::popover::plain_part;\n\nconst EXIT_MS: u64 = 200;\n\n/// The gap between the sheet and the window, crossed too when the sheet comes and goes.\nconst GAP: Pixels = px(16.0);\n\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum SheetSide {\n    #[default]\n    Right,\n    Left,\n    Top,\n    Bottom,\n}\n\nimpl SheetSide {\n    pub fn as_str(self) -> &'static str {\n        match self {\n            Self::Right => \"right\",\n            Self::Left => \"left\",\n            Self::Top => \"top\",\n            Self::Bottom => \"bottom\",\n        }\n    }\n\n    fn data(self) -> &'static str {\n        match self {\n            Self::Right => \"side=right\",\n            Self::Left => \"side=left\",\n            Self::Top => \"side=top\",\n            Self::Bottom => \"side=bottom\",\n        }\n    }\n\n    fn place(self) -> Look {\n        let look = Look::new();\n        let upright = Look::new()\n            .top_2()\n            .bottom_2()\n            .w_calc(1.0, -GAP)\n            .max_w(rems(24.0));\n        let flat = Look::new().left_2().right_2().max_h(vh(90.0));\n        match self {\n            Self::Right => cn([upright, look.right_2()]),\n            Self::Left => cn([upright, look.left_2()]),\n            Self::Top => cn([flat, look.top_2()]),\n            Self::Bottom => cn([flat, look.bottom_2()]),\n        }\n    }\n\n    /// Out of the window, on its own side.\n    fn away(self, look: Look) -> Look {\n        match self {\n            Self::Right => look.translate_x_calc(1.0, GAP),\n            Self::Left => look.translate_x_calc(-1.0, -GAP),\n            Self::Top => look.translate_y_calc(-1.0, -GAP),\n            Self::Bottom => look.translate_y_calc(1.0, GAP),\n        }\n    }\n\n    fn look(self) -> Look {\n        self.place()\n            .starting(move |look| self.away(look))\n            .ending(move |look| self.away(look).transition_duration(EXIT_MS))\n    }\n}\n\npub type Sheet = Dialog;\n\npub type SheetTrigger = DialogTrigger;\n\npub type SheetClose = DialogClose;\n\nfn sheet_popup() -> Look {\n    let theme = theme();\n    Look::new()\n        .absolute()\n        .flex()\n        .flex_col()\n        .gap_4()\n        .overflow_y_scroll()\n        .rounded(theme.radius_2xl)\n        .bg(theme.card)\n        .p_6()\n        .text_color(theme.card_foreground)\n        .ring(theme.hairline, theme.border)\n        .shadow_css(&dialog_shadow())\n        .transition(Moves::MOVE | Moves::OPACITY, 300, Curve::Drawer)\n}\n\nfn close_button() -> Look {\n    Look::new()\n        .text_color(theme().muted_foreground)\n        .absolute()\n        .top_3()\n        .right_3()\n}\n\ncontrol! {\n    SheetContent as \"sheet-content\" {\n        props {\n            side: SheetSide = SheetSide::default(),\n            show_close_button: bool = true,\n        }\n        texts { close_label }\n    }\n}\n\nimpl RenderOnce for SheetContent {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let context = use_dialog(window, cx);\n        let layer = context.layer;\n        let stage = use_stage(window, cx, layer.is_open(), EXIT_MS);\n        let inside = use_focus_handle(window, cx);\n        use_popup_focus(window, cx, layer, &inside, None);\n        if !stage.is_mounted {\n            return floating(None);\n        }\n        let close_look = cn([\n            button_variants(ButtonVariant::Ghost, ButtonSize::IconSm),\n            close_button(),\n        ]);\n        let close_label = self.close_label.unwrap_or_else(|| \"Close\".into());\n        let close = DialogClose::new()\n            .look(close_look)\n            .aria_label(close_label)\n            .child(XIcon::new());\n        let look = cn([sheet_popup(), self.side.look(), self.look]);\n        let popup = context\n            .popup(self.attributes, look)\n            .occlude()\n            .data(self.side.data(), true)\n            .children(self.children)\n            .when(self.show_close_button, |popup| popup.child(close));\n        let modal = Modal {\n            context,\n            stage,\n            inside,\n            veil: Look::new(),\n            popup,\n        };\n        float_modal(modal, window)\n    }\n}\n\nplain_part!(SheetHeader as \"sheet-header\", Look::new().flex().flex_col().gap_1p5().pr_8());\n\nplain_part!(SheetFooter as \"sheet-footer\", Look::new().mt_auto().flex().flex_col().gap_2());\n\nfn sheet_title() -> Look {\n    Look::new()\n        .text_size(rems(1.125))\n        .line_height(relative(1.25))\n        .font_weight(FontWeight::SEMIBOLD)\n}\n\ncontrol! { SheetTitle as \"sheet-title\" {} }\n\nimpl RenderOnce for SheetTitle {\n    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let layer = use_dialog(window, cx).layer;\n        layer.name_from(&mut self.children);\n        let look = cn([sheet_title(), self.look]);\n        self.attributes.set_default_role(Role::Heading);\n        self.attributes.draw(look).children(self.children)\n    }\n}\n\ncontrol! { SheetDescription as \"sheet-description\" {} }\n\nimpl RenderOnce for SheetDescription {\n    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let layer = use_dialog(window, cx).layer;\n        layer.describe_from(&mut self.children);\n        let look = cn([dialog_description(), self.look]);\n        self.attributes.draw(look).children(self.children)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

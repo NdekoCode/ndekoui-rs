@@ -1,0 +1,36 @@
+{
+  "name": "alert-02",
+  "type": "registry:component",
+  "title": "Tinted warning alert",
+  "description": "The same warning drawn on the soft warning pair.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/status-orb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/alert/alert_02.rs",
+      "type": "registry:component",
+      "target": "src/components/alert/alert_02.rs",
+      "sha256": "158548d9affcaefa55d3cd036bb45436a7eb204cd29afa3155da848a49bbe569",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\npub struct Alert02 {\n    key: Key,\n}\n\ncomponent!(Alert02);\nndekoui_gpui::default_new!(Alert02);\n\n#[allow(dead_code)]\nimpl Alert02 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Alert02 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(\n                Look::new()\n                    .bg(theme().warning.opacity(0.1))\n                    .text_color(theme().warning_foreground)\n                    .ring(theme().hairline, theme().warning.opacity(0.25))\n                    .flex()\n                    .items_start()\n                    .gap_3()\n                    .rounded(theme().radius_xl)\n                    .px_4()\n                    .py_2p5(),\n            )\n            .role(Role::Alert)\n            .child(\n                StatusOrb::new()\n                    .tone(StatusOrbTone::Warning)\n                    .size(StatusOrbSize::Sm),\n            )\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .py_0p5()\n                            .text_size(px(13.0))\n                            .line_height(rems(1.25)),\n                    )\n                    .child(\"Some details are missing from your profile.\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "alert"
+  ]
+}

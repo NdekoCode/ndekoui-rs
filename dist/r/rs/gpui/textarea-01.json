@@ -1,0 +1,32 @@
+{
+  "name": "textarea-01",
+  "type": "registry:component",
+  "title": "Basic textarea",
+  "description": "A labelled field that grows with its text.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/textarea.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/textarea/textarea_01.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_01.rs",
+      "sha256": "64f305e3223a815ca588d6e54ecae7313e46fd7eeb12f13a99ae8f92b2c8b95f",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\npub struct Textarea01 {\n    key: Key,\n}\n\ncomponent!(Textarea01);\nndekoui_gpui::default_new!(Textarea01);\n\n#[allow(dead_code)]\nimpl Textarea01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Textarea01 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Comment\"))\n            .child(Textarea::new().id(id).placeholder(\"Leave a comment\"))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

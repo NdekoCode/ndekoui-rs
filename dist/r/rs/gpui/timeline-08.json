@@ -1,0 +1,31 @@
+{
+  "name": "timeline-08",
+  "type": "registry:component",
+  "title": "Alternating timeline",
+  "description": "Milestones on both sides of a centred line.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/timeline.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/timeline/timeline_08.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/timeline_08.rs",
+      "sha256": "b8c019c6a177ae426c20a0559f60c929c11bb65dd30f29292ec2be271c992821",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::timeline::{\n    Timeline, TimelineDate, TimelineHeader, TimelineIndicator, TimelineItem, TimelineSeparator,\n    TimelineTitle,\n};\n\n#[derive(Clone)]\nstruct Item {\n    id: u32,\n    date: &'static str,\n    title: &'static str,\n}\n\nconst ITEMS: [Item; 6] = [\n    Item {\n        id: 1,\n        date: \"Mar 15, 2024\",\n        title: \"Project kickoff\",\n    },\n    Item {\n        id: 2,\n        date: \"Mar 22, 2024\",\n        title: \"Design phase\",\n    },\n    Item {\n        id: 3,\n        date: \"Apr 5, 2024\",\n        title: \"Development sprint\",\n    },\n    Item {\n        id: 4,\n        date: \"Apr 19, 2024\",\n        title: \"Testing and deployment\",\n    },\n    Item {\n        id: 5,\n        date: \"May 3, 2024\",\n        title: \"User training\",\n    },\n    Item {\n        id: 6,\n        date: \"May 17, 2024\",\n        title: \"Project handover\",\n    },\n];\n\nfn dot_look() -> Look {\n    Look::new()\n        .border_color(theme().foreground.opacity(0.15))\n        .scale(0.75)\n        .transition(Moves::COLORS | Moves::MOVE, 200, Curve::OutStrong)\n        .group_data(\"timeline-item\", \"completed\", |look| {\n            look.border_color(theme().primary)\n                .bg(theme().primary)\n                .scale(1.0)\n                .transition_duration(300)\n        })\n}\n\nfn alternating_item_look() -> Look {\n    Look::new()\n        .w_calc(0.5, px(-24.0))\n        .odd(|look| look.ml_auto())\n        .even(|look| {\n            look.text_right()\n                .group_data(\"timeline\", \"orientation=vertical\", |look| {\n                    look.ml_0()\n                        .mr_8()\n                        .descendants(\"slot=timeline-indicator\", |look| {\n                            look.right_neg_6().left_auto().translate_x(relative(0.5))\n                        })\n                        .descendants(\"slot=timeline-separator\", |look| {\n                            look.right_neg_6().left_auto().translate_x(relative(0.5))\n                        })\n                })\n        })\n}\n\npub struct Timeline08 {\n    key: Key,\n}\n\ncomponent!(Timeline08);\nndekoui_gpui::default_new!(Timeline08);\n\n#[allow(dead_code)]\nimpl Timeline08 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Timeline08 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let number_value = 3u32;\n        Timeline::new()\n            .look(Look::new().w_full())\n            .default_value(number_value)\n            .children(ITEMS.iter().map(|item| {\n                TimelineItem::new()\n                    .key(item.id.to_string())\n                    .look(alternating_item_look())\n                    .step(item.id)\n                    .child(\n                        TimelineHeader::new()\n                            .child(\n                                TimelineSeparator::new()\n                                    .look(Look::new().bg(theme().foreground.opacity(0.1))),\n                            )\n                            .child(TimelineDate::new().child(item.date))\n                            .child(TimelineTitle::new().child(item.title))\n                            .child(TimelineIndicator::new().look(dot_look())),\n                    )\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "timeline"
+  ]
+}

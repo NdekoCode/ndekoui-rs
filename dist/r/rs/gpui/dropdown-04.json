@@ -1,0 +1,33 @@
+{
+  "name": "dropdown-04",
+  "type": "registry:component",
+  "title": "Grouped menu",
+  "description": "Actions in groups split by hairlines, delete last on its own.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dropdown-menu.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/dropdown/dropdown_04.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_04.rs",
+      "sha256": "aac450ac7cef30de663573e37596a37841a5796bfcbca268a99ec85a37dbf602",
+      "content": "use ndekoui_gpui::icons::{\n    BoltIcon, ChevronDownIcon, CopyPlusIcon, FilesIcon, Layers2Icon, TrashIcon,\n};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,\n    DropdownMenuItemVariant, DropdownMenuSeparator, DropdownMenuTrigger,\n};\n\npub struct Dropdown04 {\n    key: Key,\n}\n\ncomponent!(Dropdown04);\nndekoui_gpui::default_new!(Dropdown04);\n\n#[allow(dead_code)]\nimpl Dropdown04 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Dropdown04 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);\n        DropdownMenu::new()\n            .child(\n                DropdownMenuTrigger::new()\n                    .look(look)\n                    .child(\"Frame options\")\n                    .child(ChevronDownIcon::new().look(Look::new().mr_neg_1().opacity(0.6))),\n            )\n            .child(\n                DropdownMenuContent::new()\n                    .child(\n                        DropdownMenuGroup::new()\n                            .child(\n                                DropdownMenuItem::new()\n                                    .child(CopyPlusIcon::new())\n                                    .child(\"Copy\"),\n                            )\n                            .child(DropdownMenuItem::new().child(BoltIcon::new()).child(\"Edit\")),\n                    )\n                    .child(DropdownMenuSeparator::new())\n                    .child(\n                        DropdownMenuGroup::new()\n                            .child(\n                                DropdownMenuItem::new()\n                                    .child(Layers2Icon::new())\n                                    .child(\"Group\"),\n                            )\n                            .child(\n                                DropdownMenuItem::new()\n                                    .child(FilesIcon::new())\n                                    .child(\"Clone\"),\n                            ),\n                    )\n                    .child(DropdownMenuSeparator::new())\n                    .child(\n                        DropdownMenuItem::new()\n                            .variant(DropdownMenuItemVariant::Destructive)\n                            .child(TrashIcon::new())\n                            .child(\"Delete\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

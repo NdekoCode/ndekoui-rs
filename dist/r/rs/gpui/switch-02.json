@@ -1,0 +1,32 @@
+{
+  "name": "switch-02",
+  "type": "registry:component",
+  "title": "Small switch",
+  "description": "A smaller track and thumb for dense rows.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/switch.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/switch/switch_02.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_02.rs",
+      "sha256": "6741094acd313232361c12f98b39aad92d665387974888d751e034d5b56a6b9a",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\nfn small_switch_look() -> Look {\n    Look::new()\n        .h_4()\n        .w_6()\n        .active(|look| {\n            look.descendants(\"slot=switch-thumb\", |look| {\n                look.w_4()\n                    .when_data(\"checked\", |look| look.translate_x(rems(0.25)))\n            })\n        })\n        .descendants(\"slot=switch-thumb\", |look| {\n            look.size_3()\n                .when_data(\"checked\", |look| look.translate_x(rems(0.5)))\n        })\n}\n\npub struct Switch02 {\n    key: Key,\n}\n\ncomponent!(Switch02);\nndekoui_gpui::default_new!(Switch02);\n\n#[allow(dead_code)]\nimpl Switch02 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Switch02 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().items_center().gap_2())\n            .child(Switch::new().look(small_switch_look()).id(id.clone()))\n            .child(\n                Label::new()\n                    .look(Look::new().sr_only())\n                    .r#for(id)\n                    .child(\"Compact mode\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "button-38",
+  "type": "registry:component",
+  "title": "Pinned with options",
+  "description": "A primary pinned button with an options chevron at its start.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_38.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_38.rs",
+      "sha256": "d5a3d4a6acf9bfc50864c20f896622e5210a1fd683389a2e83c54842871fe3df",
+      "content": "use ndekoui_gpui::icons::{ChevronDownIcon, PinIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\nfn segment_look() -> Look {\n    Look::new()\n        .rounded_none()\n        .first(|look| look.rounded_l(theme().radius_md))\n        .last(|look| look.rounded_r(theme().radius_md))\n        .focus_visible(|look| look.z(10))\n}\n\npub struct Button38 {\n    key: Key,\n}\n\ncomponent!(Button38);\nndekoui_gpui::default_new!(Button38);\n\n#[allow(dead_code)]\nimpl Button38 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button38 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(\n                Look::new()\n                    .flex()\n                    .children_look(|look| look.not_first(|look| look.ml_neg_px())),\n            )\n            .child(\n                Button::new()\n                    .look(segment_look())\n                    .size(ButtonSize::Icon)\n                    .aria_label(\"Options\")\n                    .child(ChevronDownIcon::new()),\n            )\n            .child(\n                Button::new()\n                    .look(segment_look())\n                    .child(PinIcon::new().look(Look::new().ml_neg_1().opacity(0.6)))\n                    .child(\"Pinned\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

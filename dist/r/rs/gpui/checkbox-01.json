@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-01",
+  "type": "registry:component",
+  "title": "Basic checkbox",
+  "description": "A checkbox with its label beside it.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/checkbox/checkbox_01.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_01.rs",
+      "sha256": "5978b480b2577c3d1aa4ececf07e36a07481a52fda02e42a553008554da6a641",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\npub struct Checkbox01 {\n    key: Key,\n}\n\ncomponent!(Checkbox01);\nndekoui_gpui::default_new!(Checkbox01);\n\n#[allow(dead_code)]\nimpl Checkbox01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Checkbox01 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().items_center().gap_2())\n            .child(Checkbox::new().id(id.clone()))\n            .child(Label::new().r#for(id).child(\"Remember me\"))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

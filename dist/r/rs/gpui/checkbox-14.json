@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-14",
+  "type": "registry:component",
+  "title": "Checkbox card",
+  "description": "A card that you check as a whole and that takes a primary hairline.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/checkbox/checkbox_14.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_14.rs",
+      "sha256": "1d0d691c4fe9c56831ce7d8bbe756c93f74294ceb9fd8c2682644d9b35697d36",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\nfn choice_card_look() -> Look {\n    Look::new()\n        .relative()\n        .flex()\n        .w_full()\n        .items_start()\n        .gap_2()\n        .rounded(theme().radius_xl)\n        .bg(theme().card)\n        .p_4()\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().border)\n        .transition(Moves::SHADOW, 150, Curve::Default)\n        .has_data(\"checked\", |look| {\n            look.shadow_css(&[\n                BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0)),\n                BoxShadow::new(px(0.0), px(6.0), theme().primary.opacity(0.35))\n                    .blur_radius(px(16.0))\n                    .spread_radius(px(-8.0)),\n            ])\n            .ring_color(theme().primary.opacity(0.45))\n        })\n}\n\npub struct Checkbox14 {\n    key: Key,\n}\n\ncomponent!(Checkbox14);\nndekoui_gpui::default_new!(Checkbox14);\n\n#[allow(dead_code)]\nimpl Checkbox14 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Checkbox14 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(choice_card_look())\n            .child(\n                Checkbox::new()\n                    .look(Look::new().order(1).after(|look| look.absolute().inset_0()))\n                    .id(id.clone()),\n            )\n            .child(\n                div()\n                    .look(Look::new().grid().flex_grow_1().gap_1p5())\n                    .child(\n                        Label::new().r#for(id).child(\"Auto-archive\").child(\n                            div()\n                                .look(\n                                    Look::new()\n                                        .text_color(theme().muted_foreground)\n                                        .text_xs()\n                                        .line_height(relative(1.0))\n                                        .font_weight(FontWeight::NORMAL),\n                                )\n                                .child(\"(Recommended)\"),\n                        ),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .text_xs()\n                                    .line_height(rems(1.0)),\n                            )\n                            .child(\"Moves finished tasks off the board after 14 days.\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

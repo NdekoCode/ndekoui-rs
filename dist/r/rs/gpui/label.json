@@ -1,0 +1,30 @@
+{
+  "name": "label",
+  "type": "registry:ui",
+  "title": "Label",
+  "description": "The label of a control.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/label.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/label.rs",
+      "sha256": "01160b1658d52e3e0f476cee0611e6f90263480ef700f69e24d8ca2d9ea165fb",
+      "content": "use ndekoui_gpui::control::{text_of, use_label_scope};\nuse ndekoui_gpui::labels::press_control;\nuse ndekoui_gpui::prelude::*;\n\n#[allow(unused_imports, reason = \"only a control that a label names needs it\")]\npub use ndekoui_gpui::labels::use_labelled;\n\npub fn label_recipe() -> Look {\n    Look::new()\n        .flex()\n        .select_none()\n        .items_center()\n        .gap_2()\n        .text_size(px(13.0))\n        .font_weight(FontWeight::MEDIUM)\n        .line_height(relative(1.0))\n        .text_color(theme().foreground)\n        .peer_data(\"peer\", \"disabled\", |look| {\n            look.cursor_not_allowed().opacity(0.5)\n        })\n        .group_data(\"group\", \"disabled\", |look| look.opacity(0.5))\n}\n\npub struct Label {\n    key: Key,\n    id: SharedString,\n    r#for: Option<SharedString>,\n    look: Look,\n    children: Vec<AnyElement>,\n}\n\ncomponent!(Label);\nndekoui_gpui::default_new!(Label);\n\nimpl Label {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            id: SharedString::new_static(\"label\"),\n            r#for: None,\n            look: Look::new(),\n            children: Vec::new(),\n        }\n    }\n\n    pub fn id(mut self, id: impl Into<SharedString>) -> Self {\n        self.id = id.into();\n        self\n    }\n\n    pub fn r#for(mut self, r#for: impl Into<SharedString>) -> Self {\n        self.r#for = Some(r#for.into());\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl ParentElement for Label {\n    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {\n        self.children.extend(elements);\n    }\n}\n\nimpl RenderOnce for Label {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let mut children = self.children;\n        let named = self.r#for;\n        // A control written in the label is pressed with it, and takes its words as its name.\n        let scope = use_label_scope(window, cx);\n        scope.set_text(text_of(&mut children));\n        let label = div()\n            .id(self.id)\n            .look(cn([label_recipe(), self.look]))\n            .on_click(move |_, window, cx| match &named {\n                Some(control) => {\n                    press_control(control, window, cx);\n                }\n                None => scope.press(window, cx),\n            })\n            .children(children);\n        provide(scope, label)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

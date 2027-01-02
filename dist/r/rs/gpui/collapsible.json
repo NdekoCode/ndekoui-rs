@@ -1,0 +1,40 @@
+{
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "One panel that opens and closes.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "gpui-base",
+      "version": "=1.2.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/collapsible.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/collapsible.rs",
+      "sha256": "dfb4178c8dd861dc35fccf5d5a4196c253e4d9c8698cb2b40e6dd8bf2da460e3",
+      "content": "use gpui::Role;\nuse gpui_base::A11yDisabledExt;\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::control::{Held, Pressable, use_focus_handle, use_held, use_unfolding};\nuse ndekoui_gpui::prelude::*;\n\n#[derive(Clone, Copy)]\nstruct CollapsibleScope {\n    open: Held<bool>,\n    disabled: bool,\n}\n\ncontrol! {\n    Collapsible as \"collapsible\" {\n        props { default_open: bool = false, disabled: bool = false }\n        options { open: bool }\n        events { on_open_change(bool) }\n    }\n}\n\nimpl RenderOnce for Collapsible {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let default_open = self.default_open;\n        let open = use_held(window, cx, self.open, || default_open, self.on_open_change);\n        let is_open = open.get();\n        let element = self\n            .attributes\n            .draw(self.look)\n            .data(\"open\", is_open)\n            .data(\"closed\", !is_open)\n            .data(\"disabled\", self.disabled)\n            .children(self.children);\n        let scope = CollapsibleScope {\n            open,\n            disabled: self.disabled,\n        };\n        provide(scope, element)\n    }\n}\n\ncontrol! {\n    CollapsibleTrigger as \"collapsible-trigger\" {\n        options { disabled: bool }\n    }\n}\n\nimpl RenderOnce for CollapsibleTrigger {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let scope = use_context::<CollapsibleScope>(window, cx);\n        let is_open = scope.open.get();\n        let is_disabled = self.disabled.unwrap_or(scope.disabled);\n        let held_focus = use_focus_handle(window, cx);\n        let focus = self\n            .attributes\n            .focus_of(window, cx, &held_focus, !is_disabled);\n        let mut attributes = self.attributes;\n        attributes.set_default_role(Role::Button);\n        let own = Look::new().cursor_pointer();\n        let element = attributes\n            .draw(cn([own, self.look]))\n            .aria_expanded(is_open)\n            .data(\"aria-expanded\", is_open)\n            .data(\"panel-open\", is_open);\n        let pressable = Pressable {\n            focus,\n            is_disabled,\n            is_focusable_when_disabled: false,\n        };\n        pressable\n            .press(element, window, move |_, _, _| {\n                scope.open.change(!scope.open.peek());\n            })\n            .children(self.children)\n            .a11y_disabled(is_disabled)\n    }\n}\n\ncontrol! {\n    CollapsibleContent as \"collapsible-content\" {\n        props { hidden_until_found: bool = false, keep_mounted: bool = false }\n    }\n}\n\nimpl RenderOnce for CollapsibleContent {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let scope = use_context::<CollapsibleScope>(window, cx);\n        let is_open = scope.open.get();\n        let unfolding = use_unfolding(window, cx, is_open);\n        let panel = self\n            .attributes\n            .draw(self.look)\n            .data(\"open\", is_open)\n            .data(\"closed\", !is_open)\n            .data(\"disabled\", scope.disabled)\n            .children(self.children);\n        unfolding.draw(panel, self.keep_mounted)\n    }\n}\n\n#[allow(unused_imports, reason = \"an app uses one of the two names\")]\npub use self::CollapsibleContent as CollapsiblePanel;\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

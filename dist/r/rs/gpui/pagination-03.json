@@ -1,0 +1,38 @@
+{
+  "name": "pagination-03",
+  "type": "registry:component",
+  "title": "Page count between arrows",
+  "description": "The current page and the total sit between two arrows at both ends.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/motion-number.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/pagination.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/pagination/pagination_03.rs",
+      "type": "registry:component",
+      "target": "src/components/pagination/pagination_03.rs",
+      "sha256": "e6414aac2b1ccdfec89ab33db6139481dccbfa2611f327fe369d090f6347dfd4",
+      "content": "use gpui::ClickEvent;\nuse ndekoui_gpui::control::prevent_default;\nuse ndekoui_gpui::html;\nuse ndekoui_gpui::icons::{ChevronLeftIcon, ChevronRightIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::core::motion_number::MotionNumber;\nuse crate::components::ui::pagination::{\n    Pagination, PaginationContent, PaginationItem, PaginationLink,\n};\n\nconst FIRST_PAGE: i32 = 1;\n\nconst TOTAL_PAGES: i32 = 10;\n\nfn clamp_page(page: i32) -> i32 {\n    let at_least_first = FIRST_PAGE.max(page);\n    TOTAL_PAGES.min(at_least_first)\n}\n\nfn href_of(page: i32) -> String {\n    format!(\"#/page/{page}\")\n}\n\npub struct Pagination03 {\n    key: Key,\n}\n\ncomponent!(Pagination03);\nndekoui_gpui::default_new!(Pagination03);\n\n#[allow(dead_code)]\nimpl Pagination03 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Pagination03 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let page = use_signal(window, cx, || FIRST_PAGE);\n        let previous_page = page() - 1;\n        let next_page = page() + 1;\n        let is_first_page = page() == FIRST_PAGE;\n        let is_last_page = page() == TOTAL_PAGES;\n        let href = href_of(previous_page);\n        let page_value = f64::from(page());\n        let href_2 = href_of(next_page);\n        let go_to_page = {\n            let page = page.clone();\n            move |_: ClickEvent, target: i32| {\n                prevent_default();\n                let next_current = clamp_page(target);\n                page.set(next_current);\n            }\n        };\n        Pagination::new().child(\n            PaginationContent::new()\n                .look(Look::new().w_full().justify_between())\n                .child(\n                    PaginationItem::new().child(\n                        PaginationLink::new()\n                            .look(Look::new().rounded_full())\n                            .href(href)\n                            .aria_label(\"Go to previous page\")\n                            .is_disabled(is_first_page)\n                            .on_click({\n                                let go_to_page = go_to_page.clone();\n                                move |event: ClickEvent| go_to_page(event, previous_page)\n                            })\n                            .child(ChevronLeftIcon::new()),\n                    ),\n                )\n                .child(\n                    PaginationItem::new().child(\n                        html::inline()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .text_size(px(13.0))\n                                    .tabular(),\n                            )\n                            .child(\n                                div()\n                                    .look(Look::new().sr_only())\n                                    .child(format!(\"Page {} of {TOTAL_PAGES}\", page())),\n                            )\n                            .child(\n                                div()\n                                    .look(Look::new().flex().items_baseline())\n                                    .data(\"aria-hidden\", true)\n                                    .child(\"Page\\u{a0}\")\n                                    .child(\n                                        MotionNumber::new()\n                                            .look(Look::new().text_color(theme().foreground))\n                                            .value(page_value),\n                                    )\n                                    .child(\"\\u{a0}of\\u{a0}\")\n                                    .child(\n                                        div()\n                                            .look(Look::new().text_color(theme().foreground))\n                                            .child(TOTAL_PAGES.to_string()),\n                                    ),\n                            ),\n                    ),\n                )\n                .child(\n                    PaginationItem::new().child(\n                        PaginationLink::new()\n                            .look(Look::new().rounded_full())\n                            .href(href_2)\n                            .aria_label(\"Go to next page\")\n                            .is_disabled(is_last_page)\n                            .on_click(move |event: ClickEvent| go_to_page(event, next_page))\n                            .child(ChevronRightIcon::new()),\n                    ),\n                ),\n        )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "pagination"
+  ]
+}

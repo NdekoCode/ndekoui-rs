@@ -1,0 +1,31 @@
+{
+  "name": "radio-07",
+  "type": "registry:component",
+  "title": "Colour swatches",
+  "description": "Round swatches in the theme hues for picking a label colour.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/radio-group.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/radio/radio_07.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_07.rs",
+      "sha256": "f31fa8cc954cb13f78d04cab237f0f132cd77e00b163acca0729c95ae62d3ef3",
+      "content": "use ndekoui_gpui::css::css_color;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\n#[derive(Clone)]\nstruct Swatche {\n    value: &'static str,\n    label: &'static str,\n    color: &'static str,\n}\n\nconst SWATCHES: [Swatche; 6] = [\n    Swatche {\n        value: \"indigo\",\n        label: \"Indigo\",\n        color: \"var(--primary)\",\n    },\n    Swatche {\n        value: \"blue\",\n        label: \"Blue\",\n        color: \"var(--info)\",\n    },\n    Swatche {\n        value: \"green\",\n        label: \"Green\",\n        color: \"var(--success)\",\n    },\n    Swatche {\n        value: \"amber\",\n        label: \"Amber\",\n        color: \"var(--warning)\",\n    },\n    Swatche {\n        value: \"red\",\n        label: \"Red\",\n        color: \"var(--destructive)\",\n    },\n    Swatche {\n        value: \"grey\",\n        label: \"Grey\",\n        color: \"var(--muted-foreground)\",\n    },\n];\n\nfn swatch_look() -> Look {\n    Look::new()\n        .size_6()\n        .using(|look, vars| look.bg(vars.color(\"swatch\")))\n        .shadow_none()\n        .using(|look, vars| {\n            look.ring_color(mix(black(), vars.color(\"swatch\"), 0.15))\n                .var(\"swatch-ring\", mix(black(), vars.color(\"swatch\"), 0.15))\n        })\n        .when_data(\"checked\", |look| {\n            look.using(|look, vars| {\n                look.bg(vars.color(\"swatch\"))\n                    .ring_color(mix(black(), vars.color(\"swatch\"), 0.15))\n            })\n        })\n        .dark(|look| {\n            look.using(|look, vars| {\n                look.ring_color(mix(white(), vars.color(\"swatch\"), 0.15))\n                    .bg(vars.color(\"swatch\"))\n                    .var(\"swatch-ring\", mix(white(), vars.color(\"swatch\"), 0.15))\n            })\n            .when_data(\"checked\", |look| {\n                look.using(|look, vars| look.ring_color(mix(white(), vars.color(\"swatch\"), 0.15)))\n            })\n        })\n        .descendants(\"slot=radio-group-indicator\", |look| look.size_2())\n}\n\npub struct Radio07 {\n    key: Key,\n}\n\ncomponent!(Radio07);\nndekoui_gpui::default_new!(Radio07);\n\n#[allow(dead_code)]\nimpl Radio07 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Radio07 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(Look::new().flex().flex_col().gap_3())\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .text_color(theme().foreground)\n                            .text_size(px(13.0))\n                            .line_height(relative(1.0))\n                            .font_weight(FontWeight::MEDIUM),\n                    )\n                    .child(\"Label colour\"),\n            )\n            .child(\n                RadioGroup::new()\n                    .look(Look::new().flex().gap_1p5())\n                    .default_value(\"indigo\")\n                    .children(SWATCHES.iter().map(|swatch| {\n                        let swatch_style = Look::new().var(\"swatch\", css_color(swatch.color));\n                        RadioGroupItem::new()\n                            .key(swatch.value)\n                            .look(cn([swatch_style, swatch_look()]))\n                            .value(swatch.value)\n                            .aria_label(swatch.label)\n                            .into_any_element()\n                    })),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

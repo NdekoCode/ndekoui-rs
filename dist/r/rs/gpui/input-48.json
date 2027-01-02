@@ -1,0 +1,33 @@
+{
+  "name": "input-48",
+  "type": "registry:component",
+  "title": "Card number input",
+  "description": "A card number that formats itself as you type.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_48.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_48.rs",
+      "sha256": "005e14ff7c95cc844f6252506a16d760f201ede37fc6103c31bad2bc6d6730b4",
+      "content": "use ndekoui_gpui::icons::CreditCardIcon;\nuse ndekoui_gpui::payment_inputs::use_payment_inputs;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nfn card_icon_look() -> Look {\n    Look::new()\n        .text_color(theme().muted_foreground)\n        .pointer_events_none()\n        .absolute()\n        .top_0()\n        .bottom_0()\n        .left_0()\n        .flex()\n        .w_8()\n        .items_center()\n        .justify_center()\n        .peer_data(\"peer\", \"disabled\", |look| look.opacity(0.5))\n}\n\npub struct Input48 {\n    key: Key,\n}\n\ncomponent!(Input48);\nndekoui_gpui::default_new!(Input48);\n\n#[allow(dead_code)]\nimpl Input48 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input48 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        let number_id = format!(\"{id}-number\");\n        let payment = use_payment_inputs(window, cx);\n        let attributes = payment.card_number_attributes(&number_id);\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Card number\"))\n            .child(\n                div()\n                    .look(Look::new().relative())\n                    .child(\n                        Input::new()\n                            .look(Look::new().peer(\"peer\").pl_8().tabular())\n                            .id(number_id)\n                            .when_some(payment.card_number(), |parent, value| parent.value(value))\n                            .on_input(move |event| payment.change_card_number(event))\n                            .placeholder(payment.card_number_placeholder())\n                            .attributes(attributes),\n                    )\n                    .child(\n                        div()\n                            .look(card_icon_look())\n                            .child(CreditCardIcon::new().look(Look::new().size_4())),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

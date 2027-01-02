@@ -1,0 +1,36 @@
+{
+  "name": "avatar-01",
+  "type": "registry:component",
+  "title": "Avatar",
+  "description": "A round avatar: a gradient drawn from the name, covered by the photo when there is one.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/avatar/avatar_01.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_01.rs",
+      "sha256": "8ac4f10b9553e4380f01ce3900d4ca8e33b131a92378c47a052b12b7cbc0c112",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\npub struct Avatar01 {\n    key: Key,\n}\n\ncomponent!(Avatar01);\nndekoui_gpui::default_new!(Avatar01);\n\n#[allow(dead_code)]\nimpl Avatar01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Avatar01 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Avatar::new()\n            .seed(\"Kelly King\")\n            .role(Role::Image)\n            .aria_label(\"Kelly King\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

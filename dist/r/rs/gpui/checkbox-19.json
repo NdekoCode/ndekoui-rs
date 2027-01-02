@@ -1,0 +1,36 @@
+{
+  "name": "checkbox-19",
+  "type": "registry:component",
+  "title": "Weekday picker",
+  "description": "Round day chips that fill with the primary when picked.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/checkbox/checkbox_19.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_19.rs",
+      "sha256": "51468999a3a531001d487341a9e97928668992b434c33b6888ceec9c7ed8b320",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::html;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::checkbox::Checkbox;\n\n#[derive(Clone)]\nstruct Day {\n    value: &'static str,\n    label: &'static str,\n    default_checked: Option<bool>,\n    disabled: Option<bool>,\n}\n\nconst DAYS: &[Day] = &[\n    Day {\n        value: \"monday\",\n        label: \"Monday\",\n        default_checked: Some(true),\n        disabled: None,\n    },\n    Day {\n        value: \"tuesday\",\n        label: \"Tuesday\",\n        default_checked: Some(true),\n        disabled: None,\n    },\n    Day {\n        value: \"wednesday\",\n        label: \"Wednesday\",\n        default_checked: None,\n        disabled: None,\n    },\n    Day {\n        value: \"thursday\",\n        label: \"Thursday\",\n        default_checked: Some(true),\n        disabled: None,\n    },\n    Day {\n        value: \"friday\",\n        label: \"Friday\",\n        default_checked: Some(true),\n        disabled: None,\n    },\n    Day {\n        value: \"saturday\",\n        label: \"Saturday\",\n        default_checked: None,\n        disabled: None,\n    },\n    Day {\n        value: \"sunday\",\n        label: \"Sunday\",\n        default_checked: None,\n        disabled: Some(true),\n    },\n];\n\nfn day_chip_look() -> Look {\n    Look::new()\n        .relative()\n        .flex()\n        .size_8()\n        .cursor_pointer()\n        .items_center()\n        .justify_center()\n        .rounded_full()\n        .bg(theme().card)\n        .text_size(px(13.0))\n        .font_weight(FontWeight::MEDIUM)\n        .text_color(theme().foreground)\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.05)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().foreground.opacity(0.15))\n        .transition(Moves::COLORS | Moves::SHADOW, 150, Curve::Default)\n        .has_data(\"checked\", |look| {\n            look.bg(theme().primary)\n                .text_color(theme().primary_foreground)\n                .ring_color(mix(black(), theme().primary, 0.15))\n        })\n        .has_focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25)))\n        .has_data(\"disabled\", |look| look.cursor_not_allowed().opacity(0.5))\n        .dark(|look| {\n            look.has_data(\"checked\", |look| {\n                look.ring_color(mix(white(), theme().primary, 0.15))\n            })\n        })\n}\n\npub struct Checkbox19 {\n    key: Key,\n}\n\ncomponent!(Checkbox19);\nndekoui_gpui::default_new!(Checkbox19);\n\n#[allow(dead_code)]\nimpl Checkbox19 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Checkbox19 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().flex_col().gap_y_3())\n            .role(Role::Group)\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .text_color(theme().foreground)\n                            .text_size(px(13.0))\n                            .line_height(relative(1.0))\n                            .font_weight(FontWeight::MEDIUM),\n                    )\n                    .child(\"Days of the week\"),\n            )\n            .child(\n                div()\n                    .look(Look::new().flex().gap_1p5())\n                    .children(DAYS.iter().map(|day| {\n                        let item_id = format!(\"{id}-{}\", day.value);\n                        let initial = day\n                            .label\n                            .chars()\n                            .next()\n                            .map(String::from)\n                            .unwrap_or_default();\n                        html::label()\n                            .key(day.value)\n                            .look(day_chip_look())\n                            .child(\n                                Checkbox::new()\n                                    .look(Look::new().sr_only())\n                                    .id(item_id)\n                                    .value(day.value)\n                                    .default_checked(day.default_checked.unwrap_or_default())\n                                    .disabled(day.disabled.unwrap_or_default()),\n                            )\n                            .child(\n                                div()\n                                    .look(Look::new())\n                                    .data(\"aria-hidden\", true)\n                                    .child(initial.to_string()),\n                            )\n                            .child(div().look(Look::new().sr_only()).child(day.label))\n                            .into_any_element()\n                    })),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "context-menu",
+  "type": "registry:ui",
+  "title": "Context menu",
+  "description": "A menu opened by a right press, a long press or Shift and F10, with submenus, checkbox items and radio items.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dropdown-menu.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/context_menu.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/context_menu.rs",
+      "sha256": "67b633b19f2129292bb09cabc14cd91d918bd4adb455b4d5d7febd437bb216cc",
+      "content": "#![allow(\n    dead_code,\n    unused_imports,\n    reason = \"a project uses only some of the parts\"\n)]\n\nuse gpui::{Bounds, KeyDownEvent, LongPressEvent, Pixels, Point, TouchPhase, canvas, size};\nuse ndekoui_gpui::layer::{Anchor, Spot, parts};\nuse ndekoui_gpui::menu::{Content, Edge, Menu, MenuRoot, menu_content, use_menu_root};\nuse ndekoui_gpui::popup::OpenChangeReason;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::recipes::menu_popup;\nuse crate::components::ui::dropdown_menu::{Align, Side};\npub use crate::components::ui::dropdown_menu::{\n    DropdownMenuCheckboxItem as ContextMenuCheckboxItem, DropdownMenuGroup as ContextMenuGroup,\n    DropdownMenuGroupLabel as ContextMenuGroupLabel, DropdownMenuItem as ContextMenuItem,\n    DropdownMenuItemVariant as ContextMenuItemVariant, DropdownMenuLabel as ContextMenuLabel,\n    DropdownMenuRadioGroup as ContextMenuRadioGroup, DropdownMenuRadioItem as ContextMenuRadioItem,\n    DropdownMenuSeparator as ContextMenuSeparator, DropdownMenuShortcut as ContextMenuShortcut,\n    DropdownMenuSub as ContextMenuSub, DropdownMenuSubContent as ContextMenuSubContent,\n    DropdownMenuSubTrigger as ContextMenuSubTrigger,\n};\n\nconst SIDE_OFFSET: f64 = 2.0;\n\n#[derive(Clone, Copy)]\nstruct ContextMenuState {\n    menu: Menu,\n    /// The point that was pressed, which the menu hangs from.\n    place: Anchor,\n    area: CopyValue<Bounds<Pixels>>,\n}\n\nimpl ContextMenuState {\n    fn open_at(&self, place: Point<Pixels>, edge: Option<Edge>) {\n        let menu = self.menu;\n        menu.layer.close_inner(OpenChangeReason::None);\n        menu.rows.set_active(None);\n        let point = Bounds::new(place, size(px(1.0), px(1.0)));\n        self.place.set(point);\n        menu.open(edge, OpenChangeReason::TriggerPress);\n    }\n\n    /// The keys open the menu at the top of the area.\n    fn open_from_keys(&self) {\n        let area = self.area.get();\n        self.open_at(area.origin, Some(Edge::First));\n    }\n}\n\nndekoui_gpui::control! {\n    ContextMenu as \"context-menu\" {\n        events { on_open_change(bool) }\n    }\n}\n\nimpl RenderOnce for ContextMenu {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let menu = use_menu_root(\n            window,\n            cx,\n            MenuRoot {\n                open: None,\n                default_open: false,\n                on_open_change: self.on_open_change,\n                is_modal: false,\n                is_disabled: false,\n                parent: None,\n            },\n        );\n        let state = ContextMenuState {\n            menu,\n            place: use_signal(window, cx, Bounds::default),\n            area: use_hook(window, cx, || CopyValue::new(Bounds::default())),\n        };\n        menu.layer.hang_from(state.place);\n        provide(state, parts(self.children))\n    }\n}\n\nndekoui_gpui::control! {\n    ContextMenuTrigger as \"context-menu-trigger\" {\n        props { disabled: bool = false }\n    }\n}\n\nfn is_menu_key(event: &KeyDownEvent) -> bool {\n    let key = event.keystroke.key.as_str();\n    let is_shift_f10 = key == \"f10\" && event.keystroke.modifiers.shift;\n    let is_menu = key == \"menu\";\n    is_shift_f10 || is_menu\n}\n\n/// Follows the box of the area, and opens the menu when a finger stays on it.\nfn touch_probe(state: ContextMenuState, is_enabled: bool) -> impl IntoElement {\n    canvas(\n        move |bounds, _, _| state.area.set(bounds),\n        move |bounds, (), window, _| {\n            if !is_enabled {\n                return;\n            }\n            window.on_mouse_event(move |event: &LongPressEvent, phase, window, cx| {\n                let is_start = phase.bubble() && event.phase == TouchPhase::Started;\n                let is_here = bounds.contains(&event.position);\n                if !is_start || !is_here {\n                    return;\n                }\n                window.prevent_default();\n                cx.stop_propagation();\n                state.open_at(event.position, None);\n            });\n        },\n    )\n    .absolute()\n    .inset(px(0.0))\n}\n\nimpl RenderOnce for ContextMenuTrigger {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let state = use_context::<ContextMenuState>(window, cx);\n        let is_open = state.menu.layer.is_open();\n        let is_enabled = !self.disabled;\n        let area = Look::new().relative();\n        self.attributes\n            .draw(cn([area, self.look]))\n            .data(\"popup-open\", is_open)\n            .when(is_enabled, |area| {\n                area.on_mouse_down(MouseButton::Right, move |event, _, cx| {\n                    cx.stop_propagation();\n                    state.open_at(event.position, None);\n                })\n                .on_key_down(move |event, _, cx| {\n                    if !is_menu_key(event) {\n                        return;\n                    }\n                    cx.stop_propagation();\n                    state.open_from_keys();\n                })\n            })\n            .children(self.children)\n            .child(touch_probe(state, is_enabled))\n    }\n}\n\nndekoui_gpui::control! {\n    ContextMenuContent as \"context-menu-content\" {\n        texts { label }\n    }\n}\n\nimpl RenderOnce for ContextMenuContent {\n    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let state = use_context::<ContextMenuState>(window, cx);\n        let menu = state.menu;\n        let default_label = SharedString::from(\"Context menu\");\n        let label = self.label.unwrap_or(default_label);\n        self.attributes.set_default_label(Some(label));\n        let content = Content {\n            menu,\n            look: cn([menu_popup(), self.look]),\n            spot: Spot {\n                side: Side::Bottom,\n                side_offset: SIDE_OFFSET,\n                align: Align::Start,\n                align_offset: 0.0,\n                is_modal: false,\n                ..Spot::default()\n            },\n            attributes: self.attributes,\n            children: self.children,\n        };\n        let floating = menu_content(window, cx, content);\n        provide(menu.layer, provide(menu, floating))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

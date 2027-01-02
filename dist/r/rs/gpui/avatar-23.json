@@ -1,0 +1,36 @@
+{
+  "name": "avatar-23",
+  "type": "registry:component",
+  "title": "Avatar group with caption",
+  "description": "Small overlapping avatars with a line that says who joined.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/avatar/avatar_23.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_23.rs",
+      "sha256": "526149a019a41b01b7bb866383d6a2d50c897bff7c2a6c325adf66a8d7349212",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::html;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n#[derive(Clone)]\nstruct Member {\n    name: &'static str,\n}\n\nconst MEMBERS: [Member; 4] = [\n    Member {\n        name: \"Jordan Hayes\",\n    },\n    Member { name: \"Anna Novak\" },\n    Member {\n        name: \"Lina Haddad\",\n    },\n    Member { name: \"Ama Mensah\" },\n];\n\nconst NAMED: i32 = 2;\n\npub struct Avatar23 {\n    key: Key,\n}\n\ncomponent!(Avatar23);\nndekoui_gpui::default_new!(Avatar23);\n\n#[allow(dead_code)]\nimpl Avatar23 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Avatar23 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let others = MEMBERS.len() as i32 - NAMED;\n        div()\n            .look(\n                Look::new()\n                    .bg(theme().card)\n                    .ring(theme().hairline, theme().border)\n                    .flex()\n                    .items_center()\n                    .rounded_full()\n                    .p_1()\n                    .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04))\n                        .blur_radius(px(2.0))]),\n            )\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .flex()\n                            .children_look(|look| look.not_first(|look| look.ml_neg_1p5()))\n                            .from_child(5, |look| look.hidden()),\n                    )\n                    .children(MEMBERS.iter().map(|member| {\n                        Avatar::new()\n                            .key(member.name)\n                            .look(Look::new().ring(px(1.0), theme().card).size_5())\n                            .seed(member.name)\n                            .role(Role::Image)\n                            .aria_label(member.name)\n                    })),\n            )\n            .child(\n                html::inline()\n                    .look(\n                        Look::new()\n                            .text_color(theme().muted_foreground)\n                            .px_2()\n                            .text_xs()\n                            .line_height(rems(1.0)),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().foreground)\n                                    .font_weight(FontWeight::MEDIUM),\n                            )\n                            .child(\"Jordan, Anna\"),\n                    )\n                    .child(\" and\")\n                    .child(\" \")\n                    .child(format!(\"{others} others joined this week\")),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

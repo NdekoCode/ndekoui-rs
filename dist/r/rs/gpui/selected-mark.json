@@ -1,0 +1,36 @@
+{
+  "name": "selected-mark",
+  "type": "registry:ui",
+  "title": "Selected Mark",
+  "description": "The mark of the picked row in a menu.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/selected_mark.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/selected_mark.rs",
+      "sha256": "06eba425dd49c30b090b609b7bce713f5ccfb2a8b0d2979368ec1c842191fb1e",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::icons::CheckIcon;\nuse ndekoui_gpui::prelude::*;\n\nfn selected_mark() -> Look {\n    Look::new()\n        .chip_3d(theme().primary)\n        .flex()\n        .size(px(18.0))\n        .flex_shrink_0()\n        .items_center()\n        .justify_center()\n        .rounded_full()\n}\n\npub struct SelectedMark {\n    key: Key,\n    label: Option<SharedString>,\n    look: Look,\n}\n\ncomponent!(SelectedMark);\nndekoui_gpui::default_new!(SelectedMark);\n\nimpl SelectedMark {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            label: None,\n            look: Look::new(),\n        }\n    }\n\n    pub fn label(mut self, label: impl Into<SharedString>) -> Self {\n        self.label = Some(label.into());\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for SelectedMark {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let label = self.label.filter(|label| !label.is_empty());\n        let check = CheckIcon::new()\n            .stroke_width(2.5)\n            .look(Look::new().size_3());\n        div()\n            .id(\"selected-mark\")\n            .look(cn([selected_mark(), self.look]))\n            .when_some(label, |mark, label| {\n                mark.role(Role::Image).aria_label(label)\n            })\n            .child(check)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

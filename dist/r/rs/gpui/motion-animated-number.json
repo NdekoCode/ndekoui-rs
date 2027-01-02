@@ -1,0 +1,31 @@
+{
+  "name": "motion-animated-number",
+  "type": "registry:component",
+  "title": "Animated number",
+  "description": "A component that animates number changes with smooth transitions.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/core/animated_number.rs",
+      "type": "registry:component",
+      "target": "src/components/core/animated_number.rs",
+      "sha256": "d1075613815a0c20b74712772362465aa3c6a7dfac7df449cf521331d45d33ab",
+      "content": "use ndekoui_gpui::motion::{SpringOptions, use_spring_value};\nuse ndekoui_gpui::number_format::{NumberFormat, NumberFormatOptions, NumberLocale};\nuse ndekoui_gpui::prelude::*;\n\nfn formatter() -> NumberFormat {\n    let options = NumberFormatOptions::default();\n    let formatter = NumberFormat::new(NumberLocale::default(), &options);\n    formatter.unwrap_or_else(|error| panic!(\"the default number format is invalid: {error}\"))\n}\n\nfn rounded(value: f64) -> f64 {\n    let lifted = value + 0.5;\n    lifted.floor()\n}\n\npub struct AnimatedNumber {\n    key: Key,\n    value: f64,\n    look: Look,\n    spring_options: SpringOptions,\n}\n\ncomponent!(AnimatedNumber);\nndekoui_gpui::default_new!(AnimatedNumber);\n\nimpl AnimatedNumber {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            value: 0.0,\n            look: Look::new(),\n            spring_options: SpringOptions::default(),\n        }\n    }\n\n    pub fn value(mut self, value: f64) -> Self {\n        self.value = value;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n\n    pub fn spring_options(mut self, spring_options: SpringOptions) -> Self {\n        self.spring_options = spring_options;\n        self\n    }\n}\n\nimpl RenderOnce for AnimatedNumber {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let should_reduce_motion = prefers_reduced_motion(cx);\n        let current = use_spring_value(\n            window,\n            cx,\n            self.value,\n            self.spring_options,\n            should_reduce_motion,\n        );\n        let whole = rounded(current.get());\n        let display = formatter().format(whole);\n        let look = Look::new().tabular();\n        div().look(cn([look, self.look])).child(display)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

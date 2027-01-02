@@ -1,0 +1,36 @@
+{
+  "name": "avatar-04",
+  "type": "registry:component",
+  "title": "Square avatar",
+  "description": "An avatar with rounded corners.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/avatar/avatar_04.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_04.rs",
+      "sha256": "56706a31619e98b63a9be4bfbdfe8cb3033b83f0d89844d1e6f839a5a068725e",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\npub struct Avatar04 {\n    key: Key,\n}\n\ncomponent!(Avatar04);\nndekoui_gpui::default_new!(Avatar04);\n\n#[allow(dead_code)]\nimpl Avatar04 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Avatar04 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Avatar::new()\n            .look(Look::new().rounded(theme().radius_md))\n            .seed(\"Kelly King\")\n            .role(Role::Image)\n            .aria_label(\"Kelly King\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

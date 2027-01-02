@@ -1,0 +1,38 @@
+{
+  "name": "stepper-06",
+  "type": "registry:component",
+  "title": "Mixed stepper",
+  "description": "Steps that hold an avatar, a spinner and an icon.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/stepper.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/stepper/stepper_06.rs",
+      "type": "registry:component",
+      "target": "src/components/stepper/stepper_06.rs",
+      "sha256": "62d365ca71dfbbf307249f1abfffec24a30cd9cb32efc9ad0d006b923e532da1",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::icons::ShuffleIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::stepper::{\n    Stepper, StepperIndicator, StepperItem, StepperSeparator, StepperTrigger,\n};\n\nfn connector_look() -> Look {\n    Look::new()\n        .relative()\n        .group_data(\"step\", \"state=completed\", |look| {\n            look.bg(theme().foreground.opacity(0.1))\n                .after(|look| look.scale_x(1.0).transition_duration(300))\n        })\n        .after(|look| {\n            look.bg(theme().primary)\n                .absolute()\n                .inset_0()\n                .origin(0.0, 0.5)\n                .scale_x(0.0)\n                .rounded_full()\n                .transition(Moves::MOVE, 200, Curve::OutStrong)\n        })\n}\n\npub struct Stepper06 {\n    key: Key,\n}\n\ncomponent!(Stepper06);\nndekoui_gpui::default_new!(Stepper06);\n\n#[allow(dead_code)]\nimpl Stepper06 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Stepper06 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Stepper::new()\n            .look(Look::new().max_w(rems(36.0)))\n            .default_value(2)\n            .child(\n                StepperItem::new()\n                    .look(Look::new().not_last(|look| look.flex_1()))\n                    .step(1)\n                    .child(\n                        StepperTrigger::new().child(\n                            StepperIndicator::new().child(\n                                Avatar::new()\n                                    .look(Look::new().size_6())\n                                    .seed(\"Mike Palmer\")\n                                    .role(Role::Image)\n                                    .aria_label(\"Mike Palmer\"),\n                            ),\n                        ),\n                    )\n                    .child(StepperSeparator::new().look(connector_look())),\n            )\n            .child(\n                StepperItem::new()\n                    .look(Look::new().not_last(|look| look.flex_1()))\n                    .step(2)\n                    .loading(true)\n                    .child(StepperTrigger::new().child(StepperIndicator::new()))\n                    .child(StepperSeparator::new().look(connector_look())),\n            )\n            .child(\n                StepperItem::new()\n                    .look(Look::new().not_last(|look| look.flex_1()))\n                    .step(3)\n                    .child(\n                        StepperTrigger::new().child(\n                            StepperIndicator::new()\n                                .child(ShuffleIcon::new().look(Look::new().size_3p5()))\n                                .child(div().look(Look::new().sr_only()).child(\"Shuffle\")),\n                        ),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "stepper"
+  ]
+}

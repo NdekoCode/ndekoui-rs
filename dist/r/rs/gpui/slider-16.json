@@ -1,0 +1,39 @@
+{
+  "name": "slider-16",
+  "type": "registry:component",
+  "title": "Slider with input",
+  "description": "A slider and a number field that follow each other.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/slider.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-slider-with-input.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/slider/slider_16.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_16.rs",
+      "sha256": "2c5b09c0e35191a2fed75f88290b23e222e7397d9c7912594e5c762935e1ad9d",
+      "content": "use gpui::KeyDownEvent;\nuse ndekoui_gpui::html;\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::text_field::FormEvent;\n\nuse crate::components::hooks::use_slider_with_input::{\n    SliderWithInputOptions, use_slider_with_input,\n};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\nconst MIN_COMPRESSION: i32 = 0;\n\nconst MAX_COMPRESSION: i32 = 100;\n\npub struct Slider16 {\n    key: Key,\n}\n\ncomponent!(Slider16);\nndekoui_gpui::default_new!(Slider16);\n\n#[allow(dead_code)]\nimpl Slider16 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Slider16 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let input_id = use_id(window, cx);\n        let slider = use_slider_with_input(\n            window,\n            cx,\n            SliderWithInputOptions {\n                min_value: f64::from(MIN_COMPRESSION),\n                max_value: f64::from(MAX_COMPRESSION),\n                initial_value: Some(vec![25.0]),\n                default_value: None,\n            },\n        );\n        let slider_value = slider.slider_value;\n        let input_values = slider.input_values;\n        let value_change_handler = {\n            let slider = slider.clone();\n            move |value: Vec<f64>| slider.handle_slider_change(value)\n        };\n        let value = slider_value();\n        let min_compression_value = f64::from(MIN_COMPRESSION);\n        let max_compression_value = f64::from(MAX_COMPRESSION);\n        let thumb_labels = vec![\"Compression\".to_string()];\n        let value_2 = input_values()[0].clone();\n        let commit_compression = {\n            let slider = slider.clone();\n            move || slider.validate_and_update_value(&input_values()[0], 0)\n        };\n        let commit_on_enter = {\n            let commit_compression = commit_compression.clone();\n            move |event: KeyDownEvent| {\n                if html::key_of(&event).to_string() != \"Enter\" {\n                    return;\n                }\n                commit_compression();\n            }\n        };\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())\n            .child(Label::new().r#for(input_id.clone()).child(\"Compression\"))\n            .child(\n                div()\n                    .look(Look::new().flex().items_center().gap_4())\n                    .child(\n                        Slider::new()\n                            .look(Look::new().flex_grow_1())\n                            .value(value)\n                            .on_value_change(value_change_handler)\n                            .min(min_compression_value)\n                            .max(max_compression_value)\n                            .thumb_labels(thumb_labels),\n                    )\n                    .child(\n                        Input::new()\n                            .look(Look::new().w_12().flex_shrink_0().tabular())\n                            .id(input_id)\n                            .r#type(\"text\")\n                            .value(value_2)\n                            .on_input(move |event: FormEvent| slider.handle_input_change(&event, 0))\n                            .on_blur(move |_| commit_compression())\n                            .on_key_down(commit_on_enter),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

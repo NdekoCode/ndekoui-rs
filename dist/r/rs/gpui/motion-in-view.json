@@ -1,0 +1,30 @@
+{
+  "name": "motion-in-view",
+  "type": "registry:component",
+  "title": "In view",
+  "description": "A component that triggers animations when elements enter the viewport.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/core/in_view.rs",
+      "type": "registry:component",
+      "target": "src/components/core/in_view.rs",
+      "sha256": "69a94c1b01b854fc74ff62f6119c7cc96ecdb1626e133b126b39ba4ee75a0ac5",
+      "content": "use ndekoui_gpui::effect::{on_cleanup, start_timeout, use_cleanup_effect};\nuse ndekoui_gpui::motion::{\n    ElementInView, InViewOptions, Reveal, Target, Transition, use_in_view_within, use_reveal,\n};\nuse ndekoui_gpui::prelude::*;\n\n#[derive(Clone, Copy, Debug, PartialEq)]\npub struct InViewVariants {\n    pub hidden: Target,\n    pub visible: Target,\n}\n\nimpl InViewVariants {\n    pub const FADE: Self = Self {\n        hidden: Target {\n            opacity: Some(0.0),\n            ..Target::NONE\n        },\n        visible: Target {\n            opacity: Some(1.0),\n            ..Target::NONE\n        },\n    };\n}\n\n/// Read by the children with `use_context::<InViewState>(window, cx)`.\n#[derive(Clone, Copy)]\npub struct InViewState {\n    view: ElementInView,\n    is_viewed: Signal<bool>,\n}\n\nimpl InViewState {\n    pub fn is_visible(&self) -> bool {\n        self.view.is_in_view() || self.is_viewed.get()\n    }\n}\n\npub struct InView {\n    key: Key,\n    variants: InViewVariants,\n    transition: Option<Transition>,\n    view_options: InViewOptions,\n    once: bool,\n    children: Vec<AnyElement>,\n}\n\ncomponent!(InView);\nndekoui_gpui::default_new!(InView);\n\nimpl InView {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            variants: InViewVariants::FADE,\n            transition: None,\n            view_options: InViewOptions::default(),\n            once: false,\n            children: Vec::new(),\n        }\n    }\n\n    pub fn variants(mut self, variants: InViewVariants) -> Self {\n        self.variants = variants;\n        self\n    }\n\n    pub fn transition(mut self, transition: Transition) -> Self {\n        self.transition = Some(transition);\n        self\n    }\n\n    pub fn view_options(mut self, view_options: InViewOptions) -> Self {\n        self.view_options = view_options;\n        self\n    }\n\n    pub fn once(mut self, once: bool) -> Self {\n        self.once = once;\n        self\n    }\n}\n\nimpl ParentElement for InView {\n    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {\n        self.children.extend(elements);\n    }\n}\n\nimpl RenderOnce for InView {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let should_reduce_motion = prefers_reduced_motion(cx);\n        let view = use_in_view_within(window, cx, self.view_options);\n        let is_viewed = use_signal(window, cx, || false);\n        let state = InViewState { view, is_viewed };\n        let reveal = Reveal {\n            hidden: self.variants.hidden,\n            visible: self.variants.visible,\n            transition: self.transition,\n            delay: 0.0,\n            skips_movement: should_reduce_motion,\n        };\n        let look = use_reveal(window, cx, &reveal, state.is_visible());\n        let duration = reveal.milliseconds().ceil() as u64;\n        let once = self.once;\n        use_cleanup_effect(window, cx, move || {\n            let is_arriving = view.is_in_view();\n            if !once || !is_arriving {\n                return;\n            }\n            let timer = start_timeout(move || is_viewed.set(true), duration);\n            on_cleanup(move || timer.clear());\n        });\n        let content = div().look(look).children(self.children);\n        let watched = div().relative().child(content).child(view.probe());\n        provide(state, watched)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

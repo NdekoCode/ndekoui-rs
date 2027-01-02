@@ -1,0 +1,32 @@
+{
+  "name": "tooltip-03",
+  "type": "registry:component",
+  "title": "Tooltip on a disabled button",
+  "description": "Explains why the button cannot be pressed yet.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/tooltip.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/tooltip/tooltip_03.rs",
+      "type": "registry:component",
+      "target": "src/components/tooltip/tooltip_03.rs",
+      "sha256": "74e0a459256bfcfc52e40e3af4571cc6ea0bf0d70967019cdad4e97751f25a04",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\npub struct Tooltip03 {\n    key: Key,\n}\n\ncomponent!(Tooltip03);\nndekoui_gpui::default_new!(Tooltip03);\n\n#[allow(dead_code)]\nimpl Tooltip03 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Tooltip03 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let number_value = 0u32;\n        let look = cn([\n            button_variants(ButtonVariant::Outline, ButtonSize::Sm),\n            Look::new().when_data(\"disabled\", |look| look.cursor_not_allowed()),\n        ]);\n        Tooltip::new()\n            .child(\n                TooltipTrigger::new()\n                    .look(look)\n                    .delay(number_value)\n                    .close_on_click(false)\n                    .button_disabled(true)\n                    .focusable_when_disabled(true)\n                    .child(\"Merge\"),\n            )\n            .child(TooltipContent::new().child(\"Needs one more approval to merge\"))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tooltip"
+  ]
+}

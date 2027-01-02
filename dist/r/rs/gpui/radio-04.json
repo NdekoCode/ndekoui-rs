@@ -1,0 +1,32 @@
+{
+  "name": "radio-04",
+  "type": "registry:component",
+  "title": "Radio group with descriptions",
+  "description": "Each option has a quiet sublabel and a line of help.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/radio-group.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/radio/radio_04.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_04.rs",
+      "sha256": "8066d621615aa195efe9e9c52fd21602cdc66cacfd545befddc349992c093db5",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\n#[derive(Clone)]\nstruct Plan {\n    value: &'static str,\n    label: &'static str,\n    note: &'static str,\n    description: &'static str,\n}\n\nconst PLANS: [Plan; 2] = [\n    Plan {\n        value: \"starter\",\n        label: \"Starter\",\n        note: \"3 projects\",\n        description: \"For one person trying things out.\",\n    },\n    Plan {\n        value: \"team\",\n        label: \"Team\",\n        note: \"Unlimited projects\",\n        description: \"Shared boards, guests and roles for a whole team.\",\n    },\n];\n\npub struct Radio04 {\n    key: Key,\n}\n\ncomponent!(Radio04);\nndekoui_gpui::default_new!(Radio04);\n\n#[allow(dead_code)]\nimpl Radio04 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Radio04 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        RadioGroup::new()\n            .look(Look::new().gap_6())\n            .default_value(\"starter\")\n            .aria_label(\"Plan\")\n            .children(PLANS.iter().map(|plan| {\n                let item_id = format!(\"{id}-{}\", plan.value);\n                div()\n                    .id(plan.value)\n                    .look(Look::new().flex().items_start().gap_2())\n                    .child(RadioGroupItem::new().value(plan.value).id(item_id.clone()))\n                    .child(\n                        div()\n                            .look(Look::new().grid().flex_grow_1().gap_1p5())\n                            .child(\n                                Label::new().r#for(item_id).child(plan.label).child(\n                                    div()\n                                        .look(\n                                            Look::new()\n                                                .text_color(theme().muted_foreground)\n                                                .text_xs()\n                                                .line_height(relative(1.0))\n                                                .font_weight(FontWeight::NORMAL),\n                                        )\n                                        .child(format!(\"({})\", plan.note)),\n                                ),\n                            )\n                            .child(\n                                div()\n                                    .look(\n                                        Look::new()\n                                            .text_color(theme().muted_foreground)\n                                            .text_xs()\n                                            .line_height(rems(1.0)),\n                                    )\n                                    .child(plan.description),\n                            ),\n                    )\n                    .into_any_element()\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

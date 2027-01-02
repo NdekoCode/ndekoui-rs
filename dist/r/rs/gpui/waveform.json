@@ -1,0 +1,36 @@
+{
+  "name": "waveform",
+  "type": "registry:ui",
+  "title": "Waveform",
+  "description": "Bars drawn from samples, filled as the sound plays, to press or drag to seek.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/speech-envelope.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/media-scrubber.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/waveform.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/waveform.rs",
+      "sha256": "c84c5ba9295f258a673d73773bf696843165a73576bf8c997c6bdf89224efa5d",
+      "content": "#![allow(dead_code, reason = \"a player uses only some of the parts\")]\n\nuse gpui::{KeyDownEvent, Role};\nuse ndekoui_gpui::keyboard::web_key;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::speech_envelope::noise_at;\nuse crate::components::ui::media_scrubber::{\n    seek_target_of, share_of, spoken_position_of, use_scrub,\n};\n\nconst FLOOR: f64 = 0.12;\n\nconst PHRASE_BARS: f64 = 7.0;\n\nconst PLAYED_BAR: f32 = 1.0;\n\nconst HOVERED_BAR: f32 = 0.5;\n\nconst WAITING_BAR: f32 = 0.25;\n\npub fn sketched_samples(count: usize, seed: f64) -> Vec<f64> {\n    (0..count).map(|index| sample_at(index, seed)).collect()\n}\n\nfn sample_at(index: usize, seed: f64) -> f64 {\n    let position = index as f64;\n    let phrase_index = (position / PHRASE_BARS).floor();\n    let phrase = noise_at(phrase_index, seed + 1.0);\n    let grain = noise_at(position, seed);\n    let shape = 0.35 + phrase * 0.65;\n    let level = (0.3 + grain * 0.7) * shape;\n    level.max(FLOOR)\n}\n\nfn bars_until(share: f64, count: usize) -> usize {\n    let reached = share * count as f64;\n    reached.round() as usize\n}\n\nfn bar_strength_of(index: usize, played: usize, hovered: usize) -> f32 {\n    if index < played {\n        return PLAYED_BAR;\n    }\n    if index < hovered {\n        return HOVERED_BAR;\n    }\n    WAITING_BAR\n}\n\nfn wave() -> Look {\n    let theme = theme();\n    Look::new()\n        .relative()\n        .flex()\n        .h_10()\n        .w_full()\n        .cursor_pointer()\n        .items_center()\n        .justify_between()\n        .gap(px(1.0))\n        .rounded(theme.radius_md)\n        .text_color(theme.primary)\n        .select_none()\n        .focus_visible(move |look| look.ring(px(3.0), theme.ring.opacity(0.25)))\n        .sm(|look| look.gap_0p5())\n}\n\nfn bar(sample: f64, strength: f32) -> Look {\n    let level = sample.clamp(FLOOR, 1.0);\n    Look::new()\n        .h(relative(level as f32))\n        .max_w_1()\n        .min_w(px(1.0))\n        .flex_1()\n        .rounded_full()\n        .using(|look, vars| look.bg(vars.current()))\n        .opacity(strength)\n        .transition(Moves::OPACITY, 150, Curve::Default)\n        .motion_reduce(|look| look.no_transition())\n}\n\npub struct Waveform {\n    key: Key,\n    samples: Vec<f64>,\n    position: f64,\n    duration: f64,\n    on_seek: Option<EventHandler<f64>>,\n    label: SharedString,\n    look: Look,\n}\n\ncomponent!(Waveform);\nndekoui_gpui::default_new!(Waveform);\n\nimpl Waveform {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            samples: Vec::new(),\n            position: 0.0,\n            duration: 0.0,\n            on_seek: None,\n            label: SharedString::new_static(\"Seek\"),\n            look: Look::new(),\n        }\n    }\n\n    pub fn samples(mut self, samples: Vec<f64>) -> Self {\n        self.samples = samples;\n        self\n    }\n\n    pub fn position(mut self, position: f64) -> Self {\n        self.position = position;\n        self\n    }\n\n    pub fn duration(mut self, duration: f64) -> Self {\n        self.duration = duration;\n        self\n    }\n\n    pub fn on_seek(mut self, on_seek: impl Fn(f64) + 'static) -> Self {\n        self.on_seek = Some(EventHandler::new(on_seek));\n        self\n    }\n\n    pub fn label(mut self, label: impl Into<SharedString>) -> Self {\n        self.label = label.into();\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for Waveform {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let position = self.position;\n        let duration = self.duration;\n        let on_seek = self.on_seek;\n        let seek = use_callback(window, cx, move |target: f64| {\n            if let Some(handler) = &on_seek {\n                handler.call(target);\n            }\n        });\n        let share_seek = seek.clone();\n        let seek_to_share = use_callback(window, cx, move |share: f64| {\n            share_seek.call(share * duration);\n        });\n        let scrub = use_scrub(window, cx, seek_to_share);\n        let press_key = move |event: &KeyDownEvent, _: &mut Window, cx: &mut App| {\n            let key = web_key(&event.keystroke);\n            let Some(target) = seek_target_of(&key, position, duration) else {\n                return;\n            };\n            cx.stop_propagation();\n            seek.call(target);\n        };\n        let count = self.samples.len();\n        let played = bars_until(share_of(position, duration), count);\n        let hovered_share = scrub.hovered_share().unwrap_or_default();\n        let hovered = bars_until(hovered_share, count);\n        let bars = self.samples.into_iter().enumerate();\n        let bars = bars.map(|(index, sample)| {\n            let strength = bar_strength_of(index, played, hovered);\n            div().id((\"bar\", index)).look(bar(sample, strength))\n        });\n        div()\n            .id(\"waveform\")\n            .role(Role::Slider)\n            .aria_label(self.label)\n            .aria_min_numeric_value(0.0)\n            .aria_max_numeric_value(duration.round())\n            .aria_numeric_value(position.round())\n            .aria_value(spoken_position_of(position, duration))\n            .focusable()\n            .tab_index(0)\n            .on_key_down(press_key)\n            .look(cn([wave(), self.look]))\n            .data(\"dragging\", scrub.is_dragging())\n            .children(bars)\n            .child(scrub.layer())\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

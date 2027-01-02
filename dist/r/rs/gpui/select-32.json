@@ -1,0 +1,33 @@
+{
+  "name": "select-32",
+  "type": "registry:component",
+  "title": "Status select",
+  "description": "Each status carries a coloured dot, in the list and in the trigger.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_32.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_32.rs",
+      "sha256": "c5e61ee96661eb402841a69700de312af2914508074899e67275f27b0179507e",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    Select, SelectContent, SelectItem, SelectTrigger, SelectValue,\n};\n\n#[derive(Clone)]\nstruct Status {\n    value: &'static str,\n    name: &'static str,\n    dot_look_name: fn() -> Look,\n}\n\nimpl PartialEq for Status {\n    fn eq(&self, other: &Self) -> bool {\n        std::ptr::eq(self, other)\n    }\n}\n\nconst STATUSES: &[Status] = &[\n    Status {\n        value: \"completed\",\n        name: \"Completed\",\n        dot_look_name: || Look::new().bg(theme().success),\n    },\n    Status {\n        value: \"in-progress\",\n        name: \"In progress\",\n        dot_look_name: || Look::new().bg(theme().info),\n    },\n    Status {\n        value: \"pending\",\n        name: \"Pending\",\n        dot_look_name: || Look::new().bg(theme().warning),\n    },\n    Status {\n        value: \"cancelled\",\n        name: \"Cancelled\",\n        dot_look_name: || Look::new().bg(theme().muted_foreground),\n    },\n    Status {\n        value: \"failed\",\n        name: \"Failed\",\n        dot_look_name: || Look::new().bg(theme().destructive),\n    },\n];\n\nfn draw_status_label(value: String) -> AnyElement {\n    let found = STATUSES.iter().find(|status| status.value == value);\n    let Some(status) = found else {\n        return value.into_any_element();\n    };\n    StatusName::new(status).into_any_element()\n}\n\nstruct StatusName {\n    key: Key,\n    status: &'static Status,\n}\n\ncomponent!(StatusName);\n\nimpl StatusName {\n    #[track_caller]\n    pub fn new(status: &'static Status) -> Self {\n        Self {\n            key: Key::here(),\n            status,\n        }\n    }\n}\n\nimpl RenderOnce for StatusName {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let Self { status, .. } = self;\n\n        let look = cn([\n            Look::new().size_2().flex_shrink_0().rounded_full(),\n            (status.dot_look_name)(),\n        ]);\n        div()\n            .look(Look::new().flex().min_w_0().items_center().gap_2())\n            .child(div().look(look).data(\"aria-hidden\", true))\n            .child(div().look(Look::new().truncate()).child(status.name))\n    }\n}\n\npub struct Select32 {\n    key: Key,\n}\n\ncomponent!(Select32);\nndekoui_gpui::default_new!(Select32);\n\n#[allow(dead_code)]\nimpl Select32 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select32 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Status\"))\n            .child(\n                Select::new()\n                    .label_view(Callback::new(draw_status_label))\n                    .default_value(\"completed\")\n                    .child(\n                        SelectTrigger::new().child(SelectValue::new().placeholder(\"Pick a status\")),\n                    )\n                    .child(SelectContent::new().children(STATUSES.iter().map(|status| {\n                        SelectItem::new()\n                            .key(status.value)\n                            .value(status.value)\n                            .label(status.name)\n                            .child(StatusName::new(status))\n                    }))),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

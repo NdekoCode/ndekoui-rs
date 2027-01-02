@@ -1,0 +1,32 @@
+{
+  "name": "input-45",
+  "type": "registry:component",
+  "title": "Split code input",
+  "description": "Six code slots in two joined groups of three.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/otp-field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_45.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_45.rs",
+      "sha256": "ff39789d6972b5708aeb3b19c4c4c11f733f8262cc83b25c12cb7a5fad02061c",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::otp_field::{OtpField, OtpFieldInput, OtpFieldSeparator};\n\nconst CODE_LENGTH: i32 = 6;\n\nconst FIRST_GROUP: [usize; 3] = [0, 1, 2];\n\nconst SECOND_GROUP: [usize; 3] = [3, 4, 5];\n\nfn joined_slot_look() -> Look {\n    Look::new()\n        .rounded_none()\n        .first(|look| look.rounded_l(theme().radius_md))\n        .last(|look| look.rounded_r(theme().radius_md))\n        .focus_visible(|look| look.z(10))\n}\n\nfn slot_label_of(index: i32) -> Option<String> {\n    if index == 0 {\n        return None;\n    }\n    let position = index + 1;\n    Some(format!(\"Character {position} of {CODE_LENGTH}\"))\n}\n\nstruct SlotGroup {\n    key: Key,\n    slots: &'static [usize],\n}\n\ncomponent!(SlotGroup);\n\nimpl SlotGroup {\n    #[track_caller]\n    pub fn new(slots: &'static [usize]) -> Self {\n        Self {\n            key: Key::here(),\n            slots,\n        }\n    }\n}\n\nimpl RenderOnce for SlotGroup {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let Self { slots, .. } = self;\n\n        div()\n            .look(Look::new().flex())\n            .children(slots.iter().copied().map(|index| {\n                OtpFieldInput::new()\n                    .key(index)\n                    .look(joined_slot_look())\n                    .when_some(slot_label_of(index as i32), |parent, aria_label| {\n                        parent.aria_label(aria_label)\n                    })\n            }))\n    }\n}\n\npub struct Input45 {\n    key: Key,\n}\n\ncomponent!(Input45);\nndekoui_gpui::default_new!(Input45);\n\n#[allow(dead_code)]\nimpl Input45 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input45 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let number_value = usize::try_from(CODE_LENGTH).unwrap_or_default();\n        let slots = &FIRST_GROUP;\n        let slots_2 = &SECOND_GROUP;\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Verification code\"))\n            .child(\n                OtpField::new()\n                    .look(Look::new().gap_3())\n                    .length(number_value)\n                    .child(SlotGroup::new(slots))\n                    .child(OtpFieldSeparator::new())\n                    .child(SlotGroup::new(slots_2)),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

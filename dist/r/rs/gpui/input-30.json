@@ -1,0 +1,32 @@
+{
+  "name": "input-30",
+  "type": "registry:component",
+  "title": "File input",
+  "description": "A native file picker with its button inside the field.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_30.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_30.rs",
+      "sha256": "a61106c7c26e454f8e624e26559c2ee16e4ea887b31dddda92c6249f78eac9f6",
+      "content": "use std::rc::Rc;\n\nuse ndekoui_gpui::control::{Act, name_from_label};\nuse ndekoui_gpui::file_drop::{FileData, FileInput, use_window_file_drop};\nuse ndekoui_gpui::html;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::recipes::{ControlSize, control_recipe};\nuse crate::components::ui::field::{Field, FieldLabel};\n\nconst NO_FILE: &str = \"No file chosen\";\n\nfn field_look() -> Look {\n    Look::new()\n        .flex()\n        .items_center()\n        .cursor_pointer()\n        .overflow_hidden()\n        .text_color(theme().muted_foreground)\n        .p_0()\n        .pr_2p5()\n}\n\nfn picker_look() -> Look {\n    Look::new()\n        .flex()\n        .h_full()\n        .flex_shrink_0()\n        .items_center()\n        .hairline_r()\n        .border_color(theme().foreground.opacity(0.12))\n        .dark(|look| look.border_color(theme().foreground.opacity(0.15)))\n        .px_2p5()\n        .mr_2p5()\n        .text_size(px(13.0))\n        .font_weight(FontWeight::MEDIUM)\n        .text_color(theme().foreground)\n}\n\nstruct FilePicker {\n    key: Key,\n}\n\ncomponent!(FilePicker);\n\nimpl FilePicker {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for FilePicker {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let file_drop = use_window_file_drop(window, cx, true);\n        let chosen = use_signal(window, cx, || None::<String>);\n        let open: Act = Rc::new(move |_, _| file_drop.open_picker());\n        let label = name_from_label(window, cx, open);\n        let label = label.unwrap_or_default();\n        let shown = chosen().unwrap_or_else(|| NO_FILE.to_string());\n        let looks = cn([\n            control_recipe(),\n            ControlSize::default().look(),\n            field_look(),\n        ]);\n        html::button()\n            .look(looks)\n            .aria_label(format!(\"{label}, {shown}\"))\n            .on_click(move |_| file_drop.open_picker())\n            .child(div().look(picker_look()).child(\"Choose File\"))\n            .child(div().look(Look::new().min_w_0().truncate()).child(shown))\n            .child(\n                FileInput::new(file_drop).on_change(move |files: Vec<FileData>| {\n                    let first = files.first();\n                    chosen.set(first.map(FileData::name));\n                }),\n            )\n    }\n}\n\npub struct Input30 {\n    key: Key,\n}\n\ncomponent!(Input30);\nndekoui_gpui::default_new!(Input30);\n\n#[allow(dead_code)]\nimpl Input30 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input30 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Attachment\"))\n            .child(FilePicker::new())\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

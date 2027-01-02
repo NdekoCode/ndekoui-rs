@@ -1,0 +1,31 @@
+{
+  "name": "notification-21",
+  "type": "registry:component",
+  "title": "Toast with undo",
+  "description": "A toast with a description and an Undo action.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/notification/notification_21.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/notification_21.rs",
+      "sha256": "d1a609624cdf1f325f10ba041f0f87d2c764df97eca65879fd9ba859fe00145e",
+      "content": "use ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::toast;\nuse ndekoui_gpui::toast::{ToastAction, ToastOptions};\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nfn undo_move() {\n    toast::message(\"Task moved back to In review\", ToastOptions::new());\n}\n\nfn show_task_moved() {\n    let undo = ToastAction::new(\"Undo\", |_| undo_move());\n    let options = ToastOptions::new()\n        .description(\"Design review, in Atlas Redesign\")\n        .action(undo);\n    toast::message(\"Task moved to Done\", options);\n}\n\npub struct Notification21 {\n    key: Key,\n}\n\ncomponent!(Notification21);\nndekoui_gpui::default_new!(Notification21);\n\n#[allow(dead_code)]\nimpl Notification21 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Notification21 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .variant(ButtonVariant::Outline)\n            .on_click(move |_| show_task_moved())\n            .child(\"Show toast with undo\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "notification"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "mesh-tile",
+  "type": "registry:ui",
+  "title": "Mesh Tile",
+  "description": "The picture of an agent, a team or a project with no logo: a gradient drawn from its name, in its own colour when it has one.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/mesh.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/mesh_tile.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/mesh_tile.rs",
+      "sha256": "31ac995875207aa386685480cb63483f8690d99e3183d8f63e81e802e7828275",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::mesh::{MeshStyle, mesh_in, mesh_of};\n\n#[allow(dead_code, reason = \"an app uses only some of the sizes\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum MeshTileSize {\n    Sm,\n    #[default]\n    Md,\n    Lg,\n}\n\nimpl MeshTileSize {\n    pub fn look(self) -> Look {\n        match self {\n            Self::Sm => Look::new().size_4().rounded(px(4.0)),\n            Self::Md => Look::new().size_5().rounded(px(5.0)),\n            Self::Lg => Look::new().size_7().rounded(theme().radius_md),\n        }\n    }\n}\n\nfn mesh_tile() -> Look {\n    let edge = black().opacity(0.1);\n    Look::new()\n        .flex_shrink_0()\n        .ring(theme().hairline, edge)\n        .ring_inset()\n}\n\nfn mesh_style_of(seed: &str, color: Option<Hsla>) -> MeshStyle {\n    let Some(color) = color else {\n        return mesh_of(seed);\n    };\n    mesh_in(color, seed)\n}\n\npub struct MeshTile {\n    key: Key,\n    seed: SharedString,\n    color: Option<Hsla>,\n    size: MeshTileSize,\n    look: Look,\n}\n\ncomponent!(MeshTile);\nndekoui_gpui::default_new!(MeshTile);\n\nimpl MeshTile {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            seed: SharedString::default(),\n            color: None,\n            size: MeshTileSize::default(),\n            look: Look::new(),\n        }\n    }\n\n    pub fn seed(mut self, seed: impl Into<SharedString>) -> Self {\n        self.seed = seed.into();\n        self\n    }\n\n    pub fn color(mut self, color: impl Into<Hsla>) -> Self {\n        self.color = Some(color.into());\n        self\n    }\n\n    pub fn size(mut self, size: MeshTileSize) -> Self {\n        self.size = size;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for MeshTile {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let mesh = mesh_style_of(&self.seed, self.color);\n        let look = cn([mesh_tile(), mesh.look(), self.size.look(), self.look]);\n        div().look(look)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

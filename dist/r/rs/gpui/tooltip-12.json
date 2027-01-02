@@ -1,0 +1,34 @@
+{
+  "name": "tooltip-12",
+  "type": "registry:component",
+  "title": "Article hover card",
+  "description": "A cover link that previews the article with an arrow.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/hover-card.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/tooltip/tooltip_12.rs",
+      "type": "registry:component",
+      "target": "src/components/tooltip/tooltip_12.rs",
+      "sha256": "72940738df08067071b1c36b2a330d5cfcbe15bc84a4ff44231df85ca9c1d824",
+      "content": "use ndekoui_gpui::icons::BookOpenIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::recipes::focus_ring;\nuse crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTrigger};\n\npub struct Tooltip12 {\n    key: Key,\n}\n\ncomponent!(Tooltip12);\nndekoui_gpui::default_new!(Tooltip12);\n\n#[allow(dead_code)]\nimpl Tooltip12 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Tooltip12 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = cn([\n            Look::new()\n                .bg(theme().foreground.opacity(0.04))\n                .ring(theme().hairline, theme().border)\n                .flex()\n                .size_16()\n                .items_center()\n                .justify_center()\n                .rounded(theme().radius_lg),\n            focus_ring(),\n        ]);\n        HoverCard::new()\n            .child(\n                HoverCardTrigger::new()\n                    .look(look)\n                    .href(\"#\")\n                    .aria_label(\"Building a design system with tokens and hairlines\")\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .gem_plate(theme().primary)\n                                    .flex()\n                                    .size_8()\n                                    .items_center()\n                                    .justify_center()\n                                    .rounded(theme().radius_lg),\n                            )\n                            .child(BookOpenIcon::new().look(Look::new().size_4())),\n                    ),\n            )\n            .child(\n                HoverCardContent::new()\n                    .look(Look::new().flex().w_72().flex_col().gap_3())\n                    .show_arrow(true)\n                    .child(\n                        div()\n                            .look(Look::new().flex().flex_col().gap_1())\n                            .child(\n                                div()\n                                    .look(\n                                        Look::new()\n                                            .text_sm()\n                                            .line_height(rems(1.25))\n                                            .font_weight(FontWeight::MEDIUM)\n                                            .balance(),\n                                    )\n                                    .child(\"Building a design system with tokens and hairlines\"),\n                            )\n                            .child(\n                                div()\n                                    .look(Look::new().text_color(theme().muted_foreground))\n                                    .child(\n                                        \"How to set up colour tokens, one-pixel lines and floating surfaces that read the same in light and dark themes.\",\n                                    ),\n                            ),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .flex()\n                                    .items_center()\n                                    .gap_2()\n                                    .text_xs()\n                                    .line_height(rems(1.0)),\n                            )\n                            .child(div().child(\"8 min read\"))\n                            .child(\n                                div()\n                                    .look(Look::new())\n                                    .data(\"aria-hidden\", true)\n                                    .child(\"·\"),\n                            )\n                            .child(div().child(\"Updated 2 days ago\")),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tooltip"
+  ]
+}

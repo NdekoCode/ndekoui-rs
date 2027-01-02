@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-10",
+  "type": "registry:component",
+  "title": "Trailing checkbox",
+  "description": "A full-width row with the label first and the box at the end.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/checkbox/checkbox_10.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_10.rs",
+      "sha256": "9d14b5e5d176ee92f632db6ef36cf000d2c47bd3494687c870fdcda670c2d64e",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\npub struct Checkbox10 {\n    key: Key,\n}\n\ncomponent!(Checkbox10);\nndekoui_gpui::default_new!(Checkbox10);\n\n#[allow(dead_code)]\nimpl Checkbox10 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Checkbox10 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(\n                Look::new()\n                    .flex()\n                    .w_full()\n                    .items_center()\n                    .justify_between()\n                    .gap_2(),\n            )\n            .child(Checkbox::new().look(Look::new().order(1)).id(id.clone()))\n            .child(Label::new().r#for(id).child(\"Show completed tasks\"))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

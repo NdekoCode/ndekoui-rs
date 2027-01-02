@@ -1,0 +1,32 @@
+{
+  "name": "button-05",
+  "type": "registry:component",
+  "title": "Destructive button",
+  "description": "A destructive pill with a trash icon for deleting.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_05.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_05.rs",
+      "sha256": "0910487c01cad613fadcb90f3a4bbe91f602661f3dea487bdf9df7eeda3e6e33",
+      "content": "use ndekoui_gpui::icons::TrashIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\npub struct Button05 {\n    key: Key,\n}\n\ncomponent!(Button05);\nndekoui_gpui::default_new!(Button05);\n\n#[allow(dead_code)]\nimpl Button05 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button05 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .variant(ButtonVariant::Destructive)\n            .child(TrashIcon::new().look(Look::new().ml_neg_1().opacity(0.6)))\n            .child(\"Delete\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

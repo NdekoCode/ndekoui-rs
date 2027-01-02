@@ -1,0 +1,32 @@
+{
+  "name": "select-13",
+  "type": "registry:component",
+  "title": "Native select with floating label",
+  "description": "The label sits on the top edge of the field.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select-native.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_13.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_13.rs",
+      "sha256": "5214bd268d967f8be21fac972f8dd6258f032d2bfe7321eab94ea6f556830c00",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::{SelectNative, SelectOption};\n\npub struct Select13 {\n    key: Key,\n}\n\ncomponent!(Select13);\nndekoui_gpui::default_new!(Select13);\n\n#[allow(dead_code)]\nimpl Select13 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select13 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().group(\"group\").relative().w_full().max_w_80())\n            .child(\n                Label::new()\n                    .look(\n                        Look::new()\n                            .bg(theme().card)\n                            .absolute()\n                            .left_1p5()\n                            .top_0()\n                            .z(10)\n                            .translate_y(relative(-0.5))\n                            .px_1()\n                            .text_xs()\n                            .line_height(rems(1.0))\n                            .group_data(\"group\", \"has-disabled\", |look| look.opacity(0.5)),\n                    )\n                    .r#for(id.clone())\n                    .child(\"Framework\"),\n            )\n            .child(\n                SelectNative::new()\n                    .id(id)\n                    .child(\n                        SelectOption::new()\n                            .value(\"\")\n                            .disabled(true)\n                            .selected(true)\n                            .child(\"Pick a framework\"),\n                    )\n                    .child(SelectOption::new().value(\"react\").child(\"React\"))\n                    .child(SelectOption::new().value(\"nextjs\").child(\"Next.js\"))\n                    .child(SelectOption::new().value(\"astro\").child(\"Astro\"))\n                    .child(SelectOption::new().value(\"gatsby\").child(\"Gatsby\")),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

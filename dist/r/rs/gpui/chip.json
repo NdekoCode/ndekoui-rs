@@ -1,0 +1,35 @@
+{
+  "name": "chip",
+  "type": "registry:ui",
+  "title": "Chip",
+  "description": "A 3D label in any colour, for assigned values.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/chip.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/chip.rs",
+      "sha256": "c2f8507e878d52b2b13a0906f7cd017ca4fb257f1024620acdfe19841b103653",
+      "content": "use gpui::FontWeight;\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::prelude::*;\n\nfn chip(color: Hsla) -> Look {\n    Look::new()\n        .chip_3d(color)\n        .var(\"chip\", color)\n        .flex()\n        .h_5()\n        .w_fit()\n        .flex_shrink_0()\n        .items_center()\n        .gap_1()\n        .rounded(theme().radius_md)\n        .px_1p5()\n        .text_size(rems(0.75))\n        .line_height(relative(4.0 / 3.0))\n        .font_weight(FontWeight::MEDIUM)\n        .whitespace_nowrap()\n        .svg_default(|look| look.size_3())\n}\n\ncontrol! {\n    Chip as \"chip\" {\n        options { color: Hsla }\n    }\n}\n\nimpl RenderOnce for Chip {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let color = self.color.unwrap_or(theme().primary);\n        let look = cn([chip(color), self.look]);\n        self.attributes.draw(look).children(self.children)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

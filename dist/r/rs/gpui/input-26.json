@@ -1,0 +1,33 @@
+{
+  "name": "input-26",
+  "type": "registry:component",
+  "title": "Search with icon and button",
+  "description": "A search icon before the query and a submit arrow after it.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_26.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_26.rs",
+      "sha256": "1634161a6a5b8c4a94725c7ef53ba4905b7c159f0891c601723d81c430c5c2c8",
+      "content": "use ndekoui_gpui::html;\nuse ndekoui_gpui::icons::{ArrowRightIcon, SearchIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nfn field_button_look() -> Look {\n    Look::new()\n        .text_color(theme().muted_foreground)\n        .absolute()\n        .top_0()\n        .bottom_0()\n        .right_1()\n        .my_auto()\n        .flex()\n        .size_6()\n        .items_center()\n        .justify_center()\n        .rounded(theme().radius_md)\n        .transition(Moves::COLORS | Moves::SHADOW, 150, Curve::Default)\n        .hover(|look| {\n            look.bg(theme().foreground.opacity(0.05))\n                .text_color(theme().foreground)\n        })\n        .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25)))\n        .disabled(|look| look.pointer_events_none().opacity(0.5))\n}\n\npub struct Input26 {\n    key: Key,\n}\n\ncomponent!(Input26);\nndekoui_gpui::default_new!(Input26);\n\n#[allow(dead_code)]\nimpl Input26 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input26 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Search\"))\n            .child(\n                div()\n                    .look(Look::new().relative())\n                    .child(\n                        Input::new()\n                            .look(Look::new().peer(\"peer\").pl_8().pr_8())\n                            .r#type(\"search\")\n                            .placeholder(\"Search projects\"),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .pointer_events_none()\n                                    .absolute()\n                                    .top_0()\n                                    .bottom_0()\n                                    .left_0()\n                                    .flex()\n                                    .w_8()\n                                    .items_center()\n                                    .justify_center()\n                                    .peer_data(\"peer\", \"disabled\", |look| look.opacity(0.5)),\n                            )\n                            .child(SearchIcon::new().look(Look::new().size_4())),\n                    )\n                    .child(\n                        html::button()\n                            .look(field_button_look())\n                            .r#type(\"submit\")\n                            .aria_label(\"Search\")\n                            .child(ArrowRightIcon::new().look(Look::new().size_4())),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "input-07",
+  "type": "registry:component",
+  "title": "Filled input",
+  "description": "A field on a soft grey fill without an outline.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_07.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_07.rs",
+      "sha256": "ff67dce92c287b317f4528c2d71a154a971f603e3e888c1ed7c60abf9c9282d2",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\npub struct Input07 {\n    key: Key,\n}\n\ncomponent!(Input07);\nndekoui_gpui::default_new!(Input07);\n\n#[allow(dead_code)]\nimpl Input07 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input07 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Email\"))\n            .child(\n                Input::new()\n                    .look(\n                        Look::new()\n                            .bg(theme().foreground.opacity(0.04))\n                            .shadow_none()\n                            .ring_color(transparent_black())\n                            .dark(|look| {\n                                look.bg(theme().foreground.opacity(0.06))\n                                    .ring_color(transparent_black())\n                            }),\n                    )\n                    .r#type(\"email\")\n                    .placeholder(\"you@example.com\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

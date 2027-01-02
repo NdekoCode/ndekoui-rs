@@ -1,0 +1,31 @@
+{
+  "name": "button-23",
+  "type": "registry:component",
+  "title": "Menu button",
+  "description": "Three lines that fold into a cross when the menu opens.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_23.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_23.rs",
+      "sha256": "80600820aa75cd849b0ec1da3007469a2569792c1b1e17a6abf8bd2ee0b05c42",
+      "content": "use ndekoui_gpui::paint;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nfn menu_label_of(is_open: bool) -> &'static str {\n    if is_open {\n        return \"Close menu\";\n    }\n    \"Open menu\"\n}\n\npub struct Button23 {\n    key: Key,\n}\n\ncomponent!(Button23);\nndekoui_gpui::default_new!(Button23);\n\n#[allow(dead_code)]\nimpl Button23 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button23 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_open = use_signal(window, cx, || false);\n        let aria_label = menu_label_of(is_open());\n        let toggle_menu = {\n            let is_open = is_open.clone();\n            move |_| is_open.toggle()\n        };\n        Button::new()\n            .variant(ButtonVariant::Outline)\n            .size(ButtonSize::Icon)\n            .on_click(toggle_menu)\n            .aria_expanded(is_open())\n            .aria_label(aria_label)\n            .child(\n                paint::vector(24.0, 24.0)\n                    .look(cn([\n                        Look::new().stroke_width(px(1.75)),\n                        Look::new().using(|look, vars| look.stroke(vars.current())),\n                        Look::new().h(px(16.0)),\n                        Look::new().w(px(16.0)),\n                    ]))\n                    .data(\"aria-hidden\", true)\n                    .shape(\n                        paint::path(\"M4 12L20 12\")\n                            .look(\n                                Look::new()\n                                    .origin(0.5, 0.5)\n                                    .translate_y(px(-7.0))\n                                    .transition(Moves::MOVE, 300, Curve::OutStrong)\n                                    .group_data(\"button\", \"aria-expanded\", |look| {\n                                        look.translate(px(0.0), px(0.0)).rotate(315.0)\n                                    }),\n                            )\n                            .attribute(\"fill\", \"none\")\n                            .attribute(\"stroke-linecap\", \"round\")\n                            .attribute(\"stroke-linejoin\", \"round\"),\n                    )\n                    .shape(\n                        paint::path(\"M4 12H20\")\n                            .look(\n                                Look::new()\n                                    .origin(0.5, 0.5)\n                                    .transition(Moves::MOVE, 300, Curve::OutStrong)\n                                    .group_data(\"button\", \"aria-expanded\", |look| {\n                                        look.rotate(45.0)\n                                    }),\n                            )\n                            .attribute(\"fill\", \"none\")\n                            .attribute(\"stroke-linecap\", \"round\")\n                            .attribute(\"stroke-linejoin\", \"round\"),\n                    )\n                    .shape(\n                        paint::path(\"M4 12H20\")\n                            .look(\n                                Look::new()\n                                    .origin(0.5, 0.5)\n                                    .translate_y(px(7.0))\n                                    .transition(Moves::MOVE, 300, Curve::OutStrong)\n                                    .group_data(\"button\", \"aria-expanded\", |look| {\n                                        look.translate_y(px(0.0)).rotate(135.0)\n                                    }),\n                            )\n                            .attribute(\"fill\", \"none\")\n                            .attribute(\"stroke-linecap\", \"round\")\n                            .attribute(\"stroke-linejoin\", \"round\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

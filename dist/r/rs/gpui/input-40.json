@@ -1,0 +1,32 @@
+{
+  "name": "input-40",
+  "type": "registry:component",
+  "title": "Date and time input",
+  "description": "A date with hours and minutes on a 24 hour clock.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/datefield-rac.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_40.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_40.rs",
+      "sha256": "74b8874b70facc411551a04905ce0549df83f909331c261ee126221ce34cd63a",
+      "content": "use ndekoui_gpui::aria_date_field::{Granularity, HourCycle, Label};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::datefield_rac::{DateField, DateInput};\nuse crate::components::ui::label::label_recipe;\n\npub struct Input40 {\n    key: Key,\n}\n\ncomponent!(Input40);\nndekoui_gpui::default_new!(Input40);\n\n#[allow(dead_code)]\nimpl Input40 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input40 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        DateField::new()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_1p5())\n            .granularity(Granularity::Minute)\n            .hour_cycle(HourCycle::TwentyFour)\n            .child(Label::new().look(label_recipe()).child(\"Publish at\"))\n            .child(DateInput::new())\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

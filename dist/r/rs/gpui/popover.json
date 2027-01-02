@@ -1,0 +1,36 @@
+{
+  "name": "popover",
+  "type": "registry:ui",
+  "title": "Popover",
+  "description": "A raised panel anchored to its trigger.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/popover.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/popover.rs",
+      "sha256": "0a9cb04862f92ee94bfcdcade98a695da8746ad8b0482cb796bffa0f449de926",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of the parts\")]\n\nuse gpui::ClickEvent;\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::layer::{BareButton, ChooseFocus, bare_button, is_kept_by};\nuse ndekoui_gpui::popover::{\n    PopoverDescription as PopoverDescriptionPrimitive, PopoverPopup, PopoverPortal,\n    PopoverPositioner, PopoverTitle as PopoverTitlePrimitive, use_popover,\n};\nuse ndekoui_gpui::prelude::*;\n\npub use ndekoui_gpui::focus_trap::InitialFocusTarget;\npub use ndekoui_gpui::popover::{PopoverRoot as Popover, PopoverTrigger};\npub use ndekoui_gpui::popup::{InteractionType, OpenChangeReason};\npub use ndekoui_gpui::position::{Align, Side};\n\nuse crate::components::lib::recipes::popup_motion;\n\nconst GLIDE_MS: u64 = 250;\n\n/// Declares a part that is only a box with a look of its own under the look of the caller.\nmacro_rules! plain_part {\n    ($name:ident as $id:literal, $look:expr) => {\n        ndekoui_gpui::control! { $name as $id {} }\n\n        impl RenderOnce for $name {\n            fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n                let look = cn([$look, self.look]);\n                self.attributes.draw(look).children(self.children)\n            }\n        }\n    };\n}\n\npub(crate) use plain_part;\n\nfn popover_popup() -> Look {\n    Look::new()\n        .surface_raised()\n        .w_72()\n        .rounded(theme().radius_xl)\n        .p_4()\n        .text_size(px(13.0))\n}\n\ncontrol! {\n    PopoverContent as \"popover-content\" {\n        props {\n            side: Side = Side::Bottom,\n            side_offset: f64 = 6.0,\n            align: Align = Align::Center,\n            align_offset: f64 = 0.0,\n            glide: bool = false,\n        }\n        options { initial_focus: ChooseFocus }\n    }\n}\n\nimpl RenderOnce for PopoverContent {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let popup = PopoverPopup::new()\n            .attributes(self.attributes)\n            .look(cn([popover_popup(), popup_motion(), self.look]))\n            .when_some(self.initial_focus, PopoverPopup::initial_focus)\n            .children(self.children);\n        let positioner = PopoverPositioner::new()\n            .side(self.side)\n            .side_offset(self.side_offset)\n            .align(self.align)\n            .align_offset(self.align_offset)\n            .when(self.glide, |positioner| positioner.glide_ms(GLIDE_MS))\n            .child(popup);\n        PopoverPortal::new().child(positioner)\n    }\n}\n\nfn popover_title() -> Look {\n    Look::new()\n        .text_size(rems(0.875))\n        .line_height(relative(1.0))\n        .font_weight(FontWeight::MEDIUM)\n}\n\ncontrol! { PopoverTitle as \"popover-title\" {} }\n\nimpl RenderOnce for PopoverTitle {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        PopoverTitlePrimitive::new()\n            .attributes(self.attributes)\n            .look(cn([popover_title(), self.look]))\n            .children(self.children)\n    }\n}\n\nfn popover_description() -> Look {\n    Look::new()\n        .text_color(theme().muted_foreground)\n        .text_size(px(13.0))\n}\n\ncontrol! { PopoverDescription as \"popover-description\" {} }\n\nimpl RenderOnce for PopoverDescription {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        PopoverDescriptionPrimitive::new()\n            .attributes(self.attributes)\n            .look(cn([popover_description(), self.look]))\n            .children(self.children)\n    }\n}\n\ncontrol! {\n    PopoverClose as \"popover-close\" {\n        events { on_click(ClickEvent) }\n    }\n}\n\nimpl RenderOnce for PopoverClose {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let layer = use_popover(window, cx);\n        let on_click = self.on_click;\n        let button = BareButton {\n            attributes: self.attributes,\n            look: self.look,\n            disabled: false,\n            focusable_when_disabled: false,\n        };\n        let button = bare_button(window, cx, button, move |event, window, cx| {\n            let is_kept = is_kept_by(on_click.as_ref(), event, window, cx);\n            if is_kept {\n                return;\n            }\n            layer.change(false, OpenChangeReason::ClosePress);\n        });\n        button.children(self.children)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

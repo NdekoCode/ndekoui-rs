@@ -1,0 +1,31 @@
+{
+  "name": "switch-14",
+  "type": "registry:component",
+  "title": "Wide labelled switch",
+  "description": "A wide rounded square switch that reads On or Off on the free half.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/switch/switch_14.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_14.rs",
+      "sha256": "258ca65e71700c8efc33b14eebe06ec4331eb538d6bd6ba5fe81e370de33e1d5",
+      "content": "use ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::switch::{Switch as SwitchRootPrimitive, SwitchThumb as SwitchThumbPrimitive};\n\nfn track_look() -> Look {\n    Look::new()\n        .group(\"switch\")\n        .relative()\n        .grid()\n        .h_8()\n        .flex_shrink_0()\n        .cursor_pointer()\n        .grid_cols(2)\n        .items_center()\n        .rounded(theme().radius_lg)\n        .bg(theme().foreground.opacity(0.15))\n        .p_0p5()\n        .transition(Moves::COLORS, 200, Curve::Default)\n        .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25)))\n        .when_data(\"checked\", |look| look.bg(theme().primary))\n        .when_data(\"disabled\", |look| look.cursor_not_allowed().opacity(0.5))\n}\n\nfn thumb_look() -> Look {\n    Look::new()\n        .pointer_events_none()\n        .absolute()\n        .top_0p5()\n        .bottom_0p5()\n        .left_0p5()\n        .w_calc(0.5, px(-2.0))\n        .rounded(theme().radius_md)\n        .bg(white())\n        .shadow_css(&[\n            BoxShadow::new(px(0.0), px(1.0), black().opacity(0.2)).blur_radius(px(2.0)),\n            BoxShadow::new(px(0.0), px(0.0), black().opacity(0.04)).spread_radius(theme().hairline),\n        ])\n        .transition(Moves::MOVE, 300, Curve::OutQuint)\n        .when_data(\"checked\", |look| look.translate_x(relative(1.0)))\n}\n\nfn state_text_look() -> Look {\n    Look::new()\n        .pointer_events_none()\n        .flex()\n        .h_full()\n        .w_9()\n        .items_center()\n        .justify_center()\n        .text_size(px(11.0))\n        .font_weight(FontWeight::MEDIUM)\n        .transition(Moves::OPACITY, 200, Curve::Default)\n}\n\npub struct Switch14 {\n    key: Key,\n}\n\ncomponent!(Switch14);\nndekoui_gpui::default_new!(Switch14);\n\n#[allow(dead_code)]\nimpl Switch14 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Switch14 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = cn([\n            state_text_look(),\n            Look::new()\n                .text_color(theme().primary_foreground)\n                .opacity(0.0)\n                .group_data(\"switch\", \"checked\", |look| look.opacity(1.0)),\n        ]);\n        let look_2 = cn([\n            state_text_look(),\n            Look::new().text_color(theme().muted_foreground).group_data(\n                \"switch\",\n                \"checked\",\n                |look| look.opacity(0.0),\n            ),\n        ]);\n        SwitchRootPrimitive::new()\n            .look(track_look())\n            .default_checked(true)\n            .aria_label(\"Auto-renew\")\n            .child(SwitchThumbPrimitive::new().look(thumb_look()))\n            .child(div().look(look).data(\"aria-hidden\", true).child(\"ON\"))\n            .child(div().look(look_2).data(\"aria-hidden\", true).child(\"OFF\"))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

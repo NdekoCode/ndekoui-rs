@@ -1,0 +1,33 @@
+{
+  "name": "button-14",
+  "type": "registry:component",
+  "title": "Loading button",
+  "description": "Clicking fades the label out behind a spinner for a second, then brings it back.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_14.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_14.rs",
+      "sha256": "42ba57924abe1a78710a1efb5b2d6e8545d3757572c88a6f87cd9824c0576e7e",
+      "content": "use ndekoui_gpui::effect::{on_cleanup, start_timeout, use_cleanup_effect};\nuse ndekoui_gpui::icons::LoaderIcon;\nuse ndekoui_gpui::motion::{CubicBezier, PresenceMotion, Target, Transition, use_presence};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::Button;\n\nconst SAVE_DURATION_MS: u64 = 1000;\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nfn spinner_look() -> Look {\n    Look::new()\n        .absolute()\n        .inset_0()\n        .flex()\n        .items_center()\n        .justify_center()\n}\n\nfn label_shown_look() -> Look {\n    Look::new().opacity(1.0).blur(px(0.0))\n}\n\nfn label_hidden_look() -> Look {\n    Look::new().opacity(0.0).blur(px(2.0))\n}\n\nfn fade_shown_look() -> Look {\n    Look::new().opacity(1.0)\n}\n\nfn fade_hidden_look() -> Look {\n    Look::new().opacity(0.0)\n}\n\nconst SPINNER_HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    scale: Some(0.6),\n    blur: Some(2.0),\n    ..Target::NONE\n};\n\nconst SPINNER_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: SPINNER_HIDDEN,\n    animate: Target {\n        opacity: Some(1.0),\n        scale: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: SPINNER_HIDDEN,\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn spinner_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    SPINNER_VARIANTS\n}\n\nfn fade_look_of(is_saving: bool) -> Look {\n    if is_saving {\n        return fade_hidden_look();\n    }\n    fade_shown_look()\n}\n\nfn label_look_of(is_saving: bool, should_reduce_motion: bool) -> Look {\n    if should_reduce_motion {\n        return fade_look_of(is_saving);\n    }\n    if is_saving {\n        return label_hidden_look();\n    }\n    label_shown_look()\n}\n\nfn label_style_of(is_saving: bool, should_reduce_motion: bool, is_live: bool) -> Look {\n    let look = label_look_of(is_saving, should_reduce_motion);\n    if !is_live {\n        return look;\n    }\n    let moves = Moves::OPACITY | Moves::MOVE;\n    look.transition(moves, 150, Curve::Bezier(0.2, 0.0, 0.0, 1.0))\n}\n\npub struct Button14 {\n    key: Key,\n}\n\ncomponent!(Button14);\nndekoui_gpui::default_new!(Button14);\n\n#[allow(dead_code)]\nimpl Button14 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button14 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_saving = use_signal(window, cx, || false);\n        let is_live = use_signal(window, cx, || false);\n        use_effect(window, cx, {\n            let is_live = is_live.clone();\n            move || is_live.set(true)\n        });\n        let should_reduce_motion = use_prefers_reduced_motion(window, cx);\n        let spinner_variants = spinner_variants_of(should_reduce_motion());\n        let spinner = use_presence(window, cx, is_saving(), spinner_variants);\n        use_cleanup_effect(window, cx, {\n            let is_saving = is_saving.clone();\n            move || {\n                if !is_saving() {\n                    return;\n                }\n                let timeout = start_timeout(\n                    {\n                        let is_saving = is_saving.clone();\n                        move || is_saving.set(false)\n                    },\n                    SAVE_DURATION_MS,\n                );\n                on_cleanup(move || timeout.clear());\n            }\n        });\n        let label_style = label_style_of(is_saving(), should_reduce_motion(), is_live());\n        Button::new()\n            .look(Look::new().when_data(\"disabled\", |look| look.opacity(1.0)))\n            .on_click({\n                let is_saving = is_saving.clone();\n                move |_| is_saving.set(true)\n            })\n            .disabled(is_saving())\n            .focusable_when_disabled(true)\n            .child(div().look(label_style).child(\"Save changes\"))\n            .when(spinner.is_mounted(), |parent| {\n                parent.child(\n                    div()\n                        .look(cn([spinner_look(), spinner.look()]))\n                        .child(LoaderIcon::new().look(Look::new().animate(Animation::Spin)))\n                        .carried(spinner),\n                )\n            })\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

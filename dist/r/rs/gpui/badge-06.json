@@ -1,0 +1,31 @@
+{
+  "name": "badge-06",
+  "type": "registry:component",
+  "title": "Badge with count",
+  "description": "A label followed by a smaller, quieter count.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/badge/badge_06.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_06.rs",
+      "sha256": "17c094bf5733f374f4f98cfee20b83a628f217f2b7c0e99d56de076d3088f4cd",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\npub struct Badge06 {\n    key: Key,\n}\n\ncomponent!(Badge06);\nndekoui_gpui::default_new!(Badge06);\n\n#[allow(dead_code)]\nimpl Badge06 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Badge06 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Badge::new()\n            .look(\n                Look::new()\n                    .items_baseline()\n                    .gap_1p5()\n                    .line_height(rems(1.25)),\n            )\n            .child(\"Issues\")\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .text_size(px(10.0))\n                            .font_weight(FontWeight::MEDIUM)\n                            .tabular()\n                            .opacity(0.6),\n                    )\n                    .child(\"73\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

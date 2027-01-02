@@ -1,0 +1,32 @@
+{
+  "name": "button-06",
+  "type": "registry:component",
+  "title": "Secondary button",
+  "description": "A grey pill with a cross icon for dismissing.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_06.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_06.rs",
+      "sha256": "59858626c12da797760a90d73b16d83ae60ead3f53467eb976b933168324e817",
+      "content": "use ndekoui_gpui::icons::XIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\npub struct Button06 {\n    key: Key,\n}\n\ncomponent!(Button06);\nndekoui_gpui::default_new!(Button06);\n\n#[allow(dead_code)]\nimpl Button06 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button06 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .variant(ButtonVariant::Secondary)\n            .child(XIcon::new().look(Look::new().ml_neg_1().opacity(0.6)))\n            .child(\"Dismiss\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

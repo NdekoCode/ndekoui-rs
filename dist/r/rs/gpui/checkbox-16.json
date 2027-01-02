@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-16",
+  "type": "registry:component",
+  "title": "Integration checkbox",
+  "description": "A checkbox card for an integration, led by its logo on a key cap.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/checkbox/checkbox_16.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_16.rs",
+      "sha256": "365fd36a0422d3576991f322c7d3168fd58a9e60730f50441e61522832c4ac17",
+      "content": "use ndekoui_gpui::paint;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\nfn choice_card_look() -> Look {\n    Look::new()\n        .relative()\n        .flex()\n        .w_full()\n        .items_start()\n        .gap_2()\n        .rounded(theme().radius_xl)\n        .bg(theme().card)\n        .p_4()\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().border)\n        .transition(Moves::SHADOW, 150, Curve::Default)\n        .has_data(\"checked\", |look| {\n            look.shadow_css(&[\n                BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0)),\n                BoxShadow::new(px(0.0), px(6.0), theme().primary.opacity(0.35))\n                    .blur_radius(px(16.0))\n                    .spread_radius(px(-8.0)),\n            ])\n            .ring_color(theme().primary.opacity(0.45))\n        })\n}\n\nstruct SupabaseMark {\n    key: Key,\n}\n\ncomponent!(SupabaseMark);\n\nimpl SupabaseMark {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for SupabaseMark {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(\n                Look::new()\n                    .keycap_3d()\n                    .text_color(theme().foreground)\n                    .flex()\n                    .size_8()\n                    .flex_shrink_0()\n                    .items_center()\n                    .justify_center()\n                    .rounded(theme().radius_lg),\n            )\n            .data(\"aria-hidden\", true)\n            .child(\n                paint::vector_in(\"6 6 20 20\")\n                    .look(\n                        cn([\n                            Look::new().using(|look, vars| look.fill(vars.current())),\n                            Look::new().h(px(18.0)),\n                            Look::new().w(px(18.0)),\n                        ]),\n                    )\n                    .shape(\n                        paint::path(\n                                \"M17.63 25.52c-.506.637-1.533.287-1.545-.526l-.178-11.903h8.003c1.45 0 2.259 1.674 1.357 2.81l-7.637 9.618Z\",\n                            )\n                            .attribute(\"fill-opacity\", \"0.55\"),\n                    )\n                    .shape(\n                        paint::path(\n                            \"M14.375 6.367c.506-.638 1.532-.289 1.544.525l.078 11.903H8.094c-1.45 0-2.258-1.674-1.357-2.81l7.638-9.618Z\",\n                        ),\n                    ),\n            )\n    }\n}\n\npub struct Checkbox16 {\n    key: Key,\n}\n\ncomponent!(Checkbox16);\nndekoui_gpui::default_new!(Checkbox16);\n\n#[allow(dead_code)]\nimpl Checkbox16 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Checkbox16 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(choice_card_look())\n            .child(\n                Checkbox::new()\n                    .look(Look::new().order(1).after(|look| look.absolute().inset_0()))\n                    .id(id.clone()),\n            )\n            .child(\n                div()\n                    .look(Look::new().flex().flex_grow_1().items_center().gap_3())\n                    .child(SupabaseMark::new())\n                    .child(\n                        div()\n                            .look(Look::new().grid().gap_1p5())\n                            .child(\n                                Label::new().r#for(id).child(\"Supabase\").child(\n                                    div()\n                                        .look(\n                                            Look::new()\n                                                .text_color(theme().muted_foreground)\n                                                .text_xs()\n                                                .line_height(relative(1.0))\n                                                .font_weight(FontWeight::NORMAL),\n                                        )\n                                        .child(\"(Database)\"),\n                                ),\n                            )\n                            .child(\n                                div()\n                                    .look(\n                                        Look::new()\n                                            .text_color(theme().muted_foreground)\n                                            .text_xs()\n                                            .line_height(rems(1.0)),\n                                    )\n                                    .child(\"Add Postgres, auth and storage to the new project.\"),\n                            ),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "settle",
+  "type": "registry:ui",
+  "title": "Settle",
+  "description": "The parts of a piece arrive in order the first time it is seen, each sharpening and rising into place.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/settle.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/settle.rs",
+      "sha256": "ae61073282e2c285036546ae57990a2af9e3fc0fc68fe95483ecfa0f689450f5",
+      "content": "use std::cell::Cell;\nuse std::rc::Rc;\n\nuse ndekoui_gpui::motion::{\n    CubicBezier, Target, Transition, prefers_reduced_motion, use_entrance, use_moving_look,\n};\nuse ndekoui_gpui::prelude::*;\n\nconst STAGGER: f64 = 0.06;\n\nconst SETTLE: Transition = Transition::tween(0.4, CubicBezier::new(0.23, 1.0, 0.32, 1.0));\n\nconst FADE: Transition = Transition::tween(0.2, CubicBezier::new(0.0, 0.0, 0.58, 1.0));\n\nconst HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    blur: Some(4.0),\n    y: Some(8.0),\n    ..Target::NONE\n};\n\nconst SETTLED: Target = Target {\n    opacity: Some(1.0),\n    blur: Some(0.0),\n    y: Some(0.0),\n    ..Target::NONE\n};\n\nconst FADE_HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    ..Target::NONE\n};\n\nconst FADE_SETTLED: Target = Target {\n    opacity: Some(1.0),\n    ..Target::NONE\n};\n\nconst fn target_of(is_settled: bool, fades: bool) -> Target {\n    match (is_settled, fades) {\n        (false, false) => HIDDEN,\n        (false, true) => FADE_HIDDEN,\n        (true, false) => SETTLED,\n        (true, true) => FADE_SETTLED,\n    }\n}\n\nconst fn transition_of(fades: bool) -> Transition {\n    if fades {\n        return FADE;\n    }\n    SETTLE\n}\n\nfn delay_of(place: u32) -> f64 {\n    f64::from(place) * STAGGER\n}\n\n#[derive(Clone)]\nstruct SettleGroup {\n    has_shown: bool,\n    next_place: Rc<Cell<u32>>,\n}\n\nimpl SettleGroup {\n    fn joined(&self) -> u32 {\n        let place = self.next_place.get();\n        self.next_place.set(place + 1);\n        place\n    }\n}\n\npub struct Settle {\n    key: Key,\n    is_shown: bool,\n    look: Look,\n    children: Vec<AnyElement>,\n}\n\ncomponent!(Settle);\nndekoui_gpui::default_new!(Settle);\n\nimpl Settle {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            is_shown: false,\n            look: Look::new(),\n            children: Vec::new(),\n        }\n    }\n\n    pub fn is_shown(mut self, is_shown: bool) -> Self {\n        self.is_shown = is_shown;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl ParentElement for Settle {\n    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {\n        self.children.extend(elements);\n    }\n}\n\nimpl RenderOnce for Settle {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let has_shown = use_hook(window, cx, || Rc::new(Cell::new(false)));\n        let next_place = use_hook(window, cx, || Rc::new(Cell::new(0)));\n        if self.is_shown {\n            has_shown.set(true);\n        }\n        let group = SettleGroup {\n            has_shown: has_shown.get(),\n            next_place,\n        };\n        let content = div().look(self.look).children(self.children);\n        provide(group, content)\n    }\n}\n\npub struct SettleItem {\n    key: Key,\n    look: Look,\n    children: Vec<AnyElement>,\n}\n\ncomponent!(SettleItem);\nndekoui_gpui::default_new!(SettleItem);\n\nimpl SettleItem {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            look: Look::new(),\n            children: Vec::new(),\n        }\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl ParentElement for SettleItem {\n    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {\n        self.children.extend(elements);\n    }\n}\n\nimpl RenderOnce for SettleItem {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let content = div().children(self.children);\n        let Some(group) = try_use_context::<SettleGroup>(window, cx) else {\n            return content.look(self.look);\n        };\n        let place = use_hook(window, cx, || group.joined());\n        let reduces_now = prefers_reduced_motion(cx);\n        let fades = use_hook(window, cx, || reduces_now);\n        let has_entered = use_entrance(window, cx);\n        let is_settled = group.has_shown && has_entered.get();\n        let target = target_of(is_settled, fades);\n        let transition = transition_of(fades);\n        let delay = delay_of(place);\n        let moves = use_moving_look(window, cx, &target, &transition, delay, false);\n        content.look(cn([self.look, moves]))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

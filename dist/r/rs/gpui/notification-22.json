@@ -1,0 +1,33 @@
+{
+  "name": "notification-22",
+  "type": "registry:component",
+  "title": "Custom toast",
+  "description": "A sent message in a custom toast with View and Undo.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/status-orb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/notification/notification_22.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/notification_22.rs",
+      "sha256": "f7a7d0c37e3e44da76c41d7fa67faa3789d7cc4a4a562eb0bd309db86c3c2546",
+      "content": "use ndekoui_gpui::icons::XIcon;\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::toast;\nuse ndekoui_gpui::toast::{ToastId, ToastOptions};\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\nfn text_action_look() -> Look {\n    Look::new()\n        .h_auto()\n        .px_0()\n        .text_size(px(13.0))\n        .line_height(rems(1.25))\n}\n\nstruct MessageSentToast {\n    key: Key,\n    toast_id: ToastId,\n}\n\ncomponent!(MessageSentToast);\n\nimpl MessageSentToast {\n    #[track_caller]\n    pub fn new(toast_id: ToastId) -> Self {\n        Self {\n            key: Key::here(),\n            toast_id,\n        }\n    }\n}\n\nimpl RenderOnce for MessageSentToast {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let Self { toast_id, .. } = self;\n\n        let undo_id = toast_id.clone();\n        let undo = move |_| {\n            toast::dismiss(undo_id.clone());\n        };\n        let close = move |_| {\n            toast::dismiss(toast_id.clone());\n        };\n        div()\n            .look(\n                Look::new()\n                    .flex()\n                    .w_full()\n                    .items_center()\n                    .gap_3()\n                    .font_weight(FontWeight::NORMAL),\n            )\n            .child(\n                StatusOrb::new()\n                    .tone(StatusOrbTone::Success)\n                    .size(StatusOrbSize::Sm),\n            )\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .flex()\n                            .flex_grow_1()\n                            .items_center()\n                            .justify_between()\n                            .gap_4(),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().foreground)\n                                    .text_size(px(13.0))\n                                    .line_height(rems(1.25)),\n                            )\n                            .child(\"Message sent\"),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .flex()\n                                    .items_center()\n                                    .gap_1p5()\n                                    .whitespace_nowrap(),\n                            )\n                            .child(\n                                Button::new()\n                                    .look(text_action_look())\n                                    .variant(ButtonVariant::Link)\n                                    .size(ButtonSize::Sm)\n                                    .child(\"View\"),\n                            )\n                            .child(\n                                div()\n                                    .look(Look::new().text_color(theme().muted_foreground))\n                                    .data(\"aria-hidden\", true)\n                                    .child(\"·\"),\n                            )\n                            .child(\n                                Button::new()\n                                    .look(text_action_look())\n                                    .variant(ButtonVariant::Link)\n                                    .size(ButtonSize::Sm)\n                                    .on_click(undo)\n                                    .child(\"Undo\"),\n                            ),\n                    ),\n            )\n            .child(\n                Button::new()\n                    .look(\n                        Look::new()\n                            .text_color(theme().muted_foreground)\n                            .my_neg_1()\n                            .mr_neg_1p5(),\n                    )\n                    .variant(ButtonVariant::Ghost)\n                    .size(ButtonSize::IconSm)\n                    .aria_label(\"Dismiss notification\")\n                    .on_click(close)\n                    .child(XIcon::new()),\n            )\n    }\n}\n\nfn render_message_sent(toast_id: ToastId) -> AnyElement {\n    MessageSentToast::new(toast_id).into_any_element()\n}\n\nfn show_message_sent() {\n    toast::custom(render_message_sent, ToastOptions::new());\n}\n\npub struct Notification22 {\n    key: Key,\n}\n\ncomponent!(Notification22);\nndekoui_gpui::default_new!(Notification22);\n\n#[allow(dead_code)]\nimpl Notification22 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Notification22 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .variant(ButtonVariant::Outline)\n            .on_click(move |_| show_message_sent())\n            .child(\"Show custom toast\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "notification"
+  ]
+}

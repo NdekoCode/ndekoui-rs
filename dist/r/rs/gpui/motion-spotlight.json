@@ -1,0 +1,36 @@
+{
+  "name": "motion-spotlight",
+  "type": "registry:component",
+  "title": "Spotlight",
+  "description": "A component that creates a spotlight effect following cursor movement.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/core/spotlight.rs",
+      "type": "registry:component",
+      "target": "src/components/core/spotlight.rs",
+      "sha256": "7e18310d174b57e9a5c18cd8eacd099fb9799e7b6abcd5bcb1c85db58c613fc8",
+      "content": "use gpui::{HitboxBehavior, MouseMoveEvent, canvas};\nuse ndekoui_gpui::motion::{SpringOptions, use_spring_follow};\nuse ndekoui_gpui::paint::RadialGradient;\nuse ndekoui_gpui::prelude::*;\n\nconst FOLLOW_SPRING: SpringOptions = SpringOptions {\n    bounce: Some(0.0),\n    ..SpringOptions::NONE\n};\n\nfn light_look(is_hovered: bool) -> Look {\n    let ink = theme().foreground;\n    let light = RadialGradient::new([\n        (ink.opacity(0.2), 0.0),\n        (ink.opacity(0.1), 0.5),\n        (ink.opacity(0.05), 1.0),\n    ]);\n    let look = Look::new()\n        .absolute()\n        .rounded_full()\n        .radial(light)\n        .blur(px(24.0))\n        .transition(Moves::OPACITY, 200, Curve::Default);\n    if is_hovered {\n        return look.opacity(1.0);\n    }\n    look.opacity(0.0)\n}\n\n/// A light that follows the pointer over the element it is put in.\npub struct Spotlight {\n    key: Key,\n    look: Look,\n    size: f64,\n    spring_options: SpringOptions,\n}\n\ncomponent!(Spotlight);\nndekoui_gpui::default_new!(Spotlight);\n\nimpl Spotlight {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            look: Look::new(),\n            size: 200.0,\n            spring_options: FOLLOW_SPRING,\n        }\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n\n    pub fn size(mut self, size: f64) -> Self {\n        self.size = size;\n        self\n    }\n\n    pub fn spring_options(mut self, spring_options: SpringOptions) -> Self {\n        self.spring_options = spring_options;\n        self\n    }\n}\n\nimpl RenderOnce for Spotlight {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_hovered = use_signal(window, cx, || false);\n        let is_still = prefers_reduced_motion(cx);\n        let x = use_spring_follow(window, cx, 0.0, self.spring_options);\n        let y = use_spring_follow(window, cx, 0.0, self.spring_options);\n        let watcher = canvas(\n            |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),\n            move |bounds, hitbox, window, _| {\n                window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, _| {\n                    if !phase.capture() {\n                        return;\n                    }\n                    let is_over = hitbox.is_hovered(window);\n                    let was_over = *is_hovered.peek();\n                    if is_over != was_over {\n                        is_hovered.set(is_over);\n                    }\n                    if !is_over {\n                        return;\n                    }\n                    let place = event.position - bounds.origin;\n                    let pointer_x = f64::from(place.x);\n                    let pointer_y = f64::from(place.y);\n                    if is_still {\n                        x.jump(pointer_x);\n                        y.jump(pointer_y);\n                        return;\n                    }\n                    x.aim(pointer_x);\n                    y.aim(pointer_y);\n                });\n            },\n        );\n        let half = self.size / 2.0;\n        let left = px((x.get() - half) as f32);\n        let top = px((y.get() - half) as f32);\n        let light = cn([light_look(is_hovered.get()), self.look]);\n        let light = light.size(px(self.size as f32)).left(left).top(top);\n        div()\n            .absolute()\n            .inset_0()\n            .overflow_hidden()\n            .child(watcher.absolute().inset_0())\n            .child(div().look(light))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

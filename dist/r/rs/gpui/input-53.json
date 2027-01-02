@@ -1,0 +1,32 @@
+{
+  "name": "input-53",
+  "type": "registry:component",
+  "title": "Read-only input",
+  "description": "A value on a soft fill that can be selected but not edited.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/field.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/input/input_53.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_53.rs",
+      "sha256": "aafa447052bcf81f83792e5cf15d9069f53409f686bf741ff31d4245fd12d803",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\npub struct Input53 {\n    key: Key,\n}\n\ncomponent!(Input53);\nndekoui_gpui::default_new!(Input53);\n\n#[allow(dead_code)]\nimpl Input53 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Input53 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Field::new()\n            .look(Look::new().w_full().max_w_80())\n            .child(FieldLabel::new().child(\"Account ID\"))\n            .child(\n                Input::new()\n                    .look(\n                        Look::new()\n                            .when_data(\"readonly\", |look| {\n                                look.bg(theme().foreground.opacity(0.04)).shadow_none()\n                            })\n                            .dark(|look| {\n                                look.when_data(\"readonly\", |look| {\n                                    look.bg(theme().foreground.opacity(0.02))\n                                })\n                            }),\n                    )\n                    .default_value(\"acct_8f3k2m9q\")\n                    .readonly(true),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

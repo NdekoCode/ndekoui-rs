@@ -1,0 +1,35 @@
+{
+  "name": "copy-button",
+  "type": "registry:ui",
+  "title": "Copy Button",
+  "description": "Copies a text and turns into a check for a moment.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/chat-motion.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-timeouts.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/copy_button.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/copy_button.rs",
+      "sha256": "0b67e2efe7a9b05bf5d222c1e6d3e483e3fa9c62070cc0e9f3ac0bc469c33d6a",
+      "content": "use ndekoui_gpui::clipboard::write_text;\nuse ndekoui_gpui::icons::{CheckIcon, CopyIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::hooks::use_timeouts::use_timeouts;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::chat_motion::Swap;\n\nconst COPIED_FOR_MS: u64 = 1600;\n\nfn copy_button() -> Look {\n    Look::new().size_6().text_color(theme().muted_foreground)\n}\n\nfn accessible_label_of(is_copied: bool, label: SharedString) -> SharedString {\n    if is_copied {\n        return \"Copied\".into();\n    }\n    label\n}\n\nfn glyph_of(is_copied: bool) -> AnyElement {\n    let look = Look::new().size_3p5();\n    if is_copied {\n        return CheckIcon::new().look(look).into_any_element();\n    }\n    CopyIcon::new().look(look).into_any_element()\n}\n\npub struct CopyButton {\n    key: Key,\n    text: SharedString,\n    label: SharedString,\n    look: Look,\n}\n\ncomponent!(CopyButton);\nndekoui_gpui::default_new!(CopyButton);\n\nimpl CopyButton {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            text: SharedString::default(),\n            label: SharedString::default(),\n            look: Look::new(),\n        }\n    }\n\n    pub fn text(mut self, text: impl Into<SharedString>) -> Self {\n        self.text = text.into();\n        self\n    }\n\n    pub fn label(mut self, label: impl Into<SharedString>) -> Self {\n        self.label = label.into();\n        self\n    }\n\n    #[allow(dead_code, reason = \"a project may keep the look as it is\")]\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for CopyButton {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_copied = use_signal(window, cx, || false);\n        let timeouts = use_timeouts(window, cx);\n        let copied = is_copied.get();\n        let text = self.text.to_string();\n        let copy = move |_| {\n            let copied_text = text.clone();\n            spawn(async move {\n                let has_written = write_text(copied_text).await;\n                if !has_written {\n                    return;\n                }\n                is_copied.set(true);\n                let reset = move || is_copied.set(false);\n                timeouts.schedule(reset, COPIED_FOR_MS);\n            });\n        };\n        let glyph = Swap::new()\n            .swap_key(copied.to_string())\n            .content(move || glyph_of(copied));\n        Button::new()\n            .variant(ButtonVariant::Ghost)\n            .size(ButtonSize::IconSm)\n            .aria_label(accessible_label_of(copied, self.label))\n            .on_click(copy)\n            .look(cn([copy_button(), self.look]))\n            .child(glyph)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

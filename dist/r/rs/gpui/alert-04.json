@@ -1,0 +1,36 @@
+{
+  "name": "alert-04",
+  "type": "registry:component",
+  "title": "Tinted error alert",
+  "description": "The same error drawn on the soft destructive pair.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/status-orb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/alert/alert_04.rs",
+      "type": "registry:component",
+      "target": "src/components/alert/alert_04.rs",
+      "sha256": "1d84fb291e5c68845b3453b6d9b9bc4e02f032b61e0d3d7967c6a994e7765661",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\npub struct Alert04 {\n    key: Key,\n}\n\ncomponent!(Alert04);\nndekoui_gpui::default_new!(Alert04);\n\n#[allow(dead_code)]\nimpl Alert04 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Alert04 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(\n                Look::new()\n                    .bg(theme().destructive.opacity(0.1))\n                    .text_color(theme().destructive_ink)\n                    .ring(theme().hairline, theme().destructive.opacity(0.25))\n                    .flex()\n                    .items_start()\n                    .gap_3()\n                    .rounded(theme().radius_xl)\n                    .px_4()\n                    .py_2p5(),\n            )\n            .role(Role::Alert)\n            .child(\n                StatusOrb::new()\n                    .tone(StatusOrbTone::Error)\n                    .size(StatusOrbSize::Sm),\n            )\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .py_0p5()\n                            .text_size(px(13.0))\n                            .line_height(rems(1.25)),\n                    )\n                    .child(\"The export failed. Try again in a few minutes.\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "alert"
+  ]
+}

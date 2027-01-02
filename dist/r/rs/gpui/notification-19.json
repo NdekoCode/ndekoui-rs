@@ -1,0 +1,31 @@
+{
+  "name": "notification-19",
+  "type": "registry:component",
+  "title": "Error toast with retry",
+  "description": "A failed send whose retry turns the toast into loading, then success.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/notification/notification_19.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/notification_19.rs",
+      "sha256": "092ed7c5058ccca2236957ed6dd9f5074ea70d623221e7b28f0c759b25ec5b43",
+      "content": "use ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::time::wait_ms;\nuse ndekoui_gpui::toast;\nuse ndekoui_gpui::toast::{PromiseToasts, ToastAction, ToastOptions};\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nconst RETRY_DURATION_MS: u64 = 1200;\n\nasync fn wait_for_retry() -> Result<(), ()> {\n    wait_ms(RETRY_DURATION_MS).await;\n    Ok(())\n}\n\nfn retry_invite() {\n    let toasts = PromiseToasts::new()\n        .loading(\"Sending the invite again\")\n        .success(\"Invite sent to amara@example.com\")\n        .error(\"The invite could not be sent\");\n    toast::promise(wait_for_retry(), toasts);\n}\n\nfn show_failure() {\n    let try_again = ToastAction::new(\"Try again\", |_| retry_invite());\n    let options = ToastOptions::new()\n        .description(\"The server did not answer. Check your connection, then try again.\")\n        .action(try_again);\n    toast::error(\"We could not send the invite\", options);\n}\n\npub struct Notification19 {\n    key: Key,\n}\n\ncomponent!(Notification19);\nndekoui_gpui::default_new!(Notification19);\n\n#[allow(dead_code)]\nimpl Notification19 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Notification19 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .variant(ButtonVariant::Outline)\n            .on_click(move |_| show_failure())\n            .child(\"Show error toast\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "notification"
+  ]
+}

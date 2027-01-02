@@ -1,0 +1,39 @@
+{
+  "name": "radio-05",
+  "type": "registry:component",
+  "title": "Radio with field",
+  "description": "Picking the first option opens a field below it and focuses it.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/collapsible.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/radio-group.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/radio/radio_05.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_05.rs",
+      "sha256": "6c4dd170f42273067e68f7940ff64fb7c675edc348592e00afb81631e2091ba5",
+      "content": "use gpui::FocusHandle;\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::collapsible::{Collapsible, CollapsibleContent};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\npub struct Radio05 {\n    key: Key,\n}\n\ncomponent!(Radio05);\nndekoui_gpui::default_new!(Radio05);\n\n#[allow(dead_code)]\nimpl Radio05 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Radio05 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let delivery = use_signal(window, cx, || \"home\".to_string());\n        let id = use_id(window, cx);\n        let pickup_id = format!(\"{id}-pickup\");\n        let home_id = format!(\"{id}-home\");\n        let panel_id = format!(\"{id}-panel\");\n        let is_pickup = delivery() == \"pickup\";\n        let input_ref = use_signal(window, cx, || None::<FocusHandle>);\n        use_effect(window, cx, {\n            let delivery = delivery.clone();\n            let input_ref = input_ref.clone();\n            move || {\n                let is_pickup = delivery() == \"pickup\";\n                if is_pickup && let Some(element) = input_ref() {\n                    spawn(async move {\n                        control::focus(&element);\n                    });\n                }\n            }\n        });\n        RadioGroup::new()\n            .look(Look::new().w_full().gap_6())\n            .value(delivery())\n            .on_value_change(move |value: String| delivery.set(value))\n            .aria_label(\"Delivery\")\n            .child(\n                div()\n                    .look(Look::new().flex().items_start().gap_2())\n                    .child(RadioGroupItem::new().value(\"pickup\").id(pickup_id.clone()))\n                    .child(\n                        div()\n                            .look(Look::new().flex_grow_1())\n                            .child(\n                                div()\n                                    .look(Look::new().grid().gap_1p5())\n                                    .child(\n                                        Label::new()\n                                            .r#for(pickup_id)\n                                            .child(\"Deliver to a pickup point\"),\n                                    )\n                                    .child(\n                                        div()\n                                            .look(\n                                                Look::new()\n                                                    .text_color(theme().muted_foreground)\n                                                    .text_xs()\n                                                    .line_height(rems(1.0)),\n                                            )\n                                            .child(\"Collect the parcel from a shop near you.\"),\n                                    ),\n                            )\n                            .child(\n                                Collapsible::new().open(is_pickup).child(\n                                    CollapsibleContent::new()\n                                        .look(Look::new().mx_neg_1().px_1())\n                                        .id(panel_id)\n                                        .keep_mounted(true)\n                                        .child(\n                                            div().look(Look::new().pt_3().pb_1()).child(\n                                                Input::new()\n                                                    .on_mounted(move |event: FocusHandle| {\n                                                        input_ref.set(Some(event))\n                                                    })\n                                                    .placeholder(\"Postcode\")\n                                                    .aria_label(\"Postcode of the pickup point\"),\n                                            ),\n                                        ),\n                                ),\n                            ),\n                    ),\n            )\n            .child(\n                div()\n                    .look(Look::new().flex().items_start().gap_2())\n                    .child(RadioGroupItem::new().value(\"home\").id(home_id.clone()))\n                    .child(\n                        div()\n                            .look(Look::new().grid().flex_grow_1().gap_1p5())\n                            .child(Label::new().r#for(home_id).child(\"Deliver to my address\"))\n                            .child(\n                                div()\n                                    .look(\n                                        Look::new()\n                                            .text_color(theme().muted_foreground)\n                                            .text_xs()\n                                            .line_height(rems(1.0)),\n                                    )\n                                    .child(\"The courier brings it to your door.\"),\n                            ),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

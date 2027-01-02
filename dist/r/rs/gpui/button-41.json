@@ -1,0 +1,32 @@
+{
+  "name": "button-41",
+  "type": "registry:component",
+  "title": "Previous button",
+  "description": "A primary pill with a tinted cap holding the back chevron.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_41.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_41.rs",
+      "sha256": "c446ae6c96992c1a74825f5972766757a4e412c5e264596ed473ae705b0c3ed5",
+      "content": "use ndekoui_gpui::icons::ChevronLeftIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::Button;\n\npub struct Button41 {\n    key: Key,\n}\n\ncomponent!(Button41);\nndekoui_gpui::default_new!(Button41);\n\n#[allow(dead_code)]\nimpl Button41 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button41 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .look(Look::new().pl_11())\n            .child(\"Previous\")\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .bg(theme().primary_foreground.opacity(0.15))\n                            .pointer_events_none()\n                            .absolute()\n                            .top_0()\n                            .bottom_0()\n                            .left_0()\n                            .flex()\n                            .w_8()\n                            .items_center()\n                            .justify_center()\n                            .rounded_l(theme().radius_md),\n                    )\n                    .child(ChevronLeftIcon::new().look(Look::new().opacity(0.6))),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

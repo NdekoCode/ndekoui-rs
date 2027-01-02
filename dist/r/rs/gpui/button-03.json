@@ -1,0 +1,31 @@
+{
+  "name": "button-03",
+  "type": "registry:component",
+  "title": "Large button",
+  "description": "The lg pill for the call to action of a page or a dialog.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_03.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_03.rs",
+      "sha256": "05c7e4d70590a5efe65f8b75b3fab2e70e79038c0486123a89996154a71b0c36",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\npub struct Button03 {\n    key: Key,\n}\n\ncomponent!(Button03);\nndekoui_gpui::default_new!(Button03);\n\n#[allow(dead_code)]\nimpl Button03 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button03 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new().size(ButtonSize::Lg).child(\"Get started\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "motion-border-trail",
+  "type": "registry:component",
+  "title": "Border trail",
+  "description": "An effect that creates animated border trails around elements on interaction.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/motion-border-beam.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/core/border_trail.rs",
+      "type": "registry:component",
+      "target": "src/components/core/border_trail.rs",
+      "sha256": "95e4789eb8444983dc65dceabb24c11c57368fca0f41136f582f1b9c6b07b65e",
+      "content": "use gpui::{Background, Bounds, Fill, Pixels, canvas};\nuse ndekoui_gpui::look::parent_radius;\nuse ndekoui_gpui::motion::CubicBezier;\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::time::now_ms;\n\nuse crate::components::core::border_beam::Outline;\n\nconst MS_PER_SECOND: f64 = 1000.0;\n\nconst LINE_WIDTH: f32 = 1.0;\n\n#[derive(Clone, Copy, Debug, PartialEq)]\npub struct BorderTrailTransition {\n    pub duration: f64,\n    pub ease: CubicBezier,\n    pub repeat: Option<u32>,\n}\n\nconst DEFAULT_TRANSITION: BorderTrailTransition = BorderTrailTransition {\n    duration: 5.0,\n    ease: CubicBezier::new(0.0, 0.0, 1.0, 1.0),\n    repeat: None,\n};\n\n#[derive(Default)]\nstruct Lap {\n    started_at: Option<f64>,\n    is_told: bool,\n}\n\n/// Where the trail is on its lap, and whether it still runs.\nfn progress_of(transition: &BorderTrailTransition, started_at: f64) -> (f32, bool) {\n    let elapsed = now_ms() - started_at;\n    let laps = elapsed / (transition.duration * MS_PER_SECOND);\n    let last_lap = transition.repeat.map(|repeat| f64::from(repeat) + 1.0);\n    let is_over = last_lap.is_some_and(|last_lap| laps >= last_lap);\n    if is_over {\n        return (1.0, false);\n    }\n    let share = transition.ease.ease(laps.rem_euclid(1.0));\n    (share as f32, true)\n}\n\n/// The middle of the border, whose outer edge is the edge of the box.\nfn track_of(bounds: Bounds<Pixels>, radius: Pixels) -> Outline {\n    let inset = px(LINE_WIDTH / 2.0);\n    Outline::new(bounds.inset(inset), radius - inset)\n}\n\nfn paint_trail(track: Outline, share: f32, size: f32, fill: Background, window: &mut Window) {\n    let length = track.length();\n    let visible = size.min(length);\n    let start = share * length - visible / 2.0;\n    let line = track.line(start, visible, px(LINE_WIDTH));\n    if let Some(line) = line {\n        window.paint_path(line, fill);\n    }\n}\n\npub struct BorderTrail {\n    key: Key,\n    look: Look,\n    size: f64,\n    transition: BorderTrailTransition,\n    on_animation_complete: Option<Callback<()>>,\n    style: Look,\n}\n\ncomponent!(BorderTrail);\nndekoui_gpui::default_new!(BorderTrail);\n\nimpl BorderTrail {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            look: Look::new(),\n            size: 60.0,\n            transition: DEFAULT_TRANSITION,\n            on_animation_complete: None,\n            style: Look::new(),\n        }\n    }\n\n    /// Its background is the colour of the trail.\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n\n    pub fn size(mut self, size: f64) -> Self {\n        self.size = size;\n        self\n    }\n\n    pub fn transition(mut self, transition: BorderTrailTransition) -> Self {\n        self.transition = transition;\n        self\n    }\n\n    pub fn on_animation_complete(mut self, on_complete: impl Fn(()) + 'static) -> Self {\n        self.on_animation_complete = Some(Callback::new(on_complete));\n        self\n    }\n\n    pub fn style(mut self, style: Look) -> Self {\n        self.style = style;\n        self\n    }\n}\n\nfn fill_of(mut look: Look) -> Background {\n    let muted = Background::from(theme().muted_foreground);\n    let fill = look.style().background.take();\n    let Some(Fill::Color(fill)) = fill else {\n        return muted;\n    };\n    fill\n}\n\nimpl RenderOnce for BorderTrail {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_still = prefers_reduced_motion(cx);\n        let lap = use_hook(window, cx, || CopyValue::new(Lap::default()));\n        let radius = parent_radius();\n        let size = self.size as f32;\n        let transition = self.transition;\n        let on_complete = self.on_animation_complete;\n        let fill = fill_of(cn([self.look, self.style]));\n        let trail = canvas(\n            |_, _, _| {},\n            move |bounds, (), window, _cx| {\n                let started_at = lap.with_mut(|lap| *lap.started_at.get_or_insert_with(now_ms));\n                let (mut share, mut is_running) = progress_of(&transition, started_at);\n                if is_still {\n                    share = 0.0;\n                    is_running = false;\n                }\n                paint_trail(track_of(bounds, radius), share, size, fill, window);\n                let is_seen = window.content_mask().bounds.intersects(&bounds);\n                if is_running && is_seen {\n                    window.request_animation_frame();\n                }\n                let was_told = lap.peek().is_told;\n                let has_finished = !is_running && !was_told;\n                if !has_finished {\n                    return;\n                }\n                lap.with_mut(|lap| lap.is_told = true);\n                if let Some(on_complete) = &on_complete {\n                    on_complete.call(());\n                }\n            },\n        );\n        trail.absolute().inset_0().size_full()\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "dialog-03",
+  "type": "registry:component",
+  "title": "Scrollable dialog",
+  "description": "A long FAQ that scrolls with the native scrollbar.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dialog.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/dialog/dialog_03.rs",
+      "type": "registry:component",
+      "target": "src/components/dialog/dialog_03.rs",
+      "sha256": "4f4eb9bb5368936a9ce022f947085e6e1d9e42491e3cb763f41f540af7c25ffd",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dialog::{\n    DescriptionElement, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter,\n    DialogHeader, DialogTitle, DialogTrigger,\n};\n\n#[derive(Clone)]\nstruct FaqItem {\n    question: &'static str,\n    answer: &'static str,\n}\n\nconst FAQ_ITEMS: [FaqItem; 9] = [\n    FaqItem {\n        question: \"Creating an account\",\n        answer: \"Sign up with your work email and open the link we send you. You can also join with Google if your company uses it.\",\n    },\n    FaqItem {\n        question: \"Resetting your password\",\n        answer: \"Choose Forgot password on the sign-in page and follow the link in the email. The link works for 30 minutes.\",\n    },\n    FaqItem {\n        question: \"Plans and billing\",\n        answer: \"The Free plan covers up to 3 projects. The Team plan adds unlimited projects, guests and version history, billed per member each month.\",\n    },\n    FaqItem {\n        question: \"Getting help\",\n        answer: \"Write to support from the help menu at any time. We answer within one business day.\",\n    },\n    FaqItem {\n        question: \"Keeping your data safe\",\n        answer: \"Data is encrypted in transit and at rest. Admins can require single sign-on and see a log of every sign-in.\",\n    },\n    FaqItem {\n        question: \"Supported devices\",\n        answer: \"The web app runs in any current browser. Desktop apps exist for macOS and Windows, mobile apps for iOS and Android.\",\n    },\n    FaqItem {\n        question: \"Cancelling a subscription\",\n        answer: \"Cancel from Settings, then Billing. Your workspace stays on the paid plan until the end of the period you paid for.\",\n    },\n    FaqItem {\n        question: \"Payment methods\",\n        answer: \"We accept major credit cards, and bank transfers for yearly plans. Invoices go to the billing email every month.\",\n    },\n    FaqItem {\n        question: \"Exporting your work\",\n        answer: \"Export any project as CSV or JSON from its settings. Exports include tasks, comments and links to attachments.\",\n    },\n];\n\npub struct Dialog03 {\n    key: Key,\n}\n\ncomponent!(Dialog03);\nndekoui_gpui::default_new!(Dialog03);\n\n#[allow(dead_code)]\nimpl Dialog03 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Dialog03 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);\n        let look_2 = button_variants(ButtonVariant::Default, ButtonSize::Lg);\n        Dialog::new()\n            .child(DialogTrigger::new().look(look).child(\"Open FAQ\"))\n            .child(\n                DialogContent::new()\n                    .look(Look::new().max_h(px(640.0).min(vh(80.0))))\n                    .show_close_button(false)\n                    .child(\n                        DialogHeader::new()\n                            .look(Look::new().pr_0())\n                            .child(DialogTitle::new().child(\"Frequently asked questions\")),\n                    )\n                    .child(\n                        DialogDescription::new()\n                            .look(\n                                Look::new()\n                                    .flex()\n                                    .flex_col()\n                                    .gap_4()\n                                    .line_height(relative(1.625)),\n                            )\n                            .element(DescriptionElement::Div)\n                            .children(FAQ_ITEMS.iter().map(|item| {\n                                div()\n                                    .id(item.question)\n                                    .look(Look::new().flex().flex_col().gap_1())\n                                    .child(\n                                        div()\n                                            .look(\n                                                Look::new()\n                                                    .text_color(theme().foreground)\n                                                    .font_weight(FontWeight::MEDIUM),\n                                            )\n                                            .child(item.question),\n                                    )\n                                    .child(div().child(item.answer))\n                            })),\n                    )\n                    .child(\n                        DialogFooter::new()\n                            .child(\n                                Button::new()\n                                    .variant(ButtonVariant::Outline)\n                                    .size(ButtonSize::Lg)\n                                    .href(\"#\")\n                                    .child(\"Contact support\"),\n                            )\n                            .child(DialogClose::new().look(look_2).child(\"Close\")),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dialog"
+  ]
+}

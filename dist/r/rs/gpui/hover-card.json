@@ -1,0 +1,37 @@
+{
+  "name": "hover-card",
+  "type": "registry:ui",
+  "title": "Hover Card",
+  "description": "A raised card that previews a link after a short pause.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/tooltip.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/hover_card.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/hover_card.rs",
+      "sha256": "4335c3c672e7e9bb61eaf6d2420191c6ab23ea942fda9f39c5e38872f46c0688",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of the parts\")]\n\nuse gpui::ClickEvent;\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::preview_card::{\n    PreviewCardPopup, PreviewCardPortal, PreviewCardPositioner, PreviewCardStore,\n    PreviewCardTrigger,\n};\n\npub use ndekoui_gpui::popup::OpenChangeReason;\npub use ndekoui_gpui::position::{Align, Side};\npub use ndekoui_gpui::preview_card::PreviewCardRoot as HoverCard;\n\nuse crate::components::lib::recipes::popup_motion;\nuse crate::components::ui::tooltip::PopupArrow;\n\nndekoui_gpui::control! {\n    HoverCardTrigger as \"hover-card-trigger\" {\n        options {\n            delay: u32,\n            close_delay: u32,\n        }\n        texts { href }\n        events { on_click(ClickEvent) }\n    }\n}\n\nimpl RenderOnce for HoverCardTrigger {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        PreviewCardTrigger::new()\n            .attributes(self.attributes)\n            .look(self.look)\n            .when_some(self.delay, PreviewCardTrigger::delay)\n            .when_some(self.close_delay, PreviewCardTrigger::close_delay)\n            .when_some(self.href, PreviewCardTrigger::href)\n            .when_some(self.on_click, |trigger, on_click| {\n                trigger.on_click(move |event| on_click.call(event))\n            })\n            .children(self.children)\n    }\n}\n\nfn hover_card_popup() -> Look {\n    Look::new()\n        .surface_raised()\n        .relative()\n        .w_64()\n        .rounded(theme().radius_xl)\n        .p_4()\n        .text_size(px(13.0))\n}\n\nndekoui_gpui::control! {\n    HoverCardContent as \"hover-card-content\" {\n        props {\n            side: Side = Side::Bottom,\n            side_offset: f64 = 6.0,\n            align: Align = Align::Center,\n            align_offset: f64 = 0.0,\n            show_arrow: bool = false,\n        }\n    }\n}\n\nimpl RenderOnce for HoverCardContent {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let layer = use_context::<PreviewCardStore>(window, cx).intent.layer;\n        let popup = PreviewCardPopup::new()\n            .attributes(self.attributes)\n            .look(cn([hover_card_popup(), popup_motion(), self.look]))\n            .children(self.children)\n            .when(self.show_arrow, |popup| {\n                popup.child(PopupArrow::new(layer, |_| theme().popover))\n            });\n        let positioner = PreviewCardPositioner::new()\n            .side(self.side)\n            .side_offset(self.side_offset)\n            .align(self.align)\n            .align_offset(self.align_offset)\n            .child(popup);\n        PreviewCardPortal::new().child(positioner)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "name": "timeline-03",
+  "type": "registry:component",
+  "title": "Timeline with dates",
+  "description": "A date above each title and description, and each step says whether it is done, in progress or to come.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/timeline.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/timeline/timeline_03.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/timeline_03.rs",
+      "sha256": "6df626f491ccbed8f06d9cd5618e5abdde9c327eb6f1e27aae9b0ba574dbbdab",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::timeline::{\n    Timeline, TimelineContent, TimelineDate, TimelineHeader, TimelineIndicator, TimelineItem,\n    TimelineSeparator, TimelineTitle,\n};\n\nuse super::parts::dates::day_label_of;\nuse super::parts::step_state::{StepStateNote, current_step_of, step_state_of};\n\n#[derive(Clone)]\nstruct ClaimStep {\n    day: &'static str,\n    title: &'static str,\n    detail: &'static str,\n}\n\nconst CLAIM: [ClaimStep; 4] = [\n    ClaimStep {\n        day: \"2026-10-28\",\n        title: \"Claim opened\",\n        detail: \"Pinecrest reported two crushed cartons on delivery CF-48213 and sent six photos.\",\n    },\n    ClaimStep {\n        day: \"2026-10-30\",\n        title: \"Carrier statement\",\n        detail: \"The driver and the depot scan both show the pallet leaving Leeds intact.\",\n    },\n    ClaimStep {\n        day: \"2026-11-04\",\n        title: \"Damage assessed\",\n        detail: \"An assessor valued the loss at 412.60 EUR, inside the cover of the shipment.\",\n    },\n    ClaimStep {\n        day: \"2026-11-13\",\n        title: \"Payout\",\n        detail: \"The amount is paid to the account on file once Pinecrest signs the settlement.\",\n    },\n];\n\nconst DONE_COUNT: u32 = 3;\n\nfn claim_step_of(claim_step: &'static ClaimStep, step: u32) -> AnyElement {\n    let state = step_state_of(step, DONE_COUNT);\n    let current = current_step_of(state);\n    let day_label = day_label_of(claim_step.day);\n    TimelineItem::new()\n        .key(claim_step.day)\n        .step(step)\n        .role(Role::ListItem)\n        .when_some(current, |parent, text| parent.aria_current(text))\n        .child(\n            TimelineHeader::new()\n                .child(TimelineIndicator::new())\n                .child(TimelineSeparator::new())\n                .child(TimelineDate::new().child(day_label))\n                .child(\n                    TimelineTitle::new()\n                        .child(claim_step.title)\n                        .child(StepStateNote::new(state)),\n                ),\n        )\n        .child(TimelineContent::new().child(claim_step.detail))\n        .into_any_element()\n}\n\npub struct Timeline03 {\n    key: Key,\n}\n\ncomponent!(Timeline03);\nndekoui_gpui::default_new!(Timeline03);\n\n#[allow(dead_code)]\nimpl Timeline03 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Timeline03 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Timeline::new()\n            .default_value(DONE_COUNT)\n            .role(Role::List)\n            .aria_label(\"Calder Freight claim CF-48213\")\n            .children(\n                CLAIM\n                    .iter()\n                    .zip(1u32..)\n                    .map(|(claim_step, step)| claim_step_of(claim_step, step)),\n            )\n    }\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/timeline/parts/dates.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/parts/dates.rs",
+      "sha256": "b2f1dcb04faa696f2aa62491c758a3e8bfa586167c24ba7dcc81d54959ebb539",
+      "content": "use ndekoui_gpui::date::CalendarDate;\n\nconst NOW: &str = \"2026-11-12T15:00:00\";\n\nconst MINUTES_PER_HOUR: i64 = 60;\n\nconst MINUTES_PER_DAY: i64 = 1440;\n\nconst MONTH_NAMES: [&str; 12] = [\n    \"January\",\n    \"February\",\n    \"March\",\n    \"April\",\n    \"May\",\n    \"June\",\n    \"July\",\n    \"August\",\n    \"September\",\n    \"October\",\n    \"November\",\n    \"December\",\n];\n\nfn day_of(iso: &str) -> Option<CalendarDate> {\n    let day_text = iso.get(..10)?;\n    CalendarDate::parse_iso(day_text)\n}\n\nfn month_name_of(day: CalendarDate) -> &'static str {\n    let index = day.month() - 1;\n    MONTH_NAMES[index as usize]\n}\n\nfn clock_of(iso: &str) -> &str {\n    let clock = iso.get(11..16);\n    clock.unwrap_or_default()\n}\n\nfn minute_of_day(iso: &str) -> i64 {\n    let hours_text = iso.get(11..13).unwrap_or_default();\n    let minutes_text = iso.get(14..16).unwrap_or_default();\n    let hours: i64 = hours_text.parse().unwrap_or_default();\n    let minutes: i64 = minutes_text.parse().unwrap_or_default();\n    hours * MINUTES_PER_HOUR + minutes\n}\n\npub fn day_label_of(iso_day: &str) -> String {\n    let Some(day) = day_of(iso_day) else {\n        return iso_day.to_string();\n    };\n    let month_name = month_name_of(day);\n    let short_month = &month_name[..3];\n    let day_number = day.day();\n    let year = day.year();\n    format!(\"{short_month} {day_number}, {year}\")\n}\n\npub fn stamp_label_of(iso_time: &str) -> String {\n    let Some(day) = day_of(iso_time) else {\n        return iso_time.to_string();\n    };\n    let month_name = month_name_of(day);\n    let day_number = day.day();\n    let year = day.year();\n    let clock = clock_of(iso_time);\n    format!(\"{month_name} {day_number}, {year} at {clock}\")\n}\n\nfn minutes_between(earlier: &str, later: &str) -> i64 {\n    let Some(earlier_day) = day_of(earlier) else {\n        return 0;\n    };\n    let Some(later_day) = day_of(later) else {\n        return 0;\n    };\n    let days = later_day.days_since(earlier_day);\n    let day_minutes = days * MINUTES_PER_DAY;\n    let later_minute = minute_of_day(later);\n    let earlier_minute = minute_of_day(earlier);\n    let clock_minutes = later_minute - earlier_minute;\n    day_minutes + clock_minutes\n}\n\nfn ago_of(count: i64, unit: &str) -> String {\n    if count == 1 {\n        return format!(\"1 {unit} ago\");\n    }\n    format!(\"{count} {unit}s ago\")\n}\n\npub fn ago_label_of(iso_time: &str) -> String {\n    let minutes = minutes_between(iso_time, NOW);\n    if minutes < 1 {\n        return \"Just now\".to_string();\n    }\n    if minutes < MINUTES_PER_HOUR {\n        return ago_of(minutes, \"minute\");\n    }\n    if minutes < MINUTES_PER_DAY {\n        let hours = minutes / MINUTES_PER_HOUR;\n        return ago_of(hours, \"hour\");\n    }\n    let days = minutes / MINUTES_PER_DAY;\n    ago_of(days, \"day\")\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/timeline/parts/step_state.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/parts/step_state.rs",
+      "sha256": "7a6d5bb545526f31042391ecd3c7906246a9cd7bca7728cf6b21070842bab3e0",
+      "content": "use ndekoui_gpui::prelude::*;\n\n#[derive(Clone, Copy, PartialEq)]\npub enum StepState {\n    Done,\n    Current,\n    Ahead,\n}\n\nfn state_word_of(state: StepState) -> &'static str {\n    match state {\n        StepState::Done => \"done\",\n        StepState::Current => \"in progress\",\n        StepState::Ahead => \"to come\",\n    }\n}\n\npub fn step_state_of(step: u32, done_count: u32) -> StepState {\n    if step <= done_count {\n        return StepState::Done;\n    }\n    if step == done_count + 1 {\n        return StepState::Current;\n    }\n    StepState::Ahead\n}\n\npub fn current_step_of(state: StepState) -> Option<&'static str> {\n    if state == StepState::Current {\n        return Some(\"step\");\n    }\n    None\n}\n\npub struct StepStateNote {\n    key: Key,\n    state: StepState,\n}\n\ncomponent!(StepStateNote);\n\n#[allow(dead_code)]\nimpl StepStateNote {\n    #[track_caller]\n    pub fn new(state: StepState) -> Self {\n        Self {\n            key: Key::here(),\n            state,\n        }\n    }\n}\n\nimpl RenderOnce for StepStateNote {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let Self { state, .. } = self;\n\n        let word = state_word_of(state);\n        div().look(Look::new().sr_only()).child(format!(\", {word}\"))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "timeline"
+  ]
+}

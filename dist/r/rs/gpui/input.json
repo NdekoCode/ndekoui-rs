@@ -1,0 +1,42 @@
+{
+  "name": "input",
+  "type": "registry:ui",
+  "title": "Input",
+  "description": "A text field on the shared control recipe.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "gpui-base",
+      "version": "=1.2.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/input.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/input.rs",
+      "sha256": "86806b12de348ba48302ffd9ef0bc87bfd020b8bc96f3edc3b8c2bff1b9c0dc0",
+      "content": "use gpui::{ClickEvent, FocusHandle, KeyDownEvent};\nuse gpui_base::input::InputMode;\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::field_scope::mark_field;\nuse ndekoui_gpui::html;\nuse ndekoui_gpui::html::PointerEvent;\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::text_field::{\n    FormEvent, TextKind, TextSettings, focus_act, paint_text, use_text_field,\n};\n\nuse crate::components::lib::recipes::{ControlSize, control_recipe};\nuse crate::components::ui::label::use_labelled;\n\ncontrol! {\n    Input as \"input\" {\n        props {\n            size: ControlSize = ControlSize::default(),\n            disabled: bool = false,\n            readonly: bool = false,\n            required: bool = false,\n        }\n        texts { value, default_value, placeholder, r#type }\n        events {\n            on_value_change(String),\n            on_input(FormEvent),\n            on_change(FormEvent),\n            on_focus(()),\n            on_blur(()),\n            on_key_down(KeyDownEvent),\n            on_key_up(KeyDownEvent),\n            on_click(ClickEvent),\n            on_pointer_down(PointerEvent),\n            on_mounted(FocusHandle),\n        }\n        numbers { maxlength }\n    }\n}\n\nimpl RenderOnce for Input {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let name = self.attributes.name();\n        let kind = self.r#type.as_deref().map(TextKind::named);\n        let max_length = self.maxlength.map(|most| most as usize);\n        let settings = TextSettings {\n            value: self.value,\n            default_value: self.default_value,\n            placeholder: self.placeholder.unwrap_or_default(),\n            wraps_placeholder: false,\n            label: self.attributes.label(),\n            name: name.clone(),\n            role: self.attributes.chosen_role(),\n            kind: kind.unwrap_or_default(),\n            is_disabled: self.disabled,\n            is_readonly: self.readonly,\n            is_required: self.required,\n            is_outside_field: false,\n            max_length,\n            on_value_change: self.on_value_change,\n            on_input: self.on_input,\n            on_change: self.on_change,\n            on_focus: self.on_focus,\n            on_blur: self.on_blur,\n            on_key_down: self.on_key_down,\n            on_mounted: self.on_mounted,\n        };\n        let text = use_text_field::<InputMode>(window, cx, settings);\n        text.answer_to(self.attributes.names());\n        let take_focus = focus_act(&text.focus);\n        if let Some(name) = name {\n            let take_focus = take_focus.clone();\n            use_labelled(window, cx, name, move |window, cx| take_focus(window, cx));\n        }\n        let row = Look::new().flex().items_center().cursor_text();\n        let look = cn([control_recipe(), row, self.size.look(), self.look]);\n        paint_text(&text.state, &look, cx);\n        let is_disabled = text.field.disabled;\n        let is_focused = text.focus.is_focused(window);\n        let element = mark_field(self.attributes.silent().draw(look), text.field);\n        let editor = div()\n            .look(Look::new().flex_1().min_w_0())\n            .child(TypedText::new(text.state));\n        element\n            .data(\"readonly\", self.readonly)\n            .data(\"focus\", is_focused)\n            .data(\"focus-visible\", is_focused)\n            .when_some(self.on_key_up, |element, on_key_up| {\n                element.on_key_up(move |event, window, cx| {\n                    control::handle(window, cx, || on_key_up.call(html::let_go(event)));\n                })\n            })\n            .when_some(self.on_click, |element, on_click| {\n                element.on_click(move |event, window, cx| {\n                    control::handle(window, cx, || on_click.call(event.clone()));\n                })\n            })\n            .on_mouse_down(MouseButton::Left, move |event, window, cx| {\n                if let Some(on_pointer_down) = &self.on_pointer_down {\n                    control::handle(window, cx, || {\n                        on_pointer_down.call(PointerEvent::pressed(event))\n                    });\n                }\n                let is_taken = window.default_prevented();\n                if is_taken || is_disabled {\n                    return;\n                }\n                window.prevent_default();\n                take_focus(window, cx);\n            })\n            .child(editor)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

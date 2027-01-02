@@ -1,0 +1,39 @@
+{
+  "name": "alert-10",
+  "type": "registry:component",
+  "title": "Tinted warning alert with link",
+  "description": "A warning on its soft pair with a link that leads to the fix.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/status-orb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/alert/alert_10.rs",
+      "type": "registry:component",
+      "target": "src/components/alert/alert_10.rs",
+      "sha256": "4448349c107bb0940cc96901c7c4b927434b691842031f807d8a5f4d1014c033",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::html;\nuse ndekoui_gpui::icons::ArrowRightIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::recipes::focus_ring;\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\npub struct Alert10 {\n    key: Key,\n}\n\ncomponent!(Alert10);\nndekoui_gpui::default_new!(Alert10);\n\n#[allow(dead_code)]\nimpl Alert10 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Alert10 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = cn([\n            Look::new()\n                .group(\"group\")\n                .flex()\n                .items_center()\n                .gap_1()\n                .rounded(theme().radius_sm)\n                .text_size(px(13.0))\n                .line_height(rems(1.25))\n                .font_weight(FontWeight::MEDIUM)\n                .whitespace_nowrap(),\n            focus_ring(),\n        ]);\n        div()\n            .look(\n                Look::new()\n                    .bg(theme().warning.opacity(0.1))\n                    .text_color(theme().warning_foreground)\n                    .ring(theme().hairline, theme().warning.opacity(0.25))\n                    .flex()\n                    .items_start()\n                    .gap_3()\n                    .rounded(theme().radius_xl)\n                    .px_4()\n                    .py_2p5(),\n            )\n            .role(Role::Alert)\n            .child(\n                StatusOrb::new()\n                    .tone(StatusOrbTone::Warning)\n                    .size(StatusOrbSize::Sm),\n            )\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .flex()\n                            .flex_grow_1()\n                            .justify_between()\n                            .gap_3()\n                            .py_0p5(),\n                    )\n                    .child(\n                        div()\n                            .look(Look::new().text_size(px(13.0)).line_height(rems(1.25)))\n                            .child(\"Some details are missing from your profile.\"),\n                    )\n                    .child(\n                        html::anchor()\n                            .look(look)\n                            .href(\"#\")\n                            .child(\"Complete profile\")\n                            .child(\n                                ArrowRightIcon::new().look(\n                                    Look::new()\n                                        .size_4()\n                                        .opacity(0.6)\n                                        .transition(Moves::MOVE, 150, Curve::Default)\n                                        .group_hover(\"group\", |look| look.translate_x(rems(0.125))),\n                                ),\n                            ),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "alert"
+  ]
+}

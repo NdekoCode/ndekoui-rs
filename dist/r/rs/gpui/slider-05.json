@@ -1,0 +1,32 @@
+{
+  "name": "slider-05",
+  "type": "registry:component",
+  "title": "Slider with narrow thumb",
+  "description": "A tall, narrow brand thumb carved out of the surface.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/slider.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/slider/slider_05.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_05.rs",
+      "sha256": "dc83c5a4b640d52d31fbb141abd5731b55e52ec00f179bb463d9dd761282b7d2",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\nfn narrow_thumb_look() -> Look {\n    Look::new().descendants(\"*\", |look| {\n        look.when_data(\"index\", |look| {\n            look.h_6()\n                .w_2p5()\n                .rounded_full()\n                .border_3()\n                .border_color(theme().card)\n                .bg(theme().primary)\n                .shadow_none()\n        })\n    })\n}\n\npub struct Slider05 {\n    key: Key,\n}\n\ncomponent!(Slider05);\nndekoui_gpui::default_new!(Slider05);\n\n#[allow(dead_code)]\nimpl Slider05 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Slider05 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let default_value = vec![25.0];\n        let thumb_labels = vec![\"Blur radius\".to_string()];\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())\n            .child(Label::new().child(\"Blur radius\"))\n            .child(\n                Slider::new()\n                    .look(narrow_thumb_look())\n                    .default_value(default_value)\n                    .thumb_labels(thumb_labels),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

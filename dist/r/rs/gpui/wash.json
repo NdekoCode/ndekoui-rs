@@ -1,0 +1,30 @@
+{
+  "name": "wash",
+  "type": "registry:ui",
+  "title": "Wash",
+  "description": "Ink with grain behind the content of the one featured surface, or of what is live right now in the hue of its state.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/wash.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/wash.rs",
+      "sha256": "3d598659ece0eb261ad7995339698911c0a73af76c67bdc7701c77d61cb1eaef",
+      "content": "use ndekoui_gpui::prelude::*;\n\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum WashShape {\n    #[default]\n    Top,\n    Cover,\n    Bar,\n}\n\nimpl WashShape {\n    fn look(self, ink: Hsla) -> Look {\n        match self {\n            Self::Top => Look::new()\n                .grain_wash(ink)\n                .left_0()\n                .right_0()\n                .top_0()\n                .h(rems(11.0))\n                .max_h_full(),\n            Self::Cover => Look::new().grain_wash(ink).inset_0(),\n            Self::Bar => Look::new()\n                .grain_wash_at(ink, (0.0, 0.5), (0.24, 1.0))\n                .no_mask()\n                .mask_fade(Edge::Right, relative(0.0), relative(1.0))\n                .inset_0(),\n        }\n    }\n}\n\n/// Grained light at the back of a surface. It goes first among the children of the surface.\npub struct Wash {\n    key: Key,\n    color: Option<Hsla>,\n    shape: WashShape,\n    is_shown: bool,\n    look: Look,\n}\n\ncomponent!(Wash);\nndekoui_gpui::default_new!(Wash);\n\n#[allow(dead_code, reason = \"a project uses only some of them\")]\nimpl Wash {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            color: None,\n            shape: WashShape::default(),\n            is_shown: true,\n            look: Look::new(),\n        }\n    }\n\n    pub fn color(mut self, color: impl Into<Hsla>) -> Self {\n        self.color = Some(color.into());\n        self\n    }\n\n    pub fn shape(mut self, shape: WashShape) -> Self {\n        self.shape = shape;\n        self\n    }\n\n    pub fn is_shown(mut self, is_shown: bool) -> Self {\n        self.is_shown = is_shown;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for Wash {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let ink = self.color.unwrap_or(theme().primary);\n        let place = Look::new().absolute().rounded_inherit().z(-10);\n        div()\n            .look(cn([self.shape.look(ink), place, self.look]))\n            .data(\"hidden\", !self.is_shown)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "tabs-18",
+  "type": "registry:component",
+  "title": "Vertical underline tabs",
+  "description": "A primary line slides along the start edge of a tab column.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/tabs.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/tabs/tabs_18.rs",
+      "type": "registry:component",
+      "target": "src/components/tabs/tabs_18.rs",
+      "sha256": "db26a91b9d239ee6607a204ed69d164f441a8189b928f70cba3fda39a5c9b91a",
+      "content": "use ndekoui_gpui::Orientation;\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::tabs::{TabsIndicator as TabsIndicatorPrimitive, TabsList as TabsListPrimitive};\n\nuse crate::components::ui::tabs::{Tabs, TabsPanel, TabsTab};\n\n#[derive(Clone)]\nstruct Tab {\n    value: &'static str,\n    label: &'static str,\n    content: &'static str,\n}\n\nconst TABS: [Tab; 3] = [\n    Tab {\n        value: \"overview\",\n        label: \"Overview\",\n        content: \"Open tasks, recent activity and the next deadlines.\",\n    },\n    Tab {\n        value: \"projects\",\n        label: \"Projects\",\n        content: \"Three active projects, sorted by their latest update.\",\n    },\n    Tab {\n        value: \"packages\",\n        label: \"Packages\",\n        content: \"Packages published from this workspace, with their latest version.\",\n    },\n];\n\nfn indicator_look() -> Look {\n    Look::new()\n        .pointer_events_none()\n        .absolute()\n        .top_0()\n        .left_0()\n        .using(|look, vars| {\n            look.h(vars.px(\"active-tab-height\"))\n                .w_0p5()\n                .translate_y(vars.px(\"active-tab-top\"))\n        })\n        .rounded_full()\n        .bg(theme().primary)\n        .transition(Moves::MOVE | Moves::SIZE, 300, Curve::OutStrong)\n}\n\nfn panel_card_look() -> Look {\n    Look::new()\n        .flex_grow_1()\n        .rounded(theme().radius_xl)\n        .bg(theme().card)\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().border)\n}\n\npub struct Tabs18 {\n    key: Key,\n}\n\ncomponent!(Tabs18);\nndekoui_gpui::default_new!(Tabs18);\n\n#[allow(dead_code)]\nimpl Tabs18 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Tabs18 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Tabs::new()\n            .look(Look::new().w_full())\n            .default_value(\"overview\")\n            .orientation(Orientation::Vertical)\n            .child(\n                TabsListPrimitive::new()\n                    .look(\n                        Look::new()\n                            .hairline_l()\n                            .border_color(theme().border)\n                            .relative()\n                            .flex()\n                            .flex_col()\n                            .self_start(),\n                    )\n                    .children(TABS.iter().map(|tab| {\n                        TabsTab::new()\n                            .key(tab.value)\n                            .look(Look::new().h_8().w_full().justify_start().px_3())\n                            .value(tab.value)\n                            .child(tab.label)\n                    }))\n                    .child(TabsIndicatorPrimitive::new().look(indicator_look())),\n            )\n            .child(\n                div()\n                    .look(panel_card_look())\n                    .children(TABS.iter().map(|tab| {\n                        TabsPanel::new().key(tab.value).value(tab.value).child(\n                            div()\n                                .look(\n                                    Look::new()\n                                        .text_color(theme().muted_foreground)\n                                        .px_4()\n                                        .py_3()\n                                        .text_xs()\n                                        .line_height(rems(1.0)),\n                                )\n                                .child(tab.content),\n                        )\n                    })),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tabs"
+  ]
+}

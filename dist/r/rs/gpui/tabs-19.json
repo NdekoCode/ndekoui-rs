@@ -1,0 +1,32 @@
+{
+  "name": "tabs-19",
+  "type": "registry:component",
+  "title": "Vertical tabs with icons",
+  "description": "Icon rows that tint on hover, marked by a sliding primary line.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/tabs.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/tabs/tabs_19.rs",
+      "type": "registry:component",
+      "target": "src/components/tabs/tabs_19.rs",
+      "sha256": "8b14506cd95600c59453c531b213e3cd0b09307879c3b093de3dd49be1bc70d5",
+      "content": "use ndekoui_gpui::Orientation;\nuse ndekoui_gpui::icons::{BoxIcon, HouseIcon, Icon, PanelsTopLeftIcon};\nuse ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::tabs::{TabsIndicator as TabsIndicatorPrimitive, TabsList as TabsListPrimitive};\n\nuse crate::components::ui::tabs::{Tabs, TabsPanel, TabsTab};\n\nstruct Tab {\n    value: &'static str,\n    label: &'static str,\n    icon: Icon,\n    content: &'static str,\n}\n\nconst TABS: [Tab; 3] = [\n    Tab {\n        value: \"overview\",\n        label: \"Overview\",\n        icon: HouseIcon,\n        content: \"Open tasks, recent activity and the next deadlines.\",\n    },\n    Tab {\n        value: \"projects\",\n        label: \"Projects\",\n        icon: PanelsTopLeftIcon,\n        content: \"Three active projects, sorted by their latest update.\",\n    },\n    Tab {\n        value: \"packages\",\n        label: \"Packages\",\n        icon: BoxIcon,\n        content: \"Packages published from this workspace, with their latest version.\",\n    },\n];\n\nfn indicator_look() -> Look {\n    Look::new()\n        .pointer_events_none()\n        .absolute()\n        .top_0()\n        .left_0()\n        .using(|look, vars| {\n            look.h(vars.px(\"active-tab-height\"))\n                .w_0p5()\n                .translate_y(vars.px(\"active-tab-top\"))\n        })\n        .rounded_full()\n        .bg(theme().primary)\n        .transition(Moves::MOVE | Moves::SIZE, 300, Curve::OutStrong)\n}\n\nfn tab_look() -> Look {\n    Look::new()\n        .h_8()\n        .w_full()\n        .justify_start()\n        .rounded(theme().radius_md)\n        .px_2p5()\n        .hover(|look| look.bg(theme().foreground.opacity(0.05)))\n}\n\nfn panel_card_look() -> Look {\n    Look::new()\n        .flex_grow_1()\n        .rounded(theme().radius_xl)\n        .bg(theme().card)\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().border)\n}\n\npub struct Tabs19 {\n    key: Key,\n}\n\ncomponent!(Tabs19);\nndekoui_gpui::default_new!(Tabs19);\n\n#[allow(dead_code)]\nimpl Tabs19 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Tabs19 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Tabs::new()\n            .look(Look::new().w_full())\n            .default_value(\"overview\")\n            .orientation(Orientation::Vertical)\n            .child(\n                TabsListPrimitive::new()\n                    .look(\n                        Look::new()\n                            .relative()\n                            .flex()\n                            .flex_col()\n                            .gap_1()\n                            .self_start()\n                            .pl_1p5(),\n                    )\n                    .children(TABS.iter().map(|tab| {\n                        TabsTab::new()\n                            .key(tab.value)\n                            .look(tab_look())\n                            .value(tab.value)\n                            .child(\n                                (tab.icon)\n                                    .draw()\n                                    .look(Look::new().ml_neg_0p5().opacity(0.6))\n                                    .into_any_element(),\n                            )\n                            .child(tab.label)\n                    }))\n                    .child(TabsIndicatorPrimitive::new().look(indicator_look())),\n            )\n            .child(\n                div()\n                    .look(panel_card_look())\n                    .children(TABS.iter().map(|tab| {\n                        TabsPanel::new().key(tab.value).value(tab.value).child(\n                            div()\n                                .look(\n                                    Look::new()\n                                        .text_color(theme().muted_foreground)\n                                        .px_4()\n                                        .py_3()\n                                        .text_xs()\n                                        .line_height(rems(1.0)),\n                                )\n                                .child(tab.content),\n                        )\n                    })),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tabs"
+  ]
+}

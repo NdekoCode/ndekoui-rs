@@ -1,0 +1,52 @@
+{
+  "name": "image-cropper-03",
+  "type": "registry:component",
+  "title": "Wide cropper",
+  "description": "A crop area locked to a 16:9 ratio.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/cropper.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/image_cropper/image_cropper_03.rs",
+      "type": "registry:component",
+      "target": "src/components/image_cropper/image_cropper_03.rs",
+      "sha256": "7db583dab4d5280c2f369e1e7e583a18ba0657bd0d425921ad327636ed469d3d",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::cropper::{Cropper, CropperCropArea, CropperDescription, CropperImage};\n\nuse super::parts::placeholder_image::use_placeholder_image;\n\nconst ASPECT_RATIO: f64 = 16.0 / 9.0;\n\npub struct ImageCropper03 {\n    key: Key,\n}\n\ncomponent!(ImageCropper03);\nndekoui_gpui::default_new!(ImageCropper03);\n\n#[allow(dead_code)]\nimpl ImageCropper03 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for ImageCropper03 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let image = use_placeholder_image();\n\n        div().look(Look::new().w_full()).map(|parent| {\n            if let Some(image) = image {\n                return parent.child(\n                    Cropper::new()\n                        .look(Look::new().h_80())\n                        .image(image)\n                        .aspect_ratio(ASPECT_RATIO)\n                        .child(CropperDescription::new())\n                        .child(CropperImage::new())\n                        .child(CropperCropArea::new()),\n                );\n            }\n            parent.child(\n                div()\n                    .look(\n                        Look::new()\n                            .bg(theme().foreground.opacity(0.04))\n                            .h_80()\n                            .w_full()\n                            .rounded(theme().radius_xl),\n                    )\n                    .data(\"aria-hidden\", true),\n            )\n        })\n    }\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/image_cropper/parts/placeholder_image.rs",
+      "type": "registry:component",
+      "target": "src/components/image_cropper/parts/placeholder_image.rs",
+      "sha256": "f2d71330e652e400d6e78160ed67712d5f7cf71838f4b5dd5373fa26cfa2f37c",
+      "content": "use ndekoui_gpui::prelude::*;\n\n/// The picture to crop before someone picks one: two assets of the app, one for each theme.\npub fn use_placeholder_image() -> Option<String> {\n    let is_dark = theme().card.l < 0.5;\n    if is_dark {\n        return Some(\"images/crop-placeholder-dark.svg\".to_string());\n    }\n    Some(\"images/crop-placeholder.svg\".to_string())\n}\n"
+    },
+    {
+      "path": "registry/files/public/images/crop-placeholder.svg",
+      "type": "registry:file",
+      "target": "public/images/crop-placeholder.svg",
+      "sha256": "8e90919fe18e552edf6eea74ba5c0e7dd23a50500ef8cf7e38d126eb1593caba",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1200 800\" width=\"1200\" height=\"800\">\n  <defs>\n    <linearGradient id=\"wash\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"0\" x2=\"1200\" y2=\"800\">\n      <stop offset=\"0\" stop-color=\"#cc3d00\"/>\n      <stop offset=\"1\" stop-color=\"#0284c5\"/>\n    </linearGradient>\n  </defs>\n  <rect width=\"1200\" height=\"800\" fill=\"#ffffff\"/>\n  <rect width=\"1200\" height=\"800\" fill=\"url(#wash)\" fill-opacity=\"0.35\"/>\n  <circle cx=\"840\" cy=\"280\" r=\"150\" fill=\"#cc3d00\" fill-opacity=\"0.45\"/>\n  <circle cx=\"360\" cy=\"640\" r=\"260\" fill=\"#0284c5\" fill-opacity=\"0.3\"/>\n</svg>\n"
+    },
+    {
+      "path": "registry/files/public/images/crop-placeholder-dark.svg",
+      "type": "registry:file",
+      "target": "public/images/crop-placeholder-dark.svg",
+      "sha256": "bfa553d4cbde5fbe8db03e322b8a033c2300ff6db67342540710c30bb72b9133",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1200 800\" width=\"1200\" height=\"800\">\n  <defs>\n    <linearGradient id=\"wash\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"0\" x2=\"1200\" y2=\"800\">\n      <stop offset=\"0\" stop-color=\"#cc3d00\"/>\n      <stop offset=\"1\" stop-color=\"#3abff8\"/>\n    </linearGradient>\n  </defs>\n  <rect width=\"1200\" height=\"800\" fill=\"#18181b\"/>\n  <rect width=\"1200\" height=\"800\" fill=\"url(#wash)\" fill-opacity=\"0.35\"/>\n  <circle cx=\"840\" cy=\"280\" r=\"150\" fill=\"#cc3d00\" fill-opacity=\"0.45\"/>\n  <circle cx=\"360\" cy=\"640\" r=\"260\" fill=\"#3abff8\" fill-opacity=\"0.3\"/>\n</svg>\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "image-cropper"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "alert-11",
+  "type": "registry:component",
+  "title": "Error alert with list",
+  "description": "A card that lists the password rules still unmet.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/status-orb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/alert/alert_11.rs",
+      "type": "registry:component",
+      "target": "src/components/alert/alert_11.rs",
+      "sha256": "6a82fc35d59514cba8c0ab7ecc4feea966517531189b5147fed2565c6b5b0a5b",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\nfn requirement(text: &'static str) -> impl IntoElement {\n    let dot = Look::new()\n        .absolute()\n        .left_0()\n        .top_2()\n        .size_1()\n        .rounded_full()\n        .using(|look, vars| look.bg(vars.current()));\n    div()\n        .look(Look::new().relative().pl(px(18.0)))\n        .child(div().look(dot))\n        .child(text)\n}\n\npub struct Alert11 {\n    key: Key,\n}\n\ncomponent!(Alert11);\nndekoui_gpui::default_new!(Alert11);\n\n#[allow(dead_code)]\nimpl Alert11 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Alert11 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(\n                Look::new()\n                    .bg(theme().card)\n                    .ring(theme().hairline, theme().border)\n                    .flex()\n                    .items_start()\n                    .gap_3()\n                    .rounded(theme().radius_xl)\n                    .px_4()\n                    .py_3()\n                    .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04))\n                        .blur_radius(px(2.0))]),\n            )\n            .role(Role::Alert)\n            .child(\n                StatusOrb::new()\n                    .tone(StatusOrbTone::Error)\n                    .size(StatusOrbSize::Sm),\n            )\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .flex()\n                            .flex_grow_1()\n                            .flex_col()\n                            .gap_1()\n                            .py_0p5()\n                            .text_size(px(13.0))\n                            .line_height(rems(1.25)),\n                    )\n                    .child(\n                        div()\n                            .look(Look::new().font_weight(FontWeight::MEDIUM))\n                            .child(\"Password does not meet the requirements:\"),\n                    )\n                    .child(\n                        div()\n                            .look(Look::new().text_color(theme().muted_foreground))\n                            .role(Role::List)\n                            .child(requirement(\"At least 8 characters\"))\n                            .child(requirement(\"At least one special character\")),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "alert"
+  ]
+}

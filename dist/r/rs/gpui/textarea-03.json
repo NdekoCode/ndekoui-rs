@@ -1,0 +1,32 @@
+{
+  "name": "textarea-03",
+  "type": "registry:component",
+  "title": "Textarea with hint",
+  "description": "A field with a short hint below, read out with the field.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/textarea.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/textarea/textarea_03.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_03.rs",
+      "sha256": "eb7bef75c0851ced3b83bcea8d5e065ed3ffde96f26b94fc447c4411a2dee022",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\npub struct Textarea03 {\n    key: Key,\n}\n\ncomponent!(Textarea03);\nndekoui_gpui::default_new!(Textarea03);\n\n#[allow(dead_code)]\nimpl Textarea03 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Textarea03 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Bug report\"))\n            .child(\n                Textarea::new()\n                    .id(id)\n                    .placeholder(\"What did you expect, and what happened instead?\"),\n            )\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .text_color(theme().muted_foreground)\n                            .text_xs()\n                            .line_height(rems(1.0)),\n                    )\n                    .child(\"Steps to reproduce help us fix it faster.\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

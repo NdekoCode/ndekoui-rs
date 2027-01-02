@@ -1,0 +1,32 @@
+{
+  "name": "textarea-18",
+  "type": "registry:component",
+  "title": "Read-only textarea",
+  "description": "A flat, tinted field whose text can be read and copied.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/textarea.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/textarea/textarea_18.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_18.rs",
+      "sha256": "4fcfb3532cdd9eab7e7f3f0275c4917bb5dfc81d7ed55405ba4f847bfbb59e4b",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\nfn read_only_look() -> Look {\n    Look::new()\n        .when_data(\"readonly\", |look| {\n            look.bg(theme().foreground.opacity(0.03)).shadow_none()\n        })\n        .dark(|look| look.when_data(\"readonly\", |look| look.bg(theme().foreground.opacity(0.02))))\n}\n\npub struct Textarea18 {\n    key: Key,\n}\n\ncomponent!(Textarea18);\nndekoui_gpui::default_new!(Textarea18);\n\n#[allow(dead_code)]\nimpl Textarea18 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Textarea18 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Release notes\"))\n            .child(\n                Textarea::new()\n                    .look(read_only_look())\n                    .id(id)\n                    .default_value(\n                        \"Version 2.4 adds offline drafts and fixes the sync delay on large projects.\",\n                    )\n                    .readonly(true),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

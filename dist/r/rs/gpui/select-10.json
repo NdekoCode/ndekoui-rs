@@ -1,0 +1,32 @@
+{
+  "name": "select-10",
+  "type": "registry:component",
+  "title": "Auto-width native select",
+  "description": "The field is as wide as its longest option.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select-native.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_10.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_10.rs",
+      "sha256": "fe2d0f94a9ea3c2f2ac924bc21990accab26b8fe3727ac05b1c43df23ceac9e1",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::{SelectNative, SelectOption};\n\npub struct Select10 {\n    key: Key,\n}\n\ncomponent!(Select10);\nndekoui_gpui::default_new!(Select10);\n\n#[allow(dead_code)]\nimpl Select10 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select10 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Framework\"))\n            .child(\n                div().look(Look::new().w_fit()).child(\n                    SelectNative::new()\n                        .id(id)\n                        .child(SelectOption::new().value(\"react\").child(\"React\"))\n                        .child(SelectOption::new().value(\"nextjs\").child(\"Next.js\"))\n                        .child(SelectOption::new().value(\"astro\").child(\"Astro\"))\n                        .child(SelectOption::new().value(\"gatsby\").child(\"Gatsby\")),\n                ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

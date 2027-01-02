@@ -1,0 +1,30 @@
+{
+  "name": "checkbox-tree",
+  "type": "registry:ui",
+  "title": "Checkbox Tree",
+  "description": "Nested checkboxes where a parent reflects its children.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/checkbox_tree.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/checkbox_tree.rs",
+      "sha256": "a6a6eb90f5f2d103800fbee674ffb5e365ebc4674783a26fa5e45a5dc4cf781d",
+      "content": "#![allow(dead_code, reason = \"a project calls it where it draws one\")]\n\nuse std::collections::HashSet;\n\nuse ndekoui_gpui::checkbox_tree::{default_checked_ids, state_of, toggled};\nuse ndekoui_gpui::prelude::*;\n\npub use ndekoui_gpui::checkbox_tree::CheckboxTreeNode;\n\npub struct CheckboxTreeRenderProps {\n    pub node: CheckboxTreeNode,\n    pub checked: bool,\n    pub indeterminate: bool,\n    pub on_checked_change: EventHandler<bool>,\n    pub children: Option<AnyElement>,\n}\n\ntype RenderNode = Callback<CheckboxTreeRenderProps, AnyElement>;\n\npub struct CheckboxTree {\n    key: Key,\n    tree: Option<CheckboxTreeNode>,\n    render_node: Option<Callback<CheckboxTreeRenderProps, AnyElement>>,\n}\n\ncomponent!(CheckboxTree);\nndekoui_gpui::default_new!(CheckboxTree);\n\nimpl CheckboxTree {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            tree: None,\n            render_node: None,\n        }\n    }\n\n    pub fn tree(mut self, tree: CheckboxTreeNode) -> Self {\n        self.tree = Some(tree);\n        self\n    }\n\n    pub fn render_node(\n        mut self,\n        render_node: impl Fn(CheckboxTreeRenderProps) -> AnyElement + 'static,\n    ) -> Self {\n        self.render_node = Some(Callback::new(render_node));\n        self\n    }\n}\n\nimpl RenderOnce for CheckboxTree {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let tree = self.tree.expect(\"a checkbox tree takes its root node\");\n        let render_node = self.render_node.expect(\"a checkbox tree draws its nodes\");\n        let checked_ids = use_signal(window, cx, || default_checked_ids(&tree));\n        drawn_node(tree, checked_ids, &render_node)\n    }\n}\n\nfn drawn_node(\n    node: CheckboxTreeNode,\n    checked_ids: Signal<HashSet<String>>,\n    render_node: &RenderNode,\n) -> AnyElement {\n    let children = drawn_children(&node, checked_ids, render_node);\n    let state = checked_ids.with(|ids| state_of(&node, ids));\n    let clicked = node.clone();\n    let on_checked_change = Callback::new(move |_: bool| {\n        let next = checked_ids.with(|ids| toggled(&clicked, ids));\n        checked_ids.set(next);\n    });\n    let id = SharedString::from(node.id.clone());\n    let drawn = render_node.call(CheckboxTreeRenderProps {\n        node,\n        checked: state.is_checked(),\n        indeterminate: state.is_indeterminate(),\n        on_checked_change,\n        children,\n    });\n    div().id(id).child(drawn).into_any_element()\n}\n\nfn drawn_children(\n    node: &CheckboxTreeNode,\n    checked_ids: Signal<HashSet<String>>,\n    render_node: &RenderNode,\n) -> Option<AnyElement> {\n    let children = node.children.clone()?;\n    let nodes = children\n        .into_iter()\n        .map(|child| drawn_node(child, checked_ids, render_node));\n    let list = div().flex().flex_col().gap_3().children(nodes);\n    Some(list.into_any_element())\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

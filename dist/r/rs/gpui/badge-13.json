@@ -1,0 +1,39 @@
+{
+  "name": "badge-13",
+  "type": "registry:component",
+  "title": "Removable tag",
+  "description": "A taller outline tag with a roomy remove button.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/badge/badge_13.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_13.rs",
+      "sha256": "dfd287684899c6f49d80eb93ebd3ce4077dec9cab5d96016a7f91a9c442c49fc",
+      "content": "use gpui::Empty;\nuse ndekoui_gpui::icons::XIcon;\nuse ndekoui_gpui::motion::{CubicBezier, PresenceMotion, Target, Transition, use_presence};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nconst REMOVE_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst REMOVE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        scale: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    transition: REMOVE_TRANSITION,\n    delay: 0.0,\n    exit_transition: REMOVE_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: REMOVE_TRANSITION,\n    delay: 0.0,\n    exit_transition: REMOVE_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn remove_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    REMOVE_VARIANTS\n}\n\npub struct Badge13 {\n    key: Key,\n}\n\ncomponent!(Badge13);\nndekoui_gpui::default_new!(Badge13);\n\n#[allow(dead_code)]\nimpl Badge13 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Badge13 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_shown = use_signal(window, cx, || true);\n        let should_reduce_motion = use_prefers_reduced_motion(window, cx);\n        let remove_variants = remove_variants_of(should_reduce_motion());\n        let presence = use_presence(window, cx, is_shown(), remove_variants);\n        let remove = move |_| is_shown.set(false);\n        if presence.is_mounted() {\n            div()\n                .look(cn([Look::new().flex(), presence.look()]))\n                .child(\n                    Badge::new()\n                        .look(Look::new().h_7().gap_0().pl_2().pr_0())\n                        .variant(BadgeVariant::Outline)\n                        .child(\"Research\")\n                        .child(\n                            Button::new()\n                                .look(\n                                    Look::new()\n                                        .text_color(theme().muted_foreground)\n                                        .rounded_inherit()\n                                        .hover(|look| look.text_color(theme().foreground)),\n                                )\n                                .variant(ButtonVariant::Ghost)\n                                .size(ButtonSize::IconSm)\n                                .aria_label(\"Remove Research tag\")\n                                .on_click(remove)\n                                .child(XIcon::new().look(Look::new().size_3p5())),\n                        ),\n                )\n                .carried(presence)\n                .into_any_element()\n        } else {\n            Empty.into_any_element()\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

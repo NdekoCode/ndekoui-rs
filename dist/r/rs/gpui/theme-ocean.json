@@ -1,0 +1,41 @@
+{
+  "name": "theme-ocean",
+  "type": "registry:theme",
+  "title": "Ocean theme",
+  "description": "Azure blue on the default surfaces. Sets the primary fill, brand text, the focus ring, the sidebar primary and the chart colours for light and dark. Every pair passes WCAG AA.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "gpui-base",
+      "version": "=1.2.0",
+      "features": []
+    },
+    {
+      "name": "gpui_platform",
+      "version": "=0.3.0",
+      "features": [
+        "font-kit",
+        "runtime_shaders",
+        "wayland",
+        "x11"
+      ]
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [],
+  "categories": [
+    "foundations"
+  ]
+}

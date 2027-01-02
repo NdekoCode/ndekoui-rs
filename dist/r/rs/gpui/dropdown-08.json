@@ -1,0 +1,34 @@
+{
+  "name": "dropdown-08",
+  "type": "registry:component",
+  "title": "Menu with shortcuts",
+  "description": "Grouped actions with keyboard shortcuts and a submenu.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dropdown-menu.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/kbd.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/dropdown/dropdown_08.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_08.rs",
+      "sha256": "f0dc8e2ae6970f1563c2fd287ac0867ae42e6c46af944bee2d9529da69fb6838",
+      "content": "use ndekoui_gpui::icons::ChevronDownIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,\n    DropdownMenuItemVariant, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub,\n    DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,\n};\nuse crate::components::ui::kbd::{Kbd, KbdGroup};\n\nstruct Shortcut {\n    key: Key,\n    keys: &'static [&'static str],\n}\n\ncomponent!(Shortcut);\n\nimpl Shortcut {\n    #[track_caller]\n    pub fn new(keys: &'static [&'static str]) -> Self {\n        Self {\n            key: Key::here(),\n            keys,\n        }\n    }\n}\n\nimpl RenderOnce for Shortcut {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let Self { keys, .. } = self;\n\n        DropdownMenuShortcut::new().child(\n            KbdGroup::new().children(\n                keys.iter()\n                    .copied()\n                    .map(|key| Kbd::new().key(key).child(key)),\n            ),\n        )\n    }\n}\n\npub struct Dropdown08 {\n    key: Key,\n}\n\ncomponent!(Dropdown08);\nndekoui_gpui::default_new!(Dropdown08);\n\n#[allow(dead_code)]\nimpl Dropdown08 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Dropdown08 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);\n        let keys = &[\"⌘\", \"E\"];\n        let keys_2 = &[\"⌘\", \"D\"];\n        let keys_3 = &[\"⌘\", \"A\"];\n        let keys_4 = &[\"⌘\", \"⌫\"];\n        DropdownMenu::new()\n            .child(\n                DropdownMenuTrigger::new()\n                    .look(look)\n                    .child(\"Options\")\n                    .child(ChevronDownIcon::new().look(Look::new().mr_neg_1().opacity(0.6))),\n            )\n            .child(\n                DropdownMenuContent::new()\n                    .child(\n                        DropdownMenuGroup::new()\n                            .child(\n                                DropdownMenuItem::new()\n                                    .child(\"Edit\")\n                                    .child(Shortcut::new(keys)),\n                            )\n                            .child(\n                                DropdownMenuItem::new()\n                                    .child(\"Duplicate\")\n                                    .child(Shortcut::new(keys_2)),\n                            ),\n                    )\n                    .child(DropdownMenuSeparator::new())\n                    .child(\n                        DropdownMenuGroup::new()\n                            .child(\n                                DropdownMenuItem::new()\n                                    .child(\"Archive\")\n                                    .child(Shortcut::new(keys_3)),\n                            )\n                            .child(\n                                DropdownMenuSub::new()\n                                    .child(DropdownMenuSubTrigger::new().child(\"More\"))\n                                    .child(\n                                        DropdownMenuSubContent::new()\n                                            .child(DropdownMenuItem::new().child(\"Move to project\"))\n                                            .child(DropdownMenuItem::new().child(\"Move to folder\"))\n                                            .child(DropdownMenuSeparator::new())\n                                            .child(\n                                                DropdownMenuItem::new().child(\"Advanced options\"),\n                                            ),\n                                    ),\n                            ),\n                    )\n                    .child(DropdownMenuSeparator::new())\n                    .child(\n                        DropdownMenuGroup::new()\n                            .child(DropdownMenuItem::new().child(\"Share\"))\n                            .child(DropdownMenuItem::new().child(\"Add to favorites\")),\n                    )\n                    .child(DropdownMenuSeparator::new())\n                    .child(\n                        DropdownMenuItem::new()\n                            .variant(DropdownMenuItemVariant::Destructive)\n                            .child(\"Delete\")\n                            .child(Shortcut::new(keys_4)),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

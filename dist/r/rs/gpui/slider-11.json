@@ -1,0 +1,32 @@
+{
+  "name": "slider-11",
+  "type": "registry:component",
+  "title": "Range slider",
+  "description": "Two thumbs that pick a minimum and a maximum.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/slider.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/slider/slider_11.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_11.rs",
+      "sha256": "036b33403bd143cb1346e1806e4415181665e51a5ed8f798c92d4f49881f24e3",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\npub struct Slider11 {\n    key: Key,\n}\n\ncomponent!(Slider11);\nndekoui_gpui::default_new!(Slider11);\n\n#[allow(dead_code)]\nimpl Slider11 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Slider11 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let default_value = vec![20.0, 70.0];\n        let thumb_labels = vec![\"Minimum age\".to_string(), \"Maximum age\".to_string()];\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_3())\n            .child(Label::new().child(\"Age range\"))\n            .child(\n                Slider::new()\n                    .default_value(default_value)\n                    .step(10.0)\n                    .thumb_labels(thumb_labels),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

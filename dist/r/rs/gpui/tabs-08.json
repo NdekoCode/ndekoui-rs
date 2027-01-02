@@ -1,0 +1,35 @@
+{
+  "name": "tabs-08",
+  "type": "registry:component",
+  "title": "Segmented tabs with icons and badges",
+  "description": "Icons, a count and a New badge that dim on inactive tabs.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/scroll-area.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/tabs.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/tabs/tabs_08.rs",
+      "type": "registry:component",
+      "target": "src/components/tabs/tabs_08.rs",
+      "sha256": "ba6986fc21ae154bf5e03fb4be0c85607178a8ef405ed5c7123d3b2fc85844dd",
+      "content": "use ndekoui_gpui::icons::{BoxIcon, HouseIcon, PanelsTopLeftIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::animated_size::AnimatedSize;\nuse crate::components::ui::badge::Badge;\nuse crate::components::ui::scroll_area::ScrollArea;\nuse crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsPanel, TabsTab};\n\n#[derive(Clone)]\nstruct Panel {\n    value: &'static str,\n    content: &'static str,\n}\n\nconst PANELS: [Panel; 3] = [\n    Panel {\n        value: \"overview\",\n        content: \"Open tasks, recent activity and the next deadlines.\",\n    },\n    Panel {\n        value: \"projects\",\n        content: \"Three active projects, sorted by their latest update.\",\n    },\n    Panel {\n        value: \"packages\",\n        content: \"Packages published from this workspace, with their latest version.\",\n    },\n];\n\nfn dimmed_when_inactive_look() -> Look {\n    Look::new()\n        .opacity(0.5)\n        .transition(Moves::OPACITY, 150, Curve::Default)\n        .group_data(\"tab\", \"active\", |look| look.opacity(1.0))\n}\n\nfn count_look() -> Look {\n    Look::new()\n        .keycap_3d()\n        .flex()\n        .h_5()\n        .min_w_5()\n        .items_center()\n        .justify_center()\n        .rounded(px(5.0))\n        .px_1()\n        .text_size(px(11.0))\n        .font_weight(FontWeight::MEDIUM)\n        .tabular()\n        .text_color(theme().muted_foreground)\n        .opacity(0.5)\n        .transition(Moves::OPACITY, 150, Curve::Default)\n        .group_data(\"tab\", \"active\", |look| look.opacity(1.0))\n}\n\npub struct Tabs08 {\n    key: Key,\n}\n\ncomponent!(Tabs08);\nndekoui_gpui::default_new!(Tabs08);\n\n#[allow(dead_code)]\nimpl Tabs08 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Tabs08 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Tabs::new()\n            .look(Look::new().w_full().min_w_0())\n            .default_value(\"overview\")\n            .child(\n                ScrollArea::new().child(\n                    TabsList::new()\n                        .look(Look::new().mb_2p5())\n                        .variant(TabsListVariant::Segmented)\n                        .child(\n                            TabsTab::new()\n                                .value(\"overview\")\n                                .child(HouseIcon::new().look(Look::new().ml_neg_0p5().opacity(0.6)))\n                                .child(\"Overview\"),\n                        )\n                        .child(\n                            TabsTab::new()\n                                .look(Look::new().group(\"tab\"))\n                                .value(\"projects\")\n                                .child(\n                                    PanelsTopLeftIcon::new()\n                                        .look(Look::new().ml_neg_0p5().opacity(0.6)),\n                                )\n                                .child(\"Projects\")\n                                .child(div().look(count_look()).child(\"3\")),\n                        )\n                        .child(\n                            TabsTab::new()\n                                .look(Look::new().group(\"tab\"))\n                                .value(\"packages\")\n                                .child(BoxIcon::new().look(Look::new().ml_neg_0p5().opacity(0.6)))\n                                .child(\"Packages\")\n                                .child(Badge::new().look(dimmed_when_inactive_look()).child(\"New\")),\n                        ),\n                ),\n            )\n            .child(AnimatedSize::new().children(PANELS.iter().map(|panel| {\n                TabsPanel::new().key(panel.value).value(panel.value).child(\n                    div()\n                        .look(\n                            Look::new()\n                                .text_color(theme().muted_foreground)\n                                .px_4()\n                                .pb_4()\n                                .text_center()\n                                .text_xs()\n                                .line_height(rems(1.0)),\n                        )\n                        .child(panel.content),\n                )\n            })))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tabs"
+  ]
+}

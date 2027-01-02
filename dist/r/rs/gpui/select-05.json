@@ -1,0 +1,32 @@
+{
+  "name": "select-05",
+  "type": "registry:component",
+  "title": "Native select with brand outline",
+  "description": "The hairline and the focus halo take the brand colour.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select-native.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_05.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_05.rs",
+      "sha256": "57491575b335133de61f35983e20f23a866dcc2cd972f068fb5528fb12ef2256",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::{SelectNative, SelectOption};\n\npub struct Select05 {\n    key: Key,\n}\n\ncomponent!(Select05);\nndekoui_gpui::default_new!(Select05);\n\n#[allow(dead_code)]\nimpl Select05 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select05 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Framework\"))\n            .child(\n                SelectNative::new()\n                    .look(\n                        Look::new()\n                            .ring_color(theme().primary.opacity(0.4))\n                            .focus_visible(|look| {\n                                look.border_color(theme().primary.opacity(0.6))\n                                    .ring_color(theme().primary.opacity(0.25))\n                            })\n                            .dark(|look| {\n                                look.ring_color(theme().primary.opacity(0.45))\n                                    .focus_visible(|look| {\n                                        look.border_color(theme().primary.opacity(0.6))\n                                    })\n                            }),\n                    )\n                    .id(id)\n                    .child(SelectOption::new().value(\"react\").child(\"React\"))\n                    .child(SelectOption::new().value(\"nextjs\").child(\"Next.js\"))\n                    .child(SelectOption::new().value(\"astro\").child(\"Astro\"))\n                    .child(SelectOption::new().value(\"gatsby\").child(\"Gatsby\")),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

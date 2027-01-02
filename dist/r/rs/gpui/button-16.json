@@ -1,0 +1,33 @@
+{
+  "name": "button-16",
+  "type": "registry:component",
+  "title": "Button with shortcut",
+  "description": "An outline print button that shows its keyboard shortcut.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/kbd.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_16.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_16.rs",
+      "sha256": "d3a77176cdd05f9b64e79896b20fb83689fc1e43f7ef91b9d67b708940349bca",
+      "content": "use ndekoui_gpui::icons::PrinterIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::kbd::Kbd;\n\npub struct Button16 {\n    key: Key,\n}\n\ncomponent!(Button16);\nndekoui_gpui::default_new!(Button16);\n\n#[allow(dead_code)]\nimpl Button16 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button16 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .variant(ButtonVariant::Outline)\n            .child(PrinterIcon::new().look(Look::new().ml_neg_1().opacity(0.6)))\n            .child(\"Print\")\n            .child(Kbd::new().look(Look::new().ml_1().mr_neg_1()).child(\"⌘P\"))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

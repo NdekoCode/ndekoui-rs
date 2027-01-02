@@ -1,0 +1,40 @@
+{
+  "name": "toggle",
+  "type": "registry:ui",
+  "title": "Toggle",
+  "description": "A button that stays pressed.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "gpui-base",
+      "version": "=1.2.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/toggle.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/toggle.rs",
+      "sha256": "3a1dbb1c35f5bc6486d8ef2782d9cd519b5c8be8b64a39a194818f2fa7bdb6a5",
+      "content": "use gpui::{ClickEvent, FocusHandle, KeyDownEvent, Role};\nuse gpui_base::A11yDisabledExt;\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::control::{\n    FocusEvents, PressEvents, Pressable, use_focus_events, use_focus_handle, use_held,\n};\nuse ndekoui_gpui::html::PointerEvent;\nuse ndekoui_gpui::prelude::*;\n\nfn toggle_base() -> Look {\n    let theme = theme();\n    let ink = theme.foreground;\n    Look::new()\n        .flex()\n        .flex_shrink_0()\n        .cursor_pointer()\n        .select_none()\n        .items_center()\n        .justify_center()\n        .gap_2()\n        .whitespace_nowrap()\n        .rounded(theme.radius_md)\n        .text_size(px(13.0))\n        .line_height(relative(1.5))\n        .font_weight(FontWeight::MEDIUM)\n        .text_color(theme.muted_foreground)\n        .transition(\n            Moves::COLORS | Moves::SHADOW | Moves::MOVE,\n            150,\n            Curve::OutStrong,\n        )\n        .hover(move |look| look.bg(ink.opacity(0.05)).text_color(ink))\n        .active(|look| look.unless_data(\"aria-haspopup\", |look| look.scale(0.97)))\n        .when_data(\"pressed\", move |look| {\n            look.bg(ink.opacity(0.07)).text_color(ink)\n        })\n        .focus_visible(move |look| look.ring(px(3.0), theme.ring.opacity(0.25)))\n        .disabled(|look| look.pointer_events_none().opacity(0.5))\n        .svg_look(|look| look.flex_shrink_0())\n        .svg_default(|look| look.size_4())\n}\n\nfn outline() -> Look {\n    let theme = theme();\n    let ink = theme.foreground;\n    let shade = BoxShadow::new(px(0.0), px(1.0), black().opacity(0.05)).blur_radius(px(2.0));\n    Look::new()\n        .bg(theme.card)\n        .shadow_css(&[shade])\n        .ring(theme.hairline, ink.opacity(0.12))\n        .when_data(\"pressed\", move |look| look.bg(ink.opacity(0.05)))\n        .dark(move |look| {\n            look.bg(ink.opacity(0.04))\n                .ring_color(ink.opacity(0.15))\n                .when_data(\"pressed\", move |look| look.bg(ink.opacity(0.09)))\n        })\n}\n\n#[allow(dead_code, reason = \"an app uses only some of the variants\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum ToggleVariant {\n    #[default]\n    Default,\n    Outline,\n}\n\nimpl ToggleVariant {\n    pub fn look(self) -> Look {\n        match self {\n            Self::Default => Look::new(),\n            Self::Outline => outline(),\n        }\n    }\n}\n\n#[allow(dead_code, reason = \"an app uses only some of the sizes\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum ToggleSize {\n    Sm,\n    #[default]\n    Default,\n    Lg,\n}\n\nimpl ToggleSize {\n    pub fn look(self) -> Look {\n        match self {\n            Self::Sm => Look::new().h_7().min_w_7().px_2(),\n            Self::Default => Look::new().h_8().min_w_8().px_2p5(),\n            Self::Lg => Look::new().h_9().min_w_9().px_3(),\n        }\n    }\n}\n\npub fn toggle_variants(variant: ToggleVariant, size: ToggleSize) -> Look {\n    cn([toggle_base(), variant.look(), size.look()])\n}\n\ncontrol! {\n    Toggle as \"toggle\" {\n        props {\n            variant: ToggleVariant = ToggleVariant::default(),\n            size: ToggleSize = ToggleSize::default(),\n            default_pressed: bool = false,\n            disabled: bool = false,\n        }\n        options { pressed: bool }\n        events {\n            on_pressed_change(bool),\n            on_click(ClickEvent),\n            on_mouse_down(ClickEvent),\n            on_pointer_down(PointerEvent),\n            on_key_down(KeyDownEvent),\n            on_key_up(KeyDownEvent),\n            on_focus(()),\n            on_blur(()),\n            on_mounted(FocusHandle),\n        }\n    }\n}\n\nimpl RenderOnce for Toggle {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let default_pressed = self.default_pressed;\n        let pressed = use_held(\n            window,\n            cx,\n            self.pressed,\n            || default_pressed,\n            self.on_pressed_change,\n        );\n        let is_pressed = pressed.get();\n        let held_focus = use_focus_handle(window, cx);\n        let focus = self\n            .attributes\n            .focus_of(window, cx, &held_focus, !self.disabled);\n        let focus_events = FocusEvents {\n            on_focus: self.on_focus,\n            on_blur: self.on_blur,\n            on_mounted: self.on_mounted,\n        };\n        use_focus_events(window, cx, &focus, focus_events);\n        let events = PressEvents {\n            on_mouse_down: self.on_mouse_down,\n            on_pointer_down: self.on_pointer_down,\n            on_key_down: self.on_key_down,\n            on_key_up: self.on_key_up,\n            ..PressEvents::default()\n        };\n        let mut attributes = self.attributes;\n        attributes.set_default_role(Role::Button);\n        let look = cn([toggle_variants(self.variant, self.size), self.look]);\n        let element = attributes\n            .draw(look)\n            .aria_toggled(is_pressed.into())\n            .data(\"pressed\", is_pressed);\n        let element = events.unless(self.disabled).hear(element);\n        let pressable = Pressable {\n            focus,\n            is_disabled: self.disabled,\n            is_focusable_when_disabled: false,\n        };\n        let on_click = self.on_click;\n        pressable\n            .press(element, window, move |event, window, cx| {\n                control::handle(window, cx, || {\n                    if let Some(on_click) = &on_click {\n                        on_click.call(event.clone());\n                    }\n                    pressed.change(!pressed.peek());\n                });\n            })\n            .children(self.children)\n            .a11y_disabled(self.disabled)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

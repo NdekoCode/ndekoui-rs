@@ -1,0 +1,32 @@
+{
+  "name": "tabs-05",
+  "type": "registry:component",
+  "title": "Underline tabs with hover",
+  "description": "Tabs that tint on hover above a sliding primary line.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/tabs.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/tabs/tabs_05.rs",
+      "type": "registry:component",
+      "target": "src/components/tabs/tabs_05.rs",
+      "sha256": "39ee6c82cbe1cb50f91b7ab081aa807b8ff2d2a920ef4d3cb17af6946990a2e2",
+      "content": "use ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::tabs::{TabsIndicator as TabsIndicatorPrimitive, TabsList as TabsListPrimitive};\n\nuse crate::components::ui::animated_size::AnimatedSize;\nuse crate::components::ui::tabs::{Tabs, TabsPanel, TabsTab};\n\n#[derive(Clone)]\nstruct Tab {\n    value: &'static str,\n    label: &'static str,\n    content: &'static str,\n}\n\nconst TABS: [Tab; 3] = [\n    Tab {\n        value: \"overview\",\n        label: \"Overview\",\n        content: \"Open tasks, recent activity and the next deadlines.\",\n    },\n    Tab {\n        value: \"projects\",\n        label: \"Projects\",\n        content: \"Three active projects, sorted by their latest update.\",\n    },\n    Tab {\n        value: \"packages\",\n        label: \"Packages\",\n        content: \"Packages published from this workspace, with their latest version.\",\n    },\n];\n\nfn indicator_look() -> Look {\n    Look::new()\n        .pointer_events_none()\n        .absolute()\n        .bottom_0()\n        .left_0()\n        .h_0p5()\n        .using(|look, vars| {\n            look.w(vars.px(\"active-tab-width\"))\n                .translate_x(vars.px(\"active-tab-left\"))\n        })\n        .rounded_full()\n        .bg(theme().primary)\n        .transition(Moves::MOVE | Moves::SIZE, 300, Curve::OutStrong)\n}\n\nfn tab_look() -> Look {\n    Look::new()\n        .h_8()\n        .rounded(theme().radius_md)\n        .px_2p5()\n        .hover(|look| look.bg(theme().foreground.opacity(0.05)))\n}\n\npub struct Tabs05 {\n    key: Key,\n}\n\ncomponent!(Tabs05);\nndekoui_gpui::default_new!(Tabs05);\n\n#[allow(dead_code)]\nimpl Tabs05 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Tabs05 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Tabs::new()\n            .look(Look::new().items_center())\n            .default_value(\"overview\")\n            .child(\n                TabsListPrimitive::new()\n                    .look(\n                        Look::new()\n                            .hairline_b()\n                            .border_color(theme().border)\n                            .relative()\n                            .flex()\n                            .items_center()\n                            .gap_1()\n                            .py_1(),\n                    )\n                    .children(TABS.iter().map(|tab| {\n                        TabsTab::new()\n                            .key(tab.value)\n                            .look(tab_look())\n                            .value(tab.value)\n                            .child(tab.label)\n                    }))\n                    .child(TabsIndicatorPrimitive::new().look(indicator_look())),\n            )\n            .child(AnimatedSize::new().children(TABS.iter().map(|tab| {\n                TabsPanel::new().key(tab.value).value(tab.value).child(\n                    div()\n                        .look(\n                            Look::new()\n                                .text_color(theme().muted_foreground)\n                                .p_4()\n                                .text_center()\n                                .text_xs()\n                                .line_height(rems(1.0)),\n                        )\n                        .child(tab.content),\n                )\n            })))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tabs"
+  ]
+}

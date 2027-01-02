@@ -1,0 +1,31 @@
+{
+  "name": "live-region",
+  "type": "registry:ui",
+  "title": "Live Region",
+  "description": "A polite, visually hidden line that tells screen readers what just changed.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/live_region.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/live_region.rs",
+      "sha256": "2400f4ef999836324f69b41f51ce551dc9b6c64914d04d8af273fd77440d0b34",
+      "content": "use ndekoui_gpui::control::nothing;\nuse ndekoui_gpui::live_announcer::{DEFAULT_TIMEOUT_MS, Politeness, announce};\nuse ndekoui_gpui::prelude::*;\n\n/// Has a screen reader say its message each time the message changes. It shows nothing.\npub struct LiveRegion {\n    key: Key,\n    message: SharedString,\n}\n\ncomponent!(LiveRegion);\nndekoui_gpui::default_new!(LiveRegion);\n\nimpl LiveRegion {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            message: SharedString::default(),\n        }\n    }\n\n    pub fn message(mut self, message: impl Into<SharedString>) -> Self {\n        self.message = message.into();\n        self\n    }\n}\n\nimpl RenderOnce for LiveRegion {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let first = self.message.clone();\n        let said = use_hook(window, cx, || CopyValue::new(first));\n        use_reactive_effect(window, cx, self.message, move |message| {\n            let is_new = *said.peek() != message;\n            said.set(message.clone());\n            let is_spoken = is_new && !message.is_empty();\n            if is_spoken {\n                announce(&message, Politeness::Polite, DEFAULT_TIMEOUT_MS);\n            }\n        });\n        nothing()\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

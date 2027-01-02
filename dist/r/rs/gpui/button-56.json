@@ -1,0 +1,33 @@
+{
+  "name": "button-56",
+  "type": "registry:component",
+  "title": "Travelling arrow",
+  "description": "The arrow in the cap leaves to the top right on hover while the next one arrives from the bottom left.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_56.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_56.rs",
+      "sha256": "d02a719b251ef0b272713f137bcb3118c5871633f3164e950178693651f2805c",
+      "content": "use ndekoui_gpui::icons::ArrowUpRightIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::Button;\n\nfn travel_look() -> Look {\n    Look::new().transition(Moves::MOVE, 150, Curve::OutStrong)\n}\n\nfn leaving_arrow_look() -> Look {\n    Look::new()\n        .transition_duration(250)\n        .group_hover(\"button\", |look| {\n            look.translate(rems(1.25), rems(-1.25))\n                .transition_duration(200)\n        })\n}\n\nfn arriving_arrow_look() -> Look {\n    Look::new()\n        .absolute()\n        .translate(rems(-1.25), rems(1.25))\n        .transition_duration(200)\n        .group_hover(\"button\", |look| {\n            look.translate(px(0.0), px(0.0)).transition_duration(250)\n        })\n}\n\npub struct Button56 {\n    key: Key,\n}\n\ncomponent!(Button56);\nndekoui_gpui::default_new!(Button56);\n\n#[allow(dead_code)]\nimpl Button56 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button56 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let icon_look = cn([travel_look(), leaving_arrow_look()]);\n        let icon_look_2 = cn([travel_look(), arriving_arrow_look()]);\n        Button::new()\n            .look(Look::new().pr_1())\n            .child(\"Read the guide\")\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .bg(theme().primary_foreground.opacity(0.15))\n                            .relative()\n                            .flex()\n                            .size_6()\n                            .items_center()\n                            .justify_center()\n                            .overflow_hidden()\n                            .rounded_full(),\n                    )\n                    .data(\"aria-hidden\", true)\n                    .child(ArrowUpRightIcon::new().look(icon_look))\n                    .child(ArrowUpRightIcon::new().look(icon_look_2)),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

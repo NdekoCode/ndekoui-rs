@@ -1,0 +1,46 @@
+{
+  "name": "notification-13",
+  "type": "registry:component",
+  "title": "Success notice with action",
+  "description": "A finished export with its download.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/status-orb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/notification/notification_13.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/notification_13.rs",
+      "sha256": "ca90fbb7d3eac60e72537c2c7669007b01e3a9e8dc6bdd2547d9e83b457d6ea1",
+      "content": "use gpui::{Empty, Role};\nuse ndekoui_gpui::icons::XIcon;\nuse ndekoui_gpui::motion::use_presence;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\nuse super::parts::collapse::surface_collapse_of;\n\npub struct Notification13 {\n    key: Key,\n}\n\ncomponent!(Notification13);\nndekoui_gpui::default_new!(Notification13);\n\n#[allow(dead_code)]\nimpl Notification13 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Notification13 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_visible = use_signal(window, cx, || true);\n        let should_reduce_motion = use_prefers_reduced_motion(window, cx);\n        let leave_variants = surface_collapse_of(should_reduce_motion());\n        let presence = use_presence(window, cx, is_visible(), leave_variants);\n        let dismiss = move |_| is_visible.set(false);\n        if presence.is_mounted() {\n            div()\n                .look(cn([\n                    Look::new()\n                        .surface_raised()\n                        .flex()\n                        .w_full()\n                        .max_w(rems(25.0))\n                        .items_start()\n                        .gap_3()\n                        .overflow_hidden()\n                        .rounded(theme().radius_2xl)\n                        .p_4(),\n                    presence.look(),\n                ]))\n                .role(Role::Status)\n                .child(StatusOrb::new().tone(StatusOrbTone::Success))\n                .child(\n                    div()\n                        .look(Look::new().flex().flex_grow_1().flex_col().gap_3().pt_1p5())\n                        .child(\n                            div()\n                                .look(\n                                    Look::new()\n                                        .flex()\n                                        .flex_col()\n                                        .gap_1()\n                                        .text_size(px(13.0))\n                                        .line_height(rems(1.25)),\n                                )\n                                .child(\n                                    div()\n                                        .look(Look::new().font_weight(FontWeight::MEDIUM))\n                                        .child(\"Your export is ready\"),\n                                )\n                                .child(\n                                    div()\n                                        .look(Look::new().text_color(theme().muted_foreground))\n                                        .child(\n                                            \"The Q1 report can be downloaded for the next 7 days.\",\n                                        ),\n                                ),\n                        )\n                        .child(\n                            div()\n                                .look(Look::new().flex().gap_2())\n                                .child(Button::new().size(ButtonSize::Sm).child(\"Download\")),\n                        ),\n                )\n                .child(\n                    Button::new()\n                        .look(\n                            Look::new()\n                                .text_color(theme().muted_foreground)\n                                .mr_neg_1p5()\n                                .mt_neg_1p5(),\n                        )\n                        .variant(ButtonVariant::Ghost)\n                        .size(ButtonSize::IconSm)\n                        .aria_label(\"Dismiss notification\")\n                        .on_click(dismiss)\n                        .child(XIcon::new()),\n                )\n                .carried(presence)\n                .into_any_element()\n        } else {\n            Empty.into_any_element()\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/gpui/components/notification/parts/collapse.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/parts/collapse.rs",
+      "sha256": "c187808aafea0acce2548f524ed08973ea21c7594fa7abc60a1ffe5cc1007130",
+      "content": "use ndekoui_gpui::motion::{CubicBezier, Length, PresenceMotion, Target, Transition};\n\nconst EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);\n\nconst SIZE_SPRING: Transition = Transition::spring(0.32, 0.0);\n\nconst ARRIVE: Transition = SIZE_SPRING;\n\nconst ARRIVE_OPACITY: Transition = Transition::tween(0.2, EASE_OUT_STRONG);\n\nconst LEAVE: Transition = SIZE_SPRING;\n\nconst LEAVE_OPACITY: Transition = Transition::tween(0.12, EASE_OUT_STRONG);\n\nconst ARRIVE_FADE: Transition = Transition::tween(0.2, EASE_OUT_STRONG);\n\nconst LEAVE_FADE: Transition = Transition::tween(0.12, EASE_OUT_STRONG);\n\nconst ROW_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        height: Some(Length::Auto),\n        opacity: Some(1.0),\n        opacity_transition: Some(ARRIVE_OPACITY),\n        ..Target::NONE\n    },\n    exit: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        opacity_transition: Some(LEAVE_OPACITY),\n        ..Target::NONE\n    },\n    transition: ARRIVE,\n    delay: 0.0,\n    exit_transition: LEAVE,\n    exit_delay: 0.0,\n};\n\nconst SURFACE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        padding_top: Some(0.0),\n        padding_bottom: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        height: Some(Length::Auto),\n        opacity: Some(1.0),\n        opacity_transition: Some(ARRIVE_OPACITY),\n        ..Target::NONE\n    },\n    exit: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        padding_top: Some(0.0),\n        padding_bottom: Some(0.0),\n        opacity_transition: Some(LEAVE_OPACITY),\n        ..Target::NONE\n    },\n    transition: ARRIVE,\n    delay: 0.0,\n    exit_transition: LEAVE,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: ARRIVE_FADE,\n    delay: 0.0,\n    exit_transition: LEAVE_FADE,\n    exit_delay: 0.0,\n};\n\npub fn row_collapse_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    ROW_VARIANTS\n}\n\npub fn surface_collapse_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    SURFACE_VARIANTS\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "notification"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "scroll-area",
+  "type": "registry:ui",
+  "title": "Scroll Area",
+  "description": "Thin scrollbars that show while you scroll.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "gpui-base",
+      "version": "=1.2.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/scroll_area.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/scroll_area.rs",
+      "sha256": "b00af9baeb1baab73fe2cf74352b574cab364cbede22f99b2d03dd0b4eb80c09",
+      "content": "use gpui::{KeyDownEvent, Pixels, Point, ScrollHandle, point};\nuse gpui_base::{Scrollbar, ScrollbarAxis, ScrollbarMode, ScrollbarStyles};\nuse ndekoui_gpui::Orientation;\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::control::use_focus_handle;\nuse ndekoui_gpui::prelude::*;\npub use ndekoui_gpui::scroll_area::EdgeThresholds;\n\n/// What a browser scrolls by for an arrow, and the part of the box it scrolls by for a page.\nconst ARROW_STEP: Pixels = px(40.0);\nconst PAGE_SHARE: f32 = 0.875;\n\nconst BAR_WIDTH: Pixels = px(10.0);\nconst BAR_PADDING: Pixels = px(2.0);\nconst THUMB_WIDTH: Pixels = px(6.0);\nconst SHORTEST_THUMB: Pixels = px(16.0);\n\nfn scroll_area() -> Look {\n    Look::new().relative().min_h_0().overflow_hidden()\n}\n\nfn viewport() -> Look {\n    let theme = theme();\n    Look::new()\n        .size_full()\n        .overflow_scroll()\n        .rounded_inherit()\n        .focus_visible(move |look| look.ring(px(3.0), theme.ring.opacity(0.25)))\n}\n\nfn bar_styles(styles: ScrollbarStyles) -> ScrollbarStyles {\n    let ink = theme().foreground;\n    styles\n        .track(|track| track.bg(transparent_black()).width(BAR_WIDTH))\n        .track_hover(|track| track.bg(transparent_black()).width(BAR_WIDTH))\n        .track_active(|track| track.bg(transparent_black()).width(BAR_WIDTH))\n        .thumb(|thumb| {\n            thumb\n                .bg(ink.opacity(0.2))\n                .width(THUMB_WIDTH)\n                .inset(BAR_PADDING)\n                .radius(THUMB_WIDTH)\n                .min_length(SHORTEST_THUMB)\n        })\n        .thumb_hover(|thumb| {\n            thumb\n                .bg(ink.opacity(0.3))\n                .width(THUMB_WIDTH)\n                .inset(BAR_PADDING)\n        })\n        .thumb_active(|thumb| {\n            thumb\n                .bg(ink.opacity(0.3))\n                .width(THUMB_WIDTH)\n                .inset(BAR_PADDING)\n        })\n}\n\n#[derive(Clone, Copy)]\nstruct ScrollScope {\n    handle: CopyValue<ScrollHandle>,\n    is_over: Signal<bool>,\n}\n\nimpl ScrollScope {\n    fn scrolls(self) -> bool {\n        let room = self.handle.get().max_offset();\n        room.x > px(0.0) || room.y > px(0.0)\n    }\n\n    fn move_to(self, next: Point<Pixels>) {\n        let handle = self.handle.get();\n        let room = handle.max_offset();\n        let x = next.x.min(px(0.0)).max(-room.x);\n        let y = next.y.min(px(0.0)).max(-room.y);\n        handle.set_offset(point(x, y));\n    }\n\n    fn press_key(self, event: &KeyDownEvent, window: &mut Window, cx: &mut App) {\n        let handle = self.handle.get();\n        let from = handle.offset();\n        let page = handle.bounds().size.height * PAGE_SHARE;\n        let is_back = event.keystroke.modifiers.shift;\n        let next = match event.keystroke.key.as_str() {\n            \"up\" => point(from.x, from.y + ARROW_STEP),\n            \"down\" => point(from.x, from.y - ARROW_STEP),\n            \"left\" => point(from.x + ARROW_STEP, from.y),\n            \"right\" => point(from.x - ARROW_STEP, from.y),\n            \"pageup\" => point(from.x, from.y + page),\n            \"space\" if is_back => point(from.x, from.y + page),\n            \"pagedown\" | \"space\" => point(from.x, from.y - page),\n            \"home\" => point(from.x, px(0.0)),\n            \"end\" => point(from.x, -handle.max_offset().y),\n            _ => return,\n        };\n        self.move_to(next);\n        window.prevent_default();\n        cx.stop_propagation();\n        window.refresh();\n    }\n}\n\ncontrol! {\n    ScrollArea as \"scroll-area\" {\n        options { overflow_edge_threshold: EdgeThresholds }\n    }\n}\n\nimpl RenderOnce for ScrollArea {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let scope = ScrollScope {\n            handle: use_hook(window, cx, || CopyValue::new(ScrollHandle::new())),\n            is_over: use_signal(window, cx, || false),\n        };\n        let focus = use_focus_handle(window, cx);\n        let in_order = focus.clone().tab_index(0).tab_stop(scope.scrolls());\n        let handle = scope.handle.get();\n        let offset = handle.offset();\n        let room = handle.max_offset();\n        let edges = self\n            .overflow_edge_threshold\n            .unwrap_or_default()\n            .normalized();\n        let above = f64::from(-offset.y);\n        let below = f64::from(room.y + offset.y);\n        let before = f64::from(-offset.x);\n        let after = f64::from(room.x + offset.x);\n        let viewport = div()\n            .id(\"scroll-area-viewport\")\n            .look(viewport())\n            .track_scroll(&handle)\n            .track_focus(&in_order)\n            .on_key_down(move |event, window, cx| {\n                if focus.is_focused(window) {\n                    scope.press_key(event, window, cx);\n                }\n            })\n            .children(self.children);\n        let element = self\n            .attributes\n            .draw(cn([scroll_area(), self.look]))\n            .data(\"has-overflow-x\", room.x > px(0.0))\n            .data(\"has-overflow-y\", room.y > px(0.0))\n            .data(\"overflow-x-start\", before > edges.x_start)\n            .data(\"overflow-x-end\", after > edges.x_end)\n            .data(\"overflow-y-start\", above > edges.y_start)\n            .data(\"overflow-y-end\", below > edges.y_end)\n            .on_hover(move |is_over, _, _| scope.is_over.set(*is_over))\n            .child(viewport)\n            .child(ScrollBar::new().orientation(Orientation::Vertical))\n            .child(ScrollBar::new().orientation(Orientation::Horizontal));\n        provide(scope, element)\n    }\n}\n\ncontrol! {\n    ScrollBar as \"scroll-area-scrollbar\" {\n        props { orientation: Orientation = Orientation::Vertical }\n    }\n}\n\nimpl RenderOnce for ScrollBar {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let scope = use_context::<ScrollScope>(window, cx);\n        let (axis, id) = match self.orientation {\n            Orientation::Vertical => (ScrollbarAxis::Vertical, \"vertical-bar\"),\n            Orientation::Horizontal => (ScrollbarAxis::Horizontal, \"horizontal-bar\"),\n        };\n        let mut mode = ScrollbarMode::Scrolling;\n        if scope.is_over.get() {\n            mode = ScrollbarMode::Always;\n        }\n        let bar = Scrollbar::new(&scope.handle.get())\n            .id(id)\n            .axis(axis)\n            .mode(mode)\n            .styles(bar_styles);\n        let layer = Look::new().absolute().inset_0();\n        self.attributes\n            .silent()\n            .draw(cn([layer, self.look]))\n            .child(bar)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

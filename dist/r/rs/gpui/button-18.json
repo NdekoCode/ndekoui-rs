@@ -1,0 +1,33 @@
+{
+  "name": "button-18",
+  "type": "registry:component",
+  "title": "Avatar button",
+  "description": "An avatar with a chevron, ready to open an account menu.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_18.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_18.rs",
+      "sha256": "2dc05cfa8ac10871c512fcf467d2c6d6f639c49a999d027b177fcaaaa2b4c855",
+      "content": "use ndekoui_gpui::icons::ChevronDownIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::{Button, ButtonVariant};\n\npub struct Button18 {\n    key: Key,\n}\n\ncomponent!(Button18);\nndekoui_gpui::default_new!(Button18);\n\n#[allow(dead_code)]\nimpl Button18 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button18 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .look(\n                Look::new()\n                    .h_auto()\n                    .p_0()\n                    .hover(|look| look.bg(transparent_black())),\n            )\n            .variant(ButtonVariant::Ghost)\n            .aria_label(\"Open account menu\")\n            .child(Avatar::new().seed(\"Keith Kennedy\"))\n            .child(ChevronDownIcon::new().look(Look::new().opacity(0.6)))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

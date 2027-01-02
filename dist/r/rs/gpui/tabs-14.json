@@ -1,0 +1,32 @@
+{
+  "name": "tabs-14",
+  "type": "registry:component",
+  "title": "Tabs with counts",
+  "description": "A count above each label, dimmed until its tab is active.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/tabs.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/tabs/tabs_14.rs",
+      "type": "registry:component",
+      "target": "src/components/tabs/tabs_14.rs",
+      "sha256": "174e5983bd120ad49c303faec19bcb4ba453bb559f27af9ad573cb9c75e58b8d",
+      "content": "use ndekoui_gpui::prelude::*;\nuse ndekoui_gpui::tabs::{TabsIndicator as TabsIndicatorPrimitive, TabsList as TabsListPrimitive};\n\nuse crate::components::ui::animated_size::AnimatedSize;\nuse crate::components::ui::tabs::{Tabs, TabsPanel, TabsTab};\n\n#[derive(Clone)]\nstruct Queue {\n    value: &'static str,\n    label: &'static str,\n    count: i32,\n}\n\nconst QUEUES: [Queue; 3] = [\n    Queue {\n        value: \"to-do\",\n        label: \"To do\",\n        count: 3,\n    },\n    Queue {\n        value: \"in-review\",\n        label: \"In review\",\n        count: 0,\n    },\n    Queue {\n        value: \"done\",\n        label: \"Done\",\n        count: 7,\n    },\n];\n\nfn indicator_look() -> Look {\n    Look::new()\n        .pointer_events_none()\n        .absolute()\n        .top_0()\n        .left_0()\n        .using(|look, vars| {\n            look.h(vars.px(\"active-tab-height\"))\n                .w(vars.px(\"active-tab-width\"))\n                .translate_x(vars.px(\"active-tab-left\"))\n        })\n        .rounded(theme().radius_lg)\n        .bg(theme().foreground.opacity(0.05))\n        .transition(Moves::MOVE | Moves::SIZE, 200, Curve::OutStrong)\n}\n\nfn stacked_tab_look() -> Look {\n    Look::new()\n        .group(\"tab\")\n        .flex_1()\n        .flex_col()\n        .gap_1p5()\n        .rounded(theme().radius_lg)\n        .p_3()\n        .text_xs()\n        .line_height(rems(1.0))\n}\n\nfn count_look() -> Look {\n    Look::new()\n        .keycap_3d()\n        .flex()\n        .h_5()\n        .min_w_5()\n        .items_center()\n        .justify_center()\n        .rounded(px(5.0))\n        .px_1()\n        .text_size(px(11.0))\n        .font_weight(FontWeight::MEDIUM)\n        .tabular()\n        .text_color(theme().muted_foreground)\n        .opacity(0.5)\n        .transition(Moves::OPACITY, 150, Curve::Default)\n        .group_data(\"tab\", \"active\", |look| look.opacity(1.0))\n}\n\nfn summary_of(count: i32) -> String {\n    if count == 0 {\n        return \"No tasks in this list.\".to_string();\n    }\n    if count == 1 {\n        return \"1 task in this list.\".to_string();\n    }\n    format!(\"{count} tasks in this list.\")\n}\n\npub struct Tabs14 {\n    key: Key,\n}\n\ncomponent!(Tabs14);\nndekoui_gpui::default_new!(Tabs14);\n\n#[allow(dead_code)]\nimpl Tabs14 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Tabs14 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Tabs::new()\n            .look(Look::new().w_full())\n            .default_value(\"to-do\")\n            .child(\n                TabsListPrimitive::new()\n                    .look(Look::new().relative().mx_auto().flex().w_full().max_w_80())\n                    .children(QUEUES.iter().map(|queue| {\n                        TabsTab::new()\n                            .key(queue.value)\n                            .look(stacked_tab_look())\n                            .value(queue.value)\n                            .child(div().look(count_look()).child(queue.count.to_string()))\n                            .child(queue.label)\n                    }))\n                    .child(TabsIndicatorPrimitive::new().look(indicator_look())),\n            )\n            .child(AnimatedSize::new().children(QUEUES.iter().map(|queue| {\n                TabsPanel::new().key(queue.value).value(queue.value).child(\n                    div()\n                        .look(\n                            Look::new()\n                                .text_color(theme().muted_foreground)\n                                .p_4()\n                                .text_center()\n                                .text_xs()\n                                .line_height(rems(1.0)),\n                        )\n                        .child(summary_of(queue.count)),\n                )\n            })))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tabs"
+  ]
+}

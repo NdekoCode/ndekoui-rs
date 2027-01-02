@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-07",
+  "type": "registry:component",
+  "title": "Terms checkbox",
+  "description": "An agreement checkbox with a link to the terms in its label.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/checkbox/checkbox_07.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_07.rs",
+      "sha256": "599fe6e1a443a93092ee3d7521a288ebefba242fd3dc8f301992ce47e90f8578",
+      "content": "use ndekoui_gpui::html;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\npub struct Checkbox07 {\n    key: Key,\n}\n\ncomponent!(Checkbox07);\nndekoui_gpui::default_new!(Checkbox07);\n\n#[allow(dead_code)]\nimpl Checkbox07 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Checkbox07 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().items_center().gap_2())\n            .child(Checkbox::new().id(id.clone()))\n            .child(\n                Label::new().r#for(id).child(\n                    html::inline().child(\"I agree to the\").child(\" \").child(\n                        html::anchor()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().primary_ink)\n                                    .rounded(theme().radius_sm)\n                                    .underline()\n                                    .focus_visible(|look| {\n                                        look.ring(px(3.0), theme().ring.opacity(0.25))\n                                    }),\n                            )\n                            .href(\"#\")\n                            .child(\"terms of service\"),\n                    ),\n                ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

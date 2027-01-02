@@ -1,0 +1,39 @@
+{
+  "name": "call-status",
+  "type": "registry:ui",
+  "title": "Call Status",
+  "description": "The mark of a tool call (queued, running, waiting, done, failed) that swaps when the state changes.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/agent-run.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/chat-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/call_status.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/call_status.rs",
+      "sha256": "80626072c310da86893e22b589f542cf9959162c698b99e6e5f49f86b137e848",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::icons::{CircleCheckIcon, CircleXIcon, HandIcon, LoaderIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::agent_run::CallStatus;\nuse crate::components::ui::chat_motion::Swap;\n\nfn call_status_mark() -> Look {\n    Look::new().flex().size_4().flex_shrink_0()\n}\n\npub const fn call_status_word_of(status: CallStatus) -> &'static str {\n    match status {\n        CallStatus::Queued => \"Queued\",\n        CallStatus::Running => \"Running\",\n        CallStatus::Waiting => \"Waiting on you\",\n        CallStatus::Done => \"Done\",\n        CallStatus::Failed => \"Failed\",\n    }\n}\n\nfn queued_dot() -> AnyElement {\n    let ink = theme().muted_foreground.opacity(0.5);\n    let dot = Look::new().size_1p5().rounded_full().bg(ink);\n    div()\n        .flex()\n        .size_4()\n        .items_center()\n        .justify_center()\n        .child(div().look(dot))\n        .into_any_element()\n}\n\nfn glyph_of(status: CallStatus) -> AnyElement {\n    let theme = theme();\n    let sized = Look::new().size_4();\n    let icon = match status {\n        CallStatus::Queued => return queued_dot(),\n        CallStatus::Running => {\n            let turning = sized\n                .text_color(theme.muted_foreground)\n                .animate(Animation::Spin);\n            LoaderIcon::new().look(turning)\n        }\n        CallStatus::Waiting => HandIcon::new().look(sized.text_color(theme.warning_foreground)),\n        CallStatus::Done => CircleCheckIcon::new().look(sized.text_color(theme.success_foreground)),\n        CallStatus::Failed => CircleXIcon::new().look(sized.text_color(theme.destructive_ink)),\n    };\n    icon.into_any_element()\n}\n\npub struct CallStatusMark {\n    key: Key,\n    status: CallStatus,\n    look: Look,\n}\n\ncomponent!(CallStatusMark);\nndekoui_gpui::default_new!(CallStatusMark);\n\nimpl CallStatusMark {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            status: CallStatus::default(),\n            look: Look::new(),\n        }\n    }\n\n    pub fn status(mut self, status: CallStatus) -> Self {\n        self.status = status;\n        self\n    }\n\n    #[allow(dead_code, reason = \"a project may keep the look as it is\")]\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for CallStatusMark {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let status = self.status;\n        let glyph = Swap::new()\n            .swap_key(status.name())\n            .look(Look::new().size_4())\n            .content(move || glyph_of(status));\n        div()\n            .id(\"call-status\")\n            .look(cn([call_status_mark(), self.look]))\n            .role(Role::Image)\n            .aria_label(call_status_word_of(status))\n            .child(glyph)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

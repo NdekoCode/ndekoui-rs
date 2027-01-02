@@ -1,0 +1,33 @@
+{
+  "name": "dropdown-03",
+  "type": "registry:component",
+  "title": "Menu with icons",
+  "description": "Each action leads with a muted icon.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dropdown-menu.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/dropdown/dropdown_03.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_03.rs",
+      "sha256": "543170c3d6f7252c082faf17b80d6fec2ccc10a540696659aff3a791b214d8b6",
+      "content": "use ndekoui_gpui::icons::{BoltIcon, ChevronDownIcon, CopyPlusIcon, FilesIcon, Layers2Icon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,\n};\n\npub struct Dropdown03 {\n    key: Key,\n}\n\ncomponent!(Dropdown03);\nndekoui_gpui::default_new!(Dropdown03);\n\n#[allow(dead_code)]\nimpl Dropdown03 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Dropdown03 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);\n        DropdownMenu::new()\n            .child(\n                DropdownMenuTrigger::new()\n                    .look(look)\n                    .child(\"Layer options\")\n                    .child(ChevronDownIcon::new().look(Look::new().mr_neg_1().opacity(0.6))),\n            )\n            .child(\n                DropdownMenuContent::new()\n                    .child(\n                        DropdownMenuItem::new()\n                            .child(CopyPlusIcon::new())\n                            .child(\"Copy\"),\n                    )\n                    .child(DropdownMenuItem::new().child(BoltIcon::new()).child(\"Edit\"))\n                    .child(\n                        DropdownMenuItem::new()\n                            .child(Layers2Icon::new())\n                            .child(\"Group\"),\n                    )\n                    .child(\n                        DropdownMenuItem::new()\n                            .child(FilesIcon::new())\n                            .child(\"Clone\"),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

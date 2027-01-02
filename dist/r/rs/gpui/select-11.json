@@ -1,0 +1,32 @@
+{
+  "name": "select-11",
+  "type": "registry:component",
+  "title": "Native select with groups",
+  "description": "Options gathered under frontend and backend headings.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select-native.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_11.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_11.rs",
+      "sha256": "09eae3e40134138cdac59bbe1a75aac9ffb524ace14632d5e43028483d5f900c",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::{SelectNative, SelectOption, SelectOptionGroup};\n\npub struct Select11 {\n    key: Key,\n}\n\ncomponent!(Select11);\nndekoui_gpui::default_new!(Select11);\n\n#[allow(dead_code)]\nimpl Select11 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select11 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Technology\"))\n            .child(\n                SelectNative::new()\n                    .id(id)\n                    .child(\n                        SelectOptionGroup::new()\n                            .label(\"Frontend\")\n                            .child(SelectOption::new().value(\"react\").child(\"React\"))\n                            .child(SelectOption::new().value(\"vue\").child(\"Vue\"))\n                            .child(SelectOption::new().value(\"angular\").child(\"Angular\")),\n                    )\n                    .child(\n                        SelectOptionGroup::new()\n                            .label(\"Backend\")\n                            .child(SelectOption::new().value(\"nodejs\").child(\"Node.js\"))\n                            .child(SelectOption::new().value(\"python\").child(\"Python\"))\n                            .child(SelectOption::new().value(\"java\").child(\"Java\")),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

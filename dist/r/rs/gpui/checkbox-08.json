@@ -1,0 +1,37 @@
+{
+  "name": "checkbox-08",
+  "type": "registry:component",
+  "title": "Inline checkbox group",
+  "description": "Three checkboxes side by side.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/checkbox/checkbox_08.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_08.rs",
+      "sha256": "68f8ad0c5ddbabcb91b0be6613ae34b2b7f5845e095ae3d9d547baa552303247",
+      "content": "use gpui::Role;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n#[derive(Clone)]\nstruct Framework {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst FRAMEWORKS: [Framework; 3] = [\n    Framework {\n        value: \"react\",\n        label: \"React\",\n    },\n    Framework {\n        value: \"next\",\n        label: \"Next.js\",\n    },\n    Framework {\n        value: \"astro\",\n        label: \"Astro\",\n    },\n];\n\npub struct Checkbox08 {\n    key: Key,\n}\n\ncomponent!(Checkbox08);\nndekoui_gpui::default_new!(Checkbox08);\n\n#[allow(dead_code)]\nimpl Checkbox08 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Checkbox08 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().gap_6())\n            .role(Role::Group)\n            .aria_label(\"Frameworks\")\n            .children(FRAMEWORKS.iter().map(|framework| {\n                let item_id = format!(\"{id}-{}\", framework.value);\n                div()\n                    .id(framework.value)\n                    .look(Look::new().flex().items_center().gap_2())\n                    .child(Checkbox::new().id(item_id.clone()).value(framework.value))\n                    .child(Label::new().r#for(item_id).child(framework.label))\n                    .into_any_element()\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

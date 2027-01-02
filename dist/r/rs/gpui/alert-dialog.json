@@ -1,0 +1,39 @@
+{
+  "name": "alert-dialog",
+  "type": "registry:ui",
+  "title": "Alert Dialog",
+  "description": "A dialog that asks to confirm a consequence.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dialog.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/popover.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/alert_dialog.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/alert_dialog.rs",
+      "sha256": "802a1354e03320682f00e3819b3afc846454549264c959e31bd47bd6493219ce",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of the parts\")]\n\nuse gpui::{ClickEvent, Role};\nuse ndekoui_gpui::control;\nuse ndekoui_gpui::control::use_focus_handle;\nuse ndekoui_gpui::layer::{floating, use_popup_focus, use_stage};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dialog::{\n    DialogClose, DialogRoot, DialogTrigger, EXIT_MS, Modal, dialog_card, dialog_description,\n    dialog_footer, dialog_root, dialog_title, float_modal, use_dialog,\n};\nuse crate::components::ui::popover::plain_part;\n\ncontrol! {\n    AlertDialog as \"alert-dialog\" {\n        props { default_open: bool = false }\n        options { open: bool }\n        events { on_open_change(bool) }\n    }\n}\n\nimpl RenderOnce for AlertDialog {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let root = DialogRoot {\n            open: self.open,\n            default_open: self.default_open,\n            on_open_change: self.on_open_change,\n            is_alert: true,\n            children: self.children,\n        };\n        dialog_root(window, cx, root)\n    }\n}\n\npub type AlertDialogTrigger = DialogTrigger;\n\nfn alert_popup() -> Look {\n    Look::new().flex().max_w(rems(28.0)).flex_col().gap_4()\n}\n\ncontrol! { AlertDialogContent as \"alert-dialog-content\" {} }\n\nimpl RenderOnce for AlertDialogContent {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let context = use_dialog(window, cx);\n        let layer = context.layer;\n        let stage = use_stage(window, cx, layer.is_open(), EXIT_MS);\n        let inside = use_focus_handle(window, cx);\n        use_popup_focus(window, cx, layer, &inside, None);\n        if !stage.is_mounted {\n            return floating(None);\n        }\n        let look = cn([dialog_card(), alert_popup(), self.look]);\n        let popup = context\n            .popup(self.attributes, look)\n            .occlude()\n            .children(self.children);\n        let modal = Modal {\n            context,\n            stage,\n            inside,\n            veil: Look::new(),\n            popup,\n        };\n        float_modal(modal, window)\n    }\n}\n\nplain_part!(AlertDialogHeader as \"alert-dialog-header\", Look::new().flex().flex_col().gap_1p5());\n\nplain_part!(AlertDialogFooter as \"alert-dialog-footer\", dialog_footer());\n\ncontrol! { AlertDialogTitle as \"alert-dialog-title\" {} }\n\nimpl RenderOnce for AlertDialogTitle {\n    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let layer = use_dialog(window, cx).layer;\n        layer.name_from(&mut self.children);\n        let look = cn([dialog_title(), self.look]);\n        self.attributes.set_default_role(Role::Heading);\n        self.attributes.draw(look).children(self.children)\n    }\n}\n\ncontrol! { AlertDialogDescription as \"alert-dialog-description\" {} }\n\nimpl RenderOnce for AlertDialogDescription {\n    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let layer = use_dialog(window, cx).layer;\n        layer.describe_from(&mut self.children);\n        let look = cn([dialog_description(), self.look]);\n        self.attributes.draw(look).children(self.children)\n    }\n}\n\n/// A button of the footer. It closes the dialog after the handler of the caller.\nstruct Answer {\n    look: Look,\n    disabled: bool,\n    on_click: Option<Callback<ClickEvent>>,\n    children: Vec<AnyElement>,\n}\n\nimpl Answer {\n    fn draw(self) -> DialogClose {\n        DialogClose::new()\n            .look(self.look)\n            .disabled(self.disabled)\n            .on_click(move |event| {\n                if let Some(on_click) = &self.on_click {\n                    on_click.call(event);\n                }\n            })\n            .children(self.children)\n    }\n}\n\ncontrol! {\n    AlertDialogAction as \"alert-dialog-action\" {\n        props {\n            variant: ButtonVariant = ButtonVariant::default(),\n            size: ButtonSize = ButtonSize::Lg,\n            disabled: bool = false,\n        }\n        events { on_click(ClickEvent) }\n    }\n}\n\nimpl RenderOnce for AlertDialogAction {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let answer = Answer {\n            look: cn([button_variants(self.variant, self.size), self.look]),\n            disabled: self.disabled,\n            on_click: self.on_click,\n            children: self.children,\n        };\n        answer.draw()\n    }\n}\n\ncontrol! {\n    AlertDialogCancel as \"alert-dialog-cancel\" {\n        props {\n            variant: ButtonVariant = ButtonVariant::Outline,\n            size: ButtonSize = ButtonSize::Lg,\n            disabled: bool = false,\n        }\n        events { on_click(ClickEvent) }\n    }\n}\n\nimpl RenderOnce for AlertDialogCancel {\n    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {\n        let answer = Answer {\n            look: cn([button_variants(self.variant, self.size), self.look]),\n            disabled: self.disabled,\n            on_click: self.on_click,\n            children: self.children,\n        };\n        answer.draw()\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

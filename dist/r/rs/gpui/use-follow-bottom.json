@@ -1,0 +1,32 @@
+{
+  "name": "use-follow-bottom",
+  "type": "registry:hook",
+  "title": "Use follow bottom",
+  "description": "The use-follow-bottom hook used by ndekoui components.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/gpui/hooks/use_follow_bottom.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_follow_bottom.rs",
+      "sha256": "b8b79b20ccc0c34c8e2061079b4dd89b9871eebce896c3175934954ecb32ed49",
+      "content": "#![allow(dead_code, reason = \"a project calls it where a log grows\")]\n\nuse gpui::{ScrollHandle, canvas};\nuse ndekoui_gpui::motion::{ScrollContainer, use_scroll_container};\nuse ndekoui_gpui::prelude::*;\n\nconst PINNED_SLACK_PX: f64 = 24.0;\n\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub struct FollowBottomOptions {\n    pub tracks_pinned: bool,\n}\n\n/// What the last draw saw: how far the box was scrolled, and how far it could be.\n#[derive(Clone, Copy, Default, PartialEq)]\nstruct Seen {\n    top: f64,\n    room: f64,\n}\n\n/// The scroll box takes `.track_scroll(&follow.handle())`, its content `.child(follow.probe())`.\n#[derive(Clone, Copy, PartialEq)]\npub struct FollowBottom {\n    container: ScrollContainer,\n    tracks_pinned: bool,\n    pinned: CopyValue<bool>,\n    pinned_state: Signal<bool>,\n    seen: CopyValue<Seen>,\n}\n\nimpl FollowBottom {\n    pub fn is_pinned(&self) -> bool {\n        self.pinned_state.get()\n    }\n\n    pub fn handle(&self) -> ScrollHandle {\n        self.container.handle()\n    }\n\n    /// For `.scroller(..)` of an element of `ndekoui_gpui::html`.\n    pub fn container(&self) -> ScrollContainer {\n        self.container\n    }\n\n    pub fn probe(&self) -> impl IntoElement + use<> {\n        let follow = *self;\n        canvas(move |_, _, _| follow.update_pinned(), |_, (), _, _| {})\n            .absolute()\n            .inset_0()\n    }\n\n    fn pin(self, next_pinned: bool) {\n        self.pinned.set(next_pinned);\n        if !self.tracks_pinned {\n            return;\n        }\n        let is_same = *self.pinned_state.peek() == next_pinned;\n        if is_same {\n            return;\n        }\n        self.pinned_state.set(next_pinned);\n    }\n\n    fn update_pinned(self) {\n        let room = f64::from(self.handle().max_offset().y);\n        let now = Seen {\n            top: self.container.scroll_top(),\n            room,\n        };\n        let last = *self.seen.peek();\n        self.seen.set(now);\n        let moved_up = now.top < last.top;\n        let has_grown = now.room > last.room;\n        if has_grown && !moved_up {\n            self.follow();\n            return;\n        }\n        let is_near_bottom = now.room - now.top <= PINNED_SLACK_PX;\n        if is_near_bottom {\n            self.pin(true);\n            return;\n        }\n        if moved_up {\n            self.pin(false);\n        }\n    }\n\n    pub fn follow(&self) {\n        let is_following = *self.pinned.peek();\n        if !is_following {\n            return;\n        }\n        let room = self.handle().max_offset().y;\n        self.container.scroll_to_top(f64::from(room));\n    }\n\n    pub fn jump_to_bottom(&self) {\n        self.pin(true);\n        self.container.glide_to_bottom();\n    }\n}\n\n#[track_caller]\npub fn use_follow_bottom(\n    window: &mut Window,\n    cx: &mut App,\n    options: FollowBottomOptions,\n) -> FollowBottom {\n    let container = use_scroll_container(window, cx);\n    let pinned = use_hook(window, cx, || CopyValue::new(true));\n    let pinned_state = use_signal(window, cx, || true);\n    let seen = use_hook(window, cx, || CopyValue::new(Seen::default()));\n    FollowBottom {\n        container,\n        tracks_pinned: options.tracks_pinned,\n        pinned,\n        pinned_state,\n        seen,\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

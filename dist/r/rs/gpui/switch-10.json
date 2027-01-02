@@ -1,0 +1,34 @@
+{
+  "name": "switch-10",
+  "type": "registry:component",
+  "title": "Switch with icon",
+  "description": "A dark mode switch whose icon swaps the sun for the moon.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/switch.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/switch/switch_10.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_10.rs",
+      "sha256": "a9f68f49a0fd28a1d2452d092c4bd421fadd39ba0a5fa062e7b2bb0307bb1b40",
+      "content": "use ndekoui_gpui::icons::{MoonIcon, SunIcon};\nuse ndekoui_gpui::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst ICON_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        scale: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn icon_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    ICON_VARIANTS\n}\n\nfn theme_glyph_of(is_dark: bool) -> &'static str {\n    if is_dark {\n        return \"dark\";\n    }\n    \"light\"\n}\n\nfn theme_glyph_icon(key: &str) -> AnyElement {\n    match key {\n        \"dark\" => MoonIcon::new().into_any_element(),\n        _ => SunIcon::new().into_any_element(),\n    }\n}\n\npub struct Switch10 {\n    key: Key,\n}\n\ncomponent!(Switch10);\nndekoui_gpui::default_new!(Switch10);\n\n#[allow(dead_code)]\nimpl Switch10 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Switch10 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let is_dark = use_signal(window, cx, || false);\n        let id = use_id(window, cx);\n        let should_reduce_motion = use_prefers_reduced_motion(window, cx);\n        let icon_variants = icon_variants_of(should_reduce_motion());\n        let glyph = theme_glyph_of(is_dark());\n        let swap = use_swap(window, cx, &glyph, |glyph: &&'static str| *glyph);\n        let swap_rows = swap.rows();\n        let checked = is_dark();\n        div()\n            .look(Look::new().flex().items_center().gap_2())\n            .child(\n                Switch::new()\n                    .id(id.clone())\n                    .checked(checked)\n                    .on_checked_change(move |value: bool| is_dark.set(value)),\n            )\n            .child(\n                Label::new()\n                    .look(Look::new().relative())\n                    .r#for(id)\n                    .child(div().look(Look::new().sr_only()).child(\"Dark mode\"))\n                    .children(swap_rows.into_iter().map(|row| {\n                        SwapRow::new(row.presence, icon_variants)\n                            .key(row.key)\n                            .glyph(row.item)\n                    })),\n            )\n    }\n}\n\nstruct SwapRow {\n    key: Key,\n    glyph: &'static str,\n    presence: PresenceRow,\n    motion: PresenceMotion,\n}\n\ncomponent!(SwapRow);\n\nimpl SwapRow {\n    #[track_caller]\n    pub fn new(presence: PresenceRow, motion: PresenceMotion) -> Self {\n        Self {\n            key: Key::here(),\n            glyph: \"\",\n            presence,\n            motion,\n        }\n    }\n\n    pub fn glyph(mut self, glyph: &'static str) -> Self {\n        self.glyph = glyph;\n        self\n    }\n}\n\nimpl RenderOnce for SwapRow {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let Self {\n            glyph,\n            presence,\n            motion,\n            ..\n        } = self;\n\n        let presence = use_row_presence(window, cx, presence, motion);\n        div()\n            .look(cn([Look::new().flex(), presence.look()]))\n            .child(theme_glyph_icon(glyph))\n            .carried(presence)\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

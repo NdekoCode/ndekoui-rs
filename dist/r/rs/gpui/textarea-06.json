@@ -1,0 +1,32 @@
+{
+  "name": "textarea-06",
+  "type": "registry:component",
+  "title": "Textarea with error",
+  "description": "An invalid field with the message that explains the fix.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/textarea.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/textarea/textarea_06.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_06.rs",
+      "sha256": "72a0bba33eaebaa3349e287f328a15125088088b33463da6111202c4307846c6",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\npub struct Textarea06 {\n    key: Key,\n}\n\ncomponent!(Textarea06);\nndekoui_gpui::default_new!(Textarea06);\n\n#[allow(dead_code)]\nimpl Textarea06 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Textarea06 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Feedback\"))\n            .child(\n                Textarea::new()\n                    .id(id)\n                    .placeholder(\"Leave a comment\")\n                    .default_value(\"Hello!\")\n                    .aria_invalid(true),\n            )\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .text_color(theme().destructive_ink)\n                            .text_xs()\n                            .line_height(rems(1.0)),\n                    )\n                    .child(\"Write at least 10 characters so we can act on it.\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

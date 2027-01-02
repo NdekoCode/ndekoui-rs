@@ -1,0 +1,32 @@
+{
+  "name": "button-20",
+  "type": "registry:component",
+  "title": "Icon button",
+  "description": "A round outline button with a plus icon.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/button/button_20.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_20.rs",
+      "sha256": "ddea5c531f5afefbed65766fb381652e1b345391402b1141ca4dbf5282d0f960",
+      "content": "use ndekoui_gpui::icons::PlusIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\npub struct Button20 {\n    key: Key,\n}\n\ncomponent!(Button20);\nndekoui_gpui::default_new!(Button20);\n\n#[allow(dead_code)]\nimpl Button20 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Button20 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Button::new()\n            .variant(ButtonVariant::Outline)\n            .size(ButtonSize::Icon)\n            .aria_label(\"Add item\")\n            .child(PlusIcon::new())\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

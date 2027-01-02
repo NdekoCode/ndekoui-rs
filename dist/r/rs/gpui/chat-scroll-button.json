@@ -1,0 +1,40 @@
+{
+  "name": "chat-scroll-button",
+  "type": "registry:ui",
+  "title": "Chat Scroll Button",
+  "description": "A button that appears once you scroll away from the latest message and brings you back.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "gpui",
+      "version": "=0.3.0",
+      "features": []
+    },
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/utils.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/chat-container.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/ui/chat_scroll_button.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/chat_scroll_button.rs",
+      "sha256": "70cb6d2c37776d59689796f99daf151ddf683eac0a32d524d2af1dd40f8ed811",
+      "content": "use gpui::{BoxShadow, black};\nuse ndekoui_gpui::icons::ChevronDownIcon;\nuse ndekoui_gpui::motion::{CubicBezier, PresenceMotion, Target, Transition, use_presence};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::chat_container::use_chat_container;\n\nconst EASE: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);\n\nconst ENTER: Transition = Transition::tween(0.2, EASE);\n\nconst EXIT: Transition = Transition::tween(0.12, EASE);\n\nconst RISE_HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    y: Some(8.0),\n    scale: Some(0.95),\n    ..Target::NONE\n};\n\nconst RISE_SHOWN: Target = Target {\n    opacity: Some(1.0),\n    y: Some(0.0),\n    scale: Some(1.0),\n    ..Target::NONE\n};\n\nconst FADE_HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    ..Target::NONE\n};\n\nconst FADE_SHOWN: Target = Target {\n    opacity: Some(1.0),\n    ..Target::NONE\n};\n\nconst RISE_PRESENCE: PresenceMotion = PresenceMotion {\n    initial: RISE_HIDDEN,\n    animate: RISE_SHOWN,\n    exit: RISE_HIDDEN,\n    transition: ENTER,\n    delay: 0.0,\n    exit_transition: EXIT,\n    exit_delay: 0.0,\n};\n\nconst FADE_PRESENCE: PresenceMotion = PresenceMotion {\n    initial: FADE_HIDDEN,\n    animate: FADE_SHOWN,\n    exit: FADE_HIDDEN,\n    transition: ENTER,\n    delay: 0.0,\n    exit_transition: EXIT,\n    exit_delay: 0.0,\n};\n\nconst LABEL: &str = \"Scroll to the latest message\";\n\nfn button() -> Look {\n    let shade = black().opacity(0.06);\n    let far = BoxShadow::new(px(0.0), px(4.0), shade)\n        .blur_radius(px(6.0))\n        .spread_radius(px(-1.0));\n    let near = BoxShadow::new(px(0.0), px(2.0), shade)\n        .blur_radius(px(4.0))\n        .spread_radius(px(-2.0));\n    Look::new().shadow_css(&[far, near])\n}\n\nfn presence_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_PRESENCE;\n    }\n    RISE_PRESENCE\n}\n\npub struct ScrollButton {\n    key: Key,\n    variant: ButtonVariant,\n    size: ButtonSize,\n    label: SharedString,\n    wrapper_look: Look,\n    look: Look,\n}\n\ncomponent!(ScrollButton);\nndekoui_gpui::default_new!(ScrollButton);\n\nimpl ScrollButton {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self {\n            key: Key::here(),\n            variant: ButtonVariant::Outline,\n            size: ButtonSize::Icon,\n            label: SharedString::from(LABEL),\n            wrapper_look: Look::new(),\n            look: Look::new(),\n        }\n    }\n\n    pub fn variant(mut self, variant: ButtonVariant) -> Self {\n        self.variant = variant;\n        self\n    }\n\n    pub fn size(mut self, size: ButtonSize) -> Self {\n        self.size = size;\n        self\n    }\n\n    pub fn label(mut self, label: impl Into<SharedString>) -> Self {\n        self.label = label.into();\n        self\n    }\n\n    pub fn wrapper_look(mut self, wrapper_look: Look) -> Self {\n        self.wrapper_look = wrapper_look;\n        self\n    }\n\n    pub fn look(mut self, look: Look) -> Self {\n        self.look = look;\n        self\n    }\n}\n\nimpl RenderOnce for ScrollButton {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let stick = use_chat_container(window, cx);\n        let should_reduce_motion = prefers_reduced_motion(cx);\n        let motion = presence_of(should_reduce_motion);\n        let is_visible = !stick.is_at_bottom();\n        let presence = use_presence(window, cx, is_visible, motion);\n        if !presence.is_mounted() {\n            return div().into_any_element();\n        }\n        let button = Button::new()\n            .variant(self.variant)\n            .size(self.size)\n            .aria_label(self.label)\n            .look(cn([button(), self.look]))\n            .on_click(move |_| stick.scroll_to_bottom())\n            .child(ChevronDownIcon::new());\n        let wrapper = Look::new().flex();\n        div()\n            .look(cn([wrapper, self.wrapper_look, presence.look()]))\n            .child(button)\n            .child(presence.probe())\n            .into_any_element()\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "chat"
+  ]
+}

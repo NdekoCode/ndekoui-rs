@@ -1,0 +1,32 @@
+{
+  "name": "accordion-09",
+  "type": "registry:component",
+  "title": "Accordion with icon tiles",
+  "description": "Settings sections led by an icon tile, a title and a description.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/accordion.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/accordion/accordion_09.rs",
+      "type": "registry:component",
+      "target": "src/components/accordion/accordion_09.rs",
+      "sha256": "4e9f88031f056f6004160c589c5a71aa13805c4193bf27f8405f9fd3346d8cbf",
+      "content": "use ndekoui_gpui::icons::{BellIcon, Icon, LifeBuoyIcon, Link2Icon, ShieldCheckIcon};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::accordion::{\n    Accordion, AccordionContent, AccordionItem, AccordionTrigger,\n};\n\nstruct Section {\n    value: &'static str,\n    icon: Icon,\n    title: &'static str,\n    description: &'static str,\n    content: &'static str,\n}\n\nconst SECTIONS: [Section; 4] = [\n    Section {\n        value: \"accounts\",\n        icon: Link2Icon,\n        title: \"Connected accounts\",\n        description: \"Manage your linked social and work accounts\",\n        content: \"Connect a Google, GitHub or Microsoft account to sign in with one click and bring your preferences along. You can revoke access to any connected account at any time.\",\n    },\n    Section {\n        value: \"notifications\",\n        icon: BellIcon,\n        title: \"Notifications\",\n        description: \"Choose which updates reach you\",\n        content: \"Pick the updates you want: security alerts, billing updates, product announcements, usage reports and scheduled maintenance. Each one can arrive by email, SMS or push notification.\",\n    },\n    Section {\n        value: \"two-step\",\n        icon: ShieldCheckIcon,\n        title: \"2-step verification\",\n        description: \"Add an extra layer of security to your account\",\n        content: \"Ask for a second step at sign-in: an authenticator app, a code sent by SMS or a security key. An authenticator app is the most secure choice.\",\n    },\n    Section {\n        value: \"support\",\n        icon: LifeBuoyIcon,\n        title: \"Contact support\",\n        description: \"Reach the team by chat or email\",\n        content: \"For billing questions, technical issues or anything else, start a live chat, write to support@example.com or book a call with the technical team.\",\n    },\n];\n\npub struct Accordion09 {\n    key: Key,\n}\n\ncomponent!(Accordion09);\nndekoui_gpui::default_new!(Accordion09);\n\n#[allow(dead_code)]\nimpl Accordion09 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Accordion09 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let default_value = vec![\"two-step\".to_string()];\n        Accordion::new()\n            .default_value(default_value)\n            .children(SECTIONS.iter().map(|section| {\n                AccordionItem::new()\n                    .key(section.value)\n                    .value(section.value)\n                    .child(\n                        AccordionTrigger::new().child(\n                            div()\n                                .look(Look::new().flex().items_center().gap_3())\n                                .child(\n                                    div()\n                                        .look(\n                                            Look::new()\n                                                .keycap_3d()\n                                                .flex()\n                                                .size_9()\n                                                .flex_shrink_0()\n                                                .items_center()\n                                                .justify_center()\n                                                .rounded(theme().radius_lg),\n                                        )\n                                        .child(\n                                            (section.icon)\n                                                .draw()\n                                                .look(\n                                                    Look::new()\n                                                        .text_color(theme().muted_foreground)\n                                                        .size_4(),\n                                                )\n                                                .into_any_element(),\n                                        ),\n                                )\n                                .child(\n                                    div()\n                                        .look(Look::new().flex().flex_col().gap_0p5())\n                                        .child(div().child(section.title))\n                                        .child(\n                                            div()\n                                                .look(\n                                                    Look::new()\n                                                        .text_color(theme().muted_foreground)\n                                                        .text_xs()\n                                                        .line_height(rems(1.0))\n                                                        .font_weight(FontWeight::NORMAL),\n                                                )\n                                                .child(section.description),\n                                        ),\n                                ),\n                        ),\n                    )\n                    .child(\n                        AccordionContent::new()\n                            .look(Look::new().pl_12())\n                            .child(section.content),\n                    )\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "accordion"
+  ]
+}

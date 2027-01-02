@@ -1,0 +1,31 @@
+{
+  "name": "badge-09",
+  "type": "registry:component",
+  "title": "Pending status badge",
+  "description": "An outline badge with a warning dot.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/badge.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/badge/badge_09.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_09.rs",
+      "sha256": "104e586e4ff442501e11043ab7811477e7ae2e78144c472cd02961e5a66a6e09",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\npub struct Badge09 {\n    key: Key,\n}\n\ncomponent!(Badge09);\nndekoui_gpui::default_new!(Badge09);\n\n#[allow(dead_code)]\nimpl Badge09 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Badge09 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Badge::new()\n            .look(Look::new().gap_1p5())\n            .variant(BadgeVariant::Outline)\n            .child(\n                div()\n                    .look(Look::new().bg(theme().warning).size_1p5().rounded_full())\n                    .data(\"aria-hidden\", true),\n            )\n            .child(\"Pending\")\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

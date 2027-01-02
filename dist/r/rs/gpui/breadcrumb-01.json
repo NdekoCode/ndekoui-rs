@@ -1,0 +1,33 @@
+{
+  "name": "breadcrumb-01",
+  "type": "registry:component",
+  "title": "Collapsed breadcrumb",
+  "description": "A trail whose middle pages fold into a menu behind an ellipsis.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/breadcrumb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dropdown-menu.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/breadcrumb/breadcrumb_01.rs",
+      "type": "registry:component",
+      "target": "src/components/breadcrumb/breadcrumb_01.rs",
+      "sha256": "be748d2f1d04dd16eef9d68b7c7d58b3a776bd2da75cb44260c3e858411e0e93",
+      "content": "use ndekoui_gpui::menu::MenuLinkItem;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::lib::recipes::menu_item;\nuse crate::components::ui::breadcrumb::{\n    Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage,\n    BreadcrumbSeparator,\n};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuTrigger,\n};\n\nconst HIDDEN_PAGES: [&str; 3] = [\"Documentation\", \"Themes\", \"GitHub\"];\n\nfn menu_trigger_look() -> Look {\n    Look::new()\n        .flex()\n        .rounded(theme().radius_sm)\n        .transition(Moves::COLORS, 150, Curve::Default)\n        .hover(|look| look.text_color(theme().foreground))\n        .focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.5)))\n        .when_data(\"popup-open\", |look| look.text_color(theme().foreground))\n}\n\npub struct Breadcrumb01 {\n    key: Key,\n}\n\ncomponent!(Breadcrumb01);\nndekoui_gpui::default_new!(Breadcrumb01);\n\n#[allow(dead_code)]\nimpl Breadcrumb01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Breadcrumb01 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        Breadcrumb::new().child(\n            BreadcrumbList::new()\n                .child(BreadcrumbItem::new().child(BreadcrumbLink::new().href(\"#\").child(\"Home\")))\n                .child(BreadcrumbSeparator::new())\n                .child(\n                    BreadcrumbItem::new().child(\n                        DropdownMenu::new()\n                            .child(\n                                DropdownMenuTrigger::new()\n                                    .look(menu_trigger_look())\n                                    .aria_label(\"Show hidden pages\")\n                                    .child(BreadcrumbEllipsis::new()),\n                            )\n                            .child(DropdownMenuContent::new().children(\n                                HIDDEN_PAGES.into_iter().map(|page| {\n                                    MenuLinkItem::new()\n                                        .key(page)\n                                        .look(menu_item())\n                                        .href(\"#\")\n                                        .close_on_click(true)\n                                        .child(page)\n                                }),\n                            )),\n                    ),\n                )\n                .child(BreadcrumbSeparator::new())\n                .child(\n                    BreadcrumbItem::new()\n                        .child(BreadcrumbLink::new().href(\"#\").child(\"Components\")),\n                )\n                .child(BreadcrumbSeparator::new())\n                .child(BreadcrumbItem::new().child(BreadcrumbPage::new().child(\"Breadcrumb\"))),\n        )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "breadcrumb"
+  ]
+}

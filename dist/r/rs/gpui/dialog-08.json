@@ -1,0 +1,36 @@
+{
+  "name": "dialog-08",
+  "type": "registry:component",
+  "title": "Typed confirmation",
+  "description": "Deleting a project asks for its name before the button turns on.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dialog.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/input.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/status-orb.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/dialog/dialog_08.rs",
+      "type": "registry:component",
+      "target": "src/components/dialog/dialog_08.rs",
+      "sha256": "c8ab9a282583db07788360f14715517d0e93f0e0b4d9d28a70f11277092a3e5a",
+      "content": "use ndekoui_gpui::icons::Trash2Icon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dialog::{\n    Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,\n    DialogTrigger,\n};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::label::Label;\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\nconst PROJECT_NAME: &str = \"Atlas Redesign\";\n\npub struct Dialog08 {\n    key: Key,\n}\n\ncomponent!(Dialog08);\nndekoui_gpui::default_new!(Dialog08);\n\n#[allow(dead_code)]\nimpl Dialog08 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Dialog08 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let typed_name = use_signal(window, cx, || \"\".to_string());\n        let id = use_id(window, cx);\n        let is_confirmed = typed_name() == PROJECT_NAME;\n        let look = button_variants(ButtonVariant::Outline, ButtonSize::Default);\n        let look_2 = cn([\n            button_variants(ButtonVariant::Outline, ButtonSize::Lg),\n            Look::new().flex_1(),\n        ]);\n        let disabled = !is_confirmed;\n        let look_3 = cn([\n            button_variants(ButtonVariant::Destructive, ButtonSize::Lg),\n            Look::new().flex_1(),\n        ]);\n        let clear_on_open = {\n            let typed_name = typed_name.clone();\n            move |open: bool| {\n                if open {\n                    typed_name.set(\"\".to_string());\n                }\n            }\n        };\n        let update_typed_name = {\n            let typed_name = typed_name.clone();\n            move |value: String| typed_name.set(value.clone())\n        };\n        Dialog::new()\n            .on_open_change(clear_on_open)\n            .child(DialogTrigger::new().look(look).child(\"Delete project\"))\n            .child(\n                DialogContent::new()\n                    .look(Look::new().max_w(rems(28.0)))\n                    .child(\n                        div()\n                            .look(Look::new().flex().flex_col().items_center().gap_4())\n                            .child(\n                                StatusOrb::new()\n                                    .tone(StatusOrbTone::Error)\n                                    .glyph(\n                                        Trash2Icon::new().stroke_width(2.25).into_any_element(),\n                                    ),\n                            )\n                            .child(\n                                DialogHeader::new()\n                                    .look(Look::new().px_8().text_center())\n                                    .child(\n                                        DialogTitle::new().child(format!(\"Delete {PROJECT_NAME}?\")),\n                                    )\n                                    .child(\n                                        DialogDescription::new()\n                                            .child(\n                                                \"The project, its 48 tasks and every file attached to them are removed for good. To confirm, type\",\n                                            )\n                                            .child(\" \")\n                                            .child(\n                                                div()\n                                                    .look(\n                                                        Look::new()\n                                                            .text_color(theme().foreground)\n                                                            .font_weight(FontWeight::MEDIUM),\n                                                    )\n                                                    .child(PROJECT_NAME),\n                                            )\n                                            .child(\".\"),\n                                    ),\n                            ),\n                    )\n                    .child(\n                        div()\n                            .look(Look::new().grid().gap_2())\n                            .child(Label::new().r#for(id.clone()).child(\"Project name\"))\n                            .child(\n                                Input::new()\n                                    .id(id)\n                                    .placeholder(PROJECT_NAME)\n                                    .value(typed_name())\n                                    .on_value_change(update_typed_name),\n                            ),\n                    )\n                    .child(\n                        DialogFooter::new()\n                            .child(DialogClose::new().look(look_2).child(\"Cancel\"))\n                            .child(\n                                DialogClose::new()\n                                    .look(look_3)\n                                    .disabled(disabled)\n                                    .child(\"Delete project\"),\n                            ),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dialog"
+  ]
+}

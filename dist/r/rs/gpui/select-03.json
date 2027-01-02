@@ -1,0 +1,33 @@
+{
+  "name": "select-03",
+  "type": "registry:component",
+  "title": "Native select with icon",
+  "description": "A clock icon sits at the start of the field.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/select-native.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/select/select_03.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_03.rs",
+      "sha256": "9f45446039a795ff42aa545674f865e774a92d0b9c3edf1e402d805eb348029c",
+      "content": "use ndekoui_gpui::icons::ClockIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::{SelectNative, SelectOption};\n\npub struct Select03 {\n    key: Key,\n}\n\ncomponent!(Select03);\nndekoui_gpui::default_new!(Select03);\n\n#[allow(dead_code)]\nimpl Select03 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Select03 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Shift\"))\n            .child(\n                div()\n                    .look(Look::new().group(\"group\").relative())\n                    .child(\n                        SelectNative::new()\n                            .look(Look::new().pl_8())\n                            .id(id)\n                            .child(\n                                SelectOption::new()\n                                    .value(\"morning\")\n                                    .child(\"6:00 AM to 2:00 PM\"),\n                            )\n                            .child(\n                                SelectOption::new()\n                                    .value(\"afternoon\")\n                                    .child(\"2:00 PM to 10:00 PM\"),\n                            )\n                            .child(\n                                SelectOption::new()\n                                    .value(\"night\")\n                                    .child(\"10:00 PM to 6:00 AM\"),\n                            ),\n                    )\n                    .child(\n                        div()\n                            .look(\n                                Look::new()\n                                    .text_color(theme().muted_foreground)\n                                    .pointer_events_none()\n                                    .absolute()\n                                    .top_0()\n                                    .bottom_0()\n                                    .left_0()\n                                    .flex()\n                                    .items_center()\n                                    .pl_2p5()\n                                    .group_data(\"group\", \"has-disabled\", |look| look.opacity(0.5)),\n                            )\n                            .child(ClockIcon::new().look(Look::new().size_4())),\n                    ),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

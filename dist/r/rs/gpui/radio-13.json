@@ -1,0 +1,31 @@
+{
+  "name": "radio-13",
+  "type": "registry:component",
+  "title": "Option tiles",
+  "description": "A grid of CPU sizes where the largest one is not available.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/radio-group.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/radio/radio_13.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_13.rs",
+      "sha256": "78fd0a9180b0eabae191d6a271337895f23d130dca547b971dcfd21305909935",
+      "content": "use ndekoui_gpui::html;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\n#[derive(Clone)]\nstruct CoreOption {\n    value: &'static str,\n    label: &'static str,\n    disabled: Option<bool>,\n}\n\nconst CORE_OPTIONS: &[CoreOption] = &[\n    CoreOption {\n        value: \"2\",\n        label: \"2 CPU\",\n        disabled: None,\n    },\n    CoreOption {\n        value: \"4\",\n        label: \"4 CPU\",\n        disabled: None,\n    },\n    CoreOption {\n        value: \"6\",\n        label: \"6 CPU\",\n        disabled: None,\n    },\n    CoreOption {\n        value: \"8\",\n        label: \"8 CPU\",\n        disabled: None,\n    },\n    CoreOption {\n        value: \"12\",\n        label: \"12 CPU\",\n        disabled: None,\n    },\n    CoreOption {\n        value: \"16\",\n        label: \"16 CPU\",\n        disabled: Some(true),\n    },\n];\n\nfn core_tile_look() -> Look {\n    Look::new()\n        .relative()\n        .flex()\n        .cursor_pointer()\n        .flex_col()\n        .items_center()\n        .rounded(theme().radius_lg)\n        .bg(theme().card)\n        .px_2()\n        .py_3()\n        .text_center()\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().border)\n        .transition(Moves::SHADOW, 150, Curve::Default)\n        .has_data(\"checked\", |look| {\n            look.shadow_css(&[\n                BoxShadow::new(px(0.0), px(1.0), black().opacity(0.04)).blur_radius(px(2.0)),\n                BoxShadow::new(px(0.0), px(6.0), theme().primary.opacity(0.35))\n                    .blur_radius(px(16.0))\n                    .spread_radius(px(-8.0)),\n            ])\n            .ring_color(theme().primary.opacity(0.45))\n        })\n        .has_focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25)))\n        .has_data(\"disabled\", |look| look.cursor_not_allowed().opacity(0.5))\n}\n\npub struct Radio13 {\n    key: Key,\n}\n\ncomponent!(Radio13);\nndekoui_gpui::default_new!(Radio13);\n\n#[allow(dead_code)]\nimpl Radio13 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Radio13 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        div()\n            .look(Look::new().flex().w_full().flex_col().gap_3())\n            .child(\n                div()\n                    .look(\n                        Look::new()\n                            .text_color(theme().foreground)\n                            .text_size(px(13.0))\n                            .line_height(relative(1.0))\n                            .font_weight(FontWeight::MEDIUM),\n                    )\n                    .child(\"CPU cores\"),\n            )\n            .child(\n                RadioGroup::new()\n                    .look(Look::new().grid_cols(3).gap_2())\n                    .default_value(\"2\")\n                    .children(CORE_OPTIONS.iter().map(|option| {\n                        html::label()\n                            .key(option.value)\n                            .look(core_tile_look())\n                            .child(\n                                RadioGroupItem::new()\n                                    .look(Look::new().sr_only())\n                                    .value(option.value)\n                                    .disabled(option.disabled.unwrap_or_default()),\n                            )\n                            .child(\n                                div()\n                                    .look(\n                                        Look::new()\n                                            .text_color(theme().foreground)\n                                            .text_size(px(13.0))\n                                            .line_height(relative(1.0))\n                                            .font_weight(FontWeight::MEDIUM)\n                                            .tabular(),\n                                    )\n                                    .child(option.label),\n                            )\n                    })),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

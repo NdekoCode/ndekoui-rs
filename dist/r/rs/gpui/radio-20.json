@@ -1,0 +1,32 @@
+{
+  "name": "radio-20",
+  "type": "registry:component",
+  "title": "Billing period toggle",
+  "description": "Monthly or yearly, with an indicator that slides to the choice.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/radio-group.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/radio/radio_20.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_20.rs",
+      "sha256": "a4170fa974bfb2e495686cd8c64e6a26b6de05f0de5953091481a7bc904d93dd",
+      "content": "use ndekoui_gpui::html;\nuse ndekoui_gpui::motion::{CubicBezier, Transition, TravelGroup, use_travel, use_travel_group};\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\n#[derive(Clone)]\nstruct BillingPeriod {\n    value: &'static str,\n    label: &'static str,\n    saving: Option<&'static str>,\n}\n\nconst BILLING_PERIODS: [BillingPeriod; 2] = [\n    BillingPeriod {\n        value: \"monthly\",\n        label: \"Monthly\",\n        saving: None,\n    },\n    BillingPeriod {\n        value: \"yearly\",\n        label: \"Yearly\",\n        saving: Some(\"-20%\"),\n    },\n];\n\nconst INDICATOR_TRANSITION: Transition =\n    Transition::tween(0.2, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nfn indicator_look() -> Look {\n    Look::new()\n        .absolute()\n        .inset_0()\n        .z(-10)\n        .rounded(theme().radius_md)\n        .bg(theme().card)\n        .shadow_css(&[BoxShadow::new(px(0.0), px(1.0), black().opacity(0.08)).blur_radius(px(2.0))])\n        .ring(theme().hairline, theme().foreground.opacity(0.1))\n        .dark(|look| {\n            look.bg(theme().foreground.opacity(0.09))\n                .ring_color(theme().foreground.opacity(0.15))\n        })\n}\n\nfn period_option_look() -> Look {\n    Look::new()\n        .relative()\n        .flex()\n        .h_7()\n        .cursor_pointer()\n        .select_none()\n        .items_center()\n        .justify_center()\n        .gap_1p5()\n        .whitespace_nowrap()\n        .rounded(theme().radius_md)\n        .px_3()\n        .text_size(px(13.0))\n        .font_weight(FontWeight::MEDIUM)\n        .text_color(theme().muted_foreground)\n        .transition(Moves::COLORS, 150, Curve::Default)\n        .hover(|look| look.text_color(theme().foreground))\n        .has_data(\"checked\", |look| look.text_color(theme().foreground))\n        .has_focus_visible(|look| look.ring(px(3.0), theme().ring.opacity(0.25)))\n}\n\nfn indicator_transition_of(should_reduce_motion: bool) -> Transition {\n    if should_reduce_motion {\n        return Transition::Instant;\n    }\n    INDICATOR_TRANSITION\n}\n\nfn saving_tone_of(is_selected: bool) -> Look {\n    if is_selected {\n        return Look::new()\n            .text_color(theme().success_foreground)\n            .transition(Moves::COLORS, 150, Curve::Default);\n    }\n    Look::new()\n        .text_color(theme().muted_foreground)\n        .transition(Moves::COLORS, 150, Curve::Default)\n}\n\nstruct Indicator {\n    key: Key,\n    travel: TravelGroup,\n    transition: Transition,\n}\n\ncomponent!(Indicator);\n\nimpl Indicator {\n    #[track_caller]\n    pub fn new(travel: TravelGroup, transition: Transition) -> Self {\n        Self {\n            key: Key::here(),\n            travel,\n            transition,\n        }\n    }\n}\n\nimpl RenderOnce for Indicator {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let Self {\n            travel, transition, ..\n        } = self;\n\n        let mark = use_travel(window, cx, travel, transition);\n        div().look(indicator_look()).carried(mark)\n    }\n}\n\npub struct Radio20 {\n    key: Key,\n}\n\ncomponent!(Radio20);\nndekoui_gpui::default_new!(Radio20);\n\n#[allow(dead_code)]\nimpl Radio20 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Radio20 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let indicator = use_travel_group(window, cx);\n        let period = use_signal(window, cx, || \"yearly\".to_string());\n        let should_reduce_motion = use_prefers_reduced_motion(window, cx);\n        let indicator_transition = indicator_transition_of(should_reduce_motion());\n        let picked = period();\n        let change_period = move |next: String| period.set(next);\n        RadioGroup::new()\n            .look(\n                Look::new()\n                    .bg(theme().foreground.opacity(0.05))\n                    .flex()\n                    .gap_0p5()\n                    .rounded(theme().radius_lg)\n                    .p_0p5(),\n            )\n            .value(picked.clone())\n            .on_value_change(change_period)\n            .aria_label(\"Billing period\")\n            .children(BILLING_PERIODS.iter().map(|option| {\n                html::label()\n                    .key(option.value)\n                    .look(period_option_look())\n                    .child(\n                        RadioGroupItem::new()\n                            .look(Look::new().sr_only())\n                            .value(option.value),\n                    )\n                    .when(picked == option.value, |parent| {\n                        parent.child(Indicator::new(indicator, indicator_transition))\n                    })\n                    .child(option.label)\n                    .when_some(option.saving, |parent, saving| {\n                        parent.child(\n                            div()\n                                .look(saving_tone_of(picked == option.value))\n                                .child(saving),\n                        )\n                    })\n            }))\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

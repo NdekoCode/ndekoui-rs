@@ -1,0 +1,32 @@
+{
+  "name": "textarea-07",
+  "type": "registry:component",
+  "title": "Filled textarea",
+  "description": "A tinted field without an outline until it takes focus.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/label.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/textarea.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/textarea/textarea_07.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_07.rs",
+      "sha256": "95487448e171ef48093670dac4335e14645343c94f70f58c1d79dfb1bc5207cc",
+      "content": "use ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\nfn filled_look() -> Look {\n    Look::new()\n        .bg(theme().foreground.opacity(0.04))\n        .shadow_none()\n        .ring_color(transparent_black())\n        .focus_visible(|look| look.bg(theme().card))\n        .dark(|look| {\n            look.bg(theme().foreground.opacity(0.06))\n                .ring_color(transparent_black())\n                .focus_visible(|look| look.bg(theme().foreground.opacity(0.04)))\n        })\n}\n\npub struct Textarea07 {\n    key: Key,\n}\n\ncomponent!(Textarea07);\nndekoui_gpui::default_new!(Textarea07);\n\n#[allow(dead_code)]\nimpl Textarea07 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Textarea07 {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let id = use_id(window, cx);\n        div()\n            .look(Look::new().flex().w_full().max_w_80().flex_col().gap_2())\n            .child(Label::new().r#for(id.clone()).child(\"Note to self\"))\n            .child(\n                Textarea::new()\n                    .look(filled_look())\n                    .id(id)\n                    .placeholder(\"Jot something down\"),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

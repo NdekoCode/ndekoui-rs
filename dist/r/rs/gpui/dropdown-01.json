@@ -1,0 +1,33 @@
+{
+  "name": "dropdown-01",
+  "type": "registry:component",
+  "title": "Basic menu",
+  "description": "A ghost icon button that opens four plain actions.",
+  "flavour": "gpui",
+  "dependencies": [
+    {
+      "name": "ndekoui-gpui",
+      "version": "0.2.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/gpui/button.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/dropdown-menu.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/icons.json",
+    "https://rs.ndekocode.dev/r/rs/gpui/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/gpui/components/dropdown/dropdown_01.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_01.rs",
+      "sha256": "bb674155e9cf9066cf6d059fff60ae2b7ed9f0b061d4ed57c4d6eecc6946688f",
+      "content": "use ndekoui_gpui::icons::EllipsisIcon;\nuse ndekoui_gpui::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,\n};\n\npub struct Dropdown01 {\n    key: Key,\n}\n\ncomponent!(Dropdown01);\nndekoui_gpui::default_new!(Dropdown01);\n\n#[allow(dead_code)]\nimpl Dropdown01 {\n    #[track_caller]\n    pub fn new() -> Self {\n        Self { key: Key::here() }\n    }\n}\n\nimpl RenderOnce for Dropdown01 {\n    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {\n        let look = button_variants(ButtonVariant::Ghost, ButtonSize::Icon);\n        DropdownMenu::new()\n            .child(\n                DropdownMenuTrigger::new()\n                    .look(look)\n                    .aria_label(\"More actions\")\n                    .child(EllipsisIcon::new()),\n            )\n            .child(\n                DropdownMenuContent::new()\n                    .child(DropdownMenuItem::new().child(\"Rename\"))\n                    .child(DropdownMenuItem::new().child(\"Duplicate\"))\n                    .child(DropdownMenuItem::new().child(\"Copy link\"))\n                    .child(DropdownMenuItem::new().child(\"Archive\")),\n            )\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}
