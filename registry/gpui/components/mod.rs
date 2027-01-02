@@ -76,3 +76,4 @@ pub mod tags_input;
 pub mod teams;
 pub mod text_effect;
 pub mod textarea;
+pub mod time_picker;
