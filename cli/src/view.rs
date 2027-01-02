@@ -65,6 +65,6 @@ pub fn opened(
     flavour: Flavour,
 ) -> Result<Registries, String> {
     let chosen = registries::chosen(registry, project, None)?;
-    let manifest = project::manifest_path(project, None).ok();
+    let manifest = project::find_manifest(project, None)?;
     Registries::with(chosen, flavour, manifest.as_deref())
 }

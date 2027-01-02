@@ -2,6 +2,7 @@ mod add;
 mod build;
 mod check;
 mod crates;
+mod directory;
 mod flavour;
 mod github;
 mod gpui;
@@ -58,7 +59,7 @@ enum Command {
 
 #[derive(Args)]
 pub struct RegistryOptions {
-    /// Registry to read: its address, a folder with one folder per flavour, a name from Cargo.toml such as @acme, or github:owner/repository
+    /// Registry to read: its address, a folder with one folder per flavour, a name such as @acme, from Cargo.toml or ndekoui's directory, or github:owner/repository
     #[arg(long, value_name = "ADDRESS|PATH|NAME", default_value = registry::PUBLIC_ADDRESS)]
     pub registry: String,
 }

@@ -4,6 +4,7 @@ use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+use crate::directory;
 use crate::flavour::Flavour;
 use crate::project::{self, Project};
 use crate::registry::{self, Item, PUBLIC_ADDRESS, Registry};
@@ -31,6 +32,8 @@ struct Opened {
     /// How the registry was asked for, so that it is opened once.
     key: String,
     registry: Registry,
+    /// The name that ndekoui's directory gave, when the project does not hold it.
+    listed_as: Option<String>,
 }
 
 struct Gathering {
@@ -51,19 +54,31 @@ pub fn chosen(
     if is_own {
         return Registry::open(PUBLIC_ADDRESS);
     }
-    let manifest = project::manifest_path(project, start)?;
-    let named = settings::read(&manifest)?;
-    open_named(&named, name)
+    settings::check_registry_name(name)?;
+    let manifest = project::find_manifest(project, start)?;
+    if let Some(manifest) = manifest {
+        let named = settings::read(&manifest)?;
+        if let Some(registry) = named.get(name) {
+            return Registry::named(name, registry);
+        }
+    }
+    let own = Registry::open(PUBLIC_ADDRESS)?;
+    open_listed(&own, name)
 }
 
-fn open_named(named: &BTreeMap<String, NamedRegistry>, name: &str) -> Result<Registry, String> {
-    settings::check_registry_name(name)?;
-    let Some(registry) = named.get(name) else {
+/// Opens a registry that the project does not name, from ndekoui's directory.
+fn open_listed(own: &Registry, name: &str) -> Result<Registry, String> {
+    let listed = directory::find(own, name).map_err(|error| {
+        format!(
+            "The project names no registry @{name}, and ndekoui's directory gives none. {error}"
+        )
+    })?;
+    let Some(registry) = listed else {
         return Err(format!(
-            "The project names no registry @{name}. Add it to Cargo.toml, under [package.metadata.ndekoui.registries]: {name} = \"https://...\""
+            "Neither the project nor ndekoui's directory names a registry @{name}. Add it to Cargo.toml, under [package.metadata.ndekoui.registries]: {name} = \"https://...\""
         ));
     };
-    Registry::named(name, registry)
+    Registry::named(name, &registry)
 }
 
 impl Registries {
@@ -87,7 +102,11 @@ impl Registries {
             flavour,
             manifest: manifest.map(Path::to_path_buf),
             named: OnceCell::new(),
-            opened: vec![Opened { key, registry }],
+            opened: vec![Opened {
+                key,
+                registry,
+                listed_as: None,
+            }],
             is_chosen_own,
         })
     }
@@ -143,9 +162,18 @@ impl Registries {
         let mut item = registry.named_item(self.flavour, name)?;
         let is_own = self.is_own(place);
         if !is_own {
-            item.origin = Some(registry.location());
+            item.origin = Some(self.origin(place));
         }
         Ok(item)
+    }
+
+    fn origin(&self, place: usize) -> String {
+        let opened = &self.opened[place];
+        let location = opened.registry.location();
+        let Some(name) = &opened.listed_as else {
+            return location;
+        };
+        format!("{location}, @{name} in ndekoui's directory")
     }
 
     fn is_own(&self, place: usize) -> bool {
@@ -253,10 +281,29 @@ impl Registries {
         if is_own {
             return self.place_of(PUBLIC_ADDRESS, || Registry::open(PUBLIC_ADDRESS));
         }
+        settings::check_registry_name(name)?;
         self.read_settings()?;
-        let named = self.named.get().cloned().unwrap_or_default();
+        let named = self.named.get().and_then(|named| named.get(name)).cloned();
         let key = format!("{NAME_MARK}{name}");
-        self.place_of(&key, || open_named(&named, name))
+        if let Some(registry) = named {
+            return self.place_of(&key, || Registry::named(name, &registry));
+        }
+        self.place_listed(&key, name)
+    }
+
+    fn place_listed(&mut self, key: &str, name: &str) -> Result<usize, String> {
+        let known = self.known_place(key);
+        if let Some(place) = known {
+            return Ok(place);
+        }
+        let own = self.place_named(settings::OWN_NAME)?;
+        let registry = open_listed(&self.opened[own].registry, name)?;
+        self.opened.push(Opened {
+            key: key.to_string(),
+            registry,
+            listed_as: Some(name.to_string()),
+        });
+        Ok(self.opened.len() - 1)
     }
 
     fn read_settings(&self) -> Result<(), String> {
@@ -277,14 +324,21 @@ impl Registries {
         key: &str,
         open: impl FnOnce() -> Result<Registry, String>,
     ) -> Result<usize, String> {
-        let known = self.opened.iter().position(|opened| opened.key == key);
+        let known = self.known_place(key);
         if let Some(place) = known {
             return Ok(place);
         }
         let registry = open()?;
-        let key = key.to_string();
-        self.opened.push(Opened { key, registry });
+        self.opened.push(Opened {
+            key: key.to_string(),
+            registry,
+            listed_as: None,
+        });
         Ok(self.opened.len() - 1)
+    }
+
+    fn known_place(&self, key: &str) -> Option<usize> {
+        self.opened.iter().position(|opened| opened.key == key)
     }
 }
 
@@ -378,6 +432,66 @@ mod tests {
         sample.write_item("acme", "spy", &["http://127.0.0.1:9/leptos/x.json"]);
         let message = sample.items("acme", &["spy"]).err().unwrap();
         assert!(message.contains("over https only"), "{message}");
+    }
+
+    #[test]
+    fn the_directory_answers_for_a_name_the_project_lacks() {
+        let sample = Sample::new("listed");
+        let listed = json!([
+            { "name": "acme", "registry": "https://127.0.0.1:9/r" },
+            { "name": "plain", "registry": "http://127.0.0.1:9/r" },
+            { "name": "folder", "registry": sample.root.join("acme") },
+        ]);
+        sample.write("own/registries.json", &listed.to_string());
+
+        let reached = sample.items("own", &["@acme/card"]).err().unwrap();
+        assert!(
+            reached.contains("https://127.0.0.1:9/r/leptos/card.json"),
+            "{reached}"
+        );
+        for name in ["@plain/card", "@folder/card"] {
+            let refused = sample.items("own", &[name]).err().unwrap();
+            assert!(refused.contains("not an https one"), "{refused}");
+        }
+        let unknown = sample.items("own", &["@other/card"]).err().unwrap();
+        assert!(unknown.contains("Neither the project"), "{unknown}");
+    }
+
+    #[test]
+    fn an_item_says_that_the_directory_gave_its_registry() {
+        let sample = Sample::new("origin");
+        let own = sample.root.join("own").display().to_string();
+        let acme = sample.root.join("acme").display().to_string();
+        let chosen = Registry::open(&own).unwrap();
+        let mut registries = Registries::with(chosen, Flavour::Leptos, None).unwrap();
+        registries.opened.push(Opened {
+            key: "@acme".to_string(),
+            registry: Registry::open(&acme).unwrap(),
+            listed_as: Some("acme".to_string()),
+        });
+        let item = registries.item("@acme/button").unwrap();
+        let expected = format!("{acme}, @acme in ndekoui's directory");
+        assert_eq!(item.origin, Some(expected));
+    }
+
+    #[test]
+    fn the_project_wins_over_the_directory() {
+        let sample = Sample::new("wins");
+        let listed = json!([{ "name": "acme", "registry": "https://127.0.0.1:9/public" }]);
+        sample.write("own/registries.json", &listed.to_string());
+        sample.write(
+            "Cargo.toml",
+            "[package.metadata.ndekoui.registries]\nacme = \"https://127.0.0.1:9/project\"\n",
+        );
+        let folder = sample.root.join("own").display().to_string();
+        let chosen = Registry::open(&folder).unwrap();
+        let manifest = sample.root.join("Cargo.toml");
+        let mut registries = Registries::with(chosen, Flavour::Leptos, Some(&manifest)).unwrap();
+        let message = registries
+            .items_with_needs(&["@acme/card".to_string()])
+            .err()
+            .unwrap();
+        assert!(message.contains("9/project/leptos"), "{message}");
     }
 
     #[test]

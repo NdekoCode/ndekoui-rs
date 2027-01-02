@@ -23,6 +23,13 @@ pub struct NamedRegistry {
 }
 
 impl NamedRegistry {
+    pub fn public(address: String) -> Self {
+        Self {
+            address,
+            headers: Vec::new(),
+        }
+    }
+
     /// The headers to send. An error names the variable, never a value.
     pub fn headers(&self) -> Result<Vec<(String, String)>, String> {
         let mut filled = Vec::new();

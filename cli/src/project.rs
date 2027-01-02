@@ -46,12 +46,29 @@ pub fn chosen_flavour(options: &ProjectOptions) -> Result<Flavour, String> {
 }
 
 pub fn manifest_path(options: &ProjectOptions, start: Option<&Path>) -> Result<PathBuf, String> {
-    if let Some(path) = &options.manifest_path {
-        return Ok(path.clone());
+    if let Some(manifest) = find_manifest(options, start)? {
+        return Ok(manifest);
     }
-    let (first, shown) = match start {
-        Some(folder) => (folder.to_path_buf(), folder.display().to_string()),
-        None => (current_folder()?, String::from("this folder")),
+    let shown = match start {
+        Some(folder) => folder.display().to_string(),
+        None => String::from("this folder"),
+    };
+    Err(format!(
+        "No {MANIFEST} in {shown} or above it. Run the command inside a Leptos, Dioxus or GPUI project, or pass --manifest-path."
+    ))
+}
+
+/// None outside a project. A Cargo.toml that cannot be read is an error.
+pub fn find_manifest(
+    options: &ProjectOptions,
+    start: Option<&Path>,
+) -> Result<Option<PathBuf>, String> {
+    if let Some(path) = &options.manifest_path {
+        return Ok(Some(path.clone()));
+    }
+    let first = match start {
+        Some(folder) => folder.to_path_buf(),
+        None => current_folder()?,
     };
     let mut nearest = None;
     for folder in first.ancestors() {
@@ -62,16 +79,11 @@ pub fn manifest_path(options: &ProjectOptions, start: Option<&Path>) -> Result<P
         let is_settled = options.flavour.is_some();
         let has_framework = !frameworks(&candidate)?.is_empty();
         if is_settled || has_framework {
-            return Ok(candidate);
+            return Ok(Some(candidate));
         }
         nearest.get_or_insert(candidate);
     }
-    if let Some(manifest) = nearest {
-        return Ok(manifest);
-    }
-    Err(format!(
-        "No {MANIFEST} in {shown} or above it. Run the command inside a Leptos, Dioxus or GPUI project, or pass --manifest-path."
-    ))
+    Ok(nearest)
 }
 
 fn current_folder() -> Result<PathBuf, String> {

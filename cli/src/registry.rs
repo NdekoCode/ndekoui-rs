@@ -15,7 +15,7 @@ use crate::github::{self, Repository};
 use crate::settings::NamedRegistry;
 
 pub const PUBLIC_ADDRESS: &str = "https://rs.ndekocode.dev/r/rs/";
-const SECURE_SCHEME: &str = "https://";
+pub const SECURE_SCHEME: &str = "https://";
 const PLAIN_SCHEME: &str = "http://";
 const RESERVED_NAME: &str = "index";
 const INDEX: &str = "index.json";
@@ -353,7 +353,7 @@ impl Registry {
         }
     }
 
-    fn read(&self, relative: &str) -> Result<Option<String>, String> {
+    pub fn read(&self, relative: &str) -> Result<Option<String>, String> {
         match &self.source {
             Source::Folder(root) => {
                 let path = root.join(relative);
