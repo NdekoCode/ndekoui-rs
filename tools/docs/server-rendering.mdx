@@ -1,15 +1,14 @@
 # Server rendering
 
-The Leptos items render on the server and come alive in the browser. The [leptos-ssr starter](https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-ssr) is a whole project set up this way, with Axum and cargo-leptos.
+The Leptos items render on the server and come alive in the browser. `leptos-ssr` is a whole project set up this way, with Axum and cargo-leptos.
 
 ## Set it up
 
-Name the Tailwind input in `Cargo.toml`, then run the command in the project:
+For a new app:
 
-<CodeBlock code={`[package.metadata.leptos]
-tailwind-input-file = "style/main.css"`} lang='toml' />
+<Command line='ndekoui init my-app --template leptos-ssr' />
 
-<Command line='ndekoui init' />
+In an app that cargo-leptos builds already, run `ndekoui init` with no name. It adds `tailwind-input-file` to the settings in `Cargo.toml`, and the theme.
 
 cargo-leptos builds the same code twice: once for the server, once for the browser. The items hold no switch of their own for that.
 

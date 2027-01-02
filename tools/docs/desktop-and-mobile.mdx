@@ -18,7 +18,7 @@ Trunk builds the page and Tauri opens it in a window.
 - `cargo tauri build` builds the app and its installers.
 - `cargo tauri android init` and `cargo tauri ios init` create the mobile projects.
 
-Start from the [leptos-tauri starter](https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-tauri). Set a content security policy in `tauri.conf.json` before you ship: the starter leaves it unset, as Tauri's own template does.
+`ndekoui init my-app --template leptos-tauri` makes one. Set a content security policy in `tauri.conf.json` before you ship: the starter leaves it unset, as Tauri's own template does.
 
 ## Dioxus
 
@@ -28,11 +28,11 @@ The same project builds for each platform.
 - `dx build --platform desktop` builds it once.
 - `--platform ios` needs Xcode, and `--platform android` the Android SDK.
 
-Start from the [dioxus starter](https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/dioxus).
+`ndekoui init my-app --template dioxus` makes one.
 
 ## GPUI
 
-`cargo run` opens the window, and there is no stylesheet to build. The [GPUI page](/docs/gpui) shows the whole setup, and the [gpui starter](https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/gpui) is a project to copy.
+`cargo run` opens the window, and there is no stylesheet to build. `ndekoui init my-app --template gpui` makes one, and the [GPUI page](/docs/gpui) explains the setup.
 
 ## Write for a small screen
 

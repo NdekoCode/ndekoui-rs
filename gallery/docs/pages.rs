@@ -235,16 +235,18 @@ pub static PAGES: &[DocsPage] = &[
                     label: "Set the project up",
                     children: &[Inline::Text("Set the project up")],
                 },
-                Block::Paragraph(&[Inline::Text(
-                    "Run it in the folder of your project. It lays the theme beside your Tailwind input and adds the import: tokens for light and dark, the hairline utilities, the 3D materials and the reduced-motion switch.",
-                )]),
                 Block::Command {
                     line: "ndekoui init",
                 },
+                Block::Paragraph(&[Inline::Text(
+                    "Without a project, it asks for a name and a framework, and makes one that is ready to run: Leptos in the browser, Leptos with a server, Leptos in a desktop window, Dioxus or GPUI.",
+                )]),
                 Block::Paragraph(&[
-                    Inline::Text("It tells Leptos, Dioxus and GPUI apart by your "),
+                    Inline::Text("In a project, it tells the framework by your "),
                     Inline::Code("Cargo.toml"),
-                    Inline::Text("."),
+                    Inline::Text(
+                        " and adds what is missing: the theme, with its colours for light and dark, and the setting that runs Tailwind. In GPUI, it adds the crates and prints the calls to put in your code.",
+                    ),
                 ]),
                 Block::Step {
                     id: "add-a-component",
@@ -294,6 +296,7 @@ pub static PAGES: &[DocsPage] = &[
                     Inline::Strong(&[Inline::Text("GPUI 0.3.0")]),
                     Inline::Text(", the exact version the items name."),
                 ],
+                &[Inline::Text("The 2021 and 2024 editions of Rust.")],
                 &[
                     Inline::Strong(&[Inline::Text("Tailwind CSS 4")]),
                     Inline::Text(" for Leptos and Dioxus, checked with 4.3.4."),
@@ -315,7 +318,7 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[
                 Inline::Code("ndekoui init"),
                 Inline::Text(
-                    " looks for the Tailwind input your build tool names, and creates the file when it is missing. Each tool names it in its own place. If your project uses Tailwind CSS 4 already, there is nothing to do here.",
+                    " does this for you. This is what it writes, for when you want to do it by hand. If your project uses Tailwind CSS 4 already, it keeps your stylesheet and adds the theme to it.",
                 ),
             ]),
             Block::Heading {
@@ -325,7 +328,7 @@ pub static PAGES: &[DocsPage] = &[
                 children: &[Inline::Text("Leptos with Trunk")],
             },
             Block::Paragraph(&[
-                Inline::Text("Add the stylesheet to the "),
+                Inline::Text("The stylesheet goes in the "),
                 Inline::Code("head"),
                 Inline::Text(" of "),
                 Inline::Code("index.html"),
@@ -351,9 +354,8 @@ pub static PAGES: &[DocsPage] = &[
                 children: &[Inline::Text("Leptos with cargo-leptos")],
             },
             Block::Paragraph(&[
-                Inline::Text("Name the input in "),
                 Inline::Code("Cargo.toml"),
-                Inline::Text(":"),
+                Inline::Text(" names the input:"),
             ]),
             Block::Code {
                 code: "[package.metadata.leptos]\ntailwind-input-file = \"style/main.css\"",
@@ -397,7 +399,9 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Code("Cargo.toml"),
                 Inline::Text(", and "),
                 Inline::Code("ndekoui init"),
-                Inline::Text(" creates it there. Load the stylesheet dx writes in your app:"),
+                Inline::Text(
+                    " creates it there. Your app loads the stylesheet dx writes, and this line is yours to add in a project you already have:",
+                ),
             ]),
             Block::Code {
                 code: "document::Stylesheet { href: asset!(\"/assets/tailwind.css\") }",
@@ -781,7 +785,7 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Text("The "),
                 Inline::Code("ndekoui"),
                 Inline::Text(
-                    " command sets a project up, finds and adds items, builds registries and connects AI editors. It is the same for Leptos, Dioxus and GPUI. ",
+                    " command makes a project or sets yours up, finds and adds items, builds registries and connects AI editors. It is the same for Leptos, Dioxus and GPUI. ",
                 ),
                 Inline::Link {
                     href: "/docs/installation",
@@ -796,14 +800,72 @@ pub static PAGES: &[DocsPage] = &[
                 children: &[Inline::Text("init")],
             },
             Block::Paragraph(&[Inline::Text(
-                "Lays the theme down beside the project's Tailwind input, and adds the import.",
+                "Makes a new project, or sets up the one you are in.",
             )]),
             Block::Command {
                 line: "ndekoui init",
             },
+            Block::Paragraph(&[Inline::Text(
+                "In a folder with no project, it asks for a name and a framework. Give both to skip the questions:",
+            )]),
+            Block::Command {
+                line: "ndekoui init my-app --template dioxus",
+            },
+            Block::Table {
+                titles: &["Template", "What you get"],
+                rows: &[
+                    &[
+                        &[Inline::Code("leptos")],
+                        &[Inline::Text("A Leptos app in the browser, built by Trunk")],
+                    ],
+                    &[
+                        &[Inline::Code("leptos-ssr")],
+                        &[Inline::Text(
+                            "A Leptos app that Axum renders, built by cargo-leptos",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("leptos-tauri")],
+                        &[Inline::Text("A Leptos app in a desktop window, with Tauri")],
+                    ],
+                    &[
+                        &[Inline::Code("dioxus")],
+                        &[Inline::Text("A Dioxus app for the web, desktop and mobile")],
+                    ],
+                    &[
+                        &[Inline::Code("gpui")],
+                        &[Inline::Text("A native desktop app")],
+                    ],
+                ],
+            },
+            Block::Paragraph(&[
+                Inline::Code("."),
+                Inline::Text(
+                    " in place of the name makes the project in the current folder. No file of yours is replaced.",
+                ),
+            ]),
+            Block::Paragraph(&[Inline::Text(
+                "In a project, it adds what is missing and leaves the rest:",
+            )]),
+            Block::List(&[
+                &[Inline::Text("the theme, beside your Tailwind input;")],
+                &[Inline::Text(
+                    "the Tailwind input itself, and the line that names it for Trunk or cargo-leptos;",
+                )],
+                &[Inline::Text(
+                    "in GPUI, the crates. It prints the calls to add to your code, and does not edit it.",
+                )],
+            ]),
+            Block::Paragraph(&[Inline::Text(
+                "Run it again at any time: what is in place stays as it is.",
+            )]),
             Block::Table {
                 titles: &["Option", "What it does"],
                 rows: &[
+                    &[
+                        &[Inline::Code("--template <TEMPLATE>")],
+                        &[Inline::Text("Makes a new project with this template")],
+                    ],
                     &[
                         &[Inline::Code("--overwrite")],
                         &[Inline::Text(
@@ -1891,12 +1953,9 @@ pub static PAGES: &[DocsPage] = &[
             },
             Block::Paragraph(&[
                 Inline::Text(
-                    "The Leptos items render on the server and come alive in the browser. The ",
+                    "The Leptos items render on the server and come alive in the browser. ",
                 ),
-                Inline::Link {
-                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-ssr",
-                    children: &[Inline::Text("leptos-ssr starter")],
-                },
+                Inline::Code("leptos-ssr"),
                 Inline::Text(" is a whole project set up this way, with Axum and cargo-leptos."),
             ]),
             Block::Heading {
@@ -1905,19 +1964,19 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Set it up",
                 children: &[Inline::Text("Set it up")],
             },
-            Block::Paragraph(&[
-                Inline::Text("Name the Tailwind input in "),
-                Inline::Code("Cargo.toml"),
-                Inline::Text(", then run the command in the project:"),
-            ]),
-            Block::Code {
-                code: "[package.metadata.leptos]\ntailwind-input-file = \"style/main.css\"",
-                language: "toml",
-                class: "",
-            },
+            Block::Paragraph(&[Inline::Text("For a new app:")]),
             Block::Command {
-                line: "ndekoui init",
+                line: "ndekoui init my-app --template leptos-ssr",
             },
+            Block::Paragraph(&[
+                Inline::Text("In an app that cargo-leptos builds already, run "),
+                Inline::Code("ndekoui init"),
+                Inline::Text(" with no name. It adds "),
+                Inline::Code("tailwind-input-file"),
+                Inline::Text(" to the settings in "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(", and the theme."),
+            ]),
             Block::Paragraph(&[Inline::Text(
                 "cargo-leptos builds the same code twice: once for the server, once for the browser. The items hold no switch of their own for that.",
             )]),
@@ -2037,12 +2096,8 @@ pub static PAGES: &[DocsPage] = &[
                 ],
             ]),
             Block::Paragraph(&[
-                Inline::Text("Start from the "),
-                Inline::Link {
-                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-tauri",
-                    children: &[Inline::Text("leptos-tauri starter")],
-                },
-                Inline::Text(". Set a content security policy in "),
+                Inline::Code("ndekoui init my-app --template leptos-tauri"),
+                Inline::Text(" makes one. Set a content security policy in "),
                 Inline::Code("tauri.conf.json"),
                 Inline::Text(
                     " before you ship: the starter leaves it unset, as Tauri's own template does.",
@@ -2072,12 +2127,8 @@ pub static PAGES: &[DocsPage] = &[
                 ],
             ]),
             Block::Paragraph(&[
-                Inline::Text("Start from the "),
-                Inline::Link {
-                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/dioxus",
-                    children: &[Inline::Text("dioxus starter")],
-                },
-                Inline::Text("."),
+                Inline::Code("ndekoui init my-app --template dioxus"),
+                Inline::Text(" makes one."),
             ]),
             Block::Heading {
                 level: 2,
@@ -2087,17 +2138,14 @@ pub static PAGES: &[DocsPage] = &[
             },
             Block::Paragraph(&[
                 Inline::Code("cargo run"),
-                Inline::Text(" opens the window, and there is no stylesheet to build. The "),
+                Inline::Text(" opens the window, and there is no stylesheet to build. "),
+                Inline::Code("ndekoui init my-app --template gpui"),
+                Inline::Text(" makes one, and the "),
                 Inline::Link {
                     href: "/docs/gpui",
                     children: &[Inline::Text("GPUI page")],
                 },
-                Inline::Text(" shows the whole setup, and the "),
-                Inline::Link {
-                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/gpui",
-                    children: &[Inline::Text("gpui starter")],
-                },
-                Inline::Text(" is a project to copy."),
+                Inline::Text(" explains the setup."),
             ]),
             Block::Heading {
                 level: 2,
@@ -4202,6 +4250,20 @@ pub static PAGES: &[DocsPage] = &[
             },
             Block::List(&[
                 &[
+                    Inline::Strong(&[
+                        Inline::Code("ndekoui init"),
+                        Inline::Text(" makes a project."),
+                    ]),
+                    Inline::Text(
+                        " In an empty folder, it asks for a framework and writes an app that is ready to run. In a project, it now adds the Tailwind setting too. See ",
+                    ),
+                    Inline::Link {
+                        href: "/docs/cli#init",
+                        children: &[Inline::Text("CLI")],
+                    },
+                    Inline::Text("."),
+                ],
+                &[
                     Inline::Strong(&[Inline::Text("Registries of your own.")]),
                     Inline::Text(" "),
                     Inline::Code("ndekoui build"),
@@ -4258,9 +4320,23 @@ pub static PAGES: &[DocsPage] = &[
                     Inline::Text(" for AI editors, and the guides of this documentation."),
                 ],
             ]),
-            Block::Paragraph(&[Inline::Text(
-                "Nothing changes for a project that only uses ndekoui.",
-            )]),
+            Block::Heading {
+                level: 3,
+                id: "fixed-in-022",
+                label: "Fixed in 0.2.2",
+                children: &[Inline::Text("Fixed in 0.2.2")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "Six items did not compile in a project of the 2021 edition.",
+                )],
+                &[
+                    Inline::Code("ndekoui init"),
+                    Inline::Text(
+                        " said it was done in a GPUI project of another version, where the items do not compile. It now says which version to take.",
+                    ),
+                ],
+            ]),
             Block::Heading {
                 level: 2,
                 id: "021",

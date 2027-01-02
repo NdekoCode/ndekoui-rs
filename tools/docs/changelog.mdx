@@ -8,6 +8,7 @@ What each version of ndekoui for Rust brought. The version is the one `ndekoui -
 
 ### New in 0.2.2
 
+- **`ndekoui init` makes a project.** In an empty folder, it asks for a framework and writes an app that is ready to run. In a project, it now adds the Tailwind setting too. See [CLI](/docs/cli#init).
 - **Registries of your own.** `ndekoui build` makes one from a `registry.json`, and a project names it in `Cargo.toml` to install `@acme/price-tag`. See [Registry](/docs/registry).
 - **A directory of registries**, whose names work in every project with nothing to set up.
 - **Private registries**, with a token that stays in your environment.
@@ -16,7 +17,10 @@ What each version of ndekoui for Rust brought. The version is the one `ndekoui -
 - **A text style** for Markdown, as an item of its own: [Typeset](/docs/typeset).
 - **A skill** for AI editors, and the guides of this documentation.
 
-Nothing changes for a project that only uses ndekoui.
+### Fixed in 0.2.2
+
+- Six items did not compile in a project of the 2021 edition.
+- `ndekoui init` said it was done in a GPUI project of another version, where the items do not compile. It now says which version to take.
 
 ## 0.2.1
 

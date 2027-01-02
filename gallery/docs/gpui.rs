@@ -187,13 +187,10 @@ pub static GPUI: DocsPage = DocsPage {
             },
         ]),
         Block::Paragraph(&[
-            Inline::Text("The "),
-            Inline::Link {
-                href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/gpui",
-                children: &[Inline::Text("gpui starter")],
-            },
+            Inline::Text("For a new app, "),
+            Inline::Code("ndekoui init my-app --template gpui"),
             Inline::Text(
-                " is a whole project set up this way. It also follows the light or dark setting of the system.",
+                " makes a whole project set up this way. It also follows the light or dark setting of the system.",
             ),
         ]),
         Block::Heading {

@@ -1,15 +1,38 @@
 # CLI
 
-The `ndekoui` command sets a project up, finds and adds items, builds registries and connects AI editors. It is the same for Leptos, Dioxus and GPUI. [Installation](/docs/installation) shows how to get it.
+The `ndekoui` command makes a project or sets yours up, finds and adds items, builds registries and connects AI editors. It is the same for Leptos, Dioxus and GPUI. [Installation](/docs/installation) shows how to get it.
 
 ## init
 
-Lays the theme down beside the project's Tailwind input, and adds the import.
+Makes a new project, or sets up the one you are in.
 
 <Command line='ndekoui init' />
 
+In a folder with no project, it asks for a name and a framework. Give both to skip the questions:
+
+<Command line='ndekoui init my-app --template dioxus' />
+
+| Template | What you get |
+| --- | --- |
+| `leptos` | A Leptos app in the browser, built by Trunk |
+| `leptos-ssr` | A Leptos app that Axum renders, built by cargo-leptos |
+| `leptos-tauri` | A Leptos app in a desktop window, with Tauri |
+| `dioxus` | A Dioxus app for the web, desktop and mobile |
+| `gpui` | A native desktop app |
+
+`.` in place of the name makes the project in the current folder. No file of yours is replaced.
+
+In a project, it adds what is missing and leaves the rest:
+
+- the theme, beside your Tailwind input;
+- the Tailwind input itself, and the line that names it for Trunk or cargo-leptos;
+- in GPUI, the crates. It prints the calls to add to your code, and does not edit it.
+
+Run it again at any time: what is in place stays as it is.
+
 | Option | What it does |
 | --- | --- |
+| `--template <TEMPLATE>` | Makes a new project with this template |
 | `--overwrite` | Replaces the theme when it differs from the registry, even if you changed it |
 | `--dry-run` | Shows what would be written, and writes nothing |
 | `--tailwind-input <PATH>` | Names the Tailwind input, from the project folder |
