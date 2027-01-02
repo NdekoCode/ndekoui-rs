@@ -1,0 +1,43 @@
+# Cargo workspaces
+
+In a workspace, the items go to the member you run the command from. Each member keeps its own copy, its own theme and its own framework.
+
+## Add to one member
+
+Go to the folder of the member:
+
+<CodeBlock code={`cd apps/web
+ndekoui init
+ndekoui add button`} lang='bash' />
+
+Or stay at the root and name its manifest:
+
+<Command line='ndekoui add button --manifest-path apps/web/Cargo.toml' />
+
+The root of a workspace often has no framework of its own, so the command stops there and says so.
+
+## Share the items between apps
+
+Put them in a library member, and let the apps depend on it:
+
+<CodeBlock code={`apps/
+  web/
+  admin/
+crates/
+  ui/
+    Cargo.toml
+    src/lib.rs`} lang='text' />
+
+A library has no page, so name the stylesheet yourself:
+
+<CodeBlock code={`cd crates/ui
+ndekoui add button --tailwind-input style/main.css`} lang='bash' />
+
+The command writes the theme in `crates/ui/style`, and a `pub mod` line in `src/lib.rs`. Two things are then yours to do:
+
+- Import the theme in the Tailwind input of each app, so that it exists once: `@import "../../../crates/ui/style/ndeko.css";`.
+- Tell the same input to read the library's source, since Tailwind only sees the folder of the app: `@source "../../../crates/ui/src";`.
+
+## Versions in one place
+
+The command writes the version of a crate in the member's own `Cargo.toml`. If you keep versions in `[workspace.dependencies]`, move the line there and write `{ workspace = true }` in the member. The command then finds the crate and leaves it alone.
