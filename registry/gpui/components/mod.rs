@@ -86,3 +86,4 @@ pub mod tree;
 pub mod user_menu;
 pub mod video_player;
 pub mod voice;
+pub mod workspace_switcher;
