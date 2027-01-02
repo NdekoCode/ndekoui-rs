@@ -45,7 +45,7 @@ fn inline_view(inline: &'static Inline) -> Element {
     }
 }
 
-fn inlines_view(inlines: &'static [Inline]) -> Element {
+pub fn inlines_view(inlines: &'static [Inline]) -> Element {
     let views = inlines.iter().map(inline_view);
     rsx! {
         {views}
@@ -90,7 +90,7 @@ fn row_view(cells: &'static [&'static [Inline]]) -> Element {
     }
 }
 
-fn table_view(
+pub fn table_view(
     titles: &'static [&'static str],
     rows: &'static [&'static [&'static [Inline]]],
 ) -> Element {

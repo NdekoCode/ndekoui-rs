@@ -37,7 +37,7 @@ fn inline_view(inline: &'static Inline) -> AnyView {
     }
 }
 
-fn inlines_view(inlines: &'static [Inline]) -> AnyView {
+pub fn inlines_view(inlines: &'static [Inline]) -> AnyView {
     let views = inlines.iter().map(inline_view);
     views.collect_view().into_any()
 }
@@ -66,7 +66,7 @@ fn row_view(cells: &'static [&'static [Inline]]) -> impl IntoView {
     view! { <tr class="h-10">{cells.collect_view()}</tr> }
 }
 
-fn table_view(
+pub fn table_view(
     titles: &'static [&'static str],
     rows: &'static [&'static [&'static [Inline]]],
 ) -> AnyView {

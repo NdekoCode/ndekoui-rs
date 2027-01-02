@@ -10,9 +10,13 @@ const DOCS_ROUTE: &str = "/docs";
 
 const TITLE_LEVEL: u8 = 1;
 
+const SECTION_LEVEL: u8 = 2;
+
 const STEP_LEVEL: u8 = 3;
 
 const INSTALLATION_SLUG: &str = "installation";
+
+const PROPS_ID: &str = "component-api";
 
 #[allow(dead_code, reason = "each gallery reads its own side")]
 #[derive(PartialEq)]
@@ -220,6 +224,27 @@ fn first_shown_in(slug: &str, blocks: &'static [Block]) -> Option<&'static Examp
 pub fn first_example_of(slug: &str) -> Option<&'static Example> {
     let page = PAGES.iter().find(|page| page.slug == slug)?;
     first_shown_in(slug, page.blocks)
+}
+
+fn opens_props(block: &Block) -> bool {
+    matches!(block, Block::Heading { id, .. } if *id == PROPS_ID)
+}
+
+fn opens_section(block: &Block) -> bool {
+    matches!(block, Block::Heading { level, .. } if *level == SECTION_LEVEL)
+}
+
+/// The props of an animated component: what its page says between their heading and the next section.
+pub fn props_of(slug: &str) -> &'static [Block] {
+    let Some(page) = PAGES.iter().find(|page| page.slug == slug) else {
+        return &[];
+    };
+    let Some(opening) = page.blocks.iter().position(opens_props) else {
+        return &[];
+    };
+    let blocks = &page.blocks[opening + 1..];
+    let end = blocks.iter().position(opens_section);
+    &blocks[..end.unwrap_or(blocks.len())]
 }
 
 pub fn headings_of(page: &DocsPage, shows_manual: bool) -> Vec<Heading> {

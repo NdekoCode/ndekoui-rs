@@ -11,7 +11,12 @@ use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 use crate::components::ui::dialog::{
     Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
 };
+use crate::docs::motion::motion_slug_of;
+use crate::docs_pages::MotionDocs;
 use crate::registry::registry_item_of;
+
+/// A narrow tile keeps its title whole by showing the words of its two buttons only.
+pub const WIDE_TILE_ICON: &str = "hidden @sm/tile-header:block";
 
 const CODE_SURFACE: &str =
     "relative rounded-xl bg-[hsl(240_6%_8%)] text-[13px] leading-relaxed ring-1 ring-white/10";
@@ -60,7 +65,7 @@ fn files_view(files: Vec<CodeFile>) -> Element {
     let files = files.into_iter();
     let files = files.map(|file| file_view(file, has_several_files));
     rsx! {
-        div { class: "max-h-[50dvh] overflow-auto p-4",
+        div { class: "max-h-[50dvh] overflow-auto p-4 group-has-data-[slot=component-docs]/code:max-h-[38dvh]",
             div { class: "flex flex-col gap-6", {files} }
         }
     }
@@ -92,21 +97,26 @@ fn CodeDialogBody(title: &'static str, item_name: &'static str) -> Element {
             draw: files_view,
             surface: CODE_SURFACE,
         }
+        if let Some(slug) = motion_slug_of(item_name) {
+            MotionDocs { slug }
+        }
     }
 }
 
 #[component]
 pub fn CodeDialog(title: &'static str, item_name: &'static str) -> Element {
     let trigger_label = format!("Code of {title}");
+    let has_docs = motion_slug_of(item_name).is_some();
+    let icon_class = has_docs.then_some(WIDE_TILE_ICON).unwrap_or_default();
     let trigger_class = button_variants(ButtonVariant::Outline, ButtonSize::Sm);
     rsx! {
         div { class: "flex shrink-0 items-center gap-0.5",
             Dialog {
                 DialogTrigger { class: trigger_class, aria_label: trigger_label,
-                    CodeIcon {}
+                    CodeIcon { class: icon_class }
                     "Code"
                 }
-                DialogContent { class: "max-w-3xl",
+                DialogContent { class: "max-w-3xl", content_class: "group/code",
                     CodeDialogBody { title, item_name }
                 }
             }

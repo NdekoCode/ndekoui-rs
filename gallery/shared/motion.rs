@@ -227,6 +227,12 @@ pub fn motion_item_name_of(slug: &str) -> String {
     format!("{MOTION_ITEM_PREFIX}{slug}")
 }
 
+pub fn motion_slug_of(item_name: &str) -> Option<&'static str> {
+    let categories = MOTION_CATEGORIES.iter();
+    let mut slugs = categories.flat_map(|category| category.motions.iter().copied());
+    slugs.find(|slug| motion_item_name_of(slug) == item_name)
+}
+
 pub fn motion_path_of(slug: &str) -> Option<String> {
     let category = motion_category_of(slug)?;
     let item_name = motion_item_name_of(slug);
