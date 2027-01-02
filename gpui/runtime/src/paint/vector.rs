@@ -16,9 +16,8 @@ use crate::component;
 use crate::component::Key;
 use crate::control::Attributes;
 use crate::look::{Look, Painted, cn, use_painted};
+use crate::raster::DRAWN_FAMILY;
 use crate::state::owner::in_row;
-
-const TEXT_FAMILY: &str = "Helvetica Neue, Helvetica, Arial, sans-serif";
 
 /// The places of the drawing itself beside those of its shapes.
 const GROUP: usize = usize::MAX;
@@ -99,7 +98,7 @@ pub fn polyline(points: &[(f32, f32)]) -> Shape {
 /// A line of text whose middle is at `x` and whose baseline is at `y`.
 pub fn text(x: f32, y: f32, font_size: f32, content: &str) -> Shape {
     let attributes = format!(
-        r#"x="{x}" y="{y}" font-size="{font_size}" font-family="{TEXT_FAMILY}" text-anchor="middle""#
+        r#"x="{x}" y="{y}" font-size="{font_size}" font-family="{DRAWN_FAMILY}" text-anchor="middle""#
     );
     let content = content.replace('&', "&amp;");
     let content = content.replace('<', "&lt;");

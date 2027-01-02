@@ -11,6 +11,7 @@ use gpui::{
 use ndekoui_core::motion::Look;
 
 use crate::css::css_color;
+use crate::raster::DRAWN_FAMILY;
 
 /// The width of one step of a tint, small enough to read as a gradient.
 const TINT_STEP: Pixels = px(2.0);
@@ -23,8 +24,6 @@ const FLAT: f32 = 0.01;
 
 /// A letter stretched less than this keeps its own glyph: the eye does not see the difference.
 const LEAST_STRETCH: f32 = 0.03;
-
-const TURNED_FAMILY: &str = "Helvetica Neue, Helvetica, Arial, sans-serif";
 
 /// How a part is painted, compared with the same text at rest.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -295,7 +294,7 @@ fn drawing_of(character: char, glyph: &PlacedGlyph, room: f32, weight: f32) -> S
     let font_size = f32::from(glyph.font_size);
     let letter = escaped(character);
     format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{width}\" height=\"{height}\" viewBox=\"0 0 {width} {height}\"><text x=\"{room}\" y=\"{baseline}\" font-family=\"{TURNED_FAMILY}\" font-size=\"{font_size}\" font-weight=\"{weight}\">{letter}</text></svg>"
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{width}\" height=\"{height}\" viewBox=\"0 0 {width} {height}\"><text x=\"{room}\" y=\"{baseline}\" font-family=\"{DRAWN_FAMILY}\" font-size=\"{font_size}\" font-weight=\"{weight}\">{letter}</text></svg>"
     )
 }
 

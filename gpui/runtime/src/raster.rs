@@ -2,8 +2,12 @@
 
 use gpui::{App, DevicePixels, SvgSize, SvgTextFont, size};
 
-/// A family that the drawings of the runtime know on every system.
+/// A family that the drawings of the runtime know on every system. A browser only has the fonts
+/// of the app, which its asset source hands to the drawings.
+#[cfg(not(target_family = "wasm"))]
 pub const DRAWN_FAMILY: &str = "Helvetica Neue, Helvetica, Arial, sans-serif";
+#[cfg(target_family = "wasm")]
+pub const DRAWN_FAMILY: &str = crate::theme::FONT;
 
 const CHANNELS: usize = 4;
 
