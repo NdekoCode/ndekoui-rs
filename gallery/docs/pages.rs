@@ -2622,6 +2622,14 @@ pub static PAGES: &[DocsPage] = &[
                 Block::Command {
                     line: "ndekoui add @acme/price-tag",
                 },
+                Block::Paragraph(&[
+                    Inline::Text("Once it is in the "),
+                    Inline::Link {
+                        href: "/docs/registry/registry-index",
+                        children: &[Inline::Text("directory")],
+                    },
+                    Inline::Text(", the name works without that line."),
+                ]),
             ]),
             Block::Heading {
                 level: 2,
@@ -2721,6 +2729,33 @@ pub static PAGES: &[DocsPage] = &[
             ]),
             Block::Heading {
                 level: 2,
+                id: "names-you-do-not-have-to-write",
+                label: "Names you do not have to write",
+                children: &[Inline::Text("Names you do not have to write")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("A registry of the "),
+                Inline::Link {
+                    href: "/docs/registry/registry-index",
+                    children: &[Inline::Text("directory")],
+                },
+                Inline::Text(
+                    " works by its name alone, in every project. The command looks for a name in your ",
+                ),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(
+                    " first, then in the directory, and says when the directory gave the address.",
+                ),
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("Write the name in "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(
+                    " all the same to settle the address, and always for a private registry. Otherwise a teammate without that line could reach a public registry of the same name.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
                 id: "use-it",
                 label: "Use it",
                 children: &[Inline::Text("Use it")],
@@ -2788,11 +2823,13 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Code("@ndeko/badge"),
                 Inline::Text(" means ndekoui's badge. A name such as "),
                 Inline::Code("@other/card"),
-                Inline::Text(" only works for people who have "),
+                Inline::Text(" works when "),
                 Inline::Code("other"),
-                Inline::Text(" in their own "),
+                Inline::Text(" is in the directory, or in the "),
                 Inline::Code("Cargo.toml"),
-                Inline::Text(", so prefer a full address there."),
+                Inline::Text(
+                    " of the person who installs. In any other case, write the full address.",
+                ),
             ]),
             Block::Paragraph(&[Inline::Text(
                 "When two items write the same file with different content, the command stops and names both.",
@@ -2859,6 +2896,18 @@ pub static PAGES: &[DocsPage] = &[
                 ),
                 Inline::Code(".env"),
                 Inline::Text(" files."),
+            ]),
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Keep this line in every project that uses the registry. A name that is not in ",
+                ),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(" is looked up in the public "),
+                Inline::Link {
+                    href: "/docs/registry/registry-index",
+                    children: &[Inline::Text("directory")],
+                },
+                Inline::Text("."),
             ]),
             Block::Paragraph(&[
                 Inline::Text(
@@ -3368,11 +3417,9 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Directory",
                 children: &[Inline::Text("Directory")],
             },
-            Block::Paragraph(&[
-                Inline::Text("The registries that work with "),
-                Inline::Code("ndekoui"),
-                Inline::Text(", so that people can find them."),
-            ]),
+            Block::Paragraph(&[Inline::Text(
+                "The registries anyone can install from by name, with nothing to set up.",
+            )]),
             Block::Table {
                 titles: &["Registry", "What it holds", "Address"],
                 rows: &[&[
@@ -3386,14 +3433,18 @@ pub static PAGES: &[DocsPage] = &[
                     &[Inline::Code("https://rs.ndekocode.dev/r/rs")],
                 ]],
             },
+            Block::Command {
+                line: "ndekoui add @ndeko/button",
+            },
             Block::Paragraph(&[
-                Inline::Code("@ndeko"),
-                Inline::Text(" is built in. To use another one, "),
+                Inline::Text(
+                    "Replace the name and the item with those of the registry you want. To settle the address of a registry in your project, ",
+                ),
                 Inline::Link {
                     href: "/docs/registry/namespace",
-                    children: &[Inline::Text("name it in your "), Inline::Code("Cargo.toml")],
+                    children: &[Inline::Text("write it in "), Inline::Code("Cargo.toml")],
                 },
-                Inline::Text(" with its address."),
+                Inline::Text("."),
             ]),
             Block::Heading {
                 level: 2,
@@ -3430,7 +3481,7 @@ pub static PAGES: &[DocsPage] = &[
                     "The pull request adds one registry, and changes no other file.",
                 )],
                 &[Inline::Text(
-                    "The name is not taken, and is not somebody else's.",
+                    "The name is yours to use, and not taken. Once listed, a name is never given to another registry.",
                 )],
             ]),
             Block::Paragraph(&[Inline::Text(
@@ -3984,6 +4035,11 @@ pub static PAGES: &[DocsPage] = &[
                 ],
             },
             Block::Paragraph(&[
+                Inline::Text("ndekoui's own registry also holds "),
+                Inline::Code("registries.json"),
+                Inline::Text(", the directory."),
+            ]),
+            Block::Paragraph(&[
                 Inline::Text("A framework you do not write for has no folder: answer "),
                 Inline::Code("404"),
                 Inline::Text("."),
@@ -4156,6 +4212,10 @@ pub static PAGES: &[DocsPage] = &[
                         children: &[Inline::Text("Registry")],
                     },
                     Inline::Text("."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("A directory of registries")]),
+                    Inline::Text(", whose names work in every project with nothing to set up."),
                 ],
                 &[
                     Inline::Strong(&[Inline::Text("Private registries")]),

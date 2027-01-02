@@ -14,6 +14,12 @@ studio = "github:acme/studio#v2.0.0"`} lang='toml' />
 
 `@ndeko` is ndekoui. It is always there, and it cannot be given another address.
 
+## Names you do not have to write
+
+A registry of the [directory](/docs/registry/registry-index) works by its name alone, in every project. The command looks for a name in your `Cargo.toml` first, then in the directory, and says when the directory gave the address.
+
+Write the name in `Cargo.toml` all the same to settle the address, and always for a private registry. Otherwise a teammate without that line could reach a public registry of the same name.
+
 ## Use it
 
 <Command line='ndekoui add @acme/price-tag button' />
@@ -34,7 +40,7 @@ ndekoui search price --registry @acme`} lang='bash' />
 
 ## Inside an item
 
-An item names what it needs in the same way. A name alone means the same registry as the item, and `@ndeko/badge` means ndekoui's badge. A name such as `@other/card` only works for people who have `other` in their own `Cargo.toml`, so prefer a full address there.
+An item names what it needs in the same way. A name alone means the same registry as the item, and `@ndeko/badge` means ndekoui's badge. A name such as `@other/card` works when `other` is in the directory, or in the `Cargo.toml` of the person who installs. In any other case, write the full address.
 
 When two items write the same file with different content, the command stops and names both.
 

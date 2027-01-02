@@ -21,7 +21,7 @@ Every item of ndekoui at commit `02233b0` is written for Leptos and for Dioxus: 
 The current version is 0.2.2. The site and the registry are at [rs.ndekocode.dev](https://rs.ndekocode.dev). The crates the items need come from this repository through git, at the tag of their version.
 
 - `ndekoui init` sets a Leptos, Dioxus or GPUI project up, `add` copies an item with everything it needs, `list` shows the items, `search` finds one by what it does and `view` prints its source.
-- `ndekoui build` makes a registry of your own, `check` verifies it, and a project installs from it by name: `ndekoui add @acme/price-tag`. A GitHub repository can be a registry too. The [registry guides](https://rs.ndekocode.dev/docs/registry) go through it.
+- `ndekoui build` makes a registry of your own, `check` verifies it, and a project installs from it by name: `ndekoui add @acme/price-tag`. The names in `registries.json` work in every project. A GitHub repository can be a registry too. The [registry guides](https://rs.ndekocode.dev/docs/registry) go through it.
 - `ndekoui mcp` lets AI editors search the items, read one and get the command that installs it. `ndekoui mcp init` sets Claude Code, Cursor, VS Code or Codex up to start it. The same tools are online at `https://rs.ndekocode.dev/mcp`, for an editor that connects to an address.
 - The Dioxus items are also laid out for `dx components add`, in `dist/dx`.
 - One site shows everything in Leptos and in Dioxus: the home page, the lists, the full pages, the themes and the documentation. A switch in its bar draws every page with one or the other. With GPUI chosen there, GPUI draws the items itself and the code windows open on their GPUI version. `cargo xtask build-site` puts it together.

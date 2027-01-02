@@ -1,10 +1,12 @@
 # Directory
 
-The registries that work with `ndekoui`, so that people can find them.
+The registries anyone can install from by name, with nothing to set up.
 
 <Registries />
 
-`@ndeko` is built in. To use another one, [name it in your `Cargo.toml`](/docs/registry/namespace) with its address.
+<Command line='ndekoui add @ndeko/button' />
+
+Replace the name and the item with those of the registry you want. To settle the address of a registry in your project, [write it in `Cargo.toml`](/docs/registry/namespace).
 
 ## Add yours
 
@@ -22,7 +24,7 @@ Open a pull request that adds it to [registries.json](https://github.com/NdekoCo
 - Anyone can read it, and its source is open.
 - `ndekoui check` passes. The pull request runs it for you.
 - The pull request adds one registry, and changes no other file.
-- The name is not taken, and is not somebody else's.
+- The name is yours to use, and not taken. Once listed, a name is never given to another registry.
 
 Requests are gathered, then put online together, so yours may be closed by another pull request that names it.
 

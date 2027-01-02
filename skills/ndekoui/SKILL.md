@@ -31,7 +31,7 @@ In a new project, `ndekoui init` comes first. It adds the theme, or GPUI's crate
 
 - A file the project has changed is kept. Never pass `--overwrite` without asking: it replaces the user's work.
 - The command writes the `mod` lines and the crates. Do not write them by hand.
-- `@acme/price-tag` is an item of a registry named in `Cargo.toml`. The command says when an item does not come from ndekoui: show that to the user, and read the source first.
+- `@acme/price-tag` is an item of a registry named in `Cargo.toml`, or in ndekoui's directory. The command says when an item does not come from ndekoui: show that to the user, and read the source first.
 
 ## Colours and sizes
 
