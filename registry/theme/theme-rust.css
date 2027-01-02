@@ -2,6 +2,7 @@
   --primary: hsl(18 100% 40%);
   --primary-foreground: hsl(0 0% 100%);
   --primary-ink: hsl(18 100% 35%);
+  --destructive: hsl(0 72% 51%);
   --ring: hsl(18 100% 40%);
   --sidebar-primary: hsl(240 6% 10%);
   --sidebar-primary-foreground: hsl(0 0% 98%);

@@ -4,6 +4,9 @@ const DARK_BLOCK: &str = "\n.dark {\n";
 
 const BLOCK_END: &str = "}\n";
 
+/// Corrected for contrast in every theme: a preset inherits it instead of taking ndekoui's value back.
+const SHARED_TOKENS: [&str; 1] = ["destructive"];
+
 pub const RUST_STYLESHEET_NAME: &str = "theme-rust.css";
 
 pub fn rust_stylesheet() -> &'static str {
@@ -63,7 +66,8 @@ fn completed(block: &str, upstream: &str, rust_block: &str) -> Result<String, St
             continue;
         };
         let is_set = line_of(block, token).is_some();
-        if is_set {
+        let is_shared = SHARED_TOKENS.contains(&token);
+        if is_set || is_shared {
             continue;
         }
         let line = line_of(upstream, token)
