@@ -44,3 +44,4 @@ pub mod team;
 pub mod team_sections;
 pub mod testimonials;
 pub mod trading;
+pub mod workflows;
