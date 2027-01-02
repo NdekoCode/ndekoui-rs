@@ -5,6 +5,7 @@ use crate::flavour::Flavour;
 use crate::gpui::Setup;
 use crate::install::{Action, Step};
 use crate::installed::Copy;
+use crate::launcher;
 use crate::modules::ModulePlan;
 use crate::registry::Item;
 use crate::tailwind::{Input, Wiring};
@@ -189,8 +190,9 @@ pub fn newer_command(copies: &[Copy], flavour: Flavour) -> Option<String> {
 pub fn print_newer_command(copies: &[Copy], flavour: Flavour) {
     if let Some(version) = newer_command(copies, flavour) {
         println!(
-            "ndekoui {version} is out, and you run {}. `cargo install ndekoui` takes it.",
-            env!("CARGO_PKG_VERSION")
+            "ndekoui {version} is out, and you run {}. `{}` takes it.",
+            env!("CARGO_PKG_VERSION"),
+            launcher::latest()
         );
     }
 }

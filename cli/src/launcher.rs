@@ -20,6 +20,14 @@ pub fn leading_words() -> &'static [&'static str] {
     &[]
 }
 
+/// How a person takes the latest version of the command.
+pub fn latest() -> &'static str {
+    if is_from_npm() {
+        return "npx ndekoui@latest";
+    }
+    "cargo install ndekoui"
+}
+
 pub fn command_line() -> String {
     let mut words = vec![command()];
     words.extend(leading_words());
