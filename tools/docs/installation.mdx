@@ -32,14 +32,20 @@ A file you have edited stays as it is, and the command says so. Add `--overwrite
 
 ## Supported versions
 
-- **Leptos 0.8**, checked with 0.8.24.
-- **Dioxus 0.7**, checked with 0.7.10.
-- **GPUI 0.3.0**, the exact version the items name.
-- The 2021 and 2024 editions of Rust.
-- **Tailwind CSS 4** for Leptos and Dioxus, checked with 4.3.4.
-- **Rust 1.88** or later.
+| | Oldest | Newest |
+| --- | --- | --- |
+| Leptos | 0.8.14 | 0.8.24 |
+| Dioxus | 0.7.2 | 0.7.10 |
+| GPUI | 0.3.0 | 0.3.0 |
+| Rust | 1.88 | the stable release |
+| Rust edition | 2021 | 2024 |
+| Tailwind CSS, for Leptos and Dioxus | 4 | 4.3.4 |
 
-Leptos 0.9 and Dioxus 0.8 are still pre-releases, and the items do not compile with them as they are. We tried both, with 0.9.0-rc2 and 0.8.0-alpha.4. Leptos needs small changes, Dioxus a few more, and they will land once those versions are stable.
+Every item is compiled at both ends. The files are the same in both editions, so there is nothing to choose.
+
+You do not have to update your project first. With `leptos = "0.8"` or `dioxus = "0.7"` in your `Cargo.toml`, cargo moves to a version that fits when you add the first item. If you hold an older exact version, such as `=0.8.10`, `ndekoui init` says which one to take and writes nothing. It does the same for the 2018 edition.
+
+Leptos 0.9 and Dioxus 0.8 are still pre-releases, and the items do not compile with them yet. We tried both, with 0.9.0-rc2 and 0.8.0-alpha.4. Most of the work is names that changed, and it will land once those versions are stable.
 
 ## Connect Tailwind
 

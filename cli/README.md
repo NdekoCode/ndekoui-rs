@@ -2,6 +2,8 @@
 
 The command of [ndekoui-rs](https://rs.ndekocode.dev), a UI library for Leptos and Dioxus with Tailwind CSS 4, and for GPUI. It copies the source of an item into your project, with everything the item needs.
 
+It works with Leptos 0.8.14 or later in 0.8, Dioxus 0.7.2 or later in 0.7, and GPUI 0.3.0, from Rust 1.88, in the 2021 and 2024 editions.
+
 ```bash
 cargo install ndekoui
 ndekoui init

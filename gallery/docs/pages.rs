@@ -283,31 +283,63 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Supported versions",
                 children: &[Inline::Text("Supported versions")],
             },
-            Block::List(&[
-                &[
-                    Inline::Strong(&[Inline::Text("Leptos 0.8")]),
-                    Inline::Text(", checked with 0.8.24."),
+            Block::Table {
+                titles: &["", "Oldest", "Newest"],
+                rows: &[
+                    &[
+                        &[Inline::Text("Leptos")],
+                        &[Inline::Text("0.8.14")],
+                        &[Inline::Text("0.8.24")],
+                    ],
+                    &[
+                        &[Inline::Text("Dioxus")],
+                        &[Inline::Text("0.7.2")],
+                        &[Inline::Text("0.7.10")],
+                    ],
+                    &[
+                        &[Inline::Text("GPUI")],
+                        &[Inline::Text("0.3.0")],
+                        &[Inline::Text("0.3.0")],
+                    ],
+                    &[
+                        &[Inline::Text("Rust")],
+                        &[Inline::Text("1.88")],
+                        &[Inline::Text("the stable release")],
+                    ],
+                    &[
+                        &[Inline::Text("Rust edition")],
+                        &[Inline::Text("2021")],
+                        &[Inline::Text("2024")],
+                    ],
+                    &[
+                        &[Inline::Text("Tailwind CSS, for Leptos and Dioxus")],
+                        &[Inline::Text("4")],
+                        &[Inline::Text("4.3.4")],
+                    ],
                 ],
-                &[
-                    Inline::Strong(&[Inline::Text("Dioxus 0.7")]),
-                    Inline::Text(", checked with 0.7.10."),
-                ],
-                &[
-                    Inline::Strong(&[Inline::Text("GPUI 0.3.0")]),
-                    Inline::Text(", the exact version the items name."),
-                ],
-                &[Inline::Text("The 2021 and 2024 editions of Rust.")],
-                &[
-                    Inline::Strong(&[Inline::Text("Tailwind CSS 4")]),
-                    Inline::Text(" for Leptos and Dioxus, checked with 4.3.4."),
-                ],
-                &[
-                    Inline::Strong(&[Inline::Text("Rust 1.88")]),
-                    Inline::Text(" or later."),
-                ],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Every item is compiled at both ends. The files are the same in both editions, so there is nothing to choose.",
+            )]),
+            Block::Paragraph(&[
+                Inline::Text("You do not have to update your project first. With "),
+                Inline::Code("leptos = \"0.8\""),
+                Inline::Text(" or "),
+                Inline::Code("dioxus = \"0.7\""),
+                Inline::Text(" in your "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(
+                    ", cargo moves to a version that fits when you add the first item. If you hold an older exact version, such as ",
+                ),
+                Inline::Code("=0.8.10"),
+                Inline::Text(", "),
+                Inline::Code("ndekoui init"),
+                Inline::Text(
+                    " says which one to take and writes nothing. It does the same for the 2018 edition.",
+                ),
             ]),
             Block::Paragraph(&[Inline::Text(
-                "Leptos 0.9 and Dioxus 0.8 are still pre-releases, and the items do not compile with them as they are. We tried both, with 0.9.0-rc2 and 0.8.0-alpha.4. Leptos needs small changes, Dioxus a few more, and they will land once those versions are stable.",
+                "Leptos 0.9 and Dioxus 0.8 are still pre-releases, and the items do not compile with them yet. We tried both, with 0.9.0-rc2 and 0.8.0-alpha.4. Most of the work is names that changed, and it will land once those versions are stable.",
             )]),
             Block::Heading {
                 level: 2,
@@ -4328,8 +4360,18 @@ pub static PAGES: &[DocsPage] = &[
             },
             Block::List(&[
                 &[Inline::Text(
-                    "Six items did not compile in a project of the 2021 edition.",
+                    "Fourteen items did not compile in a project of the 2021 edition.",
                 )],
+                &[
+                    Inline::Text(
+                        "A project that holds an exact version of Leptos or Dioxus no longer has to take the latest one: Leptos 0.8.14 and Dioxus 0.7.2 are enough. See ",
+                    ),
+                    Inline::Link {
+                        href: "/docs/installation#supported-versions",
+                        children: &[Inline::Text("Supported versions")],
+                    },
+                    Inline::Text("."),
+                ],
                 &[
                     Inline::Code("ndekoui init"),
                     Inline::Text(
