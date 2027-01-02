@@ -1,0 +1,40 @@
+# Cargo.toml
+
+There is no file of settings to create. The command reads the `Cargo.toml` your project already has, and writes the crates an item needs in it.
+
+## What it reads
+
+| Entry | What it decides |
+| --- | --- |
+| `leptos`, `dioxus` or `gpui` in `[dependencies]` | The framework of the items |
+| `tailwind-input-file` in `[package.metadata.leptos]` | The Tailwind input of a cargo-leptos project |
+| `[package.metadata.ndekoui.registries]` | The other registries of the project, and their names |
+
+It takes the nearest `Cargo.toml` that names one of the three frameworks, from the current folder up. `--manifest-path` names another one. `--flavour` settles a project that depends on several.
+
+## What it writes
+
+An item that needs a crate adds one line to `[dependencies]`. ndekoui's own crates come from its repository, at the tag of the version the item was written for:
+
+<CodeBlock code={`[dependencies]
+ndekoui-leptos = { git = "https://github.com/NdekoCode/ndekoui-rs", tag = "v0.2.2" }`} lang='toml' />
+
+A crate you already have is never changed. When its version is not the one the item names, the command says so and leaves your line alone. If your dependencies are in alphabetical order, they stay in order.
+
+## Name other registries
+
+<CodeBlock code={`[package.metadata.ndekoui.registries]
+acme = "https://acme.dev/r"`} lang='toml' />
+
+`ndekoui add @acme/price-tag` then reads that address. [Namespaces](/docs/registry/namespace) has the whole format.
+
+## Where the files go
+
+| Kind of item | Folder |
+| --- | --- |
+| Primitives | `src/components/ui` |
+| Animated components | `src/components/core` |
+| Components | `src/components/<category>` |
+| The theme | Beside the Tailwind input |
+
+The command declares each new file with a `mod` line, up to `src/main.rs` or `src/lib.rs`. These folders are fixed: an item names the others by their path, so moving one means changing the `use` lines that name it.

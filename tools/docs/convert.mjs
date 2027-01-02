@@ -3,9 +3,8 @@
 //
 //   node tools/docs/convert.mjs [--verbose]
 //
-// It reads each guide (`page.mdx`) and each animated component (`content.mdx`)
-// of ndekoui's `app/docs`, with its navigation, and
-// writes `gallery/docs/pages.rs`. ndekoui's checkout is found as
+// It reads each animated component (`content.mdx`) of ndekoui's `app/docs`
+// and the guides of this folder, and writes `gallery/docs/pages.rs`. ndekoui's checkout is found as
 // `tools/translate/paths.mjs` finds it. Texts come from ndekoui, corrected by
 // `overrides.mjs` where Rust differs. The tables of props come from the
 // ported components in `registry/<flavour>/core`, so run it again each time
@@ -19,11 +18,11 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 import { NDEKOUI, REPO } from '../translate/paths.mjs';
 import { attributesOf, constantsOf, parseInline, parseMdx, textOf } from './mdx.mjs';
-import { EVERY_PAGE, METHOD_SOURCES, OVERRIDES, OWN_PAGES, OWN_PAGES_GROUP, TABLE_SOURCES } from './overrides.mjs';
+import { EVERY_PAGE, GUIDE_GROUPS, METHOD_SOURCES, OVERRIDES, TABLE_SOURCES } from './overrides.mjs';
 import { RustFile, innerTypeOf } from './props.mjs';
 import { byFlavour, rustOf } from './rust.mjs';
 
@@ -31,8 +30,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROP_DOCS = JSON.parse(fs.readFileSync(path.join(HERE, 'prop-docs.json'), 'utf8'));
 const DOCS = path.join(NDEKOUI, 'app/docs');
 const OUTPUT = path.join(REPO, 'gallery/docs/pages.rs');
-const TEXT_FILES = ['page.mdx', 'content.mdx'];
-const DOCS_ROUTE = '/docs';
+const TEXT_FILE = 'content.mdx';
+const GUIDES = GUIDE_GROUPS.flatMap((group) => group.pages).filter((page) => page.slug !== '');
+const GUIDE_BY_SLUG = new Map(GUIDES.map((page) => [page.slug, page]));
+const CODE_ATTRIBUTE = /code=\{`[^`]*`\}/g;
 const TITLE_SUFFIX = ' - ndekoui';
 const MOTION_ITEM_PREFIX = 'motion-';
 const COMPONENT_PATH = /^components\/core\/(.+)\.tsx?$/;
@@ -165,12 +166,20 @@ class PageConverter {
     return this.attributeSnippet({ text, component, name, value: word ?? constant, isText });
   }
 
+  // A guide is written for Rust already: only the texts of ndekoui change the case of a name.
+  inlineCodeOf(text) {
+    if (GUIDE_BY_SLUG.has(this.slug)) {
+      return text;
+    }
+    return this.codeOf(text);
+  }
+
   inlineOf(node) {
     switch (node.type) {
       case 'text':
         return { kind: 'text', text: node.value.replace(/\s*\n\s*/g, ' ') };
       case 'inlineCode':
-        return { kind: 'code', text: this.codeOf(node.value) };
+        return { kind: 'code', text: this.inlineCodeOf(node.value) };
       case 'strong':
         return { kind: 'strong', children: this.inlinesOf(node.children) };
       case 'link':
@@ -283,7 +292,7 @@ class PageConverter {
   }
 
   tableOf(node) {
-    if (OWN_PAGES[this.slug] !== undefined) {
+    if (GUIDE_BY_SLUG.has(this.slug)) {
       return this.plainTableOf(node);
     }
     const { titles, descriptions } = this.descriptionsOf(node);
@@ -385,6 +394,8 @@ class PageConverter {
         return this.codeBlockOf(attributes);
       case 'Command':
         return { kind: 'command', line: attributes.line };
+      case 'TypesetPreview':
+        return { kind: 'typeset', html: attributes.html };
       case 'InstallationCli':
         return { kind: 'install', item: motionItemOf(attributes.value) };
       case 'Steps':
@@ -512,21 +523,36 @@ function metadataTitleOf(text, slug) {
 }
 
 function textFileOf(slug) {
-  const files = TEXT_FILES.map((name) => path.join(DOCS, slug, name));
-  return files.find((file) => fs.existsSync(file));
+  return path.join(DOCS, slug, TEXT_FILE);
+}
+
+// MDX removes up to two spaces at the start of each line of an attribute, so each line gets two more.
+function withKeptIndent(source) {
+  return source.replace(CODE_ATTRIBUTE, (attribute) => attribute.replaceAll('\n', '\n  '));
+}
+
+function registriesTable() {
+  const registries = JSON.parse(fs.readFileSync(path.join(REPO, 'registries.json'), 'utf8'));
+  const rows = registries.map(
+    ({ name, homepage, registry, description }) => `| [@${name}](${homepage}) | ${description} | \`${registry}\` |`,
+  );
+  return ['| Registry | What it holds | Address |', '| --- | --- | --- |', ...rows].join('\n');
+}
+
+function guideSourceOf(guide) {
+  const file = guide.file ?? `${guide.slug}.mdx`;
+  const text = fs.readFileSync(path.join(HERE, file), 'utf8');
+  const withRegistries = text.replace('<Registries />', registriesTable);
+  return { title: guide.title ?? guide.name, source: withKeptIndent(withRegistries) };
 }
 
 function sourceOf(slug) {
-  const ownPage = OWN_PAGES[slug];
-  if (ownPage?.title !== undefined) {
-    return { title: ownPage.title, source: fs.readFileSync(path.join(HERE, ownPage.file), 'utf8') };
+  const guide = GUIDE_BY_SLUG.get(slug);
+  if (guide !== undefined) {
+    return guideSourceOf(guide);
   }
-  const original = fs.readFileSync(textFileOf(slug), 'utf8');
-  const title = metadataTitleOf(original, slug);
-  if (ownPage === undefined) {
-    return { title, source: original };
-  }
-  return { title, source: fs.readFileSync(path.join(HERE, ownPage.file), 'utf8') };
+  const source = fs.readFileSync(textFileOf(slug), 'utf8');
+  return { title: metadataTitleOf(source, slug), source };
 }
 
 async function convertPage(slug) {
@@ -560,44 +586,23 @@ function leftoversOf(value) {
   return Object.values(value).flatMap(leftoversOf);
 }
 
-function addedPages() {
-  return Object.entries(OWN_PAGES).filter(([, page]) => page.title !== undefined);
-}
-
-function addedItemsOf(groupName) {
-  if (groupName !== OWN_PAGES_GROUP) {
-    return [];
-  }
-  return addedPages().map(([slug, page]) => ({ name: page.title, slug, isNew: true, isUpdated: false }));
-}
-
 function pageSlugs() {
   const entries = fs.readdirSync(DOCS, { withFileTypes: true });
   const folders = entries.filter((entry) => entry.isDirectory());
   const names = folders.map((entry) => entry.name).sort();
-  const pages = names.filter((name) => textFileOf(name) !== undefined);
-  const added = addedPages().map(([slug]) => slug);
-  return [...added, ...pages];
+  const components = names.filter((name) => fs.existsSync(textFileOf(name)));
+  return [...GUIDE_BY_SLUG.keys(), ...components];
 }
 
-function slugOf(href) {
-  return href.slice(DOCS_ROUTE.length).replace(/^\//, '');
-}
-
-async function navigation() {
-  const file = path.join(DOCS, 'navigation.ts');
-  const { NAVIGATION } = await import(pathToFileURL(file).href);
-  return NAVIGATION.map((group) => ({
+function navigation() {
+  return GUIDE_GROUPS.map((group) => ({
     name: group.name,
-    items: [
-      ...group.children.map((item) => ({
-        name: item.name,
-        slug: slugOf(item.href),
-        isNew: item.isNew === true,
-        isUpdated: item.isUpdated === true,
-      })),
-      ...addedItemsOf(group.name),
-    ],
+    items: group.pages.map((page) => ({
+      name: page.name,
+      slug: page.slug,
+      isNew: page.isNew === true,
+      isUpdated: false,
+    })),
   }));
 }
 
@@ -631,7 +636,7 @@ for (const slug of pageSlugs()) {
   }
 }
 checkOverrides();
-const groups = await navigation();
+const groups = navigation();
 fs.writeFileSync(OUTPUT, rustOf(groups, pages.map((page) => ({
   slug: page.slug,
   title: `${page.title}${TITLE_SUFFIX}`,

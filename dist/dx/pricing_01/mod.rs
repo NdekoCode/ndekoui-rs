@@ -163,9 +163,8 @@ pub fn Pricing01() -> Element {
     let mut period: Signal<BillingPeriod> = use_signal(|| DEFAULT_PERIOD);
     let value = billing_period_text(period());
     let change_period = move |value: String| {
-        if let Some(value) = billing_period_from_text(&value)
-            && is_billing_period(value)
-        {
+        let value = billing_period_from_text(&value).filter(|value| is_billing_period(*value));
+        if let Some(value) = value {
             period.set(value);
         }
     };

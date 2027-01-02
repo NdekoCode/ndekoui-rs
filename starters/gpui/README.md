@@ -1,4 +1,4 @@
-# gpui
+# gpui-app
 
 A GPUI 0.3 app for macOS, Windows and Linux, with the ndekoui theme.
 

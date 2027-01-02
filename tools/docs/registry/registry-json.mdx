@@ -1,0 +1,27 @@
+# registry.json
+
+The file you write. `ndekoui build` reads it, and so does the command when it installs from GitHub.
+
+<CodeBlock code={`{
+  "$schema": "https://rs.ndekocode.dev/schema/registry.json",
+  "name": "acme",
+  "homepage": "https://acme.dev",
+  "items": []
+}`} lang='json' />
+
+Its fields:
+
+| Field | Needed | What it is |
+| --- | --- | --- |
+| `$schema` | No | Lets your editor complete and check the file |
+| `name` | Yes | The name of the registry. `ndekoui` is taken |
+| `homepage` | Yes | The address of its site |
+| `items` | Yes | The items, as [the next page](/docs/registry/registry-item-json) describes them |
+
+## Rules
+
+- An item is known by its `flavour` and its `name`, so the same name can come back once per framework.
+- The path of a file starts from the folder of `registry.json` and stays inside it.
+- A field the command does not know is an error, which catches a misspelt name.
+
+`ndekoui build --dry-run` checks all of it.

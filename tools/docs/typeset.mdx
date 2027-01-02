@@ -1,0 +1,88 @@
+# Typeset
+
+Rendered Markdown gives plain tags, and Tailwind removes their default style: a heading looks like a paragraph, and a list loses its bullets. `typeset` gives them a style again, with the colours, lines and corners of your theme.
+
+<TypesetPreview html={`<h2>Before the workshop</h2>
+<p>Bring a laptop and <strong>one page you would like to fix</strong>. The <a href="#three-settings">settings</a> take a minute to learn.</p>
+<ol>
+  <li>Open the page in light and in dark.</li>
+  <li>Write down what is hard to read:
+    <ul>
+      <li>small grey text,</li>
+      <li>lines that run too long.</li>
+    </ul>
+  </li>
+  <li>Run <code>cargo run</code> and keep it open.</li>
+</ol>
+<blockquote><p>If you only fix one thing, fix the size of the text.</p></blockquote>
+<table>
+  <thead><tr><th>Part</th><th>Time</th><th>What you need</th></tr></thead>
+  <tbody>
+    <tr><td>Reading</td><td>20 min</td><td>The page you brought</td></tr>
+    <tr><td>Fixing</td><td>60 min</td><td>Your editor</td></tr>
+  </tbody>
+</table>`} />
+
+## Add it
+
+<Command line='ndekoui add typeset' />
+
+It is one stylesheet, for Leptos and Dioxus. The command puts it beside your Tailwind input, and adds its import there.
+
+## Use the class
+
+Put it on the element that holds the content. This example turns Markdown into HTML with the `pulldown-cmark` crate.
+
+### Leptos
+
+<CodeBlock code={`use leptos::prelude::*;
+use pulldown_cmark::{Parser, html};
+
+#[component]
+pub fn Article(text: String) -> impl IntoView {
+    let mut content = String::new();
+    html::push_html(&mut content, Parser::new(&text));
+    view! { <article class="typeset" inner_html=content></article> }
+}`} lang='rust' />
+
+### Dioxus
+
+<CodeBlock code={`use dioxus::prelude::*;
+use pulldown_cmark::{Parser, html};
+
+#[component]
+pub fn Article(text: String) -> Element {
+    let mut content = String::new();
+    html::push_html(&mut content, Parser::new(&text));
+    rsx! {
+        article { class: "typeset", dangerous_inner_html: content }
+    }
+}`} lang='rust' />
+
+Markdown can hold HTML of its own, scripts included. Do this with text you wrote. For text that other people write, clean the HTML first, with a crate such as `ammonia`.
+
+## Three settings
+
+The other sizes follow these, so the whole text changes with them.
+
+| Variable | What it sets | Value |
+| --- | --- | --- |
+| `--typeset-size` | The size of the text | `1rem` |
+| `--typeset-leading` | The height of a line | `1.7` |
+| `--typeset-space` | The space between two blocks | `1.25em` |
+
+Set them on the element:
+
+<CodeBlock code={`<article class="typeset [--typeset-size:0.875rem] [--typeset-space:0.75em]">`} lang='html' className='h-[52px]' />
+
+## Change a part
+
+A utility class on a tag wins over the style, such as `text-3xl` on a heading. To keep a component as it is in the middle of an article, put `not-typeset` on the element around it.
+
+Wide tables and long code scroll inside themselves, so the page does not.
+
+## Markdown in a chat, and in GPUI
+
+`chat-markdown` reads Markdown itself, as it arrives, and never puts HTML in the page. Take it for the answer of a model, and for any text in GPUI, where there is no stylesheet:
+
+<Command line='ndekoui add chat-markdown' />

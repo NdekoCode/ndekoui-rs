@@ -1,0 +1,44 @@
+# Private registries
+
+A private registry asks for a header, most often a token. You say which header in `Cargo.toml`, and keep the token out of it.
+
+## Send a token
+
+<CodeBlock code={`[package.metadata.ndekoui.registries]
+internal = { url = "https://internal.acme.dev/r", headers = { Authorization = "Bearer \${ACME_TOKEN}" } }`} lang='toml' />
+
+`${ACME_TOKEN}` is read from your environment each time the command runs:
+
+<CodeBlock code={`export ACME_TOKEN="your token"
+ndekoui add @internal/price-tag`} lang='bash' />
+
+Without the variable, the command stops and gives its name. It does not read `.env` files.
+
+Keep this line in every project that uses the registry. A name that is not in `Cargo.toml` is looked up in the public [directory](/docs/registry/registry-index).
+
+You can send several headers, with the names your server expects, such as `X-Api-Key`.
+
+## Where the token goes
+
+- To the address of that registry, and nowhere else.
+- Never to another address: a registry with headers that answers with a redirect is refused.
+- Never into a file or a message. `ndekoui mcp init` writes the name of the registry, and the editor's server reads the token from its own environment.
+
+An address that holds a password, such as `https://user:password@acme.dev`, is refused. So is one with a `?`: tokens in an address end up in the logs of every server on the way.
+
+## On the server
+
+Check the header before you send a file, and answer:
+
+| Status | When |
+| --- | --- |
+| `200` | The token is right |
+| `401` | There is no token, or a wrong one |
+| `403` | The token is right, but not for this item |
+| `404` | The item does not exist |
+
+Answer `404` in place of `403` when the name of an item is itself a secret. Give each person a token of their own, which only reads, so that you can take one back.
+
+## A private GitHub repository
+
+It needs no header. Set `GH_TOKEN` to a token that can read the repository. [GitHub](/docs/registry/github) has the details.

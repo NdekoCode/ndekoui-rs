@@ -106,6 +106,20 @@ pub static INTRODUCTION: DocsPage = DocsPage {
                 },
                 Inline::Text(": when to pick this edition, and when to pick React."),
             ],
+            &[
+                Inline::Link {
+                    href: "/docs/mcp",
+                    children: &[Inline::Text("MCP server")],
+                },
+                Inline::Text(": let your AI editor search, read and install."),
+            ],
+            &[
+                Inline::Link {
+                    href: "/docs/registry",
+                    children: &[Inline::Text("Registry")],
+                },
+                Inline::Text(": share your own components with the same command."),
+            ],
         ]),
         Block::Heading {
             level: 2,

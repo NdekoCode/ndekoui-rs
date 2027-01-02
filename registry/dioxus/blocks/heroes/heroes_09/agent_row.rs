@@ -42,9 +42,8 @@ pub fn AgentRow(lit: AgentId, pressed: Option<AgentId>, on_pick: EventHandler<Ag
     let lit_values = vec![agent_id_text(lit).to_string()];
     let change = move |values: Vec<String>| {
         let next = values.first().cloned().unwrap_or_default();
-        if let Some(next) = agent_id_from_text(&next)
-            && is_agent_id(next)
-        {
+        let next = agent_id_from_text(&next).filter(|next| is_agent_id(*next));
+        if let Some(next) = next {
             on_pick.call(next);
         }
     };

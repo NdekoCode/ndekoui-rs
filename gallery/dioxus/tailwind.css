@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../../registry/theme/ndeko.css";
+@import "../../registry/theme/typeset.css";
 @import "../shared/hero_scene.css";
 @import "../shared/people.css";
 @import "../shared/albums.css";

@@ -1,0 +1,49 @@
+# Namespaces
+
+A name stands for the address of a registry. You write it once in `Cargo.toml`, then install with `@name/item`.
+
+## Name a registry
+
+<CodeBlock code={`[package.metadata.ndekoui.registries]
+acme = "https://acme.dev/r"
+studio = "github:acme/studio#v2.0.0"`} lang='toml' />
+
+- The name uses lowercase letters, digits and dashes. Leave the `@` out here.
+- The address starts with `https://`, or with `github:` for a repository.
+- `http://` works on your own machine only, to try a registry before it is online.
+
+`@ndeko` is ndekoui. It is always there, and it cannot be given another address.
+
+## Names you do not have to write
+
+A registry of the [directory](/docs/registry/registry-index) works by its name alone, in every project. The command looks for a name in your `Cargo.toml` first, then in the directory, and says when the directory gave the address.
+
+Write the name in `Cargo.toml` all the same to settle the address, and always for a private registry. Otherwise a teammate without that line could reach a public registry of the same name.
+
+## Use it
+
+<Command line='ndekoui add @acme/price-tag button' />
+
+One command can take items from several registries. To stay in one of them, pass it as the registry:
+
+<CodeBlock code={`ndekoui list --registry @acme
+ndekoui search price --registry @acme`} lang='bash' />
+
+## Every way to write an item
+
+| Written | Where it comes from |
+| --- | --- |
+| `button` | ndekoui, or the one `--registry` names |
+| `@acme/price-tag` | The registry `acme` of your `Cargo.toml` |
+| `acme/ui/price-tag` | The GitHub repository `acme/ui` |
+| `https://acme.dev/r/leptos/price-tag.json` | That address |
+
+## Inside an item
+
+An item names what it needs in the same way. A name alone means the same registry as the item, and `@ndeko/badge` means ndekoui's badge. A name such as `@other/card` works when `other` is in the directory, or in the `Cargo.toml` of the person who installs. In any other case, write the full address.
+
+When two items write the same file with different content, the command stops and names both.
+
+## What you see
+
+Before it writes, the command lists the items that do not come from ndekoui, each with its address. Read their code first: it runs in your app. `ndekoui view @acme/price-tag` prints it.

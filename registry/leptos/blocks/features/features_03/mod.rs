@@ -152,9 +152,8 @@ pub fn Features03() -> impl IntoView {
     let swap_motion = Signal::derive(crossfade_variants);
     let value = Signal::derive(move || feature_id_text(active_id.get()).to_string());
     let pick_feature = move |value: String| {
-        if let Some(value) = feature_id_from_text(&value)
-            && is_feature_id(value)
-        {
+        let value = feature_id_from_text(&value).filter(|value| is_feature_id(*value));
+        if let Some(value) = value {
             active_id.set(value);
         }
     };

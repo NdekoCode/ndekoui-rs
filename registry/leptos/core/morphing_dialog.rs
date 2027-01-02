@@ -155,7 +155,8 @@ pub fn MorphingDialogTrigger(
     Effect::new(move |was_open: Option<bool>| {
         let is_open = context.is_open.get();
         let has_closed = was_open == Some(true) && !is_open;
-        if has_closed && let Some(button) = button.get_untracked() {
+        let closed_button = has_closed.then(|| button.get_untracked()).flatten();
+        if let Some(button) = closed_button {
             let _ = button.focus();
         }
         is_open

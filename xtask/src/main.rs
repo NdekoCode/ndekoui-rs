@@ -7,6 +7,7 @@ mod rust_theme;
 mod site_pages;
 mod sync_icons;
 mod sync_merge;
+mod sync_templates;
 mod sync_theme;
 mod upstream;
 mod workspace;
@@ -17,6 +18,7 @@ use std::process::ExitCode;
 const USAGE: &str = "\
 Usage:
   cargo xtask sync-theme [--check] [--ndekoui <path>]
+  cargo xtask sync-templates [--check]
   cargo xtask sync-icons --hugeicons <tarball> [--check] [--ndekoui <path>]
   cargo xtask sync-merge --tailwind-merge <tarball> [--check] [--ndekoui <path>]
   cargo xtask build-registry [--check] [--ndekoui <path>]
@@ -31,6 +33,7 @@ fn main() -> ExitCode {
 
     let outcome = match task.as_str() {
         "sync-theme" => sync_theme::run(options),
+        "sync-templates" => sync_templates::run(options),
         "sync-icons" => sync_icons::run(options),
         "sync-merge" => sync_merge::run(options),
         "build-registry" => build_registry::run(options),

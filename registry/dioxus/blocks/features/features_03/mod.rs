@@ -112,9 +112,8 @@ pub fn Features03() -> Element {
     let swap_rows = swap.rows();
     let value = feature_id_text(active_id());
     let pick_feature = move |value: String| {
-        if let Some(value) = feature_id_from_text(&value)
-            && is_feature_id(value)
-        {
+        let value = feature_id_from_text(&value).filter(|value| is_feature_id(*value));
+        if let Some(value) = value {
             active_id.set(value);
         }
     };

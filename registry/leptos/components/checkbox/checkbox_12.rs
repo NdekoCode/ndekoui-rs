@@ -16,9 +16,10 @@ pub fn Checkbox12() -> impl IntoView {
     let checked = Signal::derive(move || is_checked.get());
     let open = Signal::derive(move || is_checked.get());
     Effect::new(move |_| {
-        if is_checked.get()
-            && let Some(element) = input_ref.get_untracked()
-        {
+        if !is_checked.get() {
+            return;
+        }
+        if let Some(element) = input_ref.get_untracked() {
             let _ = element.focus();
         }
     });

@@ -1,0 +1,41 @@
+# API reference
+
+What a registry answers, and the options of each command that reads one.
+
+## Addresses
+
+A registry is a set of files under one address. Serve them as JSON, over https.
+
+| Address | What it holds |
+| --- | --- |
+| `<registry>/<flavour>/index.json` | The items of a framework, without their files |
+| `<registry>/<flavour>/<item>.json` | One item, with the content of its files |
+
+ndekoui's own registry also holds `registries.json`, the directory.
+
+A framework you do not write for has no folder: answer `404`.
+
+## The index
+
+| Field | What it is |
+| --- | --- |
+| `name`, `homepage` | As in `registry.json` |
+| `flavour` | The framework |
+| `items` | The `name`, `type`, `title`, `description` and `categories` of each item |
+| `pagination` | Only when [the server searched](/docs/registry/dynamic-search) |
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `ndekoui build [FILE]` | Builds a registry. `--out <FOLDER>` and `--dry-run` |
+| `ndekoui check` | Reads every item as an install would |
+| `ndekoui list` | Lists the items |
+| `ndekoui search <WORDS>` | Finds items. `--limit <COUNT>` |
+| `ndekoui view <ITEM>` | Prints an item and its source |
+| `ndekoui add <ITEMS>` | Installs them. `--overwrite` and `--dry-run` |
+| `ndekoui mcp` | Serves the registry to an AI editor |
+
+Each one but `build` takes `--registry`, with an address, a folder, a name such as `@acme`, or `github:owner/repository`.
+
+A command that fails ends with a status other than `0`, and writes the reason to the error output. `check` is made for that: run it in your tests.

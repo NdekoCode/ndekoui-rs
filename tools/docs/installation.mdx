@@ -14,11 +14,11 @@ With Node.js, there is nothing to install: pick npx, pnpm, yarn or bun below, an
 
 <Step>Set the project up</Step>
 
-Run it in the folder of your project. It lays the theme beside your Tailwind input and adds the import: tokens for light and dark, the hairline utilities, the 3D materials and the reduced-motion switch.
-
 <Command line='ndekoui init' />
 
-It tells Leptos, Dioxus and GPUI apart by your `Cargo.toml`.
+Without a project, it asks for a name and a framework, and makes one that is ready to run: Leptos in the browser, Leptos with a server, Leptos in a desktop window, Dioxus or GPUI.
+
+In a project, it tells the framework by your `Cargo.toml` and adds what is missing: the theme, with its colours for light and dark, and the setting that runs Tailwind. In GPUI, it adds the crates and prints the calls to put in your code.
 
 <Step>Add a component</Step>
 
@@ -32,21 +32,28 @@ A file you have edited stays as it is, and the command says so. Add `--overwrite
 
 ## Supported versions
 
-- **Leptos 0.8**, checked with 0.8.24.
-- **Dioxus 0.7**, checked with 0.7.10.
-- **GPUI 0.3.0**, the exact version the items name.
-- **Tailwind CSS 4** for Leptos and Dioxus, checked with 4.3.4.
-- **Rust 1.88** or later.
+| | Oldest | Newest |
+| --- | --- | --- |
+| Leptos | 0.8.14 | 0.8.24 |
+| Dioxus | 0.7.2 | 0.7.10 |
+| GPUI | 0.3.0 | 0.3.0 |
+| Rust | 1.88 | the stable release |
+| Rust edition | 2021 | 2024 |
+| Tailwind CSS | 4 | 4.3.4 |
 
-Leptos 0.9 and Dioxus 0.8 are still pre-releases, and the items do not compile with them as they are. We tried both, with 0.9.0-rc2 and 0.8.0-alpha.4. Leptos needs small changes, Dioxus a few more, and they will land once those versions are stable.
+GPUI 0.3.0 itself needs Rust 1.100, and it does not use Tailwind CSS. A Tauri app needs Rust 1.90. Every item is compiled with the oldest and the newest versions of its framework. The files are the same in both editions, so there is nothing to choose.
+
+You do not have to update your project first. With `leptos = "0.8"` or `dioxus = "0.7"` in your `Cargo.toml`, cargo moves to a version that fits when you add the first item. If you hold an older exact version, such as `=0.8.10`, `ndekoui init` says which one to take and writes nothing. It does the same for the 2018 edition.
+
+Leptos 0.9 and Dioxus 0.8 are still pre-releases, and the items do not compile with them yet. We tried both, with 0.9.0-rc2 and 0.8.0-alpha.4. Most of the work is names that changed, and it will land once those versions are stable.
 
 ## Connect Tailwind
 
-`ndekoui init` looks for the Tailwind input your build tool names, and creates the file when it is missing. Each tool names it in its own place. If your project uses Tailwind CSS 4 already, there is nothing to do here.
+`ndekoui init` does this for you. This is what it writes, for when you want to do it by hand. If your project uses Tailwind CSS 4 already, it keeps your stylesheet and adds the theme to it.
 
 ### Leptos with Trunk
 
-Add the stylesheet to the `head` of `index.html`:
+The stylesheet goes in the `head` of `index.html`:
 
 <CodeBlock code={`<link data-trunk rel="tailwind-css" href="style/main.css" />`} lang='html' className='h-[52px]' />
 
@@ -54,7 +61,7 @@ The [leptos-csr starter](https://github.com/NdekoCode/ndekoui-rs/tree/main/start
 
 ### Leptos with cargo-leptos
 
-Name the input in `Cargo.toml`:
+`Cargo.toml` names the input:
 
 <CodeBlock code={`[package.metadata.leptos]
 tailwind-input-file = "style/main.css"`} lang='toml' />
@@ -67,7 +74,7 @@ The page of a Tauri app is built by Trunk, so the line goes in its `index.html` 
 
 ### Dioxus
 
-dx runs Tailwind when `tailwind.css` sits beside `Cargo.toml`, and `ndekoui init` creates it there. Load the stylesheet dx writes in your app:
+dx runs Tailwind when `tailwind.css` sits beside `Cargo.toml`, and `ndekoui init` creates it there. Your app loads the stylesheet dx writes, and this line is yours to add in a project you already have:
 
 <CodeBlock code={`document::Stylesheet { href: asset!("/assets/tailwind.css") }`} lang='rust' className='h-[52px]' />
 

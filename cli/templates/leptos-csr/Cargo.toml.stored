@@ -1,0 +1,10 @@
+[package]
+name = "leptos-csr"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+
+[dependencies]
+console_error_panic_hook = "0.1"
+leptos = { version = "0.8.23", features = ["csr"] }

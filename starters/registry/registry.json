@@ -1,0 +1,55 @@
+{
+  "$schema": "https://rs.ndekocode.dev/schema/registry.json",
+  "name": "acme",
+  "homepage": "https://acme.dev",
+  "items": [
+    {
+      "name": "price-tag",
+      "type": "registry:component",
+      "title": "Price tag",
+      "description": "A price on a badge, with the amount before a discount.",
+      "flavour": "leptos",
+      "registryDependencies": ["@ndeko/badge"],
+      "files": [
+        {
+          "path": "leptos/price_tag.rs",
+          "type": "registry:component",
+          "target": "src/components/price_tag.rs"
+        }
+      ],
+      "categories": ["components", "price"]
+    },
+    {
+      "name": "price-tag",
+      "type": "registry:component",
+      "title": "Price tag",
+      "description": "A price on a badge, with the amount before a discount.",
+      "flavour": "dioxus",
+      "registryDependencies": ["@ndeko/badge"],
+      "files": [
+        {
+          "path": "dioxus/price_tag.rs",
+          "type": "registry:component",
+          "target": "src/components/price_tag.rs"
+        }
+      ],
+      "categories": ["components", "price"]
+    },
+    {
+      "name": "price-tag",
+      "type": "registry:component",
+      "title": "Price tag",
+      "description": "A price on a badge, with the amount before a discount.",
+      "flavour": "gpui",
+      "registryDependencies": ["@ndeko/badge"],
+      "files": [
+        {
+          "path": "gpui/price_tag.rs",
+          "type": "registry:component",
+          "target": "src/components/price_tag.rs"
+        }
+      ],
+      "categories": ["components", "price"]
+    }
+  ]
+}

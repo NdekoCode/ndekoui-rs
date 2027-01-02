@@ -1,6 +1,12 @@
 mod add;
+mod build;
+mod check;
+mod connect;
 mod crates;
+mod create;
+mod directory;
 mod flavour;
+mod github;
 mod gpui;
 mod init;
 mod install;
@@ -9,9 +15,15 @@ mod list;
 mod mcp;
 mod modules;
 mod project;
+mod registries;
 mod registry;
 mod report;
+mod search;
+mod settings;
+mod source;
 mod tailwind;
+mod templates;
+mod view;
 mod writes;
 
 use std::path::PathBuf;
@@ -32,18 +44,26 @@ struct Cli {
 enum Command {
     /// Copy items, and the items they need, into the project
     Add(add::AddArgs),
-    /// Set the project up: lay the theme down beside its Tailwind input, or add GPUI's crates
+    /// Make a new project, or set up the one in this folder
     Init(init::InitArgs),
     /// List the items of the registry, with their titles
     List(list::ListArgs),
+    /// Find items by what they do
+    Search(search::SearchArgs),
+    /// Show the source of an item, with what it needs, before adding it
+    View(view::ViewArgs),
+    /// Build a registry of your own from a registry.json
+    Build(build::BuildArgs),
+    /// Check that every item of a registry can be installed
+    Check(check::CheckArgs),
     /// Serve the registry to AI editors over MCP, on stdin and stdout
     Mcp(mcp::McpArgs),
 }
 
 #[derive(Args)]
 pub struct RegistryOptions {
-    /// Registry to read: its address, or a folder with one folder per flavour (`dist/r/rs` in ndekoui-rs)
-    #[arg(long, value_name = "ADDRESS|PATH", default_value = registry::PUBLIC_ADDRESS)]
+    /// Registry to read: its address, a folder with one folder per flavour, a name such as @acme, from Cargo.toml or ndekoui's directory, or github:owner/repository
+    #[arg(long, value_name = "ADDRESS|PATH|NAME", default_value = registry::PUBLIC_ADDRESS)]
     pub registry: String,
 }
 
@@ -69,9 +89,13 @@ fn main() -> ExitCode {
     let cli = Cli::parse();
     let outcome = match cli.command {
         Command::Add(options) => add::run(&options),
+        Command::Build(options) => build::run(&options),
+        Command::Check(options) => check::run(&options),
         Command::Init(options) => init::run(&options),
         Command::List(options) => list::run(&options),
         Command::Mcp(options) => mcp::run(&options),
+        Command::Search(options) => search::run(&options),
+        Command::View(options) => view::run(&options),
     };
     let Err(message) = outcome else {
         return ExitCode::SUCCESS;

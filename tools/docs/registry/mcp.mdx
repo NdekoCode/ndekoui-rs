@@ -1,0 +1,21 @@
+# MCP for your registry
+
+The MCP server of `ndekoui` reads your registry as it is. There is nothing to add on your side.
+
+## Connect it
+
+Name the registry in `Cargo.toml`, then set the editor up:
+
+<Command line='ndekoui mcp init --client claude --registry @acme' />
+
+The editor then searches your items in place of ndekoui's. For a private registry, start the editor from a shell where the token is set: the server reads it there.
+
+## Help the editor choose
+
+- **Write a description for each item.** It says what the item does, in the words somebody would search for.
+- **Give categories.** The first is the kind, one of `primitives`, `components`, `blocks`, `templates` or `motion`. The second is the family, such as `price`.
+- **Keep the names plain.** `date-range` says more than `picker-3`.
+
+## What it does not do
+
+The links to a preview only exist for ndekoui, whose pages the command knows. The design guidelines and the theme tokens are ndekoui's too: they need an item named `theme` in the registry.

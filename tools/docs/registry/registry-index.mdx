@@ -1,0 +1,31 @@
+# Directory
+
+The registries anyone can install from by name, with nothing to set up.
+
+<Registries />
+
+<Command line='ndekoui add @ndeko/button' />
+
+Replace the name and the item with those of the registry you want. To settle the address of a registry in your project, [write it in `Cargo.toml`](/docs/registry/namespace).
+
+## Add yours
+
+Open a pull request that adds it to [registries.json](https://github.com/NdekoCode/ndekoui-rs/blob/main/registries.json):
+
+<CodeBlock code={`{
+  "name": "acme",
+  "homepage": "https://acme.dev",
+  "registry": "github:acme/ui",
+  "description": "Prices, carts and checkouts for Leptos."
+}`} lang='json' />
+
+## What we ask
+
+- Anyone can read it, and its source is open.
+- `ndekoui check` passes. The pull request runs it for you.
+- The pull request adds one registry, and changes no other file.
+- The name is yours to use, and not taken. Once listed, a name is never given to another registry.
+
+Requests are gathered, then put online together, so yours may be closed by another pull request that names it.
+
+Being listed is not an approval of the code. Read an item before you add it, with `ndekoui view`.

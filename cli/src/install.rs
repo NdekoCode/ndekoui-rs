@@ -110,7 +110,7 @@ pub fn target_problem(target: &str) -> Option<TargetProblem> {
     None
 }
 
-fn check_target(item: &str, target: &str) -> Result<(), String> {
+pub fn check_target(item: &str, target: &str) -> Result<(), String> {
     let Some(problem) = target_problem(target) else {
         return Ok(());
     };
@@ -126,7 +126,7 @@ fn check_target(item: &str, target: &str) -> Result<(), String> {
     Err(message)
 }
 
-fn check_sha256(item: &str, file: &ItemFile) -> Result<(), String> {
+pub fn check_sha256(item: &str, file: &ItemFile) -> Result<(), String> {
     let actual = sha256_hex(file.content.as_bytes());
     let is_intact = actual == file.sha256;
     if is_intact {

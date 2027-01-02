@@ -84,7 +84,7 @@ fn row_view(cells: &'static [&'static [Inline]]) -> Element {
     rsx! {
         tr { class: "h-10",
             for cell in cells {
-                td { class: "px-4 py-2 text-left align-middle", {inlines_view(cell)} }
+                td { class: "px-4 py-2 text-left align-middle max-md:last:min-w-44 [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4", {inlines_view(cell)} }
             }
         }
     }
@@ -163,6 +163,13 @@ fn block_view(context: PageContext, block: &'static Block) -> Element {
         Block::Command { line } => rsx! {
             div { class: "my-5",
                 CommandTabs { line: *line, runner: context.runner }
+            }
+        },
+        Block::Typeset { html } => rsx! {
+            div { class: cn(&["not-prose my-5", TRAY]),
+                div { class: cn(&[TRAY_CELL, "p-6 sm:p-8"]),
+                    article { class: "typeset", dangerous_inner_html: *html }
+                }
             }
         },
         Block::Install { item } => rsx! {

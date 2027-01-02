@@ -61,7 +61,7 @@ fn list_view(items: &'static [&'static [Inline]]) -> AnyView {
 
 fn row_view(cells: &'static [&'static [Inline]]) -> impl IntoView {
     let cells = cells.iter().map(|cell| {
-        view! { <td class="px-4 py-2 text-left align-middle">{inlines_view(cell)}</td> }
+        view! { <td class="px-4 py-2 text-left align-middle max-md:last:min-w-44 [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4">{inlines_view(cell)}</td> }
     });
     view! { <tr class="h-10">{cells.collect_view()}</tr> }
 }
@@ -133,6 +133,14 @@ fn block_view(context: PageContext, block: &'static Block) -> AnyView {
         Block::Command { line } => view! {
             <div class="my-5">
                 <CommandTabs line=*line runner=context.runner />
+            </div>
+        }
+        .into_any(),
+        Block::Typeset { html } => view! {
+            <div class=cn(&["not-prose my-5", TRAY])>
+                <div class=cn(&[TRAY_CELL, "p-6 sm:p-8"])>
+                    <article class="typeset" inner_html=*html></article>
+                </div>
             </div>
         }
         .into_any(),

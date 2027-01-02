@@ -1,0 +1,23 @@
+# Registry
+
+A registry is a list of items that the `ndekoui` command can install. ndekoui is one. You can make your own, for your team or for everyone.
+
+An item is source code: a component, a whole page, a stylesheet or a plain file. The command copies it into a project with the items and the crates it needs, and the project owns it from then on.
+
+## What you can do
+
+- [Make a registry](/docs/registry/getting-started): write one file, build it, and install from it.
+- [Share it from GitHub](/docs/registry/github): a public repository is enough, with nothing to host.
+- [Give it a name](/docs/registry/namespace): `@acme/price-tag` in place of a long address.
+- [Keep it private](/docs/registry/authentication): send a token with each request.
+- [Serve it to AI editors](/docs/registry/mcp): they search it and read it as they do ndekoui.
+
+## Why not a crate
+
+A crate fits code that people use as it is. Interface code is changed by almost everyone: a colour, a space, one more button. With a registry, the file is in the project, so you change it there.
+
+Keep in a crate what nobody should have to edit. ndekoui does the same: its items are copied, and the few functions they share come from a crate.
+
+## For React
+
+ndekoui's React edition is a shadcn registry. Its own documentation covers it, and this section is about Rust.

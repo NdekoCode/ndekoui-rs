@@ -19,6 +19,7 @@ use dx_tree::TREE;
 const OUTPUT: &str = "dist/r/rs";
 // NOTE: Beside the flavours' folders, where every name is an item's.
 const GPUI_MISSING: &str = "dist/r/rs/gpui-missing.json";
+const DIRECTORY: &str = "registries.json";
 const NATIVE: &str = "native";
 const NATIVE_REGISTRY: &str = "registry/native.json";
 const NATIVE_START: usize = 1_000_000;
@@ -201,6 +202,8 @@ pub fn run(options: &[String]) -> Result<(), String> {
     let mut ndekoui = UpstreamRegistry::new(settings.workspace.clone(), settings.ndekoui);
     let infos = theme_infos(&mut ndekoui, theme_commit)?;
     let sources = theme_sources(&settings.workspace, &infos)?;
+    let native_infos = native_theme_infos(&mut ndekoui)?;
+    let native_sources = theme_sources(&settings.workspace, &native_infos)?;
     let crates = code_items::workspace_crates(&settings.workspace)?;
     let inputs = code_items::Inputs {
         workspace: &settings.workspace,
@@ -224,6 +227,8 @@ pub fn run(options: &[String]) -> Result<(), String> {
         } else {
             let code = code_items::items(&inputs, &mut ndekoui, flavour)?;
             items.extend(code);
+            let native_themes = theme_items(&native_infos, &native_sources, flavour)?;
+            items.extend(native_themes);
         }
         items.sort_by(by_place);
         imported_needs::add(&mut items);
@@ -233,6 +238,9 @@ pub fn run(options: &[String]) -> Result<(), String> {
     let mut outputs = build(&flavours)?;
     let missing_bytes = gpui_items::missing_json(&missing)?;
     outputs.insert(GPUI_MISSING.to_string(), missing_bytes);
+    let directory_bytes = fs::read(settings.workspace.join(DIRECTORY))
+        .map_err(|error| format!("Cannot read {DIRECTORY}: {error}"))?;
+    outputs.insert(format!("{OUTPUT}/{DIRECTORY}"), directory_bytes);
     let registry_count = outputs.len();
     let release = release_of(&crates)?;
     let dioxus = dioxus_items(&flavours);
@@ -320,6 +328,15 @@ fn theme_infos(registry: &mut UpstreamRegistry, commit: &str) -> Result<Vec<Item
         }
         let info = item_info(entry, position)?;
         infos.push(info);
+    }
+    Ok(infos)
+}
+
+/// The stylesheets written for this library, listed after the items of ndekoui.
+fn native_theme_infos(registry: &mut UpstreamRegistry) -> Result<Vec<ItemInfo>, String> {
+    let mut infos = theme_infos(registry, NATIVE)?;
+    for info in &mut infos {
+        info.position += NATIVE_START;
     }
     Ok(infos)
 }

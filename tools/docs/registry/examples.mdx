@@ -1,0 +1,92 @@
+# Examples
+
+Each example is one entry of `items` in `registry.json`. Copy it, then change the names.
+
+## A component
+
+It needs a badge from ndekoui, and a crate to compute with money.
+
+<CodeBlock code={`{
+  "name": "price-tag",
+  "type": "registry:component",
+  "title": "Price tag",
+  "flavour": "leptos",
+  "dependencies": [{ "name": "rust_decimal", "version": "1.36" }],
+  "registryDependencies": ["@ndeko/badge"],
+  "files": [
+    {
+      "path": "leptos/price_tag.rs",
+      "type": "registry:component",
+      "target": "src/components/price_tag.rs"
+    }
+  ]
+}`} lang='json' />
+
+## A block in several files
+
+Put the files in a folder with a `mod.rs`. The command declares the folder, and your `mod.rs` declares what is in it.
+
+<CodeBlock code={`{
+  "name": "checkout",
+  "type": "registry:block",
+  "title": "Checkout",
+  "flavour": "leptos",
+  "registryDependencies": ["price-tag", "@ndeko/card"],
+  "files": [
+    {
+      "path": "leptos/checkout/mod.rs",
+      "type": "registry:component",
+      "target": "src/blocks/checkout/mod.rs"
+    },
+    {
+      "path": "leptos/checkout/summary.rs",
+      "type": "registry:component",
+      "target": "src/blocks/checkout/summary.rs"
+    }
+  ]
+}`} lang='json' />
+
+`price-tag` has no `@`, so it comes from the same registry.
+
+## A theme
+
+A stylesheet goes beside the Tailwind input of the project, and the command adds its import. This kind is for Leptos and Dioxus.
+
+<CodeBlock code={`{
+  "name": "brand",
+  "type": "registry:theme",
+  "title": "Acme colours",
+  "flavour": "leptos",
+  "registryDependencies": ["@ndeko/theme"],
+  "files": [
+    {
+      "path": "brand.css",
+      "type": "registry:theme",
+      "target": "style/brand.css"
+    }
+  ]
+}`} lang='json' />
+
+## A plain file
+
+`registry:file` copies a text file as it is, to its target. It suits a picture in SVG or the rules your team gives to AI editors.
+
+<CodeBlock code={`{
+  "name": "team-rules",
+  "type": "registry:item",
+  "title": "Team rules",
+  "flavour": "leptos",
+  "files": [
+    {
+      "path": "rules.md",
+      "type": "registry:file",
+      "target": "docs/rules.md"
+    }
+  ]
+}`} lang='json' />
+
+A target stays inside the project, and never in a hidden file or folder.
+
+## The same item for several frameworks
+
+Write one entry per framework, with the same `name` and another `flavour`. People get the one that fits their project.

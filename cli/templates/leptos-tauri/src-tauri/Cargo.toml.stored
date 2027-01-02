@@ -1,0 +1,18 @@
+[package]
+name = "leptos-tauri"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+# The `_lib` suffix keeps the library's name apart from the binary's, which
+# Windows needs. Tauri's mobile builds load the app from this library.
+[lib]
+name = "leptos_tauri_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7.6", features = [] }
+
+[dependencies]
+tauri = { version = "2.12.7", features = [] }

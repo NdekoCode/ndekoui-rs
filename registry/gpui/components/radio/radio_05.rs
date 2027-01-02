@@ -34,7 +34,10 @@ impl RenderOnce for Radio05 {
         use_effect(window, cx, {
             move || {
                 let is_pickup = delivery() == "pickup";
-                if is_pickup && let Some(element) = input_ref() {
+                if !is_pickup {
+                    return;
+                }
+                if let Some(element) = input_ref() {
                     spawn(async move {
                         control::focus(&element);
                     });

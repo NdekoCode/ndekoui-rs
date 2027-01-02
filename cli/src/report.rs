@@ -1,8 +1,10 @@
+use crate::connect::{Connection, Edit};
 use crate::counted;
 use crate::crates::{CRATES_REPOSITORY, CrateAction, ManifestPlan};
 use crate::gpui::Setup;
 use crate::install::{Action, Step};
 use crate::modules::ModulePlan;
+use crate::registry::Item;
 use crate::tailwind::{Input, Wiring};
 
 pub fn print_steps(steps: &[Step]) {
@@ -13,6 +15,29 @@ pub fn print_steps(steps: &[Step]) {
     for step in steps {
         let label = step.action.label();
         println!("  {label:<7}  {:<widest$}  {}", step.target, step.item);
+    }
+}
+
+/// The items that do not come from ndekoui, each with its registry.
+pub fn origins(items: &[Item]) -> Vec<String> {
+    let mut lines = Vec::new();
+    for item in items {
+        if let Some(origin) = &item.origin {
+            let line = format!("{} from {origin}", item.name);
+            lines.push(line);
+        }
+    }
+    lines
+}
+
+pub fn print_origins(origins: &[String]) {
+    let has_origins = !origins.is_empty();
+    if !has_origins {
+        return;
+    }
+    println!("Not from ndekoui, so read their code before you run it:");
+    for origin in origins {
+        println!("  {origin}");
     }
 }
 
@@ -41,6 +66,30 @@ pub fn print_summary(steps: &[Step]) {
     } else {
         println!("{files} written, {same} already up to date.");
     }
+}
+
+pub fn print_edits(edits: &[Edit]) {
+    for edit in edits {
+        let target = &edit.target;
+        if edit.is_new {
+            println!("{target}, a new file:");
+        } else {
+            println!("{target}:");
+        }
+        for line in &edit.added {
+            println!("  {:<7}  {line}", "add");
+        }
+    }
+}
+
+pub fn print_missing_call(connection: &Connection) {
+    let Some(call) = &connection.missing_call else {
+        return;
+    };
+    println!(
+        "The app does not load its stylesheet yet. Add this line where it draws its first component:"
+    );
+    println!("  {call}");
 }
 
 pub fn print_wiring(input: &Input, wiring: &Wiring) {
@@ -159,7 +208,7 @@ pub fn print_wiring_summary(input: &Input, wiring: &Wiring) {
     let lines = counted(count, "line", "lines");
     let target = &input.target;
     if wiring.is_new {
-        println!("{target} created, with {lines}.");
+        println!("{target} created.");
     } else {
         println!("{lines} added to {target}.");
     }

@@ -1,0 +1,50 @@
+# registry-item.json
+
+One item. You write the first form in `registry.json`, and `ndekoui build` writes the second, which a project downloads.
+
+## What you write
+
+| Field | Needed | What it is |
+| --- | --- | --- |
+| `name` | Yes | Lowercase letters, digits and dashes. `index` is taken |
+| `type` | Yes | `registry:ui`, `registry:component`, `registry:block`, `registry:hook`, `registry:lib`, `registry:item` or `registry:theme` |
+| `title` | Yes | The name people read |
+| `description` | No | One sentence. The search reads it |
+| `flavour` | Yes | `leptos`, `dioxus` or `gpui` |
+| `dependencies` | No | The crates it uses |
+| `registryDependencies` | No | The items it needs |
+| `files` | Yes | Its files |
+| `categories` | No | The kind first, then the family, such as `components` and `price` |
+
+### dependencies
+
+Each crate has a `name`, a `version` and, if needed, its `features`:
+
+<CodeBlock code={`"dependencies": [
+  { "name": "rust_decimal", "version": "1.36", "features": ["serde"] }
+]`} lang='json' />
+
+They come from crates.io. Write a version number, with a `=` before it to ask for that one exactly. A project takes one version of a crate, so two items that ask for different ones cannot be added together.
+
+### registryDependencies
+
+| Written | Means |
+| --- | --- |
+| `card` | An item of the same registry |
+| `@ndeko/card` | An item of ndekoui |
+| `acme/ui/card#v1.0.0` | An item of a GitHub repository |
+| `https://acme.dev/r/leptos/card.json` | An item by its address, over https |
+
+### files
+
+| Field | What it is |
+| --- | --- |
+| `path` | Where the file is in your registry |
+| `type` | `registry:theme` for a stylesheet, `registry:file` for a plain file, the type of the item for Rust code |
+| `target` | Where the file goes in the project |
+
+Rust files go under `src`. The command writes the `mod` lines for them.
+
+## What is built
+
+`<flavour>/<name>.json` holds the same fields. Each file also has its `content` and its `sha256`, the fingerprint of that content. The command computes it again before it writes, and refuses a file that was changed on the way.

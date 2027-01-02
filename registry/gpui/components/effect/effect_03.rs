@@ -82,9 +82,8 @@ fn is_over(place: BoxProbe, at: Point<Pixels>) -> bool {
 
 impl CursorAreaHandle {
     fn show(&self, next: Presence) {
-        if let Some(label) = next.label
-            && self.last_label.get() != label
-        {
+        let new_label = next.label.filter(|label| self.last_label.get() != *label);
+        if let Some(label) = new_label {
             self.last_label.set(label);
         }
         if self.presence.get() != next {

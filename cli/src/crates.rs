@@ -143,12 +143,21 @@ fn manifest_name(manifest: &Path) -> String {
     name.into_owned()
 }
 
+/// Whether the crates an item names can be added to a project.
+pub fn check_needs(flavour: Flavour, item: &Item) -> Result<(), String> {
+    for value in &item.dependencies {
+        let asked = crate_need(&item.name, value)?;
+        check_need(flavour, item, &asked)?;
+    }
+    Ok(())
+}
+
 fn needs(flavour: Flavour, items: &[Item]) -> Result<Vec<Need>, String> {
     let mut needs: Vec<Need> = Vec::new();
     for item in items {
         for value in &item.dependencies {
             let asked = crate_need(&item.name, value)?;
-            check_need(flavour, &item.name, &asked)?;
+            check_need(flavour, item, &asked)?;
             let known = needs.iter_mut().find(|need| need.name == asked.name);
             let Some(need) = known else {
                 let items = vec![item.name.clone()];
@@ -176,29 +185,39 @@ fn crate_need(item: &str, value: &JsonValue) -> Result<CrateNeed, String> {
     })
 }
 
-fn check_need(flavour: Flavour, item: &str, need: &CrateNeed) -> Result<(), String> {
+fn check_need(flavour: Flavour, item: &Item, need: &CrateNeed) -> Result<(), String> {
+    let item_name = &item.name;
     let own = flavour.crate_name();
     let is_own = need.name == own;
     let outside = flavour.outside_crates();
     let is_outside = outside.contains(&need.name.as_str());
-    let is_known = is_own || is_outside;
+    // NOTE: ndekoui's own items stay on a short list. Those of another registry bring the crates they use.
+    let is_from_elsewhere = item.origin.is_some();
+    let is_known = is_own || is_outside || is_from_elsewhere;
     if !is_known {
         let known = [&[own], outside].concat();
         let listed = known.join(", ");
         return Err(format!(
-            "`{item}` needs the crate {}, and this version of ndekoui adds {listed} only to a {} project",
+            "`{item_name}` needs the crate {}, and this version of ndekoui adds {listed} only to a {} project",
             need.name,
             flavour.title()
         ));
     }
+    let is_named = is_crate_name(&need.name);
+    if !is_named {
+        return Err(format!(
+            "`{item_name}` needs `{}`, which is not a crate name",
+            need.name
+        ));
+    }
     let mut version = need.version.as_str();
-    if is_outside {
+    if !is_own {
         version = without_exact(version);
     }
     let is_version = is_plain_version(version);
     if !is_version {
         return Err(format!(
-            "`{item}` needs {} at `{}`, which is not a version",
+            "`{item_name}` needs {} at `{}`, which is not a version",
             need.name, need.version
         ));
     }
@@ -206,7 +225,7 @@ fn check_need(flavour: Flavour, item: &str, need: &CrateNeed) -> Result<(), Stri
         let is_feature = is_feature_name(feature);
         if !is_feature {
             return Err(format!(
-                "`{item}` needs {} with the feature `{feature}`, which is not a feature name",
+                "`{item_name}` needs {} with the feature `{feature}`, which is not a feature name",
                 need.name
             ));
         }
@@ -248,6 +267,19 @@ fn is_plain_version(version: &str) -> bool {
 fn is_version_character(character: char) -> bool {
     let is_alphanumeric = character.is_ascii_alphanumeric();
     let is_separator = matches!(character, '.' | '-' | '+');
+    is_alphanumeric || is_separator
+}
+
+fn is_crate_name(name: &str) -> bool {
+    let first = name.chars().next();
+    let starts_with_letter = first.is_some_and(|character| character.is_ascii_alphabetic());
+    let is_clean = name.chars().all(is_crate_character);
+    starts_with_letter && is_clean
+}
+
+fn is_crate_character(character: char) -> bool {
+    let is_alphanumeric = character.is_ascii_alphanumeric();
+    let is_separator = matches!(character, '_' | '-');
     is_alphanumeric || is_separator
 }
 
@@ -423,7 +455,7 @@ fn entry_text(key: &str, entry: &TomlItem) -> String {
     format!("{key} = {trimmed}")
 }
 
-fn with_newline(text: &str, newline: &str) -> String {
+pub fn with_newline(text: &str, newline: &str) -> String {
     let is_crlf = newline == CRLF;
     if !is_crlf {
         return text.to_string();

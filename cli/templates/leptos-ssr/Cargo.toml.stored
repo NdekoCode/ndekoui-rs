@@ -1,0 +1,44 @@
+[package]
+name = "leptos-ssr"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+axum = { version = "0.8", optional = true }
+console_error_panic_hook = { version = "0.1", optional = true }
+leptos = "0.8.23"
+leptos_axum = { version = "0.8.10", optional = true }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"], optional = true }
+# cargo-leptos 0.3.12 carries wasm-bindgen 0.2.130 inside: keep the two equal.
+wasm-bindgen = { version = "=0.2.130", optional = true }
+
+[features]
+hydrate = ["leptos/hydrate", "dep:console_error_panic_hook", "dep:wasm-bindgen"]
+ssr = ["dep:axum", "dep:leptos_axum", "dep:tokio", "leptos/ssr"]
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[package.metadata.leptos]
+output-name = "leptos-ssr"
+site-root = "target/site"
+site-pkg-dir = "pkg"
+tailwind-input-file = "style/main.css"
+site-addr = "127.0.0.1:3000"
+reload-port = 3001
+# The browsers Tailwind 4 supports, so the CSS step adds no fallback for older ones.
+browserquery = "chrome >= 111, edge >= 111, firefox >= 128, safari >= 16.4"
+bin-features = ["ssr"]
+bin-default-features = false
+lib-features = ["hydrate"]
+lib-default-features = false
+lib-profile-release = "wasm-release"

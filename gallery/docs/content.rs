@@ -75,6 +75,10 @@ pub enum Block {
     Command {
         line: &'static str,
     },
+    /// HTML as a Markdown library writes it, drawn with the `typeset` item.
+    Typeset {
+        html: &'static str,
+    },
     Install {
         item: &'static str,
     },
@@ -207,9 +211,8 @@ pub fn shown_items_of(group: &'static NavGroup) -> Vec<&'static NavItem> {
     items
 }
 
-// NOTE: the first group of the navigation holds the guides, the others name the animated components.
 pub fn guide_groups() -> impl Iterator<Item = &'static NavGroup> {
-    NAVIGATION.iter().take(1)
+    NAVIGATION.iter()
 }
 
 fn first_shown_in(slug: &str, blocks: &'static [Block]) -> Option<&'static Example> {
@@ -302,6 +305,7 @@ fn collect_headings(
             | Block::Code { .. }
             | Block::Source { .. }
             | Block::Command { .. }
+            | Block::Typeset { .. }
             | Block::Install { .. }
             | Block::Preview(_) => {}
         }

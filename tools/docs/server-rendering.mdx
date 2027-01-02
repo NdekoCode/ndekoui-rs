@@ -1,0 +1,23 @@
+# Server rendering
+
+The Leptos items render on the server and come alive in the browser. `leptos-ssr` is a whole project set up this way, with Axum and cargo-leptos.
+
+## Set it up
+
+For a new app:
+
+<Command line='ndekoui init my-app --template leptos-ssr' />
+
+In an app that cargo-leptos builds already, run `ndekoui init` with no name. It adds `tailwind-input-file` to the settings in `Cargo.toml`, and the theme.
+
+cargo-leptos builds the same code twice: once for the server, once for the browser. The items hold no switch of their own for that.
+
+## Write for both sides
+
+- **The server has no window.** Anything that reads the window, the storage or the size of an element belongs in an `Effect`, which runs in the browser only.
+- **Both sides draw the same first view.** A date, a random number or a screen width that differs between them breaks the hand-over. Start from a fixed value, then change it in an `Effect`.
+- **The theme is set before the first paint.** Put the script of [Dark mode](/docs/dark-mode) in the `head` the server sends, otherwise a dark page flashes light.
+
+## Dioxus
+
+Dioxus can render on a server too, with its `fullstack` feature. ndekoui has no starter for it, and its items have not been checked there.

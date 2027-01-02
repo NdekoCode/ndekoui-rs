@@ -1,0 +1,36 @@
+# MCP server
+
+Your AI editor can search ndekoui, read an item and give you the command that installs it. The server only reads: it never changes your project.
+
+## Connect an editor
+
+Run this in your project:
+
+<Command line='ndekoui mcp init --client claude' />
+
+`--client` also takes `cursor`, `vscode` and `codex`. The command writes the setting beside the project's other servers. Restart the editor, or reload its servers.
+
+An editor that connects to an address takes `https://rs.ndekocode.dev/mcp` instead. The [MCP page](/mcp/connect) has the steps for each one.
+
+## What it can ask
+
+- Search the items by what they do, or list a category.
+- Read an item: its files, its crates and the items it needs.
+- Get the command that installs it, for your framework.
+- Read the tokens of the theme and the rules of the design.
+
+## Ask for something
+
+Name ndekoui in the request, and the editor calls the server:
+
+- "Add a date range picker from ndekoui to the booking form."
+- "Build the settings page with ndekoui blocks."
+- "Replace our dialog with the one from ndekoui, and keep what it does."
+
+## Another registry
+
+The server can serve any registry, with the name your `Cargo.toml` gives it:
+
+<Command line='ndekoui mcp init --client claude --registry @acme' />
+
+This replaces the ndekoui entry, so pass `--overwrite` when there is one. [MCP for your registry](/docs/registry/mcp) says what your registry needs.

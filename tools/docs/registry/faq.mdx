@@ -1,0 +1,33 @@
+# Questions
+
+Short answers for people who install from a registry, and for people who make one.
+
+## Do I have to use ndekoui's components?
+
+No. A registry can hold items that need nothing from ndekoui. They only have to be written for Leptos, Dioxus or GPUI.
+
+## Can I use a shadcn registry?
+
+Not with this command: those items are React code. In a React project, use shadcn's own command.
+
+## What happens when I update an item?
+
+Nothing in the projects that have it. They keep their copy until somebody runs `ndekoui add` again. A file they changed is kept, unless they pass `--overwrite`.
+
+## How do I give a version to my items?
+
+With a GitHub registry, tag the repository, and people add `#v1.2.0`. On your own site, put each version at its own address, such as `https://acme.dev/r/v1`.
+
+## Is it safe to install from a registry I do not know?
+
+An item is code that runs in your app, and its crates can run code when they are built. The command shows where each item comes from and which crates it brings. Run it with `--dry-run` first, and read the source with `ndekoui view`.
+
+It refuses a file that would go outside your project or into a hidden folder, and a file that does not match its fingerprint.
+
+## Where do the files go?
+
+Where the item says, in `target`. Most go under `src/components`. You can move them afterwards, with the `use` lines that name them.
+
+## Two items write the same file. What now?
+
+When the content is the same, it is written once. When it differs, the command stops before it writes anything. Add the two in different projects, or ask for one of the files to be renamed.

@@ -1,0 +1,55 @@
+# Changelog
+
+What each version of ndekoui for Rust brought. The version is the one `ndekoui --version` prints.
+
+## 0.2.2
+
+2 January 2027
+
+### New in 0.2.2
+
+- **`ndekoui init` makes a project.** In an empty folder, it asks for a framework and writes an app that is ready to run. In a project, it now adds the Tailwind setting too. See [CLI](/docs/cli#init).
+- **Registries of your own.** `ndekoui build` makes one from a `registry.json`, and a project names it in `Cargo.toml` to install `@acme/price-tag`. See [Registry](/docs/registry).
+- **A directory of registries**, whose names work in every project with nothing to set up.
+- **Private registries**, with a token that stays in your environment.
+- **Items from GitHub**, pinned to a tag or a commit: `ndekoui add acme/ui/price-tag#v1.2.0`.
+- **Four commands**: `search` finds an item, `view` prints its source, `build` makes a registry and `check` verifies one.
+- **A text style** for Markdown, as an item of its own: [Typeset](/docs/typeset).
+- **A skill** for AI editors, and the guides of this documentation.
+
+### Fixed in 0.2.2
+
+- Fourteen items did not compile in a project of the 2021 edition.
+- A project that holds an exact version of Leptos or Dioxus no longer has to take the latest one: Leptos 0.8.14 and Dioxus 0.7.2 are enough. See [Supported versions](/docs/installation#supported-versions).
+- `ndekoui init` said it was done in a GPUI project of another version, where the items do not compile. It now says which version to take.
+
+## 0.2.1
+
+2 January 2027
+
+### New in 0.2.1
+
+- **GPUI.** Every item has a version for native desktop apps, and the command recognises a GPUI project. See [GPUI](/docs/gpui).
+- The animated components have their page under [Components](/components), in the category of what they do. Their former addresses are gone.
+- The themes page writes a theme in Rust for GPUI.
+
+### Fixed in 0.2.1
+
+- Greys and reds that were hard to read, and names that screen readers missed.
+- The highlight of the combobox.
+- An install that fails gives the project back as it was.
+
+## 0.2.0
+
+28 December 2026
+
+### New in 0.2.0
+
+- The command is named `ndekoui`, and comes through npm as well as Cargo.
+- The MCP server is online, at `https://rs.ndekocode.dev/mcp`.
+
+## 0.1.0
+
+27 December 2026
+
+The first public version, for Leptos and Dioxus.

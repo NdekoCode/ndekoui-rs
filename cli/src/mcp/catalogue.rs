@@ -2,7 +2,7 @@ use rmcp::schemars::{self, JsonSchema};
 use serde::{Deserialize, Serialize};
 
 use crate::flavour::Flavour;
-use crate::registry::{Index, IndexEntry};
+use crate::registry::{Index, IndexEntry, OWN_INDEX_NAME};
 
 const FALLBACK_CATEGORY: &str = "other";
 
@@ -190,9 +190,15 @@ pub struct Summary<'a> {
 impl Catalogue {
     pub fn of(flavour: Flavour, index: Index) -> Self {
         let site = index.homepage.trim_end_matches('/');
+        let is_own = index.name == OWN_INDEX_NAME;
         let mut entries = Vec::new();
         for item in index.items {
-            let entry = Entry::of(item, site);
+            let mut entry = Entry::of(item, site);
+            // NOTE: the pages of another registry have their own addresses.
+            if !is_own {
+                entry.preview_url = None;
+                entry.full_page_url = None;
+            }
             entries.push(entry);
         }
         Self { flavour, entries }

@@ -56,6 +56,10 @@ struct Parent {
     names: Vec<String>,
 }
 
+pub fn is_keyword(name: &str) -> bool {
+    KEYWORDS.contains(&name)
+}
+
 pub fn is_rust_target(target: &str) -> bool {
     let path = Path::new(target);
     let mut components = path.components();
@@ -196,7 +200,7 @@ fn is_module_name(name: &str) -> bool {
         is_letter || is_underscore
     });
     let rest_is_clean = characters.all(is_module_character);
-    let is_keyword = KEYWORDS.contains(&name);
+    let is_keyword = is_keyword(name);
     let is_placeholder = name == "_";
     let is_free = !is_keyword && !is_placeholder;
     starts_well && rest_is_clean && is_free

@@ -3,6 +3,8 @@ name = "ndekoui-gpui"
 description = "State, looks, motion and drawing for ndekoui's GPUI items."
 version.workspace = true
 edition.workspace = true
+# What gpui 0.3.0 needs, which its own Cargo.toml does not say.
+rust-version = "1.100"
 license.workspace = true
 repository.workspace = true
 publish.workspace = true

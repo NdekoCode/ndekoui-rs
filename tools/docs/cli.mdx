@@ -1,15 +1,38 @@
 # CLI
 
-The `ndekoui` command sets a project up, adds items to it and connects AI editors. It is the same for Leptos, Dioxus and GPUI. [Installation](/docs/installation) shows how to get it.
+The `ndekoui` command makes a project or sets yours up, finds and adds items, builds registries and connects AI editors. It is the same for Leptos, Dioxus and GPUI. [Installation](/docs/installation) shows how to get it.
 
 ## init
 
-Lays the theme down beside the project's Tailwind input, and adds the import.
+Makes a new project, or sets up the one you are in.
 
 <Command line='ndekoui init' />
 
+In a folder with no project, it asks for a name and a framework. Give both to skip the questions:
+
+<Command line='ndekoui init my-app --template dioxus' />
+
+| Template | What you get |
+| --- | --- |
+| `leptos` | A Leptos app in the browser, built by Trunk |
+| `leptos-ssr` | A Leptos app that Axum renders, built by cargo-leptos |
+| `leptos-tauri` | A Leptos app in a desktop window, with Tauri |
+| `dioxus` | A Dioxus app for the web, desktop and mobile |
+| `gpui` | A native desktop app |
+
+`.` in place of the name makes the project in the current folder. No file of yours is replaced.
+
+In a project, it adds what is missing and leaves the rest:
+
+- the theme, beside your Tailwind input;
+- the Tailwind input itself, and the line that names it for Trunk or cargo-leptos;
+- in GPUI, the crates. It prints the calls to add to your code, and does not edit it.
+
+Run it again at any time: what is in place stays as it is.
+
 | Option | What it does |
 | --- | --- |
+| `--template <TEMPLATE>` | Makes a new project with this template |
 | `--overwrite` | Replaces the theme when it differs from the registry, even if you changed it |
 | `--dry-run` | Shows what would be written, and writes nothing |
 | `--tailwind-input <PATH>` | Names the Tailwind input, from the project folder |
@@ -25,6 +48,8 @@ Copies one or more items, with the items they need, the `mod` lines and the crat
 | `--overwrite` | Replaces the files that differ from the registry, even the ones you changed |
 | `--dry-run` | Shows what would be written, and writes nothing |
 | `--tailwind-input <PATH>` | Names the Tailwind input, from the project folder |
+
+An item can also come from another registry: `@acme/price-tag`, `acme/ui/price-tag` on GitHub, or a full address. [Namespaces](/docs/registry/namespace) explains each form.
 
 Before it writes, it checks that every file stays inside the project and matches the checksum the registry gives. Each file is then marked:
 
@@ -42,6 +67,40 @@ Lists the items of your framework, with their titles.
 Outside a project, name the framework:
 
 <Command line='ndekoui list --flavour leptos' />
+
+## search
+
+Finds items by what they do, the best match first.
+
+<Command line='ndekoui search date range picker' />
+
+`--limit <COUNT>` shows more than 20 items, up to 100.
+
+## view
+
+Prints an item: what it needs, then the source of each file.
+
+<Command line='ndekoui view button' />
+
+## build
+
+Makes a registry of your own from a `registry.json`.
+
+<Command line='ndekoui build' />
+
+| Option | What it does |
+| --- | --- |
+| `[FILE]` | The file to read, `registry.json` by default |
+| `--out <FOLDER>` | Where to write, `public/r` by default |
+| `--dry-run` | Checks the registry, and writes nothing |
+
+[Make a registry](/docs/registry/getting-started) goes through it step by step.
+
+## check
+
+Reads every item of a registry as an install would, and lists those that would fail.
+
+<Command line='ndekoui check --registry @acme' />
 
 ## mcp
 
@@ -65,11 +124,13 @@ The [MCP page](/mcp/connect) shows the setting for other editors.
 
 ## Options of every command
 
+`build` only has its own.
+
 | Option | What it does |
 | --- | --- |
-| `--registry <ADDRESS or PATH>` | Reads another registry: an https address, or a folder on this machine |
+| `--registry <REGISTRY>` | Reads another registry: an https address, a folder, a name such as `@acme`, or `github:owner/repository` |
 | `--manifest-path <PATH>` | Names the project's `Cargo.toml`, when it is not the nearest one |
-| `--flavour <FLAVOUR>` | `leptos` or `dioxus`, when `Cargo.toml` names neither or both |
+| `--flavour <FLAVOUR>` | `leptos`, `dioxus` or `gpui`, when `Cargo.toml` names none or several |
 | `--help` | Lists the options of a command |
 
 ## In a React project

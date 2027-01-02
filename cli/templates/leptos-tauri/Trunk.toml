@@ -1,0 +1,12 @@
+# Tailwind at the version ndekoui locks.
+[tools]
+tailwindcss = "4.3.4"
+
+# The address that devUrl names in src-tauri/tauri.conf.json.
+[serve]
+port = 1420
+open = false
+
+# A change to the app side does not rebuild the page.
+[watch]
+ignore = ["./src-tauri"]

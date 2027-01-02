@@ -35,7 +35,12 @@ pub fn all_or_nothing(
 
 impl Writes {
     /// `shown` is the name of the file in the messages.
-    pub fn write(&mut self, path: &Path, shown: &str, content: &str) -> Result<(), String> {
+    pub fn write(
+        &mut self,
+        path: &Path,
+        shown: &str,
+        content: impl AsRef<[u8]>,
+    ) -> Result<(), String> {
         let before = content_of(path).map_err(|error| format!("Cannot read {shown}: {error}"))?;
         if let Some(folder) = path.parent() {
             let missing = missing_folders(folder);

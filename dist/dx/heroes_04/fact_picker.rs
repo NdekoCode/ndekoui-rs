@@ -40,9 +40,8 @@ pub fn FactPicker(
     let picked_values = vec![fact_id_text(picked).to_string()];
     let change = move |values: Vec<String>| {
         let next = values.first().cloned().unwrap_or_default();
-        if let Some(next) = fact_id_from_text(&next)
-            && is_fact_id(next)
-        {
+        let next = fact_id_from_text(&next).filter(|next| is_fact_id(*next));
+        if let Some(next) = next {
             on_pick.call(next);
         }
     };

@@ -1,0 +1,37 @@
+# Dynamic search
+
+`ndekoui search` finds items by what they do:
+
+<Command line='ndekoui search date range picker' />
+
+It looks at the title, the name, the category and the description, and puts the best match first. `--limit` shows more than 20 items, up to 100. `--registry @acme` searches another registry.
+
+## Nothing to do for most registries
+
+The command reads the index of the registry and searches in it. ndekoui works this way with more than 1,600 items.
+
+## Search on your server
+
+With a very large index, your server can search in its place. The command asks for the index with two parameters:
+
+<CodeBlock code={`GET /r/leptos/index.json?q=price%20tag&limit=20`} lang='text' className='h-[52px]' />
+
+Answer with the items that match, in your order, and a `pagination` object:
+
+<CodeBlock code={`{
+  "name": "acme",
+  "homepage": "https://acme.dev",
+  "flavour": "leptos",
+  "items": [
+    {
+      "name": "price-tag",
+      "type": "registry:component",
+      "title": "Price tag"
+    }
+  ],
+  "pagination": { "total": 1 }
+}`} lang='json' />
+
+`pagination.total` is the number of items that match, even when you send fewer. Its presence tells the command that you searched already. Without it, the command searches the items itself, so a server that ignores the parameters still works.
+
+Without `q`, answer with the whole index: `ndekoui list`, `ndekoui check` and the MCP server read it.
