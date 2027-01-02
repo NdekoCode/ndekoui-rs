@@ -61,7 +61,7 @@ fn list_view(items: &'static [&'static [Inline]]) -> AnyView {
 
 fn row_view(cells: &'static [&'static [Inline]]) -> impl IntoView {
     let cells = cells.iter().map(|cell| {
-        view! { <td class="px-4 py-2 text-left align-middle [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4">{inlines_view(cell)}</td> }
+        view! { <td class="px-4 py-2 text-left align-middle max-md:last:min-w-44 [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4">{inlines_view(cell)}</td> }
     });
     view! { <tr class="h-10">{cells.collect_view()}</tr> }
 }

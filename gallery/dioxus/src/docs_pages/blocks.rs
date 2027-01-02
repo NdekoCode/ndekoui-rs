@@ -84,7 +84,7 @@ fn row_view(cells: &'static [&'static [Inline]]) -> Element {
     rsx! {
         tr { class: "h-10",
             for cell in cells {
-                td { class: "px-4 py-2 text-left align-middle [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4", {inlines_view(cell)} }
+                td { class: "px-4 py-2 text-left align-middle max-md:last:min-w-44 [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4", {inlines_view(cell)} }
             }
         }
     }
