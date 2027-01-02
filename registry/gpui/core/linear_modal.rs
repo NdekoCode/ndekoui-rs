@@ -384,7 +384,15 @@ impl RenderOnce for FeatureStory {
         let image = use_morph(window, cx, MorphOptions::layer(image_name(&feature.id)));
         let title = use_morph(window, cx, MorphOptions::layer(title_name(&feature.id)));
         let picture = picture(feature.image, image);
-        let corner = Look::new().absolute().top_3().right_3();
+        let card = theme().card;
+        let muted = theme().muted;
+        // A full surface: the button sits on a picture of any colour.
+        let corner = Look::new()
+            .absolute()
+            .top_3()
+            .right_3()
+            .hover(move |look| look.bg(muted))
+            .dark(move |look| look.bg(card).hover(move |look| look.bg(muted)));
         let close_look = button_variants(ButtonVariant::Outline, ButtonSize::IconSm);
         let close = DialogClose::new()
             .look(cn([close_look, corner]))
