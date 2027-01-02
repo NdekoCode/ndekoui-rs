@@ -1,0 +1,42 @@
+# GitHub
+
+A GitHub repository with a `registry.json` at its root is a registry. There is nothing to build and nothing to host.
+
+## Install from one
+
+<Command line='ndekoui add acme/ui/price-tag' />
+
+That is the owner, the repository, then the item. The command reads `registry.json`, then the files the item names.
+
+## Pin a version
+
+Add a tag, a branch or a commit after a `#`:
+
+<CodeBlock code={`ndekoui add "acme/ui/price-tag#v1.2.0"`} lang='bash' className='h-[52px]' />
+
+Without one, you get the latest commit of the default branch. Either way the command settles on one commit before it reads anything, and shows it, so all the files belong together.
+
+A tag can be moved by the owner of the repository. Only a full commit never changes.
+
+## Give it a name
+
+<CodeBlock code={`[package.metadata.ndekoui.registries]
+acme = "github:acme/ui#v1.2.0"`} lang='toml' />
+
+`ndekoui add @acme/price-tag` then reads that version, and so does everyone who works on the project.
+
+## Publish yours
+
+Put `registry.json` at the root of the repository, with your source files beside it. Then check the file and everything it names:
+
+<Command line='ndekoui build --dry-run' />
+
+Push, make the repository public, and it is a registry.
+
+Write it exactly as for [a registry of your own](/docs/registry/getting-started). You do not commit the built files.
+
+## Private repositories
+
+Set `GH_TOKEN` to a token that can read the repository. `GITHUB_TOKEN` works too. The token goes to GitHub only.
+
+GitHub limits how often a machine can ask without a token. If the command says that GitHub answers no more, set one, even for a public repository.

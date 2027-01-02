@@ -1,0 +1,33 @@
+# Health
+
+`ndekoui check` tells whether the items of a registry can be installed today:
+
+<CodeBlock code={`ndekoui check --registry @acme`} lang='bash' className='h-[52px]' />
+
+It changes nothing, and needs no project when you give an address.
+
+## What it looks at
+
+For each item of each framework:
+
+- the file is there, and it is valid;
+- it is written for the framework it is listed under;
+- each file matches its fingerprint, and goes inside the project;
+- each crate has a name and a version Cargo can read;
+- each item it needs exists, in this registry or in another one.
+
+It lists what fails, with the reason, and ends with an error when there is something to fix.
+
+## What it does not look at
+
+It does not compile the items, and it does not judge their code or their look. Compile them in a project of your own, as part of your tests.
+
+## Run it on each change
+
+<CodeBlock code={`- run: cargo install ndekoui --locked
+- run: ndekoui build
+- run: ndekoui check --registry public/r`} lang='yaml' />
+
+## The directory
+
+A registry is checked when it asks to join the [directory](/docs/registry/registry-index), then once a week. One that keeps failing is taken out of the list until it works again. There is no score, and no ranking.

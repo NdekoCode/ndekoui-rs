@@ -1,0 +1,28 @@
+# Directory
+
+The registries that work with `ndekoui`, so that people can find them.
+
+| Registry | Frameworks | How to use it |
+| --- | --- | --- |
+| [ndekoui](https://rs.ndekocode.dev) | Leptos, Dioxus and GPUI | Built in, as `@ndeko` |
+
+Yours can be the second.
+
+## Add yours
+
+Open a pull request that adds it to [registries.json](https://github.com/NdekoCode/ndekoui-rs/blob/main/registries.json):
+
+<CodeBlock code={`{
+  "name": "acme",
+  "homepage": "https://acme.dev",
+  "registry": "github:acme/ui",
+  "description": "Prices, carts and checkouts for Leptos."
+}`} lang='json' />
+
+## What we ask
+
+- Anyone can read it, and its source is open.
+- `ndekoui check` passes. The pull request runs it for you.
+- The name is not taken, and is not somebody else's.
+
+Being listed is not an approval of the code. Read an item before you add it, with `ndekoui view`.
