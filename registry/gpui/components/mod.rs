@@ -74,3 +74,4 @@ pub mod table;
 pub mod tabs;
 pub mod tags_input;
 pub mod teams;
+pub mod text_effect;
