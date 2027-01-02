@@ -1,4 +1,4 @@
-# dioxus
+# dioxus-app
 
 A Dioxus 0.7 app for the web, desktop and mobile, built by dx, with Tailwind 4.3.4 and the ndekoui theme.
 
