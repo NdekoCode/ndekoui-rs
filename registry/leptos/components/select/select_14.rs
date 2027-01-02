@@ -12,7 +12,7 @@ pub fn Select14() -> impl IntoView {
         <div class=INSET_FIELD>
             <label for=id.clone() class="px-2.5 text-xs font-medium">"Framework"</label>
             <SelectNative
-                attr:id=id.clone()
+                id=id.clone()
                 class="h-7 bg-transparent shadow-none ring-0 focus-visible:border-transparent focus-visible:ring-0 dark:bg-transparent dark:focus-visible:border-transparent"
             >
                 <option value="" disabled=true selected=true>"Pick a framework"</option>

@@ -31,7 +31,7 @@ pub fn Input17() -> impl IntoView {
         <Field class="w-full max-w-xs">
             <FieldLabel>"Server address"</FieldLabel>
             <div class=GROUP>
-                <SelectNative class=BARE_SELECT attr:aria-label="Protocol">
+                <SelectNative class=BARE_SELECT aria_label="Protocol">
                     {protocols}
                 </SelectNative>
                 <span class=SEPARATOR aria-hidden="true" />

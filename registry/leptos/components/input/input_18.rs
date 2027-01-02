@@ -31,7 +31,7 @@ pub fn Input18() -> impl IntoView {
             <div class=GROUP>
                 <InputPrimitive class=BARE_INPUT attr:placeholder="acme" />
                 <span class=SEPARATOR aria-hidden="true" />
-                <SelectNative class=BARE_SELECT attr:aria-label="Domain extension">
+                <SelectNative class=BARE_SELECT aria_label="Domain extension">
                     {extensions}
                 </SelectNative>
             </div>

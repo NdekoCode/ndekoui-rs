@@ -12,9 +12,9 @@ pub fn Select06() -> impl IntoView {
         <div class="flex w-full max-w-xs flex-col gap-2">
             <Label attr:r#for=id.clone()>"Framework"</Label>
             <SelectNative
-                attr:id=id.clone()
+                id=id.clone()
                 attr:aria-invalid="true"
-                attr:aria-describedby=error_id.clone()
+                aria_describedby=error_id.clone()
             >
                 <option value="react">"React"</option>
                 <option value="nextjs">"Next.js"</option>

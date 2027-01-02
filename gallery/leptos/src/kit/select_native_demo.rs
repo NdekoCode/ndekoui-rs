@@ -19,7 +19,7 @@ pub fn SelectNativeDemo() -> impl IntoView {
     view! {
         <div class="flex w-full max-w-xs flex-col gap-1.5">
             <Label attr:r#for="kit-native-time-zone">"Time zone"</Label>
-            <SelectNative attr:id="kit-native-time-zone">
+            <SelectNative id="kit-native-time-zone">
                 {TIME_ZONES
                     .iter()
                     .map(|(label, value)| {

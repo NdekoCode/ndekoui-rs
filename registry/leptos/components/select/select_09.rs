@@ -13,7 +13,7 @@ pub fn Select09() -> impl IntoView {
                 "Framework"
                 <span class="text-destructive-ink" aria-hidden="true">"*"</span>
             </Label>
-            <SelectNative attr:id=id.clone() attr:required=true>
+            <SelectNative id=id.clone() required=true>
                 <option value="react">"React"</option>
                 <option value="nextjs">"Next.js"</option>
                 <option value="astro">"Astro"</option>

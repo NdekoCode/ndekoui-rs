@@ -150,7 +150,7 @@ pub fn NavigationMobile(slug: &'static str) -> impl IntoView {
     view! {
         <div class="block w-full pt-8 md:hidden">
             <SelectNative
-                attr:aria-label="Docs pages"
+                aria_label="Docs pages"
                 on:change=open_page
                 class="h-10 w-full rounded-full ps-4 text-sm font-medium"
             >

@@ -120,7 +120,7 @@ pub fn Toolbar(
                 segments=status_segments()
                 on_value_change=pick_status
             />
-            <SelectNative attr:aria-label="Owner" on:change=pick_owner class="w-36">
+            <SelectNative aria_label="Owner" on:change=pick_owner class="w-36">
                 <OwnerOption value=ALL label="All owners" owner=owner />
                 {OWNERS
                     .iter()
