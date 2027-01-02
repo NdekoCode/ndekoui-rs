@@ -36,7 +36,7 @@ jobs:
           # Every item, in the 2021 edition: with the latest versions, then with the oldest ones.
           - { name: every Leptos item, asked: '"every item in leptos"', rust: "1.88" }
           - { name: every Dioxus item, asked: '"every item in dioxus"', rust: "1.88" }
-          - { name: every GPUI item, asked: '"every item in gpui"' }
+          - { name: every GPUI item, asked: '"every item in gpui"', rust: "1.88" }
           # The questions, the refusals and the editors: nothing to build.
           - { name: every framework, asked: "--no-build" }
     steps:
