@@ -8,9 +8,11 @@ use super::miniature::ThemeMiniature;
 use super::model::css::CUSTOM_SCOPE;
 use super::model::generator::{GeneratedTheme, GeneratorChoice, RADII};
 use super::model::neutrals::{NEUTRAL_FAMILIES, NeutralFamily};
+use super::model::written::{code_note_of, code_title_of};
 use crate::components::ui::segments::{Segment, Segments};
 use crate::site::code_preview::CodePreview;
 use crate::site::copy_field::CopyField;
+use crate::site::framework_switch::use_chosen_framework;
 use crate::site::tray::{Tray, TrayCell};
 use crate::site::tray_style::TRAY_CORNERS;
 
@@ -54,7 +56,7 @@ fn ControlRow(
 pub fn ThemeGeneratorPanel(
     choice: GeneratorChoice,
     theme: GeneratedTheme,
-    stylesheet: String,
+    code: String,
     share_url: String,
     on_change: EventHandler<GeneratorChoice>,
 ) -> Element {
@@ -74,6 +76,8 @@ pub fn ThemeGeneratorPanel(
         };
         on_change.call(GeneratorChoice { radius, ..choice });
     };
+
+    let framework = use_chosen_framework();
 
     rsx! {
         Tray {
@@ -112,14 +116,14 @@ pub fn ThemeGeneratorPanel(
                 ContrastTable { checks: theme.checks }
             }
             div { class: "flex flex-wrap items-baseline justify-between gap-x-4 px-5 pt-3 pb-1.5",
-                span { class: "text-[13px] font-medium", "Stylesheet" }
+                span { class: "text-[13px] font-medium", {code_title_of(framework())} }
                 p { class: "text-muted-foreground text-xs",
-                    "Paste it after the ndekoui theme in your stylesheet."
+                    {code_note_of(framework())}
                 }
             }
             div { class: SHORT_CODE,
-                CodePreview { code: stylesheet.clone(), class: TRAY_CORNERS,
-                    CssLines { css: stylesheet }
+                CodePreview { code: code.clone(), class: TRAY_CORNERS,
+                    CssLines { css: code }
                 }
             }
             TrayCell { class: "p-5",

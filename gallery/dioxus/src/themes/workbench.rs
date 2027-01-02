@@ -2,13 +2,14 @@ use dioxus::prelude::*;
 
 use super::details::ThemeDetails;
 use super::generator_panel::ThemeGeneratorPanel;
-use super::model::css::stylesheet_of;
 use super::model::generator::{DEFAULT_CHOICE, GeneratorChoice, generate_theme};
 use super::model::palette::Palette;
 use super::model::presets::{Preset, default_preset};
 use super::model::share::{GENERATOR_ANCHOR, choice_from_search, share_url_of};
+use super::model::written::custom_code_of;
 use super::preset_gallery::PresetGallery;
 use super::preview::ThemePreview;
+use crate::site::framework_switch::use_chosen_framework;
 use crate::site::page_heading::GroupHeading;
 use crate::site::palette::use_page_palette;
 use crate::site::query_of;
@@ -50,7 +51,11 @@ pub fn ThemesWorkbench() -> Element {
         custom_choice.unwrap_or_else(&*last_choice)
     });
     let generated = use_memo(move || generate_theme(choice()));
-    let custom_stylesheet = use_memo(move || stylesheet_of(&generated.read(), choice()));
+    let framework = use_chosen_framework();
+    let custom_code = use_memo(move || {
+        let theme = generated.read();
+        custom_code_of(&theme, choice(), framework())
+    });
     let share_url = share_url_of(&origin, choice());
 
     let scope = palette.scope();
@@ -94,12 +99,12 @@ pub fn ThemesWorkbench() -> Element {
                 GroupHeading {
                     id: "themes-generator-title",
                     title: "Make your own",
-                    description: "Choose a hue, a neutral family and a radius. A lightness moves only as far as a pair needs to stay readable, and the result is a stylesheet to paste or a link to share.",
+                    description: "Choose a hue, a neutral family and a radius. A lightness moves only as far as a pair needs to stay readable, and the result is code to paste or a link to share.",
                 }
                 ThemeGeneratorPanel {
                     choice: choice(),
                     theme: generated(),
-                    stylesheet: custom_stylesheet(),
+                    code: custom_code(),
                     share_url,
                     on_change: change_choice,
                 }

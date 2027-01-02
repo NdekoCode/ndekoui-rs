@@ -238,7 +238,7 @@
   {"path":"/templates/settings","title":"Settings templates for Rust and Tailwind CSS - ndekoui","description":"Free templates for Leptos, Dioxus and GPUI: Settings."},
   {"path":"/templates/team-workspace","title":"Team workspace templates for Rust and Tailwind CSS - ndekoui","description":"Free templates for Leptos, Dioxus and GPUI: Team workspace."},
   {"path":"/templates/workflow-builder","title":"Workflow builder templates for Rust and Tailwind CSS - ndekoui","description":"Free templates for Leptos, Dioxus and GPUI: Workflow builder."},
-  {"path":"/themes","title":"Themes for Leptos, Dioxus and Tailwind CSS - ndekoui","description":"10 themes that recolour every piece at once. Each sets the primary colour, brand text, the focus ring and the chart colours, measured against WCAG AA in light and dark."},
+  {"path":"/themes","title":"Themes for Leptos, Dioxus and GPUI - ndekoui","description":"10 themes that recolour every piece at once. Each sets the primary colour, brand text, the focus ring and the chart colours, measured against WCAG AA in light and dark."},
   {"path":"/view/blocks/agent-chat/agent-chat-01","title":"Agent chat with its run - ndekoui"},
   {"path":"/view/blocks/agent-chat/agent-chat-01/present","title":"Agent chat with its run - ndekoui"},
   {"path":"/view/blocks/agent-chat/agent-chat-02","title":"Chat with an artifact - ndekoui"},
