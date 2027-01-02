@@ -50,3 +50,4 @@ pub mod notes;
 pub mod notification;
 pub mod number_field;
 pub mod pagination;
+pub mod payment;
