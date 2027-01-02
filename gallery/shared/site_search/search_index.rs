@@ -24,9 +24,9 @@ struct GuidePage {
     href: &'static str,
 }
 
-const GUIDES_GROUP: &str = "Getting Started";
+const GUIDES_GROUP: &str = "Docs";
 
-const GUIDE_PAGES: [GuidePage; 6] = [
+const GUIDE_PAGES: [GuidePage; 30] = [
     GuidePage {
         name: "introduction",
         title: "Introduction",
@@ -62,6 +62,150 @@ const GUIDE_PAGES: [GuidePage; 6] = [
         title: "Why Rust",
         description: "When to pick the Rust edition, and when to pick React",
         href: "/docs/why-rust",
+    },
+    GuidePage {
+        name: "cargo-toml",
+        title: "Cargo.toml",
+        description: "What the command reads in your project, and what it writes",
+        href: "/docs/cargo-toml",
+    },
+    GuidePage {
+        name: "dark-mode",
+        title: "Dark mode",
+        description: "Follow the system, or let the person choose",
+        href: "/docs/dark-mode",
+    },
+    GuidePage {
+        name: "typeset",
+        title: "Typeset",
+        description: "A text style for Markdown and long pages",
+        href: "/docs/typeset",
+    },
+    GuidePage {
+        name: "forms",
+        title: "Forms",
+        description: "Fields, errors and values, in each framework",
+        href: "/docs/forms",
+    },
+    GuidePage {
+        name: "server-rendering",
+        title: "Server rendering",
+        description: "Use the items with Leptos on a server",
+        href: "/docs/server-rendering",
+    },
+    GuidePage {
+        name: "desktop-and-mobile",
+        title: "Desktop and mobile",
+        description: "Tauri, Dioxus and GPUI, side by side",
+        href: "/docs/desktop-and-mobile",
+    },
+    GuidePage {
+        name: "workspaces",
+        title: "Cargo workspaces",
+        description: "One app or several, in a Cargo workspace",
+        href: "/docs/workspaces",
+    },
+    GuidePage {
+        name: "mcp",
+        title: "MCP server",
+        description: "Let an AI editor search ndekoui and install from it",
+        href: "/docs/mcp",
+    },
+    GuidePage {
+        name: "skills",
+        title: "Skills",
+        description: "A guide for AI editors that work with ndekoui",
+        href: "/docs/skills",
+    },
+    GuidePage {
+        name: "registry",
+        title: "Registry",
+        description: "What a registry is, and why to make one",
+        href: "/docs/registry",
+    },
+    GuidePage {
+        name: "registry/getting-started",
+        title: "Make a registry",
+        description: "Write, build and share a registry of your own",
+        href: "/docs/registry/getting-started",
+    },
+    GuidePage {
+        name: "registry/namespace",
+        title: "Namespaces",
+        description: "Install with a name such as @acme/price-tag",
+        href: "/docs/registry/namespace",
+    },
+    GuidePage {
+        name: "registry/authentication",
+        title: "Private registries",
+        description: "Keep a registry private, with a token",
+        href: "/docs/registry/authentication",
+    },
+    GuidePage {
+        name: "registry/github",
+        title: "GitHub",
+        description: "Install from a GitHub repository, at a version",
+        href: "/docs/registry/github",
+    },
+    GuidePage {
+        name: "registry/dynamic-search",
+        title: "Dynamic search",
+        description: "Find items, and search on your own server",
+        href: "/docs/registry/dynamic-search",
+    },
+    GuidePage {
+        name: "registry/mcp",
+        title: "MCP for your registry",
+        description: "Serve your registry to AI editors",
+        href: "/docs/registry/mcp",
+    },
+    GuidePage {
+        name: "registry/examples",
+        title: "Registry examples",
+        description: "One entry for each kind of item",
+        href: "/docs/registry/examples",
+    },
+    GuidePage {
+        name: "registry/registry-index",
+        title: "Registry directory",
+        description: "The registries that work with ndekoui",
+        href: "/docs/registry/registry-index",
+    },
+    GuidePage {
+        name: "registry/health",
+        title: "Registry health",
+        description: "Check that every item can be installed",
+        href: "/docs/registry/health",
+    },
+    GuidePage {
+        name: "registry/faq",
+        title: "Registry questions",
+        description: "What people ask about registries",
+        href: "/docs/registry/faq",
+    },
+    GuidePage {
+        name: "registry/registry-json",
+        title: "registry.json",
+        description: "The fields of the file you write",
+        href: "/docs/registry/registry-json",
+    },
+    GuidePage {
+        name: "registry/registry-item-json",
+        title: "registry-item.json",
+        description: "The fields of an item",
+        href: "/docs/registry/registry-item-json",
+    },
+    GuidePage {
+        name: "registry/api-reference",
+        title: "Registry API reference",
+        description: "Addresses, answers and commands",
+        href: "/docs/registry/api-reference",
+    },
+    GuidePage {
+        name: "changelog",
+        title: "Changelog",
+        description: "What each version brought",
+        href: "/docs/changelog",
     },
 ];
 
