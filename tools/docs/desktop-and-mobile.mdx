@@ -1,0 +1,39 @@
+# Desktop and mobile
+
+Three ways lead to an app outside the browser. They draw the same items, but not with the same engine.
+
+| | Drawn by | Platforms |
+| --- | --- | --- |
+| Leptos in Tauri | The system's web view | Desktop and mobile |
+| Dioxus | The system's web view | Desktop and mobile |
+| GPUI | The graphics card, with no web page | Desktop |
+
+ndekoui's starters were run on macOS. They have not been run on a phone yet, nor on Windows or Linux.
+
+## Leptos in Tauri
+
+Trunk builds the page and Tauri opens it in a window.
+
+- `cargo tauri dev` opens the app, and reloads it on each change.
+- `cargo tauri build` builds the app and its installers.
+- `cargo tauri android init` and `cargo tauri ios init` create the mobile projects.
+
+Start from the [leptos-tauri starter](https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-tauri). Set a content security policy in `tauri.conf.json` before you ship: the starter leaves it unset, as Tauri's own template does.
+
+## Dioxus
+
+The same project builds for each platform.
+
+- `dx serve --platform desktop` opens it in a window.
+- `dx build --platform desktop` builds it once.
+- `--platform ios` needs Xcode, and `--platform android` the Android SDK.
+
+Start from the [dioxus starter](https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/dioxus).
+
+## GPUI
+
+`cargo run` opens the window, and there is no stylesheet to build. The [GPUI page](/docs/gpui) shows the whole setup, and the [gpui starter](https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/gpui) is a project to copy.
+
+## Write for a small screen
+
+The items follow the width of the window, so a narrow desktop window gives the layout of a phone. Try yours at 375 pixels.
