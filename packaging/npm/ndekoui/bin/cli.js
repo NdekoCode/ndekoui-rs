@@ -12,8 +12,10 @@ const path = require('node:path');
 const MOTION_NAMES = require('./motion-names.json');
 
 const PLATFORMS = ['darwin-arm64', 'darwin-x64', 'linux-arm64', 'linux-x64', 'win32-x64'];
-const SHADCN_COMMANDS = ['add', 'init', 'list'];
+const SHADCN_COMMANDS = ['add', 'info', 'init', 'list'];
+const REACT_DOCS = 'https://ui.ndekocode.dev/docs';
 const REACT_MCP = 'https://ui.ndekocode.dev/mcp';
+const UPDATE_COMMANDS = ['update', 'upgrade'];
 const REACT_NAMESPACE = '@ndeko';
 const REACT_THEME = 'theme';
 const ITEM_NAME = /^[a-z0-9-]+$/;
@@ -82,6 +84,10 @@ function shadcnArguments([command, ...words]) {
     checkWords(words);
     return ['--yes', 'shadcn@latest', 'list', REACT_NAMESPACE, ...words];
   }
+  if (command === 'info') {
+    checkWords(words);
+    return ['--yes', 'shadcn@latest', 'info', ...words];
+  }
   if (names.length === 0) {
     fail('name the item to add, such as `ndekoui add button`.');
   }
@@ -141,6 +147,13 @@ function runForReact(args, folder) {
     // checked, so none can hold a character the shell reads.
     const shell = process.platform === 'win32';
     run('npx', shadcnArguments(args), { shell });
+    return;
+  }
+  if (UPDATE_COMMANDS.includes(command)) {
+    fail('in a React project, `ndekoui add button --diff` compares your file with the latest one, and `--overwrite` takes it.');
+  }
+  if (command === 'docs') {
+    console.log(REACT_DOCS);
     return;
   }
   const isSetup = command === 'mcp' && action === 'init';
