@@ -54,3 +54,4 @@ pub mod payment;
 pub mod phone_input;
 pub mod popover;
 pub mod prompt;
+pub mod query_builder;
