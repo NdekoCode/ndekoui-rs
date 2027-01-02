@@ -1,0 +1,13 @@
+pub mod heroes_01;
+pub mod heroes_02;
+pub mod heroes_03;
+pub mod heroes_04;
+pub mod heroes_05;
+pub mod heroes_06;
+pub mod heroes_07;
+pub mod heroes_08;
+pub mod heroes_09;
+pub mod heroes_10;
+pub mod heroes_11;
+pub mod heroes_12;
+pub mod heroes_13;
