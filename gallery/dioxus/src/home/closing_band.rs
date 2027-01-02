@@ -30,7 +30,7 @@ pub fn ClosingBand() -> Element {
                 }
                 Reveal { delay: STAGGER_MS,
                     TwoTone {
-                        lead: "Free, for Leptos and Dioxus.",
+                        lead: "Free, for Leptos, Dioxus and GPUI.",
                         text: "Star the repository to follow what lands next.",
                         class: "max-w-lg",
                     }

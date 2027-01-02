@@ -9,6 +9,7 @@ use crate::components::review::parts::use_container_width::use_container_width;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::tooltip::{Side, use_tooltip_handle};
 use crate::site::framework_switch::FrameworkSwitch;
+use crate::site::preview_note::{PreviewNote, use_preview};
 
 fn stage_padding_of(layout: PresentationLayout) -> &'static str {
     match layout {
@@ -56,6 +57,9 @@ pub fn BundlePresentPage(page: &'static BundlePage) -> Element {
     let stage_padding = stage_padding_of(layout);
     let stage_class = cn(&["flex min-h-0 flex-1 justify-center", stage_padding]);
     let title = page.title;
+    let preview = use_preview(page.name);
+    let gpui_page = preview.gpui_page();
+    let address = gpui_page.unwrap_or_else(|| view_path_of(page));
     rsx! {
         document::Title { "{title} - ndekoui" }
         div { class: "bg-foreground/[0.025] flex h-dvh flex-col",
@@ -69,7 +73,13 @@ pub fn BundlePresentPage(page: &'static BundlePage) -> Element {
                     ArrowLeftIcon {}
                     span { class: "hidden sm:inline", "{group_name}" }
                 }
-                h1 { class: "min-w-0 truncate text-[13px] font-medium", "{title}" }
+                div { class: "flex min-w-0 flex-col",
+                    h1 { class: "truncate text-[13px] font-medium", "{title}" }
+                    PreviewNote {
+                        note: preview.note(),
+                        class: "truncate text-[11px] leading-4",
+                    }
+                }
                 div { class: "ms-auto flex shrink-0 items-center gap-1",
                     ViewportSwitch {
                         viewport,
@@ -92,7 +102,7 @@ pub fn BundlePresentPage(page: &'static BundlePage) -> Element {
                     onmounted: move |event| frame.on_mounted(event),
                     class: "{frame_class}",
                     iframe {
-                        src: view_path_of(page),
+                        src: address,
                         title: "{title} preview",
                         class: "bg-background block w-full flex-1",
                     }

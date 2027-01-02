@@ -126,9 +126,11 @@ fn InstallSentence() -> Element {
             span { class: "text-foreground font-medium",
                 "Built for "
                 InlineMark { framework: Framework::Leptos }
-                " Leptos and "
+                " Leptos, "
                 InlineMark { framework: Framework::Dioxus }
-                " Dioxus, added with one command. "
+                " Dioxus and "
+                InlineMark { framework: Framework::Gpui }
+                " GPUI, added with one command. "
             }
             span { class: "sm:block", "Free, open source and yours to change." }
         }

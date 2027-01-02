@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
+use super::framework_choice::{store_choice, stored_choice};
 use super::frameworks::{FRAMEWORKS, Framework, framework_named};
 use crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsTab};
 
@@ -16,7 +17,15 @@ try {
 window.location.reload();
 "#;
 
-const COMPACT_TAB: &str = "group-data-[variant=segmented]/tabs-list:px-2 xl:group-data-[variant=segmented]/tabs-list:px-2.5";
+const COMPACT_TAB: &str = "group-data-[variant=segmented]/tabs-list:px-1.5 lg:group-data-[variant=segmented]/tabs-list:px-2";
+
+pub fn use_chosen_framework_provider() {
+    use_context_provider(|| Signal::new(stored_choice(DRAWN_WITH)));
+}
+
+pub fn use_chosen_framework() -> Signal<Framework> {
+    use_context::<Signal<Framework>>()
+}
 
 fn name_class_of(is_compact: bool) -> &'static str {
     if is_compact {
@@ -68,7 +77,10 @@ pub fn FrameworkTabs(
 }
 
 fn draw_site_with(framework: Framework) {
-    if framework == DRAWN_WITH {
+    let is_drawn = framework == DRAWN_WITH;
+    let draws_pages = framework != Framework::Gpui;
+    let needs_reload = draws_pages && !is_drawn;
+    if !needs_reload {
         return;
     }
     let script = document::eval(DRAW_SITE_WITH);
@@ -80,8 +92,9 @@ pub fn FrameworkSwitch(
     #[props(default)] is_compact: bool,
     #[props(default)] class: &'static str,
 ) -> Element {
-    let mut chosen = use_signal(|| DRAWN_WITH);
+    let mut chosen = use_chosen_framework();
     let choose = move |framework: Framework| {
+        store_choice(framework);
         chosen.set(framework);
         draw_site_with(framework);
     };
@@ -103,19 +116,23 @@ pub fn FrameworkSupport(#[props(default)] class: &'static str) -> Element {
         "text-muted-foreground flex items-center gap-1.5 text-xs font-medium",
         class,
     ]);
-    let name_of = |framework: Framework| {
+    let name_of = |framework: Framework, comma: &'static str| {
         rsx! {
             span { class: "flex items-center gap-1.5",
                 FrameworkMark { framework }
-                {framework.title()}
+                span {
+                    {framework.title()}
+                    {comma}
+                }
             }
         }
     };
     rsx! {
         p { class: "{classes}",
-            {name_of(Framework::Leptos)}
+            {name_of(Framework::Leptos, ",")}
+            {name_of(Framework::Dioxus, "")}
             span { "and" }
-            {name_of(Framework::Dioxus)}
+            {name_of(Framework::Gpui, "")}
         }
     }
 }

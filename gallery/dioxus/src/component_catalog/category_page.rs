@@ -8,8 +8,8 @@ use super::component_tile::ComponentTile;
 use super::{aria_current_of, category_path_of};
 use crate::components::ui::button::{Button, ButtonVariant};
 use crate::kit::page::count_label_of;
-use crate::site::framework_switch::FrameworkSupport;
 use crate::site::page_heading::PageHeading;
+use crate::site::preview_note::ListSupport;
 use crate::site::scroll::use_scroll_to_named_target;
 use crate::site::tile_rows::without_holes;
 use crate::site::tray::Tray;
@@ -60,7 +60,7 @@ pub fn CategoryPage(category: Category) -> Element {
     let widths: Vec<_> = pages.iter().map(|page| page.width).collect();
     let placed = pages.iter().zip(without_holes(&widths));
     rsx! {
-        document::Title { "{name} components for Leptos, Dioxus and Tailwind CSS - ndekoui" }
+        document::Title { "{name} components for Leptos, Dioxus, GPUI and Tailwind CSS - ndekoui" }
         div { class: "grid gap-10 lg:grid-cols-[12.5rem_minmax(0,1fr)]",
             CatalogRail { current_slug: slug }
             div { class: "flex min-w-0 flex-col gap-8",
@@ -69,7 +69,7 @@ pub fn CategoryPage(category: Category) -> Element {
                     lead: "{count}.",
                     description: category_intro_of(slug),
                     action: rsx! {
-                        FrameworkSupport {}
+                        ListSupport {}
                     },
                 }
                 CategoryList {

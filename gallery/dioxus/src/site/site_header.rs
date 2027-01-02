@@ -87,7 +87,7 @@ pub fn SiteHeader(#[props(default)] is_wide: bool) -> Element {
                         href: "/",
                         class: "focus-visible:ring-ring/25 flex w-fit items-center gap-2.5 rounded-lg text-[15px] font-semibold outline-none focus-visible:ring-[3px]",
                         NdekoUiLogo { class: "size-7" }
-                        span { class: "md:max-lg:sr-only", "ndekoui" }
+                        span { class: "max-[22.5rem]:sr-only md:max-lg:sr-only", "ndekoui" }
                     }
                     FrameworkSwitch {}
                 }

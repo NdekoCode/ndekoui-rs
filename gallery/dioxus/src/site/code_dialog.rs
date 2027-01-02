@@ -4,7 +4,7 @@ use ndekoui_dioxus::icons::CodeIcon;
 use super::code_files::{CodeFile, CodeSource};
 use super::copy_button::CopyButton;
 use super::framework_code::FrameworkCode;
-use super::frameworks::INSTALL_NOTE;
+use super::frameworks::install_note_of;
 use super::install_command::install_command_of;
 use super::rust_tones::{Run, Tone, runs_of};
 use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
@@ -85,7 +85,7 @@ fn CodeDialogBody(title: &'static str, item_name: &'static str) -> Element {
                 }
                 CopyButton { value: copied_command, label: "Copy install command" }
             }
-            p { class: "text-muted-foreground text-xs text-pretty", {INSTALL_NOTE} }
+            p { class: "text-muted-foreground text-xs text-pretty", {install_note_of(item_name)} }
         }
         FrameworkCode {
             source: CodeSource::Item(item_name),

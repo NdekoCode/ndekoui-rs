@@ -47,7 +47,7 @@ use crate::registry::PRIMITIVE_COUNT;
 use crate::site::site_footer::SiteFooter;
 use crate::site::site_header::SiteHeader;
 
-const PAGE_TITLE: &str = "ndekoui - Animated UI component library for Leptos and Dioxus";
+const PAGE_TITLE: &str = "ndekoui - Animated UI component library for Leptos, Dioxus and GPUI";
 
 const PAGE_RHYTHM: &str = "flex flex-col gap-24 lg:gap-32";
 

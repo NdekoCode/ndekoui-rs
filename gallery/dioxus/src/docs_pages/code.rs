@@ -8,7 +8,7 @@ use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
 use crate::site::code_files::{CodeFile, CodeSource};
 use crate::site::copy_button::CopyButton;
 use crate::site::framework_code::FrameworkCode;
-use crate::site::frameworks::INSTALL_NOTE;
+use crate::site::frameworks::install_note_of;
 use crate::site::tray_style::{TRAY, TRAY_CELL};
 
 const CODE_SURFACE: &str =
@@ -163,6 +163,6 @@ pub fn CommandTabs(
 pub fn InstallationCli(item: &'static str, runner: Signal<String>) -> Element {
     let line = format!("{ADD_COMMAND} {item}");
     rsx! {
-        CommandTabs { line, runner, note: INSTALL_NOTE }
+        CommandTabs { line, runner, note: install_note_of(item) }
     }
 }

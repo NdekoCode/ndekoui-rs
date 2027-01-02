@@ -6,12 +6,15 @@ use super::content::{Example, example_path_of};
 use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
 use crate::docs::docs_example_at;
 use crate::site::full_page_button::FullPageButton;
+use crate::site::preview_note::{PreviewNote, use_preview};
 use crate::site::replay_button::ReplayButton;
 use crate::site::tray_style::{TRAY, TRAY_CELL, TRAY_CORNERS};
 
 const PREVIEW: &str = "preview";
 
 const CODE: &str = "code";
+
+const GPUI_FRAME: &str = "block min-h-[350px] w-full rounded-xl";
 
 const STAGE: &str = "group @container/tile-header flex min-h-[350px] w-full items-center justify-center rounded-xl p-4 sm:p-6";
 
@@ -40,6 +43,7 @@ fn ExampleStage(class: &'static str, is_replayable: bool, demo: Callback<(), Ele
 #[component]
 pub fn ExamplePreview(slug: &'static str, example: &'static Example) -> Element {
     let path = example_path_of(slug, example);
+    let preview = use_preview(example.name);
     let Some(entry) = docs_example_at(&path) else {
         return rsx! {};
     };
@@ -62,14 +66,27 @@ pub fn ExamplePreview(slug: &'static str, example: &'static Example) -> Element 
                     }
                 }
                 TabsContent { value: PREVIEW, class: preview_class,
-                    ExampleStage {
-                        class: example.class,
-                        is_replayable: example.is_replayable,
-                        demo: move |()| draw(),
+                    if let Some(address) = preview.gpui_page() {
+                        iframe {
+                            src: address,
+                            title: example.title,
+                            "loading": "lazy",
+                            class: GPUI_FRAME,
+                        }
+                    } else {
+                        ExampleStage {
+                            class: example.class,
+                            is_replayable: example.is_replayable,
+                            demo: move |()| draw(),
+                        }
                     }
                 }
                 TabsContent { value: CODE, class: code_class,
                     FileCode { file: example.file, surface: TRAY_FILE_SURFACE }
+                }
+                PreviewNote {
+                    note: preview.note(),
+                    class: "px-4 pt-2.5 pb-1.5 text-xs text-pretty",
                 }
             }
         }

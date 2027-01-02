@@ -41,13 +41,13 @@ const GROUPS: [QuestionGroup; 2] = [
             },
             Question {
                 id: "frameworks",
-                question: "Does it work with both Leptos and Dioxus?",
-                answer: "Yes. Every item exists in both, and the command is the same: it reads your project's Cargo.toml and adds the version that fits. On this site, the switch beside the name draws every page in the framework you choose, and each code window shows both.",
+                question: "Does it work with Leptos, Dioxus and GPUI?",
+                answer: "Yes. Every item exists for the three. The command is the same for all three: it reads your project's Cargo.toml and adds the version that fits. On this site, the switch beside the name draws every page with Leptos or with Dioxus. Choose GPUI there, and each item is drawn by GPUI itself, with its GPUI code.",
             },
             Question {
                 id: "stack",
                 question: "Which libraries does it build on?",
-                answer: "Leptos or Dioxus, with our own headless parts for behaviour and accessibility, our own motion module for animation, Tailwind CSS 4 for styling and Hugeicons for icons.",
+                answer: "Leptos and Dioxus, with our own headless parts for behaviour and accessibility, our own motion module for animation, Tailwind CSS 4 for styling and Hugeicons for icons. The GPUI version takes its behaviour from gpui-base and is styled in Rust, without Tailwind.",
             },
             Question {
                 id: "colours",

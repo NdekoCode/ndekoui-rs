@@ -12,6 +12,7 @@ use crate::components::ui::tooltip::{
 };
 use crate::site::code_dialog::CodeDialog;
 use crate::site::install_command::InstallCommand;
+use crate::site::preview_note::{PreviewNote, use_preview};
 use crate::site::tray_style::{TRAY, TRAY_CORNERS};
 
 const STAGE: &str = "bg-background overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[width] duration-300 ease-(--ease-out-quint)";
@@ -112,6 +113,8 @@ pub fn BundleFrame(
         let reload = document::eval(RELOAD_FRAME);
         let _ = reload.send(frame_id.clone());
     };
+    let preview = use_preview(item_name);
+    let address = preview.gpui_page().unwrap_or(src);
     let shown_viewport = viewport();
     let frame_class = cn(&[TRAY_CORNERS, STAGE, shown_viewport.width_class()]);
     rsx! {
@@ -150,12 +153,16 @@ pub fn BundleFrame(
                     iframe {
                         id: "{preview_id}",
                         "loading": "lazy",
-                        src,
+                        src: address,
                         title,
                         style: "height: {height}px",
                         class: "bg-background block w-full",
                     }
                 }
+            }
+            PreviewNote {
+                note: preview.note(),
+                class: "px-3.5 pt-1 pb-1.5 text-xs text-pretty",
             }
         }
     }
