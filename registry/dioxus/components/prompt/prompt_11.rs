@@ -52,7 +52,7 @@ const CARD_SURFACE: &str = "bg-card hairline-ring ring-foreground/12 dark:ring-f
 
 const CARD_BUTTON: &str = "focus-visible:ring-ring/25 flex size-full cursor-[inherit] items-start gap-3 rounded-[inherit] p-3.5 text-start transition-[scale,background-color] duration-150 ease-(--ease-out-strong) outline-none focus-visible:ring-[3px]";
 
-const ICON_TILE: &str = "keycap-3d text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg:not([class*=\"size-\"])]:size-4";
+const ICON_TILE: &str = "keycap-3d text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg:not([class*='size-'])]:size-4";
 
 const EMPTY_CARD: &str = "hairline-border border-foreground/20 absolute inset-x-2 top-0 flex flex-col items-center justify-center gap-2 rounded-xl border-dashed";
 

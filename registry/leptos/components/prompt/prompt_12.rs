@@ -33,7 +33,7 @@ use crate::components::ui::textarea::Textarea;
 
 const SHELL: &str = "bg-card hairline-ring ring-foreground/12 dark:ring-foreground/15 has-[textarea:focus]:ring-ring/25 relative flex flex-col rounded-xl p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-shadow duration-150 has-[textarea:focus]:ring-[3px]";
 
-const TILE: &str = "keycap-3d text-muted-foreground flex shrink-0 items-center justify-center [&_svg:not([class*=\"size-\"])]:size-3.5";
+const TILE: &str = "keycap-3d text-muted-foreground flex shrink-0 items-center justify-center [&_svg:not([class*='size-'])]:size-3.5";
 
 const ROW: &str =
     "flex h-11 cursor-default items-center gap-2.5 rounded-lg px-2 transition-colors duration-100";

@@ -35,7 +35,7 @@ use crate::components::ui::live_region::LiveRegion;
 
 const SHELL: &str = "bg-card hairline-ring ring-foreground/12 dark:ring-foreground/15 has-[input:focus]:ring-ring/25 relative flex items-center gap-1 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-shadow duration-150 has-[input:focus]:ring-[3px]";
 
-const TILE: &str = "keycap-3d text-muted-foreground flex shrink-0 items-center justify-center [&_svg:not([class*=\"size-\"])]:size-3.5";
+const TILE: &str = "keycap-3d text-muted-foreground flex shrink-0 items-center justify-center [&_svg:not([class*='size-'])]:size-3.5";
 
 const ROW: &str = "flex min-h-11 cursor-default items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors duration-100";
 
