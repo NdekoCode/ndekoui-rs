@@ -58,22 +58,28 @@ const buildCargoLeptos = (b) => {
   b.expectStyles(b.path('target/site'));
 };
 // The crates of a Linux window are not on every machine: without a network, the web alone is built.
-const buildDioxus = (b, { TARGET, IS_OFFLINE }, name) => {
+const keepWebOnly = (b, { IS_OFFLINE }) => {
   if (IS_OFFLINE) {
     const text = b.read('Cargo.toml');
     b.write({ 'Cargo.toml': text.replace(/^(desktop|mobile) = .*\n/gm, '') });
   }
+};
+const buildDioxus = (b, context, name) => {
+  keepWebOnly(b, context);
   b.build('dx', ['build', '--platform', 'web']);
-  b.expectStyles(path.join(TARGET, `dx/${name}/debug/web/public`));
+  b.expectStyles(path.join(context.TARGET, `dx/${name}/debug/web/public`));
 };
 // The crates of Linux are not on every machine: without a network, the build leaves them out.
-const buildGpui = (b, { IS_OFFLINE }) => {
+const keepMacOnly = (b, { IS_OFFLINE }) => {
   if (IS_OFFLINE) {
     b.lock(GPUI_LOCK);
     const text = b.read('Cargo.toml');
     const slim = text.replace('features = ["font-kit", "runtime_shaders", "wayland", "x11"]', 'default-features = false, features = ["font-kit", "runtime_shaders"]');
     b.write({ 'Cargo.toml': slim });
   }
+};
+const buildGpui = (b, context) => {
+  keepMacOnly(b, context);
   b.build('cargo', ['check']);
 };
 
@@ -384,6 +390,11 @@ const EXISTING_PROJECTS = [
       isRefused(project('leptos = { version = "0.7", features = ["csr"] }\n'), 'leptos 0.8');
       isRefused(project('leptos = { version = "0.9.0-rc2", features = ["csr"] }\n'), 'leptos 0.8');
       isRefused(project('dioxus = "0.6.3"\n'), 'dioxus 0.7');
+      isRefused(project('leptos = { version = "=0.8.10", features = ["csr"] }\n'), `leptos ${oldestOf('leptos')} or later`);
+      isRefused(project('dioxus = "=0.7.0"\n'), `dioxus ${oldestOf('dioxus')} or later`);
+      const inEdition = (edition) => ({ 'Cargo.toml': manifest('mine', edition, `[dependencies]\n${CSR}`) });
+      isRefused(inEdition('2018'), '2021 or 2024');
+      isRefused({ 'Cargo.toml': inEdition('2018')['Cargo.toml'].replace(/edition = .*\n/, '') }, '2015 edition');
       isRefused(project('leptos = "0.8"\n'), 'csr');
       isRefused(project('dioxus = "0.7"\nleptos = "0.8"\n'), '--flavour');
       isRefused({ ...project(CSR), 'index.html': '<p>no head</p>' }, '</head>');
@@ -512,23 +523,56 @@ const COMMANDS = [
   },
 ];
 
-// Each item of the registry in one project, in the older edition of Rust. It takes minutes, so it runs when it is named.
-const EVERY_ITEM = FLAVOURS.map((flavour) => ({
-  name: `every item in ${flavour}`,
+// Each item of the registry, in the older edition of Rust. One project per share of
+// them, so that they compile side by side: a single one takes twenty minutes.
+const SHARES = 5;
+const LOCKS = { leptos: LEPTOS_LOCK, dioxus: DIOXUS_LOCK, gpui: GPUI_LOCK };
+// The project of someone who keeps one exact version of the framework.
+const held = (text, flavour, version) => {
+  if (version === undefined) {
+    return text;
+  }
+  const line = new RegExp(`^(${flavour} = (?:\\{ version = )?")[^"]+`, 'm');
+  return text.replace(line, `$1=${version}`);
+};
+const everyItem = (flavour, oldest) => ({
+  name: ['every item in', flavour, oldest].filter(Boolean).join(' '),
   isAskedByName: true,
   run: (b, context) => {
-    b.ndekoui(['init', 'all', '--template', flavour]);
-    b.enter('all');
-    b.write({ 'Cargo.toml': b.read('Cargo.toml').replace('edition = "2024"', 'edition = "2021"') });
     const index = JSON.parse(readFileSync(path.join(context.REGISTRY, flavour, 'index.json'), 'utf8'));
     const names = index.items.map((item) => item.name);
-    b.local(['add', ...names]);
-    if (flavour === 'gpui') {
-      buildGpui(b, context);
-      return;
+    const members = [];
+    for (let share = 0; share < SHARES; share += 1) {
+      const member = `share-${share}`;
+      members.push(member);
+      b.ndekoui(['init', member, '--template', flavour]);
+      b.enter(member);
+      b.local(['add', ...names.filter((_, place) => place % SHARES === share)]);
+      const older = b.read('Cargo.toml').replace('edition = "2024"', 'edition = "2021"');
+      b.write({ 'Cargo.toml': held(older, flavour, oldest) });
+      if (flavour === 'dioxus') {
+        keepWebOnly(b, context);
+      }
+      if (flavour === 'gpui') {
+        keepMacOnly(b, context);
+      }
+      b.enter('..');
     }
-    b.build('cargo', ['check', '--target', 'wasm32-unknown-unknown']);
+    b.write({ 'Cargo.toml': `[workspace]\nmembers = ${JSON.stringify(members)}\nresolver = "3"\n` });
+    b.lock(LOCKS[flavour]);
+    const args = ['check', '--workspace'];
+    if (flavour !== 'gpui') {
+      args.push('--target', 'wasm32-unknown-unknown');
+    }
+    b.build('cargo', args);
   },
-}));
+});
+// The oldest versions that our crates accept. GPUI has one only.
+const SUPPORTED = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
+const oldestOf = (flavour) => SUPPORTED.match(new RegExp(`^${flavour} = \\{ version = "([^"]+)"`, 'm'))[1];
+const EVERY_ITEM = [
+  ...FLAVOURS.map((flavour) => everyItem(flavour)),
+  ...['leptos', 'dioxus'].map((flavour) => everyItem(flavour, oldestOf(flavour))),
+];
 
 export const BLUEPRINTS = [...EVERY_ITEM, ...NEW_PROJECTS, ...EXISTING_PROJECTS, ...COMMANDS];

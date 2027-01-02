@@ -175,11 +175,11 @@ class Blueprint {
 }
 
 const isAsked = ({ name, isAskedByName }) => {
-  const isNamed = words.some((word) => name.includes(word));
+  const named = words.filter((word) => name.includes(word));
   if (isAskedByName) {
-    return isNamed && words.includes(EVERY_ITEM);
+    return named.some((word) => word.startsWith(EVERY_ITEM));
   }
-  return isNamed || words.length === 0;
+  return named.length > 0 || words.length === 0;
 };
 const asked = BLUEPRINTS.filter(isAsked);
 const context = { ROOT, REGISTRY, PROGRAM, TARGET, IS_OFFLINE, closedEnv };
