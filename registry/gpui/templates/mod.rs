@@ -13,3 +13,4 @@ pub mod landing_pages;
 pub mod pricing;
 pub mod settings;
 pub mod team_workspace;
+pub mod workflow_builder;
