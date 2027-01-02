@@ -1,8 +1,8 @@
 # ndekoui
 
-The command of [ndekoui-rs](https://rs.ndekocode.dev), a UI library for Leptos and Dioxus with Tailwind CSS 4, and for GPUI. It copies the source of an item into your project, with everything the item needs.
+UI components for Rust apps, in Leptos, Dioxus and GPUI. The command copies their source into your project, with everything they need, and the files become your own code.
 
-It works with Leptos 0.8.14 or later in 0.8, Dioxus 0.7.2 or later in 0.7, and GPUI 0.3.0, in the 2021 and 2024 editions. Leptos and Dioxus need Rust 1.88, GPUI needs 1.100.
+[Website](https://rs.ndekocode.dev) · [Components](https://rs.ndekocode.dev/components) · [Documentation](https://rs.ndekocode.dev/docs) · [GitHub](https://github.com/NdekoCode/ndekoui-rs)
 
 ```bash
 cargo install ndekoui
@@ -10,11 +10,44 @@ ndekoui init
 ndekoui add button
 ```
 
-The first command runs once per machine. `init` makes a project, or sets up the one you are in. With Node.js there is nothing to install: `npx ndekoui add button` fetches the command and runs it. `pnpm dlx`, `yarn dlx` and `bunx` work too.
+The first command runs once per machine. With Node.js there is nothing to install: `npx ndekoui add button` fetches the command and runs it. `pnpm dlx`, `yarn dlx` and `bunx` work too.
 
-- `ndekoui init` makes a Leptos, Dioxus or GPUI project, or adds what yours is missing.
-- `ndekoui add <item>` copies an item. It reads your `Cargo.toml` and takes the version for your framework.
-- `ndekoui list` shows the items.
-- `ndekoui mcp init` connects Claude Code, Cursor, VS Code or Codex to the catalogue.
+## Frameworks
 
-The items and their documentation are at [rs.ndekocode.dev](https://rs.ndekocode.dev). The source is on [GitHub](https://github.com/NdekoCode/ndekoui-rs), under the MIT licence.
+| Framework | Versions | Styled with |
+| --- | --- | --- |
+| [Leptos](https://leptos.dev) | 0.8.14 or later in 0.8 | Tailwind CSS 4 |
+| [Dioxus](https://dioxuslabs.com) | 0.7.2 or later in 0.7 | Tailwind CSS 4 |
+| [GPUI](https://www.gpui.rs) | 0.3.0 | Rust, with no CSS |
+
+Projects in the 2021 and 2024 editions of Rust both work. Leptos and Dioxus need Rust 1.88, and GPUI needs 1.100.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `init` | Makes a project, or sets up the one you are in |
+| `add <item>` | Copies an item, with everything it needs |
+| `update` | Brings your items to the latest version, and keeps the files you changed |
+| `info` | Shows the versions, your items and whether an update exists |
+| `search <words>` | Finds an item by what it does |
+| `list` | Lists every item |
+| `view <item>` | Prints the source of an item |
+| `docs <item>` | Gives the address of its page |
+| `mcp init --client claude` | Connects Claude Code. `cursor`, `vscode` and `codex` work too |
+| `build`, `check` | Make a registry of your own, and verify it |
+
+`ndekoui <command> --help` shows the options, with examples.
+
+## Documentation
+
+- [Installation](https://rs.ndekocode.dev/docs/installation), with the supported versions
+- [Every command](https://rs.ndekocode.dev/docs/cli)
+- [Components](https://rs.ndekocode.dev/components), [blocks](https://rs.ndekocode.dev/blocks) and [templates](https://rs.ndekocode.dev/templates)
+- [Themes](https://rs.ndekocode.dev/themes), and [how to write your own](https://rs.ndekocode.dev/docs/theming)
+- [GPUI](https://rs.ndekocode.dev/docs/gpui)
+- [Registries of your own](https://rs.ndekocode.dev/docs/registry)
+- [AI editors, over MCP](https://rs.ndekocode.dev/docs/mcp)
+- [Changelog](https://rs.ndekocode.dev/docs/changelog)
+
+The licence is MIT.
