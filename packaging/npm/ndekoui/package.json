@@ -1,10 +1,11 @@
 {
   "name": "ndekoui",
   "version": "0.0.0",
-  "description": "Adds ndekoui components to a Leptos, Dioxus, GPUI or React project",
-  "keywords": ["leptos", "dioxus", "react", "ui", "components", "tailwindcss", "cli"],
+  "description": "UI components for Rust apps in Leptos, Dioxus and GPUI, and for React. Adds them to your project as source you own, and keeps them up to date.",
+  "keywords": ["rust", "leptos", "dioxus", "gpui", "tauri", "wasm", "react", "ui", "components", "component-library", "design-system", "tailwindcss", "registry", "mcp", "cli"],
   "license": "MIT",
   "homepage": "https://rs.ndekocode.dev",
+  "bugs": "https://github.com/NdekoCode/ndekoui-rs/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/NdekoCode/ndekoui-rs.git"
