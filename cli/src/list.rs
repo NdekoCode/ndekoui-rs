@@ -1,7 +1,7 @@
 use clap::Args;
 
 use crate::project;
-use crate::registry::Registry;
+use crate::registries;
 use crate::{ProjectOptions, RegistryOptions, counted};
 
 #[derive(Args)]
@@ -15,7 +15,7 @@ pub struct ListArgs {
 
 pub fn run(arguments: &ListArgs) -> Result<(), String> {
     let flavour = project::chosen_flavour(&arguments.project)?;
-    let registry = Registry::open(&arguments.registry.registry)?;
+    let registry = registries::chosen(&arguments.registry, &arguments.project, None)?;
     let index = registry.index(flavour)?;
 
     let count = counted(index.items.len(), "item", "items");

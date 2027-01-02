@@ -1,6 +1,7 @@
 mod add;
 mod crates;
 mod flavour;
+mod github;
 mod gpui;
 mod init;
 mod install;
@@ -9,8 +10,11 @@ mod list;
 mod mcp;
 mod modules;
 mod project;
+mod registries;
 mod registry;
 mod report;
+mod settings;
+mod source;
 mod tailwind;
 mod writes;
 
@@ -42,8 +46,8 @@ enum Command {
 
 #[derive(Args)]
 pub struct RegistryOptions {
-    /// Registry to read: its address, or a folder with one folder per flavour (`dist/r/rs` in ndekoui-rs)
-    #[arg(long, value_name = "ADDRESS|PATH", default_value = registry::PUBLIC_ADDRESS)]
+    /// Registry to read: its address, a folder with one folder per flavour, a name from Cargo.toml such as @acme, or github:owner/repository
+    #[arg(long, value_name = "ADDRESS|PATH|NAME", default_value = registry::PUBLIC_ADDRESS)]
     pub registry: String,
 }
 

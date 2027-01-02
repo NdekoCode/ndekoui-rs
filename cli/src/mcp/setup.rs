@@ -15,6 +15,7 @@ use crate::flavour::Flavour;
 use crate::install;
 use crate::launcher;
 use crate::project::{MANIFEST, Project};
+use crate::registries;
 use crate::registry::Registry;
 use crate::tailwind::newline_of;
 use crate::{ProjectOptions, RegistryOptions};
@@ -146,7 +147,7 @@ fn server_for(arguments: &SetupArgs) -> Result<(PathBuf, Server), String> {
         return Ok((folder.clone(), server));
     }
     let project = Project::open(&arguments.project)?;
-    let registry = Registry::open(&arguments.registry.registry)?;
+    let registry = registries::chosen(&arguments.registry, &arguments.project, None)?;
     let words = server_arguments(arguments, &project, &registry);
     let server = Server {
         name: NAME,

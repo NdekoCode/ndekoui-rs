@@ -5,7 +5,8 @@ use crate::flavour::Flavour;
 use crate::gpui;
 use crate::install;
 use crate::project::Project;
-use crate::registry::{Item, Registry};
+use crate::registries::Registries;
+use crate::registry::Item;
 use crate::report;
 use crate::tailwind;
 use crate::writes;
@@ -41,9 +42,9 @@ pub fn run(arguments: &InitArgs) -> Result<(), String> {
     }
     let given = arguments.style.tailwind_input.as_deref();
     let input = tailwind::find(&project, given)?;
-    let registry = Registry::open(&arguments.registry.registry)?;
+    let mut registries = Registries::open(&arguments.registry, &arguments.project, &project)?;
     let names = [THEME.to_string()];
-    let mut items = registry.items_with_needs(project.flavour, &names)?;
+    let mut items = registries.items_with_needs(&names)?;
     for item in &mut items {
         check_theme(item)?;
         tailwind::place_beside(&input, item);
@@ -70,9 +71,9 @@ pub fn run(arguments: &InitArgs) -> Result<(), String> {
 }
 
 fn set_up_gpui(arguments: &InitArgs, project: &Project) -> Result<(), String> {
-    let registry = Registry::open(&arguments.registry.registry)?;
+    let mut registries = Registries::open(&arguments.registry, &arguments.project, project)?;
     let names = [THEME.to_string()];
-    let items = registry.items_with_needs(project.flavour, &names)?;
+    let items = registries.items_with_needs(&names)?;
     for item in &items {
         check_theme(item)?;
     }

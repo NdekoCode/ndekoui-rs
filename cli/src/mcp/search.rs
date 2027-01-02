@@ -100,8 +100,8 @@ struct Ranked<'a> {
     score: u32,
 }
 
-struct Found<'a> {
-    entries: Vec<&'a Entry>,
+pub struct Found<'a> {
+    pub entries: Vec<&'a Entry>,
     is_partial: bool,
 }
 
@@ -154,7 +154,7 @@ fn is_of_kind(entry: &Entry, kind: Option<ItemKind>) -> bool {
 
 // NOTE: keeps the items with the most words of the query, which are the items
 // with all of them when there are some.
-fn found<'a>(entries: &[&'a Entry], query: &str) -> Found<'a> {
+pub fn found<'a>(entries: &[&'a Entry], query: &str) -> Found<'a> {
     let query = Query::of(query);
     let mut most_matched = 1;
     let mut ranked = Vec::new();

@@ -45,7 +45,7 @@ pub fn chosen_flavour(options: &ProjectOptions) -> Result<Flavour, String> {
     Ok(project.flavour)
 }
 
-fn manifest_path(options: &ProjectOptions, start: Option<&Path>) -> Result<PathBuf, String> {
+pub fn manifest_path(options: &ProjectOptions, start: Option<&Path>) -> Result<PathBuf, String> {
     if let Some(path) = &options.manifest_path {
         return Ok(path.clone());
     }

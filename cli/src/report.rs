@@ -3,6 +3,7 @@ use crate::crates::{CRATES_REPOSITORY, CrateAction, ManifestPlan};
 use crate::gpui::Setup;
 use crate::install::{Action, Step};
 use crate::modules::ModulePlan;
+use crate::registry::Item;
 use crate::tailwind::{Input, Wiring};
 
 pub fn print_steps(steps: &[Step]) {
@@ -13,6 +14,29 @@ pub fn print_steps(steps: &[Step]) {
     for step in steps {
         let label = step.action.label();
         println!("  {label:<7}  {:<widest$}  {}", step.target, step.item);
+    }
+}
+
+/// The items that do not come from ndekoui, each with its registry.
+pub fn origins(items: &[Item]) -> Vec<String> {
+    let mut lines = Vec::new();
+    for item in items {
+        if let Some(origin) = &item.origin {
+            let line = format!("{} from {origin}", item.name);
+            lines.push(line);
+        }
+    }
+    lines
+}
+
+pub fn print_origins(origins: &[String]) {
+    let has_origins = !origins.is_empty();
+    if !has_origins {
+        return;
+    }
+    println!("Not from ndekoui, so read their code before you run it:");
+    for origin in origins {
+        println!("  {origin}");
     }
 }
 

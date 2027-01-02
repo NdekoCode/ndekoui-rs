@@ -6,7 +6,8 @@ use crate::gpui;
 use crate::install;
 use crate::modules;
 use crate::project::Project;
-use crate::registry::{Item, Registry};
+use crate::registries::Registries;
+use crate::registry::Item;
 use crate::report;
 use crate::tailwind;
 use crate::writes;
@@ -40,8 +41,8 @@ pub struct AddArgs {
 
 pub fn run(arguments: &AddArgs) -> Result<(), String> {
     let project = Project::open(&arguments.project)?;
-    let registry = Registry::open(&arguments.registry.registry)?;
-    let mut items = registry.items_with_needs(project.flavour, &arguments.items)?;
+    let mut registries = Registries::open(&arguments.registry, &arguments.project, &project)?;
+    let mut items = registries.items_with_needs(&arguments.items)?;
     for item in &items {
         check_supported(item)?;
     }
@@ -55,6 +56,7 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
         let calls = gpui::plan(&project, &items, &arguments.items)?;
         setup = Some(calls);
     }
+    let origins = report::origins(&items);
     let steps = install::plan(&project.root, items, arguments.overwrite)?;
     let modules = modules::plan(&project.root, &steps)?;
 
@@ -66,6 +68,7 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
         println!("Adding to the {flavour} project in {place}:");
     }
     report::print_steps(&steps);
+    report::print_origins(&origins);
     report::print_kept_note(&steps);
     if let Some(styling) = &styling {
         report::print_wiring(&styling.input, &styling.wiring);

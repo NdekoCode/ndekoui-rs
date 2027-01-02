@@ -14,6 +14,7 @@ const BASE_THEME: &str = "theme";
 const BASE_PRESET: &str = "rust";
 const PRESET_PREFIX: &str = "theme-";
 const PRESET_OPENING: &str = "Theme::preset(\"";
+const OWN_PREFIX: &str = "@ndeko/";
 const QUOTE: char = '"';
 const START_CALL: &str = "gpui_base::init(";
 const THEME_CALL: &str = "Theme::apply(";
@@ -110,14 +111,21 @@ fn entry_file(project: &Project) -> String {
 
 fn asked_preset(items: &[Item], asked: &[String]) -> Option<String> {
     let mut preset = None;
-    for name in asked {
-        let item = items.iter().find(|item| item.name == *name);
-        let is_theme = item.is_some_and(|item| item.item_type == THEME_TYPE);
+    for written in asked {
+        let name = written.strip_prefix(OWN_PREFIX).unwrap_or(written);
+        let item = items.iter().find(|item| item.name == name);
+        let is_theme = item.is_some_and(is_own_theme);
         if is_theme {
             preset = Some(preset_of(name));
         }
     }
     preset
+}
+
+fn is_own_theme(item: &Item) -> bool {
+    let is_theme = item.item_type == THEME_TYPE;
+    let is_own = item.origin.is_none();
+    is_theme && is_own
 }
 
 pub fn preset_of(theme: &str) -> String {

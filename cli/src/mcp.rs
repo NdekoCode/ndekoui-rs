@@ -23,9 +23,11 @@ use tokio::runtime::Builder;
 use crate::flavour::Flavour;
 use crate::launcher;
 use crate::project::Project;
-use crate::registry::Registry;
+use crate::registries;
+use crate::registry::{Index, Registry};
 use crate::{ProjectOptions, RegistryOptions};
 use catalogue::Catalogue;
+pub use catalogue::Entry;
 use server::Server;
 
 const EDITOR_PROJECT_VARIABLE: &str = "CLAUDE_PROJECT_DIR";
@@ -63,7 +65,8 @@ pub fn run(arguments: &McpArgs) -> Result<(), String> {
     if let Some(McpAction::Init(options)) = &arguments.action {
         return setup::run(options);
     }
-    let registry = Registry::open(&arguments.registry.registry)?;
+    let start = editor_project_folder();
+    let registry = registries::chosen(&arguments.registry, &arguments.project, start.as_deref())?;
     let frameworks = Frameworks::find(&arguments.project);
     let sources = Sources {
         registry,
@@ -89,6 +92,18 @@ async fn serve(server: Server) -> Result<(), String> {
         .await
         .map_err(|error| format!("The MCP server stopped: {error}"))?;
     Ok(())
+}
+
+pub fn catalogue_of(flavour: Flavour, index: Index) -> Catalogue {
+    Catalogue::of(flavour, index)
+}
+
+/// The entries that match the words, the best first, and how many there are.
+pub fn matching<'a>(entries: &'a [Entry], words: &str) -> (Vec<&'a Entry>, usize) {
+    let entries: Vec<&Entry> = entries.iter().collect();
+    let found = search::found(&entries, words);
+    let total = found.entries.len();
+    (found.entries, total)
 }
 
 impl Sources {
