@@ -753,7 +753,7 @@ pub static PAGES: &[DocsPage] = &[
                 ),
             ]),
             Block::Code {
-                code: "[dependencies]\nndekoui-leptos = { git = \"https://github.com/NdekoCode/ndekoui-rs\", tag = \"v0.2.2\" }",
+                code: "[dependencies]\nndekoui-leptos = { git = \"https://github.com/NdekoCode/ndekoui-rs\", tag = \"v0.2.3\" }",
                 language: "toml",
                 class: "",
             },

@@ -17,7 +17,7 @@ It takes the nearest `Cargo.toml` that names one of the three frameworks, from t
 An item that needs a crate adds one line to `[dependencies]`. ndekoui's own crates come from its repository, at the tag of the version the item was written for:
 
 <CodeBlock code={`[dependencies]
-ndekoui-leptos = { git = "https://github.com/NdekoCode/ndekoui-rs", tag = "v0.2.2" }`} lang='toml' />
+ndekoui-leptos = { git = "https://github.com/NdekoCode/ndekoui-rs", tag = "v0.2.3" }`} lang='toml' />
 
 A crate you already have is never changed. When its version is not the one the item names, the command says so and leaves your line alone. If your dependencies are in alphabetical order, they stay in order.
 
