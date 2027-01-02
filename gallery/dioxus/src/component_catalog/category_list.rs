@@ -37,7 +37,7 @@ const isInView = (link) => {
   return fitsAcross && fitsDown;
 };
 const showOpenLink = () => {
-  const link = list.querySelector("[aria-current]");
+  const link = list.querySelector("[aria-current=page]");
   if (link === null || isInView(link)) {
     return;
   }

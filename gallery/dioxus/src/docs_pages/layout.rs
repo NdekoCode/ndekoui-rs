@@ -26,7 +26,7 @@ fn PageSide(page: &'static DocsPage) -> Element {
     };
     rsx! {
         div { class: "hidden w-[12.5rem] shrink-0 self-stretch pt-8 lg:block lg:pt-12",
-            CatalogRail { current_slug: category.slug }
+            CatalogRail { current_slug: category.slug, current_motion: page.slug }
         }
     }
 }

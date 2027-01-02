@@ -25,17 +25,17 @@ fn GuideSide(slug: &'static str) -> impl IntoView {
 }
 
 #[component]
-fn CatalogSide(category: &'static MotionCategory) -> impl IntoView {
+fn CatalogSide(category: &'static MotionCategory, slug: &'static str) -> impl IntoView {
     view! {
         <div class="hidden w-[12.5rem] shrink-0 self-stretch pt-8 lg:block lg:pt-12">
-            <CatalogRail current_slug=category.slug />
+            <CatalogRail current_slug=category.slug current_motion=slug />
         </div>
     }
 }
 
 fn side_of(page: &'static DocsPage) -> AnyView {
     match motion_category_of(page.slug) {
-        Some(category) => view! { <CatalogSide category /> }.into_any(),
+        Some(category) => view! { <CatalogSide category slug=page.slug /> }.into_any(),
         None => view! { <GuideSide slug=page.slug /> }.into_any(),
     }
 }
