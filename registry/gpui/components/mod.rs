@@ -49,3 +49,4 @@ pub mod navbar;
 pub mod notes;
 pub mod notification;
 pub mod number_field;
+pub mod pagination;
