@@ -13,7 +13,7 @@ This starter has not been run on Windows or Linux yet.
 
 ## Files
 
-- `src/main.rs`: the app. It starts `gpui_base`, applies the theme, follows the system's light or dark setting, and wraps the view in `Root`, which the keyboard and the dialogs need.
+- `src/main.rs`: the app. It starts `gpui_base`, applies the theme, follows the system's light or dark setting, and wraps the view in `Root`, which the keyboard and the dialogs need. The view ends with `window_layers()`, which speaks to screen readers. `PublicFiles` reads the pictures that some items bring into `public`, in this project: to send the app to someone else, put that folder in the app and give its new place.
 - `Cargo.toml`: GPUI and the crates the items use, each at the version they were written for.
 
 `ndekoui add theme-indigo` changes the preset named in `src/main.rs`. The other presets are in `ndekoui list`.

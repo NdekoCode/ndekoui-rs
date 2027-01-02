@@ -1,10 +1,12 @@
 use gpui::prelude::*;
-use gpui::{App, Context, FontWeight, Window, WindowAppearance, WindowOptions, div, px};
+use gpui::{App, Context, FontWeight, Window, WindowAppearance, WindowOptions, div, px, relative};
 use gpui_base::{Button, Root};
 use ndekoui_gpui::theme::{FONT, Theme, theme};
+use ndekoui_gpui::{PublicFiles, window_layers};
 
 fn main() {
-    gpui_platform::application().run(open);
+    let pictures = PublicFiles::new(concat!(env!("CARGO_MANIFEST_DIR"), "/public"));
+    gpui_platform::application().with_assets(pictures).run(open);
 }
 
 fn open(cx: &mut App) {
@@ -75,11 +77,13 @@ impl Render for Home {
             .gap_2()
             .p_6()
             .font_family(FONT)
+            .line_height(relative(1.5))
             .text_center()
             .bg(theme.background)
             .text_color(theme.foreground)
             .child(title)
             .child(hint)
             .child(div().pt_4().child(button))
+            .child(window_layers())
     }
 }
