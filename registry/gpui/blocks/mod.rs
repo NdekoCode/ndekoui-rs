@@ -19,4 +19,5 @@ pub mod ctas;
 pub mod dashboards;
 pub mod docs;
 pub mod empty_states;
+pub mod error_pages;
 pub mod pricing;
