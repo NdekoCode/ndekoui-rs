@@ -199,7 +199,12 @@ impl Presence {
         let look = motion.style(&current);
         let pin = self.pin.get_untracked();
         let style = with_pin(look, pin.as_ref());
-        let _ = element.set_attribute(STYLE, &style);
+        // Written again only when it changed: the item may add its own declarations beside the look.
+        let written = element.get_attribute(STYLE).unwrap_or_default();
+        let is_painted = written.contains(&style);
+        if !is_painted {
+            let _ = element.set_attribute(STYLE, &style);
+        }
         let properties = motion.moving_properties(&current);
         date_transitions(&element, &properties, start)
     }
