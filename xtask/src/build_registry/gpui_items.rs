@@ -9,12 +9,19 @@ use super::code_items::{
     check_outside_crates, crate_identifier, files_name_crate, reached_parts, shared_file,
 };
 use super::imported_needs::{imported_modules, module_owners};
-use super::{CrateNeed, Flavour, Item, ItemFile, PLAIN_FILE_TYPE, pretty_json, sha256_hex};
+use super::{
+    CrateNeed, Flavour, Item, ItemFile, PLAIN_FILE_TYPE, PLAIN_FILES_FOLDER, pretty_json,
+    sha256_hex,
+};
 
 const MANIFEST: &str = "gpui/Cargo.toml";
 const TWIN_FOLDER: &str = "registry/dioxus/";
 const FOLDER: &str = "registry/gpui/";
 const PLATFORM: &str = "gpui_platform";
+const ONLY_GPUI_PICTURES: [&str; 2] = [
+    "public/images/crop-placeholder.svg",
+    "public/images/crop-placeholder-dark.svg",
+];
 const OUTSIDE_CRATES: [&str; 3] = ["gpui", "gpui-base", PLATFORM];
 // NOTE: The first two are for macOS, the last two for Linux. Each does nothing elsewhere.
 const PLATFORM_FEATURES: [&str; 4] = ["font-kit", "runtime_shaders", "wayland", "x11"];
@@ -136,6 +143,8 @@ pub(super) fn items(
 
 fn written_item(workspace: &Path, twin: &Item) -> Result<Option<Item>, String> {
     let mut files = Vec::new();
+    let name = &twin.info.name;
+    let has_own_file = twin.files.iter().any(|file| is_own_file(name, file));
     for twin_file in &twin.files {
         let is_plain = twin_file.file_type == PLAIN_FILE_TYPE;
         if is_plain {
@@ -143,18 +152,56 @@ fn written_item(workspace: &Path, twin: &Item) -> Result<Option<Item>, String> {
             continue;
         }
         let file = written_file(workspace, twin_file)?;
-        let Some(file) = file else {
+        if let Some(file) = file {
+            files.push(file);
+            continue;
+        }
+        // GPUI's runtime does the work of some parts: only the item's own file has to be there.
+        let is_part = has_own_file && !is_own_file(name, twin_file);
+        if !is_part {
             return Ok(None);
-        };
-        files.push(file);
+        }
     }
     let parts = reached_parts(workspace, Flavour::Gpui, &twin.info.name, &files)?;
     files.extend(parts);
+    let pictures = only_gpui_pictures(workspace, &files)?;
+    files.extend(pictures);
     Ok(Some(Item {
         info: twin.info.clone(),
         files,
         crates: Vec::new(),
     }))
+}
+
+/// The web items draw these pictures in the page, so no item of theirs brings them.
+fn only_gpui_pictures(workspace: &Path, files: &[ItemFile]) -> Result<Vec<ItemFile>, String> {
+    let mut pictures = Vec::new();
+    for target in ONLY_GPUI_PICTURES {
+        let name = target.trim_start_matches("public/");
+        let is_named = files.iter().any(|file| file.content.contains(name));
+        if !is_named {
+            continue;
+        }
+        let path = format!("{PLAIN_FILES_FOLDER}/{target}");
+        let content = fs::read_to_string(workspace.join(&path))
+            .map_err(|error| format!("Cannot read {path} as text: {error}"))?;
+        pictures.push(ItemFile {
+            sha256: sha256_hex(content.as_bytes()),
+            path,
+            file_type: PLAIN_FILE_TYPE.to_string(),
+            target: target.to_string(),
+            content,
+        });
+    }
+    Ok(pictures)
+}
+
+/// `heroes_13/mod.rs` for `heroes-13`, `answer_01.rs` for `answer-01`.
+fn is_own_file(name: &str, file: &ItemFile) -> bool {
+    let module = name.replace('-', "_");
+    let as_file = format!("/{module}.rs");
+    let as_folder = format!("/{module}/mod.rs");
+    file.path.ends_with(&as_file) || file.path.ends_with(&as_folder)
 }
 
 fn written_file(workspace: &Path, twin: &ItemFile) -> Result<Option<ItemFile>, String> {
