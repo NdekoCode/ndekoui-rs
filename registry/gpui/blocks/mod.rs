@@ -37,3 +37,4 @@ pub mod page_headers;
 pub mod pricing;
 pub mod search;
 pub mod settings;
+pub mod stats;
