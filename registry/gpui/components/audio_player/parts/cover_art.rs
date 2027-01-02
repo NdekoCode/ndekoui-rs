@@ -1,5 +1,9 @@
+use ndekoui_gpui::photos::photo_of;
 use ndekoui_gpui::prelude::*;
 use ndekoui_gpui::{html, paint};
+
+/// The part that shows a song as a picture, when the app gives one.
+const PART: &str = "cover-art";
 
 fn frame_look() -> Look {
     Look::new()
@@ -196,6 +200,12 @@ impl RenderOnce for CoverArt {
         let Self { cover, look, .. } = self;
 
         let extra = look.unwrap_or_default();
+        if let Some(photo) = photo_of(PART, cover.name()) {
+            let pictured = frame_look().picture(photo);
+            return html::tag()
+                .look(cn([pictured, extra]))
+                .data("aria-hidden", true);
+        }
         html::tag()
             .look(cn([frame_look(), extra]))
             .data("aria-hidden", true)
