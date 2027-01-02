@@ -2,6 +2,7 @@ export const EVERY_PAGE = '*';
 
 // The title is given for a page that ndekoui does not have.
 export const OWN_PAGES = {
+  'why-rust': { file: 'why-rust.mdx', title: 'Why Rust' },
   installation: { file: 'installation.mdx' },
   theming: { file: 'theming.mdx', title: 'Theming' },
   cli: { file: 'cli.mdx', title: 'CLI' },

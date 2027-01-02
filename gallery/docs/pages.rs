@@ -19,6 +19,12 @@ pub static NAVIGATION: &[NavGroup] = &[
                 is_updated: false,
             },
             NavItem {
+                name: "Why Rust",
+                slug: "why-rust",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
                 name: "Theming",
                 slug: "theming",
                 is_new: true,
@@ -604,6 +610,131 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text(
                 "ndekoui is open-source. Contributions are welcome to expand and improve the collection.",
             )]),
+        ],
+    },
+    DocsPage {
+        slug: "why-rust",
+        title: "Why Rust - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "why-rust",
+                label: "Why Rust",
+                children: &[Inline::Text("Why Rust")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "ndekoui exists twice: in React, and in Rust for Leptos, Dioxus and GPUI. The two look and move the same. Pick by the app you are building, and this page helps you decide.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "choose-rust",
+                label: "Choose Rust",
+                children: &[Inline::Text("Choose Rust")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Strong(&[Inline::Text("Your server is already in Rust.")]),
+                    Inline::Text(
+                        " The page and the server share the same types, so a field you rename breaks the build instead of the page.",
+                    ),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text(
+                        "You want the compiler to read your interface too.",
+                    )]),
+                    Inline::Text(
+                        " A missing prop, a wrong variant or a value used after it moved stops at ",
+                    ),
+                    Inline::Code("cargo check"),
+                    Inline::Text("."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("You ship more than a website.")]),
+                    Inline::Text(
+                        " Leptos goes to the desktop and to phones through Tauri, Dioxus has its own web, desktop and mobile apps, and GPUI draws native desktop windows with no browser.",
+                    ),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("You want one toolchain.")]),
+                    Inline::Text(
+                        " Cargo builds the whole app. The items pull no npm package into your project.",
+                    ),
+                ],
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "choose-react-instead",
+                label: "Choose React instead",
+                children: &[Inline::Text("Choose React instead")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Strong(&[Inline::Text("Your app is in React today.")]),
+                    Inline::Text(" Rewriting it to change its buttons is not worth it."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("You count on npm.")]),
+                    Inline::Text(
+                        " Editors, maps, payment forms and analytics come to React first, and many never come to Rust.",
+                    ),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Your team writes TypeScript.")]),
+                    Inline::Text(" Learning Rust while shipping a product slows both down."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("You want changes on screen at once.")]),
+                    Inline::Text(
+                        " A Rust project compiles after each edit, and a large one takes longer than a React one.",
+                    ),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("The first visit is all that counts.")]),
+                    Inline::Text(
+                        " An interface in Rust sends a WebAssembly file before it reacts, which suits an app better than a page people open once.",
+                    ),
+                ],
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("The React edition is at "),
+                Inline::Link {
+                    href: "https://ui.ndekocode.dev",
+                    children: &[Inline::Text("ui.ndekocode.dev")],
+                },
+                Inline::Text(", with the same names for the same items."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "choose-between-the-three",
+                label: "Choose between the three",
+                children: &[Inline::Text("Choose between the three")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Strong(&[Inline::Text("Leptos")]),
+                    Inline::Text(" for websites and web apps, with pages drawn on the server."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Dioxus")]),
+                    Inline::Text(" for one app on the web, the desktop and phones."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("GPUI")]),
+                    Inline::Text(" for a native desktop app. It is the youngest of the three."),
+                ],
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("The "),
+                Inline::Link {
+                    href: "/docs/installation",
+                    children: &[Inline::Text("installation page")],
+                },
+                Inline::Text(" lists the versions each one works with."),
+            ]),
         ],
     },
     DocsPage {
@@ -11095,6 +11226,37 @@ pub static PAGES: &[DocsPage] = &[
                     Inline::Text(" to see what would be written first."),
                 ]),
             ]),
+            Block::Heading {
+                level: 2,
+                id: "supported-versions",
+                label: "Supported versions",
+                children: &[Inline::Text("Supported versions")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Strong(&[Inline::Text("Leptos 0.8")]),
+                    Inline::Text(", checked with 0.8.24."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Dioxus 0.7")]),
+                    Inline::Text(", checked with 0.7.10."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("GPUI 0.3.0")]),
+                    Inline::Text(", the exact version the items name."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Tailwind CSS 4")]),
+                    Inline::Text(" for Leptos and Dioxus, checked with 4.3.4."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Rust 1.88")]),
+                    Inline::Text(" or later."),
+                ],
+            ]),
+            Block::Paragraph(&[Inline::Text(
+                "Leptos 0.9 and Dioxus 0.8 are still pre-releases, and the items do not compile with them as they are. We tried both, with 0.9.0-rc2 and 0.8.0-alpha.4. Leptos needs small changes, Dioxus a few more, and they will land once those versions are stable.",
+            )]),
             Block::Heading {
                 level: 2,
                 id: "connect-tailwind",

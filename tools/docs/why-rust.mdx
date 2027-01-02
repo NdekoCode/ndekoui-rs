@@ -1,0 +1,28 @@
+# Why Rust
+
+ndekoui exists twice: in React, and in Rust for Leptos, Dioxus and GPUI. The two look and move the same. Pick by the app you are building, and this page helps you decide.
+
+## Choose Rust
+
+- **Your server is already in Rust.** The page and the server share the same types, so a field you rename breaks the build instead of the page.
+- **You want the compiler to read your interface too.** A missing prop, a wrong variant or a value used after it moved stops at `cargo check`.
+- **You ship more than a website.** Leptos goes to the desktop and to phones through Tauri, Dioxus has its own web, desktop and mobile apps, and GPUI draws native desktop windows with no browser.
+- **You want one toolchain.** Cargo builds the whole app. The items pull no npm package into your project.
+
+## Choose React instead
+
+- **Your app is in React today.** Rewriting it to change its buttons is not worth it.
+- **You count on npm.** Editors, maps, payment forms and analytics come to React first, and many never come to Rust.
+- **Your team writes TypeScript.** Learning Rust while shipping a product slows both down.
+- **You want changes on screen at once.** A Rust project compiles after each edit, and a large one takes longer than a React one.
+- **The first visit is all that counts.** An interface in Rust sends a WebAssembly file before it reacts, which suits an app better than a page people open once.
+
+The React edition is at [ui.ndekocode.dev](https://ui.ndekocode.dev), with the same names for the same items.
+
+## Choose between the three
+
+- **Leptos** for websites and web apps, with pages drawn on the server.
+- **Dioxus** for one app on the web, the desktop and phones.
+- **GPUI** for a native desktop app. It is the youngest of the three.
+
+The [installation page](/docs/installation) lists the versions each one works with.

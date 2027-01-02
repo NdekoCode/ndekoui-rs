@@ -30,6 +30,16 @@ A file you have edited stays as it is, and the command says so. Add `--overwrite
 
 </Steps>
 
+## Supported versions
+
+- **Leptos 0.8**, checked with 0.8.24.
+- **Dioxus 0.7**, checked with 0.7.10.
+- **GPUI 0.3.0**, the exact version the items name.
+- **Tailwind CSS 4** for Leptos and Dioxus, checked with 4.3.4.
+- **Rust 1.88** or later.
+
+Leptos 0.9 and Dioxus 0.8 are still pre-releases, and the items do not compile with them as they are. We tried both, with 0.9.0-rc2 and 0.8.0-alpha.4. Leptos needs small changes, Dioxus a few more, and they will land once those versions are stable.
+
 ## Connect Tailwind
 
 `ndekoui init` looks for the Tailwind input your build tool names, and creates the file when it is missing. Each tool names it in its own place. If your project uses Tailwind CSS 4 already, there is nothing to do here.
