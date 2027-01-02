@@ -9,4 +9,4 @@ publish = false
 gpui = "=0.3.0"
 gpui-base = "=1.2.0"
 gpui_platform = { version = "=0.3.0", features = ["font-kit", "runtime_shaders", "wayland", "x11"] }
-ndekoui-gpui = { git = "https://github.com/NdekoCode/ndekoui-rs", tag = "v0.2.2" }
+ndekoui-gpui = { git = "https://github.com/NdekoCode/ndekoui-rs", tag = "v0.2.3" }
