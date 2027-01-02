@@ -3,7 +3,8 @@
 //
 //   node tools/docs/convert.mjs [--verbose]
 //
-// It reads each `page.mdx` of ndekoui's `app/docs` and its navigation, and
+// It reads each guide (`page.mdx`) and each animated component (`content.mdx`)
+// of ndekoui's `app/docs`, with its navigation, and
 // writes `gallery/docs/pages.rs`. ndekoui's checkout is found as
 // `tools/translate/paths.mjs` finds it. Texts come from ndekoui, corrected by
 // `overrides.mjs` where Rust differs. The tables of props come from the
@@ -30,6 +31,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROP_DOCS = JSON.parse(fs.readFileSync(path.join(HERE, 'prop-docs.json'), 'utf8'));
 const DOCS = path.join(NDEKOUI, 'app/docs');
 const OUTPUT = path.join(REPO, 'gallery/docs/pages.rs');
+const TEXT_FILES = ['page.mdx', 'content.mdx'];
 const DOCS_ROUTE = '/docs';
 const TITLE_SUFFIX = ' - ndekoui';
 const MOTION_ITEM_PREFIX = 'motion-';
@@ -509,12 +511,17 @@ function metadataTitleOf(text, slug) {
   return match[1];
 }
 
+function textFileOf(slug) {
+  const files = TEXT_FILES.map((name) => path.join(DOCS, slug, name));
+  return files.find((file) => fs.existsSync(file));
+}
+
 function sourceOf(slug) {
   const ownPage = OWN_PAGES[slug];
   if (ownPage?.title !== undefined) {
     return { title: ownPage.title, source: fs.readFileSync(path.join(HERE, ownPage.file), 'utf8') };
   }
-  const original = fs.readFileSync(path.join(DOCS, slug, 'page.mdx'), 'utf8');
+  const original = fs.readFileSync(textFileOf(slug), 'utf8');
   const title = metadataTitleOf(original, slug);
   if (ownPage === undefined) {
     return { title, source: original };
@@ -568,9 +575,9 @@ function pageSlugs() {
   const entries = fs.readdirSync(DOCS, { withFileTypes: true });
   const folders = entries.filter((entry) => entry.isDirectory());
   const names = folders.map((entry) => entry.name).sort();
-  const pages = names.filter((name) => fs.existsSync(path.join(DOCS, name, 'page.mdx')));
+  const pages = names.filter((name) => textFileOf(name) !== undefined);
   const added = addedPages().map(([slug]) => slug);
-  return ['', ...added, ...pages];
+  return [...added, ...pages];
 }
 
 function slugOf(href) {
@@ -620,7 +627,7 @@ for (const slug of pageSlugs()) {
   try {
     pages.push(await convertPage(slug));
   } catch (error) {
-    throw new Error(`app/docs/${slug}/page.mdx: ${error.message}`, { cause: error });
+    throw new Error(`app/docs/${slug}: ${error.message}`, { cause: error });
   }
 }
 checkOverrides();

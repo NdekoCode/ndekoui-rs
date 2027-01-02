@@ -22,23 +22,6 @@ export const OVERRIDES = [
   { page: EVERY_PAGE, find: ' from motion for ', replace: ' for ' },
   { page: EVERY_PAGE, find: ' from framer-motion for ', replace: ' for ' },
 
-  {
-    page: '',
-    find: 'ndekoui offers a collection of reusable animated components built with Motion and Tailwind CSS.',
-    replace: 'ndekoui offers a collection of reusable animated components for Leptos and Dioxus, built with Tailwind CSS.',
-  },
-  {
-    page: '',
-    find: "All components are built with [Motion](https://motion.dev/) to ensure a solid foundation and showcase the library's capabilities.",
-    replace: 'The components play their motion with the browser, and their springs follow the curves that [Motion](https://motion.dev/) draws for the React edition of ndekoui.',
-  },
-  { page: '', find: '### Built around Motion', replace: '### Built around motion' },
-  {
-    page: '',
-    find: ' Open-source libraries such as [Motion Primitives](https://github.com/ibelick/motion-primitives) gave some of the starting ideas; the credits are in the repository.',
-    replace: '',
-  },
-
   { page: 'animated-background', find: "feedback is important.',", replace: 'feedback is important.' },
   { page: 'animated-beam', find: 'Renders a `<div>` and accepts a `ref`.', replace: 'Renders a `<div>`.' },
   { page: 'code-tree-viewer', find: 'Highlighting runs in the browser with Shiki, in light', replace: 'Highlighting runs in the browser, in light' },
