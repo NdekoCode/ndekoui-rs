@@ -1,5 +1,7 @@
 {
   const STORAGE_KEY = "framework";
+  const CHOICE_KEY = "code-framework";
+  const GPUI = "gpui";
   const builds = {
     leptos: {
       style: "/leptos/LEPTOS_VERSION/main.css",
@@ -13,9 +15,9 @@
     },
   };
 
-  const readStored = () => {
+  const readStored = (key) => {
     try {
-      return window.localStorage.getItem(STORAGE_KEY);
+      return window.localStorage.getItem(key);
     } catch (error) {
       return null;
     }
@@ -23,6 +25,11 @@
 
   const store = (framework) => {
     try {
+      if (framework === GPUI) {
+        window.localStorage.setItem(CHOICE_KEY, GPUI);
+        return;
+      }
+      window.localStorage.removeItem(CHOICE_KEY);
       window.localStorage.setItem(STORAGE_KEY, framework);
     } catch (error) {
     }
@@ -31,7 +38,7 @@
   const takeAsked = () => {
     const address = new URL(window.location.href);
     const asked = address.searchParams.get(STORAGE_KEY);
-    const isKnown = Object.hasOwn(builds, asked ?? "");
+    const isKnown = asked === GPUI || Object.hasOwn(builds, asked ?? "");
     if (!isKnown) {
       return null;
     }
@@ -89,8 +96,9 @@
       document.head.append(link);
     });
 
-  const chosen = takeAsked() ?? readStored();
-  const build = builds[chosen] ?? builds.leptos;
+  // GPUI draws no page of the site: it only changes the code that is shown.
+  const asked = takeAsked();
+  const build = builds[asked] ?? builds[readStored(STORAGE_KEY)] ?? builds.leptos;
   const styled = loadStyle(build.style);
   const loadedProgram = import(build.program);
   const binary = fetch(build.binary);
@@ -99,6 +107,19 @@
   const hidden = document.createElement("style");
   hidden.textContent = "#prerendered { visibility: hidden }";
   document.head.append(hidden);
+
+  const markChoice = () => {
+    if (readStored(CHOICE_KEY) !== GPUI) {
+      return;
+    }
+    const tabs = document.querySelectorAll(
+      '#prerendered [aria-label="Framework of the site"] [role=tab]',
+    );
+    for (const tab of tabs) {
+      const isGpui = tab.textContent.trim() === "GPUI";
+      tab.toggleAttribute("data-active", isGpui);
+    }
+  };
 
   // The file was written on a wide screen, where the tabs are wider.
   const placeIndicators = () => {
@@ -115,6 +136,7 @@
 
   const showPrerendered = async () => {
     await styled;
+    markChoice();
     placeIndicators();
     if (build === builds.leptos) {
       hidden.remove();

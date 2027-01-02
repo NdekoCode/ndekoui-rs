@@ -1,6 +1,8 @@
 use serde_json::Value;
 
 use super::frameworks::Framework;
+use crate::docs::motion_item_name_of;
+use crate::registry::{gpui_item_named, has_gpui_page};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum CodeSource {
@@ -14,7 +16,40 @@ pub struct CodeFile {
     pub source: String,
 }
 
+fn motion_item_in(file: &str) -> Option<String> {
+    let name = file.strip_prefix("core/")?;
+    let name = name.strip_suffix(".rs")?;
+    let slug = name.replace('_', "-");
+    Some(motion_item_name_of(&slug))
+}
+
+fn example_in(file: &str) -> Option<String> {
+    let path = file.strip_prefix("docs/")?;
+    let (_, name) = path.rsplit_once('/')?;
+    let name = name.strip_suffix(".rs")?;
+    Some(name.replace('_', "-"))
+}
+
 impl CodeSource {
+    // NOTE: The site keeps the GPUI examples, and the registry the GPUI items.
+    pub fn written_for(self, framework: Framework) -> Option<Self> {
+        if framework != Framework::Gpui {
+            return Some(self);
+        }
+        if let Self::Docs(file) = self {
+            let example = example_in(file);
+            let is_example = example.is_some_and(|name| has_gpui_page(&name));
+            if is_example {
+                return Some(self);
+            }
+        }
+        let item_name = match self {
+            Self::Item(name) => name.to_string(),
+            Self::Docs(file) => motion_item_in(file)?,
+        };
+        gpui_item_named(&item_name).map(Self::Item)
+    }
+
     pub fn address(self, framework: Framework) -> String {
         let folder = framework.slug();
         match self {

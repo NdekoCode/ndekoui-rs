@@ -390,7 +390,7 @@ pub const CLIENTS: &[Client] = &[
                 SERVERS_JSON,
             ),
             setting(
-                "A client that connects to an address needs no install. End it with the framework of your project, `leptos` or `dioxus`.",
+                "A client that connects to an address needs no install. End it with the framework of your project, `leptos`, `dioxus` or `gpui`.",
                 "Online server",
                 "json",
                 ADDRESS_JSON,
@@ -533,8 +533,8 @@ pub const QUESTIONS: &[Question] = &[
     },
     Question {
         id: "framework",
-        question: "How does it know whether I use Leptos or Dioxus?",
-        answer: "On your machine, it reads the Cargo.toml of the project it starts in. Online, it reads the end of its address, ?framework=leptos or ?framework=dioxus. Every tool that reads the registry also takes the framework, so your agent can ask for the other one.",
+        question: "How does it know whether I use Leptos, Dioxus or GPUI?",
+        answer: "On your machine, it reads the Cargo.toml of the project it starts in. Online, it reads the end of its address, ?framework=leptos, ?framework=dioxus or ?framework=gpui. Every tool that reads the registry also takes the framework, so your agent can ask for another one.",
     },
     Question {
         id: "fresh",

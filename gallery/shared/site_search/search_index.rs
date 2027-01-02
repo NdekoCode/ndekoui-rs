@@ -26,7 +26,7 @@ struct GuidePage {
 
 const GUIDES_GROUP: &str = "Getting Started";
 
-const GUIDE_PAGES: [GuidePage; 2] = [
+const GUIDE_PAGES: [GuidePage; 3] = [
     GuidePage {
         name: "introduction",
         title: "Introduction",
@@ -38,6 +38,12 @@ const GUIDE_PAGES: [GuidePage; 2] = [
         title: "Installation",
         description: "How to install ndekoui in your project",
         href: "/docs/installation",
+    },
+    GuidePage {
+        name: "gpui",
+        title: "GPUI",
+        description: "How to use ndekoui in a GPUI app",
+        href: "/docs/gpui",
     },
 ];
 
