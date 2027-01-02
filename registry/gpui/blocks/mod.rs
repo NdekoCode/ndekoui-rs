@@ -18,4 +18,5 @@ pub mod crypto;
 pub mod ctas;
 pub mod dashboards;
 pub mod docs;
+pub mod empty_states;
 pub mod pricing;
