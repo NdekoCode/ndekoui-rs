@@ -1,0 +1,99 @@
+use ndekoui_gpui::prelude::*;
+
+use crate::components::core::accordion::{
+    Accordion, AccordionContent, AccordionItem, AccordionTrigger,
+};
+
+#[derive(Clone)]
+struct Item {
+    value: &'static str,
+    title: &'static str,
+    text: &'static str,
+}
+
+const ITEMS: [Item; 4] = [
+    Item {
+        value: "getting-started",
+        title: "Getting started",
+        text: "Create a workspace, invite two teammates and connect the calendar you already use. Tidewell copies your existing events in the background, so your first week is ready before you finish setting up your profile.",
+    },
+    Item {
+        value: "sharing-a-workspace",
+        title: "Sharing a workspace",
+        text: "Every member sees the boards they belong to and nothing else. Guests can comment on a single board without joining the workspace, and you can remove their access at any time from the members page.",
+    },
+    Item {
+        value: "billing-and-invoices",
+        title: "Billing and invoices",
+        text: "You are billed per active member at the start of each month. Invoices are emailed to the workspace owner and stay available in the billing settings, ready to download as PDF.",
+    },
+    Item {
+        value: "exporting-your-data",
+        title: "Exporting your data",
+        text: "Export boards, comments and attachments as a single archive from the workspace settings. Large workspaces take a few minutes; we email you a link when the archive is ready.",
+    },
+];
+
+pub struct AccordionBasic {
+    key: Key,
+}
+
+component!(AccordionBasic);
+ndekoui_gpui::default_new!(AccordionBasic);
+
+#[allow(dead_code)]
+impl AccordionBasic {
+    #[track_caller]
+    pub fn new() -> Self {
+        Self { key: Key::here() }
+    }
+}
+
+impl RenderOnce for AccordionBasic {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        Accordion::new()
+            .look(
+                Look::new()
+                    .children_look(|look| {
+                        look.not_last(|look| {
+                            look.border_b(theme().hairline).border_color(theme().border)
+                        })
+                    })
+                    .flex()
+                    .w_full()
+                    .flex_col(),
+            )
+            .children(ITEMS.into_iter().map(|item| {
+                AccordionItem::new()
+                    .key(item.value)
+                    .look(Look::new().py_2())
+                    .value(item.value)
+                    .child(
+                        AccordionTrigger::new()
+                            .look(
+                                Look::new()
+                                    .text_color(theme().foreground)
+                                    .w_full()
+                                    .py_0p5()
+                                    .text_left()
+                                    .text_sm()
+                                    .line_height(rems(1.25))
+                                    .font_weight(FontWeight::MEDIUM),
+                            )
+                            .child(item.title),
+                    )
+                    .child(
+                        AccordionContent::new().child(
+                            div()
+                                .look(
+                                    Look::new()
+                                        .text_color(theme().muted_foreground)
+                                        .pt_1()
+                                        .text_size(px(13.0)),
+                                )
+                                .child(item.text),
+                        ),
+                    )
+            }))
+    }
+}
