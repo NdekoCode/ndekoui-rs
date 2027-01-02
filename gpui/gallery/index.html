@@ -20,6 +20,22 @@
         font: 14px/20px system-ui, sans-serif;
         text-align: center;
       }
+
+      /* A program that comes at once shows no words. */
+      #waiting {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: GrayText;
+        animation: appear 150ms 400ms both;
+      }
+
+      @keyframes appear {
+        from {
+          opacity: 0;
+        }
+      }
     </style>
     <script type="module">
       // Shows `?item=<item>` with the theme chosen on the site. The items are cut in several
@@ -76,6 +92,15 @@
         document.body.replaceChildren(line);
       };
 
+      const endWaiting = (_, observer) => {
+        const isDrawn = document.querySelector("canvas") !== null;
+        if (isDrawn) {
+          document.getElementById("waiting")?.remove();
+          observer.disconnect();
+        }
+      };
+      new MutationObserver(endWaiting).observe(document.body, { childList: true });
+
       const show = async () => {
         const response = await fetch(`${FOLDER}/pages.json`);
         const programs = await response.json();
@@ -93,5 +118,7 @@
       show().catch(() => say("The GPUI page did not load. Reload to try again."));
     </script>
   </head>
-  <body></body>
+  <body>
+    <p id="waiting" role="status">Loading the GPUI preview</p>
+  </body>
 </html>
