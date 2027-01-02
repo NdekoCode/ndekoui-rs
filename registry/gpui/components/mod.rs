@@ -46,3 +46,4 @@ pub mod loading;
 pub mod menubar;
 pub mod modal;
 pub mod navbar;
+pub mod notes;
