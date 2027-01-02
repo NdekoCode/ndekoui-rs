@@ -1,6 +1,6 @@
 # CLI
 
-The `ndekoui` command sets a project up, adds items to it and connects AI editors. It is the same for Leptos, Dioxus and GPUI. [Installation](/docs/installation) shows how to get it.
+The `ndekoui` command sets a project up, finds and adds items, builds registries and connects AI editors. It is the same for Leptos, Dioxus and GPUI. [Installation](/docs/installation) shows how to get it.
 
 ## init
 
@@ -26,6 +26,8 @@ Copies one or more items, with the items they need, the `mod` lines and the crat
 | `--dry-run` | Shows what would be written, and writes nothing |
 | `--tailwind-input <PATH>` | Names the Tailwind input, from the project folder |
 
+An item can also come from another registry: `@acme/price-tag`, `acme/ui/price-tag` on GitHub, or a full address. [Namespaces](/docs/registry/namespace) explains each form.
+
 Before it writes, it checks that every file stays inside the project and matches the checksum the registry gives. Each file is then marked:
 
 - `create`: the project does not have it yet.
@@ -42,6 +44,40 @@ Lists the items of your framework, with their titles.
 Outside a project, name the framework:
 
 <Command line='ndekoui list --flavour leptos' />
+
+## search
+
+Finds items by what they do, the best match first.
+
+<Command line='ndekoui search date range picker' />
+
+`--limit <COUNT>` shows more than 20 items, up to 100.
+
+## view
+
+Prints an item: what it needs, then the source of each file.
+
+<Command line='ndekoui view button' />
+
+## build
+
+Makes a registry of your own from a `registry.json`.
+
+<Command line='ndekoui build' />
+
+| Option | What it does |
+| --- | --- |
+| `[FILE]` | The file to read, `registry.json` by default |
+| `--out <FOLDER>` | Where to write, `public/r` by default |
+| `--dry-run` | Checks the registry, and writes nothing |
+
+[Make a registry](/docs/registry/getting-started) goes through it step by step.
+
+## check
+
+Reads every item of a registry as an install would, and lists those that would fail.
+
+<Command line='ndekoui check --registry @acme' />
 
 ## mcp
 
@@ -65,11 +101,13 @@ The [MCP page](/mcp/connect) shows the setting for other editors.
 
 ## Options of every command
 
+`build` only has its own.
+
 | Option | What it does |
 | --- | --- |
-| `--registry <ADDRESS or PATH>` | Reads another registry: an https address, or a folder on this machine |
+| `--registry <REGISTRY>` | Reads another registry: an https address, a folder, a name such as `@acme`, or `github:owner/repository` |
 | `--manifest-path <PATH>` | Names the project's `Cargo.toml`, when it is not the nearest one |
-| `--flavour <FLAVOUR>` | `leptos` or `dioxus`, when `Cargo.toml` names neither or both |
+| `--flavour <FLAVOUR>` | `leptos`, `dioxus` or `gpui`, when `Cargo.toml` names none or several |
 | `--help` | Lists the options of a command |
 
 ## In a React project
