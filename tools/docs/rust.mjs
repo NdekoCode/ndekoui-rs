@@ -74,6 +74,8 @@ function block(node) {
       return `Block::Source { file: ${text(node.file)} }`;
     case 'command':
       return `Block::Command { line: ${text(node.line)} }`;
+    case 'typeset':
+      return `Block::Typeset { html: ${text(node.html)} }`;
     case 'install':
       return `Block::Install { item: ${text(node.item)} }`;
     case 'tabs':

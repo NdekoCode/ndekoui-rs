@@ -165,6 +165,13 @@ fn block_view(context: PageContext, block: &'static Block) -> Element {
                 CommandTabs { line: *line, runner: context.runner }
             }
         },
+        Block::Typeset { html } => rsx! {
+            div { class: cn(&["not-prose my-5", TRAY]),
+                div { class: cn(&[TRAY_CELL, "p-6 sm:p-8"]),
+                    article { class: "typeset", dangerous_inner_html: *html }
+                }
+            }
+        },
         Block::Install { item } => rsx! {
             InstallationCli { item: *item, runner: context.runner }
         },

@@ -2,43 +2,490 @@
 
 use super::content::{Block, ByFlavour, DocsPage, Example, Inline, NavGroup, NavItem};
 
-pub static NAVIGATION: &[NavGroup] = &[NavGroup {
-    name: "Getting Started",
-    items: &[
-        NavItem {
-            name: "Introduction",
-            slug: "",
+pub static NAVIGATION: &[NavGroup] = &[
+    NavGroup {
+        name: "Getting Started",
+        items: &[
+            NavItem {
+                name: "Introduction",
+                slug: "",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Installation",
+                slug: "installation",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Why Rust",
+                slug: "why-rust",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Cargo.toml",
+                slug: "cargo-toml",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "CLI",
+                slug: "cli",
+                is_new: false,
+                is_updated: false,
+            },
+        ],
+    },
+    NavGroup {
+        name: "Guides",
+        items: &[
+            NavItem {
+                name: "Theming",
+                slug: "theming",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Dark mode",
+                slug: "dark-mode",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Typeset",
+                slug: "typeset",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Forms",
+                slug: "forms",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Server rendering",
+                slug: "server-rendering",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Desktop and mobile",
+                slug: "desktop-and-mobile",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Cargo workspaces",
+                slug: "workspaces",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "MCP server",
+                slug: "mcp",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Skills",
+                slug: "skills",
+                is_new: false,
+                is_updated: false,
+            },
+        ],
+    },
+    NavGroup {
+        name: "Registry",
+        items: &[
+            NavItem {
+                name: "Registry",
+                slug: "registry",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Make a registry",
+                slug: "registry/getting-started",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Namespaces",
+                slug: "registry/namespace",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Private registries",
+                slug: "registry/authentication",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "GitHub",
+                slug: "registry/github",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Dynamic search",
+                slug: "registry/dynamic-search",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "MCP",
+                slug: "registry/mcp",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Examples",
+                slug: "registry/examples",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Directory",
+                slug: "registry/registry-index",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Health",
+                slug: "registry/health",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Questions",
+                slug: "registry/faq",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "registry.json",
+                slug: "registry/registry-json",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "registry-item.json",
+                slug: "registry/registry-item-json",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "API reference",
+                slug: "registry/api-reference",
+                is_new: false,
+                is_updated: false,
+            },
+        ],
+    },
+    NavGroup {
+        name: "Project",
+        items: &[NavItem {
+            name: "Changelog",
+            slug: "changelog",
             is_new: false,
             is_updated: false,
-        },
-        NavItem {
-            name: "Installation",
-            slug: "installation",
-            is_new: false,
-            is_updated: false,
-        },
-        NavItem {
-            name: "Why Rust",
-            slug: "why-rust",
-            is_new: true,
-            is_updated: false,
-        },
-        NavItem {
-            name: "Theming",
-            slug: "theming",
-            is_new: true,
-            is_updated: false,
-        },
-        NavItem {
-            name: "CLI",
-            slug: "cli",
-            is_new: true,
-            is_updated: false,
-        },
-    ],
-}];
+        }],
+    },
+];
 
 pub static PAGES: &[DocsPage] = &[
+    DocsPage {
+        slug: "installation",
+        title: "Installation - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "ndekoui copies the Rust source of an item into your project, with the pieces it uses, and the files become your own code. It works with Leptos, Dioxus and GPUI. Leptos and Dioxus are styled with Tailwind CSS 4, GPUI in Rust.",
+            )]),
+            Block::Steps(&[
+                Block::Step {
+                    id: "get-the-command",
+                    label: "Get the command",
+                    children: &[Inline::Text("Get the command")],
+                },
+                Block::Paragraph(&[Inline::Text("With Cargo, once per machine:")]),
+                Block::Code {
+                    code: "cargo install ndekoui",
+                    language: "bash",
+                    class: "h-[52px]",
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "With Node.js, there is nothing to install: pick npx, pnpm, yarn or bun below, and it fetches the command when you run it. The npm package brings a program that is already built, so it starts without compiling.",
+                )]),
+                Block::Step {
+                    id: "set-the-project-up",
+                    label: "Set the project up",
+                    children: &[Inline::Text("Set the project up")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Run it in the folder of your project. It lays the theme beside your Tailwind input and adds the import: tokens for light and dark, the hairline utilities, the 3D materials and the reduced-motion switch.",
+                )]),
+                Block::Command {
+                    line: "ndekoui init",
+                },
+                Block::Paragraph(&[
+                    Inline::Text("It tells Leptos, Dioxus and GPUI apart by your "),
+                    Inline::Code("Cargo.toml"),
+                    Inline::Text("."),
+                ]),
+                Block::Step {
+                    id: "add-a-component",
+                    label: "Add a component",
+                    children: &[Inline::Text("Add a component")],
+                },
+                Block::Install {
+                    item: "motion-word-roll",
+                },
+                Block::Paragraph(&[
+                    Inline::Text("This adds the Word Roll component to "),
+                    Inline::Code("src/components/core"),
+                    Inline::Text(", with the items it uses. It also writes the "),
+                    Inline::Code("mod"),
+                    Inline::Text(" lines that declare the files, and the crates they need in "),
+                    Inline::Code("Cargo.toml"),
+                    Inline::Text(
+                        ". The icons come from those crates, so there is no icon package to install by hand.",
+                    ),
+                ]),
+                Block::Paragraph(&[
+                    Inline::Text(
+                        "A file you have edited stays as it is, and the command says so. Add ",
+                    ),
+                    Inline::Code("--overwrite"),
+                    Inline::Text(" to replace it, or "),
+                    Inline::Code("--dry-run"),
+                    Inline::Text(" to see what would be written first."),
+                ]),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "supported-versions",
+                label: "Supported versions",
+                children: &[Inline::Text("Supported versions")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Strong(&[Inline::Text("Leptos 0.8")]),
+                    Inline::Text(", checked with 0.8.24."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Dioxus 0.7")]),
+                    Inline::Text(", checked with 0.7.10."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("GPUI 0.3.0")]),
+                    Inline::Text(", the exact version the items name."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Tailwind CSS 4")]),
+                    Inline::Text(" for Leptos and Dioxus, checked with 4.3.4."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Rust 1.88")]),
+                    Inline::Text(" or later."),
+                ],
+            ]),
+            Block::Paragraph(&[Inline::Text(
+                "Leptos 0.9 and Dioxus 0.8 are still pre-releases, and the items do not compile with them as they are. We tried both, with 0.9.0-rc2 and 0.8.0-alpha.4. Leptos needs small changes, Dioxus a few more, and they will land once those versions are stable.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "connect-tailwind",
+                label: "Connect Tailwind",
+                children: &[Inline::Text("Connect Tailwind")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("ndekoui init"),
+                Inline::Text(
+                    " looks for the Tailwind input your build tool names, and creates the file when it is missing. Each tool names it in its own place. If your project uses Tailwind CSS 4 already, there is nothing to do here.",
+                ),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "leptos-with-trunk",
+                label: "Leptos with Trunk",
+                children: &[Inline::Text("Leptos with Trunk")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Add the stylesheet to the "),
+                Inline::Code("head"),
+                Inline::Text(" of "),
+                Inline::Code("index.html"),
+                Inline::Text(":"),
+            ]),
+            Block::Code {
+                code: "<link data-trunk rel=\"tailwind-css\" href=\"style/main.css\" />",
+                language: "html",
+                class: "h-[52px]",
+            },
+            Block::Paragraph(&[
+                Inline::Text("The "),
+                Inline::Link {
+                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-csr",
+                    children: &[Inline::Text("leptos-csr starter")],
+                },
+                Inline::Text(" is a whole project set up this way."),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "leptos-with-cargo-leptos",
+                label: "Leptos with cargo-leptos",
+                children: &[Inline::Text("Leptos with cargo-leptos")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Name the input in "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(":"),
+            ]),
+            Block::Code {
+                code: "[package.metadata.leptos]\ntailwind-input-file = \"style/main.css\"",
+                language: "toml",
+                class: "",
+            },
+            Block::Paragraph(&[
+                Inline::Text("The "),
+                Inline::Link {
+                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-ssr",
+                    children: &[Inline::Text("leptos-ssr starter")],
+                },
+                Inline::Text(" renders on the server with Axum."),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "leptos-in-tauri",
+                label: "Leptos in Tauri",
+                children: &[Inline::Text("Leptos in Tauri")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The page of a Tauri app is built by Trunk, so the line goes in its "),
+                Inline::Code("index.html"),
+                Inline::Text(" too. The "),
+                Inline::Link {
+                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-tauri",
+                    children: &[Inline::Text("leptos-tauri starter")],
+                },
+                Inline::Text(" opens it in a desktop window."),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "dioxus",
+                label: "Dioxus",
+                children: &[Inline::Text("Dioxus")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("dx runs Tailwind when "),
+                Inline::Code("tailwind.css"),
+                Inline::Text(" sits beside "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(", and "),
+                Inline::Code("ndekoui init"),
+                Inline::Text(" creates it there. Load the stylesheet dx writes in your app:"),
+            ]),
+            Block::Code {
+                code: "document::Stylesheet { href: asset!(\"/assets/tailwind.css\") }",
+                language: "rust",
+                class: "h-[52px]",
+            },
+            Block::Paragraph(&[
+                Inline::Text("The "),
+                Inline::Link {
+                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/dioxus",
+                    children: &[Inline::Text("dioxus starter")],
+                },
+                Inline::Text(" builds for the web, desktop and mobile."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "copy-by-hand",
+                label: "Copy by hand",
+                children: &[Inline::Text("Copy by hand")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Each item also shows its source on its own page. Copy the files to the paths they name, declare their modules, and add the crate they use to ",
+                ),
+                Inline::Code("Cargo.toml"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "reduced-motion",
+                label: "Reduced motion",
+                children: &[Inline::Text("Reduced motion")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The theme drops movement when the system asks for reduced motion, and every ndekoui component reads the same setting before it moves. A spinner keeps turning, as people expect a loader to.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "in-an-ai-editor",
+                label: "In an AI editor",
+                children: &[Inline::Text("In an AI editor")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("ndekoui mcp"),
+                Inline::Text(
+                    " serves the registry over MCP. An editor searches the items, reads one and gets the command that installs it. It never changes your project itself.",
+                ),
+            ]),
+            Block::Command {
+                line: "ndekoui mcp init --client claude",
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "This writes the setting that starts the server, beside the project's other servers. ",
+                ),
+                Inline::Code("--client"),
+                Inline::Text(" also takes "),
+                Inline::Code("cursor"),
+                Inline::Text(", "),
+                Inline::Code("vscode"),
+                Inline::Text(" and "),
+                Inline::Code("codex"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "next",
+                label: "Next",
+                children: &[Inline::Text("Next")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Link {
+                        href: "/docs/theming",
+                        children: &[Inline::Text("Theming")],
+                    },
+                    Inline::Text(": the tokens, the presets and your own colours."),
+                ],
+                &[
+                    Inline::Link {
+                        href: "/docs/cli",
+                        children: &[Inline::Text("CLI")],
+                    },
+                    Inline::Text(": every command and its options."),
+                ],
+            ]),
+        ],
+    },
     DocsPage {
         slug: "why-rust",
         title: "Why Rust - ndekoui",
@@ -161,6 +608,536 @@ pub static PAGES: &[DocsPage] = &[
                     children: &[Inline::Text("installation page")],
                 },
                 Inline::Text(" lists the versions each one works with."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "cargo-toml",
+        title: "Cargo.toml - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "cargotoml",
+                label: "Cargo.toml",
+                children: &[Inline::Text("Cargo.toml")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("There is no file of settings to create. The command reads the "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(
+                    " your project already has, and writes the crates an item needs in it.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "what-it-reads",
+                label: "What it reads",
+                children: &[Inline::Text("What it reads")],
+            },
+            Block::Table {
+                titles: &["Entry", "What it decides"],
+                rows: &[
+                    &[
+                        &[
+                            Inline::Code("leptos"),
+                            Inline::Text(", "),
+                            Inline::Code("dioxus"),
+                            Inline::Text(" or "),
+                            Inline::Code("gpui"),
+                            Inline::Text(" in "),
+                            Inline::Code("[dependencies]"),
+                        ],
+                        &[Inline::Text("The framework of the items")],
+                    ],
+                    &[
+                        &[
+                            Inline::Code("tailwind-input-file"),
+                            Inline::Text(" in "),
+                            Inline::Code("[package.metadata.leptos]"),
+                        ],
+                        &[Inline::Text("The Tailwind input of a cargo-leptos project")],
+                    ],
+                    &[
+                        &[Inline::Code("[package.metadata.ndekoui.registries]")],
+                        &[Inline::Text(
+                            "The other registries of the project, and their names",
+                        )],
+                    ],
+                ],
+            },
+            Block::Paragraph(&[
+                Inline::Text("It takes the nearest "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(
+                    " that names one of the three frameworks, from the current folder up. ",
+                ),
+                Inline::Code("--manifest-path"),
+                Inline::Text(" names another one. "),
+                Inline::Code("--flavour"),
+                Inline::Text(" settles a project that depends on several."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "what-it-writes",
+                label: "What it writes",
+                children: &[Inline::Text("What it writes")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("An item that needs a crate adds one line to "),
+                Inline::Code("[dependencies]"),
+                Inline::Text(
+                    ". ndekoui's own crates come from its repository, at the tag of the version the item was written for:",
+                ),
+            ]),
+            Block::Code {
+                code: "[dependencies]\nndekoui-leptos = { git = \"https://github.com/NdekoCode/ndekoui-rs\", tag = \"v0.2.2\" }",
+                language: "toml",
+                class: "",
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A crate you already have is never changed. When its version is not the one the item names, the command says so and leaves your line alone. If your dependencies are in alphabetical order, they stay in order.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "name-other-registries",
+                label: "Name other registries",
+                children: &[Inline::Text("Name other registries")],
+            },
+            Block::Code {
+                code: "[package.metadata.ndekoui.registries]\nacme = \"https://acme.dev/r\"",
+                language: "toml",
+                class: "",
+            },
+            Block::Paragraph(&[
+                Inline::Code("ndekoui add @acme/price-tag"),
+                Inline::Text(" then reads that address. "),
+                Inline::Link {
+                    href: "/docs/registry/namespace",
+                    children: &[Inline::Text("Namespaces")],
+                },
+                Inline::Text(" has the whole format."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "where-the-files-go",
+                label: "Where the files go",
+                children: &[Inline::Text("Where the files go")],
+            },
+            Block::Table {
+                titles: &["Kind of item", "Folder"],
+                rows: &[
+                    &[
+                        &[Inline::Text("Primitives")],
+                        &[Inline::Code("src/components/ui")],
+                    ],
+                    &[
+                        &[Inline::Text("Animated components")],
+                        &[Inline::Code("src/components/core")],
+                    ],
+                    &[
+                        &[Inline::Text("Components")],
+                        &[Inline::Code("src/components/<category>")],
+                    ],
+                    &[
+                        &[Inline::Text("The theme")],
+                        &[Inline::Text("Beside the Tailwind input")],
+                    ],
+                ],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The command declares each new file with a "),
+                Inline::Code("mod"),
+                Inline::Text(" line, up to "),
+                Inline::Code("src/main.rs"),
+                Inline::Text(" or "),
+                Inline::Code("src/lib.rs"),
+                Inline::Text(
+                    ". These folders are fixed: an item names the others by their path, so moving one means changing the ",
+                ),
+                Inline::Code("use"),
+                Inline::Text(" lines that name it."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "cli",
+        title: "CLI - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "cli",
+                label: "CLI",
+                children: &[Inline::Text("CLI")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The "),
+                Inline::Code("ndekoui"),
+                Inline::Text(
+                    " command sets a project up, finds and adds items, builds registries and connects AI editors. It is the same for Leptos, Dioxus and GPUI. ",
+                ),
+                Inline::Link {
+                    href: "/docs/installation",
+                    children: &[Inline::Text("Installation")],
+                },
+                Inline::Text(" shows how to get it."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "init",
+                label: "init",
+                children: &[Inline::Text("init")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Lays the theme down beside the project's Tailwind input, and adds the import.",
+            )]),
+            Block::Command {
+                line: "ndekoui init",
+            },
+            Block::Table {
+                titles: &["Option", "What it does"],
+                rows: &[
+                    &[
+                        &[Inline::Code("--overwrite")],
+                        &[Inline::Text(
+                            "Replaces the theme when it differs from the registry, even if you changed it",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--dry-run")],
+                        &[Inline::Text(
+                            "Shows what would be written, and writes nothing",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--tailwind-input <PATH>")],
+                        &[Inline::Text(
+                            "Names the Tailwind input, from the project folder",
+                        )],
+                    ],
+                ],
+            },
+            Block::Heading {
+                level: 2,
+                id: "add",
+                label: "add",
+                children: &[Inline::Text("add")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Copies one or more items, with the items they need, the "),
+                Inline::Code("mod"),
+                Inline::Text(" lines and the crates."),
+            ]),
+            Block::Command {
+                line: "ndekoui add button dialog",
+            },
+            Block::Table {
+                titles: &["Option", "What it does"],
+                rows: &[
+                    &[
+                        &[Inline::Code("--overwrite")],
+                        &[Inline::Text(
+                            "Replaces the files that differ from the registry, even the ones you changed",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--dry-run")],
+                        &[Inline::Text(
+                            "Shows what would be written, and writes nothing",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--tailwind-input <PATH>")],
+                        &[Inline::Text(
+                            "Names the Tailwind input, from the project folder",
+                        )],
+                    ],
+                ],
+            },
+            Block::Paragraph(&[
+                Inline::Text("An item can also come from another registry: "),
+                Inline::Code("@acme/price-tag"),
+                Inline::Text(", "),
+                Inline::Code("acme/ui/price-tag"),
+                Inline::Text(" on GitHub, or a full address. "),
+                Inline::Link {
+                    href: "/docs/registry/namespace",
+                    children: &[Inline::Text("Namespaces")],
+                },
+                Inline::Text(" explains each form."),
+            ]),
+            Block::Paragraph(&[Inline::Text(
+                "Before it writes, it checks that every file stays inside the project and matches the checksum the registry gives. Each file is then marked:",
+            )]),
+            Block::List(&[
+                &[
+                    Inline::Code("create"),
+                    Inline::Text(": the project does not have it yet."),
+                ],
+                &[
+                    Inline::Code("same"),
+                    Inline::Text(": the project has it already, unchanged."),
+                ],
+                &[
+                    Inline::Code("keep"),
+                    Inline::Text(": yours is different, so it stays."),
+                ],
+                &[
+                    Inline::Code("replace"),
+                    Inline::Text(": yours is different, and you passed "),
+                    Inline::Code("--overwrite"),
+                    Inline::Text("."),
+                ],
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "list",
+                label: "list",
+                children: &[Inline::Text("list")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Lists the items of your framework, with their titles.",
+            )]),
+            Block::Command {
+                line: "ndekoui list",
+            },
+            Block::Paragraph(&[Inline::Text("Outside a project, name the framework:")]),
+            Block::Command {
+                line: "ndekoui list --flavour leptos",
+            },
+            Block::Heading {
+                level: 2,
+                id: "search",
+                label: "search",
+                children: &[Inline::Text("search")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Finds items by what they do, the best match first.",
+            )]),
+            Block::Command {
+                line: "ndekoui search date range picker",
+            },
+            Block::Paragraph(&[
+                Inline::Code("--limit <COUNT>"),
+                Inline::Text(" shows more than 20 items, up to 100."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "view",
+                label: "view",
+                children: &[Inline::Text("view")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Prints an item: what it needs, then the source of each file.",
+            )]),
+            Block::Command {
+                line: "ndekoui view button",
+            },
+            Block::Heading {
+                level: 2,
+                id: "build",
+                label: "build",
+                children: &[Inline::Text("build")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Makes a registry of your own from a "),
+                Inline::Code("registry.json"),
+                Inline::Text("."),
+            ]),
+            Block::Command {
+                line: "ndekoui build",
+            },
+            Block::Table {
+                titles: &["Option", "What it does"],
+                rows: &[
+                    &[
+                        &[Inline::Code("[FILE]")],
+                        &[
+                            Inline::Text("The file to read, "),
+                            Inline::Code("registry.json"),
+                            Inline::Text(" by default"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("--out <FOLDER>")],
+                        &[
+                            Inline::Text("Where to write, "),
+                            Inline::Code("public/r"),
+                            Inline::Text(" by default"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("--dry-run")],
+                        &[Inline::Text("Checks the registry, and writes nothing")],
+                    ],
+                ],
+            },
+            Block::Paragraph(&[
+                Inline::Link {
+                    href: "/docs/registry/getting-started",
+                    children: &[Inline::Text("Make a registry")],
+                },
+                Inline::Text(" goes through it step by step."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "check",
+                label: "check",
+                children: &[Inline::Text("check")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Reads every item of a registry as an install would, and lists those that would fail.",
+            )]),
+            Block::Command {
+                line: "ndekoui check --registry @acme",
+            },
+            Block::Heading {
+                level: 2,
+                id: "mcp",
+                label: "mcp",
+                children: &[Inline::Text("mcp")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Serves the registry to an AI editor over MCP. The editor starts it, so you do not run it yourself.",
+            )]),
+            Block::Command {
+                line: "ndekoui mcp",
+            },
+            Block::Heading {
+                level: 3,
+                id: "mcp-init",
+                label: "mcp init",
+                children: &[Inline::Text("mcp init")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Writes the setting an editor reads to start the server in this project.",
+            )]),
+            Block::Command {
+                line: "ndekoui mcp init --client claude",
+            },
+            Block::Table {
+                titles: &["Option", "What it does"],
+                rows: &[
+                    &[
+                        &[Inline::Code("--client <CLIENT>")],
+                        &[
+                            Inline::Text("The editor to set up: "),
+                            Inline::Code("claude"),
+                            Inline::Text(", "),
+                            Inline::Code("cursor"),
+                            Inline::Text(", "),
+                            Inline::Code("vscode"),
+                            Inline::Text(" or "),
+                            Inline::Code("codex"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("--overwrite")],
+                        &[Inline::Text(
+                            "Replaces the server's entry when it differs, even if you changed it",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--dry-run")],
+                        &[Inline::Text(
+                            "Shows what would be written, and writes nothing",
+                        )],
+                    ],
+                ],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The "),
+                Inline::Link {
+                    href: "/mcp/connect",
+                    children: &[Inline::Text("MCP page")],
+                },
+                Inline::Text(" shows the setting for other editors."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "options-of-every-command",
+                label: "Options of every command",
+                children: &[Inline::Text("Options of every command")],
+            },
+            Block::Paragraph(&[Inline::Code("build"), Inline::Text(" only has its own.")]),
+            Block::Table {
+                titles: &["Option", "What it does"],
+                rows: &[
+                    &[
+                        &[Inline::Code("--registry <REGISTRY>")],
+                        &[
+                            Inline::Text(
+                                "Reads another registry: an https address, a folder, a name such as ",
+                            ),
+                            Inline::Code("@acme"),
+                            Inline::Text(", or "),
+                            Inline::Code("github:owner/repository"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("--manifest-path <PATH>")],
+                        &[
+                            Inline::Text("Names the project's "),
+                            Inline::Code("Cargo.toml"),
+                            Inline::Text(", when it is not the nearest one"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("--flavour <FLAVOUR>")],
+                        &[
+                            Inline::Code("leptos"),
+                            Inline::Text(", "),
+                            Inline::Code("dioxus"),
+                            Inline::Text(" or "),
+                            Inline::Code("gpui"),
+                            Inline::Text(", when "),
+                            Inline::Code("Cargo.toml"),
+                            Inline::Text(" names none or several"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("--help")],
+                        &[Inline::Text("Lists the options of a command")],
+                    ],
+                ],
+            },
+            Block::Heading {
+                level: 2,
+                id: "in-a-react-project",
+                label: "In a React project",
+                children: &[Inline::Text("In a React project")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Through npm, the same command works in a React project. It takes the nearest project from the current folder up: a ",
+                ),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(" means Rust, a "),
+                Inline::Code("package.json"),
+                Inline::Text(" with React means React."),
+            ]),
+            Block::List(&[
+                &[
+                    Inline::Code("npx ndekoui init"),
+                    Inline::Text(", "),
+                    Inline::Code("add"),
+                    Inline::Text(" and "),
+                    Inline::Code("list"),
+                    Inline::Text(" run shadcn's CLI on the React edition of ndekoui."),
+                ],
+                &[
+                    Inline::Code("npx ndekoui mcp init"),
+                    Inline::Text(
+                        " connects the editor to the MCP server of the React edition, which is online.",
+                    ),
+                ],
             ]),
         ],
     },
@@ -385,7 +1362,7 @@ pub static PAGES: &[DocsPage] = &[
                 "Set the variable in your Tailwind input, once for light and once for dark:",
             )]),
             Block::Code {
-                code: ":root {\n--primary: hsl(262 80% 50%);\n}\n\n.dark {\n--primary: hsl(262 80% 60%);\n}",
+                code: ":root {\n  --primary: hsl(262 80% 50%);\n}\n\n.dark {\n  --primary: hsl(262 80% 60%);\n}",
                 language: "css",
                 class: "",
             },
@@ -433,7 +1410,7 @@ pub static PAGES: &[DocsPage] = &[
                 "Give it a value for each mode, then name it for Tailwind:",
             )]),
             Block::Code {
-                code: ":root {\n--highlight: hsl(48 96% 80%);\n}\n\n.dark {\n--highlight: hsl(48 60% 30%);\n}\n\n@theme inline {\n--color-highlight: var(--highlight);\n}",
+                code: ":root {\n  --highlight: hsl(48 96% 80%);\n}\n\n.dark {\n  --highlight: hsl(48 60% 30%);\n}\n\n@theme inline {\n  --color-highlight: var(--highlight);\n}",
                 language: "css",
                 class: "",
             },
@@ -478,8 +1455,8 @@ pub static PAGES: &[DocsPage] = &[
         ],
     },
     DocsPage {
-        slug: "cli",
-        title: "CLI - ndekoui",
+        slug: "dark-mode",
+        title: "Dark mode - ndekoui",
         is_ported: ByFlavour {
             leptos: true,
             dioxus: true,
@@ -487,266 +1464,2811 @@ pub static PAGES: &[DocsPage] = &[
         blocks: &[
             Block::Heading {
                 level: 1,
-                id: "cli",
-                label: "CLI",
-                children: &[Inline::Text("CLI")],
+                id: "dark-mode",
+                label: "Dark mode",
+                children: &[Inline::Text("Dark mode")],
             },
+            Block::Paragraph(&[Inline::Text(
+                "Every item has its dark colours already. Your app only says which side is on.",
+            )]),
             Block::Paragraph(&[
-                Inline::Text("The "),
-                Inline::Code("ndekoui"),
+                Inline::Text("Leptos and Dioxus read a class on the "),
+                Inline::Code("html"),
+                Inline::Text(" element: "),
+                Inline::Code("dark"),
                 Inline::Text(
-                    " command sets a project up, adds items to it and connects AI editors. It is the same for Leptos, Dioxus and GPUI. ",
+                    " turns the dark values on. GPUI has no stylesheet, so you apply the dark theme instead. The ",
                 ),
                 Inline::Link {
-                    href: "/docs/installation",
-                    children: &[Inline::Text("Installation")],
+                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters",
+                    children: &[Inline::Text("starters")],
                 },
-                Inline::Text(" shows how to get it."),
+                Inline::Text(" hold each of the setups below."),
             ]),
             Block::Heading {
                 level: 2,
-                id: "init",
-                label: "init",
-                children: &[Inline::Text("init")],
+                id: "follow-the-system",
+                label: "Follow the system",
+                children: &[Inline::Text("Follow the system")],
             },
             Block::Paragraph(&[Inline::Text(
-                "Lays the theme down beside the project's Tailwind input, and adds the import.",
+                "This script puts the class on before the page is drawn, and again when the person changes their system setting. It is the one the starters use.",
             )]),
+            Block::Code {
+                code: "{\n  const darkQuery = window.matchMedia(\"(prefers-color-scheme: dark)\");\n  const applyScheme = () => {\n    const isDark = darkQuery.matches;\n    const root = document.documentElement;\n    root.classList.toggle(\"dark\", isDark);\n    let scheme = \"light\";\n    if (isDark) {\n      scheme = \"dark\";\n    }\n    root.style.colorScheme = scheme;\n  };\n  applyScheme();\n  darkQuery.addEventListener(\"change\", applyScheme);\n}",
+                language: "js",
+                class: "",
+            },
+            Block::Paragraph(&[
+                Inline::Code("color_scheme"),
+                Inline::Text(" covers what the browser draws itself, such as scrollbars."),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "leptos-with-trunk-or-tauri",
+                label: "Leptos with Trunk or Tauri",
+                children: &[Inline::Text("Leptos with Trunk or Tauri")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Put the script in a "),
+                Inline::Code("script"),
+                Inline::Text(" tag in the "),
+                Inline::Code("head"),
+                Inline::Text(" of "),
+                Inline::Code("index.html"),
+                Inline::Text(", before the stylesheet."),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "leptos-with-cargo-leptos",
+                label: "Leptos with cargo-leptos",
+                children: &[Inline::Text("Leptos with cargo-leptos")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Keep the script in a constant, and write it in the "),
+                Inline::Code("head"),
+                Inline::Text(" of the page the server sends:"),
+            ]),
+            Block::Code {
+                code: "<script inner_html=THEME_SCRIPT></script>",
+                language: "rust",
+                class: "h-[52px]",
+            },
+            Block::Heading {
+                level: 3,
+                id: "dioxus",
+                label: "Dioxus",
+                children: &[Inline::Text("Dioxus")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Keep the script in a constant too, and add it at the root of the app:",
+            )]),
+            Block::Code {
+                code: "document::Script { \"{THEME_SCRIPT}\" }",
+                language: "rust",
+                class: "h-[52px]",
+            },
+            Block::Heading {
+                level: 3,
+                id: "gpui",
+                label: "GPUI",
+                children: &[Inline::Text("GPUI")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Read the appearance of the window, then apply the preset for that side:",
+            )]),
+            Block::Code {
+                code: "fn follow_system(cx: &mut App) {\n    let appearance = cx.window_appearance();\n    let is_dark = matches!(\n        appearance,\n        WindowAppearance::Dark | WindowAppearance::VibrantDark\n    );\n    Theme::apply(cx, Theme::preset(\"rust\", is_dark));\n}",
+                language: "rust",
+                class: "",
+            },
+            Block::Paragraph(&[
+                Inline::Text("Call it when the app starts, and again from "),
+                Inline::Code("window.observe_window_appearance"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "let-the-person-choose",
+                label: "Let the person choose",
+                children: &[Inline::Text("Let the person choose")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Save the choice in "),
+                Inline::Code("local_storage"),
+                Inline::Text(
+                    ", and read it first in the script: the system setting then only counts when nothing is saved. A button that changes the theme toggles the ",
+                ),
+                Inline::Code("dark"),
+                Inline::Text(" class and saves the new value."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "colours-of-your-own",
+                label: "Colours of your own",
+                children: &[Inline::Text("Colours of your own")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Give each colour a value for both sides, as "),
+                Inline::Link {
+                    href: "/docs/theming",
+                    children: &[Inline::Text("Theming")],
+                },
+                Inline::Text(" shows. In a view, Tailwind's "),
+                Inline::Code("dark:"),
+                Inline::Text(" variant follows the same class."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "typeset",
+        title: "Typeset - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "typeset",
+                label: "Typeset",
+                children: &[Inline::Text("Typeset")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Rendered Markdown gives plain tags, and Tailwind removes their default style: a heading looks like a paragraph, and a list loses its bullets. ",
+                ),
+                Inline::Code("typeset"),
+                Inline::Text(
+                    " gives them a style again, with the colours, lines and corners of your theme.",
+                ),
+            ]),
+            Block::Typeset {
+                html: "<h2>Before the workshop</h2>\n<p>Bring a laptop and <strong>one page you would like to fix</strong>. The <a href=\"#three-settings\">settings</a> take a minute to learn.</p>\n<ol>\n<li>Open the page in light and in dark.</li>\n<li>Write down what is hard to read:\n  <ul>\n    <li>small grey text,</li>\n    <li>lines that run too long.</li>\n  </ul>\n</li>\n<li>Run <code>cargo run</code> and keep it open.</li>\n</ol>\n<blockquote><p>If you only fix one thing, fix the size of the text.</p></blockquote>\n<table>\n<thead><tr><th>Part</th><th>Time</th><th>What you need</th></tr></thead>\n<tbody>\n  <tr><td>Reading</td><td>20 min</td><td>The page you brought</td></tr>\n  <tr><td>Fixing</td><td>60 min</td><td>Your editor</td></tr>\n</tbody>\n</table>",
+            },
+            Block::Heading {
+                level: 2,
+                id: "add-it",
+                label: "Add it",
+                children: &[Inline::Text("Add it")],
+            },
+            Block::Command {
+                line: "ndekoui add typeset",
+            },
+            Block::Paragraph(&[Inline::Text(
+                "It is one stylesheet, for Leptos and Dioxus. The command puts it beside your Tailwind input, and adds its import there.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "use-the-class",
+                label: "Use the class",
+                children: &[Inline::Text("Use the class")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Put it on the element that holds the content. This example turns Markdown into HTML with the ",
+                ),
+                Inline::Code("pulldown-cmark"),
+                Inline::Text(" crate."),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "leptos",
+                label: "Leptos",
+                children: &[Inline::Text("Leptos")],
+            },
+            Block::Code {
+                code: "use leptos::prelude::*;\nuse pulldown_cmark::{Parser, html};\n\n#[component]\npub fn Article(text: String) -> impl IntoView {\n    let mut content = String::new();\n    html::push_html(&mut content, Parser::new(&text));\n    view! { <article class=\"typeset\" inner_html=content></article> }\n}",
+                language: "rust",
+                class: "",
+            },
+            Block::Heading {
+                level: 3,
+                id: "dioxus",
+                label: "Dioxus",
+                children: &[Inline::Text("Dioxus")],
+            },
+            Block::Code {
+                code: "use dioxus::prelude::*;\nuse pulldown_cmark::{Parser, html};\n\n#[component]\npub fn Article(text: String) -> Element {\n    let mut content = String::new();\n    html::push_html(&mut content, Parser::new(&text));\n    rsx! {\n        article { class: \"typeset\", dangerous_inner_html: content }\n    }\n}",
+                language: "rust",
+                class: "",
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Markdown can hold HTML of its own, scripts included. Do this with text you wrote. For text that other people write, clean the HTML first, with a crate such as ",
+                ),
+                Inline::Code("ammonia"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "three-settings",
+                label: "Three settings",
+                children: &[Inline::Text("Three settings")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The other sizes follow these, so the whole text changes with them.",
+            )]),
+            Block::Table {
+                titles: &["Variable", "What it sets", "Value"],
+                rows: &[
+                    &[
+                        &[Inline::Code("--typeset-size")],
+                        &[Inline::Text("The size of the text")],
+                        &[Inline::Code("1rem")],
+                    ],
+                    &[
+                        &[Inline::Code("--typeset-leading")],
+                        &[Inline::Text("The height of a line")],
+                        &[Inline::Code("1.7")],
+                    ],
+                    &[
+                        &[Inline::Code("--typeset-space")],
+                        &[Inline::Text("The space between two blocks")],
+                        &[Inline::Code("1.25em")],
+                    ],
+                ],
+            },
+            Block::Paragraph(&[Inline::Text("Set them on the element:")]),
+            Block::Code {
+                code: "<article class=\"typeset [--typeset-size:0.875rem] [--typeset-space:0.75em]\">",
+                language: "html",
+                class: "h-[52px]",
+            },
+            Block::Heading {
+                level: 2,
+                id: "change-a-part",
+                label: "Change a part",
+                children: &[Inline::Text("Change a part")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("A utility class on a tag wins over the style, such as "),
+                Inline::Code("text-3xl"),
+                Inline::Text(
+                    " on a heading. To keep a component as it is in the middle of an article, put ",
+                ),
+                Inline::Code("not-typeset"),
+                Inline::Text(" on the element around it."),
+            ]),
+            Block::Paragraph(&[Inline::Text(
+                "Wide tables and long code scroll inside themselves, so the page does not.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "markdown-in-a-chat-and-in-gpui",
+                label: "Markdown in a chat, and in GPUI",
+                children: &[Inline::Text("Markdown in a chat, and in GPUI")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("chat-markdown"),
+                Inline::Text(
+                    " reads Markdown itself, as it arrives, and never puts HTML in the page. Take it for the answer of a model, and for any text in GPUI, where there is no stylesheet:",
+                ),
+            ]),
+            Block::Command {
+                line: "ndekoui add chat-markdown",
+            },
+        ],
+    },
+    DocsPage {
+        slug: "forms",
+        title: "Forms - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "forms",
+                label: "Forms",
+                children: &[Inline::Text("Forms")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("A "),
+                Inline::Code("Field"),
+                Inline::Text(
+                    " ties a control to its label, its help and its error. A form is then a plain ",
+                ),
+                Inline::Code("form"),
+                Inline::Text(" element, and your signals hold the values."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "install-what-you-need",
+                label: "Install what you need",
+                children: &[Inline::Text("Install what you need")],
+            },
+            Block::Command {
+                line: "ndekoui add field input button",
+            },
+            Block::Paragraph(&[
+                Inline::Text("The controls that go in a field are "),
+                Inline::Code("input"),
+                Inline::Text(", "),
+                Inline::Code("textarea"),
+                Inline::Text(", "),
+                Inline::Code("select"),
+                Inline::Text(", "),
+                Inline::Code("checkbox"),
+                Inline::Text(", "),
+                Inline::Code("radio-group"),
+                Inline::Text(", "),
+                Inline::Code("switch"),
+                Inline::Text(", "),
+                Inline::Code("number-field"),
+                Inline::Text(", "),
+                Inline::Code("tags-input"),
+                Inline::Text(", "),
+                Inline::Code("time-picker"),
+                Inline::Text(" and more: "),
+                Inline::Code("ndekoui search input"),
+                Inline::Text(" lists them."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "leptos",
+                label: "Leptos",
+                children: &[Inline::Text("Leptos")],
+            },
+            Block::Code {
+                code: "use leptos::prelude::*;\n\nuse crate::components::ui::button::Button;\nuse crate::components::ui::field::{ErrorMatch, Field, FieldDescription, FieldError, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn InviteForm() -> impl IntoView {\n    let email = RwSignal::new(String::new());\n    let is_sent = RwSignal::new(false);\n    let is_invalid = Signal::derive(move || is_sent.get() && !email.get().contains('@'));\n\n    let send = move |event: leptos::ev::SubmitEvent| {\n        event.prevent_default();\n        is_sent.set(true);\n    };\n\n    view! {\n        <form on:submit=send class=\"flex max-w-xs flex-col gap-5\">\n            <Field invalid=is_invalid>\n                <FieldLabel>\"Email\"</FieldLabel>\n                <Input\n                    attr:r#type=\"email\"\n                    attr:name=\"email\"\n                    value=email\n                    on_value_change=Callback::new(move |value| email.set(value))\n                />\n                <FieldDescription>\"We send the invitation to this address.\"</FieldDescription>\n                <Show when=move || is_invalid.get()>\n                    <FieldError matching=ErrorMatch::Always>\"Write a full address.\"</FieldError>\n                </Show>\n            </Field>\n            <Button attr:r#type=\"submit\">\"Invite\"</Button>\n        </form>\n    }\n}",
+                language: "rust",
+                class: "",
+            },
+            Block::Heading {
+                level: 2,
+                id: "dioxus",
+                label: "Dioxus",
+                children: &[Inline::Text("Dioxus")],
+            },
+            Block::Code {
+                code: "use dioxus::prelude::*;\n\nuse crate::components::ui::button::Button;\nuse crate::components::ui::field::{ErrorMatch, Field, FieldDescription, FieldError, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn InviteForm() -> Element {\n    let mut email = use_signal(String::new);\n    let mut is_sent = use_signal(|| false);\n    let has_address = email.read().contains('@');\n    let is_invalid = is_sent() && !has_address;\n\n    rsx! {\n        form {\n            class: \"flex max-w-xs flex-col gap-5\",\n            onsubmit: move |event| {\n                event.prevent_default();\n                is_sent.set(true);\n            },\n            Field { invalid: is_invalid,\n                FieldLabel { \"Email\" }\n                Input {\n                    r#type: \"email\",\n                    name: \"email\",\n                    value: email(),\n                    on_value_change: move |value| email.set(value),\n                }\n                FieldDescription { \"We send the invitation to this address.\" }\n                if is_invalid {\n                    FieldError { matching: ErrorMatch::Always, \"Write a full address.\" }\n                }\n            }\n            Button { r#type: \"submit\", \"Invite\" }\n        }\n    }\n}",
+                language: "rust",
+                class: "",
+            },
+            Block::Heading {
+                level: 2,
+                id: "gpui",
+                label: "GPUI",
+                children: &[Inline::Text("GPUI")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("A GPUI view holds the values itself, and there is no "),
+                Inline::Code("form"),
+                Inline::Text(" element: the button calls your own function."),
+            ]),
+            Block::Code {
+                code: "Field::new()\n    .invalid(is_invalid)\n    .child(FieldLabel::new().child(\"Email\"))\n    .child(Input::new().r#type(\"email\").placeholder(\"you@example.com\"))\n    .child(FieldDescription::new().child(\"We send the invitation to this address.\"))",
+                language: "rust",
+                class: "",
+            },
+            Block::Heading {
+                level: 2,
+                id: "check-the-values",
+                label: "Check the values",
+                children: &[Inline::Text("Check the values")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Check twice. In the browser, to help: show the error beside the field, in words that say what to do. On the server, to be safe: a request can be sent without your form, so the server checks every value again.",
+            )]),
+            Block::List(&[
+                &[Inline::Text(
+                    "Wait for the person to finish before you show an error. Checking on submit is the simplest rule.",
+                )],
+                &[
+                    Inline::Text("Mark the field with "),
+                    Inline::Code("invalid"),
+                    Inline::Text(
+                        ". The field then tells screen readers that its value is wrong, and reads the error with it.",
+                    ),
+                ],
+                &[Inline::Text(
+                    "When the server refuses, keep what the person typed.",
+                )],
+            ]),
+            Block::Paragraph(&[
+                Inline::Code("Field"),
+                Inline::Text(" also takes a "),
+                Inline::Code("validate"),
+                Inline::Text(" function, which gets the value and returns the errors to show."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "server-rendering",
+        title: "Server rendering - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "server-rendering",
+                label: "Server rendering",
+                children: &[Inline::Text("Server rendering")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "The Leptos items render on the server and come alive in the browser. The ",
+                ),
+                Inline::Link {
+                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-ssr",
+                    children: &[Inline::Text("leptos-ssr starter")],
+                },
+                Inline::Text(" is a whole project set up this way, with Axum and cargo-leptos."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "set-it-up",
+                label: "Set it up",
+                children: &[Inline::Text("Set it up")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Name the Tailwind input in "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(", then run the command in the project:"),
+            ]),
+            Block::Code {
+                code: "[package.metadata.leptos]\ntailwind-input-file = \"style/main.css\"",
+                language: "toml",
+                class: "",
+            },
             Block::Command {
                 line: "ndekoui init",
             },
-            Block::Table {
-                titles: &["Option", "What it does"],
-                rows: &[
-                    &[
-                        &[Inline::Code("--overwrite")],
-                        &[Inline::Text(
-                            "Replaces the theme when it differs from the registry, even if you changed it",
-                        )],
-                    ],
-                    &[
-                        &[Inline::Code("--dry-run")],
-                        &[Inline::Text(
-                            "Shows what would be written, and writes nothing",
-                        )],
-                    ],
-                    &[
-                        &[Inline::Code("--tailwind-input <PATH>")],
-                        &[Inline::Text(
-                            "Names the Tailwind input, from the project folder",
-                        )],
-                    ],
-                ],
-            },
+            Block::Paragraph(&[Inline::Text(
+                "cargo-leptos builds the same code twice: once for the server, once for the browser. The items hold no switch of their own for that.",
+            )]),
             Block::Heading {
                 level: 2,
-                id: "add",
-                label: "add",
-                children: &[Inline::Text("add")],
+                id: "write-for-both-sides",
+                label: "Write for both sides",
+                children: &[Inline::Text("Write for both sides")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Strong(&[Inline::Text("The server has no window.")]),
+                    Inline::Text(
+                        " Anything that reads the window, the storage or the size of an element belongs in an ",
+                    ),
+                    Inline::Code("Effect"),
+                    Inline::Text(", which runs in the browser only."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Both sides draw the same first view.")]),
+                    Inline::Text(
+                        " A date, a random number or a screen width that differs between them breaks the hand-over. Start from a fixed value, then change it in an ",
+                    ),
+                    Inline::Code("Effect"),
+                    Inline::Text("."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("The theme is set before the first paint.")]),
+                    Inline::Text(" Put the script of "),
+                    Inline::Link {
+                        href: "/docs/dark-mode",
+                        children: &[Inline::Text("Dark mode")],
+                    },
+                    Inline::Text(" in the "),
+                    Inline::Code("head"),
+                    Inline::Text(" the server sends, otherwise a dark page flashes light."),
+                ],
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "dioxus",
+                label: "Dioxus",
+                children: &[Inline::Text("Dioxus")],
             },
             Block::Paragraph(&[
-                Inline::Text("Copies one or more items, with the items they need, the "),
-                Inline::Code("mod"),
-                Inline::Text(" lines and the crates."),
+                Inline::Text("Dioxus can render on a server too, with its "),
+                Inline::Code("fullstack"),
+                Inline::Text(
+                    " feature. ndekoui has no starter for it, and its items have not been checked there.",
+                ),
             ]),
-            Block::Command {
-                line: "ndekoui add button dialog",
+        ],
+    },
+    DocsPage {
+        slug: "desktop-and-mobile",
+        title: "Desktop and mobile - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "desktop-and-mobile",
+                label: "Desktop and mobile",
+                children: &[Inline::Text("Desktop and mobile")],
             },
+            Block::Paragraph(&[Inline::Text(
+                "Three ways lead to an app outside the browser. They draw the same items, but not with the same engine.",
+            )]),
             Block::Table {
-                titles: &["Option", "What it does"],
+                titles: &["", "Drawn by", "Platforms"],
                 rows: &[
                     &[
-                        &[Inline::Code("--overwrite")],
-                        &[Inline::Text(
-                            "Replaces the files that differ from the registry, even the ones you changed",
-                        )],
+                        &[Inline::Text("Leptos in Tauri")],
+                        &[Inline::Text("The system's web view")],
+                        &[Inline::Text("Desktop and mobile")],
                     ],
                     &[
-                        &[Inline::Code("--dry-run")],
-                        &[Inline::Text(
-                            "Shows what would be written, and writes nothing",
-                        )],
+                        &[Inline::Text("Dioxus")],
+                        &[Inline::Text("The system's web view")],
+                        &[Inline::Text("Desktop and mobile")],
                     ],
                     &[
-                        &[Inline::Code("--tailwind-input <PATH>")],
-                        &[Inline::Text(
-                            "Names the Tailwind input, from the project folder",
-                        )],
+                        &[Inline::Text("GPUI")],
+                        &[Inline::Text("The graphics card, with no web page")],
+                        &[Inline::Text("Desktop")],
                     ],
                 ],
             },
             Block::Paragraph(&[Inline::Text(
-                "Before it writes, it checks that every file stays inside the project and matches the checksum the registry gives. Each file is then marked:",
+                "ndekoui's starters were run on macOS. They have not been run on a phone yet, nor on Windows or Linux.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "leptos-in-tauri",
+                label: "Leptos in Tauri",
+                children: &[Inline::Text("Leptos in Tauri")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Trunk builds the page and Tauri opens it in a window.",
             )]),
             Block::List(&[
                 &[
-                    Inline::Code("create"),
-                    Inline::Text(": the project does not have it yet."),
+                    Inline::Code("cargo tauri dev"),
+                    Inline::Text(" opens the app, and reloads it on each change."),
                 ],
                 &[
-                    Inline::Code("same"),
-                    Inline::Text(": the project has it already, unchanged."),
+                    Inline::Code("cargo tauri build"),
+                    Inline::Text(" builds the app and its installers."),
                 ],
                 &[
-                    Inline::Code("keep"),
-                    Inline::Text(": yours is different, so it stays."),
+                    Inline::Code("cargo tauri android init"),
+                    Inline::Text(" and "),
+                    Inline::Code("cargo tauri ios init"),
+                    Inline::Text(" create the mobile projects."),
+                ],
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("Start from the "),
+                Inline::Link {
+                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-tauri",
+                    children: &[Inline::Text("leptos-tauri starter")],
+                },
+                Inline::Text(". Set a content security policy in "),
+                Inline::Code("tauri.conf.json"),
+                Inline::Text(
+                    " before you ship: the starter leaves it unset, as Tauri's own template does.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "dioxus",
+                label: "Dioxus",
+                children: &[Inline::Text("Dioxus")],
+            },
+            Block::Paragraph(&[Inline::Text("The same project builds for each platform.")]),
+            Block::List(&[
+                &[
+                    Inline::Code("dx serve --platform desktop"),
+                    Inline::Text(" opens it in a window."),
                 ],
                 &[
-                    Inline::Code("replace"),
-                    Inline::Text(": yours is different, and you passed "),
-                    Inline::Code("--overwrite"),
+                    Inline::Code("dx build --platform desktop"),
+                    Inline::Text(" builds it once."),
+                ],
+                &[
+                    Inline::Code("--platform ios"),
+                    Inline::Text(" needs Xcode, and "),
+                    Inline::Code("--platform android"),
+                    Inline::Text(" the Android SDK."),
+                ],
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("Start from the "),
+                Inline::Link {
+                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/dioxus",
+                    children: &[Inline::Text("dioxus starter")],
+                },
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "gpui",
+                label: "GPUI",
+                children: &[Inline::Text("GPUI")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("cargo run"),
+                Inline::Text(" opens the window, and there is no stylesheet to build. The "),
+                Inline::Link {
+                    href: "/docs/gpui",
+                    children: &[Inline::Text("GPUI page")],
+                },
+                Inline::Text(" shows the whole setup, and the "),
+                Inline::Link {
+                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/gpui",
+                    children: &[Inline::Text("gpui starter")],
+                },
+                Inline::Text(" is a project to copy."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "write-for-a-small-screen",
+                label: "Write for a small screen",
+                children: &[Inline::Text("Write for a small screen")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The items follow the width of the window, so a narrow desktop window gives the layout of a phone. Try yours at 375 pixels.",
+            )]),
+        ],
+    },
+    DocsPage {
+        slug: "workspaces",
+        title: "Cargo workspaces - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "cargo-workspaces",
+                label: "Cargo workspaces",
+                children: &[Inline::Text("Cargo workspaces")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "In a workspace, the items go to the member you run the command from. Each member keeps its own copy, its own theme and its own framework.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "add-to-one-member",
+                label: "Add to one member",
+                children: &[Inline::Text("Add to one member")],
+            },
+            Block::Paragraph(&[Inline::Text("Go to the folder of the member:")]),
+            Block::Code {
+                code: "cd apps/web\nndekoui init\nndekoui add button",
+                language: "bash",
+                class: "",
+            },
+            Block::Paragraph(&[Inline::Text("Or stay at the root and name its manifest:")]),
+            Block::Command {
+                line: "ndekoui add button --manifest-path apps/web/Cargo.toml",
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The root of a workspace often has no framework of its own, so the command stops there and says so.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "share-the-items-between-apps",
+                label: "Share the items between apps",
+                children: &[Inline::Text("Share the items between apps")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Put them in a library member, and let the apps depend on it:",
+            )]),
+            Block::Code {
+                code: "apps/\n  web/\n  admin/\ncrates/\n  ui/\n    Cargo.toml\n    src/lib.rs",
+                language: "text",
+                class: "",
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A library has no page, so name the stylesheet yourself:",
+            )]),
+            Block::Code {
+                code: "cd crates/ui\nndekoui add button --tailwind-input style/main.css",
+                language: "bash",
+                class: "",
+            },
+            Block::Paragraph(&[
+                Inline::Text("The command writes the theme in "),
+                Inline::Code("crates/ui/style"),
+                Inline::Text(", and a "),
+                Inline::Code("pub mod"),
+                Inline::Text(" line in "),
+                Inline::Code("src/lib.rs"),
+                Inline::Text(". Two things are then yours to do:"),
+            ]),
+            Block::List(&[
+                &[
+                    Inline::Text(
+                        "Import the theme in the Tailwind input of each app, so that it exists once: ",
+                    ),
+                    Inline::Code("@import \"../../../crates/ui/style/ndeko.css\";"),
+                    Inline::Text("."),
+                ],
+                &[
+                    Inline::Text(
+                        "Tell the same input to read the library's source, since Tailwind only sees the folder of the app: ",
+                    ),
+                    Inline::Code("@source \"../../../crates/ui/src\";"),
                     Inline::Text("."),
                 ],
             ]),
             Block::Heading {
                 level: 2,
-                id: "list",
-                label: "list",
-                children: &[Inline::Text("list")],
+                id: "versions-in-one-place",
+                label: "Versions in one place",
+                children: &[Inline::Text("Versions in one place")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The command writes the version of a crate in the member's own "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(". If you keep versions in "),
+                Inline::Code("[workspace.dependencies]"),
+                Inline::Text(", move the line there and write "),
+                Inline::Code("{ workspace = true }"),
+                Inline::Text(
+                    " in the member. The command then finds the crate and leaves it alone.",
+                ),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "mcp",
+        title: "MCP server - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "mcp-server",
+                label: "MCP server",
+                children: &[Inline::Text("MCP server")],
             },
             Block::Paragraph(&[Inline::Text(
-                "Lists the items of your framework, with their titles.",
+                "Your AI editor can search ndekoui, read an item and give you the command that installs it. The server only reads: it never changes your project.",
             )]),
-            Block::Command {
-                line: "ndekoui list",
-            },
-            Block::Paragraph(&[Inline::Text("Outside a project, name the framework:")]),
-            Block::Command {
-                line: "ndekoui list --flavour leptos",
-            },
             Block::Heading {
                 level: 2,
-                id: "mcp",
-                label: "mcp",
-                children: &[Inline::Text("mcp")],
+                id: "connect-an-editor",
+                label: "Connect an editor",
+                children: &[Inline::Text("Connect an editor")],
             },
-            Block::Paragraph(&[Inline::Text(
-                "Serves the registry to an AI editor over MCP. The editor starts it, so you do not run it yourself.",
-            )]),
-            Block::Command {
-                line: "ndekoui mcp",
-            },
-            Block::Heading {
-                level: 3,
-                id: "mcp-init",
-                label: "mcp init",
-                children: &[Inline::Text("mcp init")],
-            },
-            Block::Paragraph(&[Inline::Text(
-                "Writes the setting an editor reads to start the server in this project.",
-            )]),
+            Block::Paragraph(&[Inline::Text("Run this in your project:")]),
             Block::Command {
                 line: "ndekoui mcp init --client claude",
             },
-            Block::Table {
-                titles: &["Option", "What it does"],
-                rows: &[
-                    &[
-                        &[Inline::Code("--client <CLIENT>")],
-                        &[
-                            Inline::Text("The editor to set up: "),
-                            Inline::Code("claude"),
-                            Inline::Text(", "),
-                            Inline::Code("cursor"),
-                            Inline::Text(", "),
-                            Inline::Code("vscode"),
-                            Inline::Text(" or "),
-                            Inline::Code("codex"),
-                        ],
-                    ],
-                    &[
-                        &[Inline::Code("--overwrite")],
-                        &[Inline::Text(
-                            "Replaces the server's entry when it differs, even if you changed it",
-                        )],
-                    ],
-                    &[
-                        &[Inline::Code("--dry-run")],
-                        &[Inline::Text(
-                            "Shows what would be written, and writes nothing",
-                        )],
-                    ],
-                ],
-            },
             Block::Paragraph(&[
-                Inline::Text("The "),
+                Inline::Code("--client"),
+                Inline::Text(" also takes "),
+                Inline::Code("cursor"),
+                Inline::Text(", "),
+                Inline::Code("vscode"),
+                Inline::Text(" and "),
+                Inline::Code("codex"),
+                Inline::Text(
+                    ". The command writes the setting beside the project's other servers. Restart the editor, or reload its servers.",
+                ),
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("An editor that connects to an address takes "),
+                Inline::Code("https://rs.ndekocode.dev/mcp"),
+                Inline::Text(" instead. The "),
                 Inline::Link {
-                    href: "/mcp/connect",
+                    href: "/mcp",
                     children: &[Inline::Text("MCP page")],
                 },
-                Inline::Text(" shows the setting for other editors."),
+                Inline::Text(" has the steps for each one."),
             ]),
             Block::Heading {
                 level: 2,
-                id: "options-of-every-command",
-                label: "Options of every command",
-                children: &[Inline::Text("Options of every command")],
+                id: "what-it-can-ask",
+                label: "What it can ask",
+                children: &[Inline::Text("What it can ask")],
             },
-            Block::Table {
-                titles: &["Option", "What it does"],
-                rows: &[
-                    &[
-                        &[Inline::Code("--registry <ADDRESS or PATH>")],
-                        &[Inline::Text(
-                            "Reads another registry: an https address, or a folder on this machine",
-                        )],
-                    ],
-                    &[
-                        &[Inline::Code("--manifest-path <PATH>")],
-                        &[
-                            Inline::Text("Names the project's "),
-                            Inline::Code("Cargo.toml"),
-                            Inline::Text(", when it is not the nearest one"),
-                        ],
-                    ],
-                    &[
-                        &[Inline::Code("--flavour <FLAVOUR>")],
-                        &[
-                            Inline::Code("leptos"),
-                            Inline::Text(" or "),
-                            Inline::Code("dioxus"),
-                            Inline::Text(", when "),
-                            Inline::Code("Cargo.toml"),
-                            Inline::Text(" names neither or both"),
-                        ],
-                    ],
-                    &[
-                        &[Inline::Code("--help")],
-                        &[Inline::Text("Lists the options of a command")],
-                    ],
-                ],
-            },
+            Block::List(&[
+                &[Inline::Text(
+                    "Search the items by what they do, or list a category.",
+                )],
+                &[Inline::Text(
+                    "Read an item: its files, its crates and the items it needs.",
+                )],
+                &[Inline::Text(
+                    "Get the command that installs it, for your framework.",
+                )],
+                &[Inline::Text(
+                    "Read the tokens of the theme and the rules of the design.",
+                )],
+            ]),
             Block::Heading {
                 level: 2,
-                id: "in-a-react-project",
-                label: "In a React project",
-                children: &[Inline::Text("In a React project")],
+                id: "ask-for-something",
+                label: "Ask for something",
+                children: &[Inline::Text("Ask for something")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Name ndekoui in the request, and the editor calls the server:",
+            )]),
+            Block::List(&[
+                &[Inline::Text(
+                    "\"Add a date range picker from ndekoui to the booking form.\"",
+                )],
+                &[Inline::Text(
+                    "\"Build the settings page with ndekoui blocks.\"",
+                )],
+                &[Inline::Text(
+                    "\"Replace our dialog with the one from ndekoui, and keep what it does.\"",
+                )],
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "another-registry",
+                label: "Another registry",
+                children: &[Inline::Text("Another registry")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The server can serve any registry, with the name your "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(" gives it:"),
+            ]),
+            Block::Command {
+                line: "ndekoui mcp init --client claude --registry @acme",
+            },
+            Block::Paragraph(&[
+                Inline::Text("This replaces the ndekoui entry, so pass "),
+                Inline::Code("--overwrite"),
+                Inline::Text(" when there is one. "),
+                Inline::Link {
+                    href: "/docs/registry/mcp",
+                    children: &[Inline::Text("MCP for your registry")],
+                },
+                Inline::Text(" says what your registry needs."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "skills",
+        title: "Skills - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "skills",
+                label: "Skills",
+                children: &[Inline::Text("Skills")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A skill is a short guide an AI editor reads when it needs it. ndekoui's teaches it to install items, to compose them, and to keep the colours of your theme.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "install-it",
+                label: "Install it",
+                children: &[Inline::Text("Install it")],
+            },
+            Block::Code {
+                code: "npx skills add NdekoCode/ndekoui-rs",
+                language: "bash",
+                class: "h-[52px]",
             },
             Block::Paragraph(&[
                 Inline::Text(
-                    "Through npm, the same command works in a React project. It takes the nearest project from the current folder up: a ",
+                    "The tool asks which editor it is for, and copies the skill into your project. You can also copy ",
                 ),
-                Inline::Code("Cargo.toml"),
-                Inline::Text(" means Rust, a "),
-                Inline::Code("package.json"),
-                Inline::Text(" with React means React."),
+                Inline::Link {
+                    href: "https://github.com/NdekoCode/ndekoui-rs/blob/main/skills/ndekoui/SKILL.md",
+                    children: &[Inline::Text("the file")],
+                },
+                Inline::Text(" by hand, into the folder where your editor looks for skills."),
             ]),
+            Block::Heading {
+                level: 2,
+                id: "what-it-holds",
+                label: "What it holds",
+                children: &[Inline::Text("What it holds")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "How to tell the framework of the project, and which command to run.",
+                )],
+                &[Inline::Text("How to find an item before writing one.")],
+                &[Inline::Text(
+                    "Which tokens to use in place of fixed colours.",
+                )],
+                &[
+                    Inline::Text("What to do after an install: "),
+                    Inline::Code("cargo check"),
+                    Inline::Text(", then the screen in light and dark."),
+                ],
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "with-the-mcp-server",
+                label: "With the MCP server",
+                children: &[Inline::Text("With the MCP server")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The skill says how to work, and the "),
+                Inline::Link {
+                    href: "/docs/mcp",
+                    children: &[Inline::Text("MCP server")],
+                },
+                Inline::Text(" gives the catalogue. They go well together, and each works alone."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "registry",
+        title: "Registry - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "registry",
+                label: "Registry",
+                children: &[Inline::Text("Registry")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("A registry is a list of items that the "),
+                Inline::Code("ndekoui"),
+                Inline::Text(
+                    " command can install. ndekoui is one. You can make your own, for your team or for everyone.",
+                ),
+            ]),
+            Block::Paragraph(&[Inline::Text(
+                "An item is source code: a component, a whole page, a stylesheet or a plain file. The command copies it into a project with the items and the crates it needs, and the project owns it from then on.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "what-you-can-do",
+                label: "What you can do",
+                children: &[Inline::Text("What you can do")],
+            },
             Block::List(&[
                 &[
-                    Inline::Code("npx ndekoui init"),
-                    Inline::Text(", "),
-                    Inline::Code("add"),
-                    Inline::Text(" and "),
-                    Inline::Code("list"),
-                    Inline::Text(" run shadcn's CLI on the React edition of ndekoui."),
+                    Inline::Link {
+                        href: "/docs/registry/getting-started",
+                        children: &[Inline::Text("Make a registry")],
+                    },
+                    Inline::Text(": write one file, build it, and install from it."),
                 ],
                 &[
-                    Inline::Code("npx ndekoui mcp init"),
+                    Inline::Link {
+                        href: "/docs/registry/github",
+                        children: &[Inline::Text("Share it from GitHub")],
+                    },
+                    Inline::Text(": a public repository is enough, with nothing to host."),
+                ],
+                &[
+                    Inline::Link {
+                        href: "/docs/registry/namespace",
+                        children: &[Inline::Text("Give it a name")],
+                    },
+                    Inline::Text(": "),
+                    Inline::Code("@acme/price-tag"),
+                    Inline::Text(" in place of a long address."),
+                ],
+                &[
+                    Inline::Link {
+                        href: "/docs/registry/authentication",
+                        children: &[Inline::Text("Keep it private")],
+                    },
+                    Inline::Text(": send a token with each request."),
+                ],
+                &[
+                    Inline::Link {
+                        href: "/docs/registry/mcp",
+                        children: &[Inline::Text("Serve it to AI editors")],
+                    },
+                    Inline::Text(": they search it and read it as they do ndekoui."),
+                ],
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "why-not-a-crate",
+                label: "Why not a crate",
+                children: &[Inline::Text("Why not a crate")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A crate fits code that people use as it is. Interface code is changed by almost everyone: a colour, a space, one more button. With a registry, the file is in the project, so you change it there.",
+            )]),
+            Block::Paragraph(&[Inline::Text(
+                "Keep in a crate what nobody should have to edit. ndekoui does the same: its items are copied, and the few functions they share come from a crate.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "for-react",
+                label: "For React",
+                children: &[Inline::Text("For React")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "ndekoui's React edition is a shadcn registry. Its own documentation covers it, and this section is about Rust.",
+            )]),
+        ],
+    },
+    DocsPage {
+        slug: "registry/getting-started",
+        title: "Make a registry - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "make-a-registry",
+                label: "Make a registry",
+                children: &[Inline::Text("Make a registry")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("You write one "),
+                Inline::Code("registry.json"),
+                Inline::Text(" beside your source files. "),
+                Inline::Code("ndekoui build"),
+                Inline::Text(" turns it into the files the command reads."),
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("The "),
+                Inline::Link {
+                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/registry",
+                    children: &[Inline::Text("registry starter")],
+                },
+                Inline::Text(" is a finished one, with the same item for Leptos, Dioxus and GPUI."),
+            ]),
+            Block::Steps(&[
+                Block::Step {
+                    id: "write-the-component",
+                    label: "Write the component",
+                    children: &[Inline::Text("Write the component")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("In "),
+                    Inline::Code("leptos/price_tag.rs"),
+                    Inline::Text(":"),
+                ]),
+                Block::Code {
+                    code: "use leptos::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\n#[component]\npub fn PriceTag(#[prop(into)] amount: String) -> impl IntoView {\n    view! { <Badge variant=BadgeVariant::Success>{amount}</Badge> }\n}",
+                    language: "rust",
+                    class: "",
+                },
+                Block::Paragraph(&[
+                    Inline::Text("Write the "),
+                    Inline::Code("use"),
                     Inline::Text(
-                        " connects the editor to the MCP server of the React edition, which is online.",
+                        " lines as they will read in the project that installs it. ndekoui's primitives are always under ",
+                    ),
+                    Inline::Code("crate::components::ui"),
+                    Inline::Text("."),
+                ]),
+                Block::Step {
+                    id: "describe-it",
+                    label: "Describe it",
+                    children: &[Inline::Text("Describe it")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("In "),
+                    Inline::Code("registry.json"),
+                    Inline::Text(":"),
+                ]),
+                Block::Code {
+                    code: "{\n  \"$schema\": \"https://rs.ndekocode.dev/schema/registry.json\",\n  \"name\": \"acme\",\n  \"homepage\": \"https://acme.dev\",\n  \"items\": [\n    {\n      \"name\": \"price-tag\",\n      \"type\": \"registry:component\",\n      \"title\": \"Price tag\",\n      \"flavour\": \"leptos\",\n      \"registryDependencies\": [\"@ndeko/badge\"],\n      \"files\": [\n        {\n          \"path\": \"leptos/price_tag.rs\",\n          \"type\": \"registry:component\",\n          \"target\": \"src/components/price_tag.rs\"\n        }\n      ]\n    }\n  ]\n}",
+                    language: "json",
+                    class: "",
+                },
+                Block::Paragraph(&[
+                    Inline::Code("path"),
+                    Inline::Text(" is where the file is in your registry, and "),
+                    Inline::Code("target"),
+                    Inline::Text(" where it goes in a project. "),
+                    Inline::Code("@ndeko/badge"),
+                    Inline::Text(" is ndekoui's badge: it is installed with yours."),
+                ]),
+                Block::Step {
+                    id: "build-it",
+                    label: "Build it",
+                    children: &[Inline::Text("Build it")],
+                },
+                Block::Command {
+                    line: "ndekoui build",
+                },
+                Block::Paragraph(&[
+                    Inline::Text("This writes "),
+                    Inline::Code("public/r/leptos/price-tag.json"),
+                    Inline::Text(" and "),
+                    Inline::Code("public/r/leptos/index.json"),
+                    Inline::Text(". Add "),
+                    Inline::Code("--dry-run"),
+                    Inline::Text(" to check the registry without writing, or "),
+                    Inline::Code("--out"),
+                    Inline::Text(" to choose the folder."),
+                ]),
+                Block::Step {
+                    id: "try-it",
+                    label: "Try it",
+                    children: &[Inline::Text("Try it")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "In a project, install from the folder you just built:",
+                )]),
+                Block::Code {
+                    code: "ndekoui add price-tag --registry ../acme/public/r",
+                    language: "bash",
+                    class: "h-[52px]",
+                },
+                Block::Step {
+                    id: "put-it-online",
+                    label: "Put it online",
+                    children: &[Inline::Text("Put it online")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("Any host that serves files will do. Put the "),
+                    Inline::Code("public/r"),
+                    Inline::Text(" folder on it, over https. People then name it in their "),
+                    Inline::Code("Cargo.toml"),
+                    Inline::Text(":"),
+                ]),
+                Block::Code {
+                    code: "[package.metadata.ndekoui.registries]\nacme = \"https://acme.dev/r\"",
+                    language: "toml",
+                    class: "",
+                },
+                Block::Command {
+                    line: "ndekoui add @acme/price-tag",
+                },
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "check-it-before-you-share-it",
+                label: "Check it before you share it",
+                children: &[Inline::Text("Check it before you share it")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("ndekoui check"),
+                Inline::Text(
+                    " reads every item as an install would, and lists those that would fail:",
+                ),
+            ]),
+            Block::Code {
+                code: "ndekoui check --registry https://acme.dev/r",
+                language: "bash",
+                class: "h-[52px]",
+            },
+            Block::Paragraph(&[
+                Inline::Link {
+                    href: "/docs/registry/health",
+                    children: &[Inline::Text("Health")],
+                },
+                Inline::Text(" says what it looks at."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "when-an-item-leaves",
+                label: "When an item leaves",
+                children: &[Inline::Text("When an item leaves")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("ndekoui build"),
+                Inline::Text(
+                    " writes files and removes none. Build into an empty folder when you have renamed or removed an item.",
+                ),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "registry/namespace",
+        title: "Namespaces - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "namespaces",
+                label: "Namespaces",
+                children: &[Inline::Text("Namespaces")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("A name stands for the address of a registry. You write it once in "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(", then install with "),
+                Inline::Code("@name/item"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "name-a-registry",
+                label: "Name a registry",
+                children: &[Inline::Text("Name a registry")],
+            },
+            Block::Code {
+                code: "[package.metadata.ndekoui.registries]\nacme = \"https://acme.dev/r\"\nstudio = \"github:acme/studio#v2.0.0\"",
+                language: "toml",
+                class: "",
+            },
+            Block::List(&[
+                &[
+                    Inline::Text("The name uses lowercase letters, digits and dashes. Leave the "),
+                    Inline::Code("@"),
+                    Inline::Text(" out here."),
+                ],
+                &[
+                    Inline::Text("The address starts with "),
+                    Inline::Code("https://"),
+                    Inline::Text(", or with "),
+                    Inline::Code("github:"),
+                    Inline::Text(" for a repository."),
+                ],
+                &[
+                    Inline::Code("http://"),
+                    Inline::Text(
+                        " works on your own machine only, to try a registry before it is online.",
                     ),
                 ],
             ]),
+            Block::Paragraph(&[
+                Inline::Code("@ndeko"),
+                Inline::Text(
+                    " is ndekoui. It is always there, and it cannot be given another address.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "use-it",
+                label: "Use it",
+                children: &[Inline::Text("Use it")],
+            },
+            Block::Command {
+                line: "ndekoui add @acme/price-tag button",
+            },
+            Block::Paragraph(&[Inline::Text(
+                "One command can take items from several registries. To stay in one of them, pass it as the registry:",
+            )]),
+            Block::Code {
+                code: "ndekoui list --registry @acme\nndekoui search price --registry @acme",
+                language: "bash",
+                class: "",
+            },
+            Block::Heading {
+                level: 2,
+                id: "every-way-to-write-an-item",
+                label: "Every way to write an item",
+                children: &[Inline::Text("Every way to write an item")],
+            },
+            Block::Table {
+                titles: &["Written", "Where it comes from"],
+                rows: &[
+                    &[
+                        &[Inline::Code("button")],
+                        &[
+                            Inline::Text("ndekoui, or the one "),
+                            Inline::Code("--registry"),
+                            Inline::Text(" names"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("@acme/price-tag")],
+                        &[
+                            Inline::Text("The registry "),
+                            Inline::Code("acme"),
+                            Inline::Text(" of your "),
+                            Inline::Code("Cargo.toml"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("acme/ui/price-tag")],
+                        &[
+                            Inline::Text("The GitHub repository "),
+                            Inline::Code("acme/ui"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("https://acme.dev/r/leptos/price-tag.json")],
+                        &[Inline::Text("That address")],
+                    ],
+                ],
+            },
+            Block::Heading {
+                level: 2,
+                id: "inside-an-item",
+                label: "Inside an item",
+                children: &[Inline::Text("Inside an item")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "An item names what it needs in the same way. A name alone means the same registry as the item, and ",
+                ),
+                Inline::Code("@ndeko/badge"),
+                Inline::Text(" means ndekoui's badge. A name such as "),
+                Inline::Code("@other/card"),
+                Inline::Text(" only works for people who have "),
+                Inline::Code("other"),
+                Inline::Text(" in their own "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(", so prefer a full address there."),
+            ]),
+            Block::Paragraph(&[Inline::Text(
+                "When two items write the same file with different content, the command stops and names both.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "what-you-see",
+                label: "What you see",
+                children: &[Inline::Text("What you see")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Before it writes, the command lists the items that do not come from ndekoui, each with its address. Read their code first: it runs in your app. ",
+                ),
+                Inline::Code("ndekoui view @acme/price-tag"),
+                Inline::Text(" prints it."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "registry/authentication",
+        title: "Private registries - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "private-registries",
+                label: "Private registries",
+                children: &[Inline::Text("Private registries")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "A private registry asks for a header, most often a token. You say which header in ",
+                ),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(", and keep the token out of it."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "send-a-token",
+                label: "Send a token",
+                children: &[Inline::Text("Send a token")],
+            },
+            Block::Code {
+                code: "[package.metadata.ndekoui.registries]\ninternal = { url = \"https://internal.acme.dev/r\", headers = { Authorization = \"Bearer ${ACME_TOKEN}\" } }",
+                language: "toml",
+                class: "",
+            },
+            Block::Paragraph(&[
+                Inline::Code("${ACME_TOKEN}"),
+                Inline::Text(" is read from your environment each time the command runs:"),
+            ]),
+            Block::Code {
+                code: "export ACME_TOKEN=\"your token\"\nndekoui add @internal/price-tag",
+                language: "bash",
+                class: "",
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Without the variable, the command stops and gives its name. It does not read ",
+                ),
+                Inline::Code(".env"),
+                Inline::Text(" files."),
+            ]),
+            Block::Paragraph(&[
+                Inline::Text(
+                    "You can send several headers, with the names your server expects, such as ",
+                ),
+                Inline::Code("X-Api-Key"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "where-the-token-goes",
+                label: "Where the token goes",
+                children: &[Inline::Text("Where the token goes")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "To the address of that registry, and nowhere else.",
+                )],
+                &[Inline::Text(
+                    "Never to another address: a registry with headers that answers with a redirect is refused.",
+                )],
+                &[
+                    Inline::Text("Never into a file or a message. "),
+                    Inline::Code("ndekoui mcp init"),
+                    Inline::Text(
+                        " writes the name of the registry, and the editor's server reads the token from its own environment.",
+                    ),
+                ],
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("An address that holds a password, such as "),
+                Inline::Code("https://user:password@acme.dev"),
+                Inline::Text(", is refused. So is one with a "),
+                Inline::Code("?"),
+                Inline::Text(
+                    ": tokens in an address end up in the logs of every server on the way.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "on-the-server",
+                label: "On the server",
+                children: &[Inline::Text("On the server")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Check the header before you send a file, and answer:",
+            )]),
+            Block::Table {
+                titles: &["Status", "When"],
+                rows: &[
+                    &[
+                        &[Inline::Code("200")],
+                        &[Inline::Text("The token is right")],
+                    ],
+                    &[
+                        &[Inline::Code("401")],
+                        &[Inline::Text("There is no token, or a wrong one")],
+                    ],
+                    &[
+                        &[Inline::Code("403")],
+                        &[Inline::Text("The token is right, but not for this item")],
+                    ],
+                    &[
+                        &[Inline::Code("404")],
+                        &[Inline::Text("The item does not exist")],
+                    ],
+                ],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Answer "),
+                Inline::Code("404"),
+                Inline::Text(" in place of "),
+                Inline::Code("403"),
+                Inline::Text(
+                    " when the name of an item is itself a secret. Give each person a token of their own, which only reads, so that you can take one back.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "a-private-github-repository",
+                label: "A private GitHub repository",
+                children: &[Inline::Text("A private GitHub repository")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("It needs no header. Set "),
+                Inline::Code("GH_TOKEN"),
+                Inline::Text(" to a token that can read the repository. "),
+                Inline::Link {
+                    href: "/docs/registry/github",
+                    children: &[Inline::Text("GitHub")],
+                },
+                Inline::Text(" has the details."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "registry/github",
+        title: "GitHub - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "github",
+                label: "GitHub",
+                children: &[Inline::Text("GitHub")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("A GitHub repository with a "),
+                Inline::Code("registry.json"),
+                Inline::Text(
+                    " at its root is a registry. There is nothing to build and nothing to host.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "install-from-one",
+                label: "Install from one",
+                children: &[Inline::Text("Install from one")],
+            },
+            Block::Command {
+                line: "ndekoui add acme/ui/price-tag",
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "That is the owner, the repository, then the item. The command reads ",
+                ),
+                Inline::Code("registry.json"),
+                Inline::Text(", then the files the item names."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "pin-a-version",
+                label: "Pin a version",
+                children: &[Inline::Text("Pin a version")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Add a tag, a branch or a commit after a "),
+                Inline::Code("#"),
+                Inline::Text(":"),
+            ]),
+            Block::Code {
+                code: "ndekoui add \"acme/ui/price-tag#v1.2.0\"",
+                language: "bash",
+                class: "h-[52px]",
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Without one, you get the latest commit of the default branch. Either way the command settles on one commit before it reads anything, and shows it, so all the files belong together.",
+            )]),
+            Block::Paragraph(&[Inline::Text(
+                "A tag can be moved by the owner of the repository. Only a full commit never changes.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "give-it-a-name",
+                label: "Give it a name",
+                children: &[Inline::Text("Give it a name")],
+            },
+            Block::Code {
+                code: "[package.metadata.ndekoui.registries]\nacme = \"github:acme/ui#v1.2.0\"",
+                language: "toml",
+                class: "",
+            },
+            Block::Paragraph(&[
+                Inline::Code("ndekoui add @acme/price-tag"),
+                Inline::Text(
+                    " then reads that version, and so does everyone who works on the project.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "publish-yours",
+                label: "Publish yours",
+                children: &[Inline::Text("Publish yours")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Put "),
+                Inline::Code("registry.json"),
+                Inline::Text(
+                    " at the root of the repository, with your source files beside it. Then check the file and everything it names:",
+                ),
+            ]),
+            Block::Command {
+                line: "ndekoui build --dry-run",
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Push, make the repository public, and it is a registry.",
+            )]),
+            Block::Paragraph(&[
+                Inline::Text("Write it exactly as for "),
+                Inline::Link {
+                    href: "/docs/registry/getting-started",
+                    children: &[Inline::Text("a registry of your own")],
+                },
+                Inline::Text(". You do not commit the built files."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "private-repositories",
+                label: "Private repositories",
+                children: &[Inline::Text("Private repositories")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Set "),
+                Inline::Code("GH_TOKEN"),
+                Inline::Text(" to a token that can read the repository. "),
+                Inline::Code("GITHUB_TOKEN"),
+                Inline::Text(" works too. The token goes to GitHub only."),
+            ]),
+            Block::Paragraph(&[Inline::Text(
+                "GitHub limits how often a machine can ask without a token. If the command says that GitHub answers no more, set one, even for a public repository.",
+            )]),
+        ],
+    },
+    DocsPage {
+        slug: "registry/dynamic-search",
+        title: "Dynamic search - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "dynamic-search",
+                label: "Dynamic search",
+                children: &[Inline::Text("Dynamic search")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("ndekoui search"),
+                Inline::Text(" finds items by what they do:"),
+            ]),
+            Block::Command {
+                line: "ndekoui search date range picker",
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "It looks at the title, the name, the category and the description, and puts the best match first. ",
+                ),
+                Inline::Code("--limit"),
+                Inline::Text(" shows more than 20 items, up to 100. "),
+                Inline::Code("--registry @acme"),
+                Inline::Text(" searches another registry."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "nothing-to-do-for-most-registries",
+                label: "Nothing to do for most registries",
+                children: &[Inline::Text("Nothing to do for most registries")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The command reads the index of the registry and searches in it. ndekoui works this way with more than 1,600 items.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "search-on-your-server",
+                label: "Search on your server",
+                children: &[Inline::Text("Search on your server")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "With a very large index, your server can search in its place. The command asks for the index with two parameters:",
+            )]),
+            Block::Code {
+                code: "GET /r/leptos/index.json?q=price%20tag&limit=20",
+                language: "text",
+                class: "h-[52px]",
+            },
+            Block::Paragraph(&[
+                Inline::Text("Answer with the items that match, in your order, and a "),
+                Inline::Code("pagination"),
+                Inline::Text(" object:"),
+            ]),
+            Block::Code {
+                code: "{\n  \"name\": \"acme\",\n  \"homepage\": \"https://acme.dev\",\n  \"flavour\": \"leptos\",\n  \"items\": [\n    {\n      \"name\": \"price-tag\",\n      \"type\": \"registry:component\",\n      \"title\": \"Price tag\"\n    }\n  ],\n  \"pagination\": { \"total\": 1 }\n}",
+                language: "json",
+                class: "",
+            },
+            Block::Paragraph(&[
+                Inline::Code("pagination.total"),
+                Inline::Text(
+                    " is the number of items that match, even when you send fewer. Its presence tells the command that you searched already. Without it, the command searches the items itself, so a server that ignores the parameters still works.",
+                ),
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("Without "),
+                Inline::Code("q"),
+                Inline::Text(", answer with the whole index: "),
+                Inline::Code("ndekoui list"),
+                Inline::Text(", "),
+                Inline::Code("ndekoui check"),
+                Inline::Text(" and the MCP server read it."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "registry/mcp",
+        title: "MCP for your registry - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "mcp-for-your-registry",
+                label: "MCP for your registry",
+                children: &[Inline::Text("MCP for your registry")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The MCP server of "),
+                Inline::Code("ndekoui"),
+                Inline::Text(
+                    " reads your registry as it is. There is nothing to add on your side.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "connect-it",
+                label: "Connect it",
+                children: &[Inline::Text("Connect it")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Name the registry in "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(", then set the editor up:"),
+            ]),
+            Block::Command {
+                line: "ndekoui mcp init --client claude --registry @acme",
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The editor then searches your items in place of ndekoui's. For a private registry, start the editor from a shell where the token is set: the server reads it there.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "help-the-editor-choose",
+                label: "Help the editor choose",
+                children: &[Inline::Text("Help the editor choose")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Strong(&[Inline::Text("Write a description for each item.")]),
+                    Inline::Text(
+                        " It says what the item does, in the words somebody would search for.",
+                    ),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Give categories.")]),
+                    Inline::Text(" The first is the kind, one of "),
+                    Inline::Code("primitives"),
+                    Inline::Text(", "),
+                    Inline::Code("components"),
+                    Inline::Text(", "),
+                    Inline::Code("blocks"),
+                    Inline::Text(", "),
+                    Inline::Code("templates"),
+                    Inline::Text(" or "),
+                    Inline::Code("motion"),
+                    Inline::Text(". The second is the family, such as "),
+                    Inline::Code("price"),
+                    Inline::Text("."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Keep the names plain.")]),
+                    Inline::Text(" "),
+                    Inline::Code("date-range"),
+                    Inline::Text(" says more than "),
+                    Inline::Code("picker-3"),
+                    Inline::Text("."),
+                ],
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "what-it-does-not-do",
+                label: "What it does not do",
+                children: &[Inline::Text("What it does not do")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "The links to a preview only exist for ndekoui, whose pages the command knows. The design guidelines and the theme tokens are ndekoui's too: they need an item named ",
+                ),
+                Inline::Code("theme"),
+                Inline::Text(" in the registry."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "registry/examples",
+        title: "Registry examples - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Each example is one entry of "),
+                Inline::Code("items"),
+                Inline::Text(" in "),
+                Inline::Code("registry.json"),
+                Inline::Text(". Copy it, then change the names."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "a-component",
+                label: "A component",
+                children: &[Inline::Text("A component")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "It needs a badge from ndekoui, and a crate to compute with money.",
+            )]),
+            Block::Code {
+                code: "{\n  \"name\": \"price-tag\",\n  \"type\": \"registry:component\",\n  \"title\": \"Price tag\",\n  \"flavour\": \"leptos\",\n  \"dependencies\": [{ \"name\": \"rust_decimal\", \"version\": \"1.36\" }],\n  \"registryDependencies\": [\"@ndeko/badge\"],\n  \"files\": [\n    {\n      \"path\": \"leptos/price_tag.rs\",\n      \"type\": \"registry:component\",\n      \"target\": \"src/components/price_tag.rs\"\n    }\n  ]\n}",
+                language: "json",
+                class: "",
+            },
+            Block::Heading {
+                level: 2,
+                id: "a-block-in-several-files",
+                label: "A block in several files",
+                children: &[Inline::Text("A block in several files")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Put the files in a folder with a "),
+                Inline::Code("mod.rs"),
+                Inline::Text(". The command declares the folder, and your "),
+                Inline::Code("mod.rs"),
+                Inline::Text(" declares what is in it."),
+            ]),
+            Block::Code {
+                code: "{\n  \"name\": \"checkout\",\n  \"type\": \"registry:block\",\n  \"title\": \"Checkout\",\n  \"flavour\": \"leptos\",\n  \"registryDependencies\": [\"price-tag\", \"@ndeko/card\"],\n  \"files\": [\n    {\n      \"path\": \"leptos/checkout/mod.rs\",\n      \"type\": \"registry:component\",\n      \"target\": \"src/blocks/checkout/mod.rs\"\n    },\n    {\n      \"path\": \"leptos/checkout/summary.rs\",\n      \"type\": \"registry:component\",\n      \"target\": \"src/blocks/checkout/summary.rs\"\n    }\n  ]\n}",
+                language: "json",
+                class: "",
+            },
+            Block::Paragraph(&[
+                Inline::Code("price-tag"),
+                Inline::Text(" has no "),
+                Inline::Code("@"),
+                Inline::Text(", so it comes from the same registry."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "a-theme",
+                label: "A theme",
+                children: &[Inline::Text("A theme")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A stylesheet goes beside the Tailwind input of the project, and the command adds its import. This kind is for Leptos and Dioxus.",
+            )]),
+            Block::Code {
+                code: "{\n  \"name\": \"brand\",\n  \"type\": \"registry:theme\",\n  \"title\": \"Acme colours\",\n  \"flavour\": \"leptos\",\n  \"registryDependencies\": [\"@ndeko/theme\"],\n  \"files\": [\n    {\n      \"path\": \"brand.css\",\n      \"type\": \"registry:theme\",\n      \"target\": \"style/brand.css\"\n    }\n  ]\n}",
+                language: "json",
+                class: "",
+            },
+            Block::Heading {
+                level: 2,
+                id: "a-plain-file",
+                label: "A plain file",
+                children: &[Inline::Text("A plain file")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("registry:file"),
+                Inline::Text(
+                    " copies a text file as it is, to its target. It suits a picture in SVG or the rules your team gives to AI editors.",
+                ),
+            ]),
+            Block::Code {
+                code: "{\n  \"name\": \"team-rules\",\n  \"type\": \"registry:item\",\n  \"title\": \"Team rules\",\n  \"flavour\": \"leptos\",\n  \"files\": [\n    {\n      \"path\": \"rules.md\",\n      \"type\": \"registry:file\",\n      \"target\": \"docs/rules.md\"\n    }\n  ]\n}",
+                language: "json",
+                class: "",
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A target stays inside the project, and never in a hidden file or folder.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "the-same-item-for-several-frameworks",
+                label: "The same item for several frameworks",
+                children: &[Inline::Text("The same item for several frameworks")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Write one entry per framework, with the same "),
+                Inline::Code("name"),
+                Inline::Text(" and another "),
+                Inline::Code("flavour"),
+                Inline::Text(". People get the one that fits their project."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "registry/registry-index",
+        title: "Registry directory - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "directory",
+                label: "Directory",
+                children: &[Inline::Text("Directory")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The registries that work with "),
+                Inline::Code("ndekoui"),
+                Inline::Text(", so that people can find them."),
+            ]),
+            Block::Table {
+                titles: &["Registry", "Frameworks", "How to use it"],
+                rows: &[&[
+                    &[Inline::Link {
+                        href: "https://rs.ndekocode.dev",
+                        children: &[Inline::Text("ndekoui")],
+                    }],
+                    &[Inline::Text("Leptos, Dioxus and GPUI")],
+                    &[Inline::Text("Built in, as "), Inline::Code("@ndeko")],
+                ]],
+            },
+            Block::Paragraph(&[Inline::Text("Yours can be the second.")]),
+            Block::Heading {
+                level: 2,
+                id: "add-yours",
+                label: "Add yours",
+                children: &[Inline::Text("Add yours")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Open a pull request that adds it to "),
+                Inline::Link {
+                    href: "https://github.com/NdekoCode/ndekoui-rs/blob/main/registries.json",
+                    children: &[Inline::Text("registries.json")],
+                },
+                Inline::Text(":"),
+            ]),
+            Block::Code {
+                code: "{\n  \"name\": \"acme\",\n  \"homepage\": \"https://acme.dev\",\n  \"registry\": \"github:acme/ui\",\n  \"description\": \"Prices, carts and checkouts for Leptos.\"\n}",
+                language: "json",
+                class: "",
+            },
+            Block::Heading {
+                level: 2,
+                id: "what-we-ask",
+                label: "What we ask",
+                children: &[Inline::Text("What we ask")],
+            },
+            Block::List(&[
+                &[Inline::Text("Anyone can read it, and its source is open.")],
+                &[
+                    Inline::Code("ndekoui check"),
+                    Inline::Text(" passes. The pull request runs it for you."),
+                ],
+                &[Inline::Text(
+                    "The name is not taken, and is not somebody else's.",
+                )],
+            ]),
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Being listed is not an approval of the code. Read an item before you add it, with ",
+                ),
+                Inline::Code("ndekoui view"),
+                Inline::Text("."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "registry/health",
+        title: "Registry health - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "health",
+                label: "Health",
+                children: &[Inline::Text("Health")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("ndekoui check"),
+                Inline::Text(" tells whether the items of a registry can be installed today:"),
+            ]),
+            Block::Code {
+                code: "ndekoui check --registry @acme",
+                language: "bash",
+                class: "h-[52px]",
+            },
+            Block::Paragraph(&[Inline::Text(
+                "It changes nothing, and needs no project when you give an address.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "what-it-looks-at",
+                label: "What it looks at",
+                children: &[Inline::Text("What it looks at")],
+            },
+            Block::Paragraph(&[Inline::Text("For each item of each framework:")]),
+            Block::List(&[
+                &[Inline::Text("the file is there, and it is valid;")],
+                &[Inline::Text(
+                    "it is written for the framework it is listed under;",
+                )],
+                &[Inline::Text(
+                    "each file matches its fingerprint, and goes inside the project;",
+                )],
+                &[Inline::Text(
+                    "each crate has a name and a version Cargo can read;",
+                )],
+                &[Inline::Text(
+                    "each item it needs exists, in this registry or in another one.",
+                )],
+            ]),
+            Block::Paragraph(&[Inline::Text(
+                "It lists what fails, with the reason, and ends with an error when there is something to fix.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "what-it-does-not-look-at",
+                label: "What it does not look at",
+                children: &[Inline::Text("What it does not look at")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "It does not compile the items, and it does not judge their code or their look. Compile them in a project of your own, as part of your tests.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "run-it-on-each-change",
+                label: "Run it on each change",
+                children: &[Inline::Text("Run it on each change")],
+            },
+            Block::Code {
+                code: "- run: cargo install ndekoui --locked\n- run: ndekoui build\n- run: ndekoui check --registry public/r",
+                language: "yaml",
+                class: "",
+            },
+            Block::Heading {
+                level: 2,
+                id: "the-directory",
+                label: "The directory",
+                children: &[Inline::Text("The directory")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("A registry is checked when it asks to join the "),
+                Inline::Link {
+                    href: "/docs/registry/registry-index",
+                    children: &[Inline::Text("directory")],
+                },
+                Inline::Text(
+                    ", then once a week. One that keeps failing is taken out of the list until it works again. There is no score, and no ranking.",
+                ),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "registry/faq",
+        title: "Registry questions - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "questions",
+                label: "Questions",
+                children: &[Inline::Text("Questions")],
+            },
+            Block::Heading {
+                level: 2,
+                id: "do-i-have-to-use-ndekouis-components",
+                label: "Do I have to use ndekoui's components?",
+                children: &[Inline::Text("Do I have to use ndekoui's components?")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "No. A registry can hold items that need nothing from ndekoui. They only have to be written for Leptos, Dioxus or GPUI.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "can-i-use-a-shadcn-registry",
+                label: "Can I use a shadcn registry?",
+                children: &[Inline::Text("Can I use a shadcn registry?")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Not with this command: those items are React code. In a React project, use shadcn's own command.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "what-happens-when-i-update-an-item",
+                label: "What happens when I update an item?",
+                children: &[Inline::Text("What happens when I update an item?")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Nothing in the projects that have it. They keep their copy until somebody runs ",
+                ),
+                Inline::Code("ndekoui add"),
+                Inline::Text(" again. A file they changed is kept, unless they pass "),
+                Inline::Code("--overwrite"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "how-do-i-give-a-version-to-my-items",
+                label: "How do I give a version to my items?",
+                children: &[Inline::Text("How do I give a version to my items?")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("With a GitHub registry, tag the repository, and people add "),
+                Inline::Code("#v1.2.0"),
+                Inline::Text(". On your own site, put each version at its own address, such as "),
+                Inline::Code("https://acme.dev/r/v1"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "is-it-safe-to-install-from-a-registry-i-do-not-know",
+                label: "Is it safe to install from a registry I do not know?",
+                children: &[Inline::Text(
+                    "Is it safe to install from a registry I do not know?",
+                )],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "An item is code that runs in your app, and its crates can run code when they are built. The command shows where each item comes from and which crates it brings. Run it with ",
+                ),
+                Inline::Code("--dry-run"),
+                Inline::Text(" first, and read the source with "),
+                Inline::Code("ndekoui view"),
+                Inline::Text("."),
+            ]),
+            Block::Paragraph(&[Inline::Text(
+                "It refuses a file that would go outside your project or into a hidden folder, and a file that does not match its fingerprint.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "where-do-the-files-go",
+                label: "Where do the files go?",
+                children: &[Inline::Text("Where do the files go?")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Where the item says, in "),
+                Inline::Code("target"),
+                Inline::Text(". Most go under "),
+                Inline::Code("src/components"),
+                Inline::Text(". You can move them afterwards, with the "),
+                Inline::Code("use"),
+                Inline::Text(" lines that name them."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "two-items-write-the-same-file-what-now",
+                label: "Two items write the same file. What now?",
+                children: &[Inline::Text("Two items write the same file. What now?")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "When the content is the same, it is written once. When it differs, the command stops before it writes anything. Add the two in different projects, or ask for one of the files to be renamed.",
+            )]),
+        ],
+    },
+    DocsPage {
+        slug: "registry/registry-json",
+        title: "registry.json - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "registryjson",
+                label: "registry.json",
+                children: &[Inline::Text("registry.json")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The file you write. "),
+                Inline::Code("ndekoui build"),
+                Inline::Text(" reads it, and so does the command when it installs from GitHub."),
+            ]),
+            Block::Code {
+                code: "{\n  \"$schema\": \"https://rs.ndekocode.dev/schema/registry.json\",\n  \"name\": \"acme\",\n  \"homepage\": \"https://acme.dev\",\n  \"items\": []\n}",
+                language: "json",
+                class: "",
+            },
+            Block::Table {
+                titles: &["Field", "Needed", "What it is"],
+                rows: &[
+                    &[
+                        &[Inline::Code("$schema")],
+                        &[Inline::Text("No")],
+                        &[Inline::Text("Lets your editor complete and check the file")],
+                    ],
+                    &[
+                        &[Inline::Code("name")],
+                        &[Inline::Text("Yes")],
+                        &[
+                            Inline::Text("The name of the registry. "),
+                            Inline::Code("ndekoui"),
+                            Inline::Text(" is taken"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("homepage")],
+                        &[Inline::Text("Yes")],
+                        &[Inline::Text("The address of its site")],
+                    ],
+                    &[
+                        &[Inline::Code("items")],
+                        &[Inline::Text("Yes")],
+                        &[
+                            Inline::Text("The items, as "),
+                            Inline::Link {
+                                href: "/docs/registry/registry-item-json",
+                                children: &[Inline::Text("the next page")],
+                            },
+                            Inline::Text(" describes them"),
+                        ],
+                    ],
+                ],
+            },
+            Block::Heading {
+                level: 2,
+                id: "rules",
+                label: "Rules",
+                children: &[Inline::Text("Rules")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Text("An item is known by its "),
+                    Inline::Code("flavour"),
+                    Inline::Text(" and its "),
+                    Inline::Code("name"),
+                    Inline::Text(", so the same name can come back once per framework."),
+                ],
+                &[
+                    Inline::Text("The path of a file starts from the folder of "),
+                    Inline::Code("registry.json"),
+                    Inline::Text(" and stays inside it."),
+                ],
+                &[Inline::Text(
+                    "A field the command does not know is an error, which catches a misspelt name.",
+                )],
+            ]),
+            Block::Paragraph(&[
+                Inline::Code("ndekoui build --dry-run"),
+                Inline::Text(" checks all of it."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "registry/registry-item-json",
+        title: "registry-item.json - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "registry-itemjson",
+                label: "registry-item.json",
+                children: &[Inline::Text("registry-item.json")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("One item. You write the first form in "),
+                Inline::Code("registry.json"),
+                Inline::Text(", and "),
+                Inline::Code("ndekoui build"),
+                Inline::Text(" writes the second, which a project downloads."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "what-you-write",
+                label: "What you write",
+                children: &[Inline::Text("What you write")],
+            },
+            Block::Table {
+                titles: &["Field", "Needed", "What it is"],
+                rows: &[
+                    &[
+                        &[Inline::Code("name")],
+                        &[Inline::Text("Yes")],
+                        &[
+                            Inline::Text("Lowercase letters, digits and dashes. "),
+                            Inline::Code("index"),
+                            Inline::Text(" is taken"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("type")],
+                        &[Inline::Text("Yes")],
+                        &[
+                            Inline::Code("registry:ui"),
+                            Inline::Text(", "),
+                            Inline::Code("registry:component"),
+                            Inline::Text(", "),
+                            Inline::Code("registry:block"),
+                            Inline::Text(", "),
+                            Inline::Code("registry:hook"),
+                            Inline::Text(", "),
+                            Inline::Code("registry:lib"),
+                            Inline::Text(", "),
+                            Inline::Code("registry:item"),
+                            Inline::Text(" or "),
+                            Inline::Code("registry:theme"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("title")],
+                        &[Inline::Text("Yes")],
+                        &[Inline::Text("The name people read")],
+                    ],
+                    &[
+                        &[Inline::Code("description")],
+                        &[Inline::Text("No")],
+                        &[Inline::Text("One sentence. The search reads it")],
+                    ],
+                    &[
+                        &[Inline::Code("flavour")],
+                        &[Inline::Text("Yes")],
+                        &[
+                            Inline::Code("leptos"),
+                            Inline::Text(", "),
+                            Inline::Code("dioxus"),
+                            Inline::Text(" or "),
+                            Inline::Code("gpui"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("dependencies")],
+                        &[Inline::Text("No")],
+                        &[Inline::Text("The crates it uses")],
+                    ],
+                    &[
+                        &[Inline::Code("registry_dependencies")],
+                        &[Inline::Text("No")],
+                        &[Inline::Text("The items it needs")],
+                    ],
+                    &[
+                        &[Inline::Code("files")],
+                        &[Inline::Text("Yes")],
+                        &[Inline::Text("Its files")],
+                    ],
+                    &[
+                        &[Inline::Code("categories")],
+                        &[Inline::Text("No")],
+                        &[
+                            Inline::Text("The kind first, then the family, such as "),
+                            Inline::Code("components"),
+                            Inline::Text(" and "),
+                            Inline::Code("price"),
+                        ],
+                    ],
+                ],
+            },
+            Block::Heading {
+                level: 3,
+                id: "dependencies",
+                label: "dependencies",
+                children: &[Inline::Text("dependencies")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Each crate has a "),
+                Inline::Code("name"),
+                Inline::Text(", a "),
+                Inline::Code("version"),
+                Inline::Text(" and, if needed, its "),
+                Inline::Code("features"),
+                Inline::Text(":"),
+            ]),
+            Block::Code {
+                code: "\"dependencies\": [\n  { \"name\": \"rust_decimal\", \"version\": \"1.36\", \"features\": [\"serde\"] }\n]",
+                language: "json",
+                class: "",
+            },
+            Block::Paragraph(&[
+                Inline::Text("They come from crates.io. Write a version number, with a "),
+                Inline::Code("="),
+                Inline::Text(
+                    " before it to ask for that one exactly. A project takes one version of a crate, so two items that ask for different ones cannot be added together.",
+                ),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "registrydependencies",
+                label: "registryDependencies",
+                children: &[Inline::Text("registryDependencies")],
+            },
+            Block::Table {
+                titles: &["Written", "Means"],
+                rows: &[
+                    &[
+                        &[Inline::Code("card")],
+                        &[Inline::Text("An item of the same registry")],
+                    ],
+                    &[
+                        &[Inline::Code("@ndeko/card")],
+                        &[Inline::Text("An item of ndekoui")],
+                    ],
+                    &[
+                        &[Inline::Code("acme/ui/card#v1.0.0")],
+                        &[Inline::Text("An item of a GitHub repository")],
+                    ],
+                    &[
+                        &[Inline::Code("https://acme.dev/r/leptos/card.json")],
+                        &[Inline::Text("An item by its address, over https")],
+                    ],
+                ],
+            },
+            Block::Heading {
+                level: 3,
+                id: "files",
+                label: "files",
+                children: &[Inline::Text("files")],
+            },
+            Block::Table {
+                titles: &["Field", "What it is"],
+                rows: &[
+                    &[
+                        &[Inline::Code("path")],
+                        &[Inline::Text("Where the file is in your registry")],
+                    ],
+                    &[
+                        &[Inline::Code("type")],
+                        &[
+                            Inline::Code("registry:theme"),
+                            Inline::Text(" for a stylesheet, "),
+                            Inline::Code("registry:file"),
+                            Inline::Text(" for a plain file, the type of the item for Rust code"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("target")],
+                        &[Inline::Text("Where the file goes in the project")],
+                    ],
+                ],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Rust files go under "),
+                Inline::Code("src"),
+                Inline::Text(". The command writes the "),
+                Inline::Code("mod"),
+                Inline::Text(" lines for them."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "what-is-built",
+                label: "What is built",
+                children: &[Inline::Text("What is built")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("<flavour>/<name>.json"),
+                Inline::Text(" holds the same fields. Each file also has its "),
+                Inline::Code("content"),
+                Inline::Text(" and its "),
+                Inline::Code("sha256"),
+                Inline::Text(
+                    ", the fingerprint of that content. The command computes it again before it writes, and refuses a file that was changed on the way.",
+                ),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "registry/api-reference",
+        title: "Registry API reference - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "api-reference",
+                label: "API reference",
+                children: &[Inline::Text("API reference")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "What a registry answers, and the options of each command that reads one.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "addresses",
+                label: "Addresses",
+                children: &[Inline::Text("Addresses")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A registry is a set of files under one address. Serve them as JSON, over https.",
+            )]),
+            Block::Table {
+                titles: &["Address", "What it holds"],
+                rows: &[
+                    &[
+                        &[Inline::Code("<registry>/<flavour>/index.json")],
+                        &[Inline::Text(
+                            "The items of a framework, without their files",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("<registry>/<flavour>/<item>.json")],
+                        &[Inline::Text("One item, with the content of its files")],
+                    ],
+                ],
+            },
+            Block::Paragraph(&[
+                Inline::Text("A framework you do not write for has no folder: answer "),
+                Inline::Code("404"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "the-index",
+                label: "The index",
+                children: &[Inline::Text("The index")],
+            },
+            Block::Table {
+                titles: &["Field", "What it is"],
+                rows: &[
+                    &[
+                        &[
+                            Inline::Code("name"),
+                            Inline::Text(", "),
+                            Inline::Code("homepage"),
+                        ],
+                        &[Inline::Text("As in "), Inline::Code("registry.json")],
+                    ],
+                    &[&[Inline::Code("flavour")], &[Inline::Text("The framework")]],
+                    &[
+                        &[Inline::Code("items")],
+                        &[
+                            Inline::Text("The "),
+                            Inline::Code("name"),
+                            Inline::Text(", "),
+                            Inline::Code("type"),
+                            Inline::Text(", "),
+                            Inline::Code("title"),
+                            Inline::Text(", "),
+                            Inline::Code("description"),
+                            Inline::Text(" and "),
+                            Inline::Code("categories"),
+                            Inline::Text(" of each item"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("pagination")],
+                        &[
+                            Inline::Text("Only when "),
+                            Inline::Link {
+                                href: "/docs/registry/dynamic-search",
+                                children: &[Inline::Text("the server searched")],
+                            },
+                        ],
+                    ],
+                ],
+            },
+            Block::Heading {
+                level: 2,
+                id: "commands",
+                label: "Commands",
+                children: &[Inline::Text("Commands")],
+            },
+            Block::Table {
+                titles: &["Command", "What it does"],
+                rows: &[
+                    &[
+                        &[Inline::Code("ndekoui build [FILE]")],
+                        &[
+                            Inline::Text("Builds a registry. "),
+                            Inline::Code("--out <FOLDER>"),
+                            Inline::Text(" and "),
+                            Inline::Code("--dry-run"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("ndekoui check")],
+                        &[Inline::Text("Reads every item as an install would")],
+                    ],
+                    &[
+                        &[Inline::Code("ndekoui list")],
+                        &[Inline::Text("Lists the items")],
+                    ],
+                    &[
+                        &[Inline::Code("ndekoui search <WORDS>")],
+                        &[
+                            Inline::Text("Finds items. "),
+                            Inline::Code("--limit <COUNT>"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("ndekoui view <ITEM>")],
+                        &[Inline::Text("Prints an item and its source")],
+                    ],
+                    &[
+                        &[Inline::Code("ndekoui add <ITEMS>")],
+                        &[
+                            Inline::Text("Installs them. "),
+                            Inline::Code("--overwrite"),
+                            Inline::Text(" and "),
+                            Inline::Code("--dry-run"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("ndekoui mcp")],
+                        &[Inline::Text("Serves the registry to an AI editor")],
+                    ],
+                ],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Each one but "),
+                Inline::Code("build"),
+                Inline::Text(" takes "),
+                Inline::Code("--registry"),
+                Inline::Text(", with an address, a folder, a name such as "),
+                Inline::Code("@acme"),
+                Inline::Text(", or "),
+                Inline::Code("github:owner/repository"),
+                Inline::Text("."),
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("A command that fails ends with a status other than "),
+                Inline::Code("0"),
+                Inline::Text(", and writes the reason to the error output. "),
+                Inline::Code("check"),
+                Inline::Text(" is made for that: run it in your tests."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "changelog",
+        title: "Changelog - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "changelog",
+                label: "Changelog",
+                children: &[Inline::Text("Changelog")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "What each version of ndekoui for Rust brought. The version is the one ",
+                ),
+                Inline::Code("ndekoui --version"),
+                Inline::Text(" prints."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "022",
+                label: "0.2.2",
+                children: &[Inline::Text("0.2.2")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "new",
+                label: "New",
+                children: &[Inline::Text("New")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Strong(&[Inline::Text("Registries of your own.")]),
+                    Inline::Text(" "),
+                    Inline::Code("ndekoui build"),
+                    Inline::Text(" makes one from a "),
+                    Inline::Code("registry.json"),
+                    Inline::Text(", and a project names it in "),
+                    Inline::Code("Cargo.toml"),
+                    Inline::Text(" to install "),
+                    Inline::Code("@acme/price-tag"),
+                    Inline::Text(". See "),
+                    Inline::Link {
+                        href: "/docs/registry",
+                        children: &[Inline::Text("Registry")],
+                    },
+                    Inline::Text("."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Private registries")]),
+                    Inline::Text(", with a token that stays in your environment."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Items from GitHub")]),
+                    Inline::Text(", pinned to a tag or a commit: "),
+                    Inline::Code("ndekoui add acme/ui/price-tag#v1.2.0"),
+                    Inline::Text("."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("Four commands")]),
+                    Inline::Text(": "),
+                    Inline::Code("search"),
+                    Inline::Text(" finds an item, "),
+                    Inline::Code("view"),
+                    Inline::Text(" prints its source, "),
+                    Inline::Code("build"),
+                    Inline::Text(" makes a registry and "),
+                    Inline::Code("check"),
+                    Inline::Text(" verifies one."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("A text style")]),
+                    Inline::Text(" for Markdown, as an item of its own: "),
+                    Inline::Link {
+                        href: "/docs/typeset",
+                        children: &[Inline::Text("Typeset")],
+                    },
+                    Inline::Text("."),
+                ],
+                &[
+                    Inline::Strong(&[Inline::Text("A skill")]),
+                    Inline::Text(" for AI editors, and the guides of this documentation."),
+                ],
+            ]),
+            Block::Paragraph(&[Inline::Text(
+                "Nothing changes for a project that only uses ndekoui.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "021",
+                label: "0.2.1",
+                children: &[Inline::Text("0.2.1")],
+            },
+            Block::Paragraph(&[Inline::Text("2 January 2027")]),
+            Block::Heading {
+                level: 3,
+                id: "new",
+                label: "New",
+                children: &[Inline::Text("New")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Strong(&[Inline::Text("GPUI.")]),
+                    Inline::Text(
+                        " Every item has a version for native desktop apps, and the command recognises a GPUI project. See ",
+                    ),
+                    Inline::Link {
+                        href: "/docs/gpui",
+                        children: &[Inline::Text("GPUI")],
+                    },
+                    Inline::Text("."),
+                ],
+                &[
+                    Inline::Text("The animated components have their page under "),
+                    Inline::Link {
+                        href: "/components",
+                        children: &[Inline::Text("Components")],
+                    },
+                    Inline::Text(
+                        ", in the category of what they do. Their former addresses are gone.",
+                    ),
+                ],
+                &[Inline::Text(
+                    "The themes page writes a theme in Rust for GPUI.",
+                )],
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "fixed",
+                label: "Fixed",
+                children: &[Inline::Text("Fixed")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "Greys and reds that were hard to read, and names that screen readers missed.",
+                )],
+                &[Inline::Text("The highlight of the combobox.")],
+                &[Inline::Text(
+                    "An install that fails gives the project back as it was.",
+                )],
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "020",
+                label: "0.2.0",
+                children: &[Inline::Text("0.2.0")],
+            },
+            Block::Paragraph(&[Inline::Text("28 December 2026")]),
+            Block::Heading {
+                level: 3,
+                id: "new",
+                label: "New",
+                children: &[Inline::Text("New")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Text("The command is named "),
+                    Inline::Code("ndekoui"),
+                    Inline::Text(", and comes through npm as well as Cargo."),
+                ],
+                &[
+                    Inline::Text("The MCP server is online, at "),
+                    Inline::Code("https://rs.ndekocode.dev/mcp"),
+                    Inline::Text("."),
+                ],
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "010",
+                label: "0.1.0",
+                children: &[Inline::Text("0.1.0")],
+            },
+            Block::Paragraph(&[Inline::Text("27 December 2026")]),
+            Block::Paragraph(&[Inline::Text(
+                "The first public version, for Leptos and Dioxus.",
+            )]),
         ],
     },
     DocsPage {
@@ -10574,294 +14096,6 @@ pub static PAGES: &[DocsPage] = &[
                     ],
                 }],
             }),
-        ],
-    },
-    DocsPage {
-        slug: "installation",
-        title: "Installation - ndekoui",
-        is_ported: ByFlavour {
-            leptos: true,
-            dioxus: true,
-        },
-        blocks: &[
-            Block::Heading {
-                level: 1,
-                id: "installation",
-                label: "Installation",
-                children: &[Inline::Text("Installation")],
-            },
-            Block::Paragraph(&[Inline::Text(
-                "ndekoui copies the Rust source of an item into your project, with the pieces it uses, and the files become your own code. It works with Leptos, Dioxus and GPUI. Leptos and Dioxus are styled with Tailwind CSS 4, GPUI in Rust.",
-            )]),
-            Block::Steps(&[
-                Block::Step {
-                    id: "get-the-command",
-                    label: "Get the command",
-                    children: &[Inline::Text("Get the command")],
-                },
-                Block::Paragraph(&[Inline::Text("With Cargo, once per machine:")]),
-                Block::Code {
-                    code: "cargo install ndekoui",
-                    language: "bash",
-                    class: "h-[52px]",
-                },
-                Block::Paragraph(&[Inline::Text(
-                    "With Node.js, there is nothing to install: pick npx, pnpm, yarn or bun below, and it fetches the command when you run it. The npm package brings a program that is already built, so it starts without compiling.",
-                )]),
-                Block::Step {
-                    id: "set-the-project-up",
-                    label: "Set the project up",
-                    children: &[Inline::Text("Set the project up")],
-                },
-                Block::Paragraph(&[Inline::Text(
-                    "Run it in the folder of your project. It lays the theme beside your Tailwind input and adds the import: tokens for light and dark, the hairline utilities, the 3D materials and the reduced-motion switch.",
-                )]),
-                Block::Command {
-                    line: "ndekoui init",
-                },
-                Block::Paragraph(&[
-                    Inline::Text("It tells Leptos, Dioxus and GPUI apart by your "),
-                    Inline::Code("Cargo.toml"),
-                    Inline::Text("."),
-                ]),
-                Block::Step {
-                    id: "add-a-component",
-                    label: "Add a component",
-                    children: &[Inline::Text("Add a component")],
-                },
-                Block::Install {
-                    item: "motion-word-roll",
-                },
-                Block::Paragraph(&[
-                    Inline::Text("This adds the Word Roll component to "),
-                    Inline::Code("src/components/core"),
-                    Inline::Text(", with the items it uses. It also writes the "),
-                    Inline::Code("mod"),
-                    Inline::Text(" lines that declare the files, and the crates they need in "),
-                    Inline::Code("Cargo.toml"),
-                    Inline::Text(
-                        ". The icons come from those crates, so there is no icon package to install by hand.",
-                    ),
-                ]),
-                Block::Paragraph(&[
-                    Inline::Text(
-                        "A file you have edited stays as it is, and the command says so. Add ",
-                    ),
-                    Inline::Code("--overwrite"),
-                    Inline::Text(" to replace it, or "),
-                    Inline::Code("--dry-run"),
-                    Inline::Text(" to see what would be written first."),
-                ]),
-            ]),
-            Block::Heading {
-                level: 2,
-                id: "supported-versions",
-                label: "Supported versions",
-                children: &[Inline::Text("Supported versions")],
-            },
-            Block::List(&[
-                &[
-                    Inline::Strong(&[Inline::Text("Leptos 0.8")]),
-                    Inline::Text(", checked with 0.8.24."),
-                ],
-                &[
-                    Inline::Strong(&[Inline::Text("Dioxus 0.7")]),
-                    Inline::Text(", checked with 0.7.10."),
-                ],
-                &[
-                    Inline::Strong(&[Inline::Text("GPUI 0.3.0")]),
-                    Inline::Text(", the exact version the items name."),
-                ],
-                &[
-                    Inline::Strong(&[Inline::Text("Tailwind CSS 4")]),
-                    Inline::Text(" for Leptos and Dioxus, checked with 4.3.4."),
-                ],
-                &[
-                    Inline::Strong(&[Inline::Text("Rust 1.88")]),
-                    Inline::Text(" or later."),
-                ],
-            ]),
-            Block::Paragraph(&[Inline::Text(
-                "Leptos 0.9 and Dioxus 0.8 are still pre-releases, and the items do not compile with them as they are. We tried both, with 0.9.0-rc2 and 0.8.0-alpha.4. Leptos needs small changes, Dioxus a few more, and they will land once those versions are stable.",
-            )]),
-            Block::Heading {
-                level: 2,
-                id: "connect-tailwind",
-                label: "Connect Tailwind",
-                children: &[Inline::Text("Connect Tailwind")],
-            },
-            Block::Paragraph(&[
-                Inline::Code("ndekoui init"),
-                Inline::Text(
-                    " looks for the Tailwind input your build tool names, and creates the file when it is missing. Each tool names it in its own place. If your project uses Tailwind CSS 4 already, there is nothing to do here.",
-                ),
-            ]),
-            Block::Heading {
-                level: 3,
-                id: "leptos-with-trunk",
-                label: "Leptos with Trunk",
-                children: &[Inline::Text("Leptos with Trunk")],
-            },
-            Block::Paragraph(&[
-                Inline::Text("Add the stylesheet to the "),
-                Inline::Code("head"),
-                Inline::Text(" of "),
-                Inline::Code("index.html"),
-                Inline::Text(":"),
-            ]),
-            Block::Code {
-                code: "<link data-trunk rel=\"tailwind-css\" href=\"style/main.css\" />",
-                language: "html",
-                class: "h-[52px]",
-            },
-            Block::Paragraph(&[
-                Inline::Text("The "),
-                Inline::Link {
-                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-csr",
-                    children: &[Inline::Text("leptos-csr starter")],
-                },
-                Inline::Text(" is a whole project set up this way."),
-            ]),
-            Block::Heading {
-                level: 3,
-                id: "leptos-with-cargo-leptos",
-                label: "Leptos with cargo-leptos",
-                children: &[Inline::Text("Leptos with cargo-leptos")],
-            },
-            Block::Paragraph(&[
-                Inline::Text("Name the input in "),
-                Inline::Code("Cargo.toml"),
-                Inline::Text(":"),
-            ]),
-            Block::Code {
-                code: "[package.metadata.leptos]\ntailwind-input-file = \"style/main.css\"",
-                language: "toml",
-                class: "",
-            },
-            Block::Paragraph(&[
-                Inline::Text("The "),
-                Inline::Link {
-                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-ssr",
-                    children: &[Inline::Text("leptos-ssr starter")],
-                },
-                Inline::Text(" renders on the server with Axum."),
-            ]),
-            Block::Heading {
-                level: 3,
-                id: "leptos-in-tauri",
-                label: "Leptos in Tauri",
-                children: &[Inline::Text("Leptos in Tauri")],
-            },
-            Block::Paragraph(&[
-                Inline::Text("The page of a Tauri app is built by Trunk, so the line goes in its "),
-                Inline::Code("index.html"),
-                Inline::Text(" too. The "),
-                Inline::Link {
-                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-tauri",
-                    children: &[Inline::Text("leptos-tauri starter")],
-                },
-                Inline::Text(" opens it in a desktop window."),
-            ]),
-            Block::Heading {
-                level: 3,
-                id: "dioxus",
-                label: "Dioxus",
-                children: &[Inline::Text("Dioxus")],
-            },
-            Block::Paragraph(&[
-                Inline::Text("dx runs Tailwind when "),
-                Inline::Code("tailwind.css"),
-                Inline::Text(" sits beside "),
-                Inline::Code("Cargo.toml"),
-                Inline::Text(", and "),
-                Inline::Code("ndekoui init"),
-                Inline::Text(" creates it there. Load the stylesheet dx writes in your app:"),
-            ]),
-            Block::Code {
-                code: "document::Stylesheet { href: asset!(\"/assets/tailwind.css\") }",
-                language: "rust",
-                class: "h-[52px]",
-            },
-            Block::Paragraph(&[
-                Inline::Text("The "),
-                Inline::Link {
-                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/dioxus",
-                    children: &[Inline::Text("dioxus starter")],
-                },
-                Inline::Text(" builds for the web, desktop and mobile."),
-            ]),
-            Block::Heading {
-                level: 2,
-                id: "copy-by-hand",
-                label: "Copy by hand",
-                children: &[Inline::Text("Copy by hand")],
-            },
-            Block::Paragraph(&[
-                Inline::Text(
-                    "Each item also shows its source on its own page. Copy the files to the paths they name, declare their modules, and add the crate they use to ",
-                ),
-                Inline::Code("Cargo.toml"),
-                Inline::Text("."),
-            ]),
-            Block::Heading {
-                level: 2,
-                id: "reduced-motion",
-                label: "Reduced motion",
-                children: &[Inline::Text("Reduced motion")],
-            },
-            Block::Paragraph(&[Inline::Text(
-                "The theme drops movement when the system asks for reduced motion, and every ndekoui component reads the same setting before it moves. A spinner keeps turning, as people expect a loader to.",
-            )]),
-            Block::Heading {
-                level: 2,
-                id: "in-an-ai-editor",
-                label: "In an AI editor",
-                children: &[Inline::Text("In an AI editor")],
-            },
-            Block::Paragraph(&[
-                Inline::Code("ndekoui mcp"),
-                Inline::Text(
-                    " serves the registry over MCP. An editor searches the items, reads one and gets the command that installs it. It never changes your project itself.",
-                ),
-            ]),
-            Block::Command {
-                line: "ndekoui mcp init --client claude",
-            },
-            Block::Paragraph(&[
-                Inline::Text(
-                    "This writes the setting that starts the server, beside the project's other servers. ",
-                ),
-                Inline::Code("--client"),
-                Inline::Text(" also takes "),
-                Inline::Code("cursor"),
-                Inline::Text(", "),
-                Inline::Code("vscode"),
-                Inline::Text(" and "),
-                Inline::Code("codex"),
-                Inline::Text("."),
-            ]),
-            Block::Heading {
-                level: 2,
-                id: "next",
-                label: "Next",
-                children: &[Inline::Text("Next")],
-            },
-            Block::List(&[
-                &[
-                    Inline::Link {
-                        href: "/docs/theming",
-                        children: &[Inline::Text("Theming")],
-                    },
-                    Inline::Text(": the tokens, the presets and your own colours."),
-                ],
-                &[
-                    Inline::Link {
-                        href: "/docs/cli",
-                        children: &[Inline::Text("CLI")],
-                    },
-                    Inline::Text(": every command and its options."),
-                ],
-            ]),
         ],
     },
     DocsPage {

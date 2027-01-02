@@ -136,6 +136,14 @@ fn block_view(context: PageContext, block: &'static Block) -> AnyView {
             </div>
         }
         .into_any(),
+        Block::Typeset { html } => view! {
+            <div class=cn(&["not-prose my-5", TRAY])>
+                <div class=cn(&[TRAY_CELL, "p-6 sm:p-8"])>
+                    <article class="typeset" inner_html=*html></article>
+                </div>
+            </div>
+        }
+        .into_any(),
         Block::Install { item } => {
             view! { <InstallationCli item=item runner=context.runner /> }.into_any()
         }

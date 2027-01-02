@@ -1,14 +1,56 @@
 export const EVERY_PAGE = '*';
 
-// The title is given for a page that ndekoui does not have.
-export const OWN_PAGES = {
-  'why-rust': { file: 'why-rust.mdx', title: 'Why Rust' },
-  installation: { file: 'installation.mdx' },
-  theming: { file: 'theming.mdx', title: 'Theming' },
-  cli: { file: 'cli.mdx', title: 'CLI' },
-};
-
-export const OWN_PAGES_GROUP = 'Getting Started';
+// The guides of this edition, by group, in the order of the menu. Each has its text beside this file.
+// The introduction and the GPUI page are written in Rust, in `gallery/docs`.
+export const GUIDE_GROUPS = [
+  {
+    name: 'Getting Started',
+    pages: [
+      { slug: '', name: 'Introduction' },
+      { slug: 'installation', name: 'Installation' },
+      { slug: 'why-rust', name: 'Why Rust' },
+      { slug: 'cargo-toml', name: 'Cargo.toml' },
+      { slug: 'cli', name: 'CLI' },
+    ],
+  },
+  {
+    name: 'Guides',
+    pages: [
+      { slug: 'theming', name: 'Theming' },
+      { slug: 'dark-mode', name: 'Dark mode' },
+      { slug: 'typeset', name: 'Typeset' },
+      { slug: 'forms', name: 'Forms' },
+      { slug: 'server-rendering', name: 'Server rendering' },
+      { slug: 'desktop-and-mobile', name: 'Desktop and mobile' },
+      { slug: 'workspaces', name: 'Cargo workspaces' },
+      { slug: 'mcp', name: 'MCP server' },
+      { slug: 'skills', name: 'Skills' },
+    ],
+  },
+  {
+    name: 'Registry',
+    pages: [
+      { slug: 'registry', name: 'Registry', file: 'registry/index.mdx', isNew: true },
+      { slug: 'registry/getting-started', name: 'Make a registry' },
+      { slug: 'registry/namespace', name: 'Namespaces' },
+      { slug: 'registry/authentication', name: 'Private registries' },
+      { slug: 'registry/github', name: 'GitHub' },
+      { slug: 'registry/dynamic-search', name: 'Dynamic search' },
+      { slug: 'registry/mcp', name: 'MCP', title: 'MCP for your registry' },
+      { slug: 'registry/examples', name: 'Examples', title: 'Registry examples' },
+      { slug: 'registry/registry-index', name: 'Directory', title: 'Registry directory' },
+      { slug: 'registry/health', name: 'Health', title: 'Registry health' },
+      { slug: 'registry/faq', name: 'Questions', title: 'Registry questions' },
+      { slug: 'registry/registry-json', name: 'registry.json' },
+      { slug: 'registry/registry-item-json', name: 'registry-item.json' },
+      { slug: 'registry/api-reference', name: 'API reference', title: 'Registry API reference' },
+    ],
+  },
+  {
+    name: 'Project',
+    pages: [{ slug: 'changelog', name: 'Changelog' }],
+  },
+];
 
 export const TABLE_SOURCES = {
   carousel: { useCarousel: 'CarouselContext', use_carousel: 'CarouselContext' },
