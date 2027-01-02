@@ -1,0 +1,108 @@
+# Forms
+
+A `Field` ties a control to its label, its help and its error. A form is then a plain `form` element, and your signals hold the values.
+
+## Install what you need
+
+<Command line='ndekoui add field input button' />
+
+The controls that go in a field are `input`, `textarea`, `select`, `checkbox`, `radio-group`, `switch`, `number-field`, `tags-input`, `time-picker` and more: `ndekoui search input` lists them.
+
+## Leptos
+
+<CodeBlock code={`use leptos::prelude::*;
+
+use crate::components::ui::button::Button;
+use crate::components::ui::field::{ErrorMatch, Field, FieldDescription, FieldError, FieldLabel};
+use crate::components::ui::input::Input;
+
+#[component]
+pub fn InviteForm() -> impl IntoView {
+    let email = RwSignal::new(String::new());
+    let is_sent = RwSignal::new(false);
+    let is_invalid = Signal::derive(move || is_sent.get() && !email.get().contains('@'));
+
+    let send = move |event: leptos::ev::SubmitEvent| {
+        event.prevent_default();
+        is_sent.set(true);
+    };
+
+    view! {
+        <form on:submit=send class="flex max-w-xs flex-col gap-5">
+            <Field invalid=is_invalid>
+                <FieldLabel>"Email"</FieldLabel>
+                <Input
+                    attr:r#type="email"
+                    attr:name="email"
+                    value=email
+                    on_value_change=Callback::new(move |value| email.set(value))
+                />
+                <FieldDescription>"We send the invitation to this address."</FieldDescription>
+                <Show when=move || is_invalid.get()>
+                    <FieldError matching=ErrorMatch::Always>"Write a full address."</FieldError>
+                </Show>
+            </Field>
+            <Button attr:r#type="submit">"Invite"</Button>
+        </form>
+    }
+}`} lang='rust' />
+
+## Dioxus
+
+<CodeBlock code={`use dioxus::prelude::*;
+
+use crate::components::ui::button::Button;
+use crate::components::ui::field::{ErrorMatch, Field, FieldDescription, FieldError, FieldLabel};
+use crate::components::ui::input::Input;
+
+#[component]
+pub fn InviteForm() -> Element {
+    let mut email = use_signal(String::new);
+    let mut is_sent = use_signal(|| false);
+    let has_address = email.read().contains('@');
+    let is_invalid = is_sent() && !has_address;
+
+    rsx! {
+        form {
+            class: "flex max-w-xs flex-col gap-5",
+            onsubmit: move |event| {
+                event.prevent_default();
+                is_sent.set(true);
+            },
+            Field { invalid: is_invalid,
+                FieldLabel { "Email" }
+                Input {
+                    r#type: "email",
+                    name: "email",
+                    value: email(),
+                    on_value_change: move |value| email.set(value),
+                }
+                FieldDescription { "We send the invitation to this address." }
+                if is_invalid {
+                    FieldError { matching: ErrorMatch::Always, "Write a full address." }
+                }
+            }
+            Button { r#type: "submit", "Invite" }
+        }
+    }
+}`} lang='rust' />
+
+## GPUI
+
+A GPUI view holds the values itself, and there is no `form` element: the button calls your own function.
+
+<CodeBlock code={`Field::new()
+    .invalid(is_invalid)
+    .child(FieldLabel::new().child("Email"))
+    .child(Input::new().r#type("email").placeholder("you@example.com"))
+    .child(FieldDescription::new().child("We send the invitation to this address."))`} lang='rust' />
+
+## Check the values
+
+Check twice. In the browser, to help: show the error beside the field, in words that say what to do. On the server, to be safe: a request can be sent without your form, so the server checks every value again.
+
+- Wait for the person to finish before you show an error. Checking on submit is the simplest rule.
+- Mark the field with `invalid`. The field then tells screen readers that its value is wrong, and reads the error with it.
+- When the server refuses, keep what the person typed.
+
+`Field` also takes a `validate` function, which gets the value and returns the errors to show.
