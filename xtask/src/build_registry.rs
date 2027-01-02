@@ -19,6 +19,7 @@ use dx_tree::TREE;
 const OUTPUT: &str = "dist/r/rs";
 // NOTE: Beside the flavours' folders, where every name is an item's.
 const GPUI_MISSING: &str = "dist/r/rs/gpui-missing.json";
+const DIRECTORY: &str = "registries.json";
 const NATIVE: &str = "native";
 const NATIVE_REGISTRY: &str = "registry/native.json";
 const NATIVE_START: usize = 1_000_000;
@@ -237,6 +238,9 @@ pub fn run(options: &[String]) -> Result<(), String> {
     let mut outputs = build(&flavours)?;
     let missing_bytes = gpui_items::missing_json(&missing)?;
     outputs.insert(GPUI_MISSING.to_string(), missing_bytes);
+    let directory_bytes = fs::read(settings.workspace.join(DIRECTORY))
+        .map_err(|error| format!("Cannot read {DIRECTORY}: {error}"))?;
+    outputs.insert(format!("{OUTPUT}/{DIRECTORY}"), directory_bytes);
     let registry_count = outputs.len();
     let release = release_of(&crates)?;
     let dioxus = dioxus_items(&flavours);

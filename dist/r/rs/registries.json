@@ -1,0 +1,8 @@
+[
+  {
+    "name": "ndeko",
+    "homepage": "https://rs.ndekocode.dev",
+    "registry": "https://rs.ndekocode.dev/r/rs",
+    "description": "Components, blocks and templates for Leptos, Dioxus and GPUI."
+  }
+]
