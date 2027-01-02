@@ -133,7 +133,7 @@ impl RenderOnce for AiData01 {
         let chosen = chosen_of(&result, &state.selected);
         let owners = state.owners.clone();
         let act_on_table = {
-            let session = session.clone();
+            let session = session;
             move |action: AccountsAction| {
                 let clears_filters = action == AccountsAction::FiltersCleared;
                 session.act(action);
@@ -143,7 +143,7 @@ impl RenderOnce for AiData01 {
             }
         };
         let remove_filter = {
-            let session = session.clone();
+            let session = session;
             move |kind: FilterKind| {
                 let neighbour = neighbour_of(&filters_now, kind);
                 session.act(AccountsAction::FilterRemoved(kind));
@@ -156,14 +156,14 @@ impl RenderOnce for AiData01 {
             }
         };
         let clear_filters = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(AccountsAction::FiltersCleared);
                 focus_later(ASK_FIELD);
             }
         };
         let pick_view = {
-            let session = session.clone();
+            let session = session;
             move |value: String| {
                 let picked = VIEWS.iter().find(|candidate| candidate.id.value() == value);
                 if let Some(picked) = picked {
@@ -172,36 +172,36 @@ impl RenderOnce for AiData01 {
             }
         };
         let show_owners = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(AccountsAction::BulkModeSet(BulkMode::Owners));
                 focus_later("[data-bulk-owner]");
             }
         };
         let hide_owners = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(AccountsAction::BulkModeSet(BulkMode::Actions));
                 focus_later("[data-bulk-assign]");
             }
         };
         let assign = {
-            let session = session.clone();
+            let session = session;
             move |owner: OwnerId| {
                 session.act(AccountsAction::OwnerAssigned(owner));
                 focus_later(SELECT_PAGE);
             }
         };
         let clear_selection = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(AccountsAction::SelectionCleared);
                 focus_later(SELECT_PAGE);
             }
         };
         let export_selected = {
-            let is_exported = is_exported.clone();
-            let session = session.clone();
+            let is_exported = is_exported;
+            let session = session;
             move |_: ()| {
                 let csv_rows = csv_rows_of(&chosen, &owners);
                 download_csv(FILE_NAME, &csv_rows);
@@ -209,7 +209,7 @@ impl RenderOnce for AiData01 {
                 is_exported.set(true);
                 timeouts.schedule(
                     {
-                        let is_exported = is_exported.clone();
+                        let is_exported = is_exported;
                         move || is_exported.set(false)
                     },
                     EXPORTED_FOR_MS,
@@ -303,7 +303,7 @@ impl RenderOnce for AiData01 {
                                         ReplayButton::new()
                                             .is_shown(can_replay)
                                             .on_replay({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.restart()
                                             })
                                             .label("Replay"),
@@ -315,13 +315,13 @@ impl RenderOnce for AiData01 {
                                     .has_ask_failed(state.has_ask_failed)
                                     .pressed(pressed)
                                     .on_type({
-                                        let session = session.clone();
+                                        let session = session;
                                         move |text: String| {
                                             session.act(AccountsAction::QuestionTyped(text))
                                         }
                                     })
                                     .on_ask({
-                                        let session = session.clone();
+                                        let session = session;
                                         move |_| session.act(AccountsAction::Asked)
                                     })
                                     .on_remove(remove_filter)
@@ -418,8 +418,8 @@ impl RenderOnce for AiData01 {
                                                                                     .disabled(is_first_page)
                                                                                     .focusable_when_disabled(true)
                                                                                     .on_click({
-                                                                                        let previous_page = previous_page.clone();
-                                                                                        let session = session.clone();
+                                                                                        let previous_page = previous_page;
+                                                                                        let session = session;
                                                                                         move |_| {
                                                                                             session.act(AccountsAction::PageTurned(previous_page))
                                                                                         }
@@ -453,8 +453,8 @@ impl RenderOnce for AiData01 {
                                                                                     .disabled(is_last_page)
                                                                                     .focusable_when_disabled(true)
                                                                                     .on_click({
-                                                                                        let next_page = next_page.clone();
-                                                                                        let session = session.clone();
+                                                                                        let next_page = next_page;
+                                                                                        let session = session;
                                                                                         move |_| session.act(AccountsAction::PageTurned(next_page))
                                                                                     })
                                                                                     .child(ChevronRightIcon::new()),

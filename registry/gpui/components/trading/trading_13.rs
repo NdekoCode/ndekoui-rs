@@ -200,8 +200,8 @@ impl RenderOnce for Trading13 {
         let shown = listing_of(picked());
         let is_watched = watched.read().contains(&picked());
         let pick = {
-            let picked = picked.clone();
-            let recent = recent.clone();
+            let picked = picked;
+            let recent = recent;
             move |symbol: &'static str| {
                 let next = with_recent(&recent.peek(), symbol);
                 recent.set(next);
@@ -220,7 +220,7 @@ impl RenderOnce for Trading13 {
                         CommandInput::new()
                             .value(query())
                             .on_value_change({
-                                let query = query.clone();
+                                let query = query;
                                 move |next: String| query.set(next)
                             })
                             .placeholder("Symbol, company or sector")
@@ -246,7 +246,7 @@ impl RenderOnce for Trading13 {
                                                 .variant(ButtonVariant::Outline)
                                                 .size(ButtonSize::Sm)
                                                 .on_click({
-                                                    let query = query.clone();
+                                                    let query = query;
                                                     move |_| query.set(String::new())
                                                 })
                                                 .child("Clear the search"),

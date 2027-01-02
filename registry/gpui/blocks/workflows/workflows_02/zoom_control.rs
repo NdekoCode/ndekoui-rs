@@ -76,7 +76,7 @@ impl RenderOnce for ZoomControl {
                     .disabled(is_smallest)
                     .focusable_when_disabled(true)
                     .on_click({
-                        let view = view.clone();
+                        let view = view;
                         move |_| view.zoom_step(1.0 / ZOOM_STEP)
                     })
                     .child(MinusIcon::new()),
@@ -89,7 +89,7 @@ impl RenderOnce for ZoomControl {
                     .size(ButtonSize::Sm)
                     .aria_label(reset_label)
                     .on_click({
-                        let view = view.clone();
+                        let view = view;
                         move |_| view.zoom_to(1.0)
                     })
                     .child(format!("{percent}%")),
@@ -104,7 +104,7 @@ impl RenderOnce for ZoomControl {
                     .disabled(is_largest)
                     .focusable_when_disabled(true)
                     .on_click({
-                        let view = view.clone();
+                        let view = view;
                         move |_| view.zoom_step(ZOOM_STEP)
                     })
                     .child(PlusIcon::new()),

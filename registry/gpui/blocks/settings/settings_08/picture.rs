@@ -163,7 +163,7 @@ impl RenderOnce for Picture {
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::Sm)
                                     .on_click({
-                                        let editor = editor.clone();
+                                        let editor = editor;
                                         move |_| editor.write().shuffle()
                                     })
                                     .child(ShuffleIcon::new())
@@ -178,7 +178,7 @@ impl RenderOnce for Picture {
                     .value(draft.style.label())
                     .segments(style_segments())
                     .on_value_change({
-                        let editor = editor.clone();
+                        let editor = editor;
                         move |label: String| editor.write().change_style(&label)
                     }),
             )
@@ -207,8 +207,8 @@ impl RenderOnce for Picture {
                                 .key(feature.label())
                                 .look(part_look())
                                 .on_click({
-                                    let editor = editor.clone();
-                                    let feature = feature.clone();
+                                    let editor = editor;
+                                    let feature = feature;
                                     move |_| editor.write().next_choice(feature)
                                 })
                                 .child(

@@ -894,11 +894,11 @@ impl RenderOnce for InviteSheet {
         let tab_value = tab_value_of(tab);
         let current_state = send_state();
         let deliver = {
-            let addresses = addresses.clone();
-            let invitations = invitations.clone();
-            let note = note.clone();
+            let addresses = addresses;
+            let invitations = invitations;
+            let note = note;
             let on_resend = on_resend.clone();
-            let role = role.clone();
+            let role = role;
             move |queued: Vec<AddressEntry>| {
                 let new_emails = emails_in(&queued, AddressState::New);
                 let resent_emails = emails_in(&queued, AddressState::Pending);
@@ -919,8 +919,8 @@ impl RenderOnce for InviteSheet {
             }
         };
         let send = {
-            let addresses = addresses.clone();
-            let draft = draft.clone();
+            let addresses = addresses;
+            let draft = draft;
             let on_tab_change = on_tab_change.clone();
             move |_: FormEvent| {
                 prevent_default();
@@ -943,8 +943,8 @@ impl RenderOnce for InviteSheet {
                     {
                         let deliver = deliver.clone();
                         let on_tab_change = on_tab_change.clone();
-                        let send_state = send_state.clone();
-                        let timer = timer.clone();
+                        let send_state = send_state;
+                        let timer = timer;
                         move || {
                             deliver(queued);
                             send_state.set(SendState::Sent);
@@ -952,7 +952,7 @@ impl RenderOnce for InviteSheet {
                                 timer,
                                 {
                                     let on_tab_change = on_tab_change.clone();
-                                    let send_state = send_state.clone();
+                                    let send_state = send_state;
                                     move || {
                                         send_state.set(SendState::Idle);
                                         on_tab_change.call(InviteTab::Invited);
@@ -967,8 +967,8 @@ impl RenderOnce for InviteSheet {
             }
         };
         let commit = {
-            let addresses = addresses.clone();
-            let draft = draft.clone();
+            let addresses = addresses;
+            let draft = draft;
             move |text: String| {
                 let added = split_addresses(&text);
                 let merged = merge_addresses(&addresses.peek(), &added);

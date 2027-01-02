@@ -69,19 +69,19 @@ impl RenderOnce for Settings06 {
         );
 
         let reveal = {
-            let session = session.clone();
+            let session = session;
             move |id: LicenseId| session.act(LicenseAction::RevealToggled { id })
         };
 
         let copy = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |license: License| {
                 let text = key_text_of(&license.groups);
                 let id = license.id;
                 spawn({
-                    let session = session.clone();
-                    let timeouts = timeouts.clone();
+                    let session = session;
+                    let timeouts = timeouts;
                     async move {
                         let has_written = write_text(text).await;
                         if !has_written {
@@ -96,7 +96,7 @@ impl RenderOnce for Settings06 {
         };
 
         let toggle_regenerate = {
-            let session = session.clone();
+            let session = session;
             move |id: LicenseId| {
                 let current = session.state();
                 let action = LicenseAction::RegenerateToggled { id };
@@ -110,7 +110,7 @@ impl RenderOnce for Settings06 {
         };
 
         let keep = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 let id = session.state().confirming_id;
                 session.act(LicenseAction::RegenerateCancelled);
@@ -122,8 +122,8 @@ impl RenderOnce for Settings06 {
         };
 
         let bring_machines_back = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |id: LicenseId, used: u32, round: u32| {
                 let returns = returns_of(used);
                 let mut wait = 0;
@@ -136,7 +136,7 @@ impl RenderOnce for Settings06 {
                     };
                     timeouts.schedule(
                         {
-                            let session = session.clone();
+                            let session = session;
                             move || session.act(action)
                         },
                         wait,
@@ -146,8 +146,8 @@ impl RenderOnce for Settings06 {
         };
 
         let confirm = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |id: LicenseId| {
                 let current = session.state();
                 let Some(license) = license_of(&current, id) else {
@@ -159,8 +159,8 @@ impl RenderOnce for Settings06 {
                 let selector = regenerate_of(id);
                 focus_later(&selector);
                 let issue = {
-                    let bring_machines_back = bring_machines_back.clone();
-                    let session = session.clone();
+                    let bring_machines_back = bring_machines_back;
+                    let session = session;
                     move || {
                         session.act(LicenseAction::Regenerated { id });
                         bring_machines_back(id, license.used, round);
@@ -171,7 +171,7 @@ impl RenderOnce for Settings06 {
         };
 
         let replay = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 timeouts.clear_all();
                 session.restart();

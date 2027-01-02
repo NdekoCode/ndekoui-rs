@@ -141,19 +141,19 @@ impl RenderOnce for AuthKit13 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_done = use_signal(window, cx, || false);
         let check = use_code_check(window, cx, PREVIEW_CODE, {
-            let is_done = is_done.clone();
+            let is_done = is_done;
             move || is_done.set(true)
         });
         let submit = {
-            let check = check.clone();
+            let check = check;
             move |_: FormEvent| {
                 prevent_default();
                 check.submit();
             }
         };
         let start_over = {
-            let check = check.clone();
-            let is_done = is_done.clone();
+            let check = check;
+            let is_done = is_done;
             move |_: ()| {
                 check.reset();
                 is_done.set(false);
@@ -161,14 +161,14 @@ impl RenderOnce for AuthKit13 {
         };
 
         let shown_step = Drawing::new({
-            let is_done = is_done.clone();
+            let is_done = is_done;
             move || {
                 match is_done() {
                 true => {
                     DoneStep::new()
                         .title("Two-factor sign in is on")
                         .action("Set up again")
-                        .on_action(start_over.clone())
+                        .on_action(start_over)
                         .child(
                             "From now on we ask for a code from your app after your password.",
                         )
@@ -185,7 +185,7 @@ impl RenderOnce for AuthKit13 {
                         )
                         .child(
                             control::form(
-                                submit.clone(),
+                                submit,
                                 div()
                                     .look(Look::new().flex().flex_col().gap_6())
                                     .child(

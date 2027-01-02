@@ -102,7 +102,7 @@ impl RenderOnce for ApprovalCard {
         let sample = sample_of(sample_id);
         let is_allow_pressed = pressed == Some("allow");
         let decide_from_keys = {
-            let is_card_focused = is_card_focused.clone();
+            let is_card_focused = is_card_focused;
             let on_decide = on_decide.clone();
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
@@ -126,7 +126,7 @@ impl RenderOnce for ApprovalCard {
             .child(probe.probe())
             .on_key_down(decide_from_keys)
             .on_focus({
-                let is_card_focused = is_card_focused.clone();
+                let is_card_focused = is_card_focused;
                 move |_| is_card_focused.set(true)
             })
             .on_blur(move |_| is_card_focused.set(false))

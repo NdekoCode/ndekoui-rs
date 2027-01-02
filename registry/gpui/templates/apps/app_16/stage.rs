@@ -175,7 +175,7 @@ impl RenderOnce for Stage {
                             .disabled(!can_undo)
                             .aria_label("Undo")
                             .on_click({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 move |_| studio.write().undo()
                             })
                             .child(UndoIcon::new()),
@@ -187,7 +187,7 @@ impl RenderOnce for Stage {
                             .disabled(!can_redo)
                             .aria_label("Redo")
                             .on_click({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 move |_| studio.write().redo()
                             })
                             .child(RedoIcon::new()),
@@ -198,7 +198,7 @@ impl RenderOnce for Stage {
                             .size(ButtonSize::Sm)
                             .aria_keyshortcuts("R")
                             .on_click({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 move |_| studio.write().roll()
                             })
                             .child(DiceIcon::new())

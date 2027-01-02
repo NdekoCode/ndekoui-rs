@@ -436,7 +436,7 @@ impl RenderRoots for ConversationView {
         let row_motion = row_presence_of(should_reduce_motion());
         let is_busy = active_id.read().is_some();
         let finish_reply = use_callback(window, cx, {
-            let state = state.clone();
+            let state = state;
             move |()| state.finish_reply()
         });
         let text_source = active_text();
@@ -643,7 +643,7 @@ impl RenderRoots for ConversationView {
                                     .placeholder(placeholder_of(page))
                                     .with_suggestions(is_start)
                                     .on_send({
-                                        let state = state.clone();
+                                        let state = state;
                                         move |prompt: SentPrompt| {
                                             state
                                                 .send(

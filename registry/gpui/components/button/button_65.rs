@@ -564,8 +564,8 @@ impl RenderOnce for Button65 {
         let shown_is_dark = shown_dark_of(reveal(), is_dark());
 
         let finish_reveal = use_callback(window, cx, {
-            let is_dark = is_dark.clone();
-            let reveal = reveal.clone();
+            let is_dark = is_dark;
+            let reveal = reveal;
             move |next_is_dark: bool| {
                 is_dark.set(next_is_dark);
                 reveal.set(None);
@@ -573,9 +573,9 @@ impl RenderOnce for Button65 {
         });
 
         let change_theme = use_callback(window, cx, {
-            let is_dark = is_dark.clone();
-            let mode = mode.clone();
-            let reveal = reveal.clone();
+            let is_dark = is_dark;
+            let mode = mode;
+            let reveal = reveal;
             move |(next_is_dark, origin): (bool, Point<Pixels>)| {
                 let reduce = *should_reduce_motion.peek();
                 if reduce {
@@ -596,7 +596,7 @@ impl RenderOnce for Button65 {
         });
 
         let change_from_person = use_callback(window, cx, {
-            let announcement = announcement.clone();
+            let announcement = announcement;
             let change_theme = change_theme.clone();
             move |(next_is_dark, origin): (bool, Point<Pixels>)| {
                 change_theme.call((next_is_dark, origin));
@@ -606,8 +606,8 @@ impl RenderOnce for Button65 {
         });
 
         let toggle_from_demo = {
-            let is_dark = is_dark.clone();
-            let reveal = reveal.clone();
+            let is_dark = is_dark;
+            let reveal = reveal;
             move || {
                 let shown = shown_dark_of(*reveal.peek(), *is_dark.peek());
                 let next_is_dark = !shown;
@@ -617,9 +617,9 @@ impl RenderOnce for Button65 {
         };
 
         let start_over = {
-            let is_dark = is_dark.clone();
-            let mode = mode.clone();
-            let reveal = reveal.clone();
+            let is_dark = is_dark;
+            let mode = mode;
+            let reveal = reveal;
             move || {
                 mode.set(RevealMode::Circle);
                 is_dark.set(false);
@@ -634,7 +634,7 @@ impl RenderOnce for Button65 {
             AutoplayStep::new(3000.0, press_switch.clone()),
             AutoplayStep::new(PRESS_LEAD, toggle_from_demo.clone()),
             AutoplayStep::new(1600.0, {
-                let mode = mode.clone();
+                let mode = mode;
                 move || mode.set(RevealMode::Wipe)
             }),
             AutoplayStep::new(900.0, press_switch.clone()),
@@ -642,7 +642,7 @@ impl RenderOnce for Button65 {
             AutoplayStep::new(2800.0, press_switch.clone()),
             AutoplayStep::new(PRESS_LEAD, toggle_from_demo.clone()),
             AutoplayStep::new(1600.0, {
-                let mode = mode.clone();
+                let mode = mode;
                 move || mode.set(RevealMode::Fade)
             }),
             AutoplayStep::new(900.0, press_switch.clone()),

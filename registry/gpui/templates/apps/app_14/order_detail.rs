@@ -223,7 +223,7 @@ impl RenderRoots for OrderDetail {
                             .size(ButtonSize::IconSm)
                             .aria_label("Back to the orders")
                             .on_click({
-                                let shop = shop.clone();
+                                let shop = shop;
                                 move |_| shop.write().close_detail()
                             })
                             .child(ArrowLeftIcon::new()),
@@ -294,7 +294,7 @@ impl RenderRoots for OrderDetail {
                                             .key(row.index)
                                             .can_pick(can_pick)
                                             .on_toggle({
-                                                let shop = shop.clone();
+                                                let shop = shop;
                                                 move |index: usize| {
                                                     shop.write().toggle_picked(index)
                                                 }
@@ -383,7 +383,7 @@ impl RenderRoots for OrderDetail {
                                             .variant(ButtonVariant::Ghost)
                                             .size(ButtonSize::Sm)
                                             .on_click({
-                                                let customer = customer.clone();
+                                                let customer = *customer;
                                                 move |_| shop.write().show_orders_of(customer.name)
                                             })
                                             .child("All orders"),

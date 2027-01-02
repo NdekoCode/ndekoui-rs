@@ -112,7 +112,7 @@ impl RenderOnce for Integrations04 {
         let glass = use_travel_group(window, cx);
         let is_hovering = use_signal(window, cx, || false);
         let is_connecting = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || session.state().is_connecting
         });
         let reel = use_box(window, cx);
@@ -139,14 +139,14 @@ impl RenderOnce for Integrations04 {
         let is_connect_pressed = session.pressed() == Some("connect");
 
         use_cleanup_effect(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || {
                 if !is_connecting() {
                     return;
                 }
                 let timer = start_timeout(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(ToolsAction::Connected)
                     },
                     CONNECT_MS,
@@ -156,14 +156,14 @@ impl RenderOnce for Integrations04 {
         });
 
         let open_by_person = {
-            let session = session.clone();
+            let session = session;
             move |id: ToolId| {
                 session.act(ToolsAction::Opened { id });
                 focus_later("[data-connect]");
             }
         };
         let close_by_person = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 let closing = session.state().open_id;
                 session.act(ToolsAction::Closed);
@@ -177,7 +177,7 @@ impl RenderOnce for Integrations04 {
             }
         };
         let disconnect_open = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 let Some(id) = session.state().open_id else {
                     return;
@@ -186,8 +186,8 @@ impl RenderOnce for Integrations04 {
             }
         };
         let close_on_escape = {
-            let close_by_person = close_by_person.clone();
-            let session = session.clone();
+            let close_by_person = close_by_person;
+            let session = session;
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;
                 let is_shown_open = session.state().open_id.is_some();
@@ -200,7 +200,7 @@ impl RenderOnce for Integrations04 {
             }
         };
         let hold_while_hovering = {
-            let is_hovering = is_hovering.clone();
+            let is_hovering = is_hovering;
             move |event: PointerEvent| {
                 let is_mouse = event.pointer_type() == "mouse";
                 if is_mouse {
@@ -330,7 +330,7 @@ impl RenderOnce for Integrations04 {
                                             .is_connecting(state.is_connecting)
                                             .is_connect_pressed(is_connect_pressed)
                                             .on_connect({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.act(ToolsAction::ConnectStarted)
                                             })
                                             .on_disconnect(disconnect_open)
@@ -369,7 +369,7 @@ impl RenderOnce for Integrations04 {
                                         ReplayButton::new()
                                             .is_shown(can_replay)
                                             .on_replay({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.restart()
                                             })
                                             .label("Replay"),

@@ -144,7 +144,7 @@ impl RenderOnce for Payment04 {
         let is_ready = left == 0 && asked_count(joined()) > 0;
 
         use_work(window, cx, is_sending, SEND_MS, {
-            let is_sent = is_sent.clone();
+            let is_sent = is_sent;
             move || is_sent.set(true)
         });
 
@@ -195,8 +195,8 @@ impl RenderOnce for Payment04 {
                             .segments(segments())
                             .label("How to split")
                             .on_value_change({
-                                let custom = custom.clone();
-                                let joined = joined.clone();
+                                let custom = custom;
+                                let joined = joined;
                                 move |next: String| {
                                     custom.set(equal_texts(joined()));
                                     mode.set(next);
@@ -217,9 +217,9 @@ impl RenderOnce for Payment04 {
                                     .aria_label(format!("Include {name}"))
                                     .checked(joined()[index])
                                     .on_checked_change({
-                                        let custom = custom.clone();
-                                        let index = index.clone();
-                                        let joined = joined.clone();
+                                        let custom = custom;
+                                        let index = index;
+                                        let joined = joined;
                                         move |next: bool| {
                                             let changed = with_joined(joined(), index, next);
                                             joined.set(changed);
@@ -248,7 +248,7 @@ impl RenderOnce for Payment04 {
                                             .aria_label(format!("Amount for {name}"))
                                             .value(custom()[index].clone())
                                             .on_value_change({
-                                                let custom = custom.clone();
+                                                let custom = custom;
                                                 move |typed: String| {
                                                     let text = money_text_of(&typed);
                                                     custom.write()[index] = text;

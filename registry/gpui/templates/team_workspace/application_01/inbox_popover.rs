@@ -123,13 +123,13 @@ impl RenderOnce for InboxPopover {
         let bell_label = bell_label_of(unread_count);
         let unread_label = unread_label_of(unread_count);
         let change_open = {
-            let is_open = is_open.clone();
+            let is_open = is_open;
             move |(next_open, _reason): (bool, OpenChangeReason)| {
                 is_open.set(next_open);
             }
         };
         let open_item = {
-            let is_open = is_open.clone();
+            let is_open = is_open;
             move |item_id: &'static str| {
                 is_open.set(false);
                 on_open.call(item_id);

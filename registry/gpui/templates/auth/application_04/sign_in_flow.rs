@@ -140,23 +140,23 @@ impl RenderRoots for SignInFlow {
         let resend_label = resend_label_of(resend_seconds, was_resent);
 
         use_cleanup_effect(window, cx, {
-            let code = code.clone();
-            let code_error = code_error.clone();
-            let countdown = countdown.clone();
-            let has_moved = has_moved.clone();
-            let is_sending = is_sending.clone();
-            let step = step.clone();
+            let code = code;
+            let code_error = code_error;
+            let countdown = countdown;
+            let has_moved = has_moved;
+            let is_sending = is_sending;
+            let step = step;
             move || {
                 if !is_sending() {
                     return;
                 }
                 let send = {
-                    let code = code.clone();
-                    let code_error = code_error.clone();
-                    let countdown = countdown.clone();
-                    let has_moved = has_moved.clone();
-                    let is_sending = is_sending.clone();
-                    let step = step.clone();
+                    let code = code;
+                    let code_error = code_error;
+                    let countdown = countdown;
+                    let has_moved = has_moved;
+                    let is_sending = is_sending;
+                    let step = step;
                     move || {
                         is_sending.set(false);
                         code.set(String::new());
@@ -172,17 +172,17 @@ impl RenderRoots for SignInFlow {
         });
 
         use_cleanup_effect(window, cx, {
-            let checking_code = checking_code.clone();
-            let code_error = code_error.clone();
-            let step = step.clone();
+            let checking_code = checking_code;
+            let code_error = code_error;
+            let step = step;
             move || {
                 let Some(checking) = checking_code() else {
                     return;
                 };
                 let check = {
-                    let checking_code = checking_code.clone();
-                    let code_error = code_error.clone();
-                    let step = step.clone();
+                    let checking_code = checking_code;
+                    let code_error = code_error;
+                    let step = step;
                     move || {
                         let is_right = checking == PREVIEW_CODE;
                         checking_code.set(None);
@@ -199,13 +199,13 @@ impl RenderRoots for SignInFlow {
         });
 
         use_cleanup_effect(window, cx, {
-            let is_resent = is_resent.clone();
+            let is_resent = is_resent;
             move || {
                 if !is_resent() {
                     return;
                 }
                 let settle = {
-                    let is_resent = is_resent.clone();
+                    let is_resent = is_resent;
                     move || is_resent.set(false)
                 };
                 let timer = start_timeout(settle, RESENT_NOTICE_MS);
@@ -214,16 +214,16 @@ impl RenderRoots for SignInFlow {
         });
 
         let change_email = {
-            let email = email.clone();
-            let email_error = email_error.clone();
+            let email = email;
+            let email_error = email_error;
             move |value: String| {
                 email.set(value);
                 email_error.set(None);
             }
         };
         let mount_email = {
-            let email_node = email_node.clone();
-            let has_moved = has_moved.clone();
+            let email_node = email_node;
+            let has_moved = has_moved;
             move |event: FocusHandle| {
                 let node = event;
                 email_node.set(Some(node.clone()));
@@ -233,9 +233,9 @@ impl RenderRoots for SignInFlow {
             }
         };
         let submit_email = {
-            let email = email.clone();
-            let email_error = email_error.clone();
-            let is_sending = is_sending.clone();
+            let email = email;
+            let email_error = email_error;
+            let is_sending = is_sending;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_sending.peek() {
@@ -255,20 +255,20 @@ impl RenderRoots for SignInFlow {
             }
         };
         let change_code = {
-            let code = code.clone();
-            let code_error = code_error.clone();
+            let code = code;
+            let code_error = code_error;
             move |value: String| {
                 code.set(value);
                 code_error.set(None);
             }
         };
         let complete_code = {
-            let checking_code = checking_code.clone();
+            let checking_code = checking_code;
             move |value: String| checking_code.set(Some(value))
         };
         let submit_code = {
-            let code = code.clone();
-            let code_error = code_error.clone();
+            let code = code;
+            let code_error = code_error;
             move |_: FormEvent| {
                 prevent_default();
                 if checking_code.peek().is_some() {
@@ -285,8 +285,8 @@ impl RenderRoots for SignInFlow {
             }
         };
         let resend_code = {
-            let code = code.clone();
-            let code_error = code_error.clone();
+            let code = code;
+            let code_error = code_error;
             move |_| {
                 code.set(String::new());
                 code_error.set(None);
@@ -295,15 +295,15 @@ impl RenderRoots for SignInFlow {
             }
         };
         let switch_email = {
-            let has_moved = has_moved.clone();
-            let step = step.clone();
+            let has_moved = has_moved;
+            let step = step;
             move |_| {
                 step.set(Step::Email);
                 has_moved.set(true);
             }
         };
         let sign_out = {
-            let code = code.clone();
+            let code = code;
             move |_| {
                 code.set(String::new());
                 step.set(Step::Email);
@@ -311,7 +311,7 @@ impl RenderRoots for SignInFlow {
             }
         };
         let shown_step = Drawing::new({
-            let current_step = current_step.clone();
+            let current_step = current_step;
             move || match current_step {
                 Step::Email => Roots::new()
                     .child(
@@ -325,7 +325,7 @@ impl RenderRoots for SignInFlow {
                             .child("We email you a 6-digit code to sign in on this device."),
                     )
                     .child(control::form(
-                        submit_email.clone(),
+                        submit_email,
                         div()
                             .look(Look::new().flex().flex_col().gap_5())
                             .child(
@@ -343,8 +343,8 @@ impl RenderRoots for SignInFlow {
                                             .placeholder(EMAIL_PLACEHOLDER)
                                             .readonly(is_sending())
                                             .value(email())
-                                            .on_value_change(change_email.clone())
-                                            .on_mounted(mount_email.clone()),
+                                            .on_value_change(change_email)
+                                            .on_mounted(mount_email),
                                     )
                                     .child(
                                         ErrorPresence::new()
@@ -452,12 +452,12 @@ impl RenderRoots for SignInFlow {
                                 Button::new()
                                     .look(Look::new().h_auto().px_0().text_size(px(13.0)))
                                     .variant(ButtonVariant::Link)
-                                    .on_click(switch_email.clone())
+                                    .on_click(switch_email)
                                     .child("Use another email"),
                             ),
                     )
                     .child(control::form(
-                        submit_code.clone(),
+                        submit_code,
                         html::tag()
                             .look(Look::new().flex().flex_col().gap_5())
                             .child(
@@ -476,8 +476,8 @@ impl RenderRoots for SignInFlow {
                                             .value(code())
                                             .autocomplete("one-time-code")
                                             .read_only(is_checking)
-                                            .on_value_change(change_code.clone())
-                                            .on_value_complete(complete_code.clone())
+                                            .on_value_change(change_code)
+                                            .on_value_complete(complete_code)
                                             .children((0..CODE_LENGTH).flat_map(|index| {
                                                 Roots::new()
                                                     .child(
@@ -542,7 +542,7 @@ impl RenderRoots for SignInFlow {
                                             .variant(ButtonVariant::Ghost)
                                             .size(ButtonSize::Sm)
                                             .disabled(is_resend_waiting)
-                                            .on_click(resend_code.clone())
+                                            .on_click(resend_code)
                                             .child(SwapLabel::new().text(resend_label.clone())),
                                     )
                                     .child(
@@ -592,7 +592,7 @@ impl RenderRoots for SignInFlow {
                                 Button::new()
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::Lg)
-                                    .on_click(sign_out.clone())
+                                    .on_click(sign_out)
                                     .child("Sign out"),
                             ),
                     )

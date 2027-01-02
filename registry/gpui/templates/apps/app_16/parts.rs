@@ -119,8 +119,8 @@ impl RenderOnce for PartTabs {
                         parent.aria_current(text)
                     })
                     .on_click({
-                        let studio = studio.clone();
-                        let tab = tab.clone();
+                        let studio = studio;
+                        let tab = tab;
                         move |_| studio.write().tab = tab
                     })
                     .child(tab.label())

@@ -561,41 +561,41 @@ impl RenderOnce for Chart03 {
         let metric_id = use_signal(window, cx, || MetricId::Signups);
         let guide = use_signal(window, cx, || None::<usize>);
         let pick_metric = {
-            let guide = guide.clone();
-            let metric_id = metric_id.clone();
+            let guide = guide;
+            let metric_id = metric_id;
             move |next: MetricId| {
                 guide.set(None);
                 metric_id.set(next);
             }
         };
         let set_guide = {
-            let guide = guide.clone();
+            let guide = guide;
             move |position: usize| guide.set(Some(position))
         };
         let mut steps = walk_steps(&WALK, set_guide, GUIDE_WALK);
         steps.push(AutoplayStep::new(900.0, {
-            let pick_metric = pick_metric.clone();
+            let pick_metric = pick_metric;
             move || pick_metric(MetricId::Trials)
         }));
         steps.push(AutoplayStep::new(1700.0, {
-            let pick_metric = pick_metric.clone();
+            let pick_metric = pick_metric;
             move || {
                 pick_metric(MetricId::Conversions);
             }
         }));
         steps.extend(walk_steps(&WALK, set_guide, GUIDE_WALK));
         steps.push(AutoplayStep::new(900.0, {
-            let pick_metric = pick_metric.clone();
+            let pick_metric = pick_metric;
             move || pick_metric(MetricId::Revenue)
         }));
         steps.push(AutoplayStep::new(1900.0, {
-            let pick_metric = pick_metric.clone();
+            let pick_metric = pick_metric;
             move || pick_metric(MetricId::Signups)
         }));
         steps.push(AutoplayStep::new(1200.0, hold));
         let options = AutoplayOptions::new().loop_after(1800.0).on_reset({
-            let guide = guide.clone();
-            let metric_id = metric_id.clone();
+            let guide = guide;
+            let metric_id = metric_id;
             move || {
                 metric_id.set(MetricId::Signups);
                 guide.set(None);

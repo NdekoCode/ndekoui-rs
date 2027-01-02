@@ -76,7 +76,7 @@ impl RenderOnce for Heroes04 {
         let picked: Signal<FactId> = use_signal(window, cx, || FIRST_FACT);
         let (pressed, press) = use_press::<FactId>(window, cx);
         let start_over = {
-            let picked = picked.clone();
+            let picked = picked;
             move || picked.set(FIRST_FACT)
         };
         let autoplay = use_autoplay(
@@ -87,12 +87,12 @@ impl RenderOnce for Heroes04 {
                 .flat_map(|&fact| {
                     [
                         AutoplayStep::new(f64::from(PICK_EVERY_MS), {
-                            let fact = fact.clone();
+                            let fact = fact;
                             let press = press.clone();
                             move || press.call(fact)
                         }),
                         AutoplayStep::new(PRESS_LEAD_MS as f64, {
-                            let picked = picked.clone();
+                            let picked = picked;
                             move || picked.set(fact)
                         }),
                     ]

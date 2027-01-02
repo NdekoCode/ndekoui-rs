@@ -184,7 +184,7 @@ fn head_view(
     let width = widths.read()[index];
     let label = column.label();
     let sort = {
-        let column = column.clone();
+        let column = column;
         move |event: ClickEvent| {
             let keeps_others = event.modifiers().shift;
             let next = next_sorting_of(&sorting.peek(), column, keeps_others);
@@ -213,8 +213,8 @@ fn head_view(
                 .width(width)
                 .label(format!("Width of {label}"))
                 .on_resize({
-                    let index = index.clone();
-                    let widths = widths.clone();
+                    let index = index;
+                    let widths = widths;
                     move |next: f64| widths.write()[index] = next
                 })
                 .on_fit(move |_| widths.write()[index] = fitted_width_of(column)),
@@ -257,8 +257,8 @@ impl RenderOnce for DataGrid01 {
         let is_first = *widths.read() == first_widths() && *sorting.read() == [FIRST_SORT];
         let orders = sorted_orders(&sorting.read());
         let reset = {
-            let sorting = sorting.clone();
-            let widths = widths.clone();
+            let sorting = sorting;
+            let widths = widths;
             move |_| {
                 widths.set(first_widths());
                 sorting.set(vec![FIRST_SORT]);

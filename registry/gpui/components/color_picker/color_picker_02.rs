@@ -97,7 +97,7 @@ impl RenderOnce for ColorPicker02 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let color = use_signal(window, cx, || color_of(FAMILIES[0].colors[1]));
         let press_key = {
-            let color = color.clone();
+            let color = color;
             move |event: KeyDownEvent| {
                 let Some(step) = step_of(&html::key_of(&event).to_string()) else {
                     return;
@@ -190,7 +190,7 @@ impl RenderOnce for ColorPicker02 {
                                     .colors(owned(&family.colors))
                                     .value(color())
                                     .on_pick({
-                                        let color = color.clone();
+                                        let color = color;
                                         move |next| color.set(next)
                                     }),
                             )

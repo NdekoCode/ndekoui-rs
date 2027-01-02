@@ -822,7 +822,7 @@ impl RenderOnce for Bridge {
         let plot_width = use_plot_width(window, cx, FALLBACK_WIDTH);
         let is_dragging = use_signal(window, cx, || false);
         let crossed = use_memo(window, cx, {
-            let pour = pour.clone();
+            let pour = pour;
             move || {
                 let share = (pour.share)();
                 crossed_count_of(share, COLUMN_COUNT)
@@ -860,8 +860,8 @@ impl RenderOnce for Bridge {
         ]);
         let plot_height = px(PLOT_HEIGHT as f32);
         let pour_at = {
-            let plot_width = plot_width.clone();
-            let pour = pour.clone();
+            let plot_width = plot_width;
+            let pour = pour;
             move |event: &PointerEvent| {
                 let share = share_from(event, plot_width.width());
                 let bounded = clamp(share, 0.0, 1.0);
@@ -869,9 +869,9 @@ impl RenderOnce for Bridge {
             }
         };
         let start_drag = {
-            let is_dragging = is_dragging.clone();
-            let pour = pour.clone();
-            let pour_at = pour_at.clone();
+            let is_dragging = is_dragging;
+            let pour = pour;
+            let pour_at = pour_at;
             move |event: PointerEvent| {
                 let button = event.trigger_button();
                 let is_primary = button == Some(MouseButton::Left);
@@ -884,7 +884,7 @@ impl RenderOnce for Bridge {
             }
         };
         let drag = {
-            let is_dragging = is_dragging.clone();
+            let is_dragging = is_dragging;
             move |event: PointerEvent| {
                 if *is_dragging.peek() {
                     pour_at(&event);
@@ -892,7 +892,7 @@ impl RenderOnce for Bridge {
             }
         };
         let press_key = {
-            let pour = pour.clone();
+            let pour = pour;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 let crossed_now = *crossed.peek();
@@ -913,7 +913,7 @@ impl RenderOnce for Bridge {
                 ReplayButton::new()
                     .is_shown(true)
                     .on_replay({
-                        let pour = pour.clone();
+                        let pour = pour;
                         move |_| pour.pour_again()
                     })
                     .label("Pour again")
@@ -971,7 +971,7 @@ impl RenderOnce for Bridge {
                             .on_pointer_down(start_drag)
                             .on_pointer_move(drag)
                             .on_pointer_up({
-                                let is_dragging = is_dragging.clone();
+                                let is_dragging = is_dragging;
                                 move |_| is_dragging.set(false)
                             })
                             .on_pointer_cancel(move |_| is_dragging.set(false))
@@ -1033,7 +1033,7 @@ impl RenderOnce for Chart14 {
         let pour = use_pour(window, cx);
         let steps = vec![
             AutoplayStep::new(1800.0, {
-                let pour = pour.clone();
+                let pour = pour;
                 move || pour.pour_again()
             }),
             AutoplayStep::new(READ_AFTER_MS, hold),

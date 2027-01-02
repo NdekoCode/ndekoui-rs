@@ -188,7 +188,7 @@ impl RenderOnce for FileUpload08 {
         let errors = upload.errors.read();
         let is_dragging = upload.is_dragging;
         let has_file = !files.is_empty();
-        let dropped = actions.clone();
+        let dropped = actions;
         let first_error = errors.first().cloned();
         let file_rows = rows_of(&files);
         let rows = use_presence_list(
@@ -208,7 +208,7 @@ impl RenderOnce for FileUpload08 {
                     .role(Role::Button)
                     .disabled(has_file)
                     .on_click({
-                        let actions = actions.clone();
+                        let actions = actions;
                         move |_| actions.open_file_dialog()
                     })
                     .data("dragging", presence_of(is_dragging()).is_some())
@@ -278,7 +278,7 @@ impl RenderOnce for FileUpload08 {
                         FileItem::new(row.item, row.presence, item_motion)
                             .key(row.key.clone())
                             .on_remove({
-                                let actions = actions.clone();
+                                let actions = actions;
                                 move |id: String| actions.remove_file(&id)
                             })
                     })),

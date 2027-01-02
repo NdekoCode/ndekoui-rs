@@ -269,7 +269,7 @@ impl RenderOnce for ContextMenu04 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let days = use_signal(window, cx, first_week);
         let repeat = {
-            let days = days.clone();
+            let days = days;
             move |index: usize| {
                 let mut listed = days.write();
                 let value = listed[index];
@@ -342,12 +342,12 @@ impl RenderOnce for ContextMenu04 {
                             .index(index)
                             .value(value)
                             .on_plan({
-                                let days = days.clone();
-                                let index = index.clone();
+                                let days = days;
+                                let index = index;
                                 move |next: &'static str| days.write()[index] = next
                             })
                             .on_repeat({
-                                let repeat = repeat.clone();
+                                let repeat = repeat;
                                 move |_| repeat(index)
                             })
                     })),

@@ -138,7 +138,7 @@ impl RenderOnce for RequestBody {
         let is_allow_pressed = pressed == Some("allow");
         let allow_look = pressed_solid_of(is_allow_pressed);
         let decide_from_keys = {
-            let is_card_focused = is_card_focused.clone();
+            let is_card_focused = is_card_focused;
             let on_decide = on_decide.clone();
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
@@ -162,7 +162,7 @@ impl RenderOnce for RequestBody {
             .tabindex(0)
             .on_key_down(decide_from_keys)
             .on_focus({
-                let is_card_focused = is_card_focused.clone();
+                let is_card_focused = is_card_focused;
                 move |_| is_card_focused.set(true)
             })
             .on_blur(move |_| is_card_focused.set(false))

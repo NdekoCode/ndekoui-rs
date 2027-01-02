@@ -589,7 +589,7 @@ impl RenderOnce for PassageRow {
         let score = format!("{:.2}", passage.score);
         let switch_label = format!("Use {}, {}", passage.source, passage.meta);
         let change = {
-            let passage = passage.clone();
+            let passage = passage;
             move |checked: bool| on_change.call((passage.id, checked))
         };
         div()
@@ -892,7 +892,7 @@ impl RenderOnce for Answer07 {
         let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
         let session = use_session(window, cx, config);
         let is_in_view = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || session.is_in_view()
         });
         let kept = use_kept_height(window, cx);
@@ -904,7 +904,7 @@ impl RenderOnce for Answer07 {
         let message = announcement_of(&state.used);
         let announcement = spoken_unless(is_autoplaying, &message).to_string();
         let change_passage = {
-            let session = session.clone();
+            let session = session;
             move |(passage_id, is_used): (&'static str, bool)| {
                 session.act(PassageAction::Use {
                     passage_id,
@@ -929,7 +929,7 @@ impl RenderOnce for Answer07 {
                 div()
                     .look(Look::new().flex().h_7().items_center().justify_end())
                     .child(ReplayButton::new().is_shown(can_replay).on_replay({
-                        let session = session.clone();
+                        let session = session;
                         move |()| session.restart()
                     })),
             )

@@ -159,8 +159,8 @@ impl RenderOnce for Offers {
                                     .size(ButtonSize::Sm)
                                     .aria_label(format!("Send for {}", row.cargo))
                                     .on_click({
-                                        let fleet = fleet.clone();
-                                        let id = id.clone();
+                                        let fleet = fleet;
+                                        let id = id;
                                         move |_| fleet.write().send(id, row.id)
                                     })
                                     .child("Send"),
@@ -235,7 +235,7 @@ impl RenderOnce for Detail {
                             .size(ButtonSize::IconSm)
                             .aria_label("Close the vehicle")
                             .on_click({
-                                let fleet = fleet.clone();
+                                let fleet = fleet;
                                 move |_| fleet.write().selected = None
                             })
                             .child(XIcon::new()),
@@ -294,8 +294,8 @@ impl RenderOnce for Detail {
                                 .size(ButtonSize::Sm)
                                 .disabled(!vehicle.can_hold)
                                 .on_click({
-                                    let fleet = fleet.clone();
-                                    let id = id.clone();
+                                    let fleet = fleet;
+                                    let id = id;
                                     move |_| fleet.write().hold(id)
                                 })
                                 .child("Hold"),
@@ -307,8 +307,8 @@ impl RenderOnce for Detail {
                             .size(ButtonSize::Sm)
                             .disabled(!vehicle.can_return)
                             .on_click({
-                                let fleet = fleet.clone();
-                                let id = id.clone();
+                                let fleet = fleet;
+                                let id = id;
                                 move |_| fleet.write().recall(id)
                             })
                             .child("Return to dock"),

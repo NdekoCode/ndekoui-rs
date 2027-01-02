@@ -181,7 +181,7 @@ impl RenderOnce for Editor08 {
         let active = active_at(&heights.read(), top(), share());
         let minutes = minutes_of(total_words());
         let follow = {
-            let share = share.clone();
+            let share = share;
             move |event: ScrollEvent| {
                 let next_top = event.scroll_top();
                 let height = f64::from(event.scroll_height());
@@ -227,7 +227,7 @@ impl RenderOnce for Editor08 {
                                     .look(Look::new().flex().flex_col().gap_2().pb_7())
                                     .id(section_id_of(&page_id, index))
                                     .on_resize({
-                                        let heights = heights.clone();
+                                        let heights = heights;
                                         move |event| {
                                             let Ok(size) = event.get_border_box_size();
                                             heights.write()[index] = size.height;

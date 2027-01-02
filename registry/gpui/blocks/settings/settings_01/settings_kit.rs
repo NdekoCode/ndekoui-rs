@@ -481,9 +481,9 @@ pub fn use_settings_draft<V: SettingsValues>(
     let pending = use_signal(window, cx, || None::<V>);
     let status = use_signal(window, cx, || SaveStatus::Idle);
     use_cleanup_effect(window, cx, {
-        let pending = pending.clone();
-        let saved = saved.clone();
-        let status = status.clone();
+        let pending = pending;
+        let saved = saved;
+        let status = status;
         move || {
             let is_saving = status() == SaveStatus::Saving;
             if !is_saving {
@@ -491,9 +491,9 @@ pub fn use_settings_draft<V: SettingsValues>(
             }
             let timer = start_timeout(
                 {
-                    let pending = pending.clone();
-                    let saved = saved.clone();
-                    let status = status.clone();
+                    let pending = pending;
+                    let saved = saved;
+                    let status = status;
                     move || finish_saving(saved, pending, status)
                 },
                 SAVE_DELAY_MS,
@@ -502,7 +502,7 @@ pub fn use_settings_draft<V: SettingsValues>(
         }
     });
     use_cleanup_effect(window, cx, {
-        let status = status.clone();
+        let status = status;
         move || {
             let is_saved = status() == SaveStatus::Saved;
             if !is_saved {
@@ -510,7 +510,7 @@ pub fn use_settings_draft<V: SettingsValues>(
             }
             let timer = start_timeout(
                 {
-                    let status = status.clone();
+                    let status = status;
                     move || status.set(SaveStatus::Idle)
                 },
                 SAVED_HOLD_MS,

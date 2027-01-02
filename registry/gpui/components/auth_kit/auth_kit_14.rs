@@ -153,17 +153,17 @@ impl RenderOnce for AuthKit14 {
         let set = use_signal(window, cx, || 0_usize);
         let is_saved = use_signal(window, cx, || false);
         let open_codes = {
-            let step = step.clone();
+            let step = step;
             move |_: ()| step.set(Step::Codes)
         };
         let ask_replace = {
-            let step = step.clone();
+            let step = step;
             move |_: ()| step.set(Step::Replacing)
         };
         let replace = {
-            let is_saved = is_saved.clone();
-            let set = set.clone();
-            let step = step.clone();
+            let is_saved = is_saved;
+            let set = set;
+            let step = step;
             move |_: ClickEvent| {
                 let next = next_set_of(*set.peek());
                 set.set(next);
@@ -179,7 +179,7 @@ impl RenderOnce for AuthKit14 {
         let current = step();
         let shown_set = set();
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || {
                 match current {
                 Step::Codes => {
@@ -205,7 +205,7 @@ impl RenderOnce for AuthKit14 {
                                         .r#type("button")
                                         .variant(ButtonVariant::Outline)
                                         .on_click({
-                                            let shown_set = shown_set.clone();
+                                            let shown_set = shown_set;
                                             move |_| copy_codes(shown_set)
                                         })
                                         .child(CopyIcon::new())
@@ -217,7 +217,7 @@ impl RenderOnce for AuthKit14 {
                                         .r#type("button")
                                         .variant(ButtonVariant::Outline)
                                         .on_click({
-                                            let shown_set = shown_set.clone();
+                                            let shown_set = shown_set;
                                             move |_| download_sheet(FILE_NAME, &sheet_of(shown_set))
                                         })
                                         .child(DownloadIcon::new())
@@ -228,7 +228,7 @@ impl RenderOnce for AuthKit14 {
                                         .r#type("button")
                                         .variant(ButtonVariant::Outline)
                                         .on_click({
-                                            let shown_set = shown_set.clone();
+                                            let shown_set = shown_set;
                                             move |_| print_sheet(&sheet_of(shown_set))
                                         })
                                         .child(PrinterIcon::new())
@@ -244,7 +244,7 @@ impl RenderOnce for AuthKit14 {
                                         .id(checkbox_id.clone())
                                         .checked(is_saved())
                                         .on_checked_change({
-                                            let is_saved = is_saved.clone();
+                                            let is_saved = is_saved;
                                             move |next: bool| is_saved.set(next)
                                         }),
                                 )
@@ -271,7 +271,7 @@ impl RenderOnce for AuthKit14 {
                                         .size(ButtonSize::Lg)
                                         .disabled(!is_saved())
                                         .on_click({
-                                            let step = step.clone();
+                                            let step = step;
                                             move |_| step.set(Step::Done)
                                         })
                                         .child("Finish"),
@@ -279,7 +279,7 @@ impl RenderOnce for AuthKit14 {
                                 .child(
                                     StepAction::new()
                                         .is_quiet(true)
-                                        .on_action(ask_replace.clone())
+                                        .on_action(ask_replace)
                                         .child(RefreshCwIcon::new())
                                         .child("Replace these codes"),
                                 ),
@@ -304,13 +304,13 @@ impl RenderOnce for AuthKit14 {
                                         .r#type("button")
                                         .variant(ButtonVariant::Destructive)
                                         .size(ButtonSize::Lg)
-                                        .on_click(replace.clone())
+                                        .on_click(replace)
                                         .child("Replace codes"),
                                 )
                                 .child(
                                     StepAction::new()
                                         .is_quiet(true)
-                                        .on_action(open_codes.clone())
+                                        .on_action(open_codes)
                                         .child("Keep the current ones"),
                                 ),
                         )
@@ -320,7 +320,7 @@ impl RenderOnce for AuthKit14 {
                     DoneStep::new()
                         .title("Backup codes saved")
                         .action("See the codes again")
-                        .on_action(open_codes.clone())
+                        .on_action(open_codes)
                         .child("We tell you when only two are left.")
                         .into_any_element()
                 }

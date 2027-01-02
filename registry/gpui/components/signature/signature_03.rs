@@ -113,14 +113,14 @@ impl RenderOnce for Signature03 {
         let (badge_variant, badge_text) = badge_of(has_signature, state());
 
         use_cleanup_effect(window, cx, {
-            let state = state.clone();
+            let state = state;
             move || {
                 if state() != MorphState::Busy {
                     return;
                 }
                 let timer = start_timeout(
                     {
-                        let state = state.clone();
+                        let state = state;
                         move || state.set(MorphState::Done)
                     },
                     SEND_MS,
@@ -130,9 +130,9 @@ impl RenderOnce for Signature03 {
         });
 
         let open = {
-            let draft = draft.clone();
-            let is_open = is_open.clone();
-            let signature = signature.clone();
+            let draft = draft;
+            let is_open = is_open;
+            let signature = signature;
             move || {
                 let current = signature.peek().clone();
                 draft.set(current);
@@ -140,9 +140,9 @@ impl RenderOnce for Signature03 {
             }
         };
         let place = {
-            let draft = draft.clone();
-            let is_open = is_open.clone();
-            let signature = signature.clone();
+            let draft = draft;
+            let is_open = is_open;
+            let signature = signature;
             move |_| {
                 let drawn = draft.peek().clone();
                 signature.set(drawn);
@@ -150,8 +150,8 @@ impl RenderOnce for Signature03 {
             }
         };
         let restart = {
-            let signature = signature.clone();
-            let state = state.clone();
+            let signature = signature;
+            let state = state;
             move |_| {
                 signature.set(Vec::new());
                 state.set(MorphState::Idle);
@@ -411,7 +411,7 @@ impl RenderOnce for Signature03 {
                 Dialog::new()
                     .open(is_open())
                     .on_open_change({
-                        let is_open = is_open.clone();
+                        let is_open = is_open;
                         move |next| is_open.set(next)
                     })
                     .child(
@@ -431,7 +431,7 @@ impl RenderOnce for Signature03 {
                                 SignaturePad::new()
                                     .strokes(draft())
                                     .on_strokes_change({
-                                        let draft = draft.clone();
+                                        let draft = draft;
                                         move |next| draft.set(next)
                                     }),
                             )

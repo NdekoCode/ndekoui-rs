@@ -157,13 +157,13 @@ impl RenderOnce for Crypto17 {
         let words = verdict_words_of(vote);
 
         use_work(window, cx, is_sending, SEND_MS, {
-            let is_sent = is_sent.clone();
+            let is_sent = is_sent;
             move || is_sent.set(true)
         });
 
         let restart = {
-            let is_sent = is_sent.clone();
-            let mine = mine.clone();
+            let is_sent = is_sent;
+            let mine = mine;
             move |_| {
                 mine.set(None);
                 is_sent.set(false);
@@ -301,7 +301,7 @@ impl RenderOnce for Crypto17 {
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::Lg)
                                     .on_click({
-                                        let mine = mine.clone();
+                                        let mine = mine;
                                         move |_| mine.set(Some(false))
                                     })
                                     .child("Refuse"),

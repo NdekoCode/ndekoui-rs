@@ -104,7 +104,7 @@ impl RenderOnce for SearchField {
 
         let has_query = !value.is_empty();
         let press_key = {
-            let has_query = has_query.clone();
+            let has_query = has_query;
             let on_change = on_change.clone();
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);

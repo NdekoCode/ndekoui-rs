@@ -245,7 +245,7 @@ impl RenderOnce for Voice04 {
         let kept = use_kept_height(window, cx);
         let turn = use_hook(window, cx, || CopyValue::new(None::<Task>));
         use_drop(window, cx, {
-            let turn = turn.clone();
+            let turn = turn;
             move || stop(turn)
         });
         use_effect(window, cx, move || {

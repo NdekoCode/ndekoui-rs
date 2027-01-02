@@ -85,7 +85,7 @@ impl RenderOnce for SaveBar {
                 Button::new()
                     .variant(ButtonVariant::Ghost)
                     .on_click({
-                        let matrix = matrix.clone();
+                        let matrix = matrix;
                         move |_| matrix.write().discard()
                     })
                     .child("Discard"),
@@ -126,7 +126,7 @@ impl RenderOnce for Settings11 {
         let reach = matrix.read().reach_text();
         let message = matrix.read().spoken.clone();
         let apply = {
-            let matrix = matrix.clone();
+            let matrix = matrix;
             move |label: String| {
                 if let Some(preset) = Preset::named(&label) {
                     matrix.write().apply(preset);
@@ -204,7 +204,7 @@ impl RenderOnce for Settings11 {
                                             .id(pause_id)
                                             .checked(is_paused)
                                             .on_checked_change({
-                                                let matrix = matrix.clone();
+                                                let matrix = matrix;
                                                 move |next: bool| matrix.write().is_paused = next
                                             }),
                                     ),

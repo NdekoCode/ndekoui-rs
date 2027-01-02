@@ -329,8 +329,8 @@ impl RenderOnce for Docs01 {
         let message = spoken_unless(is_autoplaying, &state.spoken).to_string();
         let can_replay = session.is_finished() && !is_autoplaying;
         use_effect(window, cx, {
-            let active_id = active_id.clone();
-            let reading = reading.clone();
+            let active_id = active_id;
+            let reading = reading;
             move || {
                 stop_script(reading);
                 let running = follow_reading(active_id);
@@ -338,8 +338,8 @@ impl RenderOnce for Docs01 {
             }
         });
         use_reactive_effect(window, cx, (is_open,), {
-            let is_sheet_open = is_sheet_open.clone();
-            let width_watch = width_watch.clone();
+            let is_sheet_open = is_sheet_open;
+            let width_watch = width_watch;
             move |(is_open,)| {
                 stop_script(width_watch);
                 if !is_open {
@@ -367,7 +367,7 @@ impl RenderOnce for Docs01 {
             },
         );
         use_reactive_effect(window, cx, (state.is_command_copied,), {
-            let session = session.clone();
+            let session = session;
             move |(is_copied,)| {
                 command_timer.clear_all();
                 if !is_copied {
@@ -375,7 +375,7 @@ impl RenderOnce for Docs01 {
                 }
                 command_timer.schedule(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(DocsAction::CommandReset)
                     },
                     COPIED_FOR_MS,
@@ -383,7 +383,7 @@ impl RenderOnce for Docs01 {
             }
         });
         use_reactive_effect(window, cx, (state.is_page_copied,), {
-            let session = session.clone();
+            let session = session;
             move |(is_copied,)| {
                 page_timer.clear_all();
                 if !is_copied {
@@ -391,7 +391,7 @@ impl RenderOnce for Docs01 {
                 }
                 page_timer.schedule(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(DocsAction::PageReset)
                     },
                     COPIED_FOR_MS,
@@ -399,7 +399,7 @@ impl RenderOnce for Docs01 {
             }
         });
         let yield_to_wheel = {
-            let session = session.clone();
+            let session = session;
             move |_: ScrollEvent| {
                 if session.is_autoplaying() {
                     session.take_over();
@@ -407,7 +407,7 @@ impl RenderOnce for Docs01 {
             }
         };
         let open_sheet = {
-            let is_sheet_open = is_sheet_open.clone();
+            let is_sheet_open = is_sheet_open;
             move |_: ClickEvent| {
                 is_sheet_open.set(true);
                 focus_later("[data-docs-search]");
@@ -422,12 +422,12 @@ impl RenderOnce for Docs01 {
             scroll_frame_to(Some(heading_id), behavior, true);
         };
         let copy_command = {
-            let session = session.clone();
+            let session = session;
             move |()| {
                 let manager = session.state().manager;
                 let command = init_command_of(manager);
                 spawn({
-                    let session = session.clone();
+                    let session = session;
                     async move {
                         let is_copied = write_text(command).await;
                         if !is_copied {
@@ -439,12 +439,12 @@ impl RenderOnce for Docs01 {
             }
         };
         let copy_page = {
-            let session = session.clone();
+            let session = session;
             move |format: TextFormat| {
                 let manager = session.state().manager;
                 let text = page_text_of(manager, format);
                 spawn({
-                    let session = session.clone();
+                    let session = session;
                     async move {
                         let is_copied = write_text(text).await;
                         if !is_copied {
@@ -457,22 +457,22 @@ impl RenderOnce for Docs01 {
         };
         let open_page = move |()| open_in_new_tab();
         let replay = {
-            let session = session.clone();
+            let session = session;
             move |()| {
                 scroll_frame_to(None, "auto", false);
                 session.restart();
             }
         };
         let search = {
-            let session = session.clone();
+            let session = session;
             move |query: String| session.act(DocsAction::NavSearched { query })
         };
         let pick_manager = {
-            let session = session.clone();
+            let session = session;
             move |manager: Manager| session.act(DocsAction::ManagerPicked { manager })
         };
         let pick_tab = {
-            let session = session.clone();
+            let session = session;
             move |tab: InstallTab| session.act(DocsAction::TabPicked { tab })
         };
         let home_look = cn([home_link_look(), focus_ring()]);

@@ -809,10 +809,10 @@ impl RenderOnce for Subtask08 {
         let signature = signature_of(&items.read());
         slide.follow(&signature, &transition, reduce);
         let add_item = {
-            let fresh_id = fresh_id.clone();
-            let items = items.clone();
-            let timeouts = timeouts.clone();
-            let typing = typing.clone();
+            let fresh_id = fresh_id;
+            let items = items;
+            let timeouts = timeouts;
+            let typing = typing;
             move |title: String, group: OpenGroup, person_id: &'static str| {
                 let number = *added_count.peek() + 1;
                 added_count.set(number);
@@ -833,7 +833,7 @@ impl RenderOnce for Subtask08 {
                 fresh_id.set(Some(id));
                 timeouts.schedule(
                     {
-                        let fresh_id = fresh_id.clone();
+                        let fresh_id = fresh_id;
                         move || fresh_id.set(None)
                     },
                     FRESH_FOR_MS,
@@ -841,7 +841,7 @@ impl RenderOnce for Subtask08 {
             }
         };
         let set_ticked = {
-            let items = items.clone();
+            let items = items;
             move |id: &str, person_id: &'static str| {
                 let order = *tick_count.peek() + 1;
                 tick_count.set(order);
@@ -850,9 +850,9 @@ impl RenderOnce for Subtask08 {
             }
         };
         let toggle_from_person = {
-            let announcement = announcement.clone();
-            let items = items.clone();
-            let set_ticked = set_ticked.clone();
+            let announcement = announcement;
+            let items = items;
+            let set_ticked = set_ticked;
             move |id: String| {
                 let item = item_by_id(&items.peek(), &id);
                 set_ticked(&id, CURRENT_USER_ID);
@@ -867,10 +867,10 @@ impl RenderOnce for Subtask08 {
             }
         };
         let submit_draft = {
-            let add_group = add_group.clone();
-            let add_item = add_item.clone();
-            let announcement = announcement.clone();
-            let draft = draft.clone();
+            let add_group = add_group;
+            let add_item = add_item;
+            let announcement = announcement;
+            let draft = draft;
             move |_: FormEvent| {
                 prevent_default();
                 let title = draft.peek().trim().to_string();
@@ -890,7 +890,7 @@ impl RenderOnce for Subtask08 {
             cx,
             vec![
                 AutoplayStep::new(2200.0, {
-                    let typing = typing.clone();
+                    let typing = typing;
                     move || {
                         let shown = Typing {
                             person_id: "leo",
@@ -900,7 +900,7 @@ impl RenderOnce for Subtask08 {
                     }
                 }),
                 AutoplayStep::new(1100.0, {
-                    let add_item = add_item.clone();
+                    let add_item = add_item;
                     move || {
                         add_item(
                             "Confirm the status page text".to_string(),
@@ -910,11 +910,11 @@ impl RenderOnce for Subtask08 {
                     }
                 }),
                 AutoplayStep::new(1800.0, {
-                    let set_ticked = set_ticked.clone();
+                    let set_ticked = set_ticked;
                     move || set_ticked("prep-notes", "sana")
                 }),
                 AutoplayStep::new(1600.0, {
-                    let typing = typing.clone();
+                    let typing = typing;
                     move || {
                         let shown = Typing {
                             person_id: "mei",
@@ -927,16 +927,16 @@ impl RenderOnce for Subtask08 {
                     add_item("Book the launch call".to_string(), OpenGroup::Prep, "mei");
                 }),
                 AutoplayStep::new(1800.0, {
-                    let set_ticked = set_ticked.clone();
+                    let set_ticked = set_ticked;
                     move || set_ticked("launch-email", "tomas")
                 }),
                 AutoplayStep::new(1800.0, move || set_ticked("prep-pricing", "sana")),
                 AutoplayStep::new(1600.0, || {}),
             ],
             AutoplayOptions::new().loop_after(LOOP_AFTER_MS).on_reset({
-                let fresh_id = fresh_id.clone();
-                let items = items.clone();
-                let typing = typing.clone();
+                let fresh_id = fresh_id;
+                let items = items;
+                let typing = typing;
                 move || {
                     timeouts.clear_all();
                     items.set(resting_items());

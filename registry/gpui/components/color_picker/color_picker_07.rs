@@ -313,9 +313,9 @@ impl RenderOnce for ColorPicker07 {
             Some(part_at(x, y))
         };
         let paint = {
-            let color = color.clone();
-            let picture = picture.clone();
-            let recent = recent.clone();
+            let color = color;
+            let picture = picture;
+            let recent = recent;
             move |index: usize| {
                 let chosen = *color.peek();
                 picture.write()[index] = chosen;
@@ -359,7 +359,7 @@ impl RenderOnce for ColorPicker07 {
                             .on_pointer_move(move |event| hovered.set(part_under(&event)))
                             .on_pointer_leave(move |_| hovered.set(None))
                             .on_pointer_up({
-                                let paint = paint.clone();
+                                let paint = paint;
                                 move |event| {
                                     let Some(index) = part_under(&event) else {
                                         return;
@@ -380,7 +380,7 @@ impl RenderOnce for ColorPicker07 {
                                     })),
                             )
                             .children(Part::ALL.into_iter().enumerate().map(|(index, part)| {
-                                let paint = paint.clone();
+                                let paint = paint;
                                 html::button()
                                     .key(index)
                                     .look(part_button_look(part))
@@ -423,7 +423,7 @@ impl RenderOnce for ColorPicker07 {
                                 SwatchRow::new(recent(), color())
                                     .label("Recent colors")
                                     .on_pick({
-                                        let color = color.clone();
+                                        let color = color;
                                         move |next| color.set(next)
                                     }),
                             ),
@@ -449,7 +449,7 @@ impl RenderOnce for ColorPicker07 {
                                 SwatchRow::new(saved(), color())
                                     .label("Kept colors")
                                     .on_pick({
-                                        let color = color.clone();
+                                        let color = color;
                                         move |next| color.set(next)
                                     }),
                             ),
@@ -463,7 +463,7 @@ impl RenderOnce for ColorPicker07 {
                             .value(color())
                             .show_alpha(false)
                             .on_value_change({
-                                let color = color.clone();
+                                let color = color;
                                 move |next| color.set(next)
                             }),
                     )
@@ -473,7 +473,7 @@ impl RenderOnce for ColorPicker07 {
                             .size(ButtonSize::Sm)
                             .disabled(is_full && !is_saved)
                             .on_click({
-                                let color = color.clone();
+                                let color = color;
                                 move |_| {
                                     let next = toggled(&saved.peek(), *color.peek());
                                     saved.set(next);

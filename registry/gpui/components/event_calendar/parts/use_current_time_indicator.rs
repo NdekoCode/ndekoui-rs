@@ -15,11 +15,11 @@ fn current_minute() -> Moment {
 pub fn use_current_minute(window: &mut Window, cx: &mut App) -> Signal<Option<Moment>> {
     let minute = use_signal(window, cx, || None);
     use_effect(window, cx, {
-        let minute = minute.clone();
+        let minute = minute;
         move || {
             minute.set(Some(current_minute()));
             spawn({
-                let minute = minute.clone();
+                let minute = minute;
                 async move {
                     let mut ticker = Ticker::every_ms(MINUTE_MS as u64);
                     while ticker.next().await {

@@ -213,10 +213,10 @@ pub fn use_typed_date(
     let touched_text = use_signal(window, cx, || None::<String>);
     let is_day_first = use_signal(window, cx, || false);
     use_effect(window, cx, {
-        let is_day_first = is_day_first.clone();
+        let is_day_first = is_day_first;
         move || {
             spawn({
-                let is_day_first = is_day_first.clone();
+                let is_day_first = is_day_first;
                 async move {
                     let script = locale_order_script();
                     let Ok(found) = script.recv::<bool>().await else {
@@ -228,8 +228,8 @@ pub fn use_typed_date(
         }
     });
     let reading = use_memo(window, cx, {
-        let text = text.clone();
-        let today = today.clone();
+        let text = text;
+        let today = today;
         move || {
             let Some(today) = today() else {
                 return TypedDateReading::Empty;
@@ -245,7 +245,7 @@ pub fn use_typed_date(
     });
     let kept = use_hook(window, cx, || CopyValue::new(None::<TypedDate>));
     let last_ready = use_memo(window, cx, {
-        let reading = reading.clone();
+        let reading = reading;
         move || {
             let current = reading();
             let previous = *kept.peek();

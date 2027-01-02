@@ -713,7 +713,7 @@ impl RenderOnce for RecentSection {
         let recent_rows = rows.rows();
         let empty = use_presence(window, cx, !has_recent, motion);
         let remove_search = {
-            let recent = recent.clone();
+            let recent = recent;
             move |search_id: String| {
                 let mut list = recent.write();
                 list.retain(|search| search.id != search_id);
@@ -813,9 +813,9 @@ impl RenderRoots for RecentSearchesContent {
         let kept_text = lowered.clone();
         let kept_scope = scope.clone();
         let keep_search = {
-            let has_query = has_query.clone();
-            let query = query.clone();
-            let recent = recent.clone();
+            let has_query = has_query;
+            let query = query;
+            let recent = recent;
             move || {
                 if !has_query {
                     return;
@@ -839,11 +839,11 @@ impl RenderRoots for RecentSearchesContent {
             }
         };
         let change_query = {
-            let query = query.clone();
+            let query = query;
             move |next_query: String| query.set(next_query)
         };
         let run_search = {
-            let query = query.clone();
+            let query = query;
             move |text: String| query.set(text)
         };
         Roots::new()
@@ -885,7 +885,7 @@ impl RenderRoots for RecentSearchesContent {
                                         |parent, value| parent.value(value),
                                     )
                                     .on_change({
-                                        let filters = filters.clone();
+                                        let filters = filters;
                                         move |next_value: Option<&'static str>| {
                                             filters.write().set(filter.key, next_value);
                                         }

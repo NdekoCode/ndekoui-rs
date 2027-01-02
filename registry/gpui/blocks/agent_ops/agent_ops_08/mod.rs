@@ -133,33 +133,33 @@ impl RenderOnce for AgentOps08 {
         let reduce = should_reduce_motion();
         let drop_animation = drop_animation_of(reduce);
         let rework_if_running = {
-            let session = session.clone();
+            let session = session;
             move |id: &'static str, lane: LaneId| {
                 if lane != LaneId::Running {
                     return;
                 }
                 let resubmit = {
-                    let session = session.clone();
+                    let session = session;
                     move || session.act(BoardAction::Submitted(id, REWORK_USD))
                 };
                 timeouts.schedule(resubmit, REWORK_MS);
             }
         };
         let approve = {
-            let session = session.clone();
+            let session = session;
             move |id: &'static str| session.act(BoardAction::Approved(id))
         };
         let send_back = {
-            let rework_if_running = rework_if_running.clone();
-            let session = session.clone();
+            let rework_if_running = rework_if_running;
+            let session = session;
             move |(id, note): (&'static str, String)| {
                 session.act(BoardAction::SentBack(id, note));
                 rework_if_running(id, LaneId::Running);
             }
         };
         let move_task = {
-            let rework_if_running = rework_if_running.clone();
-            let session = session.clone();
+            let rework_if_running = rework_if_running;
+            let session = session;
             move |(id, to): (&'static str, LaneId)| {
                 session.act(BoardAction::Moved(id, to));
                 rework_if_running(id, to);
@@ -168,7 +168,7 @@ impl RenderOnce for AgentOps08 {
             }
         };
         let end_drag = {
-            let session = session.clone();
+            let session = session;
             move |event: DragEvent| {
                 let Some(over) = event.over else {
                     return;
@@ -263,7 +263,7 @@ impl RenderOnce for AgentOps08 {
                                     ReplayButton::new()
                                         .is_shown(can_replay)
                                         .on_replay({
-                                            let session = session.clone();
+                                            let session = session;
                                             move |_| session.restart()
                                         })
                                         .label("Replay the run"),
@@ -287,7 +287,7 @@ impl RenderOnce for AgentOps08 {
                                         .on_move(move_task)
                                 })))
                                 .child(DragOverlay::new().drop_animation(drop_animation).render({
-                                    let session = session.clone();
+                                    let session = session;
                                     move |id: String| overlay_of(&session.state(), &id)
                                 })),
                         ),

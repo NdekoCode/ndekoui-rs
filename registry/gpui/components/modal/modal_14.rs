@@ -332,11 +332,11 @@ impl RenderRoots for PaymentRecordContent {
         let take_home = earned - fee;
         let payment_labels = payment_labels_of(is_paid());
         let toggle_paid = {
-            let is_paid = is_paid.clone();
-            let payment = payment.clone();
+            let is_paid = is_paid;
+            let payment = payment;
             move |_| {
                 let flip = {
-                    let is_paid = is_paid.clone();
+                    let is_paid = is_paid;
                     move || {
                         let paid = is_paid;
                         let next = !paid();
@@ -347,7 +347,7 @@ impl RenderRoots for PaymentRecordContent {
             }
         };
         let export_invoice = {
-            let exporting = exporting.clone();
+            let exporting = exporting;
             move |_| exporting.run(|| {})
         };
         let rate = money(HOURLY_RATE);

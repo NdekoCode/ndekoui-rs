@@ -351,7 +351,7 @@ impl RenderOnce for SelectionBar {
                                     .checked(is_assigned_to_all(&shown_tasks, person.id))
                                     .on_checked_change({
                                         let on_assignee = on_assignee.clone();
-                                        let person = person.clone();
+                                        let person = person;
                                         move |checked: bool| {
                                             on_assignee.call((person.id, checked));
                                         }

@@ -82,8 +82,8 @@ impl RenderOnce for Kept {
                     .look(picture_look())
                     .aria_label(format!("Go back to {name}"))
                     .on_click({
-                        let id = id.clone();
-                        let studio = studio.clone();
+                        let id = id;
+                        let studio = studio;
                         move |_| studio.write().take(id)
                     })
                     .child(

@@ -205,8 +205,8 @@ impl RenderOnce for AuthKit23 {
         let step = use_signal(window, cx, || Step::Wallets);
         let is_signing = use_signal(window, cx, || false);
         let finish = {
-            let is_signing = is_signing.clone();
-            let step = step.clone();
+            let is_signing = is_signing;
+            let step = step;
             move || {
                 is_signing.set(false);
                 step.set(Step::Done);
@@ -216,7 +216,7 @@ impl RenderOnce for AuthKit23 {
             window,
             cx,
             {
-                let is_signing = is_signing.clone();
+                let is_signing = is_signing;
                 move || *is_signing.read()
             },
             SIGN_MS,
@@ -224,15 +224,15 @@ impl RenderOnce for AuthKit23 {
         );
 
         let pick = {
-            let step = step.clone();
+            let step = step;
             move |index: usize| step.set(first_step_of(index))
         };
         let open_wallets = {
-            let step = step.clone();
+            let step = step;
             move |_: ()| step.set(Step::Wallets)
         };
         let sign = {
-            let is_signing = is_signing.clone();
+            let is_signing = is_signing;
             move |_: FormEvent| {
                 prevent_default();
                 is_signing.set(true);
@@ -241,7 +241,7 @@ impl RenderOnce for AuthKit23 {
 
         let current = step();
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || match current {
                 Step::Wallets => Roots::new()
                     .child(
@@ -254,10 +254,7 @@ impl RenderOnce for AuthKit23 {
                             .look(Look::new().mx_neg_3().flex().flex_col().gap_0p5())
                             .role(Role::List)
                             .children((0..WALLETS.len()).map(|index| {
-                                WalletRow::new()
-                                    .key(index)
-                                    .index(index)
-                                    .on_pick(pick.clone())
+                                WalletRow::new().key(index).index(index).on_pick(pick)
                             })),
                     )
                     .child(
@@ -301,7 +298,7 @@ impl RenderOnce for AuthKit23 {
                                     .r#type("button")
                                     .size(ButtonSize::Lg)
                                     .on_click({
-                                        let step = step.clone();
+                                        let step = step;
                                         move |_| step.set(Step::Sign(index))
                                     })
                                     .child("Continue as if scanned"),
@@ -309,7 +306,7 @@ impl RenderOnce for AuthKit23 {
                             .child(
                                 StepAction::new()
                                     .is_quiet(true)
-                                    .on_action(open_wallets.clone())
+                                    .on_action(open_wallets)
                                     .child("Choose another wallet"),
                             ),
                     )
@@ -356,7 +353,7 @@ impl RenderOnce for AuthKit23 {
                             .child(div().look(message_look()).child(message_text())),
                     )
                     .child(control::form(
-                        sign.clone(),
+                        sign,
                         div()
                             .look(Look::new().flex().flex_col().gap_2())
                             .child(
@@ -370,7 +367,7 @@ impl RenderOnce for AuthKit23 {
                                     .is_quiet(true)
                                     .disabled(is_signing())
                                     .on_action({
-                                        let step = step.clone();
+                                        let step = step;
                                         move |_| step.set(Step::Refused(index))
                                     })
                                     .child("Refuse"),
@@ -401,7 +398,7 @@ impl RenderOnce for AuthKit23 {
                                     .r#type("button")
                                     .size(ButtonSize::Lg)
                                     .on_click({
-                                        let step = step.clone();
+                                        let step = step;
                                         move |_| step.set(Step::Sign(index))
                                     })
                                     .child("Read the message again"),
@@ -409,7 +406,7 @@ impl RenderOnce for AuthKit23 {
                             .child(
                                 StepAction::new()
                                     .is_quiet(true)
-                                    .on_action(open_wallets.clone())
+                                    .on_action(open_wallets)
                                     .child("Choose another wallet"),
                             ),
                     )
@@ -417,7 +414,7 @@ impl RenderOnce for AuthKit23 {
                 Step::Done => DoneStep::new()
                     .title("Wallet confirmed")
                     .action("Disconnect")
-                    .on_action(open_wallets.clone())
+                    .on_action(open_wallets)
                     .child("Signed in as ")
                     .child(
                         div()

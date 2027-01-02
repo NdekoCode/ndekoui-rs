@@ -49,7 +49,7 @@ impl RenderOnce for AuthFlow01 {
             return HomeScreen::new(session).into_any_element();
         }
         let shown_step = Drawing::new({
-            let step = step.clone();
+            let step = step;
             move || match step {
                 Step::SignIn | Step::Home => SignInStep::new(session).into_any_element(),
                 Step::SignUp => SignUpStep::new(session).into_any_element(),

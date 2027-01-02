@@ -244,7 +244,7 @@ impl RenderOnce for CountryPicker {
             trigger_look(),
         ]);
         let change_open = {
-            let is_open = is_open.clone();
+            let is_open = is_open;
             move |(next, _reason): (bool, OpenChangeReason)| is_open.set(next)
         };
         Popover::new()
@@ -282,8 +282,8 @@ impl RenderOnce for CountryPicker {
                                                 .key(option.code)
                                                 .value(format!("{} {}", option.name, option.dial))
                                                 .on_select({
-                                                    let index = index.clone();
-                                                    let is_open = is_open.clone();
+                                                    let index = index;
+                                                    let is_open = is_open;
                                                     let on_pick = on_pick.clone();
                                                     move |_: String| {
                                                         on_pick.call(index);
@@ -352,12 +352,12 @@ impl RenderOnce for AuthKit16 {
         let number = use_signal(window, cx, String::new);
         let error = use_signal(window, cx, || None::<String>);
         let check = use_code_check(window, cx, PREVIEW_CODE, {
-            let step = step.clone();
+            let step = step;
             move || step.set(Step::Done)
         });
         let finish_sending = {
-            let is_sending = is_sending.clone();
-            let step = step.clone();
+            let is_sending = is_sending;
+            let step = step;
             move || {
                 is_sending.set(false);
                 step.set(Step::Code);
@@ -367,7 +367,7 @@ impl RenderOnce for AuthKit16 {
             window,
             cx,
             {
-                let is_sending = is_sending.clone();
+                let is_sending = is_sending;
                 move || *is_sending.read()
             },
             WORK_MS,
@@ -375,9 +375,9 @@ impl RenderOnce for AuthKit16 {
         );
 
         let change_number = {
-            let country = country.clone();
-            let error = error.clone();
-            let number = number.clone();
+            let country = country;
+            let error = error;
+            let number = number;
             move |text: String| {
                 let current = &COUNTRIES[*country.peek()];
                 let digits = national_digits_of(&text, current);
@@ -386,9 +386,9 @@ impl RenderOnce for AuthKit16 {
             }
         };
         let pick_country = {
-            let country = country.clone();
-            let error = error.clone();
-            let number = number.clone();
+            let country = country;
+            let error = error;
+            let number = number;
             move |index: usize| {
                 let digits = national_digits_of(&number.peek(), &COUNTRIES[index]);
                 country.set(index);
@@ -397,10 +397,10 @@ impl RenderOnce for AuthKit16 {
             }
         };
         let submit_number = {
-            let country = country.clone();
-            let error = error.clone();
-            let is_sending = is_sending.clone();
-            let number = number.clone();
+            let country = country;
+            let error = error;
+            let is_sending = is_sending;
+            let number = number;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_sending.peek() {
@@ -414,22 +414,22 @@ impl RenderOnce for AuthKit16 {
             }
         };
         let submit_code = {
-            let check = check.clone();
+            let check = check;
             move |_: FormEvent| {
                 prevent_default();
                 check.submit();
             }
         };
         let resend = {
-            let check = check.clone();
+            let check = check;
             move |_: ()| {
                 check.reset();
                 toast::success("Another text would be on its way", ToastOptions::new());
             }
         };
         let open_phone = {
-            let check = check.clone();
-            let step = step.clone();
+            let check = check;
+            let step = step;
             move |_: ()| {
                 check.reset();
                 step.set(Step::Phone);
@@ -442,7 +442,7 @@ impl RenderOnce for AuthKit16 {
         let shown_step = Drawing::new({
             let chosen = chosen.clone();
             {
-                let current = current.clone();
+                let current = current;
                 move || match current {
                     Step::Phone => Roots::new()
                         .child(
@@ -454,7 +454,7 @@ impl RenderOnce for AuthKit16 {
                                 ),
                         )
                         .child(control::form(
-                            submit_number.clone(),
+                            submit_number,
                             div()
                                 .look(Look::new().flex().flex_col().gap_4())
                                 .child(
@@ -473,7 +473,7 @@ impl RenderOnce for AuthKit16 {
                                                     CountryPicker::new()
                                                         .selected(country())
                                                         .disabled(is_sending())
-                                                        .on_pick(pick_country.clone()),
+                                                        .on_pick(pick_country),
                                                 )
                                                 .child(
                                                     Input::new()
@@ -487,7 +487,7 @@ impl RenderOnce for AuthKit16 {
                                                         .placeholder(chosen.example)
                                                         .readonly(is_sending())
                                                         .value(number())
-                                                        .on_value_change(change_number.clone()),
+                                                        .on_value_change(change_number),
                                                 ),
                                         )
                                         .child(ErrorPresence::new().error(error())),
@@ -517,7 +517,7 @@ impl RenderOnce for AuthKit16 {
                                 ),
                         )
                         .child(control::form(
-                            submit_code.clone(),
+                            submit_code,
                             div()
                                 .look(Look::new().flex().flex_col().gap_4())
                                 .child(
@@ -535,15 +535,11 @@ impl RenderOnce for AuthKit16 {
                         .child(
                             div()
                                 .look(Look::new().flex().flex_col().gap_2())
-                                .child(
-                                    ResendAction::new()
-                                        .label("Text me again")
-                                        .on_resend(resend.clone()),
-                                )
+                                .child(ResendAction::new().label("Text me again").on_resend(resend))
                                 .child(
                                     StepAction::new()
                                         .is_quiet(true)
-                                        .on_action(open_phone.clone())
+                                        .on_action(open_phone)
                                         .child("Change the number"),
                                 ),
                         )
@@ -556,7 +552,7 @@ impl RenderOnce for AuthKit16 {
                     Step::Done => DoneStep::new()
                         .title("Phone confirmed")
                         .action("Start again")
-                        .on_action(open_phone.clone())
+                        .on_action(open_phone)
                         .child(
                             div()
                                 .look(Look::new().whitespace_nowrap().tabular())

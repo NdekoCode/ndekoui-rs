@@ -118,7 +118,7 @@ impl RenderOnce for MiniMonth {
                                     .size(ButtonSize::IconSm)
                                     .aria_label("Previous month")
                                     .on_click({
-                                        let store = store.clone();
+                                        let store = store;
                                         move |_| act(store, |agenda| agenda.step_month(false))
                                     })
                                     .child(ChevronLeftIcon::new()),
@@ -129,7 +129,7 @@ impl RenderOnce for MiniMonth {
                                     .size(ButtonSize::IconSm)
                                     .aria_label("Next month")
                                     .on_click({
-                                        let store = store.clone();
+                                        let store = store;
                                         move |_| act(store, |agenda| agenda.step_month(true))
                                     })
                                     .child(ChevronRightIcon::new()),
@@ -170,8 +170,8 @@ impl RenderOnce for MiniMonth {
                             .aria_label(long_date_of(day))
                             .aria_pressed(day == agenda.day)
                             .on_click({
-                                let day = day.clone();
-                                let store = store.clone();
+                                let day = day;
+                                let store = store;
                                 move |_| show_day(store, day)
                             })
                             .child(date_of(day).day.to_string())
@@ -252,8 +252,8 @@ impl RenderOnce for Calendars {
                             .checked(agenda.shown[index])
                             .aria_label(format!("Show {}", calendar.name))
                             .on_checked_change({
-                                let index = index.clone();
-                                let store = store.clone();
+                                let index = index;
+                                let store = store;
                                 move |_: bool| act(store, |agenda| agenda.toggle_calendar(index))
                             }),
                     )
@@ -432,7 +432,7 @@ impl RenderOnce for Sidebar {
                 Button::new()
                     .look(Look::new().w_full().flex_shrink_0())
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| start_event(store)
                     })
                     .child(PlusIcon::new())

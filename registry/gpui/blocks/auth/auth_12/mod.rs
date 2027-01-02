@@ -62,8 +62,8 @@ impl RenderOnce for Auth12 {
         let email_error = use_signal(window, cx, || None::<String>);
 
         use_delay(window, cx, is_joining, JOIN_MS, {
-            let is_joining = is_joining.clone();
-            let step = step.clone();
+            let is_joining = is_joining;
+            let step = step;
             move || {
                 is_joining.set(false);
                 step.set(JOINED);
@@ -72,9 +72,9 @@ impl RenderOnce for Auth12 {
         });
 
         let join = {
-            let email = email.clone();
-            let email_error = email_error.clone();
-            let is_joining = is_joining.clone();
+            let email = email;
+            let email_error = email_error;
+            let is_joining = is_joining;
             move |_: FormEvent| {
                 prevent_default();
                 if is_joining() {
@@ -92,8 +92,8 @@ impl RenderOnce for Auth12 {
         };
 
         let leave = {
-            let email = email.clone();
-            let step = step.clone();
+            let email = email;
+            let step = step;
             move |_| {
                 email.set(String::new());
                 step.set(FORM);
@@ -204,14 +204,14 @@ impl RenderOnce for Auth12 {
                                                                 .line_height(rems(1.0)),
                                                         )
                                                         .variant(ButtonVariant::Link)
-                                                        .on_click(leave.clone())
+                                                        .on_click(leave)
                                                         .child("Leave the list"),
                                                 ),
                                         )
                                         .into_any_element()
                                 } else {
                                     control::form(
-                                    join.clone(),
+                                    join,
                                     div()
                                         .look(Look::new().flex().flex_col().gap_4())
                                         .child(

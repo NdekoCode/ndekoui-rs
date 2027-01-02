@@ -1425,7 +1425,7 @@ impl RenderOnce for InlineDiff {
                                     .is_open(open.contains(&block.key))
                                     .partners(partners.clone())
                                     .on_toggle({
-                                        let open_folds = open_folds.clone();
+                                        let open_folds = open_folds;
                                         move |key: String| toggle_fold(open_folds, &key)
                                     })
                                     .on_decide({
@@ -1652,7 +1652,7 @@ impl RenderOnce for Review05 {
         let layout_presence = use_presence(window, cx, is_wide, LAYOUT_FADE);
         let layout_value = layout_key_of(choice);
         let decide = {
-            let notice = notice.clone();
+            let notice = notice;
             move |(hunk_key, decision): (String, Option<HunkDecision>)| {
                 apply_decision(decisions, hunk_key, decision);
                 let message = notice_of(decision);

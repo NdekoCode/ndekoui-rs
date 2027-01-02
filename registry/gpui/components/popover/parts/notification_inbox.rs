@@ -346,7 +346,7 @@ impl RenderOnce for NotificationInbox {
                                     .variant(ButtonVariant::Link)
                                     .size(ButtonSize::Sm)
                                     .on_click({
-                                        let unread_ids = unread_ids.clone();
+                                        let unread_ids = unread_ids;
                                         move |_| unread_ids.write().clear()
                                     })
                                     .disabled(!has_unread)
@@ -385,7 +385,7 @@ impl RenderOnce for NotificationInbox {
                                                     .look(row_text_look())
                                                     .on_click({
                                                         let notification = notification.clone();
-                                                        let unread_ids = unread_ids.clone();
+                                                        let unread_ids = unread_ids;
                                                         move |_| {
                                                             mark_read(
                                                                 &mut unread_ids.write(),

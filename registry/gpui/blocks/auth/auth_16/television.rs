@@ -421,7 +421,7 @@ impl RenderOnce for Television {
         } = self;
 
         let shown_screen = Drawing::new({
-            let screen = screen.clone();
+            let screen = screen;
             move || match screen {
                 Screen::Waiting => WaitingScreen::new()
                     .code(code_at(turn))

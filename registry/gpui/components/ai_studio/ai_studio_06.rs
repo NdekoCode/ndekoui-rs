@@ -234,8 +234,8 @@ impl RenderOnce for AiStudio06 {
         let selected = picked().or(best);
 
         use_steps(window, cx, is_running, TICK_MS, {
-            let is_running = is_running.clone();
-            let step = step.clone();
+            let is_running = is_running;
+            let step = step;
             move || {
                 let next = *step.peek() + 1;
                 step.set(next);
@@ -246,7 +246,7 @@ impl RenderOnce for AiStudio06 {
         });
 
         let toggle = {
-            let picked = picked.clone();
+            let picked = picked;
             move |_| {
                 if *is_running.peek() {
                     is_running.set(false);
@@ -417,8 +417,8 @@ impl RenderOnce for AiStudio06 {
                                     .look(checkpoint_look_of(selected == Some(epoch)))
                                     .aria_pressed(selected == Some(epoch))
                                     .on_click({
-                                        let epoch = epoch.clone();
-                                        let picked = picked.clone();
+                                        let epoch = epoch;
+                                        let picked = picked;
                                         move |_| picked.set(Some(epoch))
                                     })
                                     .child(

@@ -101,12 +101,12 @@ impl RenderOnce for AuthKit22 {
         let seconds = use_countdown(window, cx);
 
         let check = {
-            let error = error.clone();
-            let is_open = is_open.clone();
-            let password = password.clone();
-            let proof = proof.clone();
-            let seconds = seconds.clone();
-            let wants_key = wants_key.clone();
+            let error = error;
+            let is_open = is_open;
+            let password = password;
+            let proof = proof;
+            let seconds = seconds;
+            let wants_key = wants_key;
             move || {
                 let Some(given) = *proof.peek() else {
                     return;
@@ -126,7 +126,7 @@ impl RenderOnce for AuthKit22 {
             window,
             cx,
             {
-                let proof = proof.clone();
+                let proof = proof;
                 move || proof.read().is_some()
             },
             WORK_MS,
@@ -134,11 +134,11 @@ impl RenderOnce for AuthKit22 {
         );
 
         let toggle_key = {
-            let error = error.clone();
-            let is_open = is_open.clone();
-            let password = password.clone();
-            let seconds = seconds.clone();
-            let wants_key = wants_key.clone();
+            let error = error;
+            let is_open = is_open;
+            let password = password;
+            let seconds = seconds;
+            let wants_key = wants_key;
             move |_: ClickEvent| {
                 let is_trusted = *seconds.peek() > 0;
                 if is_trusted {
@@ -151,8 +151,8 @@ impl RenderOnce for AuthKit22 {
             }
         };
         let change_open = {
-            let is_open = is_open.clone();
-            let proof = proof.clone();
+            let is_open = is_open;
+            let proof = proof;
             move |next: bool| {
                 if !next {
                     proof.set(None);
@@ -161,17 +161,17 @@ impl RenderOnce for AuthKit22 {
             }
         };
         let change_password = {
-            let error = error.clone();
-            let password = password.clone();
+            let error = error;
+            let password = password;
             move |text: String| {
                 password.set(text);
                 error.set(None);
             }
         };
         let submit = {
-            let error = error.clone();
-            let password = password.clone();
-            let proof = proof.clone();
+            let error = error;
+            let password = password;
+            let proof = proof;
             move |_: FormEvent| {
                 prevent_default();
                 if password.peek().is_empty() {
@@ -182,7 +182,7 @@ impl RenderOnce for AuthKit22 {
             }
         };
         let use_passkey = {
-            let proof = proof.clone();
+            let proof = proof;
             move |_: ()| proof.set(Some(Proof::Passkey))
         };
 
@@ -278,7 +278,7 @@ impl RenderOnce for AuthKit22 {
                                 Swap::new()
                                     .swap_key(is_revealed.to_string())
                                     .content({
-                                        let is_revealed = is_revealed.clone();
+                                        let is_revealed = is_revealed;
                                         move || action_glyph_of(is_revealed)
                                     }),
                             )

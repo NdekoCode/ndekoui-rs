@@ -313,8 +313,8 @@ impl RenderOnce for Auth08 {
         let role = role_of(&role_id.read()).unwrap_or(&ROLES[0]);
 
         use_delay(window, cx, is_creating, CREATE_MS, {
-            let is_creating = is_creating.clone();
-            let step = step.clone();
+            let is_creating = is_creating;
+            let step = step;
             move || {
                 is_creating.set(false);
                 step.set(Step::Done);
@@ -322,11 +322,11 @@ impl RenderOnce for Auth08 {
         });
 
         let open_form = {
-            let choice = choice.clone();
-            let detail = detail.clone();
-            let detail_error = detail_error.clone();
-            let has_moved = has_moved.clone();
-            let step = step.clone();
+            let choice = choice;
+            let detail = detail;
+            let detail_error = detail_error;
+            let has_moved = has_moved;
+            let step = step;
             move |_| {
                 has_moved.set(true);
                 detail.set(String::new());
@@ -337,13 +337,13 @@ impl RenderOnce for Auth08 {
         };
 
         let submit = {
-            let detail = detail.clone();
-            let detail_error = detail_error.clone();
-            let email = email.clone();
-            let email_error = email_error.clone();
-            let is_creating = is_creating.clone();
-            let name = name.clone();
-            let name_error = name_error.clone();
+            let detail = detail;
+            let detail_error = detail_error;
+            let email = email;
+            let email_error = email_error;
+            let is_creating = is_creating;
+            let name = name;
+            let name_error = name_error;
             move |_: FormEvent| {
                 prevent_default();
                 if is_creating() {
@@ -369,7 +369,7 @@ impl RenderOnce for Auth08 {
         let takes_focus = *has_moved.peek();
 
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || match current {
                 Step::Choose => Roots::new()
                     .child(
@@ -384,13 +384,13 @@ impl RenderOnce for Auth08 {
                         Button::new()
                             .look(Look::new().w_full().sm(|look| look.mx_auto().w_56()))
                             .size(ButtonSize::Lg)
-                            .on_click(open_form.clone())
+                            .on_click(open_form)
                             .child("Continue"),
                     )
                     .into_any_element(),
                 Step::Form => Roots::new()
                     .child(ChosenRole::new(role).is_locked(is_creating()).on_change({
-                        let step = step.clone();
+                        let step = step;
                         move |_| step.set(Step::Choose)
                     }))
                     .child(
@@ -400,7 +400,7 @@ impl RenderOnce for Auth08 {
                             .child("It takes about a minute."),
                     )
                     .child(control::form(
-                        submit.clone(),
+                        submit,
                         div()
                             .look(Look::new().flex().flex_col().gap_4())
                             .child(
@@ -506,7 +506,7 @@ impl RenderOnce for Auth08 {
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Lg)
                             .on_click({
-                                let step = step.clone();
+                                let step = step;
                                 move |_| step.set(Step::Choose)
                             })
                             .child(ArrowLeftIcon::new())

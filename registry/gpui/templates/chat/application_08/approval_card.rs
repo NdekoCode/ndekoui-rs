@@ -348,7 +348,7 @@ impl RenderOnce for ResultLine {
                     .look(Look::new().mt_px())
                     .swap_key(view.key())
                     .content({
-                        let view = view.clone();
+                        let view = view;
                         move || glyph_of(view)
                     }),
             )

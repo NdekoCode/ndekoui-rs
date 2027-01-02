@@ -786,7 +786,7 @@ impl RenderOnce for Run08 {
                         })
                         .can_compact(demo.can_compact())
                         .on_compact({
-                            let demo = demo.clone();
+                            let demo = demo;
                             move |_: ()| demo.compact()
                         })
                         .is_compact_pressed(is_compact_pressed),

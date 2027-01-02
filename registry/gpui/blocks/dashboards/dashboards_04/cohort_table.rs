@@ -373,7 +373,7 @@ impl RenderOnce for CohortTable {
         let ring_transition = spring_of(should_reduce_motion());
         let key_down = {
             let on_select = on_select.clone();
-            let selection = selection.clone();
+            let selection = selection;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 let Some(next) = moved_selection(selection, &key) else {

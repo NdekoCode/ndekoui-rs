@@ -124,7 +124,7 @@ impl RenderOnce for Button29 {
         let swap_rows = swap.rows();
         let volume_value = f64::from(volume());
         let decrease_volume = {
-            let volume = volume.clone();
+            let volume = volume;
             move |_| {
                 volume.with_mut(|current| {
                     let lower = *current - 1;
@@ -133,7 +133,7 @@ impl RenderOnce for Button29 {
             }
         };
         let increase_volume = {
-            let volume = volume.clone();
+            let volume = volume;
             move |_| {
                 volume.with_mut(|current| {
                     let higher = *current + 1;

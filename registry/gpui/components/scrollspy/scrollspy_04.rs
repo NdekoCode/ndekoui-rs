@@ -191,14 +191,14 @@ impl RenderOnce for Scrollspy04 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let go_to = {
-            let base = base.clone();
+            let base = base;
             move |index: usize| {
                 let base = base.peek();
                 scroll_to_start(&base, &section_id_of(&base, index), TOP_GAP);
             }
         };
         let link_id = {
-            let base = base.clone();
+            let base = base;
             move |index: usize| {
                 let base = base.peek();
                 format!("{}-link-{index}", *base)
@@ -208,8 +208,8 @@ impl RenderOnce for Scrollspy04 {
         let links = use_named_scroll(window, cx, &list_id);
         let pages = use_named_scroll(window, cx, &base.peek());
         use_cleanup_effect(window, cx, {
-            let link_id = link_id.clone();
-            let reading = reading.clone();
+            let link_id = link_id;
+            let reading = reading;
             move || {
                 let index = reading.read().index;
                 reveal_in(&list_id, &link_id(index), 24.0);
@@ -245,7 +245,7 @@ impl RenderOnce for Scrollspy04 {
                                         .aria_label("Section")
                                         .value(reading.read().index.to_string())
                                         .on_change({
-                                            let go_to = go_to.clone();
+                                            let go_to = go_to;
                                             move |event| go_to(topic_number(&event.value()))
                                         })
                                         .children((0..TOPICS.len()).map(topic_option)),
@@ -272,7 +272,7 @@ impl RenderOnce for Scrollspy04 {
                                 .aria_label("Filter the sections")
                                 .value(query.read().clone())
                                 .on_value_change({
-                                    let query = query.clone();
+                                    let query = query;
                                     move |next: String| query.set(next)
                                 }),
                         ),
@@ -320,8 +320,8 @@ impl RenderOnce for Scrollspy04 {
                                                         |parent, text| parent.aria_current(text),
                                                     )
                                                     .on_click({
-                                                        let go_to = go_to.clone();
-                                                        let index = index.clone();
+                                                        let go_to = go_to;
+                                                        let index = index;
                                                         move |_| go_to(index)
                                                     })
                                                     .child(TOPICS[index].name)

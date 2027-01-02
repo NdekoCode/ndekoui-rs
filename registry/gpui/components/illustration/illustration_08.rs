@@ -1016,13 +1016,13 @@ impl RenderOnce for VectorSearch {
         let is_at_rest = is_queried && !is_walking;
         let walk_round = round();
         let advance = use_callback(window, cx, {
-            let chapter = chapter.clone();
+            let chapter = chapter;
             move |()| {
                 chapter.with_mut(|shown| *shown = next_chapter_of(*shown));
             }
         });
         let jump_to = use_callback(window, cx, {
-            let has_taken_over = has_taken_over.clone();
+            let has_taken_over = has_taken_over;
             move |index: usize| {
                 chapter.set(index);
                 round.with_mut(|count| *count += 1);
@@ -1030,7 +1030,7 @@ impl RenderOnce for VectorSearch {
             }
         });
         let toggle_pause = {
-            let has_taken_over = has_taken_over.clone();
+            let has_taken_over = has_taken_over;
             move || {
                 is_paused.with_mut(|value| *value = !*value);
                 has_taken_over.set(true);

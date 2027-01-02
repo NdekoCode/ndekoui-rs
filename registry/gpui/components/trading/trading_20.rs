@@ -277,7 +277,7 @@ impl RenderOnce for StoryRow {
                     .look(story_button_look())
                     .aria_expanded(is_open)
                     .on_click({
-                        let story = story.clone();
+                        let story = story;
                         move |_| on_open.call(story.id)
                     })
                     .child(
@@ -382,11 +382,11 @@ impl RenderOnce for Trading20 {
         let saved = use_signal(window, cx, || vec![3_u32]);
         let open = use_signal(window, cx, || None::<u32>);
         use_cleanup_effect(window, cx, {
-            let waiting = waiting.clone();
+            let waiting = waiting;
             move || {
                 let timer = start_timeout(
                     {
-                        let waiting = waiting.clone();
+                        let waiting = waiting;
                         move || waiting.set(Some(LATE_STORY))
                     },
                     ARRIVAL_MS,
@@ -397,8 +397,8 @@ impl RenderOnce for Trading20 {
         let shown = shown_stories_of(&stories.read(), &saved.read(), &filter.read());
         let unread = unread_count_of(&stories.read(), &read.read());
         let open_story = {
-            let open = open.clone();
-            let read = read.clone();
+            let open = open;
+            let read = read;
             move |id: u32| {
                 let is_same = open() == Some(id);
                 if is_same {
@@ -413,7 +413,7 @@ impl RenderOnce for Trading20 {
             }
         };
         let save_story = {
-            let saved = saved.clone();
+            let saved = saved;
             move |id: u32| {
                 let next = toggled(&saved.peek(), id);
                 saved.set(next);
@@ -443,7 +443,7 @@ impl RenderOnce for Trading20 {
                         .segments(filter_segments())
                         .label("Stories shown")
                         .on_value_change({
-                            let filter = filter.clone();
+                            let filter = filter;
                             move |id: String| filter.set(id)
                         }),
                 ),
@@ -461,7 +461,7 @@ impl RenderOnce for Trading20 {
                                         .variant(ButtonVariant::Outline)
                                         .size(ButtonSize::Sm)
                                         .on_click({
-                                            let filter = filter.clone();
+                                            let filter = filter;
                                             move |_| {
                                                 waiting.set(None);
                                                 filter.set("all".to_string());

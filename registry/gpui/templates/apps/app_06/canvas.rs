@@ -221,11 +221,11 @@ impl RenderOnce for Canvas {
 
         let measured = use_measured_size(window, cx);
         let is_fitted = use_memo(window, cx, {
-            let store = store.clone();
+            let store = store;
             move || store.read().is_fitted
         });
         use_effect(window, cx, {
-            let store = store.clone();
+            let store = store;
             move || {
                 let size = measured.size();
                 if !is_fitted() {
@@ -259,7 +259,7 @@ impl RenderOnce for Canvas {
         });
         let press_page = move |event: PointerEvent| press_place(store, &event);
         let move_pointer = {
-            let store = store.clone();
+            let store = store;
             move |event: PointerEvent| {
                 if !store.peek().is_dragging() {
                     return;
@@ -269,7 +269,7 @@ impl RenderOnce for Canvas {
             }
         };
         let press_key = {
-            let store = store.clone();
+            let store = store;
             move |event: KeyDownEvent| {
                 let is_placing =
                     html::key_of(&event) == WebKey::Enter && store.peek().tool != Tool::Select;
@@ -336,11 +336,11 @@ impl RenderOnce for Canvas {
                             .on_pointer_down(press_page)
                             .on_pointer_move(move_pointer)
                             .on_pointer_up({
-                                let store = store.clone();
+                                let store = store;
                                 move |_| act(store, |studio| studio.release())
                             })
                             .on_pointer_cancel({
-                                let store = store.clone();
+                                let store = store;
                                 move |_| act(store, |studio| studio.cancel_drag())
                             })
                             .children(shapes)

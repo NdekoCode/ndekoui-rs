@@ -93,12 +93,12 @@ fn demo_steps_of(press: Callback<ThemeChoice>, theme: Signal<ThemeChoice>) -> Ve
     for (index, choice) in DEMO_THEMES.into_iter().enumerate() {
         let after = delay_before_pick(index);
         steps.push(AutoplayStep::new(after, {
-            let choice = choice.clone();
+            let choice = choice;
             let press = press.clone();
             move || press.call(choice)
         }));
         steps.push(AutoplayStep::new(PRESS_LEAD_MS as f64, {
-            let theme = theme.clone();
+            let theme = theme;
             move || theme.set(choice)
         }));
     }
@@ -126,7 +126,7 @@ impl RenderOnce for Testimonials01 {
         let message = use_signal(window, cx, String::new);
         let (pressed, press) = use_press::<ThemeChoice>(window, cx);
         let start_over = {
-            let choice = choice.clone();
+            let choice = choice;
             move || choice.set(ThemeChoice::All)
         };
         let options = AutoplayOptions::new()
@@ -134,8 +134,8 @@ impl RenderOnce for Testimonials01 {
             .on_reset(start_over);
         let autoplay = use_autoplay(window, cx, demo_steps_of(press, choice), options);
         let pick = {
-            let message = message.clone();
-            let choice = choice.clone();
+            let message = message;
+            let choice = choice;
             move |picked: ThemeChoice| {
                 choice.set(picked);
                 message.set(spoken_line_of(picked));

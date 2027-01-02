@@ -122,7 +122,7 @@ impl RenderOnce for ResizeEdge {
         latest.set(width);
         let start = use_hook(window, cx, || CopyValue::new(width));
         let on_start = use_callback(window, cx, {
-            let start = start.clone();
+            let start = start;
             move |_: PanInfo| start.set(latest())
         });
         let on_drag = use_callback(window, cx, {
@@ -145,7 +145,7 @@ impl RenderOnce for ResizeEdge {
         );
         let press_key = {
             let on_fit = on_fit.clone();
-            let width = width.clone();
+            let width = width;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 if key == "Enter" {

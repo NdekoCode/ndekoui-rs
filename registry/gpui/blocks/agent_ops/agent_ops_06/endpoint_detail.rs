@@ -430,7 +430,7 @@ impl RenderOnce for DeliveryRow {
                             .look(Look::new().size_4().flex_shrink_0())
                             .swap_key(status_key)
                             .content({
-                                let delivery = delivery.clone();
+                                let delivery = delivery;
                                 move || mark_icon_of(delivery.status)
                             }),
                     )

@@ -190,14 +190,14 @@ impl RenderOnce for TaskDetail03 {
             }
         };
         let toggle = {
-            let work = work.clone();
+            let work = work;
             move |subtask_id: String| {
                 let next = toggled_subtask(&work.peek(), &subtask_id);
                 work.set(next);
             }
         };
         let add = {
-            let work = work.clone();
+            let work = work;
             move |title: String| {
                 let next = added_subtask(&work.peek(), &title);
                 work.set(next);

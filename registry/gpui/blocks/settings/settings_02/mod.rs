@@ -227,59 +227,59 @@ impl RenderOnce for Settings02 {
             .map(|channel| nav_item_of(channel, &changed_keys))
             .collect();
         let open_channel = {
-            let channel_id = channel_id.clone();
-            let has_switched = has_switched.clone();
+            let channel_id = channel_id;
+            let has_switched = has_switched;
             move |next_channel_id: ChannelId| {
                 channel_id.set(next_channel_id);
                 has_switched.set(true);
             }
         };
         let switch_value = {
-            let settings = settings.clone();
+            let settings = settings;
             move |(key, checked): (SwitchKey, bool)| set_switch(settings, key, checked)
         };
         let change_delivery = {
-            let settings = settings.clone();
+            let settings = settings;
             move |delivery: &'static str| {
                 settings.change(move |draft| draft.email_delivery = delivery);
             }
         };
         let change_quiet_hours = {
-            let is_quiet_error_shown = is_quiet_error_shown.clone();
-            let settings = settings.clone();
+            let is_quiet_error_shown = is_quiet_error_shown;
+            let settings = settings;
             move |checked: bool| {
                 set_switch(settings, "quietHours", checked);
                 is_quiet_error_shown.set(false);
             }
         };
         let change_quiet_from = {
-            let is_quiet_error_shown = is_quiet_error_shown.clone();
-            let settings = settings.clone();
+            let is_quiet_error_shown = is_quiet_error_shown;
+            let settings = settings;
             move |time: &'static str| {
                 settings.change(move |draft| draft.quiet_from = time);
                 is_quiet_error_shown.set(false);
             }
         };
         let change_quiet_to = {
-            let is_quiet_error_shown = is_quiet_error_shown.clone();
-            let settings = settings.clone();
+            let is_quiet_error_shown = is_quiet_error_shown;
+            let settings = settings;
             move |time: &'static str| {
                 settings.change(move |draft| draft.quiet_to = time);
                 is_quiet_error_shown.set(false);
             }
         };
         let change_sound = {
-            let settings = settings.clone();
+            let settings = settings;
             move |checked: bool| set_switch(settings, "desktopSound", checked)
         };
         let change_preview = {
-            let settings = settings.clone();
+            let settings = settings;
             move |checked: bool| set_switch(settings, "desktopPreview", checked)
         };
         let save = {
-            let is_quiet_error_shown = is_quiet_error_shown.clone();
-            let open_channel = open_channel.clone();
-            let settings = settings.clone();
+            let is_quiet_error_shown = is_quiet_error_shown;
+            let open_channel = open_channel;
+            let settings = settings;
             move |()| {
                 if has_quiet_error {
                     is_quiet_error_shown.set(true);
@@ -290,7 +290,7 @@ impl RenderOnce for Settings02 {
             }
         };
         let discard = {
-            let settings = settings.clone();
+            let settings = settings;
             move |()| {
                 settings.discard();
                 is_quiet_error_shown.set(false);
@@ -316,12 +316,12 @@ impl RenderOnce for Settings02 {
                         let email = email;
                         {
                             let draft = draft.clone();
-                            let switch_value = switch_value.clone();
+                            let switch_value = switch_value;
                             move || {
                                 Roots::new()
                                     .child(
                                         ChannelEvents::new(&email, draft.clone())
-                                            .on_switch(switch_value.clone()),
+                                            .on_switch(switch_value),
                                     )
                                     .child(
                                         SettingsSection::new()
@@ -335,7 +335,7 @@ impl RenderOnce for Settings02 {
                                                     )
                                                     .value(draft.email_delivery)
                                                     .disabled(is_email_off)
-                                                    .on_value_change(change_delivery.clone()),
+                                                    .on_value_change(change_delivery),
                                             ),
                                     )
                             }
@@ -350,12 +350,12 @@ impl RenderOnce for Settings02 {
                         let push = push;
                         {
                             let draft = draft.clone();
-                            let switch_value = switch_value.clone();
+                            let switch_value = switch_value;
                             move || {
                                 Roots::new()
                                     .child(
                                         ChannelEvents::new(&push, draft.clone())
-                                            .on_switch(switch_value.clone()),
+                                            .on_switch(switch_value),
                                     )
                                     .child(
                                         SettingsSection::new()
@@ -373,7 +373,7 @@ impl RenderOnce for Settings02 {
                                                             )
                                                             .checked(draft.is_on("quietHours"))
                                                             .disabled(is_push_off)
-                                                            .on_checked_change(change_quiet_hours.clone()),
+                                                            .on_checked_change(change_quiet_hours),
                                                     )
                                                     .child(
                                                         Fold::new()
@@ -397,7 +397,7 @@ impl RenderOnce for Settings02 {
                                                                                         |parent, described_by| parent.described_by(described_by),
                                                                                     )
                                                                                     .is_invalid(shows_quiet_error)
-                                                                                    .on_value_change(change_quiet_from.clone()),
+                                                                                    .on_value_change(change_quiet_from),
                                                                             )
                                                                             .child(
                                                                                 div()
@@ -418,7 +418,7 @@ impl RenderOnce for Settings02 {
                                                                                         |parent, described_by| parent.described_by(described_by),
                                                                                     )
                                                                                     .is_invalid(shows_quiet_error)
-                                                                                    .on_value_change(change_quiet_to.clone()),
+                                                                                    .on_value_change(change_quiet_to),
                                                                             ),
                                                                     )
                                                                     .child(
@@ -447,7 +447,7 @@ impl RenderOnce for Settings02 {
                             Roots::new()
                                 .child(
                                     ChannelEvents::new(&desktop, draft.clone())
-                                        .on_switch(switch_value.clone()),
+                                        .on_switch(switch_value),
                                 )
                                 .child(
                                     SettingsSection::new()
@@ -461,7 +461,7 @@ impl RenderOnce for Settings02 {
                                                 )
                                                 .checked(draft.is_on("desktopSound"))
                                                 .disabled(is_desktop_off)
-                                                .on_checked_change(change_sound.clone()),
+                                                .on_checked_change(change_sound),
                                         )
                                         .child(
                                             SwitchRow::new()
@@ -472,7 +472,7 @@ impl RenderOnce for Settings02 {
                                                 )
                                                 .checked(draft.is_on("desktopPreview"))
                                                 .disabled(is_desktop_off)
-                                                .on_checked_change(change_preview.clone()),
+                                                .on_checked_change(change_preview),
                                         ),
                                 )
                         }

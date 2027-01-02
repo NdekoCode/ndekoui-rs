@@ -185,7 +185,7 @@ impl RenderOnce for Crypto09 {
                     .segments(segments())
                     .label("Kind of transaction")
                     .on_value_change({
-                        let opened = opened.clone();
+                        let opened = opened;
                         move |next: String| {
                             opened.set(None);
                             filter.set(next);
@@ -215,7 +215,7 @@ impl RenderOnce for Crypto09 {
                                     .key(activity.id.to_string())
                                     .is_open(opened() == Some(activity.id))
                                     .on_toggle({
-                                        let opened = opened.clone();
+                                        let opened = opened;
                                         move |id: u32| {
                                             let next = toggled(opened(), id);
                                             opened.set(next);

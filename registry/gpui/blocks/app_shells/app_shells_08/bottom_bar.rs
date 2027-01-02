@@ -108,8 +108,8 @@ impl RenderOnce for BottomBar {
                         parent.aria_current(text)
                     })
                     .on_click({
-                        let page = page.clone();
-                        let shell = shell.clone();
+                        let page = page;
+                        let shell = shell;
                         move |_| shell.write().open(page)
                     })
                     .child(icon_of(page).draw().into_any_element())

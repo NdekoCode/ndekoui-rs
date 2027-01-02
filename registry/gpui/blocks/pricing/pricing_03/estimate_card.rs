@@ -278,7 +278,7 @@ impl RenderOnce for EstimateCard {
         let billing_words = billing_words_of(period, &estimate);
         let period_order = period_order_of(period);
         let fix_by_hand = {
-            let start_link = start_link.clone();
+            let start_link = start_link;
             move |()| {
                 on_fix.call(());
                 let Some(link) = start_link.cloned() else {

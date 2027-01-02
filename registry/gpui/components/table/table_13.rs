@@ -517,7 +517,7 @@ impl RenderOnce for RangeFilter {
                             .r#type("number")
                             .value(bound_text(min))
                             .on_value_change({
-                                let range = range.clone();
+                                let range = range;
                                 move |text: String| {
                                     range.with_mut(|current| current.0 = bound_of(&text))
                                 }
@@ -545,7 +545,7 @@ fn sort_head(label: &'static str, column: SortColumn, sorting: Signal<Sorting>) 
     let is_figure = column != SortColumn::Keyword;
     let direction = direction_in(sorting(), column);
     let toggle_sorting = {
-        let direction = direction.clone();
+        let direction = direction;
         move |_| {
             let first = first_sort_of(column);
             let next = next_sort_of(direction, first, false);
@@ -661,7 +661,7 @@ impl RenderOnce for Table13 {
             });
         };
         let toggle_all = {
-            let toggle_one = toggle_one.clone();
+            let toggle_one = toggle_one;
             move |checked: bool| {
                 for id in visible_ids.iter() {
                     toggle_one(id, checked);
@@ -721,7 +721,7 @@ impl RenderOnce for Table13 {
                                                             .checked(selected.contains(&keyword.id))
                                                             .on_checked_change({
                                                                 let keyword = keyword;
-                                                                let toggle_one = toggle_one.clone();
+                                                                let toggle_one = toggle_one;
                                                                 move |checked: bool| toggle_one(keyword.id, checked)
                                                             })
                                                             .aria_label(format!("Select {}", keyword.keyword)),

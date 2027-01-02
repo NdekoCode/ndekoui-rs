@@ -205,7 +205,7 @@ impl RenderOnce for RegionRow {
                 .aria_pressed(is_picked)
                 .aria_label(label)
                 .on_click({
-                    let region = region.clone();
+                    let region = region;
                     move |_| on_select.call(region.id)
                 })
                 .child(div().look(dot_look))

@@ -49,7 +49,7 @@ impl RenderRoots for AuditPage {
                                 .label("Filter by area")
                                 .value(area())
                                 .on_change({
-                                    let area = area.clone();
+                                    let area = area;
                                     move |next: String| area.set(next)
                                 }),
                         ),

@@ -85,8 +85,8 @@ impl RenderOnce for EmojiPicker01 {
         let text = use_signal(window, cx, || FIRST_TEXT.to_string());
         let sent = use_signal(window, cx, || None::<String>);
         let submit = {
-            let sent = sent.clone();
-            let text = text.clone();
+            let sent = sent;
+            let text = text;
             move |_: FormEvent| {
                 prevent_default();
                 let current = text.peek().clone();
@@ -118,7 +118,7 @@ impl RenderOnce for EmojiPicker01 {
             )
             .child(div().look(cn([frame_look(), Look::new().w_full()])).child(
                 EmojiPicker::new(memory).on_pick({
-                    let text = text.clone();
+                    let text = text;
                     move |glyph: String| text.write().push_str(&glyph)
                 }),
             ))
@@ -134,7 +134,7 @@ impl RenderOnce for EmojiPicker01 {
                             .placeholder("Write a message")
                             .value(text())
                             .on_input({
-                                let text = text.clone();
+                                let text = text;
                                 move |event: FormEvent| text.set(event.value())
                             }),
                     )

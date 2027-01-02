@@ -300,7 +300,7 @@ impl RenderOnce for Trading10 {
                         .segments(ranking_segments())
                         .label("Ranking")
                         .on_value_change({
-                            let ranking = ranking.clone();
+                            let ranking = ranking;
                             move |id: String| ranking.set(ranking_from(&id))
                         }),
                 ),

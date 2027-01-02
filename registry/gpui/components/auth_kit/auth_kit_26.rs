@@ -422,12 +422,12 @@ impl RenderOnce for AuthKit26 {
         let is_blocked = opening().is_some();
 
         let open = {
-            let opening = opening.clone();
-            let timeouts = timeouts.clone();
+            let opening = opening;
+            let timeouts = timeouts;
             move |organisation: &'static Organisation| {
                 opening.set(Some(organisation.id));
                 let finish = {
-                    let opening = opening.clone();
+                    let opening = opening;
                     move || {
                         opening.set(None);
                         toast::message(opened_line_of(organisation.name), ToastOptions::new());
@@ -437,12 +437,12 @@ impl RenderOnce for AuthKit26 {
             }
         };
         let accept = {
-            let answers = answers.clone();
+            let answers = answers;
             move |index: usize| {
                 answers.write()[index] = Answer::Joining;
                 timeouts.schedule(
                     {
-                        let answers = answers.clone();
+                        let answers = answers;
                         move || answers.write()[index] = Answer::Joined
                     },
                     JOIN_MS,
@@ -510,12 +510,12 @@ impl RenderOnce for AuthKit26 {
                                 InvitationRow::new(invitation, current[index])
                                     .key(invitation.organisation.id)
                                     .on_accept({
-                                        let accept = accept.clone();
-                                        let index = index.clone();
+                                        let accept = accept;
+                                        let index = index;
                                         move |_| accept(index)
                                     })
                                     .on_decline({
-                                        let answers = answers.clone();
+                                        let answers = answers;
                                         move |_| answers.write()[index] = Answer::Declined
                                     })
                             })),
@@ -553,7 +553,7 @@ impl RenderOnce for AuthKit26 {
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::Sm)
                                     .on_click({
-                                        let answers = answers.clone();
+                                        let answers = answers;
                                         move |_| answers.write()[index] = Answer::Waiting
                                     })
                                     .child("Undo"),

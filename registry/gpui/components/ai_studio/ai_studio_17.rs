@@ -413,7 +413,7 @@ impl RenderOnce for AiStudio17 {
         let reply = reply_of(&picked.read());
         let findings = findings_of(&current, reply);
         let change = {
-            let fields = fields.clone();
+            let fields = fields;
             move |next: FieldRow| {
                 for field in fields.write().iter_mut() {
                     if field.id == next.id {
@@ -423,7 +423,7 @@ impl RenderOnce for AiStudio17 {
             }
         };
         let remove = {
-            let fields = fields.clone();
+            let fields = fields;
             move |id: usize| fields.write().retain(|field| field.id != id)
         };
         let add = move |_| {

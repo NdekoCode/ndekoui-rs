@@ -219,8 +219,8 @@ impl RenderOnce for TaskRow {
                     .look(head_look())
                     .aria_expanded(list.read().open == Some(index))
                     .on_click({
-                        let index = index.clone();
-                        let list = list.clone();
+                        let index = index;
+                        let list = list;
                         move |_| list.write().toggle_open(index)
                     })
                     .child(
@@ -285,7 +285,7 @@ impl RenderOnce for TaskRow {
                                 Button::new()
                                     .size(ButtonSize::Sm)
                                     .on_click({
-                                        let index = index.clone();
+                                        let index = index;
                                         move |_| list.write().finish(index)
                                     })
                                     .child(TASKS[index].action),
@@ -418,7 +418,7 @@ impl RenderOnce for Tour02 {
                                         .size(ButtonSize::IconSm)
                                         .aria_label("Hide the checklist")
                                         .on_click({
-                                            let list = list.clone();
+                                            let list = list;
                                             move |_| list.write().is_hidden = true
                                         })
                                         .child(XIcon::new()),

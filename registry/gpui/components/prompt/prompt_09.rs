@@ -685,9 +685,9 @@ impl RenderOnce for QueuedCard {
         let lift = use_moving_look(window, cx, &lifted, &LIFT_SETTLE, 0.0, reduce);
         let focused_id = item.id.clone();
         use_effect(window, cx, {
-            let is_moving = is_moving.clone();
-            let row = row.clone();
-            let row_focus = row_focus.clone();
+            let is_moving = is_moving;
+            let row = row;
+            let row_focus = row_focus;
             move || {
                 let Some(wanted) = row_focus() else {
                     return;
@@ -700,7 +700,7 @@ impl RenderOnce for QueuedCard {
                     return;
                 };
                 spawn({
-                    let is_moving = is_moving.clone();
+                    let is_moving = is_moving;
                     async move {
                         control::focus(&element);
                         is_moving.set(false);
@@ -709,10 +709,10 @@ impl RenderOnce for QueuedCard {
             }
         });
         let end_edit = {
-            let draft = draft.clone();
-            let is_editing = is_editing.clone();
-            let item_id = item_id.clone();
-            let wants_focus = wants_focus.clone();
+            let draft = draft;
+            let is_editing = is_editing;
+            let item_id = item_id;
+            let wants_focus = wants_focus;
             move |should_save: bool| {
                 let editing = is_editing;
                 let is_open = *editing.peek();
@@ -744,8 +744,8 @@ impl RenderOnce for QueuedCard {
             }
         };
         let move_from_keys = {
-            let count = count.clone();
-            let index = index.clone();
+            let count = count;
+            let index = index;
             let on_reorder = on_reorder.clone();
             move |event: KeyDownEvent| {
                 let step = move_step_of(&event);
@@ -760,8 +760,8 @@ impl RenderOnce for QueuedCard {
             }
         };
         let move_by = {
-            let count = count.clone();
-            let index = index.clone();
+            let count = count;
+            let index = index;
             let on_reorder = on_reorder.clone();
             move |step: isize| {
                 let Some(target) = target_of(index, step, count) else {
@@ -772,11 +772,11 @@ impl RenderOnce for QueuedCard {
         };
         let key_id = item.id.clone();
         let handle_row_key_down = {
-            let count = count.clone();
-            let grabbed_at = grabbed_at.clone();
-            let index = index.clone();
-            let is_moving = is_moving.clone();
-            let is_row_focused = is_row_focused.clone();
+            let count = count;
+            let grabbed_at = grabbed_at;
+            let index = index;
+            let is_moving = is_moving;
+            let is_row_focused = is_row_focused;
             move |event: KeyDownEvent| {
                 let is_on_row = *is_row_focused.peek();
                 if !is_on_row {
@@ -841,13 +841,13 @@ impl RenderOnce for QueuedCard {
         let button_text = item.text.clone();
         let menu_text = item.text.clone();
         let edit_from_button = {
-            let draft = draft.clone();
-            let is_editing = is_editing.clone();
+            let draft = draft;
+            let is_editing = is_editing;
             move |_: ClickEvent| open_edit(draft, is_editing, &button_text)
         };
         let edit_from_menu = {
-            let draft = draft.clone();
-            let is_editing = is_editing.clone();
+            let draft = draft;
+            let is_editing = is_editing;
             move |_: ClickEvent| open_edit(draft, is_editing, &menu_text)
         };
         let remove = move || on_remove.call(item_id.cloned());
@@ -859,7 +859,7 @@ impl RenderOnce for QueuedCard {
             })
             .on_key_down(handle_row_key_down)
             .on_focus({
-                let is_row_focused = is_row_focused.clone();
+                let is_row_focused = is_row_focused;
                 move |_| is_row_focused.set(true)
             })
             .on_blur(move |_| is_row_focused.set(false))
@@ -876,7 +876,7 @@ impl RenderOnce for QueuedCard {
                     .look(grip_look())
                     .data("aria-hidden", true)
                     .on_pointer_down({
-                        let drag = drag.clone();
+                        let drag = drag;
                         move |event: PointerEvent| drag.start(&mouse_down_of(&event))
                     })
                     .child(GripVerticalIcon::new().look(Look::new().size_4())),
@@ -1250,9 +1250,9 @@ impl RenderOnce for StreamingText {
         let total = words.len();
         let shown = use_signal(window, cx, || message.starts_at);
         use_cleanup_effect(window, cx, {
-            let is_active = is_active.clone();
-            let shown = shown.clone();
-            let total = total.clone();
+            let is_active = is_active;
+            let shown = shown;
+            let total = total;
             move || {
                 let is_on = is_active();
                 let count = shown();
@@ -1261,9 +1261,9 @@ impl RenderOnce for StreamingText {
                 }
                 let is_complete = count >= total;
                 let tick = {
-                    let is_complete = is_complete.clone();
+                    let is_complete = is_complete;
                     let on_complete = on_complete.clone();
-                    let shown = shown.clone();
+                    let shown = shown;
                     move || {
                         if is_complete {
                             on_complete.call(());
@@ -1278,7 +1278,7 @@ impl RenderOnce for StreamingText {
             }
         });
         use_effect(window, cx, {
-            let shown = shown.clone();
+            let shown = shown;
             move || {
                 let count = shown();
                 on_progress.call(count);
@@ -1465,7 +1465,7 @@ impl RenderOnce for Prompt09 {
         let is_queue_empty = queue.read().is_empty();
         let is_finished = !is_answering && is_queue_empty;
         let stick_to_bottom = use_callback(window, cx, {
-            let sticks_to_bottom = sticks_to_bottom.clone();
+            let sticks_to_bottom = sticks_to_bottom;
             move |()| {
                 let sticks = *sticks_to_bottom.peek();
                 if !sticks {
@@ -1475,8 +1475,8 @@ impl RenderOnce for Prompt09 {
             }
         });
         use_effect(window, cx, {
-            let is_thread_mounted = is_thread_mounted.clone();
-            let messages = messages.clone();
+            let is_thread_mounted = is_thread_mounted;
+            let messages = messages;
             let stick_to_bottom = stick_to_bottom.clone();
             move || {
                 let has_mounted = is_thread_mounted();
@@ -1489,15 +1489,15 @@ impl RenderOnce for Prompt09 {
             }
         });
         let follow_answer = use_callback(window, cx, {
-            let shown_words = shown_words.clone();
+            let shown_words = shown_words;
             move |count: usize| {
                 shown_words.set(count);
                 stick_to_bottom.call(());
             }
         });
         let send_now = use_callback(window, cx, {
-            let messages = messages.clone();
-            let sticks_to_bottom = sticks_to_bottom.clone();
+            let messages = messages;
+            let sticks_to_bottom = sticks_to_bottom;
             move |(item, came_from_queue): (QueuedPrompt, bool)| {
                 sticks_to_bottom.set(true);
                 let sent = prompt_messages_of(&item, came_from_queue);
@@ -1505,10 +1505,10 @@ impl RenderOnce for Prompt09 {
             }
         });
         let complete_answer = use_callback(window, cx, {
-            let announcement = announcement.clone();
-            let is_paused = is_paused.clone();
-            let messages = messages.clone();
-            let queue = queue.clone();
+            let announcement = announcement;
+            let is_paused = is_paused;
+            let messages = messages;
+            let queue = queue;
             move |()| {
                 let finished = finished_of(&messages.peek(), MessageStatus::Done, None);
                 let first = queue.peek().first().cloned();
@@ -1531,10 +1531,10 @@ impl RenderOnce for Prompt09 {
             }
         });
         let submit = use_callback(window, cx, {
-            let announcement = announcement.clone();
-            let draft = draft.clone();
-            let messages = messages.clone();
-            let queue = queue.clone();
+            let announcement = announcement;
+            let draft = draft;
+            let messages = messages;
+            let queue = queue;
             let send_now = send_now.clone();
             move |()| {
                 let text = draft.peek().trim().to_string();
@@ -1557,10 +1557,10 @@ impl RenderOnce for Prompt09 {
             }
         });
         let stop = use_callback(window, cx, {
-            let announcement = announcement.clone();
-            let is_paused = is_paused.clone();
-            let messages = messages.clone();
-            let queue = queue.clone();
+            let announcement = announcement;
+            let is_paused = is_paused;
+            let messages = messages;
+            let queue = queue;
             move |()| {
                 let current = streaming_of(&messages.peek());
                 let Some(current) = current else {
@@ -1578,9 +1578,9 @@ impl RenderOnce for Prompt09 {
             }
         });
         let send_next = use_callback(window, cx, {
-            let announcement = announcement.clone();
-            let is_paused = is_paused.clone();
-            let queue = queue.clone();
+            let announcement = announcement;
+            let is_paused = is_paused;
+            let queue = queue;
             move |()| {
                 let first = queue.peek().first().cloned();
                 let Some(first) = first else {
@@ -1595,8 +1595,8 @@ impl RenderOnce for Prompt09 {
             }
         });
         let press_key = use_callback(window, cx, {
-            let draft = draft.clone();
-            let messages = messages.clone();
+            let draft = draft;
+            let messages = messages;
             let stop = stop.clone();
             let submit = submit.clone();
             move |()| {
@@ -1611,17 +1611,17 @@ impl RenderOnce for Prompt09 {
             }
         });
         let edit_queued = use_callback(window, cx, {
-            let announcement = announcement.clone();
-            let queue = queue.clone();
+            let announcement = announcement;
+            let queue = queue;
             move |(id, text): (String, String)| {
                 queue.with_mut(|items| with_text(items, &id, &text));
                 announcement.set(String::from("Queued prompt saved"));
             }
         });
         let remove_queued = use_callback(window, cx, {
-            let announcement = announcement.clone();
-            let is_paused = is_paused.clone();
-            let queue = queue.clone();
+            let announcement = announcement;
+            let is_paused = is_paused;
+            let queue = queue;
             move |id: String| {
                 let removed = text_of(&queue.peek(), &id);
                 let rest = without(&queue.peek(), &id);
@@ -1634,8 +1634,8 @@ impl RenderOnce for Prompt09 {
             }
         });
         let reorder = use_callback(window, cx, {
-            let announcement = announcement.clone();
-            let queue = queue.clone();
+            let announcement = announcement;
+            let queue = queue;
             move |(from, to): (usize, usize)| {
                 let next = moved(&queue.peek(), from, to);
                 let first = next.first().map(|item| item.text.clone());
@@ -1654,7 +1654,7 @@ impl RenderOnce for Prompt09 {
             submit.call(());
         };
         let handle_escape = {
-            let messages = messages.clone();
+            let messages = messages;
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;
                 let is_under_way = streaming_of(&messages.peek()).is_some();
@@ -1667,11 +1667,11 @@ impl RenderOnce for Prompt09 {
             }
         };
         let restart = use_callback(window, cx, {
-            let announcement = announcement.clone();
-            let is_paused = is_paused.clone();
-            let messages = messages.clone();
-            let queue = queue.clone();
-            let sticks_to_bottom = sticks_to_bottom.clone();
+            let announcement = announcement;
+            let is_paused = is_paused;
+            let messages = messages;
+            let queue = queue;
+            let sticks_to_bottom = sticks_to_bottom;
             move |()| {
                 messages.set(seed_messages());
                 queue.set(seed_queue());
@@ -1681,7 +1681,7 @@ impl RenderOnce for Prompt09 {
             }
         });
         let replay = use_callback(window, cx, {
-            let announcement = announcement.clone();
+            let announcement = announcement;
             let restart = restart.clone();
             move |()| {
                 restart.call(());
@@ -1695,8 +1695,8 @@ impl RenderOnce for Prompt09 {
         let autoplay = use_autoplay(window, cx, Vec::new(), options);
         let kept = use_kept_height(window, cx);
         let is_streaming = use_memo(window, cx, {
-            let autoplay = autoplay.clone();
-            let has_acted = has_acted.clone();
+            let autoplay = autoplay;
+            let has_acted = has_acted;
             move || {
                 let plays_alone = !should_reduce_motion();
                 let can_stream = plays_alone || has_acted();
@@ -1726,7 +1726,7 @@ impl RenderOnce for Prompt09 {
                 Look::new().min_h(kept.min_height()),
             ]))
             .on_pointer_down({
-                let has_acted = has_acted.clone();
+                let has_acted = has_acted;
                 move |_| has_acted.set(true)
             })
             .on_key_down(move |_| has_acted.set(true))

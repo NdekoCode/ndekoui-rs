@@ -139,11 +139,11 @@ impl RenderOnce for CopyEmail {
         let text_2 = text_when(is_copied(), "Email address copied");
         let copy_email = {
             let email = email;
-            let is_copied = is_copied.clone();
+            let is_copied = is_copied;
             move |_| {
                 spawn({
                     let email = email;
-                    let is_copied = is_copied.clone();
+                    let is_copied = is_copied;
                     async move {
                         let has_written = write_text(email.to_string()).await;
                         if !has_written {
@@ -161,7 +161,7 @@ impl RenderOnce for CopyEmail {
             }
             let timeout = start_timeout(
                 {
-                    let is_copied = is_copied.clone();
+                    let is_copied = is_copied;
                     move || is_copied.set(false)
                 },
                 COPIED_RESET_MS,

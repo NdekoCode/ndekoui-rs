@@ -307,7 +307,7 @@ impl RenderOnce for Crypto11 {
         let is_done = leg() == Some(LEGS.len());
 
         use_cleanup_effect(window, cx, {
-            let leg = leg.clone();
+            let leg = leg;
             move || {
                 let Some(current) = leg() else {
                     return;
@@ -317,7 +317,7 @@ impl RenderOnce for Crypto11 {
                 }
                 let timer = start_timeout(
                     {
-                        let leg = leg.clone();
+                        let leg = leg;
                         move || leg.set(Some(current + 1))
                     },
                     LEG_MS,
@@ -327,8 +327,8 @@ impl RenderOnce for Crypto11 {
         });
 
         let flip = {
-            let from = from.clone();
-            let to = to.clone();
+            let from = from;
+            let to = to;
             move |_| {
                 let source = from();
                 from.set(to());
@@ -363,7 +363,7 @@ impl RenderOnce for Crypto11 {
                                     .value(from())
                                     .disabled(is_moving)
                                     .on_change({
-                                        let from = from.clone();
+                                        let from = from;
                                         move |next: String| from.set(next)
                                     }),
                             )
@@ -382,7 +382,7 @@ impl RenderOnce for Crypto11 {
                                     .value(to())
                                     .disabled(is_moving)
                                     .on_change({
-                                        let to = to.clone();
+                                        let to = to;
                                         move |next: String| to.set(next)
                                     }),
                             ),
@@ -443,7 +443,7 @@ impl RenderOnce for Crypto11 {
                             .size(ButtonSize::Lg)
                             .disabled(problem.is_some() || is_moving)
                             .on_click({
-                                let is_asking = is_asking.clone();
+                                let is_asking = is_asking;
                                 move |_| is_asking.set(true)
                             })
                             .map(|parent| {

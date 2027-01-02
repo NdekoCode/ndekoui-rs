@@ -255,12 +255,12 @@ impl RenderOnce for AuthKit27 {
         let is_wrong = current == Stage::WrongAccount;
         let is_joining = current == Stage::Joining;
         let join = {
-            let stage = stage.clone();
+            let stage = stage;
             move |_: ClickEvent| {
                 stage.set(Stage::Joining);
                 timeouts.schedule(
                     {
-                        let stage = stage.clone();
+                        let stage = stage;
                         move || stage.set(Stage::Joined)
                     },
                     JOIN_MS,
@@ -268,7 +268,7 @@ impl RenderOnce for AuthKit27 {
             }
         };
         let step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || {
                 match current {
                 Stage::Joined => {
@@ -349,7 +349,7 @@ impl RenderOnce for AuthKit27 {
                                 .variant(ButtonVariant::Outline)
                                 .size(ButtonSize::Lg)
                                 .on_click({
-                                    let stage = stage.clone();
+                                    let stage = stage;
                                     move |_| stage.set(Stage::Ready)
                                 })
                                 .child("Look at the invitation again"),
@@ -435,7 +435,7 @@ impl RenderOnce for AuthKit27 {
                                             .child(
                                                 Button::new()
                                                     .on_click({
-                                                        let stage = stage.clone();
+                                                        let stage = stage;
                                                         move |_| stage.set(Stage::Ready)
                                                     })
                                                     .child(MailIcon::new())
@@ -455,7 +455,7 @@ impl RenderOnce for AuthKit27 {
                                                 .state(morph_of(current))
                                                 .labels(join_labels())
                                                 .size(ButtonSize::Lg)
-                                                .on_click(join.clone()),
+                                                .on_click(join),
                                         )
                                         .child(
                                             Button::new()
@@ -463,7 +463,7 @@ impl RenderOnce for AuthKit27 {
                                                 .size(ButtonSize::Lg)
                                                 .disabled(is_joining)
                                                 .on_click({
-                                                    let stage = stage.clone();
+                                                    let stage = stage;
                                                     move |_| stage.set(Stage::Declined)
                                                 })
                                                 .child("Decline"),

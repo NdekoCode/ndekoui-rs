@@ -132,7 +132,7 @@ impl RenderOnce for CalendarDatePicker21 {
             DaySelection::Range(Some(last_seven_days_of(today)))
         });
         let pick_range = {
-            let range = range.clone();
+            let range = range;
             move |next: DaySelection| {
                 let is_range = has_range(&next);
                 if !is_range {
@@ -142,15 +142,15 @@ impl RenderOnce for CalendarDatePicker21 {
             }
         };
         let presets = RANGE_PRESETS.iter().map({
-            let month = month.clone();
-            let range = range.clone();
-            let today = today.clone();
+            let month = month;
+            let range = range;
+            let today = today;
             move |preset| {
                 let range_from = preset.range_from;
                 let apply = {
-                    let month = month.clone();
-                    let range = range.clone();
-                    let today = today.clone();
+                    let month = month;
+                    let range = range;
+                    let today = today;
                     move |_: ClickEvent| {
                         let preset_range = range_from(today);
                         let end = end_of_range(preset_range, today);

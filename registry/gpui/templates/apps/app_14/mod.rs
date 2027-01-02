@@ -87,7 +87,7 @@ impl RenderOnce for App14 {
         let message = shop.read().spoken.clone();
         let last = use_signal(window, cx, || place_of(&shop.peek()));
         let keep = {
-            let shop = shop.clone();
+            let shop = shop;
             move || {
                 let now = place_of(&shop.peek());
                 let before = std::mem::replace(&mut *last.write(), now);
@@ -95,8 +95,8 @@ impl RenderOnce for App14 {
             }
         };
         let close_on_escape = {
-            let keep = keep.clone();
-            let shop = shop.clone();
+            let keep = keep;
+            let shop = shop;
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;
                 if is_escape {

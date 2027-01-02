@@ -161,12 +161,12 @@ impl RenderOnce for Auth13 {
         let company = use_signal(window, cx, || &COMPANIES[0]);
 
         use_delay(window, cx, is_checking, CHECK_MS, {
-            let company = company.clone();
-            let domain = domain.clone();
-            let has_moved = has_moved.clone();
-            let is_checking = is_checking.clone();
-            let is_leaving = is_leaving.clone();
-            let step = step.clone();
+            let company = company;
+            let domain = domain;
+            let has_moved = has_moved;
+            let is_checking = is_checking;
+            let is_leaving = is_leaving;
+            let step = step;
             move || {
                 is_checking.set(false);
                 has_moved.set(true);
@@ -185,9 +185,9 @@ impl RenderOnce for Auth13 {
         });
 
         use_delay(window, cx, is_leaving, HANDOFF_MS, {
-            let company = company.clone();
-            let is_leaving = is_leaving.clone();
-            let step = step.clone();
+            let company = company;
+            let is_leaving = is_leaving;
+            let step = step;
             move || {
                 is_leaving.set(false);
                 let is_refused = company.peek().outcome == Outcome::Refused;
@@ -200,9 +200,9 @@ impl RenderOnce for Auth13 {
         });
 
         let submit = {
-            let domain = domain.clone();
-            let domain_error = domain_error.clone();
-            let is_checking = is_checking.clone();
+            let domain = domain;
+            let domain_error = domain_error;
+            let is_checking = is_checking;
             move |_: FormEvent| {
                 prevent_default();
                 if is_checking() {
@@ -220,8 +220,8 @@ impl RenderOnce for Auth13 {
         };
 
         let pick = {
-            let domain = domain.clone();
-            let domain_error = domain_error.clone();
+            let domain = domain;
+            let domain_error = domain_error;
             move |company: &'static Company| {
                 domain.set(company.domain.to_string());
                 domain_error.set(None);
@@ -229,10 +229,10 @@ impl RenderOnce for Auth13 {
         };
 
         let back = {
-            let domain = domain.clone();
-            let is_leaving = is_leaving.clone();
-            let is_remembered = is_remembered.clone();
-            let step = step.clone();
+            let domain = domain;
+            let is_leaving = is_leaving;
+            let is_remembered = is_remembered;
+            let step = step;
             move || {
                 is_leaving.set(false);
                 if !is_remembered() {
@@ -247,10 +247,10 @@ impl RenderOnce for Auth13 {
         let takes_focus = *has_moved.peek();
 
         let shown_step = Drawing::new({
-            let chosen = chosen.clone();
+            let chosen = *chosen;
             {
-                let current = current.clone();
-                let is_checking = is_checking.clone();
+                let current = current;
+                let is_checking = is_checking;
                 move || {
                     match current {
                     Step::Domain => {
@@ -270,7 +270,7 @@ impl RenderOnce for Auth13 {
                             )
                             .child(
                                 control::form(
-                                    submit.clone(),
+                                    submit,
                                     div()
                                         .look(Look::new().flex().flex_col().gap_4())
                                         .child(
@@ -296,7 +296,7 @@ impl RenderOnce for Auth13 {
                                                     Checkbox::new()
                                                         .checked(is_remembered())
                                                         .on_checked_change({
-                                                            let is_remembered = is_remembered.clone();
+                                                            let is_remembered = is_remembered;
                                                             move |next: bool| is_remembered.set(next)
                                                         }),
                                                 )
@@ -331,7 +331,7 @@ impl RenderOnce for Auth13 {
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::Lg)
                                     .on_click({
-                                        let back = back.clone();
+                                        let back = back;
                                         move |_| back()
                                     })
                                     .child("Cancel"),
@@ -360,7 +360,7 @@ impl RenderOnce for Auth13 {
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::Lg)
                                     .on_click({
-                                        let back = back.clone();
+                                        let back = back;
                                         move |_| back()
                                     })
                                     .child("Sign out"),
@@ -389,7 +389,7 @@ impl RenderOnce for Auth13 {
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::Lg)
                                     .on_click({
-                                        let back = back.clone();
+                                        let back = back;
                                         move |_| back()
                                     })
                                     .child(ArrowLeftIcon::new())
@@ -421,8 +421,8 @@ impl RenderOnce for Auth13 {
                                             .look(Look::new().w_full())
                                             .size(ButtonSize::Lg)
                                             .on_click({
-                                                let is_leaving = is_leaving.clone();
-                                                let step = step.clone();
+                                                let is_leaving = is_leaving;
+                                                let step = step;
                                                 move |_| {
                                                     step.set(Step::HandOff);
                                                     is_leaving.set(true);
@@ -436,7 +436,7 @@ impl RenderOnce for Auth13 {
                                             .variant(ButtonVariant::Ghost)
                                             .size(ButtonSize::Lg)
                                             .on_click({
-                                                let back = back.clone();
+                                                let back = back;
                                                 move |_| back()
                                             })
                                             .child(ArrowLeftIcon::new())
@@ -511,7 +511,7 @@ impl RenderOnce for Auth13 {
                                     .look(sample_look())
                                     .disabled(current != Step::Domain || is_checking())
                                     .on_click({
-                                        let pick = pick.clone();
+                                        let pick = pick;
                                         move |_| pick(sample)
                                     })
                                     .child(

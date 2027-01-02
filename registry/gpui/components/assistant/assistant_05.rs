@@ -284,7 +284,7 @@ impl RenderOnce for Assistant05 {
                                     .aria_label("Your sentence")
                                     .placeholder("Table for 2 on Monday at 20:00, under Berg")
                                     .on_value_change({
-                                        let text = text.clone();
+                                        let text = text;
                                         move |next: String| text.set(next)
                                     }),
                             )
@@ -295,8 +295,8 @@ impl RenderOnce for Assistant05 {
                                         Button::new()
                                             .variant(ButtonVariant::Ghost)
                                             .on_click({
-                                                let fields = fields.clone();
-                                                let text = text.clone();
+                                                let fields = fields;
+                                                let text = text;
                                                 move |_| {
                                                     text.set(START_TEXT.to_string());
                                                     fields.set(read_sentence(START_TEXT));
@@ -309,7 +309,7 @@ impl RenderOnce for Assistant05 {
                                         Button::new()
                                             .variant(ButtonVariant::Outline)
                                             .on_click({
-                                                let fields = fields.clone();
+                                                let fields = fields;
                                                 move |_| {
                                                     let next = read_sentence(&text.peek());
                                                     fields.set(next);
@@ -356,8 +356,8 @@ impl RenderOnce for Assistant05 {
                                             .aria_label(NAMES[index])
                                             .placeholder(HELPS[index])
                                             .on_value_change({
-                                                let fields = fields.clone();
-                                                let index = index.clone();
+                                                let fields = fields;
+                                                let index = index;
                                                 move |next: String| {
                                                     fields.write()[index] = typed(next)
                                                 }
@@ -372,8 +372,8 @@ impl RenderOnce for Assistant05 {
                                                     .variant(ButtonVariant::Outline)
                                                     .aria_label(format!("Confirm {}", NAMES[index]))
                                                     .on_click({
-                                                        let fields = fields.clone();
-                                                        let index = index.clone();
+                                                        let fields = fields;
+                                                        let index = index;
                                                         move |_| {
                                                             fields.write()[index].state =
                                                                 State::Confirmed

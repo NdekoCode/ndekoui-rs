@@ -140,9 +140,9 @@ impl RenderOnce for RenameField {
         let typed = use_signal(window, cx, || name);
         let problem = store.read().name_problem(id, &typed.read());
         let commit = {
-            let id = id.clone();
-            let store = store.clone();
-            let typed = typed.clone();
+            let id = id;
+            let store = store;
+            let typed = typed;
             move || {
                 let is_renaming = store.peek().renaming == Some(id);
                 if !is_renaming {
@@ -158,8 +158,8 @@ impl RenderOnce for RenameField {
             }
         };
         let leave = {
-            let commit = commit.clone();
-            let store = store.clone();
+            let commit = commit;
+            let store = store;
             move |_: ()| {
                 commit();
                 act(store, |cabinet| cabinet.renaming = None);
@@ -252,8 +252,8 @@ impl RenderOnce for ItemMenu {
         let id = item.id;
         let trigger = button_variants(ButtonVariant::Ghost, ButtonSize::IconSm);
         let choose = {
-            let id = id.clone();
-            let store = store.clone();
+            let id = id;
+            let store = store;
             move || act(store, |cabinet| cabinet.select(id, false))
         };
         DropdownMenu::new()
@@ -270,8 +270,8 @@ impl RenderOnce for ItemMenu {
                     .child(
                         DropdownMenuItem::new()
                             .on_click({
-                                let id = id.clone();
-                                let store = store.clone();
+                                let id = id;
+                                let store = store;
                                 move |_| open_item(store, id)
                             })
                             .child(FolderOpenIcon::new())
@@ -280,8 +280,8 @@ impl RenderOnce for ItemMenu {
                     .child(
                         DropdownMenuItem::new()
                             .on_click({
-                                let choose = choose.clone();
-                                let store = store.clone();
+                                let choose = choose;
+                                let store = store;
                                 move |_| {
                                     choose();
                                     start_renaming(store);
@@ -293,8 +293,8 @@ impl RenderOnce for ItemMenu {
                     .child(
                         DropdownMenuItem::new()
                             .on_click({
-                                let choose = choose.clone();
-                                let store = store.clone();
+                                let choose = choose;
+                                let store = store;
                                 move |_| {
                                     choose();
                                     act(store, |cabinet| cabinet.start_moving());
@@ -306,7 +306,7 @@ impl RenderOnce for ItemMenu {
                     .child(
                         DropdownMenuItem::new()
                             .on_click({
-                                let store = store.clone();
+                                let store = store;
                                 move |_| act(store, |cabinet| cabinet.toggle_star(id))
                             })
                             .child(StarIcon::new())
@@ -428,8 +428,8 @@ impl RenderOnce for FileItem {
         let is_chosen = store.read().is_selected(id);
         let weight = weight_words(store, &item);
         let press = {
-            let id = id.clone();
-            let store = store.clone();
+            let id = id;
+            let store = store;
             move |event: ClickEvent| {
                 let modifiers = event.modifiers();
                 let adds = modifiers.control || modifiers.platform || modifiers.shift;
@@ -441,8 +441,8 @@ impl RenderOnce for FileItem {
             }
         };
         let press_key = {
-            let id = id.clone();
-            let store = store.clone();
+            let id = id;
+            let store = store;
             move |event: KeyDownEvent| {
                 let opens = html::key_of(&event) == WebKey::Enter && !has_command(&event);
                 if opens {
@@ -459,7 +459,7 @@ impl RenderOnce for FileItem {
             .aria_pressed(is_chosen)
             .on_click(press)
             .on_double_click({
-                let store = store.clone();
+                let store = store;
                 move |_| open_item(store, id)
             })
             .on_key_down(press_key)

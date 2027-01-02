@@ -168,7 +168,7 @@ impl RenderOnce for InvitationRow {
                     .size(ButtonSize::Sm)
                     .aria_label(format!("Decline {}", invitation.name))
                     .on_click({
-                        let invitation = invitation.clone();
+                        let invitation = invitation;
                         move |_| on_decline.call(invitation)
                     })
                     .child("Decline"),
@@ -208,8 +208,8 @@ impl RenderOnce for WorkspaceSwitcher06 {
         let hint = hint_of(waiting.read().len() as u32);
         let has_waiting = !waiting.read().is_empty();
         let accept = {
-            let own = own.clone();
-            let waiting = waiting.clone();
+            let own = own;
+            let waiting = waiting;
             move |invitation: Invitation| {
                 waiting.write().retain(|other| *other != invitation);
                 own.write().push(invitation.name);
@@ -217,11 +217,11 @@ impl RenderOnce for WorkspaceSwitcher06 {
             }
         };
         let decline = {
-            let waiting = waiting.clone();
+            let waiting = waiting;
             move |invitation: Invitation| {
                 waiting.write().retain(|other| *other != invitation);
                 let undo = ToastAction::new("Undo", {
-                    let waiting = waiting.clone();
+                    let waiting = waiting;
                     move |_: &ClickEvent| {
                         let waiting = waiting;
                         waiting.write().push(invitation);
@@ -236,7 +236,7 @@ impl RenderOnce for WorkspaceSwitcher06 {
                 Popover::new()
                     .open(is_open())
                     .on_open_change({
-                        let is_open = is_open.clone();
+                        let is_open = is_open;
                         move |(next, _): (bool, OpenChangeReason)| is_open.set(next)
                     })
                     .child(
@@ -263,8 +263,8 @@ impl RenderOnce for WorkspaceSwitcher06 {
                                             .look(row_look())
                                             .aria_pressed(chosen() == name)
                                             .on_click({
-                                                let chosen = chosen.clone();
-                                                let is_open = is_open.clone();
+                                                let chosen = chosen;
+                                                let is_open = is_open;
                                                 let name = name;
                                                 move |_| {
                                                     chosen.set(name);

@@ -835,14 +835,14 @@ impl RenderOnce for SwapLabel {
 pub fn use_countdown(window: &mut Window, cx: &mut App) -> Signal<u32> {
     let seconds = use_signal(window, cx, || 0_u32);
     use_cleanup_effect(window, cx, {
-        let seconds = seconds.clone();
+        let seconds = seconds;
         move || {
             let current = seconds();
             if current == 0 {
                 return;
             }
             let tick = {
-                let seconds = seconds.clone();
+                let seconds = seconds;
                 move || seconds.set(current - 1)
             };
             let timer = start_timeout(tick, 1000);

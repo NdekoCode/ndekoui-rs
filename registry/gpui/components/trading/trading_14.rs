@@ -292,13 +292,13 @@ impl RenderOnce for Trading14 {
         let trades = trades_of(&current, &wanted);
         let trade_count = trades.len();
         let place = {
-            let targets = targets.clone();
+            let targets = targets;
             move |_: ClickEvent| {
                 let before = values();
                 let next = settled_values_of(&before, &targets());
                 values.set(next);
                 let undo = ToastAction::new("Undo", {
-                    let values = values.clone();
+                    let values = values;
                     move |_| {
                         let values = values;
                         values.set(before);
@@ -401,7 +401,7 @@ impl RenderOnce for Trading14 {
                                         sleeve.name
                                     )])
                                     .on_value_change({
-                                        let targets = targets.clone();
+                                        let targets = targets;
                                         move |next: Vec<f64>| {
                                             let percent = next.first().copied().unwrap_or(0.0);
                                             let changed = with_target(targets(), index, percent);

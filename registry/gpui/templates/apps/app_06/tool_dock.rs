@@ -112,8 +112,8 @@ impl RenderOnce for ToolDock {
                             .aria_keyshortcuts(key)
                             .aria_pressed(studio.tool == tool)
                             .on_click({
-                                let store = store.clone();
-                                let tool = tool.clone();
+                                let store = store;
+                                let tool = tool;
                                 move |_| act(store, |studio| studio.tool = tool)
                             })
                             .child((icon_of(tool)).draw().into_any_element())
@@ -131,7 +131,7 @@ impl RenderOnce for ToolDock {
                             .size(ButtonSize::Icon)
                             .aria_label("Zoom out")
                             .on_click({
-                                let store = store.clone();
+                                let store = store;
                                 move |_| act(store, |studio| studio.zoom_by(false))
                             })
                             .child(ZoomOutIcon::new()),
@@ -155,7 +155,7 @@ impl RenderOnce for ToolDock {
                             .title("Fit the page")
                             .aria_label(format!("{percent} percent. Fit the page"))
                             .on_click({
-                                let store = store.clone();
+                                let store = store;
                                 move |_| act(store, |studio| studio.is_fitted = true)
                             })
                             .child(format!("{percent}%")),

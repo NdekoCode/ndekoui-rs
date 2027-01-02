@@ -174,7 +174,7 @@ impl RenderOnce for Keypad {
         } = self;
 
         let type_key = {
-            let is_locked = is_locked.clone();
+            let is_locked = is_locked;
             let on_key = on_key.clone();
             move |event: KeyDownEvent| {
                 if is_locked {

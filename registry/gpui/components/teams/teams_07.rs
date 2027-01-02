@@ -345,7 +345,7 @@ impl RenderRoots for BackFace {
             is_copied.set(true);
             start_timeout(
                 {
-                    let is_copied = is_copied.clone();
+                    let is_copied = is_copied;
                     move || is_copied.set(false)
                 },
                 COPIED_RESET_MS,
@@ -569,10 +569,10 @@ impl RenderOnce for Teams07 {
         let front_button = use_signal(window, cx, || None::<FocusHandle>);
         let back_button = use_signal(window, cx, || None::<FocusHandle>);
         use_effect(window, cx, {
-            let back_button = back_button.clone();
-            let front_button = front_button.clone();
-            let is_flipped = is_flipped.clone();
-            let was_flipped_by_person = was_flipped_by_person.clone();
+            let back_button = back_button;
+            let front_button = front_button;
+            let is_flipped = is_flipped;
+            let was_flipped_by_person = was_flipped_by_person;
             move || {
                 let flipped = is_flipped();
                 if !*was_flipped_by_person.peek() {

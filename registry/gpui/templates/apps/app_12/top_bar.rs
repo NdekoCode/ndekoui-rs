@@ -144,8 +144,8 @@ impl RenderOnce for TopBar {
                                         parent.aria_current(text)
                                     })
                                     .on_click({
-                                        let ledger = ledger.clone();
-                                        let page = page.clone();
+                                        let ledger = ledger;
+                                        let page = page;
                                         move |_| ledger.write().go_to(page)
                                     })
                                     .child(page.label())
@@ -219,7 +219,7 @@ impl RenderOnce for MonthSwitcher {
                     .aria_label("Earlier month")
                     .disabled(!has_earlier)
                     .on_click({
-                        let ledger = ledger.clone();
+                        let ledger = ledger;
                         move |_| ledger.write().show_earlier()
                     })
                     .child(ChevronLeftIcon::new()),

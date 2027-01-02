@@ -56,10 +56,10 @@ impl RenderRoots for KeyForm {
         let secret = use_signal(window, cx, || None::<String>);
 
         let create = {
-            let error = error.clone();
-            let name = name.clone();
-            let scope = scope.clone();
-            let secret = secret.clone();
+            let error = error;
+            let name = name;
+            let scope = scope;
+            let secret = secret;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = required_problem_of(&name.peek(), "Name the key");
@@ -232,7 +232,7 @@ impl RenderRoots for KeysPage {
                 div().look(Look::new().flex().justify_end()).child(
                     Button::new()
                         .on_click({
-                            let is_creating = is_creating.clone();
+                            let is_creating = is_creating;
                             move |_| is_creating.set(true)
                         })
                         .child(PlusIcon::new())
@@ -259,7 +259,7 @@ impl RenderRoots for KeysPage {
                 Dialog::new()
                     .open(is_creating())
                     .on_open_change({
-                        let is_creating = is_creating.clone();
+                        let is_creating = is_creating;
                         move |next: bool| is_creating.set(next)
                     })
                     .child(

@@ -215,7 +215,7 @@ fn news_panel_of(
                         .size(ButtonSize::Sm)
                         .disabled(!has_unread)
                         .on_click({
-                            let session = session.clone();
+                            let session = session;
                             move |_| session.act(NewsAction::AllRead)
                         })
                         .child("Mark all read"),
@@ -231,7 +231,7 @@ fn news_panel_of(
                         .is_unread(!read_ids.contains(&note.id))
                         .is_pressed(is_note_pressed(pressed, note.id))
                         .on_read({
-                            let session = session.clone();
+                            let session = session;
                             move |id: &'static str| session.act(NewsAction::Read { id })
                         })
                 })),
@@ -340,8 +340,8 @@ impl RenderOnce for Changelog03 {
             pill_motion_of(should_reduce_motion()),
         );
         let toggle = {
-            let is_open = is_open.clone();
-            let session = session.clone();
+            let is_open = is_open;
+            let session = session;
             move |_: ClickEvent| {
                 if is_open {
                     session.act(NewsAction::Closed);
@@ -352,8 +352,8 @@ impl RenderOnce for Changelog03 {
         };
         let close_on_escape = {
             let trigger_id = trigger_id.clone();
-            let is_open = is_open.clone();
-            let session = session.clone();
+            let is_open = is_open;
+            let session = session;
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;
                 let closes = is_escape && is_open;
@@ -410,7 +410,7 @@ impl RenderOnce for Changelog03 {
                                         ReplayButton::new()
                                             .is_shown(can_replay)
                                             .on_replay({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.restart()
                                             })
                                             .label("Replay"),

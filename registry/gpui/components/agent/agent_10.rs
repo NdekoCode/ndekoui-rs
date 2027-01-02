@@ -330,7 +330,7 @@ impl RenderOnce for Agent10 {
                         ReplayButton::new()
                             .is_shown(can_replay)
                             .on_replay({
-                                let session = session.clone();
+                                let session = session;
                                 move |_| session.restart()
                             })
                             .label("Replay the crew"),

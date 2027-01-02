@@ -106,9 +106,9 @@ impl RenderOnce for InvitePopover {
             InitialFocusTarget::Element(target_id)
         });
         let change_open = {
-            let email = email.clone();
-            let error = error.clone();
-            let is_open = is_open.clone();
+            let email = email;
+            let error = error;
+            let is_open = is_open;
             move |(next_open, _): (bool, OpenChangeReason)| {
                 if next_open {
                     email.set(String::new());
@@ -118,16 +118,16 @@ impl RenderOnce for InvitePopover {
             }
         };
         let change_email = {
-            let email = email.clone();
-            let error = error.clone();
+            let email = email;
+            let error = error;
             move |text: String| {
                 email.set(text);
                 error.set(None);
             }
         };
         let invite = {
-            let email = email.clone();
-            let is_open = is_open.clone();
+            let email = email;
+            let is_open = is_open;
             move |_: FormEvent| {
                 prevent_default();
                 let address = normalize_address(&email.peek());

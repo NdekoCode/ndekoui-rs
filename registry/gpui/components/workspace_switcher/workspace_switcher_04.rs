@@ -143,7 +143,7 @@ impl RenderOnce for GuardDialog {
         let typed = use_signal(window, cx, String::new);
         let is_ready = is_guard_word(&typed.read());
         let confirm = {
-            let typed = typed.clone();
+            let typed = typed;
             move || {
                 typed.set(String::new());
                 on_confirm.call(());
@@ -154,7 +154,7 @@ impl RenderOnce for GuardDialog {
         AlertDialog::new()
             .open(is_asking())
             .on_open_change({
-                let typed = typed.clone();
+                let typed = typed;
                 move |next: bool| {
                     is_asking.set(next);
                     typed.set(String::new());
@@ -179,7 +179,7 @@ impl RenderOnce for GuardDialog {
                             .value(typed())
                             .on_value_change(move |text: String| typed.set(text))
                             .on_key_down({
-                                let is_ready = is_ready.clone();
+                                let is_ready = is_ready;
                                 move |event: KeyDownEvent| {
                                     let wants_to_go = html::key_of(&event) == WebKey::Enter;
                                     if wants_to_go && is_ready {
@@ -224,8 +224,8 @@ impl RenderOnce for WorkspaceSwitcher04 {
         let is_asking = use_signal(window, cx, || false);
         let current = environment();
         let choose = {
-            let environment = environment.clone();
-            let is_asking = is_asking.clone();
+            let environment = environment;
+            let is_asking = is_asking;
             move |value: String| {
                 let next = Environment::parse(&value);
                 let needs_guard = next == Environment::Production && next != environment();
@@ -237,7 +237,7 @@ impl RenderOnce for WorkspaceSwitcher04 {
             }
         };
         let confirm = {
-            let is_asking = is_asking.clone();
+            let is_asking = is_asking;
             move |()| {
                 environment.set(Environment::Production);
                 is_asking.set(false);

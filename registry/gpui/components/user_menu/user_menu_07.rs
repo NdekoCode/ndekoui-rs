@@ -174,7 +174,7 @@ impl RenderOnce for UserMenu07 {
         let plan = use_signal(window, cx, || Plan::Starter);
         let is_starter = plan() == Plan::Starter;
         let upgrade = {
-            let plan = plan.clone();
+            let plan = plan;
             move |_: ClickEvent| {
                 plan.set(Plan::Team);
                 toast::success("You are now on the Team plan", ToastOptions::new());

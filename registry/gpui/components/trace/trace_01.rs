@@ -316,8 +316,8 @@ impl RenderOnce for SpanRow {
 
         let is_open = view.read().is_open(index);
         let toggle = {
-            let index = index.clone();
-            let view = view.clone();
+            let index = index;
+            let view = view;
             move |_: ClickEvent| {
                 stop_propagation();
                 view.write().toggle(index);
@@ -334,7 +334,7 @@ impl RenderOnce for SpanRow {
             .data("lit", present_if(view.read().lit == index).is_some())
             .data("lit=true", present_if(view.read().lit == index).is_some())
             .on_click({
-                let index = index.clone();
+                let index = index;
                 move |_| view.write().lit = index
             })
             .child(
@@ -427,8 +427,8 @@ impl RenderOnce for Trace01 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let press_key = {
-            let base = base.clone();
-            let view = view.clone();
+            let base = base;
+            let view = view;
             move |event: KeyDownEvent| {
                 let is_handled = view.write().press(&html::key_of(&event).to_string());
                 if is_handled {

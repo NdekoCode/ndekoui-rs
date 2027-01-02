@@ -360,8 +360,8 @@ impl RenderOnce for Input47 {
         let swap_rows = swap.rows();
         let shown = shown_of(&digits(), current_country);
         let change_number = {
-            let country = country.clone();
-            let digits = digits.clone();
+            let country = country;
+            let digits = digits;
             move |typed: String| {
                 let typed_digits = digits_of(&typed);
                 let chosen = *country.peek();
@@ -372,7 +372,7 @@ impl RenderOnce for Input47 {
             }
         };
         let select_country = {
-            let input_ref = input_ref.clone();
+            let input_ref = input_ref;
             move |value: Option<String>| {
                 let chosen = value.as_deref().and_then(country_of);
                 let Some(chosen) = chosen else {

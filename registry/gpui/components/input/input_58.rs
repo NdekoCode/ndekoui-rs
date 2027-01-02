@@ -122,12 +122,12 @@ impl RenderOnce for Input58 {
         );
         let tag_rows = rows.rows();
         let change_draft = {
-            let draft = draft.clone();
+            let draft = draft;
             move |text: String| draft.set(text)
         };
         let add_draft_tag = {
-            let draft = draft.clone();
-            let tags = tags.clone();
+            let draft = draft;
+            let tags = tags;
             move |event: KeyDownEvent| {
                 if html::key_of(&event).to_string() != "Enter" {
                     return;
@@ -150,7 +150,7 @@ impl RenderOnce for Input58 {
             }
         };
         let remove_tag = {
-            let input_ref = input_ref.clone();
+            let input_ref = input_ref;
             move |tag_to_remove: String| {
                 tags.with_mut(|current| current.retain(|tag| *tag != tag_to_remove));
                 if let Some(element) = input_ref() {

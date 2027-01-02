@@ -165,11 +165,11 @@ impl RenderOnce for MobileNav {
 
         let is_open = use_signal(window, cx, || false);
         let change_open = {
-            let is_open = is_open.clone();
+            let is_open = is_open;
             move |(open, _reason): (bool, OpenChangeReason)| is_open.set(open)
         };
         let close_menu = use_callback(window, cx, {
-            let is_open = is_open.clone();
+            let is_open = is_open;
             move |()| is_open.set(false)
         });
 

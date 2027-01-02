@@ -308,8 +308,8 @@ impl RenderOnce for AiStudio14 {
         let current = rules();
         let outcome = outcome_of(&current, &reply.read());
         let add_word = {
-            let draft = draft.clone();
-            let rules = rules.clone();
+            let draft = draft;
+            let rules = rules;
             move |_: FormEvent| {
                 prevent_default();
                 let word = clean_word_of(&draft.peek());
@@ -342,7 +342,7 @@ impl RenderOnce for AiStudio14 {
                                             .is_hit(outcome.found.is_some())
                                             .is_on(current.blocks_words)
                                             .on_change({
-                                                let rules = rules.clone();
+                                                let rules = rules;
                                                 move |next: bool| rules.write().blocks_words = next
                                             })
                                             .child(BanIcon::new()),
@@ -374,7 +374,7 @@ impl RenderOnce for AiStudio14 {
                                                             .on_click({
                                                                 let word = word.clone();
                                                                 {
-                                                                    let rules = rules.clone();
+                                                                    let rules = rules;
                                                                     move |_| {
                                                                         rules.write().words.retain(
                                                                             |kept| *kept != word,
@@ -418,7 +418,7 @@ impl RenderOnce for AiStudio14 {
                                         .is_hit(outcome.hidden > 0)
                                         .is_on(current.hides_contacts)
                                         .on_change({
-                                            let rules = rules.clone();
+                                            let rules = rules;
                                             move |next: bool| rules.write().hides_contacts = next
                                         })
                                         .child(EyeOffIcon::new()),
@@ -437,7 +437,7 @@ impl RenderOnce for AiStudio14 {
                                             .is_hit(outcome.is_cut)
                                             .is_on(current.limits_length)
                                             .on_change({
-                                                let rules = rules.clone();
+                                                let rules = rules;
                                                 move |next: bool| rules.write().limits_length = next
                                             })
                                             .child(RulerIcon::new()),

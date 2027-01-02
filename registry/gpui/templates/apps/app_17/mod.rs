@@ -123,7 +123,7 @@ impl RenderOnce for App17 {
             )
             .tabindex(-1)
             .on_key_down({
-                let desk = desk.clone();
+                let desk = desk;
                 move |event: KeyDownEvent| act_on_key(&event, desk)
             })
             .child(
@@ -159,7 +159,7 @@ impl RenderOnce for App17 {
                             .value(tab.label())
                             .segments(segments)
                             .on_value_change({
-                                let desk = desk.clone();
+                                let desk = desk;
                                 move |label: String| desk.write().open_tab(&label)
                             }),
                     )

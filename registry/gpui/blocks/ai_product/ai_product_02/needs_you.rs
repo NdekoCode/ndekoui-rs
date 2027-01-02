@@ -206,7 +206,7 @@ impl RenderOnce for WaitingRow {
                                                 .size(ButtonSize::Sm)
                                                 .variant(ButtonVariant::Outline)
                                                 .on_click({
-                                                    let id = id.clone();
+                                                    let id = id;
                                                     let on_act = on_act.clone();
                                                     move |_| on_act.call(id)
                                                 })

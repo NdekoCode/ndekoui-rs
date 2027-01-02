@@ -841,7 +841,7 @@ impl RenderOnce for JobRow {
                         div()
                             .look(Look::new().flex().items_center().gap_1p5())
                             .child(Swap::new().swap_key(job.status.key()).content({
-                                let job = job.clone();
+                                let job = job;
                                 move || JobStatusLine::new(job)
                             }))
                             .when(is_failed, |parent| {
@@ -1092,7 +1092,7 @@ impl RenderOnce for Run14 {
         let announcement = announcement_of(&state);
         let spoken = spoken_unless(is_autoplaying, &announcement).to_string();
         let tick = use_callback(window, cx, {
-            let session = session.clone();
+            let session = session;
             move |()| session.act(QueueAction::Tick)
         });
         use_interval(window, cx, tick, TICK_MS, is_ticking);
@@ -1113,11 +1113,11 @@ impl RenderOnce for Run14 {
                     BackgroundTasks::new(state.jobs.clone())
                         .finished_count(state.finished_count)
                         .on_cancel({
-                            let session = session.clone();
+                            let session = session;
                             move |id: &'static str| session.act(QueueAction::Cancel(id))
                         })
                         .on_retry({
-                            let session = session.clone();
+                            let session = session;
                             move |id: &'static str| session.act(QueueAction::Retry(id))
                         })
                         .when_some(
@@ -1130,7 +1130,7 @@ impl RenderOnce for Run14 {
                 div()
                     .look(Look::new().flex().h_7().items_center().justify_end())
                     .child(ReplayButton::new().is_shown(can_replay).on_replay({
-                        let session = session.clone();
+                        let session = session;
                         move |()| session.restart()
                     })),
             )

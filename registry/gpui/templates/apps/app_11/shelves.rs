@@ -133,7 +133,7 @@ impl RenderOnce for Generations {
                 BatchSection::new(row.clone())
                     .key(row.id.to_string())
                     .on_open({
-                        let studio = studio.clone();
+                        let studio = studio;
                         move |id: u32| studio.write().show(id)
                     })
             }))
@@ -211,7 +211,7 @@ impl RenderOnce for Collection {
                 PictureTile::new(picture.clone())
                     .key(picture.id.to_string())
                     .on_open({
-                        let studio = studio.clone();
+                        let studio = studio;
                         move |id: u32| studio.write().show(id)
                     })
             }))

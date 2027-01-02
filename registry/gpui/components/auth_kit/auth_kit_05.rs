@@ -67,16 +67,16 @@ impl RenderOnce for AuthKit05 {
         let seconds = use_countdown(window, cx);
 
         use_effect(window, cx, {
-            let has_started = has_started.clone();
-            let seconds = seconds.clone();
+            let has_started = has_started;
+            let seconds = seconds;
             move || {
                 seconds.set(LINK_SECONDS);
                 has_started.set(true);
             }
         });
         use_effect(window, cx, {
-            let seconds = seconds.clone();
-            let state = state.clone();
+            let seconds = seconds;
+            let state = state;
             move || {
                 let is_waiting = state() == LinkState::Waiting;
                 let is_over = seconds() == 0;
@@ -88,26 +88,26 @@ impl RenderOnce for AuthKit05 {
         });
 
         let send_link = {
-            let seconds = seconds.clone();
-            let state = state.clone();
+            let seconds = seconds;
+            let state = state;
             move |_: ()| {
                 seconds.set(LINK_SECONDS);
                 state.set(LinkState::Waiting);
             }
         };
         let open_link = {
-            let state = state.clone();
+            let state = state;
             move |_: ClickEvent| state.set(LinkState::Opened)
         };
         let expire = {
-            let state = state.clone();
+            let state = state;
             move |_: ()| state.set(LinkState::Expired)
         };
 
         let current = state();
         let clock = clock_of(seconds());
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || {
                 match current {
                 LinkState::Waiting => {
@@ -135,7 +135,7 @@ impl RenderOnce for AuthKit05 {
                                 .child(
                                     html::button()
                                         .look(cn([message_look(), focus_ring()]))
-                                        .on_click(open_link.clone())
+                                        .on_click(open_link)
                                         .child(
                                             div()
                                                 .look(
@@ -210,7 +210,7 @@ impl RenderOnce for AuthKit05 {
                         .child(
                             StepAction::new()
                                 .is_quiet(true)
-                                .on_action(expire.clone())
+                                .on_action(expire)
                                 .child("See the expired link"),
                         )
                         .into_any_element()
@@ -219,7 +219,7 @@ impl RenderOnce for AuthKit05 {
                     DoneStep::new()
                         .title("Link opened, you are in")
                         .action("Send another link")
-                        .on_action(send_link.clone())
+                        .on_action(send_link)
                         .child("This page noticed it. The link cannot be used twice.")
                         .into_any_element()
                 }
@@ -248,8 +248,8 @@ impl RenderOnce for AuthKit05 {
                                 .r#type("button")
                                 .size(ButtonSize::Lg)
                                 .on_click({
-                                    let seconds = seconds.clone();
-                                    let state = state.clone();
+                                    let seconds = seconds;
+                                    let state = state;
                                     move |_| {
                                         seconds.set(LINK_SECONDS);
                                         state.set(LinkState::Waiting);

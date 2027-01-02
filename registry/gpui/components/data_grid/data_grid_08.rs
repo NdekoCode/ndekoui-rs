@@ -223,7 +223,7 @@ impl RenderOnce for DataGrid08 {
         let marked = use_signal(window, cx, || None::<usize>);
         let frame = use_signal(window, cx, || None::<FocusHandle>);
         let go_to = {
-            let frame = frame.clone();
+            let frame = frame;
             move |index: usize| {
                 let mounted = frame.peek().clone();
                 spawn(async move {
@@ -235,7 +235,7 @@ impl RenderOnce for DataGrid08 {
             }
         };
         let follow_scroll = {
-            let first = first.clone();
+            let first = first;
             move |event: ScrollEvent| {
                 let next = first_row_at(event.scroll_top());
                 if next != *first.peek() {
@@ -244,9 +244,9 @@ impl RenderOnce for DataGrid08 {
             }
         };
         let submit = {
-            let go_to = go_to.clone();
-            let marked = marked.clone();
-            let wanted = wanted.clone();
+            let go_to = go_to;
+            let marked = marked;
+            let wanted = wanted;
             move |_: FormEvent| {
                 prevent_default();
                 let Some(index) = wanted_row_of(&wanted.peek()) else {
@@ -306,7 +306,7 @@ impl RenderOnce for DataGrid08 {
                                     .size(ButtonSize::IconSm)
                                     .aria_label("First row")
                                     .on_click({
-                                        let go_to = go_to.clone();
+                                        let go_to = go_to;
                                         move |_| go_to(0)
                                     })
                                     .child(ArrowUpIcon::new()),

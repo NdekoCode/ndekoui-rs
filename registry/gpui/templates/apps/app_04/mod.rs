@@ -89,14 +89,14 @@ impl RenderOnce for App04 {
         let store: Store = use_signal(window, cx, first_chat);
         let narrow = use_is_narrow(window, cx, SHEETS_BELOW_REM);
         let is_ticking = use_memo(window, cx, {
-            let store = store.clone();
+            let store = store;
             move || {
                 let chat = store.read();
                 chat.is_playing || chat.recording.is_some()
             }
         });
         let awaited = use_memo(window, cx, {
-            let store = store.clone();
+            let store = store;
             move || store.read().awaited
         });
         let is_narrow = narrow.is_narrow();
@@ -106,13 +106,13 @@ impl RenderOnce for App04 {
         let message = store.read().message.clone();
 
         use_cleanup_effect(window, cx, {
-            let store = store.clone();
+            let store = store;
             move || {
                 if !is_ticking() {
                     return;
                 }
                 let beat = {
-                    let store = store.clone();
+                    let store = store;
                     move || act(store, |chat| chat.tick(TICK_SECONDS))
                 };
                 let timer = start_interval(beat, TICK_MS);
@@ -120,13 +120,13 @@ impl RenderOnce for App04 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let store = store.clone();
+            let store = store;
             move || {
                 if awaited().is_none() {
                     return;
                 }
                 let receive = {
-                    let store = store.clone();
+                    let store = store;
                     move || act(store, |chat| chat.receive())
                 };
                 let timer = start_timeout(receive, REPLY_MS);
@@ -135,7 +135,7 @@ impl RenderOnce for App04 {
         });
 
         let press = {
-            let store = store.clone();
+            let store = store;
             move |event: KeyDownEvent| {
                 if has_command(&event) {
                     return;
@@ -230,7 +230,7 @@ impl RenderOnce for App04 {
                                                         .size(ButtonSize::IconSm)
                                                         .aria_label("Close the thread")
                                                         .on_click({
-                                                            let store = store.clone();
+                                                            let store = store;
                                                             move |_| close_thread(store)
                                                         })
                                                         .child(XIcon::new()),
@@ -254,7 +254,7 @@ impl RenderOnce for App04 {
                             .is_open(is_sheet_shown)
                             .panel_look(Look::new().bg(theme().background).h(relative(0.85)).p_1())
                             .on_close({
-                                let store = store.clone();
+                                let store = store;
                                 move |()| close_thread(store)
                             })
                             .when_some(thread.filter(|_| is_sheet_shown), |element, parent| {

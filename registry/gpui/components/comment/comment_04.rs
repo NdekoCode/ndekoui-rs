@@ -118,7 +118,7 @@ impl RenderOnce for EditForm {
         let is_changed = trimmed != initial_body;
         let can_save = has_text && is_changed;
         let save = {
-            let can_save = can_save.clone();
+            let can_save = can_save;
             move || {
                 if !can_save {
                     return;
@@ -292,14 +292,14 @@ impl RenderOnce for Comment04 {
         let is_editing = current_mode == Mode::Editing;
         let body = current.body.clone();
         let back_to_reading = {
-            let mode = mode.clone();
+            let mode = mode;
             move || {
                 mode.set(Mode::Reading);
                 focus_actions_script();
             }
         };
         let save = {
-            let back_to_reading = back_to_reading.clone();
+            let back_to_reading = back_to_reading;
             move |body: String| {
                 let mut edited = comment.write();
                 edited.body = body;
@@ -374,7 +374,7 @@ impl RenderOnce for Comment04 {
                                 .actions(
                                     CommentActions::new()
                                         .on_edit({
-                                            let mode = mode.clone();
+                                            let mode = mode;
                                             move |_| mode.set(Mode::Editing)
                                         })
                                         .on_delete(move |_| mode.set(Mode::Deleted))

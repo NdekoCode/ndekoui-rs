@@ -1060,15 +1060,15 @@ impl RenderOnce for Chart02 {
         let mode = use_signal(window, cx, || BarMode::Grouped);
         let guide = use_signal(window, cx, || None::<usize>);
         let change_mode = {
-            let guide = guide.clone();
-            let mode = mode.clone();
+            let guide = guide;
+            let mode = mode;
             move |next: BarMode| {
                 guide.set(None);
                 mode.set(next);
             }
         };
         let set_guide = {
-            let guide = guide.clone();
+            let guide = guide;
             move |index: usize| guide.set(Some(index))
         };
         let grouped_walk = WalkOptions {
@@ -1081,18 +1081,18 @@ impl RenderOnce for Chart02 {
         };
         let mut steps = walk_steps(&WALK_GROUPED, set_guide, grouped_walk);
         steps.push(AutoplayStep::new(1000.0, {
-            let change_mode = change_mode.clone();
+            let change_mode = change_mode;
             move || change_mode(BarMode::Stacked)
         }));
         steps.extend(walk_steps(&WALK_STACKED, set_guide, stacked_walk));
         steps.push(AutoplayStep::new(1000.0, {
-            let change_mode = change_mode.clone();
+            let change_mode = change_mode;
             move || change_mode(BarMode::Grouped)
         }));
         steps.push(AutoplayStep::new(1400.0, hold));
         let options = AutoplayOptions::new().loop_after(1800.0).on_reset({
-            let guide = guide.clone();
-            let mode = mode.clone();
+            let guide = guide;
+            let mode = mode;
             move || {
                 mode.set(BarMode::Grouped);
                 guide.set(None);

@@ -272,15 +272,15 @@ impl RenderOnce for ResendButton {
                 timer,
                 {
                     let on_resend = on_resend.clone();
-                    let state = state.clone();
-                    let timer = timer.clone();
+                    let state = state;
+                    let timer = timer;
                     move || {
                         on_resend.call(());
                         state.set(ResendState::Sent);
                         restart(
                             timer,
                             {
-                                let state = state.clone();
+                                let state = state;
                                 move || state.set(ResendState::Idle)
                             },
                             SENT_MS,
@@ -359,8 +359,8 @@ impl RenderOnce for RevokeButton {
         let armed = is_armed();
         let label = revoke_label_of(armed);
         let press = {
-            let is_armed = is_armed.clone();
-            let timer = timer.clone();
+            let is_armed = is_armed;
+            let timer = timer;
             move |_| {
                 if *is_armed.peek() {
                     on_revoke.call(());
@@ -370,7 +370,7 @@ impl RenderOnce for RevokeButton {
                 restart(
                     timer,
                     {
-                        let is_armed = is_armed.clone();
+                        let is_armed = is_armed;
                         move || is_armed.set(false)
                     },
                     REVOKE_ARMED_MS,

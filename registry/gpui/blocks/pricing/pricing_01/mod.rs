@@ -272,7 +272,7 @@ impl RenderOnce for Pricing01 {
         let period: Signal<BillingPeriod> = use_signal(window, cx, || DEFAULT_PERIOD);
         let value = billing_period_text(period());
         let change_period = {
-            let period = period.clone();
+            let period = period;
             move |value: String| {
                 if let Some(value) = billing_period_from_text(&value)
                     && is_billing_period(value)

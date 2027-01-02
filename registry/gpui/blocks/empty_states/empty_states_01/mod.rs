@@ -374,16 +374,16 @@ impl RenderOnce for EmptyStates01 {
         let swap_rows = swap.rows();
         let swap_motion = fade_presence();
         let start_creating = {
-            let is_creating = is_creating.clone();
+            let is_creating = is_creating;
             move |()| is_creating.set(true)
         };
         let cancel_creating = {
-            let is_creating = is_creating.clone();
+            let is_creating = is_creating;
             move |()| is_creating.set(false)
         };
         let create = {
-            let is_creating = is_creating.clone();
-            let projects = projects.clone();
+            let is_creating = is_creating;
+            let projects = projects;
             move |name: String| {
                 let number = *next_id.peek();
                 let id = format!("project-{number}");
@@ -394,7 +394,7 @@ impl RenderOnce for EmptyStates01 {
             }
         };
         let remove = {
-            let projects = projects.clone();
+            let projects = projects;
             move |project_id: String| {
                 projects.with_mut(|current| current.retain(|project| project.id != project_id));
             }
@@ -450,7 +450,7 @@ impl RenderOnce for EmptyStates01 {
                                 parent.child(
                                     Button::new()
                                         .on_click({
-                                            let is_creating = is_creating.clone();
+                                            let is_creating = is_creating;
                                             move |_| is_creating.set(true)
                                         })
                                         .disabled(is_creating())

@@ -305,7 +305,7 @@ impl RenderOnce for AvatarGenerator04 {
                                     .hint(drawn_name().to_string())
                                     .is_chosen(palette().is_none())
                                     .on_pick({
-                                        let palette = palette.clone();
+                                        let palette = palette;
                                         move |_| palette.set(None)
                                     }),
                             )
@@ -315,7 +315,7 @@ impl RenderOnce for AvatarGenerator04 {
                                     .name(choice.name)
                                     .is_chosen(palette() == Some(index))
                                     .on_pick({
-                                        let palette = palette.clone();
+                                        let palette = palette;
                                         move |_| palette.set(Some(index))
                                     })
                             })),

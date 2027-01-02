@@ -268,7 +268,7 @@ impl RenderOnce for PhaseBlock {
                             .aria_expanded(open)
                             .aria_label(open_label_of(phase.title))
                             .on_click({
-                                let open = open.clone();
+                                let open = open;
                                 move |_| is_open.set(!open)
                             })
                             .child(ChevronRightIcon::new().look(chevron_look_of(open))),
@@ -398,7 +398,7 @@ impl RenderOnce for Subtask05 {
                     .role(Role::List)
                     .children(shown.into_iter().map(|phase| {
                         PhaseBlock::new(phase.clone()).key(phase.id).on_change({
-                            let phases = phases.clone();
+                            let phases = phases;
                             move |next: Phase| {
                                 let replaced_phases = replaced(&phases.peek(), &next);
                                 phases.set(replaced_phases);

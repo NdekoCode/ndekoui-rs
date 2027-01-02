@@ -221,14 +221,14 @@ impl RenderOnce for CityMap {
         let is_dragging = city.read().is_dragging();
         let docks = city.read().shown();
         let grab = {
-            let city = city.clone();
+            let city = city;
             move |event: PointerEvent| {
                 let place = event.client_coordinates();
                 city.write().grab(place.x, place.y);
             }
         };
         let drag = {
-            let city = city.clone();
+            let city = city;
             move |event: PointerEvent| {
                 let is_dragging = city.peek().is_dragging();
                 if !is_dragging {
@@ -239,7 +239,7 @@ impl RenderOnce for CityMap {
             }
         };
         let press = {
-            let city = city.clone();
+            let city = city;
             move |event: KeyDownEvent| {
                 let modifiers = event.keystroke.modifiers;
                 let is_browser_zoom = modifiers.control || modifiers.platform;
@@ -260,11 +260,11 @@ impl RenderOnce for CityMap {
             .on_pointer_down(grab)
             .on_pointer_move(drag)
             .on_pointer_up({
-                let city = city.clone();
+                let city = city;
                 move |_| city.write().release()
             })
             .on_pointer_leave({
-                let city = city.clone();
+                let city = city;
                 move |_| city.write().release()
             })
             .on_key_down(press)

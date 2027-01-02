@@ -320,7 +320,7 @@ impl RenderOnce for Sidebar11 {
         let stage = use_signal(window, cx, || Stage::Fresh);
         let is_paid = stage() == Stage::Paid;
         let upgrade = {
-            let stage = stage.clone();
+            let stage = stage;
             move |()| {
                 stage.set(Stage::Paid);
                 toast::success("Halden is now on the Team plan", ToastOptions::new());

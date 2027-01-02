@@ -863,7 +863,7 @@ impl RenderOnce for ScheduledAgent {
         let badge_variant = badge_variant_of(is_paused);
         let is_running = has_running_of(&runs);
         let toggle_pause = {
-            let is_paused = is_paused.clone();
+            let is_paused = is_paused;
             move |_: ClickEvent| {
                 if let Some(on_paused_change) = on_paused_change.clone() {
                     on_paused_change.call(!is_paused);
@@ -1011,7 +1011,7 @@ impl RenderOnce for ScheduledAgent {
                                     .child("Next run"),
                             )
                             .child(Swap::new().swap_key(is_paused.to_string()).content({
-                                let is_paused = is_paused.clone();
+                                let is_paused = is_paused;
                                 move || {
                                     if is_paused {
                                         div().child("Paused").into_any_element()

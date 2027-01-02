@@ -250,7 +250,7 @@ impl RenderOnce for Tour01 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let card_id = {
-            let base = base.clone();
+            let base = base;
             move || {
                 let base = base.peek();
                 format!("{}-card", *base)
@@ -261,9 +261,9 @@ impl RenderOnce for Tour01 {
             format!("{}-start", *base)
         };
         let settle_focus = {
-            let card_id = card_id.clone();
-            let start_id = start_id.clone();
-            let tour = tour.clone();
+            let card_id = card_id;
+            let start_id = start_id;
+            let tour = tour;
             move || {
                 if tour.peek().stop.is_some() {
                     focus_on(&card_id());
@@ -273,39 +273,39 @@ impl RenderOnce for Tour01 {
             }
         };
         let go_on = {
-            let settle_focus = settle_focus.clone();
-            let tour = tour.clone();
+            let settle_focus = settle_focus;
+            let tour = tour;
             move |_: ClickEvent| {
                 tour.write().go_on();
                 settle_focus();
             }
         };
         let go_back = {
-            let settle_focus = settle_focus.clone();
-            let tour = tour.clone();
+            let settle_focus = settle_focus;
+            let tour = tour;
             move |_: ClickEvent| {
                 tour.write().go_back();
                 settle_focus();
             }
         };
         let leave = {
-            let settle_focus = settle_focus.clone();
-            let tour = tour.clone();
+            let settle_focus = settle_focus;
+            let tour = tour;
             move |_: ClickEvent| {
                 tour.write().leave();
                 settle_focus();
             }
         };
         let start = {
-            let settle_focus = settle_focus.clone();
-            let tour = tour.clone();
+            let settle_focus = settle_focus;
+            let tour = tour;
             move |_: ClickEvent| {
                 tour.write().start();
                 settle_focus();
             }
         };
         let press_key = {
-            let tour = tour.clone();
+            let tour = tour;
             move |event: KeyDownEvent| {
                 if tour.peek().stop.is_none() {
                     return;

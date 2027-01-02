@@ -180,7 +180,7 @@ impl RenderOnce for Pagination08 {
                             .href(href_of(previous_page))
                             .aria_label("Go to previous page")
                             .on_click({
-                                let go_to_page = go_to_page.clone();
+                                let go_to_page = go_to_page;
                                 move |event| go_to_page(event, previous_page)
                             })
                             .child(ChevronLeftIcon::new()),
@@ -200,8 +200,8 @@ impl RenderOnce for Pagination08 {
                                 parent.aria_current(text)
                             })
                             .on_click({
-                                let go_to_page = go_to_page.clone();
-                                let page = page.clone();
+                                let go_to_page = go_to_page;
+                                let page = page;
                                 move |event| go_to_page(event, page)
                             })
                             .when(page == current, |parent| {

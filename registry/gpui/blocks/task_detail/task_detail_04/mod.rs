@@ -254,14 +254,14 @@ fn answer(
         author_id: reply.author_id,
     };
     let start_typing = {
-        let timeouts = timeouts.clone();
+        let timeouts = timeouts;
         move || {
             typing.set(Some(shown));
             let arrive = {
                 let reply = reply.clone();
-                let typing = typing.clone();
+                let typing = typing;
                 let typing_id = typing_id.clone();
-                let work = work.clone();
+                let work = work;
                 move || {
                     let arrived = TaskComment {
                         id: typing_id,
@@ -312,21 +312,21 @@ impl RenderOnce for TaskDetail04 {
             }
         };
         let toggle = {
-            let work = work.clone();
+            let work = work;
             move |subtask_id: String| {
                 let next = toggled_subtask(&work.peek(), &subtask_id);
                 work.set(next);
             }
         };
         let add = {
-            let work = work.clone();
+            let work = work;
             move |title: String| {
                 let next = added_subtask(&work.peek(), &title);
                 work.set(next);
             }
         };
         let post = {
-            let typing = typing.clone();
+            let typing = typing;
             move |body: String| {
                 let next = posted_comment(&work.peek(), &body);
                 work.set(next);

@@ -176,7 +176,7 @@ impl RenderOnce for Input51 {
                                         parent.value(value)
                                     })
                                     .on_input({
-                                        let payment = payment.clone();
+                                        let payment = payment;
                                         move |event| payment.change_card_number(event)
                                     })
                                     .placeholder(payment.card_number_placeholder())
@@ -202,11 +202,11 @@ impl RenderOnce for Input51 {
                                         parent.value(value)
                                     })
                                     .on_input({
-                                        let payment = payment.clone();
+                                        let payment = payment;
                                         move |event| payment.change_expiry_date(event)
                                     })
                                     .on_key_down({
-                                        let payment = payment.clone();
+                                        let payment = payment;
                                         move |event| payment.leave_expiry_date(event)
                                     })
                                     .placeholder(payment.expiry_date_placeholder())
@@ -219,7 +219,7 @@ impl RenderOnce for Input51 {
                                     .id(cvc_id)
                                     .when_some(payment.cvc(), |parent, value| parent.value(value))
                                     .on_input({
-                                        let payment = payment.clone();
+                                        let payment = payment;
                                         move |event| payment.change_cvc(event)
                                     })
                                     .on_key_down(move |event| payment.leave_cvc(event))

@@ -204,7 +204,7 @@ impl RenderOnce for Crypto16 {
                             .role(Role::Group)
                             .aria_label("Fee every two hours")
                             .on_mouse_leave({
-                                let shown = shown.clone();
+                                let shown = shown;
                                 move |_| shown.set(NOW)
                             })
                             .children(FEES.into_iter().enumerate().map(|(index, fee)| {
@@ -213,18 +213,18 @@ impl RenderOnce for Crypto16 {
                                     .look(bar_look())
                                     .aria_label(bar_label_of(index))
                                     .on_mouse_enter({
-                                        let index = index.clone();
-                                        let shown = shown.clone();
+                                        let index = index;
+                                        let shown = shown;
                                         move |_| shown.set(index)
                                     })
                                     .on_focus({
-                                        let index = index.clone();
-                                        let shown = shown.clone();
+                                        let index = index;
+                                        let shown = shown;
                                         move |_| shown.set(index)
                                     })
                                     .on_click({
-                                        let index = index.clone();
-                                        let shown = shown.clone();
+                                        let index = index;
+                                        let shown = shown;
                                         move |_| shown.set(index)
                                     })
                                     .child(div().look(cn([
@@ -279,7 +279,7 @@ impl RenderOnce for Crypto16 {
                                     .id(switch_id)
                                     .checked(is_watching())
                                     .on_checked_change({
-                                        let is_watching = is_watching.clone();
+                                        let is_watching = is_watching;
                                         move |next: bool| is_watching.set(next)
                                     }),
                             ),

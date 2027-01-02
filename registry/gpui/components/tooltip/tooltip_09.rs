@@ -392,7 +392,7 @@ impl RenderOnce for DayBar {
         let bar_height = share_of(total, busiest);
         let label = readout_label_of(&day);
         let remember_pointer_type = {
-            let pointer_type = pointer_type.clone();
+            let pointer_type = pointer_type;
             move |event: PointerEvent| {
                 let kind = event.pointer_type();
                 pointer_type.set(kind);
@@ -400,7 +400,7 @@ impl RenderOnce for DayBar {
         };
         let tap_trigger_id = trigger_id.clone();
         let open_on_tap = {
-            let readout = readout.clone();
+            let readout = readout;
             move |_event: ClickEvent| {
                 let is_tap = pointer_type.peek().as_str() == TOUCH;
                 if !is_tap {

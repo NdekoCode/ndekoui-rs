@@ -1351,10 +1351,10 @@ impl RenderOnce for Review04 {
         let decide_hunks = hunks.clone();
         let decide_ids = ids.clone();
         let decide = Callback::new({
-            let hunk_nodes = hunk_nodes.clone();
-            let is_applied = is_applied.clone();
-            let notice = notice.clone();
-            let verdicts = verdicts.clone();
+            let hunk_nodes = hunk_nodes;
+            let is_applied = is_applied;
+            let notice = notice;
+            let verdicts = verdicts;
             move |(hunk_id, verdict): (&'static str, HunkVerdict)| {
                 if is_applied {
                     return;
@@ -1370,10 +1370,10 @@ impl RenderOnce for Review04 {
             }
         });
         let undo = Callback::new({
-            let apply_state = apply_state.clone();
-            let hunk_nodes = hunk_nodes.clone();
-            let notice = notice.clone();
-            let verdicts = verdicts.clone();
+            let apply_state = apply_state;
+            let hunk_nodes = hunk_nodes;
+            let notice = notice;
+            let verdicts = verdicts;
             move |hunk_id: &'static str| {
                 verdicts.write().remove(hunk_id);
                 apply_state.set(MorphState::Idle);
@@ -1382,16 +1382,16 @@ impl RenderOnce for Review04 {
             }
         });
         let focus_on = Callback::new({
-            let current_id = current_id.clone();
+            let current_id = current_id;
             move |hunk_id: &'static str| current_id.set(Some(hunk_id))
         });
         let key_ids = ids.clone();
         let key_streamed = streamed.clone();
         let key_verdicts = current_verdicts.clone();
         let handle_keys = {
-            let current = current.clone();
+            let current = current;
             let decide = decide.clone();
-            let hunk_nodes = hunk_nodes.clone();
+            let hunk_nodes = hunk_nodes;
             move |event: KeyDownEvent| {
                 if !is_shortcut_key(&event) {
                     return;
@@ -1421,21 +1421,21 @@ impl RenderOnce for Review04 {
             }
         };
         let apply = {
-            let apply_state = apply_state.clone();
-            let can_apply = can_apply.clone();
+            let apply_state = apply_state;
+            let can_apply = can_apply;
             let name = name;
-            let notice = notice.clone();
-            let timeouts = timeouts.clone();
+            let notice = notice;
+            let timeouts = timeouts;
             move |_: ClickEvent| {
                 if !can_apply {
                     return;
                 }
                 apply_state.set(MorphState::Busy);
                 let finish = {
-                    let apply_state = apply_state.clone();
-                    let kept_count = kept_count.clone();
+                    let apply_state = apply_state;
+                    let kept_count = kept_count;
                     let name = name;
-                    let notice = notice.clone();
+                    let notice = notice;
                     move || {
                         apply_state.set(MorphState::Done);
                         let changes = count_of(kept_count, "change", None);
@@ -1446,9 +1446,9 @@ impl RenderOnce for Review04 {
             }
         };
         let replay = {
-            let apply_state = apply_state.clone();
-            let current_id = current_id.clone();
-            let notice = notice.clone();
+            let apply_state = apply_state;
+            let current_id = current_id;
+            let notice = notice;
             move |()| {
                 timeouts.clear_all();
                 verdicts.set(HashMap::new());

@@ -427,7 +427,7 @@ impl RenderOnce for Team01 {
         let rows = use_presence_list(window, cx, &visible_entries, key_of, PresenceMode::Sync);
         let entry_rows = rows.rows();
         let return_task = {
-            let open_tasks = open_tasks.clone();
+            let open_tasks = open_tasks;
             move |task: Option<MemberTask>| {
                 let Some(task) = task else {
                     return;
@@ -436,7 +436,7 @@ impl RenderOnce for Team01 {
             }
         };
         let assign_task = use_callback(window, cx, {
-            let members = members.clone();
+            let members = members;
             move |(member_id, task): (&'static str, MemberTask)| {
                 open_tasks.with_mut(|tasks| tasks.retain(|candidate| candidate.id != task.id));
                 let assign = |member: &mut Member| set_task(member, Some(task));
@@ -444,8 +444,8 @@ impl RenderOnce for Team01 {
             }
         });
         let unassign_task = use_callback(window, cx, {
-            let members = members.clone();
-            let return_task = return_task.clone();
+            let members = members;
+            let return_task = return_task;
             move |member_id: &'static str| {
                 let task = task_of_member(&members.peek(), member_id);
                 return_task(task);
@@ -454,28 +454,28 @@ impl RenderOnce for Team01 {
             }
         });
         let change_status = use_callback(window, cx, {
-            let members = members.clone();
+            let members = members;
             move |(member_id, status): (&'static str, StatusId)| {
                 let change = |member: &mut Member| set_status(member, status);
                 members.with_mut(|list| update_member(list, member_id, change));
             }
         });
         let change_estimate = use_callback(window, cx, {
-            let members = members.clone();
+            let members = members;
             move |(member_id, minutes): (&'static str, u32)| {
                 let change = |member: &mut Member| member.estimate_minutes = minutes;
                 members.with_mut(|list| update_member(list, member_id, change));
             }
         });
         let add_time = use_callback(window, cx, {
-            let members = members.clone();
+            let members = members;
             move |(member_id, minutes): (&'static str, u32)| {
                 let add = |member: &mut Member| add_time_to(member, minutes);
                 members.with_mut(|list| update_member(list, member_id, add));
             }
         });
         let change_role = use_callback(window, cx, {
-            let members = members.clone();
+            let members = members;
             move |(member_id, role): (&'static str, RoleName)| {
                 let change = |member: &mut Member| member.role = role;
                 members.with_mut(|list| update_member(list, member_id, change));
@@ -496,7 +496,7 @@ impl RenderOnce for Team01 {
             remove_member,
         };
         let invite = {
-            let invitations = invitations.clone();
+            let invitations = invitations;
             move |(email, role): (String, RoleName)| {
                 let invitation = Invitation {
                     id: format!("invite-{email}"),
@@ -508,7 +508,7 @@ impl RenderOnce for Team01 {
             }
         };
         let resend = {
-            let invitations = invitations.clone();
+            let invitations = invitations;
             move |invitation_id: String| {
                 invitations.with_mut(|list| mark_resent(list, &invitation_id));
             }
@@ -607,7 +607,7 @@ impl RenderOnce for Team01 {
                                             .placeholder("Search people")
                                             .aria_label("Search members and invitations")
                                             .on_value_change({
-                                                let query = query.clone();
+                                                let query = query;
                                                 move |text: String| query.set(text)
                                             }),
                                     ),

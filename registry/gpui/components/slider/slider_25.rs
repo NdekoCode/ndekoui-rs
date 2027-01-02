@@ -95,20 +95,20 @@ impl RenderOnce for AxisSlider {
         let slider_value = slider.slider_value;
         let input_values = slider.input_values;
         let change_slider = {
-            let slider = slider.clone();
+            let slider = slider;
             move |value: Vec<f64>| slider.handle_slider_change(value)
         };
         let offset_text = first_text_of(&input_values());
         let thumb_labels = vec![format!("{name} position")];
         let commit_offset = {
-            let slider = slider.clone();
+            let slider = slider;
             move || {
                 let typed = first_text_of(&input_values());
                 slider.validate_and_update_value(&typed, 0);
             }
         };
         let commit_on_enter = {
-            let commit_offset = commit_offset.clone();
+            let commit_offset = commit_offset;
             move |event: KeyDownEvent| {
                 if html::key_of(&event).to_string() != "Enter" {
                     return;

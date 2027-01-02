@@ -71,7 +71,7 @@ impl RenderOnce for App16 {
             )
             .tabindex(-1)
             .on_key_down({
-                let studio = studio.clone();
+                let studio = studio;
                 move |event: KeyDownEvent| act_on_key(&event, studio)
             })
             .child(TopBar::new(studio))

@@ -136,7 +136,7 @@ impl RenderOnce for MeetingHeader {
             Segment::new("notes", "Summary"),
         ];
         let change = {
-            let store = store.clone();
+            let store = store;
             move |value: String| {
                 let tab = tab_from(&value);
                 act(store, |recorder| recorder.tab = tab);
@@ -192,7 +192,7 @@ impl RenderOnce for MeetingHeader {
                             .placeholder("Untitled meeting")
                             .value(title)
                             .on_input({
-                                let store = store.clone();
+                                let store = store;
                                 move |event| act(store, |recorder| recorder.rename(event.value()))
                             })
                             .on_key_down(move |event| hold_typing(&event)),
@@ -243,7 +243,7 @@ impl RenderOnce for DiscardDialog {
         AlertDialog::new()
             .open(is_open)
             .on_open_change({
-                let store = store.clone();
+                let store = store;
                 move |is_open: bool| act(store, |recorder| recorder.is_discarding = is_open)
             })
             .child(
@@ -289,7 +289,7 @@ impl RenderOnce for App03 {
         let store: Store = use_signal(window, cx, first_recorder);
         let narrow = use_is_narrow(window, cx, SHEETS_BELOW_REM);
         let phase = use_memo(window, cx, {
-            let store = store.clone();
+            let store = store;
             move || store.read().phase
         });
         let is_narrow = narrow.is_narrow();
@@ -298,11 +298,11 @@ impl RenderOnce for App03 {
         let message = store.read().message.clone();
 
         use_cleanup_effect(window, cx, {
-            let store = store.clone();
+            let store = store;
             move || match phase() {
                 Phase::Recording => {
                     let beat = {
-                        let store = store.clone();
+                        let store = store;
                         move || act(store, |recorder| recorder.tick(TICK_SECONDS))
                     };
                     let timer = start_interval(beat, TICK_MS);
@@ -310,7 +310,7 @@ impl RenderOnce for App03 {
                 }
                 Phase::Writing => {
                     let finish = {
-                        let store = store.clone();
+                        let store = store;
                         move || act(store, |recorder| recorder.finish())
                     };
                     let timer = start_timeout(finish, WRITING_MS);
@@ -321,7 +321,7 @@ impl RenderOnce for App03 {
         });
 
         let press = {
-            let store = store.clone();
+            let store = store;
             move |event: KeyDownEvent| {
                 let recorder = store.peek();
                 let is_asking = recorder.is_sharing || recorder.is_discarding;
@@ -336,14 +336,14 @@ impl RenderOnce for App03 {
             }
         };
         let open_list = {
-            let store = store.clone();
+            let store = store;
             move |()| {
                 act(store, |recorder| recorder.is_list_open = true);
                 focus_later("[data-sheet-close=\"meetings\"]");
             }
         };
         let close_list = {
-            let store = store.clone();
+            let store = store;
             move |()| {
                 act(store, |recorder| recorder.is_list_open = false);
                 focus_later("[data-sheet-open=\"meetings\"]");

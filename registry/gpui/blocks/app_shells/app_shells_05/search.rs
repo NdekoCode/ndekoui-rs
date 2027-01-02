@@ -38,7 +38,7 @@ impl RenderOnce for Search {
         CommandDialog::new()
             .open(is_searching)
             .on_open_change({
-                let shell = shell.clone();
+                let shell = shell;
                 move |next: bool| shell.write().is_searching = next
             })
             .title("Search the kitchen")
@@ -59,7 +59,7 @@ impl RenderOnce for Search {
                                     .value(path_text_of(page))
                                     .on_select({
                                         let page = page;
-                                        let shell = shell.clone();
+                                        let shell = shell;
                                         move |_: String| shell.write().open(page.id)
                                     })
                                     .child(icon_of(page.id).draw().into_any_element())
@@ -77,7 +77,7 @@ impl RenderOnce for Search {
                                 CommandItem::new()
                                     .value("Pin or unpin this page")
                                     .on_select({
-                                        let shell = shell.clone();
+                                        let shell = shell;
                                         move |_: String| {
                                             shell.write().toggle_pin(page.id);
                                             shell.write().is_searching = false;

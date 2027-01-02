@@ -316,7 +316,7 @@ impl RenderRoots for PermissionRow {
                                         .aria_label(checkbox_label_of(index, role))
                                         .checked(grants[index][role])
                                         .on_checked_change({
-                                            let index = index.clone();
+                                            let index = index;
                                             let on_change = on_change.clone();
                                             move |is_on: bool| on_change.call((index, role, is_on))
                                         }),
@@ -350,15 +350,15 @@ impl RenderOnce for AuthKit30 {
         let change_count = change_count_of(&grants.read(), &saved.read());
         let has_changes = change_count > 0;
         let change = {
-            let grants = grants.clone();
+            let grants = grants;
             move |(permission, role, is_on): (usize, usize, bool)| {
                 let current = *grants.peek();
                 grants.set(changed(current, permission, role, is_on));
             }
         };
         let save = {
-            let grants = grants.clone();
-            let saved = saved.clone();
+            let grants = grants;
+            let saved = saved;
             move |_: ClickEvent| {
                 let current = *grants.peek();
                 saved.set(current);
@@ -366,7 +366,7 @@ impl RenderOnce for AuthKit30 {
             }
         };
         let discard = {
-            let grants = grants.clone();
+            let grants = grants;
             move |_: ClickEvent| {
                 let before = *saved.peek();
                 grants.set(before);
@@ -386,7 +386,7 @@ impl RenderOnce for AuthKit30 {
                             .segments(segments())
                             .label("Role")
                             .on_value_change({
-                                let picked = picked.clone();
+                                let picked = picked;
                                 move |name: String| picked.set(role_index_of(&name))
                             }),
                     ),

@@ -128,21 +128,21 @@ impl RenderOnce for Button14 {
         let is_saving = use_signal(window, cx, || false);
         let is_live = use_signal(window, cx, || false);
         use_effect(window, cx, {
-            let is_live = is_live.clone();
+            let is_live = is_live;
             move || is_live.set(true)
         });
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let spinner_variants = spinner_variants_of(should_reduce_motion());
         let spinner = use_presence(window, cx, is_saving(), spinner_variants);
         use_cleanup_effect(window, cx, {
-            let is_saving = is_saving.clone();
+            let is_saving = is_saving;
             move || {
                 if !is_saving() {
                     return;
                 }
                 let timeout = start_timeout(
                     {
-                        let is_saving = is_saving.clone();
+                        let is_saving = is_saving;
                         move || is_saving.set(false)
                     },
                     SAVE_DURATION_MS,
@@ -154,7 +154,7 @@ impl RenderOnce for Button14 {
         Button::new()
             .look(Look::new().when_data("disabled", |look| look.opacity(1.0)))
             .on_click({
-                let is_saving = is_saving.clone();
+                let is_saving = is_saving;
                 move |_| is_saving.set(true)
             })
             .disabled(is_saving())

@@ -377,7 +377,7 @@ impl RenderOnce for Search01 {
         let home_look = cn([home_link_look(), focus_ring()]);
         let field_id = input_id.clone();
         let pick_search = use_callback(window, cx, {
-            let session = session.clone();
+            let session = session;
             move |value: String| {
                 return_keyboard_to_field(&field_id);
                 session.act(SearchAction::Typed { value });
@@ -385,7 +385,7 @@ impl RenderOnce for Search01 {
         });
         let shown_field_id = input_id.clone();
         let show_every_type = {
-            let session = session.clone();
+            let session = session;
             move |_| {
                 return_keyboard_to_field(&shown_field_id);
                 session.act(SearchAction::TypePicked {
@@ -394,7 +394,7 @@ impl RenderOnce for Search01 {
             }
         };
         let pick_filter = {
-            let session = session.clone();
+            let session = session;
             move |values: Vec<String>| {
                 let Some(filter) = filter_of(&values) else {
                     return;
@@ -405,8 +405,8 @@ impl RenderOnce for Search01 {
         let opened_list = list_id.clone();
         let active_index = state.active_index;
         let handle_keys = {
-            let has_results = has_results.clone();
-            let session = session.clone();
+            let has_results = has_results;
+            let session = session;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
                 if key == WebKey::ArrowDown {
@@ -487,7 +487,7 @@ impl RenderOnce for Search01 {
                                         ReplayButton::new()
                                             .is_shown(can_replay)
                                             .on_replay({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.restart()
                                             })
                                             .label("Replay"),
@@ -523,7 +523,7 @@ impl RenderOnce for Search01 {
                                                     .placeholder("Search guides, endpoints and errors")
                                                     .value(state.query.clone())
                                                     .on_value_change({
-                                                        let session = session.clone();
+                                                        let session = session;
                                                         move |value: String| {
                                                             session.act(SearchAction::Typed { value })
                                                         }
@@ -679,7 +679,7 @@ impl RenderOnce for Search01 {
                                                         .disabled(is_first_page)
                                                         .focusable_when_disabled(true)
                                                         .on_click({
-                                                            let session = session.clone();
+                                                            let session = session;
                                                             move |_| {
                                                                 session
                                                                     .act(SearchAction::Paged {
@@ -704,8 +704,8 @@ impl RenderOnce for Search01 {
                                                                     |parent, text| parent.aria_current(text),
                                                                 )
                                                                 .on_click({
-                                                                    let page = page.clone();
-                                                                    let session = session.clone();
+                                                                    let page = page;
+                                                                    let session = session;
                                                                     move |_| session.act(SearchAction::Paged { page })
                                                                 })
                                                                 .child(page.to_string())
@@ -720,7 +720,7 @@ impl RenderOnce for Search01 {
                                                         .disabled(is_last_page)
                                                         .focusable_when_disabled(true)
                                                         .on_click({
-                                                            let session = session.clone();
+                                                            let session = session;
                                                             move |_| {
                                                                 session
                                                                     .act(SearchAction::Paged {

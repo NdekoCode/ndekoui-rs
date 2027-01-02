@@ -88,18 +88,18 @@ impl RenderOnce for AgentOps06 {
         ]);
         let selected_id = state.selected_id.clone();
         let act = {
-            let session = session.clone();
+            let session = session;
             move |action: WebhookAction| session.act(action)
         };
         let select = {
-            let session = session.clone();
+            let session = session;
             move |id: String| {
                 session.act(WebhookAction::Selected(id));
                 focus_later("[data-back]");
             }
         };
         let back = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(WebhookAction::Back);
                 let selector = format!("[data-endpoint=\"{selected_id}\"]");
@@ -107,25 +107,25 @@ impl RenderOnce for AgentOps06 {
             }
         };
         let retry = {
-            let session = session.clone();
+            let session = session;
             move |id: &'static str| {
                 session.act(WebhookAction::Retry(id));
                 let retried = {
-                    let session = session.clone();
+                    let session = session;
                     move || session.act(WebhookAction::Retried(id))
                 };
                 timeouts.schedule(retried, u64::from(RETRY_MS));
             }
         };
         let open_form = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(WebhookAction::FormOpened);
                 focus_later("[data-form-first]");
             }
         };
         let close_form = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(WebhookAction::FormClosed);
                 focus_later("[data-add-endpoint]");
@@ -173,7 +173,7 @@ impl RenderOnce for AgentOps06 {
                                         ReplayButton::new()
                                             .is_shown(can_replay)
                                             .on_replay({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.restart()
                                             })
                                             .label("Replay the retry"),

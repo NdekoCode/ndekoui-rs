@@ -143,8 +143,8 @@ impl RenderOnce for Rail {
                         parent.aria_current(text)
                     })
                     .on_click({
-                        let page = page.clone();
-                        let wallet = wallet.clone();
+                        let page = page;
+                        let wallet = wallet;
                         move |_| wallet.write().go_to(page)
                     })
                     .child(icon_of(page).draw().into_any_element())
@@ -200,8 +200,8 @@ impl RenderOnce for BottomBar {
                         parent.aria_current(text)
                     })
                     .on_click({
-                        let page = page.clone();
-                        let wallet = wallet.clone();
+                        let page = page;
+                        let wallet = wallet;
                         move |_| wallet.write().go_to(page)
                     })
                     .child(icon_of(page).draw().into_any_element())

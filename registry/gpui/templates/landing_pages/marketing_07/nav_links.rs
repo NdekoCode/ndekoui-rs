@@ -193,11 +193,11 @@ impl RenderOnce for NavLinks {
                             .href(link.href)
                             .on_click(move |_| follow_section(link.href))
                             .on_pointer_enter({
-                                let highlight = highlight.clone();
+                                let highlight = highlight;
                                 move |_| highlight(link.id)
                             })
                             .on_focus({
-                                let highlight = highlight.clone();
+                                let highlight = highlight;
                                 move |_| highlight(link.id)
                             })
                             .on_blur(move |_| hovered.set(None))

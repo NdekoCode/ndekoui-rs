@@ -582,11 +582,11 @@ impl RenderOnce for Notification26 {
         let state = use_signal(window, cx, || InviteState::Pending);
         let timer = use_hook(window, cx, || CopyValue::new(None::<Task>));
         use_drop(window, cx, {
-            let timer = timer.clone();
+            let timer = timer;
             move || stop(timer)
         });
         let accept = {
-            let state = state.clone();
+            let state = state;
             move |_: ()| {
                 let is_pending = *state.peek() == InviteState::Pending;
                 if !is_pending {
@@ -598,11 +598,11 @@ impl RenderOnce for Notification26 {
             }
         };
         let decline = {
-            let state = state.clone();
+            let state = state;
             move |_: ()| state.set(InviteState::Declined)
         };
         let undo = {
-            let state = state.clone();
+            let state = state;
             move |_: ()| state.set(InviteState::Pending)
         };
         let answer = answer_of(state());

@@ -106,7 +106,7 @@ impl RenderOnce for Auth04 {
         let is_code = state.step == AuthStep::Code;
         let is_workspace = state.step == AuthStep::Workspace;
         let after_of = {
-            let session = session.clone();
+            let session = session;
             move |action: AuthAction| {
                 let current = session.state();
                 reducer(&current, &action)
@@ -114,7 +114,7 @@ impl RenderOnce for Auth04 {
         };
 
         let act_and_land = {
-            let session = session.clone();
+            let session = session;
             move |action: AuthAction| {
                 session.act(action);
                 focus_later(HEADING);
@@ -122,10 +122,10 @@ impl RenderOnce for Auth04 {
         };
 
         let request_code = {
-            let act_and_land = act_and_land.clone();
-            let after_of = after_of.clone();
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let act_and_land = act_and_land;
+            let after_of = after_of;
+            let session = session;
+            let timeouts = timeouts;
             move |_: ()| {
                 let after = after_of(AuthAction::CodeRequested);
                 session.act(AuthAction::CodeRequested);
@@ -134,7 +134,7 @@ impl RenderOnce for Auth04 {
                     return;
                 }
                 let sent = {
-                    let act_and_land = act_and_land.clone();
+                    let act_and_land = act_and_land;
                     move || act_and_land(AuthAction::CodeSent)
                 };
                 timeouts.schedule(sent, SEND_MS);
@@ -142,13 +142,13 @@ impl RenderOnce for Auth04 {
         };
 
         let press_provider = {
-            let act_and_land = act_and_land.clone();
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let act_and_land = act_and_land;
+            let session = session;
+            let timeouts = timeouts;
             move |id: ProviderId| {
                 session.act(AuthAction::ProviderPressed { id });
                 let returned = {
-                    let act_and_land = act_and_land.clone();
+                    let act_and_land = act_and_land;
                     move || act_and_land(AuthAction::ProviderReturned { id })
                 };
                 timeouts.schedule(returned, PROVIDER_MS);
@@ -156,9 +156,9 @@ impl RenderOnce for Auth04 {
         };
 
         let submit_code = {
-            let after_of = after_of.clone();
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let after_of = after_of;
+            let session = session;
+            let timeouts = timeouts;
             move |_: ()| {
                 let after = after_of(AuthAction::CodeSubmitted);
                 session.act(AuthAction::CodeSubmitted);
@@ -169,7 +169,7 @@ impl RenderOnce for Auth04 {
                 let checked = reducer(&after, &AuthAction::CodeChecked);
                 let is_in = checked.step == AuthStep::Workspace;
                 let check = {
-                    let session = session.clone();
+                    let session = session;
                     move || {
                         session.act(AuthAction::CodeChecked);
                         let target = checked_target_of(is_in);
@@ -181,12 +181,12 @@ impl RenderOnce for Auth04 {
         };
 
         let resend = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |_: ()| {
                 session.act(AuthAction::ResendPressed);
                 let faded = {
-                    let session = session.clone();
+                    let session = session;
                     move || session.act(AuthAction::ResendFaded)
                 };
                 timeouts.schedule(faded, RESENT_MS);
@@ -194,8 +194,8 @@ impl RenderOnce for Auth04 {
         };
 
         let restart_sign_in = {
-            let act_and_land = act_and_land.clone();
-            let timeouts = timeouts.clone();
+            let act_and_land = act_and_land;
+            let timeouts = timeouts;
             move |_: ()| {
                 timeouts.clear_all();
                 act_and_land(AuthAction::Restarted);
@@ -203,11 +203,11 @@ impl RenderOnce for Auth04 {
         };
 
         let open_when_ready = {
-            let act_and_land = act_and_land.clone();
-            let timeouts = timeouts.clone();
+            let act_and_land = act_and_land;
+            let timeouts = timeouts;
             move || {
                 let open = {
-                    let act_and_land = act_and_land.clone();
+                    let act_and_land = act_and_land;
                     move || act_and_land(AuthAction::Opened)
                 };
                 timeouts.schedule(open, OPEN_MS);
@@ -215,8 +215,8 @@ impl RenderOnce for Auth04 {
         };
 
         let pick = {
-            let act_and_land = act_and_land.clone();
-            let open_when_ready = open_when_ready.clone();
+            let act_and_land = act_and_land;
+            let open_when_ready = open_when_ready;
             move |id: String| {
                 act_and_land(AuthAction::WorkspacePicked { id });
                 open_when_ready();
@@ -224,7 +224,7 @@ impl RenderOnce for Auth04 {
         };
 
         let toggle_create = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 let was_open = session.state().is_creating;
                 session.act(AuthAction::CreateToggled);
@@ -234,7 +234,7 @@ impl RenderOnce for Auth04 {
         };
 
         let create = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 let after = after_of(AuthAction::CreateSubmitted);
                 session.act(AuthAction::CreateSubmitted);
@@ -251,7 +251,7 @@ impl RenderOnce for Auth04 {
         let switch_workspace = move |_: ()| act_and_land(AuthAction::SwitchPressed);
 
         let replay = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 timeouts.clear_all();
                 session.restart();
@@ -282,11 +282,11 @@ impl RenderOnce for Auth04 {
                                                 parent.pressed(pressed)
                                             })
                                             .on_action({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |action: AuthAction| session.act(action)
                                             })
-                                            .on_request(request_code.clone())
-                                            .on_provider(press_provider.clone()),
+                                            .on_request(request_code)
+                                            .on_provider(press_provider),
                                     )
                                 })
                                 .when(is_code, |parent| {
@@ -296,12 +296,12 @@ impl RenderOnce for Auth04 {
                                                 parent.pressed(pressed)
                                             })
                                             .on_action({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |action: AuthAction| session.act(action)
                                             })
-                                            .on_submit(submit_code.clone())
-                                            .on_resend(resend.clone())
-                                            .on_restart(restart_sign_in.clone()),
+                                            .on_submit(submit_code)
+                                            .on_resend(resend)
+                                            .on_restart(restart_sign_in),
                                     )
                                 })
                                 .when(is_workspace, |parent| {
@@ -311,13 +311,13 @@ impl RenderOnce for Auth04 {
                                                 parent.pressed(pressed)
                                             })
                                             .on_action({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |action: AuthAction| session.act(action)
                                             })
-                                            .on_pick(pick.clone())
-                                            .on_toggle_create(toggle_create.clone())
-                                            .on_create(create.clone())
-                                            .on_restart(restart_sign_in.clone()),
+                                            .on_pick(pick)
+                                            .on_toggle_create(toggle_create)
+                                            .on_create(create)
+                                            .on_restart(restart_sign_in),
                                     )
                                 })
                                 .when_some(opening.clone(), |parent, workspace| {
@@ -327,8 +327,8 @@ impl RenderOnce for Auth04 {
                                     parent.child(
                                         DoneStep::new(workspace, marks)
                                             .account(state.account.clone())
-                                            .on_switch(switch_workspace.clone())
-                                            .on_restart(restart_sign_in.clone()),
+                                            .on_switch(switch_workspace)
+                                            .on_restart(restart_sign_in),
                                     )
                                 })
                         })

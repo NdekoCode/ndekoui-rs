@@ -122,7 +122,7 @@ impl RenderOnce for Signature04 {
         let toggle_prefix = prefix.clone();
         let place_prefix = prefix.clone();
         let toggle = {
-            let placed = placed.clone();
+            let placed = placed;
             move |index: usize| {
                 let placed = placed;
                 let mut next = *placed.peek();
@@ -135,7 +135,7 @@ impl RenderOnce for Signature04 {
             }
         };
         let go_next = {
-            let placed = placed.clone();
+            let placed = placed;
             move |_| {
                 let open = next_open_of(&placed.peek());
                 if let Some(index) = open {
@@ -144,8 +144,8 @@ impl RenderOnce for Signature04 {
             }
         };
         let restart = {
-            let is_done = is_done.clone();
-            let placed = placed.clone();
+            let is_done = is_done;
+            let placed = placed;
             move |_| {
                 placed.set([false; PLACE_COUNT]);
                 is_done.set(false);
@@ -220,7 +220,7 @@ impl RenderOnce for Signature04 {
                             .disabled(is_done())
                             .aria_expanded(is_editing())
                             .on_click({
-                                let is_editing = is_editing.clone();
+                                let is_editing = is_editing;
                                 move |_| is_editing.toggle()
                             })
                             .child(PencilIcon::new())
@@ -238,7 +238,7 @@ impl RenderOnce for Signature04 {
                                 .weight(2.5)
                                 .strokes(initials())
                                 .on_strokes_change({
-                                    let initials = initials.clone();
+                                    let initials = initials;
                                     move |next| initials.set(next)
                                 }),
                         )
@@ -315,7 +315,7 @@ impl RenderOnce for Signature04 {
                                             .on_click({
                                                 let toggle = toggle.clone();
                                                 {
-                                                    let index = index.clone();
+                                                    let index = index;
                                                     move |_| toggle(index)
                                                 }
                                             })

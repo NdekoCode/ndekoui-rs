@@ -101,10 +101,10 @@ impl RenderOnce for AuthKit17 {
         let error = use_signal(window, cx, || None::<String>);
         let is_checking = use_signal(window, cx, || false);
         let finish = {
-            let code = code.clone();
-            let error = error.clone();
-            let is_checking = is_checking.clone();
-            let step = step.clone();
+            let code = code;
+            let error = error;
+            let is_checking = is_checking;
+            let step = step;
             move || {
                 is_checking.set(false);
                 let problem = code_problem_of(&code.peek());
@@ -119,7 +119,7 @@ impl RenderOnce for AuthKit17 {
             window,
             cx,
             {
-                let is_checking = is_checking.clone();
+                let is_checking = is_checking;
                 move || *is_checking.read()
             },
             CHECK_MS,
@@ -127,17 +127,17 @@ impl RenderOnce for AuthKit17 {
         );
 
         let change_code = {
-            let code = code.clone();
-            let error = error.clone();
+            let code = code;
+            let error = error;
             move |text: String| {
                 code.set(text);
                 error.set(None);
             }
         };
         let submit = {
-            let code = code.clone();
-            let error = error.clone();
-            let is_checking = is_checking.clone();
+            let code = code;
+            let error = error;
+            let is_checking = is_checking;
             move |_: FormEvent| {
                 prevent_default();
                 let is_short = code.peek().len() < CODE_LENGTH;
@@ -149,9 +149,9 @@ impl RenderOnce for AuthKit17 {
             }
         };
         let start_over = {
-            let code = code.clone();
-            let error = error.clone();
-            let step = step.clone();
+            let code = code;
+            let error = error;
+            let step = step;
             move |_: ()| {
                 code.set(String::new());
                 error.set(None);
@@ -162,7 +162,7 @@ impl RenderOnce for AuthKit17 {
 
         let current = step();
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || {
                 match current {
                 Step::Code => {
@@ -201,7 +201,7 @@ impl RenderOnce for AuthKit17 {
                         )
                         .child(
                             control::form(
-                                submit.clone(),
+                                submit,
                                 div()
                                     .look(Look::new().flex().flex_col().gap_4())
                                     .child(
@@ -227,9 +227,9 @@ impl RenderOnce for AuthKit17 {
                                                     )
                                                     .autocomplete("off")
                                                     .read_only(is_checking())
-                                                    .on_value_change(change_code.clone())
+                                                    .on_value_change(change_code)
                                                     .on_value_complete({
-                                                        let is_checking = is_checking.clone();
+                                                        let is_checking = is_checking;
                                                         move |_: String| is_checking.set(true)
                                                     })
                                                     .children(
@@ -330,7 +330,7 @@ impl RenderOnce for AuthKit17 {
                                         .r#type("button")
                                         .size(ButtonSize::Lg)
                                         .on_click({
-                                            let step = step.clone();
+                                            let step = step;
                                             move |_| step.set(Step::Allowed)
                                         })
                                         .child("Allow this device"),
@@ -338,7 +338,7 @@ impl RenderOnce for AuthKit17 {
                                 .child(
                                     StepAction::new()
                                         .on_action({
-                                            let step = step.clone();
+                                            let step = step;
                                             move |_| step.set(Step::Refused)
                                         })
                                         .child("It is not mine"),
@@ -350,7 +350,7 @@ impl RenderOnce for AuthKit17 {
                     DoneStep::new()
                         .title("Look at your TV")
                         .action("Connect another device")
-                        .on_action(start_over.clone())
+                        .on_action(start_over)
                         .child(
                             "It is signed in. You can disconnect it from your account at any time.",
                         )
@@ -377,7 +377,7 @@ impl RenderOnce for AuthKit17 {
                         )
                         .child(
                             StepAction::new()
-                                .on_action(start_over.clone())
+                                .on_action(start_over)
                                 .child("Enter another code"),
                         )
                         .into_any_element()

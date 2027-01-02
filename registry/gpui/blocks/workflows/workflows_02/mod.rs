@@ -169,21 +169,21 @@ impl RenderOnce for Workflows02 {
         let hint_id = use_id(window, cx);
         let round = use_signal(window, cx, || 0_u32);
         let phase = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || {
                 let state = session.state();
                 phase_of(&state)
             }
         });
         let refused_id = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || {
                 let state = session.state();
                 state.refused.map(|refused| refused.id)
             }
         });
         let is_on_screen = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || session.is_in_view() && is_visible()
         });
         let state = session.state();
@@ -203,8 +203,8 @@ impl RenderOnce for Workflows02 {
         let canvas_label = format!("Canvas of {PIPELINE_NAME}");
 
         use_cleanup_effect(window, cx, {
-            let is_on_screen = is_on_screen.clone();
-            let session = session.clone();
+            let is_on_screen = is_on_screen;
+            let session = session;
             move || {
                 let Some(current) = phase() else {
                     return;
@@ -214,7 +214,7 @@ impl RenderOnce for Workflows02 {
                 }
                 let token = current.token;
                 let end = {
-                    let session = session.clone();
+                    let session = session;
                     move || session.act(GraphAction::PhaseEnded { token })
                 };
                 let timer = start_timeout(end, current.ms);
@@ -222,7 +222,7 @@ impl RenderOnce for Workflows02 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || {
                 let Some(id) = refused_id() else {
                     return;
@@ -231,7 +231,7 @@ impl RenderOnce for Workflows02 {
                     return;
                 }
                 let clear = {
-                    let session = session.clone();
+                    let session = session;
                     move || session.act(GraphAction::RefusalCleared { id })
                 };
                 let timer = start_timeout(clear, REFUSAL_MS);
@@ -339,8 +339,8 @@ impl RenderOnce for Workflows02 {
                                             ReplayButton::new()
                                                 .is_shown(can_replay)
                                                 .on_replay({
-                                                    let round = round.clone();
-                                                    let session = session.clone();
+                                                    let round = round;
+                                                    let session = session;
                                                     move |_| {
                                                         session.restart();
                                                         let next = round() + 1;
@@ -359,7 +359,7 @@ impl RenderOnce for Workflows02 {
                                                     PlayIcon::new().into_any_element()
                                                 })
                                                 .on_click({
-                                                    let session = session.clone();
+                                                    let session = session;
                                                     move |_| session.act(GraphAction::Ran)
                                                 }),
                                         ),
@@ -392,11 +392,11 @@ impl RenderOnce for Workflows02 {
                                             parent.pressed(pressed)
                                         })
                                         .on_action({
-                                            let session = session.clone();
+                                            let session = session;
                                             move |action: GraphAction| session.act(action)
                                         })
                                         .on_run({
-                                            let session = session.clone();
+                                            let session = session;
                                             move |_| session.act(GraphAction::Ran)
                                         })
                                         .roots(window, cx)

@@ -173,9 +173,9 @@ impl RenderOnce for Marketing06 {
         let message = spoken_unless(is_autoplaying, &state.spoken).to_string();
         let search_id = format!("{base_id}-search");
         use_effect(window, cx, {
-            let active_id = active_id.clone();
-            let reading = reading.clone();
-            let session = session.clone();
+            let active_id = active_id;
+            let reading = reading;
+            let session = session;
             move || {
                 stop_script(reading);
                 let running = follow_reading(session, active_id);
@@ -197,7 +197,7 @@ impl RenderOnce for Marketing06 {
             },
         );
         use_reactive_effect(window, cx, (state.is_command_copied,), {
-            let session = session.clone();
+            let session = session;
             move |(is_copied,)| {
                 command_timer.clear_all();
                 if !is_copied {
@@ -205,7 +205,7 @@ impl RenderOnce for Marketing06 {
                 }
                 command_timer.schedule(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(DocsAction::CommandReset)
                     },
                     COPIED_FOR_MS,
@@ -214,8 +214,8 @@ impl RenderOnce for Marketing06 {
         });
         let start_reading = move || focus_later("[data-frame]");
         let open_page = {
-            let session = session.clone();
-            let start_reading = start_reading.clone();
+            let session = session;
+            let start_reading = start_reading;
             move |page_id: PageId| {
                 let route = Route::Page(page_id);
                 session.act(DocsAction::Opened {
@@ -226,8 +226,8 @@ impl RenderOnce for Marketing06 {
             }
         };
         let open_home = {
-            let session = session.clone();
-            let start_reading = start_reading.clone();
+            let session = session;
+            let start_reading = start_reading;
             move |()| {
                 session.act(DocsAction::Opened {
                     route: Route::Home,
@@ -237,7 +237,7 @@ impl RenderOnce for Marketing06 {
             }
         };
         let open_result = {
-            let session = session.clone();
+            let session = session;
             move |result: SearchResult| {
                 let route = Route::Page(result.entry.page_id);
                 let heading = result.entry.heading_id;
@@ -246,8 +246,8 @@ impl RenderOnce for Marketing06 {
             }
         };
         let open_first_result = {
-            let open_result = open_result.clone();
-            let session = session.clone();
+            let open_result = open_result;
+            let session = session;
             move |()| {
                 let typed = session.state().query;
                 let results = search_of(&typed);
@@ -258,11 +258,11 @@ impl RenderOnce for Marketing06 {
             }
         };
         let search = {
-            let session = session.clone();
+            let session = session;
             move |query: String| session.act(DocsAction::Searched { query })
         };
         let yield_to_wheel = {
-            let session = session.clone();
+            let session = session;
             move |_: ScrollEvent| {
                 if session.is_autoplaying() {
                     session.take_over();
@@ -274,12 +274,12 @@ impl RenderOnce for Marketing06 {
             scroll_frame_to(Some(heading_id), behavior, true);
         };
         let copy_command = use_callback(window, cx, {
-            let session = session.clone();
+            let session = session;
             move |()| {
                 let manager = session.state().manager;
                 let command = init_command_of(manager);
                 spawn({
-                    let session = session.clone();
+                    let session = session;
                     async move {
                         let is_copied = write_text(command).await;
                         if !is_copied {
@@ -291,29 +291,29 @@ impl RenderOnce for Marketing06 {
             }
         });
         let pick_manager = use_callback(window, cx, {
-            let session = session.clone();
+            let session = session;
             move |manager: Manager| session.act(DocsAction::ManagerPicked { manager })
         });
         let pick_tab = use_callback(window, cx, {
-            let session = session.clone();
+            let session = session;
             move |tab: InstallTab| session.act(DocsAction::TabPicked { tab })
         });
         let open_sheet = {
-            let session = session.clone();
+            let session = session;
             move |()| {
                 session.act(DocsAction::Nav { is_open: true });
                 focus_later("[data-docs-search]");
             }
         };
         let close_sheet = {
-            let session = session.clone();
+            let session = session;
             move |()| {
                 session.act(DocsAction::Nav { is_open: false });
                 focus_later("[data-sheet-trigger]");
             }
         };
         let replay = {
-            let session = session.clone();
+            let session = session;
             move |()| {
                 scroll_frame_to(None, "auto", false);
                 session.restart();

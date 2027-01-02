@@ -76,7 +76,7 @@ impl RenderOnce for Pricing02 {
         let seats_value = f64::from(current_seats);
         let total_value = f64::from(total);
         let add_seat = {
-            let seats = seats.clone();
+            let seats = seats;
             move |_| seats.with_mut(|value| *value = more_seats_of(*value))
         };
         let remove_seat = move |_| seats.with_mut(|value| *value = fewer_seats_of(*value));

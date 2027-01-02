@@ -280,7 +280,7 @@ impl Schedule {
         let timer = self.timer;
         let started = start_timeout(
             {
-                let timer = timer.clone();
+                let timer = timer;
                 move || {
                     timer.set(None);
                     task();
@@ -344,14 +344,14 @@ impl RenderOnce for NameField {
             let saved = trimmed.clone();
             let name = saved_name;
             let finish_saving = {
-                let save_state = save_state.clone();
-                let schedule = schedule.clone();
+                let save_state = save_state;
+                let schedule = schedule;
                 move || {
                     name.set(saved);
                     save_state.set(SaveState::Saved);
                     schedule.run(
                         {
-                            let save_state = save_state.clone();
+                            let save_state = save_state;
                             move || save_state.set(SaveState::Idle)
                         },
                         SAVED_RESET_MS,
@@ -388,7 +388,7 @@ impl RenderOnce for NameField {
                                 .variant(ButtonVariant::Outline)
                                 .disabled(is_save_disabled)
                                 .child(Swap::new().swap_key(save_key_of(state)).content({
-                                    let state = state.clone();
+                                    let state = state;
                                     move || save_glyph_of(state)
                                 }))
                                 .child(div().child(save_label_of(state))),
@@ -696,8 +696,8 @@ impl RenderRoots for HoldButton {
         let is_filled = filled_of(hold_state() == HoldState::Holding);
         let fill_look = cn([hold_layer_look(), hold_fill_of(should_reduce_motion())]);
         let start_hold = {
-            let hold_state = hold_state.clone();
-            let schedule = schedule.clone();
+            let hold_state = hold_state;
+            let schedule = schedule;
             move || {
                 if *hold_state.peek() != HoldState::Idle {
                     return;
@@ -705,7 +705,7 @@ impl RenderRoots for HoldButton {
                 hold_state.set(HoldState::Holding);
                 schedule.run(
                     {
-                        let hold_state = hold_state.clone();
+                        let hold_state = hold_state;
                         move || hold_state.set(HoldState::Archived)
                     },
                     HOLD_DURATION_MS,
@@ -720,7 +720,7 @@ impl RenderRoots for HoldButton {
             hold_state.set(HoldState::Idle);
         };
         let press_pointer = {
-            let start_hold = start_hold.clone();
+            let start_hold = start_hold;
             move |event: PointerEvent| {
                 let pressed = event.trigger_button();
                 let is_main_button = pressed == Some(MouseButton::Left);
@@ -740,7 +740,7 @@ impl RenderRoots for HoldButton {
             }
         };
         let release_key = {
-            let cancel_hold = cancel_hold.clone();
+            let cancel_hold = cancel_hold;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 if is_hold_key(&key) {
@@ -757,15 +757,15 @@ impl RenderRoots for HoldButton {
                     .data("filled=true", is_filled.is_some())
                     .on_pointer_down(press_pointer)
                     .on_pointer_up({
-                        let cancel_hold = cancel_hold.clone();
+                        let cancel_hold = cancel_hold;
                         move |_| cancel_hold()
                     })
                     .on_pointer_leave({
-                        let cancel_hold = cancel_hold.clone();
+                        let cancel_hold = cancel_hold;
                         move |_| cancel_hold()
                     })
                     .on_pointer_cancel({
-                        let cancel_hold = cancel_hold.clone();
+                        let cancel_hold = cancel_hold;
                         move |_| cancel_hold()
                     })
                     .on_key_down(press_key)

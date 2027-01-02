@@ -218,8 +218,8 @@ impl RenderOnce for Crypto03 {
         use_work(window, cx, is_loading, LOAD_MS, move || {});
 
         let clear = {
-            let hides_small = hides_small.clone();
-            let search = search.clone();
+            let hides_small = hides_small;
+            let search = search;
             move |_| {
                 search.set(String::new());
                 hides_small.set(false);
@@ -237,7 +237,7 @@ impl RenderOnce for Crypto03 {
                     .aria_label("Refresh the balances")
                     .disabled(is_loading())
                     .on_click({
-                        let is_loading = is_loading.clone();
+                        let is_loading = is_loading;
                         move |_| is_loading.set(true)
                     })
                     .child(RefreshCwIcon::new().look(Look::new().size_4()))

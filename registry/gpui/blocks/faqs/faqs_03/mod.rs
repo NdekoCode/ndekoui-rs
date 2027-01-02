@@ -156,11 +156,11 @@ impl RenderOnce for Faqs03 {
         let is_clear_pressed = pressed == Some("clear");
         let is_clear_search_pressed = pressed == Some("clear-search");
         let copied_memo = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || session.state().copied_id
         });
         use_reactive_effect(window, cx, (linked_from_address,), {
-            let session = session.clone();
+            let session = session;
             move |(linked,)| {
                 let Some(id) = linked else {
                     return;
@@ -182,7 +182,7 @@ impl RenderOnce for Faqs03 {
             },
         );
         use_cleanup_effect(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || {
                 let copied = copied_memo();
                 if copied.is_none() {
@@ -190,7 +190,7 @@ impl RenderOnce for Faqs03 {
                 }
                 let timer = start_timeout(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(FaqAction::CopyCleared)
                     },
                     COPIED_MS,
@@ -200,10 +200,10 @@ impl RenderOnce for Faqs03 {
         });
 
         let copy_link = {
-            let session = session.clone();
+            let session = session;
             move |question_id: &'static str| {
                 spawn({
-                    let session = session.clone();
+                    let session = session;
                     async move {
                         let Some(link) = link_of(question_id).await else {
                             return;
@@ -280,13 +280,13 @@ impl RenderOnce for Faqs03 {
                                             .list_id(list_id.clone())
                                             .is_clear_pressed(is_clear_pressed)
                                             .on_type({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |value: String| {
                                                     session.act(FaqAction::Typed { value })
                                                 }
                                             })
                                             .on_clear({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.act(FaqAction::Cleared)
                                             }),
                                     )
@@ -297,7 +297,7 @@ impl RenderOnce for Faqs03 {
                                                 parent.pressed(pressed)
                                             })
                                             .on_pick({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |topic: &'static str| {
                                                     session.act(FaqAction::TopicPicked { topic })
                                                 }
@@ -312,7 +312,7 @@ impl RenderOnce for Faqs03 {
                                         Accordion::new()
                                             .value(state.open_ids.clone())
                                             .on_value_change({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |ids: Vec<String>| {
                                                     session.act(FaqAction::Opened { ids })
                                                 }
@@ -358,11 +358,11 @@ impl RenderOnce for Faqs03 {
                                                     .is_in_other_topics(is_in_other_topics)
                                                     .is_clear_pressed(is_clear_search_pressed)
                                                     .on_clear({
-                                                        let session = session.clone();
+                                                        let session = session;
                                                         move |_| session.act(FaqAction::Cleared)
                                                     })
                                                     .on_all_topics({
-                                                        let session = session.clone();
+                                                        let session = session;
                                                         move |_| {
                                                             session.act(FaqAction::TopicPicked {
                                                                 topic: ALL_TOPICS,
@@ -405,7 +405,7 @@ impl RenderOnce for Faqs03 {
                                                 ReplayButton::new()
                                                     .is_shown(can_replay)
                                                     .on_replay({
-                                                        let session = session.clone();
+                                                        let session = session;
                                                         move |_| session.restart()
                                                     })
                                                     .label("Replay"),

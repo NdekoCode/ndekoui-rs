@@ -133,13 +133,13 @@ pub fn use_live_board(
 ) -> Signal<Board> {
     let board = use_signal(window, cx, Board::new);
     use_cleanup_effect(window, cx, {
-        let board = board.clone();
+        let board = board;
         move || {
             if !is_running() {
                 return;
             }
             let tick = {
-                let board = board.clone();
+                let board = board;
                 move || board.write().tick()
             };
             let timer = start_interval(tick, TICK_MS);

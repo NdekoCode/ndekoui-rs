@@ -349,16 +349,16 @@ impl RenderOnce for AuthKit41 {
         let shown = shown_of(&search.read(), &kind.read(), &actor.read());
         let shown_count = shown.len();
         let change_actor = {
-            let actor = actor.clone();
+            let actor = actor;
             move |value: Option<String>| {
                 let next = value.unwrap_or_else(|| ALL.to_string());
                 actor.set(next);
             }
         };
         let clear = {
-            let actor = actor.clone();
-            let kind = kind.clone();
-            let search = search.clone();
+            let actor = actor;
+            let kind = kind;
+            let search = search;
             move |_: ClickEvent| {
                 search.set(String::new());
                 kind.set(ALL.to_string());
@@ -517,7 +517,7 @@ impl RenderOnce for AuthKit41 {
                                             .key(event.id)
                                             .is_open(open() == Some(event.id))
                                             .on_toggle({
-                                                let open = open.clone();
+                                                let open = open;
                                                 move |_: ()| {
                                                     let next = toggled(*open.peek(), event.id);
                                                     open.set(next);

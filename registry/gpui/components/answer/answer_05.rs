@@ -1953,12 +1953,12 @@ impl RenderOnce for Answer05 {
         );
         let stage_rows = stage_list.rows();
         let run_again = use_callback(window, cx, {
-            let active_tab_id = active_tab_id.clone();
-            let count = count.clone();
+            let active_tab_id = active_tab_id;
+            let count = count;
             let restart_pair = restart_pair.clone();
             let restart_trio = restart_trio.clone();
-            let round = round.clone();
-            let vote = vote.clone();
+            let round = round;
+            let vote = vote;
             move |()| {
                 *round.write() += 1;
                 vote.set(None);
@@ -1969,9 +1969,9 @@ impl RenderOnce for Answer05 {
         });
         let vote_contenders = contenders.clone();
         let on_vote = use_callback(window, cx, {
-            let standings = standings.clone();
-            let vote = vote.clone();
-            let voted_rounds = voted_rounds.clone();
+            let standings = standings;
+            let vote = vote;
+            let voted_rounds = voted_rounds;
             move |next: ArenaVote| {
                 if !can_vote {
                     return;
@@ -1983,9 +1983,9 @@ impl RenderOnce for Answer05 {
             }
         });
         let change_count = {
-            let active_tab_id = active_tab_id.clone();
-            let standings = standings.clone();
-            let voted_rounds = voted_rounds.clone();
+            let active_tab_id = active_tab_id;
+            let standings = standings;
+            let voted_rounds = voted_rounds;
             move |value: String| {
                 let next = count_from(&value);
                 count.set(next);

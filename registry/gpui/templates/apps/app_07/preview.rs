@@ -98,7 +98,7 @@ impl RenderOnce for Actions {
                     .variant(ButtonVariant::Outline)
                     .size(ButtonSize::Sm)
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| {
                             act(store, |cabinet| cabinet.is_preview_open = false);
                             start_renaming(store);
@@ -118,7 +118,7 @@ impl RenderOnce for Actions {
                     .aria_label("Star")
                     .aria_pressed(item.is_starred)
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| act(store, |cabinet| cabinet.toggle_star(id))
                     })
                     .child(StarIcon::new()),
@@ -129,7 +129,7 @@ impl RenderOnce for Actions {
                     .size(ButtonSize::IconSm)
                     .aria_label("Move to folder")
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| act(store, |cabinet| cabinet.start_moving())
                     })
                     .child(FoldersIcon::new()),

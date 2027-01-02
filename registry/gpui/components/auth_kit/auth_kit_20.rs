@@ -87,14 +87,14 @@ impl RenderOnce for AuthKit20 {
         let is_restored = current == Session::Restored;
         let is_locked = !is_restored;
         let finish = {
-            let session = session.clone();
+            let session = session;
             move || session.set(Session::Restored)
         };
         use_after(
             window,
             cx,
             {
-                let session = session.clone();
+                let session = session;
                 move || session() == Session::Working
             },
             WORK_MS,
@@ -102,17 +102,17 @@ impl RenderOnce for AuthKit20 {
         );
 
         let change_password = {
-            let error = error.clone();
-            let password = password.clone();
+            let error = error;
+            let password = password;
             move |text: String| {
                 password.set(text);
                 error.set(None);
             }
         };
         let submit = {
-            let error = error.clone();
-            let password = password.clone();
-            let session = session.clone();
+            let error = error;
+            let password = password;
+            let session = session;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = password_problem_of(&password.peek());
@@ -124,8 +124,8 @@ impl RenderOnce for AuthKit20 {
             }
         };
         let expire = {
-            let password = password.clone();
-            let round = round.clone();
+            let password = password;
+            let round = round;
             move |_: ClickEvent| {
                 password.set(String::new());
                 *round.write() += 1;

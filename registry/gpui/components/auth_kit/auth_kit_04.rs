@@ -55,14 +55,14 @@ impl RenderOnce for AuthKit04 {
         let draft = use_signal(window, cx, String::new);
         let draft_error = use_signal(window, cx, || None::<String>);
         let check = use_code_check(window, cx, PREVIEW_CODE, {
-            let step = step.clone();
+            let step = step;
             move || step.set(Step::Done)
         });
 
         let open_code = {
-            let check = check.clone();
-            let has_moved = has_moved.clone();
-            let step = step.clone();
+            let check = check;
+            let has_moved = has_moved;
+            let step = step;
             move |_: ()| {
                 check.reset();
                 has_moved.set(true);
@@ -70,24 +70,24 @@ impl RenderOnce for AuthKit04 {
             }
         };
         let submit_code = {
-            let check = check.clone();
+            let check = check;
             move |_: FormEvent| {
                 prevent_default();
                 check.submit();
             }
         };
         let resend = {
-            let check = check.clone();
+            let check = check;
             move |_: ()| {
                 check.reset();
                 toast::success("A new code would be on its way", ToastOptions::new());
             }
         };
         let open_email = {
-            let draft = draft.clone();
-            let draft_error = draft_error.clone();
-            let email = email.clone();
-            let step = step.clone();
+            let draft = draft;
+            let draft_error = draft_error;
+            let email = email;
+            let step = step;
             move |_: ()| {
                 draft.set(email.peek().clone());
                 draft_error.set(None);
@@ -95,20 +95,20 @@ impl RenderOnce for AuthKit04 {
             }
         };
         let change_draft = {
-            let draft = draft.clone();
-            let draft_error = draft_error.clone();
+            let draft = draft;
+            let draft_error = draft_error;
             move |text: String| {
                 draft.set(text);
                 draft_error.set(None);
             }
         };
         let submit_draft = {
-            let check = check.clone();
-            let draft = draft.clone();
-            let draft_error = draft_error.clone();
-            let email = email.clone();
-            let has_moved = has_moved.clone();
-            let step = step.clone();
+            let check = check;
+            let draft = draft;
+            let draft_error = draft_error;
+            let email = email;
+            let has_moved = has_moved;
+            let step = step;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = email_problem_of(&draft.peek());
@@ -127,7 +127,7 @@ impl RenderOnce for AuthKit04 {
 
         let current = step();
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || match current {
                 Step::Code => Roots::new()
                     .child(
@@ -142,7 +142,7 @@ impl RenderOnce for AuthKit04 {
                             ),
                     )
                     .child(control::form(
-                        submit_code.clone(),
+                        submit_code,
                         div()
                             .look(Look::new().flex().flex_col().gap_4())
                             .child(
@@ -163,12 +163,12 @@ impl RenderOnce for AuthKit04 {
                             .child(
                                 ResendAction::new()
                                     .label("Send a new code")
-                                    .on_resend(resend.clone()),
+                                    .on_resend(resend),
                             )
                             .child(
                                 StepAction::new()
                                     .is_quiet(true)
-                                    .on_action(open_email.clone())
+                                    .on_action(open_email)
                                     .child("Use another email"),
                             ),
                     )
@@ -185,7 +185,7 @@ impl RenderOnce for AuthKit04 {
                             .child("The code we already sent stops working."),
                     )
                     .child(control::form(
-                        submit_draft.clone(),
+                        submit_draft,
                         div()
                             .look(Look::new().flex().flex_col().gap_4())
                             .child(
@@ -194,7 +194,7 @@ impl RenderOnce for AuthKit04 {
                                     .value(draft())
                                     .when_some(draft_error(), |parent, error| parent.error(error))
                                     .auto_focus(true)
-                                    .on_value_change(change_draft.clone()),
+                                    .on_value_change(change_draft),
                             )
                             .child(
                                 SubmitButton::new()
@@ -205,7 +205,7 @@ impl RenderOnce for AuthKit04 {
                             .child(
                                 StepAction::new()
                                     .is_quiet(true)
-                                    .on_action(open_code.clone())
+                                    .on_action(open_code)
                                     .child("Back to the code"),
                             ),
                     ))
@@ -213,7 +213,7 @@ impl RenderOnce for AuthKit04 {
                 Step::Done => DoneStep::new()
                     .title("Email confirmed")
                     .action("Start again")
-                    .on_action(open_code.clone())
+                    .on_action(open_code)
                     .child(div().look(Look::new()).child(email.to_string()))
                     .child(" now belongs to your account.")
                     .into_any_element(),

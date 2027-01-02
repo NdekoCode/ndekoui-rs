@@ -563,36 +563,36 @@ impl RenderOnce for Chart05 {
         let confidence_id = use_signal(window, cx, || String::from("80"));
         let guide = use_signal(window, cx, || None::<usize>);
         let set_guide = {
-            let guide = guide.clone();
+            let guide = guide;
             move |position: usize| guide.set(Some(position))
         };
         let mut steps = walk_steps(&WALK, set_guide, GUIDE_WALK);
         steps.push(AutoplayStep::new(1300.0, {
-            let confidence_id = confidence_id.clone();
+            let confidence_id = confidence_id;
             move || {
                 confidence_id.set(String::from("95"));
             }
         }));
         steps.push(AutoplayStep::new(1900.0, {
-            let confidence_id = confidence_id.clone();
+            let confidence_id = confidence_id;
             move || {
                 confidence_id.set(String::from("50"));
             }
         }));
         steps.push(AutoplayStep::new(1900.0, {
-            let confidence_id = confidence_id.clone();
+            let confidence_id = confidence_id;
             move || {
                 confidence_id.set(String::from("80"));
             }
         }));
         steps.push(AutoplayStep::new(1500.0, {
-            let guide = guide.clone();
+            let guide = guide;
             move || guide.set(None)
         }));
         steps.push(AutoplayStep::new(800.0, hold));
         let options = AutoplayOptions::new().loop_after(1800.0).on_reset({
-            let confidence_id = confidence_id.clone();
-            let guide = guide.clone();
+            let confidence_id = confidence_id;
+            let guide = guide;
             move || {
                 confidence_id.set(String::from("80"));
                 guide.set(None);

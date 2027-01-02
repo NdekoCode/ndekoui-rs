@@ -93,8 +93,8 @@ impl RenderOnce for GroupHead {
         let Self { id, query, .. } = self;
 
         let set_join = {
-            let id = id.clone();
-            let query = query.clone();
+            let id = id;
+            let query = query;
             move |next: String| query.write().set_takes_any(id, next == "any")
         };
         div()
@@ -148,8 +148,8 @@ impl RenderOnce for GroupFoot {
         let Self { id, query, .. } = self;
 
         let add_group = {
-            let id = id.clone();
-            let query = query.clone();
+            let id = id;
+            let query = query;
             move |_: ClickEvent| {
                 let mut query = query.write();
                 let group = query.add_group(id, true);
@@ -163,8 +163,8 @@ impl RenderOnce for GroupFoot {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
                     .on_click({
-                        let id = id.clone();
-                        let query = query.clone();
+                        let id = id;
+                        let query = query;
                         move |_| query.write().add_rule(id, Rule::new(Field::Town))
                     })
                     .child(PlusIcon::new())
@@ -382,7 +382,7 @@ impl RenderOnce for QueryBuilder01 {
                                             .size(ButtonSize::Sm)
                                             .disabled(query.read().is_empty())
                                             .on_click({
-                                                let query = query.clone();
+                                                let query = query;
                                                 move |_| query.write().clear()
                                             })
                                             .child("Clear"),
@@ -392,7 +392,7 @@ impl RenderOnce for QueryBuilder01 {
                                             .variant(ButtonVariant::Ghost)
                                             .size(ButtonSize::Sm)
                                             .on_click({
-                                                let query = query.clone();
+                                                let query = query;
                                                 move |_| query.set(first_query())
                                             })
                                             .child("Start again"),

@@ -57,7 +57,7 @@ impl RenderOnce for RefundDialog {
         let error = desk.read().error.clone();
         let reason = desk.read().reason.clone();
         let send = {
-            let desk = desk.clone();
+            let desk = desk;
             move |_: FormEvent| {
                 prevent_default();
                 desk.write().refund();
@@ -66,7 +66,7 @@ impl RenderOnce for RefundDialog {
         Dialog::new()
             .open(is_open)
             .on_open_change({
-                let desk = desk.clone();
+                let desk = desk;
                 move |next: bool| desk.write().is_refunding = next
             })
             .child(
@@ -98,7 +98,7 @@ impl RenderOnce for RefundDialog {
                                             .look(Look::new().tabular())
                                             .value(amount)
                                             .on_value_change({
-                                                let desk = desk.clone();
+                                                let desk = desk;
                                                 move |text: String| desk.write().change_amount(text)
                                             }),
                                     )
@@ -122,7 +122,7 @@ impl RenderOnce for RefundDialog {
                                             .value(reason)
                                             .segments(reason_segments())
                                             .on_value_change({
-                                                let desk = desk.clone();
+                                                let desk = desk;
                                                 move |reason: String| desk.write().reason = reason
                                             }),
                                     ),
@@ -175,7 +175,7 @@ impl RenderOnce for AcceptDialog {
         AlertDialog::new()
             .open(is_open)
             .on_open_change({
-                let desk = desk.clone();
+                let desk = desk;
                 move |next: bool| desk.write().is_accepting = next
             })
             .child(
@@ -233,7 +233,7 @@ impl RenderOnce for PayoutDialog {
         AlertDialog::new()
             .open(is_open)
             .on_open_change({
-                let desk = desk.clone();
+                let desk = desk;
                 move |next: bool| desk.write().is_paying_out = next
             })
             .child(

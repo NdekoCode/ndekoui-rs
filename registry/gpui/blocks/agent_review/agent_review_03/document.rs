@@ -88,7 +88,7 @@ impl RenderOnce for ValueBox {
             .look(looks)
             .aria_label(format!("{}: {}", field.label, field.printed))
             .on_mouse_enter({
-                let id = id.clone();
+                let id = id;
                 let on_point = on_point.clone();
                 move |_| on_point.call(Some(id))
             })
@@ -97,7 +97,7 @@ impl RenderOnce for ValueBox {
                 move |_| on_point.call(None)
             })
             .on_focus({
-                let id = id.clone();
+                let id = id;
                 let on_point = on_point.clone();
                 move |_| on_point.call(Some(id))
             })

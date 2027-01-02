@@ -394,7 +394,7 @@ impl RenderOnce for Inspector {
             let value = step.value_of(field).to_string();
             let is_missing = is_missing_field(&problems, ProblemField::Value(field));
             let change = {
-                let field = field.clone();
+                let field = field;
                 let id = id;
                 let on_action = on_action.clone();
                 move |value: String| {

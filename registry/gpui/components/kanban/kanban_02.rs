@@ -228,7 +228,7 @@ impl RenderOnce for Kanban02 {
         let zone_label_of = use_callback(window, cx, |id: String| cell_label_of(&id));
         let face = use_callback(window, cx, dish_face);
         let on_drop = use_callback(window, cx, {
-            let last = last.clone();
+            let last = last;
             move |landing: Landing| last.set(Some(landing))
         });
         let news = news_of(last.read().as_ref());

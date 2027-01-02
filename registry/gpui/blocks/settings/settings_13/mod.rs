@@ -178,7 +178,7 @@ impl RenderOnce for Offers {
                                     .placeholder("Search a service")
                                     .value(query)
                                     .on_value_change({
-                                        let hub = hub.clone();
+                                        let hub = hub;
                                         move |text: String| hub.write().query = text
                                     }),
                             ),
@@ -189,7 +189,7 @@ impl RenderOnce for Offers {
                             .value(kind)
                             .segments(kind_segments())
                             .on_value_change({
-                                let hub = hub.clone();
+                                let hub = hub;
                                 move |label: String| hub.write().kind = label
                             }),
                     ),
@@ -252,18 +252,18 @@ impl RenderOnce for Settings13 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let hub = use_signal(window, cx, Hub::new);
         let is_working = use_memo(window, cx, {
-            let hub = hub.clone();
+            let hub = hub;
             move || hub.read().working.is_some()
         });
         use_cleanup_effect(window, cx, {
-            let hub = hub.clone();
+            let hub = hub;
             move || {
                 if !is_working() {
                     return;
                 }
                 let timer = start_timeout(
                     {
-                        let hub = hub.clone();
+                        let hub = hub;
                         move || hub.write().finish()
                     },
                     CONNECT_MS,

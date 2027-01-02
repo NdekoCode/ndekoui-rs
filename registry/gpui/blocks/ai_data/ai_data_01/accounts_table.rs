@@ -174,7 +174,7 @@ impl RenderOnce for SortHead {
             html::button()
                 .look(button_look)
                 .on_click({
-                    let column = column.clone();
+                    let column = column;
                     move |_| on_action.call(AccountsAction::Sorted(column))
                 })
                 .child(column.label())
@@ -229,7 +229,7 @@ impl RenderOnce for OwnerCell {
 
         let owner = owner_of(owner_id);
         Swap::new().swap_key(owner.key).content({
-            let owner = owner.clone();
+            let owner = *owner;
             move || {
                 div()
                     .look(

@@ -54,7 +54,7 @@ impl RenderOnce for PersonRow {
             html::button()
                 .look(row_look())
                 .on_click({
-                    let person = person.clone();
+                    let person = person;
                     move |_| office.write().select(person.room)
                 })
                 .child(Face::new(person.status).name(person.name))
@@ -145,7 +145,7 @@ impl RenderOnce for People {
                             .placeholder("Find someone")
                             .value(query)
                             .on_value_change({
-                                let office = office.clone();
+                                let office = office;
                                 move |text: String| office.write().query = text
                             }),
                     ),

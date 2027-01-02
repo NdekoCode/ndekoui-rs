@@ -210,7 +210,7 @@ impl RenderOnce for AiStudio11 {
         let sent = sent_hits(&hits, floor, limit);
         let message = message_of(&query.read(), &sent);
         let search = {
-            let draft = draft.clone();
+            let draft = draft;
             move |_: FormEvent| {
                 prevent_default();
                 let next = draft.peek().trim().to_string();

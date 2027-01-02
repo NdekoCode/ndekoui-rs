@@ -134,7 +134,7 @@ impl RenderOnce for QueueRow {
                             .justify_center(),
                     )
                     .child(Swap::new().swap_key(status_key_of(status)).content({
-                        let status = status.clone();
+                        let status = status;
                         move || status_glyph(status)
                     })),
             )

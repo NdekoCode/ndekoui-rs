@@ -144,7 +144,7 @@ impl RenderOnce for ErrorPages01 {
                                 ReplayButton::new()
                                     .is_shown(can_replay)
                                     .on_replay({
-                                        let session = session.clone();
+                                        let session = session;
                                         move |_| session.restart()
                                     })
                                     .label("Replay"),
@@ -248,25 +248,25 @@ impl RenderOnce for ErrorPages01 {
                                             )
                                             .is_demonstrating(is_autoplaying)
                                             .on_type({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |value: String| {
                                                     session.act(SearchAction::Typed { value })
                                                 }
                                             })
                                             .on_focus({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.act(SearchAction::Focused)
                                             })
                                             .on_move({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |by: i32| session.act(SearchAction::Moved { by })
                                             })
                                             .on_escape({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.act(SearchAction::Escaped)
                                             })
                                             .on_close({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.act(SearchAction::Closed)
                                             }),
                                     )

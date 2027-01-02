@@ -127,7 +127,7 @@ impl RenderOnce for TimePicker03 {
         let is_full = doses.read().len() >= MOST;
         let is_empty = doses.read().is_empty();
         let set_time = {
-            let doses = doses.clone();
+            let doses = doses;
             move |id: u32, time: Option<u16>| {
                 let mut listed = doses.write();
                 let found = listed.iter_mut().find(|dose| dose.id == id);
@@ -137,7 +137,7 @@ impl RenderOnce for TimePicker03 {
             }
         };
         let add = {
-            let doses = doses.clone();
+            let doses = doses;
             move |_: ClickEvent| {
                 let next = with_one_more(&doses.read());
                 doses.set(next);
@@ -241,8 +241,8 @@ impl RenderOnce for TimePicker03 {
                                         |parent, description| parent.description(description),
                                     )
                                     .on_value_change({
-                                        let dose = dose.clone();
-                                        let set_time = set_time.clone();
+                                        let dose = dose;
+                                        let set_time = set_time;
                                         move |next: Option<u16>| set_time(dose.id, next)
                                     }),
                             )
@@ -253,7 +253,7 @@ impl RenderOnce for TimePicker03 {
                                     .size(ButtonSize::Icon)
                                     .aria_label("Remove this reminder")
                                     .on_click({
-                                        let doses = doses.clone();
+                                        let doses = doses;
                                         move |_| doses.write().retain(|listed| listed.id != dose.id)
                                     })
                                     .child(XIcon::new()),

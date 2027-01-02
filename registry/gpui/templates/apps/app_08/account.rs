@@ -63,8 +63,8 @@ impl RenderOnce for LotLine {
                                 }),
                         )
                         .on_click({
-                            let desk = desk.clone();
-                            let index = index.clone();
+                            let desk = desk;
+                            let index = index;
                             move |_| desk.write().open_listing(index)
                         })
                         .child(row.symbol),
@@ -306,7 +306,7 @@ impl RenderRoots for Orders {
                                     .size(ButtonSize::IconSm)
                                     .aria_label(format!("Cancel the {} order", order.symbol))
                                     .on_click({
-                                        let desk = desk.clone();
+                                        let desk = desk;
                                         move |_| desk.write().cancel(order.id)
                                     })
                                     .child(XIcon::new()),

@@ -239,7 +239,7 @@ impl RenderOnce for AddReaction {
         Popover::new()
             .open(is_open())
             .on_open_change({
-                let is_open = is_open.clone();
+                let is_open = is_open;
                 move |(open, _): (bool, OpenChangeReason)| is_open.set(open)
             })
             .child(
@@ -366,8 +366,8 @@ fn message_view(
                                     .on_click({
                                         let glyph = reaction.glyph.clone();
                                         {
-                                            let index = index.clone();
-                                            let messages = messages.clone();
+                                            let index = index;
+                                            let messages = messages;
                                             move |_| {
                                                 toggle_person(&mut messages.write()[index], &glyph)
                                             }

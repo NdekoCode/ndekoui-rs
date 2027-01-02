@@ -44,7 +44,7 @@ impl RenderOnce for Slider19 {
         let slider_value = slider.slider_value;
         let input_values = slider.input_values;
         let value_change_handler = {
-            let slider = slider.clone();
+            let slider = slider;
             move |value: Vec<f64>| slider.handle_slider_change(value)
         };
         let value = input_values()[0].clone();
@@ -57,11 +57,11 @@ impl RenderOnce for Slider19 {
         ];
         let value_3 = input_values()[1].clone();
         let commit_input = {
-            let slider = slider.clone();
+            let slider = slider;
             move |index: usize| slider.validate_and_update_value(&input_values()[index], index)
         };
         let commit_on_enter = {
-            let commit_input = commit_input.clone();
+            let commit_input = commit_input;
             move |event: KeyDownEvent, index: usize| {
                 if html::key_of(&event).to_string() != "Enter" {
                     return;
@@ -81,15 +81,15 @@ impl RenderOnce for Slider19 {
                             .r#type("text")
                             .value(value)
                             .on_input({
-                                let slider = slider.clone();
+                                let slider = slider;
                                 move |event: FormEvent| slider.handle_input_change(&event, 0)
                             })
                             .on_blur({
-                                let commit_input = commit_input.clone();
+                                let commit_input = commit_input;
                                 move |_| commit_input(0)
                             })
                             .on_key_down({
-                                let commit_on_enter = commit_on_enter.clone();
+                                let commit_on_enter = commit_on_enter;
                                 move |event: KeyDownEvent| commit_on_enter(event, 0)
                             })
                             .aria_label("Minimum distance"),

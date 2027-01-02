@@ -89,11 +89,11 @@ impl RenderOnce for AgentOps03 {
         let is_subscribe_pressed = pressed == Some("subscribe");
         let service_count = SERVICES.len();
         let subscribe = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(StatusAction::Subscribe);
                 let confirm = {
-                    let session = session.clone();
+                    let session = session;
                     move || session.act(StatusAction::Subscribed)
                 };
                 timeouts.schedule(confirm, u64::from(CONFIRM_MS));
@@ -172,7 +172,7 @@ impl RenderOnce for AgentOps03 {
                                         ReplayButton::new()
                                             .is_shown(can_replay)
                                             .on_replay({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.restart()
                                             })
                                             .label("Replay the incident"),
@@ -213,7 +213,7 @@ impl RenderOnce for AgentOps03 {
                                                     .demo_reading(demo_reading)
                                                     .pressed(pressed)
                                                     .on_select({
-                                                        let session = session.clone();
+                                                        let session = session;
                                                         move |id: ServiceId| session.act(StatusAction::Selected(id))
                                                     }),
                                             ),
@@ -243,12 +243,12 @@ impl RenderOnce for AgentOps03 {
                                             .email(state.email.clone())
                                             .is_pressed(is_subscribe_pressed)
                                             .on_email_change({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |text: String| session.act(StatusAction::Typed(text))
                                             })
                                             .on_subscribe(subscribe)
                                             .on_unsubscribe({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.act(StatusAction::Unsubscribed)
                                             }),
                                     ),

@@ -534,12 +534,12 @@ impl RenderOnce for Integrations01 {
         let look = kept_look.cloned();
 
         let connect = {
-            let states = states.clone();
+            let states = states;
             move |integration: &'static Integration| {
                 put_state(states, integration.id, ConnectState::Connecting);
                 let finish = {
-                    let attempts = attempts.clone();
-                    let states = states.clone();
+                    let attempts = attempts;
+                    let states = states;
                     move || finish_connecting(states, attempts, integration)
                 };
                 timeouts.schedule(finish, CONNECTING_MS);
@@ -549,7 +549,7 @@ impl RenderOnce for Integrations01 {
             put_state(states, integration.id, ConnectState::Idle);
         };
         let pick_view = {
-            let shown_view = shown_view.clone();
+            let shown_view = shown_view;
             move |value: String| {
                 let Some(id) = view_id_of(&value) else {
                     return;
@@ -558,7 +558,7 @@ impl RenderOnce for Integrations01 {
             }
         };
         let handle_search_key_down = {
-            let query = query.clone();
+            let query = query;
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;
                 if !is_escape {
@@ -719,7 +719,7 @@ impl RenderOnce for Integrations01 {
                                             .r#type("search")
                                             .value(current_query)
                                             .on_value_change({
-                                                let query = query.clone();
+                                                let query = query;
                                                 move |value: String| query.set(value)
                                             })
                                             .on_key_down(handle_search_key_down)
@@ -731,7 +731,7 @@ impl RenderOnce for Integrations01 {
                                             html::button()
                                                 .look(clear_button_look())
                                                 .on_click({
-                                                    let query = query.clone();
+                                                    let query = query;
                                                     move |_| query.set(String::new())
                                                 })
                                                 .aria_label("Clear search")

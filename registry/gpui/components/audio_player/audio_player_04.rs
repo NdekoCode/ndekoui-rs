@@ -121,9 +121,9 @@ impl RenderOnce for AudioPlayer04 {
         let opener = use_signal(window, cx, || None::<FocusHandle>);
         let sheet = use_signal(window, cx, || None::<FocusHandle>);
         use_effect(window, cx, {
-            let is_open = is_open.clone();
-            let opener = opener.clone();
-            let sheet = sheet.clone();
+            let is_open = is_open;
+            let opener = opener;
+            let sheet = sheet;
             move || {
                 let is_open = is_open();
                 let has_changed = is_open != *was_open.peek();
@@ -144,7 +144,7 @@ impl RenderOnce for AudioPlayer04 {
             }
         });
         let close_on_escape = {
-            let is_open = is_open.clone();
+            let is_open = is_open;
             move |event: KeyDownEvent| {
                 if html::key_of(&event) == WebKey::Escape {
                     is_open.set(false);
@@ -204,7 +204,7 @@ impl RenderOnce for AudioPlayer04 {
                                                 opener.set(Some(event))
                                             })
                                             .on_click({
-                                                let is_open = is_open.clone();
+                                                let is_open = is_open;
                                                 move |_| is_open.set(true)
                                             })
                                             .child(

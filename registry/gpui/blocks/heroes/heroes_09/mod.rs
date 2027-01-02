@@ -54,11 +54,11 @@ impl RenderOnce for Heroes09 {
         let change: Signal<Change> = use_signal(window, cx, || INITIAL_CHANGE);
         let (pressed, press) = use_press::<AgentId>(window, cx);
         let pick = {
-            let change = change.clone();
+            let change = change;
             move |agent: AgentId| change.with_mut(|current| *current = changed_to(*current, agent))
         };
         let start_over = {
-            let change = change.clone();
+            let change = change;
             move || change.set(INITIAL_CHANGE)
         };
         let autoplay = use_autoplay(
@@ -69,12 +69,12 @@ impl RenderOnce for Heroes09 {
                 .flat_map(|&agent| {
                     [
                         AutoplayStep::new(f64::from(PICK_EVERY_MS), {
-                            let agent = agent.clone();
+                            let agent = agent;
                             let press = press.clone();
                             move || press.call(agent)
                         }),
                         AutoplayStep::new(PRESS_LEAD_MS as f64, {
-                            let pick = pick.clone();
+                            let pick = pick;
                             move || pick(agent)
                         }),
                     ]

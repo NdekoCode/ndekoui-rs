@@ -121,7 +121,7 @@ impl RenderOnce for FileUpload04 {
         let first_error = errors.first().cloned();
         let max_size_text = format_bytes(MAX_SIZE, SIZE_DECIMALS);
         let remove_image = {
-            let actions = actions.clone();
+            let actions = actions;
             move |_| {
                 let Some(id) = image_id.clone() else {
                     return;

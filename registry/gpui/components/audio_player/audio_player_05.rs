@@ -103,7 +103,7 @@ impl RenderOnce for AudioPlayer05 {
         let speed = *player.speed.read();
         let time_left = time_left_of(player.position(), player.duration(), speed);
         let jump_to = {
-            let player = player.clone();
+            let player = player;
             move |start: f64| {
                 player.seek(start);
                 player.play();
@@ -192,7 +192,7 @@ impl RenderOnce for AudioPlayer05 {
                                         })
                                         .on_click({
                                             let chapter = chapter.clone();
-                                            let jump_to = jump_to.clone();
+                                            let jump_to = jump_to;
                                             move |_| jump_to(chapter.start)
                                         })
                                         .child(

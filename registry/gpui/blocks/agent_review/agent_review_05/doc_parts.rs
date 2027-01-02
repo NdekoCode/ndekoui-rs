@@ -313,7 +313,7 @@ impl RenderRoots for TrackedChangeView {
                                         agent.name, change.summary
                                     ))
                                     .on_click({
-                                        let id = id.clone();
+                                        let id = id;
                                         let on_decide = on_decide.clone();
                                         move |_| on_decide.call((id, Decision::Accepted))
                                     })

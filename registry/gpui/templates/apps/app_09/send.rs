@@ -55,7 +55,7 @@ impl RenderOnce for SendForm {
         let worth = wallet.read().amount_worth();
         let speed = wallet.read().speed;
         let submit = {
-            let wallet = wallet.clone();
+            let wallet = wallet;
             move |_: FormEvent| {
                 prevent_default();
                 wallet.write().review();
@@ -75,7 +75,7 @@ impl RenderOnce for SendForm {
                                 .value(address)
                                 .placeholder("vy1")
                                 .on_value_change({
-                                    let wallet = wallet.clone();
+                                    let wallet = wallet;
                                     move |text: String| wallet.write().change_address(text)
                                 }),
                         )
@@ -93,8 +93,8 @@ impl RenderOnce for SendForm {
                                 .variant(ButtonVariant::Secondary)
                                 .size(ButtonSize::Sm)
                                 .on_click({
-                                    let person = person.clone();
-                                    let wallet = wallet.clone();
+                                    let person = *person;
+                                    let wallet = wallet;
                                     move |_| {
                                         wallet.write().change_address(person.address.to_string())
                                     }
@@ -117,7 +117,7 @@ impl RenderOnce for SendForm {
                                         .value(amount)
                                         .placeholder("0")
                                         .on_value_change({
-                                            let wallet = wallet.clone();
+                                            let wallet = wallet;
                                             move |text: String| wallet.write().change_amount(text)
                                         }),
                                 )
@@ -127,7 +127,7 @@ impl RenderOnce for SendForm {
                                         .label("Token")
                                         .value(TOKENS[token].symbol)
                                         .on_change({
-                                            let wallet = wallet.clone();
+                                            let wallet = wallet;
                                             move |symbol: String| wallet.write().pick_token(&symbol)
                                         }),
                                 ),
@@ -162,7 +162,7 @@ impl RenderOnce for SendForm {
                                                 }),
                                         )
                                         .on_click({
-                                            let wallet = wallet.clone();
+                                            let wallet = wallet;
                                             move |_| wallet.write().use_all()
                                         })
                                         .child(format!("Use all, {holding}")),
@@ -305,7 +305,7 @@ impl RenderOnce for SendReview {
                         Button::new()
                             .variant(ButtonVariant::Outline)
                             .on_click({
-                                let wallet = wallet.clone();
+                                let wallet = wallet;
                                 move |_| wallet.write().back_to_form()
                             })
                             .child("Back"),
@@ -387,7 +387,7 @@ impl RenderOnce for SendDone {
                         Button::new()
                             .variant(ButtonVariant::Outline)
                             .on_click({
-                                let wallet = wallet.clone();
+                                let wallet = wallet;
                                 move |_| wallet.write().start_sending()
                             })
                             .child("Send again"),

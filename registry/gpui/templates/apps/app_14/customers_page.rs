@@ -68,7 +68,7 @@ impl RenderOnce for CustomerButton {
         html::button()
             .look(row_look())
             .on_click({
-                let customer = customer.clone();
+                let customer = *customer;
                 move |_| on_open.call(customer.name)
             })
             .child(Avatar::new().look(Look::new().size_8()).seed(customer.name))
@@ -197,7 +197,7 @@ impl RenderOnce for CustomersPage {
                             .label("Search name or town")
                             .value(query)
                             .on_change({
-                                let shop = shop.clone();
+                                let shop = shop;
                                 move |text: String| shop.write().customer_query = text
                             }),
                     )
@@ -238,7 +238,7 @@ impl RenderOnce for CustomersPage {
                                 CustomerButton::new(row.clone())
                                     .key(row.customer.id)
                                     .on_open({
-                                        let shop = shop.clone();
+                                        let shop = shop;
                                         move |name: &'static str| shop.write().show_orders_of(name)
                                     })
                             }),

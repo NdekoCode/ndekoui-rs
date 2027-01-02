@@ -194,7 +194,7 @@ fn connect_view_of(
         .r#type("button")
         .size(ButtonSize::Sm)
         .on_click({
-            let app = app.clone();
+            let app = app;
             move |_| on_connect.call(app.id)
         })
         .child(format!("Connect {}", app.name))
@@ -251,13 +251,13 @@ impl RenderRoots for TileCard {
 
         let has_rendered = use_hook(window, cx, || CopyValue::new(false));
         use_effect(window, cx, {
-            let has_rendered = has_rendered.clone();
+            let has_rendered = has_rendered;
             move || has_rendered.set(true)
         });
         let starts_at_rest = !has_rendered.cloned();
         let swap_key = state_word_of(is_connected);
         let action = Drawing::new({
-            let app = app.clone();
+            let app = app;
             move || {
                 connect_view_of(
                     is_connected,
@@ -406,7 +406,7 @@ impl RenderOnce for AppTile {
         let own_card_look = cn([card_look(), anchor_look]);
         let app_key = app.id.key();
         let enter_tile = {
-            let app = app.clone();
+            let app = app;
             let on_activate = on_activate.clone();
             move |event: PointerEvent| {
                 let is_mouse = event.pointer_type() == "mouse";
@@ -416,7 +416,7 @@ impl RenderOnce for AppTile {
             }
         };
         let handle_keys = {
-            let app = app.clone();
+            let app = app;
             let on_connect = on_connect.clone();
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
@@ -438,12 +438,12 @@ impl RenderOnce for AppTile {
                     .aria_label(label)
                     .tabindex(tab_index)
                     .on_focus_in({
-                        let app = app.clone();
+                        let app = app;
                         let on_activate = on_activate.clone();
                         move |_| on_activate.call(app.id)
                     })
                     .on_click({
-                        let app = app.clone();
+                        let app = app;
                         move |_| on_activate.call(app.id)
                     })
                     .on_key_down(handle_keys)

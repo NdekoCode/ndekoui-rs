@@ -308,7 +308,7 @@ impl RenderOnce for Table17 {
         let has_selection = selected_count > 0;
         let is_partly_selected = has_selection && !is_all_selected;
         let toggle_all = {
-            let selected_ids = selected_ids.clone();
+            let selected_ids = selected_ids;
             move |checked: bool| {
                 if checked {
                     selected_ids.set(all_ids());
@@ -349,8 +349,8 @@ impl RenderOnce for Table17 {
                     let is_expanded = expanded_ids().iter().any(|entry| entry == account.id);
                     let toggle_expanded = {
                         let account = account.clone();
-                        let expanded_ids = expanded_ids.clone();
-                        let is_expanded = is_expanded.clone();
+                        let expanded_ids = expanded_ids;
+                        let is_expanded = is_expanded;
                         move |_| {
                             expanded_ids.with_mut(|current| {
                                 *current = toggled(current, account.id, !is_expanded);
@@ -359,7 +359,7 @@ impl RenderOnce for Table17 {
                     };
                     let toggle_one = {
                         let account = account.clone();
-                        let selected_ids = selected_ids.clone();
+                        let selected_ids = selected_ids;
                         move |checked: bool| {
                             selected_ids.with_mut(|current| {
                                 *current = toggled(current, account.id, checked);

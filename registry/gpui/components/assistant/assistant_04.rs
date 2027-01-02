@@ -115,8 +115,8 @@ impl RenderOnce for Assistant04 {
         let is_blank = text.trim().is_empty();
 
         use_delay(window, cx, is_leaving, UNDO_MS, {
-            let is_leaving = is_leaving.clone();
-            let is_sent = is_sent.clone();
+            let is_leaving = is_leaving;
+            let is_sent = is_sent;
             move || {
                 is_leaving.set(false);
                 is_sent.set(true);
@@ -216,7 +216,7 @@ impl RenderOnce for Assistant04 {
                             .value(text.clone())
                             .aria_label("Email")
                             .on_value_change({
-                                let edited = edited.clone();
+                                let edited = edited;
                                 move |next: String| edited.set(Some(next))
                             }),
                     )

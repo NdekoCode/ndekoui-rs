@@ -150,35 +150,35 @@ impl RenderOnce for AiProduct06 {
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let steps = vec![
             AutoplayStep::new(900.0, {
-                let state = state.clone();
+                let state = state;
                 move || walk_to(state, 0)
             }),
             AutoplayStep::new(1800.0, {
-                let state = state.clone();
+                let state = state;
                 move || walk_to(state, 1)
             }),
             AutoplayStep::new(1800.0, {
-                let state = state.clone();
+                let state = state;
                 move || walk_to(state, 2)
             }),
             AutoplayStep::new(1200.0, move || press.call(DEMO_CONNECT)),
             AutoplayStep::new(PRESS_LEAD_MS as f64, {
-                let state = state.clone();
+                let state = state;
                 move || connect(state, DEMO_CONNECT)
             }),
             AutoplayStep::new(1800.0, {
-                let state = state.clone();
+                let state = state;
                 move || walk_to(state, 3)
             }),
             AutoplayStep::new(1800.0, {
-                let state = state.clone();
+                let state = state;
                 move || walk_to(state, 4)
             }),
         ];
         let options = AutoplayOptions::new()
             .loop_after(LOOP_AFTER_MS)
             .on_reset({
-                let state = state.clone();
+                let state = state;
                 move || reset_demonstration(state)
             })
             .enabled(!is_pointer_inside());
@@ -192,7 +192,7 @@ impl RenderOnce for AiProduct06 {
         let connected_count = connected.len() as f64;
         let pressed_now = pressed();
         let enter_row = {
-            let is_pointer_inside = is_pointer_inside.clone();
+            let is_pointer_inside = is_pointer_inside;
             move |event: PointerEvent| {
                 let is_mouse = event.pointer_type() == "mouse";
                 if is_mouse {
@@ -201,7 +201,7 @@ impl RenderOnce for AiProduct06 {
             }
         };
         let leave_row = {
-            let state = state.clone();
+            let state = state;
             move |event: PointerEvent| {
                 let is_mouse = event.pointer_type() == "mouse";
                 if !is_mouse {
@@ -212,7 +212,7 @@ impl RenderOnce for AiProduct06 {
             }
         };
         let close_on_escape = {
-            let state = state.clone();
+            let state = state;
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;
                 if is_escape {
@@ -333,7 +333,7 @@ impl RenderOnce for AiProduct06 {
                             .aria_label("Apps")
                             .on_key_down(close_on_escape)
                             .on_focus_out({
-                                let state = state.clone();
+                                let state = state;
                                 move |_| track_focus_leaving(state)
                             })
                             .on_pointer_enter(enter_row)
@@ -347,11 +347,11 @@ impl RenderOnce for AiProduct06 {
                                     .is_tab_stop(tab_stop_id == app.id)
                                     .is_pressed(pressed_now == Some(app.id))
                                     .on_activate({
-                                        let state = state.clone();
+                                        let state = state;
                                         move |id: AppId| show(state, Some(id))
                                     })
                                     .on_connect({
-                                        let state = state.clone();
+                                        let state = state;
                                         move |id: AppId| connect(state, id)
                                     })
                                     .on_walk(walk)

@@ -141,7 +141,7 @@ impl RenderOnce for Seal {
         html::tag()
             .look(Look::new().flex().flex_shrink_0())
             .on_pointer_enter({
-                let hover = hover.clone();
+                let hover = hover;
                 move |event| hover.starts(event)
             })
             .on_pointer_leave(move |_| hover.ends())
@@ -254,25 +254,25 @@ impl RenderOnce for Badge16 {
             cx,
             vec![
                 AutoplayStep::new(CALM_SHOWN_MS, {
-                    let pace = pace.clone();
+                    let pace = pace;
                     move || pace.set(Pace::Quick)
                 }),
                 AutoplayStep::new(QUICK_SHOWN_MS, {
-                    let pace = pace.clone();
+                    let pace = pace;
                     move || pace.set(Pace::Calm)
                 }),
             ],
             AutoplayOptions::new()
                 .loop_after(0.0)
                 .on_reset({
-                    let pace = pace.clone();
+                    let pace = pace;
                     move || pace.set(Pace::Calm)
                 })
                 .enabled(!hover.is_hovered()),
         );
         let kept = use_kept_height(window, cx);
         let choose = {
-            let pace = pace.clone();
+            let pace = pace;
             move |value: String| pace.set(pace_of(&value))
         };
         let shown = pace();
@@ -289,7 +289,7 @@ impl RenderOnce for Badge16 {
                 Look::new().min_h(kept.min_height()),
             ]))
             .on_pointer_enter({
-                let hover = hover.clone();
+                let hover = hover;
                 move |event| hover.starts(event)
             })
             .on_pointer_leave(move |_| hover.ends())

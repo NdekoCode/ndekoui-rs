@@ -119,7 +119,7 @@ impl RenderOnce for SuggestionCard {
                 .data(format!("solid={}", suggestion.id), true)
                 .aria_pressed(is_picked)
                 .on_click({
-                    let suggestion = suggestion.clone();
+                    let suggestion = suggestion;
                     move |_| on_pick.call(suggestion.prompt.to_string())
                 })
                 .child(

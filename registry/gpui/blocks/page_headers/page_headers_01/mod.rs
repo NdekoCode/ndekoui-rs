@@ -183,7 +183,7 @@ impl RenderOnce for PageHeaders01 {
             },
         );
         let yield_to_wheel = {
-            let session = session.clone();
+            let session = session;
             move |_: WheelEvent| {
                 if session.is_autoplaying() {
                     session.take_over();
@@ -191,7 +191,7 @@ impl RenderOnce for PageHeaders01 {
             }
         };
         let pick_tab = {
-            let session = session.clone();
+            let session = session;
             move |value: String| {
                 let Some(tab) = tab_of(&value) else {
                     return;
@@ -200,14 +200,14 @@ impl RenderOnce for PageHeaders01 {
             }
         };
         let start_editing = use_callback(window, cx, {
-            let is_editing = is_editing.clone();
+            let is_editing = is_editing;
             move |()| {
                 frame.glide_to_top(0.0);
                 is_editing.set(true);
             }
         });
         let leave_editing = use_callback(window, cx, {
-            let is_editing = is_editing.clone();
+            let is_editing = is_editing;
             move |()| {
                 is_editing.set(false);
                 page::focus_on(EDIT_OR_MORE);
@@ -215,8 +215,8 @@ impl RenderOnce for PageHeaders01 {
         });
         let save_title = {
             let leave_editing = leave_editing.clone();
-            let spoken = spoken.clone();
-            let title = title.clone();
+            let spoken = spoken;
+            let title = title;
             move |next: String| {
                 let line = format!("Project renamed to {next}");
                 title.set(next);
@@ -225,13 +225,13 @@ impl RenderOnce for PageHeaders01 {
             }
         };
         let share = {
-            let is_link_copied = is_link_copied.clone();
-            let spoken = spoken.clone();
+            let is_link_copied = is_link_copied;
+            let spoken = spoken;
             move |()| {
                 spawn({
-                    let copy_timer = copy_timer.clone();
-                    let is_link_copied = is_link_copied.clone();
-                    let spoken = spoken.clone();
+                    let copy_timer = copy_timer;
+                    let is_link_copied = is_link_copied;
+                    let spoken = spoken;
                     async move {
                         let link = PROJECT_LINK.to_string();
                         let is_copied = write_text(link).await;
@@ -247,8 +247,8 @@ impl RenderOnce for PageHeaders01 {
             }
         };
         let toggle_watching = {
-            let is_watching = is_watching.clone();
-            let spoken = spoken.clone();
+            let is_watching = is_watching;
+            let spoken = spoken;
             move |()| {
                 let next = !is_watching();
                 is_watching.set(next);
@@ -257,7 +257,7 @@ impl RenderOnce for PageHeaders01 {
             }
         };
         let toggle_archived = {
-            let is_archived = is_archived.clone();
+            let is_archived = is_archived;
             move |()| {
                 let next = !is_archived();
                 is_archived.set(next);
@@ -266,7 +266,7 @@ impl RenderOnce for PageHeaders01 {
             }
         };
         let replay = {
-            let session = session.clone();
+            let session = session;
             move |()| {
                 frame.scroll_to_top(0.0);
                 session.restart();

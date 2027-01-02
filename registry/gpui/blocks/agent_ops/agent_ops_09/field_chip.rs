@@ -207,9 +207,9 @@ impl RenderOnce for ChipMenu {
                 DropdownMenuItem::new()
                     .key(well.key())
                     .on_click({
-                        let field = field.clone();
+                        let field = field;
                         let on_action = on_action.clone();
-                        let well = well.clone();
+                        let well = well;
                         move |_| {
                             on_action.call(PivotAction::Placed {
                                 field,
@@ -253,7 +253,7 @@ impl RenderOnce for ChipMenu {
                             .key(value)
                             .checked(is_kept_in(&wells, dimension, value))
                             .on_checked_change({
-                                let dimension = dimension.clone();
+                                let dimension = dimension;
                                 let on_action = on_action.clone();
                                 let value = value;
                                 move |_: bool| {

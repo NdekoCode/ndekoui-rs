@@ -83,7 +83,7 @@ impl RenderOnce for TopBar {
                             .maxlength(40)
                             .value(art.seed.clone())
                             .on_value_change({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 move |name: String| studio.write().rename(name)
                             }),
                     ),

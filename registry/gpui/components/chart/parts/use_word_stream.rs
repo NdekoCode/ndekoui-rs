@@ -94,8 +94,8 @@ pub fn use_word_stream(window: &mut Window, cx: &mut App, initial: WordStream) -
     let stream = use_signal(window, cx, || initial);
     let timeouts = use_timeouts(window, cx);
     let starter = use_callback(window, cx, {
-        let stream = stream.clone();
-        let timeouts = timeouts.clone();
+        let stream = stream;
+        let timeouts = timeouts;
         move |(text, timing): (String, StreamTiming)| {
             timeouts.clear_all();
             let words = words_of(&text);
@@ -106,14 +106,14 @@ pub fn use_word_stream(window: &mut Window, cx: &mut App, initial: WordStream) -
                 shown: 0,
             });
             let start_streaming = {
-                let stream = stream.clone();
+                let stream = stream;
                 move || advance(stream, StreamStatus::Streaming)
             };
             timeouts.schedule(start_streaming, timing.think_ms);
             for shown in 1..=count {
                 let elapsed = shown as u64 * timing.word_ms;
                 let show_word = {
-                    let stream = stream.clone();
+                    let stream = stream;
                     move || reveal(stream, shown)
                 };
                 timeouts.schedule(show_word, timing.think_ms + elapsed);
@@ -122,14 +122,14 @@ pub fn use_word_stream(window: &mut Window, cx: &mut App, initial: WordStream) -
             let last_word_at = timing.think_ms + stream_ms;
             let settle_ms = timing.word_ms * 2;
             let finish = {
-                let stream = stream.clone();
+                let stream = stream;
                 move || advance(stream, StreamStatus::Done)
             };
             timeouts.schedule(finish, last_word_at + settle_ms);
         }
     });
     let shower = use_callback(window, cx, {
-        let stream = stream.clone();
+        let stream = stream;
         move |next: WordStream| {
             timeouts.clear_all();
             stream.set(next);

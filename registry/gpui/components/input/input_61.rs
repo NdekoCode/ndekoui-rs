@@ -140,7 +140,7 @@ impl RenderOnce for Input61 {
         let rows = swap.rows();
         use_effect(window, cx, move || {
             spawn({
-                let is_caps_lock_on = is_caps_lock_on.clone();
+                let is_caps_lock_on = is_caps_lock_on;
                 async move {
                     let mut watch = CapsLockWatch::start();
                     while let Some(is_on) = watch.next().await {
@@ -150,7 +150,7 @@ impl RenderOnce for Input61 {
             });
         });
         let mark_focused = {
-            let is_focused = is_focused.clone();
+            let is_focused = is_focused;
             move |_| is_focused.set(true)
         };
         let mark_blurred = move |_| is_focused.set(false);

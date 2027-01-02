@@ -297,8 +297,8 @@ impl RenderOnce for PaneTabs {
                     .look(cn([tab_look(), tab_look_of(pane == shown)]))
                     .aria_pressed(pane == shown)
                     .on_click({
-                        let desk = desk.clone();
-                        let pane = pane.clone();
+                        let desk = desk;
+                        let pane = pane;
                         move |_| desk.write().show_pane(pane)
                     })
                     .child(icon_of(pane).draw().into_any_element())

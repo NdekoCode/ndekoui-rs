@@ -266,7 +266,7 @@ impl RenderOnce for AuthKit48 {
         let has_error = error.read().is_some();
 
         use_cleanup_effect(window, cx, {
-            let phase = phase.clone();
+            let phase = phase;
             move || {
                 let next = next_phase_of(phase());
                 let Some(next) = next else {
@@ -274,7 +274,7 @@ impl RenderOnce for AuthKit48 {
                 };
                 let timer = start_timeout(
                     {
-                        let phase = phase.clone();
+                        let phase = phase;
                         move || phase.set(next)
                     },
                     TASK_MS,
@@ -284,9 +284,9 @@ impl RenderOnce for AuthKit48 {
         });
 
         let send = {
-            let email = email.clone();
-            let error = error.clone();
-            let phase = phase.clone();
+            let email = email;
+            let error = error;
+            let phase = phase;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = email_mismatch_of(&email.peek());
@@ -298,9 +298,9 @@ impl RenderOnce for AuthKit48 {
             }
         };
         let ask_again = {
-            let email = email.clone();
-            let error = error.clone();
-            let phase = phase.clone();
+            let email = email;
+            let error = error;
+            let phase = phase;
             move |_: ClickEvent| {
                 email.set(String::new());
                 error.set(None);
@@ -308,7 +308,7 @@ impl RenderOnce for AuthKit48 {
             }
         };
         let step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || {
                 match current {
                 Phase::Asking => {
@@ -330,7 +330,7 @@ impl RenderOnce for AuthKit48 {
                                     Button::new()
                                         .size(ButtonSize::Lg)
                                         .on_click({
-                                            let phase = phase.clone();
+                                            let phase = phase;
                                             move |_| phase.set(Phase::Recognised)
                                         })
                                         .child("Yes, it was me"),
@@ -340,7 +340,7 @@ impl RenderOnce for AuthKit48 {
                                         .variant(ButtonVariant::Outline)
                                         .size(ButtonSize::Lg)
                                         .on_click({
-                                            let phase = phase.clone();
+                                            let phase = phase;
                                             move |_| phase.set(Phase::Securing(0))
                                         })
                                         .child("No, secure my account"),
@@ -387,7 +387,7 @@ impl RenderOnce for AuthKit48 {
                                 .variant(ButtonVariant::Outline)
                                 .size(ButtonSize::Lg)
                                 .on_click({
-                                    let phase = phase.clone();
+                                    let phase = phase;
                                     move |_| phase.set(Phase::Securing(0))
                                 })
                                 .child("Wait, it was not me"),
@@ -406,7 +406,7 @@ impl RenderOnce for AuthKit48 {
                         .child(TaskList::new().done(done))
                         .child(
                             control::form(
-                                send.clone(),
+                                send,
                                 div()
                                     .look(Look::new().flex().flex_col().gap_4())
                                     .child(
@@ -424,8 +424,8 @@ impl RenderOnce for AuthKit48 {
                                                     .placeholder(EMAIL)
                                                     .value(email())
                                                     .on_value_change({
-                                                        let email = email.clone();
-                                                        let error = error.clone();
+                                                        let email = email;
+                                                        let error = error;
                                                         move |value: String| {
                                                             email.set(value);
                                                             error.set(None);
@@ -485,7 +485,7 @@ impl RenderOnce for AuthKit48 {
                             Button::new()
                                 .variant(ButtonVariant::Outline)
                                 .size(ButtonSize::Lg)
-                                .on_click(ask_again.clone())
+                                .on_click(ask_again)
                                 .child("Back to the notice"),
                         )
                         .into_any_element()

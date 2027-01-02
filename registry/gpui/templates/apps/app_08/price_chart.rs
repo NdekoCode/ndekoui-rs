@@ -163,7 +163,7 @@ impl RenderRoots for PriceChart {
         let reading = desk.read().candle_reading();
         let interval = desk.read().interval_label();
         let walk = {
-            let desk = desk.clone();
+            let desk = desk;
             move |event: KeyDownEvent| {
                 let step = step_of(&html::key_of(&event).to_string());
                 if step == 0 {
@@ -234,7 +234,7 @@ impl RenderRoots for PriceChart {
                             .value(interval)
                             .segments(interval_segments())
                             .on_value_change({
-                                let desk = desk.clone();
+                                let desk = desk;
                                 move |label: String| desk.write().change_interval(&label)
                             }),
                     ),
@@ -278,7 +278,7 @@ impl RenderRoots for PriceChart {
                             ))
                             .on_key_down(walk)
                             .on_pointer_leave({
-                                let desk = desk.clone();
+                                let desk = desk;
                                 move |_| desk.write().point_at(None)
                             })
                             .child(
@@ -348,7 +348,7 @@ impl RenderRoots for PriceChart {
                                     .key(cell.index)
                                     .is_pointed(pointed == Some(cell.index))
                                     .on_point({
-                                        let desk = desk.clone();
+                                        let desk = desk;
                                         move |index: usize| desk.write().point_at(Some(index))
                                     })
                             })),

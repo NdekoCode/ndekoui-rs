@@ -155,7 +155,7 @@ impl RenderOnce for Contents {
                                     .placeholder("Filter the pages")
                                     .value(query)
                                     .on_value_change({
-                                        let reader = reader.clone();
+                                        let reader = reader;
                                         move |text: String| reader.write().query = text
                                     }),
                             ),

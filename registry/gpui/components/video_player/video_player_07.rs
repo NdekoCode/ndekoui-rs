@@ -158,8 +158,8 @@ impl RenderOnce for VideoPlayer07 {
         let is_saved = use_signal(window, cx, || false);
         let (start, end) = cut();
         use_effect(window, cx, {
-            let cut = cut.clone();
-            let player = player.clone();
+            let cut = cut;
+            let player = player;
             move || {
                 let position = player.position();
                 let is_playing = player.is_playing();
@@ -173,9 +173,9 @@ impl RenderOnce for VideoPlayer07 {
             }
         });
         let change_cut = {
-            let cut = cut.clone();
-            let is_saved = is_saved.clone();
-            let player = player.clone();
+            let cut = cut;
+            let is_saved = is_saved;
+            let player = player;
             move |values: Vec<f64>| {
                 let Some(next) = cut_of(&values) else {
                     return;
@@ -188,9 +188,9 @@ impl RenderOnce for VideoPlayer07 {
             }
         };
         let reset = {
-            let cut = cut.clone();
-            let is_saved = is_saved.clone();
-            let player = player.clone();
+            let cut = cut;
+            let is_saved = is_saved;
+            let player = player;
             move |_| {
                 cut.set(WHOLE);
                 is_saved.set(false);
@@ -198,8 +198,8 @@ impl RenderOnce for VideoPlayer07 {
             }
         };
         let save = {
-            let is_saved = is_saved.clone();
-            let player = player.clone();
+            let is_saved = is_saved;
+            let player = player;
             move |_| {
                 player.pause();
                 is_saved.set(true);

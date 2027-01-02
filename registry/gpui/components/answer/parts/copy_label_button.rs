@@ -99,8 +99,8 @@ impl RenderOnce for CopyLabelButton {
         let copy = move |_: ClickEvent| {
             let copied_text = text.clone();
             spawn({
-                let own_copied = own_copied.clone();
-                let timeouts = timeouts.clone();
+                let own_copied = own_copied;
+                let timeouts = timeouts;
                 async move {
                     let is_written = write_text(copied_text).await;
                     if !is_written {

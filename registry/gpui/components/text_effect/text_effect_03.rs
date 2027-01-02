@@ -355,10 +355,10 @@ async fn reads_apple() -> bool {
 fn use_find_modifier(window: &mut Window, cx: &mut App) -> &'static str {
     let is_apple = use_signal(window, cx, || false);
     use_effect(window, cx, {
-        let is_apple = is_apple.clone();
+        let is_apple = is_apple;
         move || {
             spawn({
-                let is_apple = is_apple.clone();
+                let is_apple = is_apple;
                 async move {
                     let found = reads_apple().await;
                     is_apple.set(found);
@@ -684,7 +684,7 @@ impl RenderOnce for OpenerRow {
         let presence = use_row_presence(window, cx, presence, fade_presence());
         let finder = use_context::<Finder>(window, cx);
         let take_focus = {
-            let finder = finder.clone();
+            let finder = finder;
             move |event: FocusHandle| {
                 let wants_focus = finder.takes_focus(FocusAfter::Opener);
                 if !wants_focus {
@@ -768,7 +768,7 @@ impl RenderOnce for BarRow {
         let shown_total = finder.total() as f64;
         let query = finder.query();
         let take_focus = {
-            let finder = finder.clone();
+            let finder = finder;
             move |_: FocusHandle| {
                 let wants_focus = finder.takes_focus(FocusAfter::Field);
                 if wants_focus {
@@ -789,11 +789,11 @@ impl RenderOnce for BarRow {
                     .placeholder("Find in article")
                     .value(query)
                     .on_value_change({
-                        let finder = finder.clone();
+                        let finder = finder;
                         move |typed: String| finder.type_from_person(typed)
                     })
                     .on_key_down({
-                        let finder = finder.clone();
+                        let finder = finder;
                         move |event: KeyDownEvent| keys_in_field(&event, finder)
                     })
                     .on_mounted(take_focus),
@@ -822,7 +822,7 @@ impl RenderOnce for BarRow {
                     .aria_label("Previous match")
                     .disabled(!is_searching)
                     .on_click({
-                        let finder = finder.clone();
+                        let finder = finder;
                         move |_| finder.step_from_person(StepDirection::Back)
                     })
                     .child(ChevronUpIcon::new()),
@@ -836,7 +836,7 @@ impl RenderOnce for BarRow {
                     .aria_label("Next match")
                     .disabled(!is_searching)
                     .on_click({
-                        let finder = finder.clone();
+                        let finder = finder;
                         move |_| finder.step_from_person(StepDirection::Forward)
                     })
                     .child(ChevronDownIcon::new()),
@@ -923,12 +923,12 @@ impl RenderOnce for LitFind {
         let is_still = use_prefers_reduced_motion(window, cx);
         let modifier = use_find_modifier(window, cx);
         let query = use_memo(window, cx, {
-            let search = search.clone();
+            let search = search;
             move || search.read().query.clone()
         });
         let layout = use_memo(window, cx, {
             let paragraphs = paragraphs;
-            let query = query.clone();
+            let query = query;
             let title = title;
             move || article_layout_of(title, paragraphs, &query.read())
         });
@@ -948,8 +948,8 @@ impl RenderOnce for LitFind {
         kept_finder.set(Some(finder));
         let reveal_id = title_id.clone();
         use_effect(window, cx, {
-            let finder = finder.clone();
-            let is_still = is_still.clone();
+            let finder = finder;
+            let is_still = is_still;
             move || {
                 let behavior = scroll_behavior_of(is_still());
                 let is_searching = finder.is_searching();
@@ -977,7 +977,7 @@ impl RenderOnce for LitFind {
             html::tag()
                 .look(Look::new().container().flex().w_full().flex_col().gap_2())
                 .on_key_down({
-                    let finder = finder.clone();
+                    let finder = finder;
                     move |event: KeyDownEvent| keys_on_piece(&event, finder)
                 })
                 .child(div().look(Look::new().relative().h_8()).children(
@@ -1158,13 +1158,13 @@ impl RenderOnce for TextEffect03 {
         let options = AutoplayOptions::new()
             .loop_after(1500.0)
             .on_reset({
-                let find = find.clone();
+                let find = find;
                 move || find.close()
             })
             .enabled(!hover.is_hovered());
         let autoplay = use_autoplay(window, cx, steps, options);
         use_effect(window, cx, {
-            let find = find.clone();
+            let find = find;
             move || {
                 if !is_still() {
                     return;
@@ -1178,7 +1178,7 @@ impl RenderOnce for TextEffect03 {
         html::tag()
             .look(Look::new().w_full().max_w(rems(32.0)))
             .on_pointer_enter({
-                let hover = hover.clone();
+                let hover = hover;
                 move |event| hover.starts(event)
             })
             .on_pointer_leave(move |_| hover.ends())

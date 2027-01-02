@@ -364,7 +364,7 @@ impl RenderRoots for ShareProject {
             }
         };
         let change_link_level = {
-            let link_level = link_level.clone();
+            let link_level = link_level;
             move |level: &'static str| link_level.set(level)
         };
         let title = format!("Share {PROJECT_NAME}");

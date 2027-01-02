@@ -361,7 +361,7 @@ impl RenderOnce for Scrubber {
             }
         };
         let move_with_keys = {
-            let count = count.clone();
+            let count = count;
             let on_cancel = on_cancel.clone();
             let on_keep = on_keep.clone();
             move |event: KeyDownEvent| {
@@ -533,9 +533,9 @@ impl RenderOnce for Textarea20 {
         let can_rewind = count > 1;
         let typed = text();
         use_cleanup_effect(window, cx, {
-            let history = history.clone();
-            let rewind_index = rewind_index.clone();
-            let text = text.clone();
+            let history = history;
+            let rewind_index = rewind_index;
+            let text = text;
             move || {
                 let current = text();
                 let is_open = rewind_index().is_some();
@@ -543,7 +543,7 @@ impl RenderOnce for Textarea20 {
                     return;
                 }
                 let snapshot = {
-                    let history = history.clone();
+                    let history = history;
                     move || history.with_mut(|history| with_snapshot(history, &current))
                 };
                 let timeout = start_timeout(snapshot, SNAPSHOT_MS);
@@ -551,8 +551,8 @@ impl RenderOnce for Textarea20 {
             }
         });
         use_effect(window, cx, {
-            let slider = slider.clone();
-            let wants_slider_focus = wants_slider_focus.clone();
+            let slider = slider;
+            let wants_slider_focus = wants_slider_focus;
             move || {
                 let wants = wants_slider_focus();
                 if !wants {
@@ -568,22 +568,22 @@ impl RenderOnce for Textarea20 {
             }
         });
         let count_now = {
-            let history = history.clone();
-            let text = text.clone();
+            let history = history;
+            let text = text;
             move || frames_of(&history.peek(), &text.peek()).len()
         };
         let open_rewind = {
-            let count_now = count_now.clone();
-            let rewind_index = rewind_index.clone();
+            let count_now = count_now;
+            let rewind_index = rewind_index;
             move |index: isize| {
                 let total = count_now();
                 rewind_index.set(Some(clamped_index(index, total)));
             }
         };
         let keep_version = {
-            let history = history.clone();
-            let rewind_index = rewind_index.clone();
-            let text = text.clone();
+            let history = history;
+            let rewind_index = rewind_index;
+            let text = text;
             move || {
                 let Some(index) = *rewind_index.peek() else {
                     return;
@@ -596,15 +596,15 @@ impl RenderOnce for Textarea20 {
             }
         };
         let cancel_rewind = {
-            let rewind_index = rewind_index.clone();
+            let rewind_index = rewind_index;
             move || rewind_index.set(None)
         };
         let open_from_button = {
-            let announcement = announcement.clone();
-            let cancel_rewind = cancel_rewind.clone();
-            let count = count.clone();
-            let is_rewinding = is_rewinding.clone();
-            let open_rewind = open_rewind.clone();
+            let announcement = announcement;
+            let cancel_rewind = cancel_rewind;
+            let count = count;
+            let is_rewinding = is_rewinding;
+            let open_rewind = open_rewind;
             move |_| {
                 if is_rewinding {
                     cancel_rewind();
@@ -618,12 +618,12 @@ impl RenderOnce for Textarea20 {
             }
         };
         let hold_undo = {
-            let can_rewind = can_rewind.clone();
-            let cancel_rewind = cancel_rewind.clone();
-            let count = count.clone();
-            let held_undo = held_undo.clone();
-            let is_rewinding = is_rewinding.clone();
-            let rewind_index = rewind_index.clone();
+            let can_rewind = can_rewind;
+            let cancel_rewind = cancel_rewind;
+            let count = count;
+            let held_undo = held_undo;
+            let is_rewinding = is_rewinding;
+            let rewind_index = rewind_index;
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;
                 let cancels = is_escape && is_rewinding;
@@ -665,7 +665,7 @@ impl RenderOnce for Textarea20 {
             }
         };
         let release_undo = {
-            let keep_version = keep_version.clone();
+            let keep_version = keep_version;
             move |event: KeyDownEvent| {
                 let held = *held_undo.peek();
                 if !held.is_held {
@@ -682,9 +682,9 @@ impl RenderOnce for Textarea20 {
             }
         };
         let start_writing = {
-            let history = history.clone();
-            let rewind_index = rewind_index.clone();
-            let text = text.clone();
+            let history = history;
+            let rewind_index = rewind_index;
+            let text = text;
             move || {
                 history.set(Vec::new());
                 rewind_index.set(None);
@@ -692,8 +692,8 @@ impl RenderOnce for Textarea20 {
             }
         };
         let start_over = {
-            let rewind_index = rewind_index.clone();
-            let text = text.clone();
+            let rewind_index = rewind_index;
+            let text = text;
             move || {
                 history.set(versions());
                 rewind_index.set(None);
@@ -701,7 +701,7 @@ impl RenderOnce for Textarea20 {
             }
         };
         let set_back = {
-            let rewind_index = rewind_index.clone();
+            let rewind_index = rewind_index;
             move |steps_back: isize| {
                 let total = count_now();
                 let index = clamped_index(total as isize - steps_back, total);
@@ -723,7 +723,7 @@ impl RenderOnce for Textarea20 {
         steps.extend(typing_steps(
             FIRST_SENTENCE,
             {
-                let text = text.clone();
+                let text = text;
                 move |typed| text.set(typed)
             },
             first,
@@ -732,14 +732,14 @@ impl RenderOnce for Textarea20 {
         steps.extend(typing_steps(
             &second,
             {
-                let text = text.clone();
+                let text = text;
                 move |typed| text.set(format!("{FIRST_SENTENCE}{typed}"))
             },
             later,
         ));
         steps.push(AutoplayStep::new(1100.0, hold));
         steps.push(AutoplayStep::new(200.0, {
-            let text = text.clone();
+            let text = text;
             move || {
                 text.set(SECOND_SENTENCE.to_string());
             }
@@ -748,7 +748,7 @@ impl RenderOnce for Textarea20 {
         steps.extend(typing_steps(
             &third,
             {
-                let text = text.clone();
+                let text = text;
                 move |typed| text.set(format!("{SECOND_SENTENCE}{typed}"))
             },
             later,
@@ -757,11 +757,11 @@ impl RenderOnce for Textarea20 {
             AutoplayStep::new(1200.0, hold),
             AutoplayStep::new(400.0, move || press.call(Control::Rewind)),
             AutoplayStep::new(lead, {
-                let set_back = set_back.clone();
+                let set_back = set_back;
                 move || set_back(2)
             }),
             AutoplayStep::new(900.0, {
-                let set_back = set_back.clone();
+                let set_back = set_back;
                 move || set_back(3)
             }),
             AutoplayStep::new(900.0, move || set_back(4)),

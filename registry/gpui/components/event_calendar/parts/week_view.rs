@@ -161,7 +161,7 @@ fn day_heading(day: Moment, on_day_select: Option<EventHandler<Moment>>) -> AnyE
                     parent.aria_current(text)
                 })
                 .on_click({
-                    let day = day.clone();
+                    let day = day;
                     move |_| on_day_select.call(day)
                 })
                 .children(day_heading_content(day)),

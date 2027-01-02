@@ -93,8 +93,8 @@ impl RenderOnce for LayerItem {
                 SidebarMenuButton::new()
                     .is_active(editor.read().selected == Some(id))
                     .on_click({
-                        let editor = editor.clone();
-                        let id = id.clone();
+                        let editor = editor;
+                        let id = id;
                         move |_| editor.write().select(id)
                     })
                     .child(KindIcon::new(layer.kind))
@@ -156,8 +156,8 @@ impl RenderOnce for AddMenu {
                         DropdownMenuItem::new()
                             .key(kind.label())
                             .on_click({
-                                let editor = editor.clone();
-                                let kind = kind.clone();
+                                let editor = editor;
+                                let kind = kind;
                                 move |_| editor.write().add(kind)
                             })
                             .child(KindIcon::new(kind))
@@ -225,7 +225,7 @@ impl RenderOnce for LayersSidebar {
                                                 .is_active(editor.read().is_open(screen.id))
                                                 .keeps_sheet(true)
                                                 .on_click({
-                                                    let editor = editor.clone();
+                                                    let editor = editor;
                                                     let screen = screen.clone();
                                                     move |_| editor.write().open(screen.id)
                                                 })

@@ -237,9 +237,9 @@ impl RenderOnce for Subtask02 {
         );
         let rows = list.rows();
         let add = {
-            let announcement = announcement.clone();
-            let subtasks = subtasks.clone();
-            let title = title.clone();
+            let announcement = announcement;
+            let subtasks = subtasks;
+            let title = title;
             move |_: FormEvent| {
                 prevent_default();
                 let trimmed = title.peek().trim().to_string();
@@ -253,7 +253,7 @@ impl RenderOnce for Subtask02 {
             }
         };
         let handle_key_down = {
-            let title = title.clone();
+            let title = title;
             move |event: KeyDownEvent| {
                 if html::key_of(&event) == WebKey::Escape {
                     title.set(String::new());
@@ -304,15 +304,15 @@ impl RenderOnce for Subtask02 {
                         EditableRow::new(row.item, row.presence, motion)
                             .key(row.key.clone())
                             .on_toggle({
-                                let subtasks = subtasks.clone();
+                                let subtasks = subtasks;
                                 move |subtask_id: String| {
                                     let next = with_toggled(&subtasks.peek(), &subtask_id);
                                     subtasks.set(next);
                                 }
                             })
                             .on_remove({
-                                let announcement = announcement.clone();
-                                let subtasks = subtasks.clone();
+                                let announcement = announcement;
+                                let subtasks = subtasks;
                                 move |subtask: Subtask| {
                                     let next = without(&subtasks.peek(), &subtask.id);
                                     subtasks.set(next);

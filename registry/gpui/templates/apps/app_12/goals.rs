@@ -40,7 +40,7 @@ impl RenderOnce for GoalForm {
         let amount = ledger.read().goal_amount.clone();
         let error = ledger.read().goal_error.clone();
         let submit = {
-            let ledger = ledger.clone();
+            let ledger = ledger;
             move |_: FormEvent| {
                 prevent_default();
                 ledger.write().add_to_goal();
@@ -64,7 +64,7 @@ impl RenderOnce for GoalForm {
                                 .value(amount)
                                 .placeholder("50")
                                 .on_value_change({
-                                    let ledger = ledger.clone();
+                                    let ledger = ledger;
                                     move |text: String| ledger.write().change_goal_amount(text)
                                 }),
                         )

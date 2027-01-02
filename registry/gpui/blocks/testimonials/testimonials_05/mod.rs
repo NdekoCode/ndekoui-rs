@@ -61,16 +61,16 @@ impl RenderOnce for Testimonials05 {
         let (pressed, press) = use_press::<String>(window, cx);
         let featured = &CUSTOMERS[featured_index()];
         let feature = {
-            let featured_index = featured_index.clone();
-            let has_changed = has_changed.clone();
+            let featured_index = featured_index;
+            let has_changed = has_changed;
             move |index: usize| {
                 featured_index.set(index);
                 has_changed.set(true);
             }
         };
         let feature_by_person = {
-            let feature = feature.clone();
-            let message = message.clone();
+            let feature = feature;
+            let message = message;
             move |customer_id: &str| {
                 let index = CUSTOMERS
                     .iter()
@@ -83,7 +83,7 @@ impl RenderOnce for Testimonials05 {
             }
         };
         let hold_while_reading = {
-            let is_reading = is_reading.clone();
+            let is_reading = is_reading;
             move |event: PointerEvent| {
                 if event.pointer_type() == "mouse" {
                     is_reading.set(true);
@@ -91,7 +91,7 @@ impl RenderOnce for Testimonials05 {
             }
         };
         let stop_reading = {
-            let is_reading = is_reading.clone();
+            let is_reading = is_reading;
             move |_| is_reading.set(false)
         };
         let autoplay = use_autoplay(
@@ -102,12 +102,12 @@ impl RenderOnce for Testimonials05 {
                 .flat_map(|&index| {
                     [
                         AutoplayStep::new(f64::from(FEATURE_MS), {
-                            let index = index.clone();
+                            let index = index;
                             let press = press.clone();
                             move || press.call(CUSTOMERS[index].id.to_string())
                         }),
                         AutoplayStep::new(PRESS_LEAD_MS as f64, {
-                            let feature = feature.clone();
+                            let feature = feature;
                             move || feature(index)
                         }),
                     ]

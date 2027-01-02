@@ -53,19 +53,19 @@ impl RenderOnce for App09 {
         let page = wallet.read().page;
         let message = wallet.read().spoken.clone();
         let pending = use_memo(window, cx, {
-            let wallet = wallet.clone();
+            let wallet = wallet;
             move || wallet.read().pending_count()
         });
 
         use_cleanup_effect(window, cx, {
-            let wallet = wallet.clone();
+            let wallet = wallet;
             move || {
                 if pending() == 0 {
                     return;
                 }
                 let timer = start_timeout(
                     {
-                        let wallet = wallet.clone();
+                        let wallet = wallet;
                         move || wallet.write().settle()
                     },
                     SETTLE_MS,

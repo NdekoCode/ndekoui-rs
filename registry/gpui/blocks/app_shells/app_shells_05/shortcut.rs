@@ -22,7 +22,7 @@ fn stop(script: CopyValue<Option<Script>>) {
 pub fn use_search_shortcut(window: &mut Window, cx: &mut App, on_press: Callback<()>) {
     let script = use_hook(window, cx, || CopyValue::new(None::<Script>));
     use_effect(window, cx, {
-        let script = script.clone();
+        let script = script;
         move || {
             let running = follow_script();
             script.set(Some(running));

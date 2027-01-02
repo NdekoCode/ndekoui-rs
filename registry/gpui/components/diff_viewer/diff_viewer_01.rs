@@ -216,9 +216,9 @@ impl RenderOnce for DiffViewer01 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let go_to = {
-            let base = base.clone();
-            let lit = lit.clone();
-            let place = place.clone();
+            let base = base;
+            let lit = lit;
+            let place = place;
             move |next: usize| {
                 let row = starts.peek()[next];
                 place.set(Some(next));
@@ -227,17 +227,17 @@ impl RenderOnce for DiffViewer01 {
             }
         };
         let go_on = {
-            let count = count.clone();
-            let go_to = go_to.clone();
-            let place = place.clone();
+            let count = count;
+            let go_to = go_to;
+            let place = place;
             move |_: ClickEvent| {
                 let next = place.peek().map_or(0, |place| (place + 1) % count);
                 go_to(next);
             }
         };
         let go_back = {
-            let count = count.clone();
-            let place = place.clone();
+            let count = count;
+            let place = place;
             move |_: ClickEvent| {
                 let next = place
                     .peek()

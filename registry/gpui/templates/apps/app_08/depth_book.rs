@@ -101,7 +101,7 @@ impl RenderOnce for BookLevel {
             )
             .aria_label(format!("{action}, {} shares", row.size))
             .on_click({
-                let is_ask = is_ask.clone();
+                let is_ask = is_ask;
                 move |_| on_take.call((cents, is_ask))
             })
             .child(

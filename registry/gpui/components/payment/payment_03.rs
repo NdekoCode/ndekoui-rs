@@ -283,9 +283,9 @@ impl RenderOnce for Payment03 {
         let is_target_default = target_id == picked();
 
         use_work(window, cx, is_removing, REMOVE_MS, {
-            let picked = picked.clone();
-            let removed = removed.clone();
-            let target = target.clone();
+            let picked = picked;
+            let removed = removed;
+            let target = target;
             move || {
                 let next = with(&removed(), target());
                 let kept = kept_methods(&next);
@@ -324,7 +324,7 @@ impl RenderOnce for Payment03 {
                         .aria_label("Default payment method")
                         .value(picked())
                         .on_value_change({
-                            let picked = picked.clone();
+                            let picked = picked;
                             move |next: String| picked.set(next)
                         })
                         .child(
@@ -338,8 +338,8 @@ impl RenderOnce for Payment03 {
                                         .is_removing(is_removing() && method.id == target_id)
                                         .disabled(is_removing())
                                         .on_remove({
-                                            let is_asking = is_asking.clone();
-                                            let target = target.clone();
+                                            let is_asking = is_asking;
+                                            let target = target;
                                             move |id: &'static str| {
                                                 target.set(id);
                                                 is_asking.set(true);

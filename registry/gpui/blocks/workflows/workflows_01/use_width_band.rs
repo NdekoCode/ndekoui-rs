@@ -29,7 +29,7 @@ pub fn use_width_band(
 ) -> (MeasuredElement, Memo<Option<WidthBand>>) {
     let row = use_measured_size(window, cx);
     let band = use_memo(window, cx, {
-        let row = row.clone();
+        let row = row;
         move || {
             let size = row.size()?;
             let band = band_of(size.width);

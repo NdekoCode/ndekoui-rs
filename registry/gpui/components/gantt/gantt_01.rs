@@ -173,7 +173,7 @@ impl RenderOnce for Gantt01 {
         let zoom = use_signal(window, cx, Zoom::default);
         let selected = use_signal(window, cx, || "floor");
         let on_select = use_callback(window, cx, {
-            let selected = selected.clone();
+            let selected = selected;
             move |id: &'static str| selected.set(id)
         });
         let shown = plan_named(&PLANS, selected());
@@ -222,7 +222,7 @@ impl RenderOnce for Gantt01 {
                             .value(zoom().label())
                             .segments(zooms())
                             .on_value_change({
-                                let zoom = zoom.clone();
+                                let zoom = zoom;
                                 move |next: String| zoom.set(Zoom::from_label(&next))
                             }),
                     ),

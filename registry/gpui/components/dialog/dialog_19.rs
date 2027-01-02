@@ -109,7 +109,7 @@ impl RenderOnce for CoverImage {
         let image_id = id_of(&files);
         let has_image = preview.is_some();
         let remove_cover = {
-            let actions = actions.clone();
+            let actions = actions;
             move |_| {
                 let Some(id) = image_id.clone() else {
                     return;

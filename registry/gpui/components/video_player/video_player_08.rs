@@ -159,12 +159,12 @@ impl RenderOnce for VideoPlayer08 {
         let player = use_media_player(window, cx, MediaOptions::simulated(DURATION));
         let share = use_signal(window, cx, || 0.5_f64);
         let set_share = use_callback(window, cx, {
-            let share = share.clone();
+            let share = share;
             move |next: f64| share.set(next)
         });
         let scrub = use_scrub(window, cx, set_share);
         let press_key = {
-            let share = share.clone();
+            let share = share;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 let Some(next) = moved_share_of(&key, share()) else {

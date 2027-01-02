@@ -429,15 +429,15 @@ impl RenderOnce for Select52 {
         let highlights = use_signal(window, cx, || NO_HIGHLIGHTS);
         let announcement = use_signal(window, cx, String::new);
         let highlight_for = {
-            let highlights = highlights.clone();
+            let highlights = highlights;
             move |id: SettingId, value: Option<&'static str>| {
                 highlights.write()[id.index()] = value;
             }
         };
         let open_list = {
-            let highlight_for = highlight_for.clone();
-            let open_id = open_id.clone();
-            let values = values.clone();
+            let highlight_for = highlight_for;
+            let open_id = open_id;
+            let values = values;
             move |id: SettingId| {
                 open_id.set(Some(id));
                 let value = values.peek()[id.index()];
@@ -445,9 +445,9 @@ impl RenderOnce for Select52 {
             }
         };
         let pick_from_demo = {
-            let highlight_for = highlight_for.clone();
-            let open_id = open_id.clone();
-            let values = values.clone();
+            let highlight_for = highlight_for;
+            let open_id = open_id;
+            let values = values;
             move |id: SettingId, value: &'static str| {
                 values.write()[id.index()] = value;
                 open_id.set(None);
@@ -459,40 +459,40 @@ impl RenderOnce for Select52 {
             cx,
             vec![
                 AutoplayStep::new(2400.0, {
-                    let open_list = open_list.clone();
+                    let open_list = open_list;
                     move || open_list(SettingId::Repeat)
                 }),
                 AutoplayStep::new(900.0, {
-                    let highlight_for = highlight_for.clone();
+                    let highlight_for = highlight_for;
                     move || highlight_for(SettingId::Repeat, Some("month"))
                 }),
                 AutoplayStep::new(700.0, {
-                    let highlight_for = highlight_for.clone();
+                    let highlight_for = highlight_for;
                     move || highlight_for(SettingId::Repeat, Some("day"))
                 }),
                 AutoplayStep::new(900.0, {
-                    let pick_from_demo = pick_from_demo.clone();
+                    let pick_from_demo = pick_from_demo;
                     move || pick_from_demo(SettingId::Repeat, "day")
                 }),
                 AutoplayStep::new(1800.0, {
-                    let open_list = open_list.clone();
+                    let open_list = open_list;
                     move || open_list(SettingId::Alert)
                 }),
                 AutoplayStep::new(900.0, {
-                    let highlight_for = highlight_for.clone();
+                    let highlight_for = highlight_for;
                     move || highlight_for(SettingId::Alert, Some("5"))
                 }),
                 AutoplayStep::new(700.0, {
-                    let highlight_for = highlight_for.clone();
+                    let highlight_for = highlight_for;
                     move || highlight_for(SettingId::Alert, Some("start"))
                 }),
                 AutoplayStep::new(900.0, {
-                    let pick_from_demo = pick_from_demo.clone();
+                    let pick_from_demo = pick_from_demo;
                     move || pick_from_demo(SettingId::Alert, "start")
                 }),
                 AutoplayStep::new(1800.0, move || open_list(SettingId::Calendar)),
                 AutoplayStep::new(900.0, {
-                    let highlight_for = highlight_for.clone();
+                    let highlight_for = highlight_for;
                     move || {
                         highlight_for(SettingId::Calendar, Some("family"));
                     }
@@ -501,9 +501,9 @@ impl RenderOnce for Select52 {
                 AutoplayStep::new(1600.0, hold),
             ],
             AutoplayOptions::new().loop_after(2400.0).on_reset({
-                let highlights = highlights.clone();
-                let open_id = open_id.clone();
-                let values = values.clone();
+                let highlights = highlights;
+                let open_id = open_id;
+                let values = values;
                 move || {
                     values.set(RESTING_VALUES);
                     open_id.set(None);
@@ -569,9 +569,9 @@ impl RenderOnce for Select52 {
                                     options: setting.options,
                                     value: shown_values[setting.id.index()],
                                     on_value_change: Callback::new({
-                                        let announcement = announcement.clone();
-                                        let setting = setting.clone();
-                                        let values = values.clone();
+                                        let announcement = announcement;
+                                        let setting = setting;
+                                        let values = values;
                                         move |value: &'static str| {
                                             values.write()[setting.id.index()] = value;
                                             let option = setting
@@ -587,8 +587,8 @@ impl RenderOnce for Select52 {
                                     }),
                                     open: shown_open_id == Some(setting.id),
                                     on_open_change: Callback::new({
-                                        let open_id = open_id.clone();
-                                        let setting = setting.clone();
+                                        let open_id = open_id;
+                                        let setting = setting;
                                         move |is_open: bool| {
                                             if is_open {
                                                 open_id.set(Some(setting.id));
@@ -602,8 +602,8 @@ impl RenderOnce for Select52 {
                                     }),
                                     highlighted: shown_highlights[setting.id.index()],
                                     on_highlighted_change: Callback::new({
-                                        let highlight_for = highlight_for.clone();
-                                        let setting = setting.clone();
+                                        let highlight_for = highlight_for;
+                                        let setting = setting;
                                         move |value: Option<&'static str>| {
                                             highlight_for(setting.id, value);
                                         }

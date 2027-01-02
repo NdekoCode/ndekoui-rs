@@ -316,7 +316,7 @@ impl RenderOnce for NoteList {
             .filter_map(|id| notebook.note(*id).cloned())
             .collect();
         let press = {
-            let store = store.clone();
+            let store = store;
             move |event: KeyDownEvent| {
                 hold_typing(&event);
                 if html::key_of(&event) == WebKey::Escape {
@@ -397,7 +397,7 @@ impl RenderOnce for NoteList {
                                         .size(ButtonSize::Icon)
                                         .aria_label("New note")
                                         .on_click({
-                                            let store = store.clone();
+                                            let store = store;
                                             move |_| write_note(store)
                                         })
                                         .child(PenIcon::new()),
@@ -429,7 +429,7 @@ impl RenderOnce for NoteList {
                                     .placeholder("Search in these notes")
                                     .value(query.clone())
                                     .on_value_change({
-                                        let store = store.clone();
+                                        let store = store;
                                         move |text: String| {
                                             act(store, |notebook| notebook.query = text)
                                         }

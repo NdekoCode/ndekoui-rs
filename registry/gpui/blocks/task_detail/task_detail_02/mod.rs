@@ -257,9 +257,9 @@ impl RenderOnce for TaskDetail02 {
         let favourite_numbers = use_signal(window, cx, Vec::<u32>::new);
         let walk = use_hook(window, cx, || CopyValue::new(None::<Walk>));
         use_effect(window, cx, {
-            let shown_number = shown_number.clone();
-            let tasks = tasks.clone();
-            let walk = walk.clone();
+            let shown_number = shown_number;
+            let tasks = tasks;
+            let walk = walk;
             move || follow_walk(walk, tasks, shown_number)
         });
         use_drop(window, cx, move || stop_walk(walk));
@@ -289,7 +289,7 @@ impl RenderOnce for TaskDetail02 {
         ]);
         let own_rail_look = cn([column_part_look(), rail_look()]);
         let step = {
-            let tasks = tasks.clone();
+            let tasks = tasks;
             move |delta: i64| {
                 let next = number_at(&tasks.peek(), position, delta);
                 if let Some(next) = next {
@@ -298,35 +298,35 @@ impl RenderOnce for TaskDetail02 {
             }
         };
         let toggle_favourite = {
-            let number = number.clone();
+            let number = number;
             move |_: ()| {
                 let next = toggled_favourites(&favourite_numbers.peek(), number);
                 favourite_numbers.set(next);
             }
         };
         let patch = {
-            let number = number.clone();
-            let tasks = tasks.clone();
+            let number = number;
+            let tasks = tasks;
             move |changes: TaskPatch| patch_task(tasks, number, changes)
         };
         let save_description = {
-            let number = number.clone();
-            let tasks = tasks.clone();
+            let number = number;
+            let tasks = tasks;
             move |description: Vec<String>| {
                 patch_task(tasks, number, TaskPatch::Description(description));
             }
         };
         let change_children = {
-            let number = number.clone();
-            let tasks = tasks.clone();
+            let number = number;
+            let tasks = tasks;
             move |items: Vec<ChildIssue>| {
                 patch_task(tasks, number, TaskPatch::Children(items));
             }
         };
         let post_comment = {
-            let feed_filter = feed_filter.clone();
-            let fresh_item_id = fresh_item_id.clone();
-            let number = number.clone();
+            let feed_filter = feed_filter;
+            let fresh_item_id = fresh_item_id;
+            let number = number;
             move |body: String| {
                 let comment = comment_of(body);
                 fresh_item_id.set(Some(comment.id.clone()));
@@ -356,7 +356,7 @@ impl RenderOnce for TaskDetail02 {
                     .is_favourite(is_favourite)
                     .on_toggle_favourite(toggle_favourite)
                     .on_previous({
-                        let step = step.clone();
+                        let step = step;
                         move |_| step(-1)
                     })
                     .on_next(move |_| step(1)),
@@ -398,7 +398,7 @@ impl RenderOnce for TaskDetail02 {
                     .child(
                         TaskFeed::new(task.feed.clone(), feed_filter())
                             .on_filter_change({
-                                let feed_filter = feed_filter.clone();
+                                let feed_filter = feed_filter;
                                 move |filter: FeedFilter| feed_filter.set(filter)
                             })
                             .when_some(fresh_item_id(), |parent, fresh_item_id| {

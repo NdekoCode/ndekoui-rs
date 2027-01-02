@@ -168,7 +168,7 @@ impl RenderOnce for Resizable02 {
         let shown = use_signal(window, cx, || 0_usize);
         let is_running = shown() > 0 && shown() < OUTPUT.len();
         use_cleanup_effect(window, cx, {
-            let shown = shown.clone();
+            let shown = shown;
             move || {
                 let count = shown();
                 let is_running = count > 0 && count < OUTPUT.len();
@@ -177,7 +177,7 @@ impl RenderOnce for Resizable02 {
                 }
                 let timer = start_timeout(
                     {
-                        let shown = shown.clone();
+                        let shown = shown;
                         move || shown.set(count + 1)
                     },
                     LINE_MS,
@@ -186,8 +186,8 @@ impl RenderOnce for Resizable02 {
             }
         });
         let run = {
-            let down = down.clone();
-            let shown = shown.clone();
+            let down = down;
+            let shown = shown;
             move |_: ClickEvent| {
                 if down.is_collapsed(OUTPUT_PANEL) {
                     down.toggle(OUTPUT_PANEL);
@@ -224,7 +224,7 @@ impl RenderOnce for Resizable02 {
                                                         |parent| parent.aria_current("true"),
                                                     )
                                                     .on_click({
-                                                        let file = file.clone();
+                                                        let file = file;
                                                         move |_| file.set(index)
                                                     })
                                                     .child(

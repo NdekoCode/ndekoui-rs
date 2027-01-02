@@ -131,7 +131,7 @@ impl RenderOnce for WatchRow {
                 .look(watch_row_look())
                 .when(is_current, |parent| parent.aria_current("true"))
                 .on_click({
-                    let listing = listing.clone();
+                    let listing = *listing;
                     move |_| on_pick.call(listing.symbol)
                 })
                 .child(SymbolCell::new().symbol(listing.symbol).name(listing.name))

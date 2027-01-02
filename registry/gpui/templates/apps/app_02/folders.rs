@@ -185,7 +185,7 @@ impl RenderOnce for NewFolder {
         let name = use_signal(window, cx, String::new);
         let problem = use_signal(window, cx, || None::<&'static str>);
         let submit = {
-            let is_open = is_open.clone();
+            let is_open = is_open;
             move |_: FormEvent| {
                 prevent_default();
                 let found = store.peek().folder_problem(&name.peek());
@@ -407,7 +407,7 @@ impl RenderOnce for Folders {
                                     .on_click({
                                         let tag = tag.clone();
                                         {
-                                            let store = store.clone();
+                                            let store = store;
                                             move |_| show_view(store, View::Tag(tag.clone()))
                                         }
                                     })

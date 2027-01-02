@@ -910,13 +910,13 @@ impl RenderOnce for Agent13 {
         let announcement = announcement_of(&state);
         let spoken = spoken_unless(is_autoplaying, &announcement).to_string();
         let reconnect = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |server_id: &'static str| {
                 session.act(ServersAction::Reconnect(server_id));
                 timeouts.schedule(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(ServersAction::Settle(server_id))
                     },
                     SIGN_IN_MS as u64,
@@ -924,7 +924,7 @@ impl RenderOnce for Agent13 {
             }
         };
         let replay = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 timeouts.clear_all();
                 session.restart();
@@ -947,13 +947,13 @@ impl RenderOnce for Agent13 {
                     ToolServers::new(state.servers)
                         .when_some(state.open_id, |parent, open_id| parent.open_id(open_id))
                         .on_open_change({
-                            let session = session.clone();
+                            let session = session;
                             move |server_id: Option<&'static str>| {
                                 session.act(ServersAction::Open(server_id))
                             }
                         })
                         .on_tool_change({
-                            let session = session.clone();
+                            let session = session;
                             move |(server_id, tool_id, is_on): (&'static str, String, bool)| {
                                 session.act(ServersAction::Tool {
                                     server_id,
@@ -1058,7 +1058,7 @@ impl RenderOnce for ToolServers {
         } = self;
 
         let toggle = {
-            let open_id = open_id.clone();
+            let open_id = open_id;
             move |server_id: &'static str| {
                 let is_open = open_id == Some(server_id);
                 if is_open {

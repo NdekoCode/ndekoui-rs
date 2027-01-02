@@ -155,8 +155,8 @@ impl RenderOnce for SideNavigation {
                                 parent.aria_current(text)
                             })
                             .on_click({
-                                let page = page.clone();
-                                let shop = shop.clone();
+                                let page = page;
+                                let shop = shop;
                                 move |_| shop.write().go_to(page)
                             })
                             .child(icon_of_page(page).draw().into_any_element())
@@ -267,8 +267,8 @@ impl RenderOnce for BottomNavigation {
                         parent.aria_current(text)
                     })
                     .on_click({
-                        let page = page.clone();
-                        let shop = shop.clone();
+                        let page = page;
+                        let shop = shop;
                         move |_| shop.write().go_to(page)
                     })
                     .child(icon_of_page(page).draw().into_any_element())

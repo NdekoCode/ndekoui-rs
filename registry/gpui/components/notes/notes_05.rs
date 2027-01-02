@@ -207,7 +207,7 @@ impl RenderOnce for Notes05 {
                                     .look(tag_button_look())
                                     .aria_pressed(chosen.read().contains(&tag))
                                     .on_click({
-                                        let chosen = chosen.clone();
+                                        let chosen = chosen;
                                         let tag = tag;
                                         move |_| toggle_tag(&mut chosen.write(), tag)
                                     })
@@ -349,7 +349,7 @@ impl RenderOnce for Notes05 {
                                                     .child(
                                                         TagMenu::new(note.clone())
                                                             .on_toggle({
-                                                                let notes = notes.clone();
+                                                                let notes = notes;
                                                                 move |tag| retag(&mut notes.write(), note.note.id, tag)
                                                             }),
                                                     ),

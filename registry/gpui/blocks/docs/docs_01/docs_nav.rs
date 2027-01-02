@@ -274,7 +274,7 @@ impl RenderOnce for DocsNav {
         let own_clear_look = cn([clear_look(), own_clear_look]);
         let own_every_page_look = cn([every_page_look(), focus_ring()]);
         let clear_on_escape = {
-            let has_query = has_query.clone();
+            let has_query = has_query;
             let on_search = on_search.clone();
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;

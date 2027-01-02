@@ -365,16 +365,16 @@ impl RenderOnce for AuthKit29 {
         let removal = target();
 
         let ask = {
-            let is_asking = is_asking.clone();
-            let target = target.clone();
+            let is_asking = is_asking;
+            let target = target;
             move |member: Member| {
                 target.set(Some(member));
                 is_asking.set(true);
             }
         };
         let remove = {
-            let is_asking = is_asking.clone();
-            let people = people.clone();
+            let is_asking = is_asking;
+            let people = people;
             move |_: ClickEvent| {
                 let Some(member) = target.peek().clone() else {
                     return;
@@ -392,8 +392,8 @@ impl RenderOnce for AuthKit29 {
             }
         };
         let clear = {
-            let group = group.clone();
-            let search = search.clone();
+            let group = group;
+            let search = search;
             move |_: ClickEvent| {
                 search.set(String::new());
                 group.set(ALL.to_string());
@@ -520,7 +520,7 @@ impl RenderOnce for AuthKit29 {
                             MemberRow::new(member.clone())
                                 .key(member.email)
                                 .on_role({
-                                    let change_role = change_role.clone();
+                                    let change_role = change_role;
                                     move |role: OrgRole| change_role(member.email, role)
                                 })
                                 .on_remove(ask)

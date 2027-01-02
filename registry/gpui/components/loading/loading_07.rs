@@ -93,10 +93,10 @@ impl RenderOnce for Loading07 {
         let (pressed, press) = use_press::<Control>(window, cx);
         let timeouts = use_timeouts(window, cx);
         let load = {
-            let is_slow = is_slow.clone();
-            let should_fail = should_fail.clone();
-            let status = status.clone();
-            let timeouts = timeouts.clone();
+            let is_slow = is_slow;
+            let should_fail = should_fail;
+            let status = status;
+            let timeouts = timeouts;
             move || {
                 timeouts.clear_all();
                 status.set(GateStatus::Loading);
@@ -104,7 +104,7 @@ impl RenderOnce for Loading07 {
                 let outcome = outcome_of(*should_fail.peek());
                 timeouts.schedule(
                     {
-                        let status = status.clone();
+                        let status = status;
                         move || status.set(outcome)
                     },
                     duration,
@@ -119,7 +119,7 @@ impl RenderOnce for Loading07 {
             }),
             AutoplayStep::new(press_lead_ms, load),
             AutoplayStep::new(2200.0, {
-                let is_slow = is_slow.clone();
+                let is_slow = is_slow;
                 move || is_slow.set(true)
             }),
             AutoplayStep::new(800.0, {
@@ -128,11 +128,11 @@ impl RenderOnce for Loading07 {
             }),
             AutoplayStep::new(press_lead_ms, load),
             AutoplayStep::new(4600.0, {
-                let is_slow = is_slow.clone();
+                let is_slow = is_slow;
                 move || is_slow.set(false)
             }),
             AutoplayStep::new(600.0, {
-                let should_fail = should_fail.clone();
+                let should_fail = should_fail;
                 move || should_fail.set(true)
             }),
             AutoplayStep::new(800.0, {
@@ -141,7 +141,7 @@ impl RenderOnce for Loading07 {
             }),
             AutoplayStep::new(press_lead_ms, load),
             AutoplayStep::new(2600.0, {
-                let should_fail = should_fail.clone();
+                let should_fail = should_fail;
                 move || should_fail.set(false)
             }),
             AutoplayStep::new(900.0, move || press.call(Control::Retry)),
@@ -152,9 +152,9 @@ impl RenderOnce for Loading07 {
             cx,
             steps,
             AutoplayOptions::new().loop_after(LOOP_AFTER_MS).on_reset({
-                let is_slow = is_slow.clone();
-                let should_fail = should_fail.clone();
-                let status = status.clone();
+                let is_slow = is_slow;
+                let should_fail = should_fail;
+                let status = status;
                 move || {
                     timeouts.clear_all();
                     status.set(GateStatus::Ready);
@@ -190,7 +190,7 @@ impl RenderOnce for Loading07 {
                         .look(Look::new().min_h(rems(12.25)))
                         .skeleton(InvoiceSkeleton::new().into_any_element())
                         .on_retry({
-                            let load = load.clone();
+                            let load = load;
                             move |()| load()
                         })
                         .error_title("Could not load the invoice")

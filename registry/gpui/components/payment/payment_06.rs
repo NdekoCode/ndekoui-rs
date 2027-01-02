@@ -115,8 +115,8 @@ impl RenderOnce for Payment06 {
         let due = due_now(choice() == "half", paid());
 
         use_work(window, cx, is_paying, PAY_MS, {
-            let choice = choice.clone();
-            let paid = paid.clone();
+            let choice = choice;
+            let paid = paid;
             move || {
                 let due = due_now(choice() == "half", paid());
                 *paid.write() += due;
@@ -256,7 +256,7 @@ impl RenderOnce for Payment06 {
                                 .label("How much to pay now")
                                 .item_look(Look::new().flex_1())
                                 .on_value_change({
-                                    let is_paying = is_paying.clone();
+                                    let is_paying = is_paying;
                                     move |next: String| {
                                         if !is_paying() {
                                             choice.set(next);

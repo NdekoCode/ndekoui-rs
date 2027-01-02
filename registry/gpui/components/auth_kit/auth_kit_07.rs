@@ -164,12 +164,12 @@ impl RenderOnce for AuthKit07 {
             window,
             cx,
             {
-                let state = state.clone();
+                let state = state;
                 move || state() == PromptState::Working
             },
             WORK_MS,
             {
-                let state = state.clone();
+                let state = state;
                 move || state.set(PromptState::SignedIn)
             },
         );
@@ -177,26 +177,26 @@ impl RenderOnce for AuthKit07 {
             window,
             cx,
             {
-                let state = state.clone();
+                let state = state;
                 move || state() == PromptState::SignedIn
             },
             LEAVE_MS,
             {
-                let is_settled = is_settled.clone();
+                let is_settled = is_settled;
                 move || is_settled.set(true)
             },
         );
 
         let submit = {
-            let state = state.clone();
+            let state = state;
             move |_: FormEvent| {
                 prevent_default();
                 state.set(PromptState::Working);
             }
         };
         let offer = {
-            let is_settled = is_settled.clone();
-            let state = state.clone();
+            let is_settled = is_settled;
+            let state = state;
             move |_: ClickEvent| {
                 is_settled.set(false);
                 state.set(PromptState::Offered);
@@ -212,7 +212,7 @@ impl RenderOnce for AuthKit07 {
         };
 
         let shown_step = Drawing::new({
-            let is_signed_in = is_signed_in.clone();
+            let is_signed_in = is_signed_in;
             move || match is_signed_in {
                 true => div()
                     .look(Look::new().flex().items_center().gap_3().py_1())
@@ -233,7 +233,7 @@ impl RenderOnce for AuthKit07 {
                     )
                     .into_any_element(),
                 false => control::form(
-                    submit.clone(),
+                    submit,
                     div()
                         .look(Look::new().flex().flex_col().gap_3())
                         .child(AccountChip::new().name("Imani Keza").email(EMAIL))

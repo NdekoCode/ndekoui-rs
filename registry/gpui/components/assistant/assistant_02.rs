@@ -215,8 +215,8 @@ impl RenderOnce for Assistant02 {
         let suggestion = &page.suggestions[asked()];
 
         use_delay(window, cx, is_waiting, REPLY_MS, {
-            let is_waiting = is_waiting.clone();
-            let phase = phase.clone();
+            let is_waiting = is_waiting;
+            let phase = phase;
             move || {
                 is_waiting.set(false);
                 phase.set(Phase::Answered);
@@ -224,8 +224,8 @@ impl RenderOnce for Assistant02 {
         });
 
         let reset = {
-            let is_waiting = is_waiting.clone();
-            let phase = phase.clone();
+            let is_waiting = is_waiting;
+            let phase = phase;
             move || {
                 is_waiting.set(false);
                 phase.set(Phase::Idle);
@@ -243,8 +243,8 @@ impl RenderOnce for Assistant02 {
                     .segments(page_segments())
                     .label("Page")
                     .on_value_change({
-                        let asked = asked.clone();
-                        let reset = reset.clone();
+                        let asked = asked;
+                        let reset = reset;
                         move |next: String| {
                             place.set(next);
                             asked.set(0);
@@ -366,9 +366,9 @@ impl RenderOnce for Assistant02 {
                                                 .key(option.ask)
                                                 .look(cn([chip_look(), enter_look()]))
                                                 .on_click({
-                                                    let asked = asked.clone();
-                                                    let is_waiting = is_waiting.clone();
-                                                    let phase = phase.clone();
+                                                    let asked = asked;
+                                                    let is_waiting = is_waiting;
+                                                    let phase = phase;
                                                     move |_| {
                                                         asked.set(index);
                                                         phase.set(Phase::Thinking);

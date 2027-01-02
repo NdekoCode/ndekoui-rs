@@ -196,7 +196,7 @@ impl RenderOnce for PasswordInput {
                     .size(ButtonSize::IconSm)
                     .aria_label(reveal_label_of(is_shown()))
                     .on_click({
-                        let is_shown = is_shown.clone();
+                        let is_shown = is_shown;
                         move |_| is_shown.toggle()
                     })
                     .map(|parent| {
@@ -234,13 +234,13 @@ impl RenderOnce for AuthKit34 {
         let timeouts = use_timeouts(window, cx);
         let checkbox_id = use_id(window, cx);
         let rules = rules_of(&next.read(), &current.read());
-        let is_weak = !passes_all(rules.clone());
+        let is_weak = !passes_all(rules);
         let has_error = current_error.read().is_some();
         let submit = {
-            let current = current.clone();
-            let current_error = current_error.clone();
-            let is_weak = is_weak.clone();
-            let phase = phase.clone();
+            let current = current;
+            let current_error = current_error;
+            let is_weak = is_weak;
+            let phase = phase;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = current_problem_of(&current.peek());
@@ -252,7 +252,7 @@ impl RenderOnce for AuthKit34 {
                     phase.set(Phase::Saving);
                     timeouts.schedule(
                         {
-                            let phase = phase.clone();
+                            let phase = phase;
                             move || phase.set(Phase::Saved)
                         },
                         SAVE_MS,
@@ -261,9 +261,9 @@ impl RenderOnce for AuthKit34 {
             }
         };
         let restart = {
-            let current = current.clone();
-            let next = next.clone();
-            let phase = phase.clone();
+            let current = current;
+            let next = next;
+            let phase = phase;
             move |_: ClickEvent| {
                 current.set(String::new());
                 next.set(String::new());
@@ -271,7 +271,7 @@ impl RenderOnce for AuthKit34 {
             }
         };
         let step = Drawing::new({
-            let phase = phase.clone();
+            let phase = phase;
             move || {
                 match phase() {
                 Phase::Saved => {
@@ -310,7 +310,7 @@ impl RenderOnce for AuthKit34 {
                             Button::new()
                                 .variant(ButtonVariant::Outline)
                                 .size(ButtonSize::Lg)
-                                .on_click(restart.clone())
+                                .on_click(restart)
                                 .child("Change it again"),
                         )
                         .into_any_element()
@@ -333,7 +333,7 @@ impl RenderOnce for AuthKit34 {
                         )
                         .child(
                             control::form(
-                                submit.clone(),
+                                submit,
                                 div()
                                     .look(Look::new().flex().flex_col().gap_5())
                                     .child(
@@ -350,8 +350,8 @@ impl RenderOnce for AuthKit34 {
                                                     .value(current())
                                                     .autocomplete("current-password")
                                                     .on_value_change({
-                                                        let current = current.clone();
-                                                        let current_error = current_error.clone();
+                                                        let current = current;
+                                                        let current_error = current_error;
                                                         move |value: String| {
                                                             current.set(value);
                                                             current_error.set(None);
@@ -369,7 +369,7 @@ impl RenderOnce for AuthKit34 {
                                                     .value(next())
                                                     .autocomplete("new-password")
                                                     .on_value_change({
-                                                        let next = next.clone();
+                                                        let next = next;
                                                         move |value: String| next.set(value)
                                                     }),
                                             )
@@ -379,7 +379,6 @@ impl RenderOnce for AuthKit34 {
                                                     .role(Role::List)
                                                     .children(
                                                         rules
-                                                            .clone()
                                                             .into_iter()
                                                             .map(|(label, is_met)| {
                                                                 div()
@@ -421,7 +420,7 @@ impl RenderOnce for AuthKit34 {
                                                     .id(checkbox_id.clone())
                                                     .checked(signs_out())
                                                     .on_checked_change({
-                                                        let signs_out = signs_out.clone();
+                                                        let signs_out = signs_out;
                                                         move |is_on: bool| signs_out.set(is_on)
                                                     }),
                                             )

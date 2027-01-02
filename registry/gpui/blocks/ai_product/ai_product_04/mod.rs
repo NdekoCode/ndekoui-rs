@@ -111,7 +111,7 @@ impl RenderOnce for AiProduct04 {
             let id = entry.id;
             let count = entry.count;
             let step = AutoplayStep::new(JOIN_EVERY_MS, {
-                let state = state.clone();
+                let state = state;
                 move || join(state, id, count)
             });
             steps.push(step);
@@ -119,12 +119,12 @@ impl RenderOnce for AiProduct04 {
         let press_step = AutoplayStep::new(PRESS_AFTER_MS, move || press.call(DEMO_CLAIM));
         steps.push(press_step);
         let claim_step = AutoplayStep::new(PRESS_LEAD_MS as f64, {
-            let state = state.clone();
+            let state = state;
             move || claim(state, DEMO_CLAIM)
         });
         steps.push(claim_step);
         let options = AutoplayOptions::new().loop_after(LOOP_AFTER_MS).on_reset({
-            let state = state.clone();
+            let state = state;
             move || reset_demonstration(state)
         });
         let autoplay = use_autoplay(window, cx, steps, options);
@@ -237,7 +237,7 @@ impl RenderOnce for AiProduct04 {
                                         .has_claimed(mine.contains(&perk.id))
                                         .is_pressed(pressed_now == Some(perk.id))
                                         .on_claim({
-                                            let state = state.clone();
+                                            let state = state;
                                             move |id: PerkId| claim(state, id)
                                         })
                                 })),

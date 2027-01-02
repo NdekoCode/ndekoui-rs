@@ -157,7 +157,7 @@ impl RenderOnce for RecorderBar {
                         .variant(ButtonVariant::Ghost)
                         .size(ButtonSize::Sm)
                         .on_click({
-                            let store = store.clone();
+                            let store = store;
                             move |_| {
                                 if let Some(id) = live {
                                     act(store, |recorder| recorder.show(id));
@@ -173,7 +173,7 @@ impl RenderOnce for RecorderBar {
                     .size(ButtonSize::IconSm)
                     .aria_label("Mark this moment")
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| act(store, |recorder| recorder.mark())
                     })
                     .child(BookmarkIcon::new()),
@@ -184,7 +184,7 @@ impl RenderOnce for RecorderBar {
                     .size(ButtonSize::IconSm)
                     .aria_label("Discard this recording")
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| act(store, |recorder| recorder.is_discarding = true)
                     })
                     .child(TrashIcon::new()),
@@ -195,7 +195,7 @@ impl RenderOnce for RecorderBar {
                     .size(ButtonSize::IconSm)
                     .aria_label(toggle_label_of(phase))
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| act(store, |recorder| recorder.toggle())
                     })
                     .map(|parent| {

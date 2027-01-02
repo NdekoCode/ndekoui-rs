@@ -154,8 +154,8 @@ impl RenderOnce for GoalRow {
                                     .disabled(habit.target == habit.step)
                                     .aria_label(format!("Lower the daily goal of {}", habit.name))
                                     .on_click({
-                                        let index = index.clone();
-                                        let journal = journal.clone();
+                                        let index = index;
+                                        let journal = journal;
                                         move |_| journal.write().change_target(index, false)
                                     })
                                     .child(MinusIcon::new()),
@@ -178,8 +178,8 @@ impl RenderOnce for GoalRow {
                                     .disabled(habit.is_highest())
                                     .aria_label(format!("Raise the daily goal of {}", habit.name))
                                     .on_click({
-                                        let index = index.clone();
-                                        let journal = journal.clone();
+                                        let index = index;
+                                        let journal = journal;
                                         move |_| journal.write().change_target(index, true)
                                     })
                                     .child(PlusIcon::new()),

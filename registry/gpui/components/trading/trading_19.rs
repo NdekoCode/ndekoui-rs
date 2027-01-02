@@ -342,7 +342,7 @@ impl RenderOnce for MapTile {
             .aria_pressed(is_picked)
             .aria_label(entry_words_of(&entry))
             .on_click({
-                let entry = entry.clone();
+                let entry = entry;
                 move |_| on_press.call(entry)
             })
             .when(has_room_for_name(&tile), |parent| {
@@ -396,8 +396,8 @@ impl RenderOnce for Trading19 {
         let tiles = tiles_of(&entries, width, height);
         let reading = picked().map(|entry| entry_words_of(&entry));
         let press = {
-            let picked = picked.clone();
-            let sector = sector.clone();
+            let picked = picked;
+            let sector = sector;
             move |entry: Entry| {
                 if sector().is_none() {
                     picked.set(None);
@@ -416,8 +416,8 @@ impl RenderOnce for Trading19 {
                     .variant(ButtonVariant::Outline)
                     .size(ButtonSize::Sm)
                     .on_click({
-                        let picked = picked.clone();
-                        let sector = sector.clone();
+                        let picked = picked;
+                        let sector = sector;
                         move |_| {
                             picked.set(None);
                             sector.set(None);

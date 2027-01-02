@@ -259,7 +259,7 @@ impl Composer {
         self.set_notice(None);
         let composer = *self;
         let finish = {
-            let composer = composer.clone();
+            let composer = composer;
             move || composer.finish_send(sent_text)
         };
         self.timers.schedule(finish, SENDING_MS);
@@ -478,7 +478,7 @@ impl RenderOnce for Chat02 {
             div()
                 .id(text)
                 .child(PromptSuggestion::new().text(text).on_click({
-                    let composer = composer.clone();
+                    let composer = composer;
                     move |_| composer.apply_suggestion(text, focus_id.clone())
                 }))
                 .into_any_element()
@@ -541,7 +541,7 @@ impl RenderOnce for Chat02 {
                     .child(
                         FileUpload::new()
                             .on_files_added({
-                                let composer = composer.clone();
+                                let composer = composer;
                                 move |files: Vec<FileData>| composer.add_files(files)
                             })
                             .disabled(is_working)
@@ -549,11 +549,11 @@ impl RenderOnce for Chat02 {
                                 PromptInput::new()
                                     .value(draft_now)
                                     .on_value_change({
-                                        let composer = composer.clone();
+                                        let composer = composer;
                                         move |value: String| composer.change_draft(value)
                                     })
                                     .on_submit({
-                                        let composer = composer.clone();
+                                        let composer = composer;
                                         move |()| composer.send()
                                     })
                                     .is_loading(is_working)
@@ -562,7 +562,7 @@ impl RenderOnce for Chat02 {
                                             .child(
                                                 AttachmentList::new(attachments_now)
                                                     .on_remove({
-                                                        let composer = composer.clone();
+                                                        let composer = composer;
                                                         move |id: String| composer.remove_attachment(&id)
                                                     })
                                                     .disabled(is_working),
@@ -587,7 +587,7 @@ impl RenderOnce for Chat02 {
                                                                     .is_full(is_full)
                                                                     .disabled(is_working)
                                                                     .on_refuse({
-                                                                        let composer = composer.clone();
+                                                                        let composer = composer;
                                                                         move |()| composer.refuse_more_files()
                                                                     }),
                                                             )

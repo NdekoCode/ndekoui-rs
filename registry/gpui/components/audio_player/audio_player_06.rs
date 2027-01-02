@@ -141,8 +141,8 @@ impl RenderOnce for QueueRow {
         let sortable = use_sortable(window, cx, track.id.to_string(), Some(TRAVEL));
         let is_current = playlist.is_current(track);
         let remove = {
-            let playlist = playlist.clone();
-            let track = track.clone();
+            let playlist = playlist;
+            let track = track;
             move |_| {
                 let order = playlist.order;
                 let kept = order_without(&order.peek(), track);
@@ -169,7 +169,7 @@ impl RenderOnce for QueueRow {
                     .look(pick_look())
                     .when(is_current, |parent| parent.aria_current("true"))
                     .on_click({
-                        let track = track.clone();
+                        let track = track;
                         move |_| playlist.pick(track)
                     })
                     .child(CoverArt::new(track.cover).look(Look::new().size_9()))
@@ -227,7 +227,7 @@ impl RenderOnce for AudioPlayer06 {
         let has_only_current = tracks.len() <= 1;
         let is_whole = tracks.len() == TRACKS.len();
         let move_track = {
-            let order = order.clone();
+            let order = order;
             move |event: DragEvent| {
                 let moved = moved_order_of(&order.peek(), &event);
                 if let Some(moved) = moved {
@@ -236,8 +236,8 @@ impl RenderOnce for AudioPlayer06 {
             }
         };
         let clear = {
-            let order = order.clone();
-            let playlist = playlist.clone();
+            let order = order;
+            let playlist = playlist;
             move |_| {
                 let current = *playlist.current.peek();
                 order.set(vec![current]);

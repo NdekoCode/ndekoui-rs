@@ -301,7 +301,7 @@ impl RenderOnce for AppShells05 {
         let page = shell.read().page();
         let message = shell.read().spoken.clone();
         let toggle_search = use_callback(window, cx, {
-            let shell = shell.clone();
+            let shell = shell;
             move |()| shell.write().toggle_search()
         });
         use_search_shortcut(window, cx, toggle_search);

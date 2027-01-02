@@ -117,14 +117,14 @@ impl RenderOnce for CreateForm {
         let error = use_signal(window, cx, || None::<String>);
         let is_working = use_signal(window, cx, || false);
         use_cleanup_effect(window, cx, {
-            let is_working = is_working.clone();
-            let name = name.clone();
+            let is_working = is_working;
+            let name = name;
             move || {
                 if !is_working() {
                     return;
                 }
                 let finish = {
-                    let name = name.clone();
+                    let name = name;
                     let on_create = on_create.clone();
                     move || {
                         let created = name.peek().trim().to_string();
@@ -136,9 +136,9 @@ impl RenderOnce for CreateForm {
             }
         });
         let submit = {
-            let error = error.clone();
-            let is_working = is_working.clone();
-            let name = name.clone();
+            let error = error;
+            let is_working = is_working;
+            let name = name;
             move |_: FormEvent| {
                 prevent_default();
                 if is_working() {
@@ -169,7 +169,7 @@ impl RenderOnce for CreateForm {
                                 .disabled(is_working())
                                 .value(name())
                                 .on_value_change({
-                                    let error = error.clone();
+                                    let error = error;
                                     move |text: String| {
                                         name.set(text);
                                         error.set(None);
@@ -227,8 +227,8 @@ impl RenderOnce for WorkspaceSwitcher05 {
         let is_creating = use_signal(window, cx, || false);
         let hint = count_text(workspaces.read().len() as u32, "workspace", "workspaces");
         let follow_open = {
-            let is_creating = is_creating.clone();
-            let is_open = is_open.clone();
+            let is_creating = is_creating;
+            let is_open = is_open;
             move |(next, _): (bool, OpenChangeReason)| {
                 is_open.set(next);
                 if next {
@@ -237,10 +237,10 @@ impl RenderOnce for WorkspaceSwitcher05 {
             }
         };
         let create = {
-            let chosen = chosen.clone();
-            let is_creating = is_creating.clone();
-            let is_open = is_open.clone();
-            let workspaces = workspaces.clone();
+            let chosen = chosen;
+            let is_creating = is_creating;
+            let is_open = is_open;
+            let workspaces = workspaces;
             move |name: String| {
                 workspaces.write().push(name.clone());
                 chosen.set(name);
@@ -282,8 +282,8 @@ impl RenderOnce for WorkspaceSwitcher05 {
                                             .on_click({
                                                 let name = name.clone();
                                                 {
-                                                    let chosen = chosen.clone();
-                                                    let is_open = is_open.clone();
+                                                    let chosen = chosen;
+                                                    let is_open = is_open;
                                                     move |_| {
                                                         chosen.set(name.clone());
                                                         is_open.set(false);

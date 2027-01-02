@@ -225,7 +225,7 @@ impl RenderRoots for PackStep {
                         Button::new()
                             .disabled(!can_pack)
                             .on_click({
-                                let shop = shop.clone();
+                                let shop = shop;
                                 move |_| shop.write().pack()
                             })
                             .child("Mark as packed"),
@@ -265,7 +265,7 @@ impl RenderOnce for ShipStep {
         let error = shop.read().tracking_error.clone();
         let draft = shop.read().tracking_draft.clone();
         let submit = {
-            let shop = shop.clone();
+            let shop = shop;
             move |_: FormEvent| {
                 prevent_default();
                 shop.write().ship();
@@ -289,7 +289,7 @@ impl RenderOnce for ShipStep {
                                 .value(draft)
                                 .placeholder("FMP48215500")
                                 .on_value_change({
-                                    let shop = shop.clone();
+                                    let shop = shop;
                                     move |text: String| shop.write().change_tracking(text)
                                 }),
                         )

@@ -72,23 +72,23 @@ impl RenderOnce for Features04 {
             ),
         );
         let is_autoplaying = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || session.is_autoplaying()
         });
         let state = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || session.state()
         });
         let pressed = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || session.pressed()
         });
         let is_finished = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || session.is_finished()
         });
         let restart = {
-            let session = session.clone();
+            let session = session;
             move || session.restart()
         };
         let done_count = done_count_of(&state());
@@ -105,7 +105,7 @@ impl RenderOnce for Features04 {
         let percent = state.read().context;
         let cost = state.read().cost;
         use_cleanup_effect(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || {
                 let is_reading = state.read().tray == TrayStatus::Reading;
                 let is_sent_by_person = is_reading && !is_autoplaying();
@@ -114,7 +114,7 @@ impl RenderOnce for Features04 {
                 }
                 let timer = start_timeout(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(RunAction::Planned)
                     },
                     u64::try_from(TRAY_READ_MS).unwrap_or_default(),
@@ -254,13 +254,13 @@ impl RenderOnce for Features04 {
                                                     .prompt(prompt)
                                                     .is_send_pressed(is_send_pressed)
                                                     .on_type({
-                                                        let session = session.clone();
+                                                        let session = session;
                                                         move |value: String| {
                                                             session.act(RunAction::Typed { value })
                                                         }
                                                     })
                                                     .on_send({
-                                                        let session = session.clone();
+                                                        let session = session;
                                                         move |_| session.act(RunAction::Sent)
                                                     }),
                                             ),
@@ -289,11 +289,11 @@ impl RenderOnce for Features04 {
                                                 ApprovalTile::new(approval)
                                                     .is_approve_pressed(is_approve_pressed)
                                                     .on_approve({
-                                                        let session = session.clone();
+                                                        let session = session;
                                                         move |_| session.act(RunAction::Approved)
                                                     })
                                                     .on_decline({
-                                                        let session = session.clone();
+                                                        let session = session;
                                                         move |_| session.act(RunAction::Declined)
                                                     }),
                                             ),

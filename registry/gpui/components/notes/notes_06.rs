@@ -212,16 +212,16 @@ impl RenderOnce for Notes06 {
         let cannot_save = is_blank || is_too_long;
 
         use_cleanup_effect(window, cx, {
-            let captures = captures.clone();
-            let state = state.clone();
-            let text = text.clone();
+            let captures = captures;
+            let state = state;
+            let text = text;
             move || match state() {
                 MorphState::Idle => {}
                 MorphState::Busy => {
                     let finish = {
-                        let captures = captures.clone();
-                        let state = state.clone();
-                        let text = text.clone();
+                        let captures = captures;
+                        let state = state;
+                        let text = text;
                         move || {
                             let typed = std::mem::take(&mut *text.write());
                             let id = captures.peek().len() as u32 + 1;
@@ -235,7 +235,7 @@ impl RenderOnce for Notes06 {
                 MorphState::Done => {
                     let timer = start_timeout(
                         {
-                            let state = state.clone();
+                            let state = state;
                             move || state.set(MorphState::Idle)
                         },
                         DONE_MS,
@@ -246,8 +246,8 @@ impl RenderOnce for Notes06 {
         });
 
         let save = {
-            let state = state.clone();
-            let text = text.clone();
+            let state = state;
+            let text = text;
             move || {
                 let is_busy = *state.peek() == MorphState::Busy;
                 let typed = text.peek().clone();
@@ -261,7 +261,7 @@ impl RenderOnce for Notes06 {
             }
         };
         let press_key = {
-            let save = save.clone();
+            let save = save;
             move |event: KeyDownEvent| {
                 let modifiers = event.keystroke.modifiers;
                 let has_command = modifiers.control || modifiers.platform;
@@ -300,7 +300,7 @@ impl RenderOnce for Notes06 {
                             .readonly(state() == MorphState::Busy)
                             .value(text())
                             .on_input({
-                                let text = text.clone();
+                                let text = text;
                                 move |event| text.set(event.value())
                             })
                             .on_key_down(press_key),

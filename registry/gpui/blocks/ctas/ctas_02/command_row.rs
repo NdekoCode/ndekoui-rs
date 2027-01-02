@@ -177,11 +177,11 @@ impl RenderOnce for CommandRow {
             "Copying is blocked in this window, select the command and copy it by hand",
         );
         let copy_command = {
-            let copy_state = copy_state.clone();
+            let copy_state = copy_state;
             move |_| {
                 spawn({
                     let command = command;
-                    let copy_state = copy_state.clone();
+                    let copy_state = copy_state;
                     async move {
                         let has_written = write_text(command.to_string()).await;
                         if !has_written {
@@ -200,7 +200,7 @@ impl RenderOnce for CommandRow {
             }
             let timeout = start_timeout(
                 {
-                    let copy_state = copy_state.clone();
+                    let copy_state = copy_state;
                     move || copy_state.set(CopyState::Idle)
                 },
                 COPIED_RESET_MS,

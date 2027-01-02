@@ -165,7 +165,7 @@ impl RenderOnce for RunTools {
                     Button::new()
                         .size(ButtonSize::Sm)
                         .on_click({
-                            let desk = desk.clone();
+                            let desk = desk;
                             move |_| desk.write().toggle_pause()
                         })
                         .child(PlayIcon::new())
@@ -180,7 +180,7 @@ impl RenderOnce for RunTools {
                             .size(ButtonSize::Sm)
                             .aria_keyshortcuts("P")
                             .on_click({
-                                let desk = desk.clone();
+                                let desk = desk;
                                 move |_| desk.write().toggle_pause()
                             })
                             .map(|parent| {
@@ -196,7 +196,7 @@ impl RenderOnce for RunTools {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
                             .on_click({
-                                let desk = desk.clone();
+                                let desk = desk;
                                 move |_| desk.write().stop()
                             })
                             .child(StopIcon::new())
@@ -242,7 +242,7 @@ impl RenderOnce for NoteForm {
         let can_note = desk.read().can_note();
         let cannot_send = !can_note || note.trim().is_empty();
         let send = {
-            let desk = desk.clone();
+            let desk = desk;
             move |_: FormEvent| {
                 prevent_default();
                 desk.write().send_note();

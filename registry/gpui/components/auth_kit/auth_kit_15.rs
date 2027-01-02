@@ -181,7 +181,7 @@ impl RenderOnce for ChoiceRow {
             html::button()
                 .look(cn([choice_look(), focus_ring()]))
                 .on_click({
-                    let way = way.clone();
+                    let way = way;
                     move |_| on_pick.call(way)
                 })
                 .child(
@@ -276,29 +276,29 @@ impl RenderOnce for AuthKit15 {
         let backup = use_signal(window, cx, String::new);
         let backup_error = use_signal(window, cx, || None::<String>);
         let check = use_code_check(window, cx, PREVIEW_CODE, {
-            let step = step.clone();
+            let step = step;
             move || step.set(Step::Done)
         });
         use_after(
             window,
             cx,
             {
-                let step = step.clone();
+                let step = step;
                 move || step() == Step::Challenge(Way::SecurityKey)
             },
             KEY_MS,
             {
-                let step = step.clone();
+                let step = step;
                 move || step.set(Step::Done)
             },
         );
 
         let pick = {
-            let backup = backup.clone();
-            let backup_error = backup_error.clone();
-            let check = check.clone();
-            let has_moved = has_moved.clone();
-            let step = step.clone();
+            let backup = backup;
+            let backup_error = backup_error;
+            let check = check;
+            let has_moved = has_moved;
+            let step = step;
             move |way: Way| {
                 check.reset();
                 backup.set(String::new());
@@ -308,36 +308,36 @@ impl RenderOnce for AuthKit15 {
             }
         };
         let choose = {
-            let step = step.clone();
+            let step = step;
             move |_: ()| step.set(Step::Choosing)
         };
         let start_over = {
-            let check = check.clone();
-            let step = step.clone();
+            let check = check;
+            let step = step;
             move |_: ()| {
                 check.reset();
                 step.set(Step::Challenge(Way::App));
             }
         };
         let submit_code = {
-            let check = check.clone();
+            let check = check;
             move |_: FormEvent| {
                 prevent_default();
                 check.submit();
             }
         };
         let change_backup = {
-            let backup = backup.clone();
-            let backup_error = backup_error.clone();
+            let backup = backup;
+            let backup_error = backup_error;
             move |text: String| {
                 backup.set(text);
                 backup_error.set(None);
             }
         };
         let submit_backup = {
-            let backup = backup.clone();
-            let backup_error = backup_error.clone();
-            let step = step.clone();
+            let backup = backup;
+            let backup_error = backup_error;
+            let step = step;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = backup_problem_of(&backup.peek());
@@ -349,7 +349,7 @@ impl RenderOnce for AuthKit15 {
             }
         };
         let resend = {
-            let check = check.clone();
+            let check = check;
             move |_: ()| {
                 check.reset();
                 toast::success("Another text would be on its way", ToastOptions::new());
@@ -358,7 +358,7 @@ impl RenderOnce for AuthKit15 {
 
         let current = step();
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || match current {
                 Step::Challenge(Way::SecurityKey) => Roots::new()
                     .child(WayHead::new(Way::SecurityKey))
@@ -380,14 +380,14 @@ impl RenderOnce for AuthKit15 {
                     .child(
                         StepAction::new()
                             .is_quiet(true)
-                            .on_action(choose.clone())
+                            .on_action(choose)
                             .child("Try another way"),
                     )
                     .into_any_element(),
                 Step::Challenge(Way::Backup) => Roots::new()
                     .child(WayHead::new(Way::Backup))
                     .child(control::form(
-                        submit_backup.clone(),
+                        submit_backup,
                         div()
                             .look(Look::new().flex().flex_col().gap_4())
                             .child(
@@ -403,7 +403,7 @@ impl RenderOnce for AuthKit15 {
                                         Input::new()
                                             .look(Look::new().font_family(MONO))
                                             .value(backup())
-                                            .on_value_change(change_backup.clone())
+                                            .on_value_change(change_backup)
                                             .placeholder("xxxx-xxxx"),
                                     )
                                     .child(ErrorPresence::new().error(backup_error())),
@@ -417,7 +417,7 @@ impl RenderOnce for AuthKit15 {
                             .child(
                                 StepAction::new()
                                     .is_quiet(true)
-                                    .on_action(choose.clone())
+                                    .on_action(choose)
                                     .child("Try another way"),
                             ),
                     ))
@@ -430,7 +430,7 @@ impl RenderOnce for AuthKit15 {
                 Step::Challenge(way) => Roots::new()
                     .child(WayHead::new(way))
                     .child(control::form(
-                        submit_code.clone(),
+                        submit_code,
                         div()
                             .look(Look::new().flex().flex_col().gap_4())
                             .child(
@@ -446,15 +446,13 @@ impl RenderOnce for AuthKit15 {
                             )
                             .when(way == Way::Text, |parent| {
                                 parent.child(
-                                    ResendAction::new()
-                                        .label("Text me again")
-                                        .on_resend(resend.clone()),
+                                    ResendAction::new().label("Text me again").on_resend(resend),
                                 )
                             })
                             .child(
                                 StepAction::new()
                                     .is_quiet(true)
-                                    .on_action(choose.clone())
+                                    .on_action(choose)
                                     .child("Try another way"),
                             ),
                     ))
@@ -475,16 +473,14 @@ impl RenderOnce for AuthKit15 {
                             .look(Look::new().mx_neg_3().flex().flex_col().gap_0p5())
                             .role(Role::List)
                             .children(WAYS.into_iter().map(|way| {
-                                ChoiceRow::new(way)
-                                    .key(format!("{way:?}"))
-                                    .on_pick(pick.clone())
+                                ChoiceRow::new(way).key(format!("{way:?}")).on_pick(pick)
                             })),
                     )
                     .into_any_element(),
                 Step::Done => DoneStep::new()
                     .title("You are in")
                     .action("Run the check again")
-                    .on_action(start_over.clone())
+                    .on_action(start_over)
                     .child(
                         "Both steps passed. We will not ask again on this device for thirty days.",
                     )

@@ -28,7 +28,7 @@ impl RenderOnce for Button44 {
         let star_count = BASE_STARS + own_star;
         let star_count_value = f64::from(star_count);
         let toggle_star = {
-            let is_starred = is_starred.clone();
+            let is_starred = is_starred;
             move |_| is_starred.toggle()
         };
         Button::new()

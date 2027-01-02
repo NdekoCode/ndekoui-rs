@@ -284,12 +284,12 @@ impl RenderOnce for AuthKit47 {
         let missing_count = missing.len();
         let has_active = !active.is_empty();
         let start = {
-            let powers = powers.clone();
+            let powers = powers;
             move |index: usize| {
                 powers.write()[index] = Power::Starting;
                 timeouts.schedule(
                     {
-                        let powers = powers.clone();
+                        let powers = powers;
                         move || powers.write()[index] = Power::On
                     },
                     TURN_ON_MS,
@@ -378,7 +378,7 @@ impl RenderOnce for AuthKit47 {
                             .role(Role::List)
                             .children(active.into_iter().map(|index| {
                                 ActiveRow::new().key(index).index(index).on_stop({
-                                    let powers = powers.clone();
+                                    let powers = powers;
                                     move |_: ()| powers.write()[index] = Power::Off
                                 })
                             })),

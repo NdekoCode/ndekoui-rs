@@ -387,8 +387,8 @@ impl RenderOnce for FieldRow {
         let chip = use_presence(window, cx, is_edited, chip_motion_of(reduces));
         let reset_presence = use_presence(window, cx, shows_reset, reset_motion_of(reduces));
         let reset_from_key = {
-            let field = field.clone();
-            let is_edited = is_edited.clone();
+            let field = field;
+            let is_edited = is_edited;
             let on_value_change = on_value_change.clone();
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;
@@ -481,7 +481,7 @@ impl RenderOnce for FieldRow {
                                                 .variant(ButtonVariant::Ghost)
                                                 .size(ButtonSize::Sm)
                                                 .on_click({
-                                                    let field = field.clone();
+                                                    let field = field;
                                                     let on_value_change = on_value_change.clone();
                                                     move |_| {
                                                         on_value_change.call((
@@ -513,15 +513,15 @@ impl RenderOnce for FieldRow {
                             .aria_invalid(shows_error)
                             .data("hand-off", hand_off_of(is_first).is_some())
                             .on_value_change({
-                                let field = field.clone();
+                                let field = field;
                                 move |text: String| on_value_change.call((field.id, text))
                             })
                             .on_focus({
-                                let field = field.clone();
+                                let field = field;
                                 move |_| on_activate.call(field.id)
                             })
                             .on_blur({
-                                let field = field.clone();
+                                let field = field;
                                 move |_| on_deactivate.call(field.id)
                             })
                             .on_key_down(reset_from_key),
@@ -751,9 +751,9 @@ impl RenderOnce for StagedAction {
         let edited_words = edited_words_of(edited_count);
         let has_errors = has_errors_in(&fields, &values);
         use_reactive_effect(window, cx, (reset_token,), {
-            let active_id = active_id.clone();
-            let phase = phase.clone();
-            let timeouts = timeouts.clone();
+            let active_id = active_id;
+            let phase = phase;
+            let timeouts = timeouts;
             move |(reset_token,)| {
                 let seen = *seen_token.peek();
                 if seen == reset_token {
@@ -767,13 +767,13 @@ impl RenderOnce for StagedAction {
         });
         let approved_now = values.clone();
         let approve = use_callback(window, cx, {
-            let active_id = active_id.clone();
-            let approved_values = approved_values.clone();
+            let active_id = active_id;
+            let approved_values = approved_values;
             let describe_result = describe_result.clone();
-            let hand_off = hand_off.clone();
-            let has_errors = has_errors.clone();
-            let notice = notice.clone();
-            let phase = phase.clone();
+            let hand_off = hand_off;
+            let has_errors = has_errors;
+            let notice = notice;
+            let phase = phase;
             move |_: ()| {
                 let is_editing = *phase.peek() == StagedPhase::Editing;
                 if !is_editing {
@@ -789,16 +789,16 @@ impl RenderOnce for StagedAction {
                 phase.set(StagedPhase::Approving);
                 timeouts.schedule(
                     {
-                        let phase = phase.clone();
+                        let phase = phase;
                         move || phase.set(StagedPhase::Confirmed)
                     },
                     RUNNING_MS,
                 );
                 let finish = {
                     let describe_result = describe_result.clone();
-                    let hand_off = hand_off.clone();
-                    let notice = notice.clone();
-                    let phase = phase.clone();
+                    let hand_off = hand_off;
+                    let notice = notice;
+                    let phase = phase;
                     move || {
                         hand_off.mark_if_focus_inside();
                         phase.set(StagedPhase::Done);
@@ -810,10 +810,10 @@ impl RenderOnce for StagedAction {
             }
         });
         let discard = use_callback(window, cx, {
-            let active_id = active_id.clone();
-            let hand_off = hand_off.clone();
-            let notice = notice.clone();
-            let phase = phase.clone();
+            let active_id = active_id;
+            let hand_off = hand_off;
+            let notice = notice;
+            let phase = phase;
             move |_: ()| {
                 let is_editing = *phase.peek() == StagedPhase::Editing;
                 if !is_editing {
@@ -826,9 +826,9 @@ impl RenderOnce for StagedAction {
             }
         });
         let undo = use_callback(window, cx, {
-            let hand_off = hand_off.clone();
-            let notice = notice.clone();
-            let phase = phase.clone();
+            let hand_off = hand_off;
+            let notice = notice;
+            let phase = phase;
             move |_: ()| {
                 hand_off.mark_if_focus_inside();
                 phase.set(StagedPhase::Editing);
@@ -837,10 +837,10 @@ impl RenderOnce for StagedAction {
         });
         let originals = fields.clone();
         let restage = use_callback(window, cx, {
-            let hand_off = hand_off.clone();
-            let notice = notice.clone();
+            let hand_off = hand_off;
+            let notice = notice;
             let on_value_change = on_value_change.clone();
-            let phase = phase.clone();
+            let phase = phase;
             move |_: ()| {
                 hand_off.mark_if_focus_inside();
                 for field in &originals {
@@ -851,13 +851,13 @@ impl RenderOnce for StagedAction {
             }
         });
         let activate = {
-            let active_id = active_id.clone();
+            let active_id = active_id;
             move |field_id: &'static str| active_id.set(Some(field_id))
         };
         let checked_fields = fields.clone();
         let checked_values = values.clone();
         let deactivate = use_callback(window, cx, {
-            let notice = notice.clone();
+            let notice = notice;
             move |field_id: &'static str| {
                 let is_active = *active_id.peek() == Some(field_id);
                 if is_active {
@@ -1220,7 +1220,7 @@ impl RenderOnce for StagedDemo {
             use_callback(window, cx, |values: StagedValues| describe_refund(&values));
         let (pressed, press) = use_press::<StagedActionPress>(window, cx);
         let change_value = {
-            let values = values.clone();
+            let values = values;
             move |(field_id, value): (&'static str, String)| {
                 values.with_mut(|current| {
                     current.insert(field_id, value);
@@ -1228,13 +1228,13 @@ impl RenderOnce for StagedDemo {
             }
         };
         let type_amount = {
-            let change_value = change_value.clone();
+            let change_value = change_value;
             move |typed: String| change_value(("amount", typed))
         };
         let reset_demo = {
-            let pointed_id = pointed_id.clone();
-            let round = round.clone();
-            let values = values.clone();
+            let pointed_id = pointed_id;
+            let round = round;
+            let values = values;
             move || {
                 values.set(original_values());
                 pointed_id.set(None);
@@ -1246,18 +1246,18 @@ impl RenderOnce for StagedDemo {
             character_ms: 130.0,
         };
         let mut steps = vec![AutoplayStep::new(1500.0, {
-            let pointed_id = pointed_id.clone();
+            let pointed_id = pointed_id;
             move || pointed_id.set(Some("amount"))
         })];
         steps.extend(typing_steps(EDITED_AMOUNT, type_amount, typing));
         steps.extend([
             AutoplayStep::new(1500.0, move || press.call(StagedActionPress::Approve)),
             AutoplayStep::new(PRESS_LEAD, {
-                let pointed_id = pointed_id.clone();
+                let pointed_id = pointed_id;
                 move || pointed_id.set(None)
             }),
             AutoplayStep::new(0.0, {
-                let card = card.clone();
+                let card = card;
                 move || card.approve()
             }),
             AutoplayStep::new(3600.0, hold),

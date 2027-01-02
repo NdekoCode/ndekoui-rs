@@ -140,7 +140,7 @@ impl RenderOnce for GenerateBar {
         let fill = fill_of(phase, progress);
         let looks = cn([generate_look(), pressed_solid_of(is_pressed)]);
         let label = Drawing::new({
-            let label_key = label_key.clone();
+            let label_key = label_key;
             move || label_of(label_key, progress)
         });
         div()

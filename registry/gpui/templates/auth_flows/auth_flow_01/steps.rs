@@ -212,7 +212,7 @@ impl RenderRoots for SignInStep {
             })
             .child(control::form(
                 {
-                    let session = session.clone();
+                    let session = session;
                     move |_: FormEvent| {
                         prevent_default();
                         session.submit();
@@ -243,7 +243,7 @@ impl RenderRoots for SignInStep {
                                     .r#type("button")
                                     .variant(ButtonVariant::Link)
                                     .on_click({
-                                        let session = session.clone();
+                                        let session = session;
                                         move |_| session.go_to(Step::Forgot)
                                     })
                                     .child("Forgot password?")
@@ -265,7 +265,7 @@ impl RenderRoots for SignInStep {
                     .size(ButtonSize::Lg)
                     .disabled(is_working)
                     .on_click({
-                        let session = session.clone();
+                        let session = session;
                         move |_| session.go_to(Step::Home)
                     })
                     .child(BrandLogo::new().brand(BrandSlug::Google))
@@ -317,7 +317,7 @@ impl RenderRoots for SignUpStep {
             )
             .child(control::form(
                 {
-                    let session = session.clone();
+                    let session = session;
                     move |_: FormEvent| {
                         prevent_default();
                         session.submit();
@@ -397,7 +397,7 @@ impl RenderOnce for CodeForm {
         let is_working = session.is_working.cloned();
         control::form(
             {
-                let session = session.clone();
+                let session = session;
                 move |_: FormEvent| {
                     prevent_default();
                     session.submit();
@@ -557,7 +557,7 @@ impl RenderRoots for ForgotStep {
             )
             .child(control::form(
                 {
-                    let session = session.clone();
+                    let session = session;
                     move |_: FormEvent| {
                         prevent_default();
                         session.submit();
@@ -636,7 +636,7 @@ impl RenderRoots for ResetSentStep {
                             .look(Look::new().w_full())
                             .size(ButtonSize::Lg)
                             .on_click({
-                                let session = session.clone();
+                                let session = session;
                                 move |_| session.go_to(Step::NewPassword)
                             })
                             .child("Open the link"),
@@ -679,7 +679,7 @@ impl RenderRoots for NewPasswordStep {
             )
             .child(control::form(
                 {
-                    let session = session.clone();
+                    let session = session;
                     move |_: FormEvent| {
                         prevent_default();
                         session.submit();

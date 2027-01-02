@@ -88,16 +88,16 @@ impl RenderOnce for PhoneInput01 {
         let is_wrong = use_signal(window, cx, || false);
         let left = use_signal(window, cx, || 0_u32);
         use_cleanup_effect(window, cx, {
-            let left = left.clone();
-            let step = step.clone();
+            let left = left;
+            let step = step;
             move || {
                 if step() != Step::Sending {
                     return;
                 }
                 let timer = start_timeout(
                     {
-                        let left = left.clone();
-                        let step = step.clone();
+                        let left = left;
+                        let step = step;
                         move || {
                             left.set(WAIT_SECONDS);
                             step.set(Step::Code);
@@ -109,7 +109,7 @@ impl RenderOnce for PhoneInput01 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let left = left.clone();
+            let left = left;
             move || {
                 let seconds = left();
                 if seconds == 0 {
@@ -117,7 +117,7 @@ impl RenderOnce for PhoneInput01 {
                 }
                 let timer = start_timeout(
                     {
-                        let left = left.clone();
+                        let left = left;
                         move || left.set(seconds - 1)
                     },
                     TICK_MS,
@@ -126,9 +126,9 @@ impl RenderOnce for PhoneInput01 {
             }
         });
         let send = {
-            let phone = phone.clone();
-            let step = step.clone();
-            let was_left = was_left.clone();
+            let phone = phone;
+            let step = step;
+            let was_left = was_left;
             move |_: FormEvent| {
                 prevent_default();
                 was_left.set(true);
@@ -138,8 +138,8 @@ impl RenderOnce for PhoneInput01 {
             }
         };
         let check = {
-            let is_wrong = is_wrong.clone();
-            let step = step.clone();
+            let is_wrong = is_wrong;
+            let step = step;
             move |entered: String| {
                 if entered == EXPECTED {
                     step.set(Step::Done);
@@ -149,9 +149,9 @@ impl RenderOnce for PhoneInput01 {
             }
         };
         let restart = {
-            let code = code.clone();
-            let is_wrong = is_wrong.clone();
-            let step = step.clone();
+            let code = code;
+            let is_wrong = is_wrong;
+            let step = step;
             move |_: ClickEvent| {
                 code.set(String::new());
                 is_wrong.set(false);
@@ -208,8 +208,8 @@ impl RenderOnce for PhoneInput01 {
                                                     )
                                                     .disabled(is_sending)
                                                     .on_value_change({
-                                                        let phone = phone.clone();
-                                                        let was_left = was_left.clone();
+                                                        let phone = phone;
+                                                        let was_left = was_left;
                                                         move |next: PhoneNumber| {
                                                             was_left.set(false);
                                                             phone.set(next);
@@ -264,8 +264,8 @@ impl RenderOnce for PhoneInput01 {
                                             .aria_label("Code")
                                             .value(code())
                                             .on_value_change({
-                                                let code = code.clone();
-                                                let is_wrong = is_wrong.clone();
+                                                let code = code;
+                                                let is_wrong = is_wrong;
                                                 move |next: String| {
                                                     is_wrong.set(false);
                                                     code.set(next);
@@ -304,7 +304,7 @@ impl RenderOnce for PhoneInput01 {
                                                     .variant(ButtonVariant::Outline)
                                                     .disabled(left() > 0)
                                                     .on_click({
-                                                        let left = left.clone();
+                                                        let left = left;
                                                         move |_| {
                                                             code.set(String::new());
                                                             left.set(WAIT_SECONDS);

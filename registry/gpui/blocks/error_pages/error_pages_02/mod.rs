@@ -281,7 +281,7 @@ impl RenderOnce for ActionSlot {
 
 fn header(session: &ServerSession, can_replay: bool) -> impl IntoElement {
     let restart = {
-        let session = session.clone();
+        let session = *session;
         move |()| session.restart()
     };
     div()
@@ -412,15 +412,15 @@ impl RenderOnce for ErrorPages02 {
         let is_autoplaying = session.is_autoplaying();
         let pressed = session.pressed();
         let is_retrying = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || session.state().status == LoadStatus::Retrying
         });
         let attempts = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || session.state().attempts
         });
         let is_copied = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || session.state().is_copied
         });
         use_nudge_on_failure(window, cx, state.failures, &actions_name);
@@ -431,34 +431,34 @@ impl RenderOnce for ErrorPages02 {
         let can_replay = session.is_finished() && !is_autoplaying;
         let motion = rise_presence_of(prefers_reduced_motion(cx));
         use_cleanup_effect(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || {
                 if !is_retrying() {
                     return;
                 }
                 let attempt = attempts();
-                let session = session.clone();
+                let session = session;
                 let answer = move || answer_retry(&session, attempt);
                 let timer = start_timeout(answer, RETRY_MS);
                 on_cleanup(move || timer.clear());
             }
         });
         use_cleanup_effect(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || {
                 if !is_copied() {
                     return;
                 }
-                let session = session.clone();
+                let session = session;
                 let reset = move || session.act(ServerAction::CopyReset);
                 let timer = start_timeout(reset, COPIED_FOR_MS);
                 on_cleanup(move || timer.clear());
             }
         });
         let copy_id = {
-            let session = session.clone();
+            let session = session;
             move || {
-                let session = session.clone();
+                let session = session;
                 spawn(async move {
                     let has_written = write_text(ERROR_ID.to_string()).await;
                     if has_written {
@@ -468,7 +468,7 @@ impl RenderOnce for ErrorPages02 {
             }
         };
         let on_retry = {
-            let session = session.clone();
+            let session = session;
             Callback::new(move |()| session.act(ServerAction::Retried))
         };
         let is_retry_pressed = pressed == Some("retry");

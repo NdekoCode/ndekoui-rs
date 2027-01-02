@@ -182,7 +182,7 @@ impl RenderOnce for Rooms {
                                     .is_active(current == Some(room))
                                     .on_click({
                                         let room = room;
-                                        let shell = shell.clone();
+                                        let shell = shell;
                                         move |_| shell.write().open_room(room)
                                     })
                                     .child(FolderIcon::new())

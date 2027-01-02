@@ -376,7 +376,7 @@ impl RenderOnce for TabOverload {
             .role(Role::Image)
             .aria_label(label_of(pile))
             .on_pointer_leave({
-                let pointed = pointed.clone();
+                let pointed = pointed;
                 move |_| pointed.set(None)
             })
             .children(
@@ -388,7 +388,7 @@ impl RenderOnce for TabOverload {
                             .key(site.id)
                             .is_lit(index == lit)
                             .on_point({
-                                let pointed = pointed.clone();
+                                let pointed = pointed;
                                 move |()| pointed.set(Some(index))
                             })
                     }),

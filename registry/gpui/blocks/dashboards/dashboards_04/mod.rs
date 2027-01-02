@@ -110,7 +110,7 @@ impl RenderOnce for Dashboards04 {
         let cohort_count = cohort_count_label_of(COHORTS.len());
         let mode_value = value_of(mode());
         let pick_mode = {
-            let mode = mode.clone();
+            let mode = mode;
             move |value: String| {
                 let Some(picked) = mode_of(&value) else {
                     return;
@@ -255,7 +255,7 @@ impl RenderOnce for Dashboards04 {
                                     ),
                             )
                             .child(CohortTable::new(mode(), selection()).on_select({
-                                let selection = selection.clone();
+                                let selection = selection;
                                 move |next| selection.set(next)
                             }))
                             .child(div().look(Look::new().px_1()).child(ShadeLegend::new())),

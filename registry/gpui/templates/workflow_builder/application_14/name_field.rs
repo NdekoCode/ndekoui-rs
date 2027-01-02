@@ -140,8 +140,8 @@ impl RenderOnce for RenameInput {
         let is_settled = use_hook(window, cx, || CopyValue::new(false));
         let key_value = value.clone();
         let settle_from_keys = {
-            let draft = draft.clone();
-            let is_settled = is_settled.clone();
+            let draft = draft;
+            let is_settled = is_settled;
             let on_settle = on_settle.clone();
             move |event: KeyDownEvent| {
                 if html::is_composing(&event) {
@@ -163,14 +163,14 @@ impl RenderOnce for RenameInput {
         };
         let blur_value = value;
         let settle_on_blur = {
-            let draft = draft.clone();
+            let draft = draft;
             move |_: ()| {
                 let typed = draft.peek().clone();
                 settle_once(is_settled, on_settle.clone(), &typed, &blur_value, false);
             }
         };
         let type_in = {
-            let draft = draft.clone();
+            let draft = draft;
             move |event: FormEvent| {
                 let text = event.value();
                 draft.set(text);
@@ -259,8 +259,8 @@ impl RenderOnce for NameField {
         let is_editing = use_signal(window, cx, || false);
         let should_focus = use_hook(window, cx, || CopyValue::new(false));
         let settle = {
-            let is_editing = is_editing.clone();
-            let should_focus = should_focus.clone();
+            let is_editing = is_editing;
+            let should_focus = should_focus;
             move |(name, is_from_key): (Option<String>, bool)| {
                 is_editing.set(false);
                 if let Some(name) = name {

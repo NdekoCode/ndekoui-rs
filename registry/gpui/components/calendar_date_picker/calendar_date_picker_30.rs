@@ -565,7 +565,7 @@ impl RenderOnce for PeriodsStep {
         let typed_dates = text_of_period(typed_period, known_today);
         let is_typed_pressed = pressed == Some(PressKey::Typed);
         let select_on_enter = {
-            let picker = picker.clone();
+            let picker = picker;
             move |event: KeyDownEvent| {
                 let is_enter = html::key_of(&event) == WebKey::Enter;
                 if !is_enter {
@@ -586,7 +586,7 @@ impl RenderOnce for PeriodsStep {
                 .dates(dates)
                 .is_selected(is_selected)
                 .on_select({
-                    let picker = picker.clone();
+                    let picker = picker;
                     move |_: ()| picker.select_phrase(phrase)
                 })
                 .into_any_element()
@@ -605,7 +605,7 @@ impl RenderOnce for PeriodsStep {
                     .aria_label("Period")
                     .value(text)
                     .on_value_change({
-                        let picker = picker.clone();
+                        let picker = picker;
                         move |next: String| picker.change_text(next)
                     })
                     .on_key_down(select_on_enter)
@@ -685,7 +685,7 @@ impl RenderOnce for DaysStep {
         let first_month = first_shown_month_of(known_today, month_count);
         let matchers = future_matchers_of(known_today);
         let choose = {
-            let picker = picker.clone();
+            let picker = picker;
             move |selection: DaySelection| {
                 let DaySelection::Range(range) = selection else {
                     return;
@@ -866,7 +866,7 @@ impl RenderOnce for PanelFooter {
                             .id(compare_id)
                             .checked(compare)
                             .on_checked_change({
-                                let picker = picker.clone();
+                                let picker = picker;
                                 move |next: bool| picker.change_compare(next)
                             }),
                     ),
@@ -898,7 +898,7 @@ impl RenderOnce for PanelFooter {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
                             .on_click({
-                                let picker = picker.clone();
+                                let picker = picker;
                                 move |_| picker.cancel()
                             })
                             .child("Cancel"),
@@ -988,7 +988,7 @@ impl RenderOnce for PeriodPicker {
         let days_look = pressed_quiet_of(is_days_pressed);
         let days_look = cn([Look::new().justify_between(), days_look]);
         let change_open = {
-            let picker = picker.clone();
+            let picker = picker;
             move |(next, _reason): (bool, OpenChangeReason)| picker.change_open(next)
         };
         let own_trigger_look = button_variants(ButtonVariant::Outline, ButtonSize::Default);
@@ -1076,7 +1076,7 @@ impl RenderOnce for PeriodPicker {
                                                         .variant(ButtonVariant::Ghost)
                                                         .size(ButtonSize::Sm)
                                                         .on_click({
-                                                            let picker = picker.clone();
+                                                            let picker = picker;
                                                             move |_| picker.show_days()
                                                         })
                                                         .child("Pick exact days")
@@ -1120,7 +1120,7 @@ impl RenderOnce for CalendarDatePicker30 {
         let picker = use_period_picker(window, cx, today);
         let (pressed, press) = use_press::<PressKey>(window, cx);
         let choose_demo_days = {
-            let picker = picker.clone();
+            let picker = picker;
             move |is_complete: bool| {
                 let Some(known_today) = *today.peek() else {
                     return;
@@ -1135,7 +1135,7 @@ impl RenderOnce for CalendarDatePicker30 {
             }
         };
         let write_text = {
-            let picker = picker.clone();
+            let picker = picker;
             move |next: String| picker.change_text(next)
         };
         let lead = PRESS_LEAD_MS as f64;
@@ -1147,11 +1147,11 @@ impl RenderOnce for CalendarDatePicker30 {
                 move || press.call(PressKey::Typed)
             }),
             AutoplayStep::new(lead, {
-                let picker = picker.clone();
+                let picker = picker;
                 move || picker.select_typed()
             }),
             AutoplayStep::new(1500.0, {
-                let picker = picker.clone();
+                let picker = picker;
                 move || picker.change_compare(true)
             }),
             AutoplayStep::new(1800.0, {
@@ -1159,23 +1159,23 @@ impl RenderOnce for CalendarDatePicker30 {
                 move || press.call(PressKey::Days)
             }),
             AutoplayStep::new(lead, {
-                let picker = picker.clone();
+                let picker = picker;
                 move || picker.show_days()
             }),
             AutoplayStep::new(1400.0, {
-                let choose_demo_days = choose_demo_days.clone();
+                let choose_demo_days = choose_demo_days;
                 move || choose_demo_days(false)
             }),
             AutoplayStep::new(700.0, move || choose_demo_days(true)),
             AutoplayStep::new(1600.0, move || press.call(PressKey::Apply)),
             AutoplayStep::new(lead, {
-                let picker = picker.clone();
+                let picker = picker;
                 move || picker.apply()
             }),
             AutoplayStep::new(3000.0, hold),
         ]);
         let options = AutoplayOptions::new().loop_after(1800.0).on_reset({
-            let picker = picker.clone();
+            let picker = picker;
             move || picker.reset()
         });
         let autoplay = use_autoplay(window, cx, steps, options);

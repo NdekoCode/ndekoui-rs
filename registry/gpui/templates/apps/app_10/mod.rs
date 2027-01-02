@@ -148,7 +148,7 @@ impl RenderOnce for App10 {
         let room = use_is_narrow(window, cx, BESIDE_FROM_REM);
         let studio = use_signal(window, cx, Studio::new);
         let is_streaming = use_memo(window, cx, {
-            let studio = studio.clone();
+            let studio = studio;
             move || studio.read().is_streaming()
         });
         let is_side_open = studio.read().is_side_open;
@@ -156,14 +156,14 @@ impl RenderOnce for App10 {
         let message = studio.read().spoken.clone();
 
         use_cleanup_effect(window, cx, {
-            let studio = studio.clone();
+            let studio = studio;
             move || {
                 if !is_streaming() {
                     return;
                 }
                 let timer = start_interval(
                     {
-                        let studio = studio.clone();
+                        let studio = studio;
                         move || studio.write().beat()
                     },
                     BEAT_MS,
@@ -174,8 +174,8 @@ impl RenderOnce for App10 {
 
         let last = use_signal(window, cx, || place_of(&studio.peek()));
         let keep = {
-            let last = last.clone();
-            let studio = studio.clone();
+            let last = last;
+            let studio = studio;
             move || {
                 let now = place_of(&studio.peek());
                 let before = std::mem::replace(&mut *last.write(), now);
@@ -183,8 +183,8 @@ impl RenderOnce for App10 {
             }
         };
         let handle_keys = {
-            let keep = keep.clone();
-            let studio = studio.clone();
+            let keep = keep;
+            let studio = studio;
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;
                 if !is_escape {
@@ -282,7 +282,7 @@ impl RenderOnce for App10 {
                             .is_open(is_side_open)
                             .panel_look(Look::new().bg(theme().sidebar))
                             .on_close({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 move |()| studio.write().is_side_open = false
                             })
                             .child(Sidebar::new(studio)),

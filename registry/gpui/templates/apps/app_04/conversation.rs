@@ -68,7 +68,7 @@ impl RenderOnce for RoomHeader {
                     .size(ButtonSize::IconSm)
                     .aria_label("Back to the channels")
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| leave_room(store)
                     })
                     .child(ChevronLeftIcon::new()),
@@ -226,7 +226,7 @@ impl RenderRoots for Conversation {
 
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let target = use_memo(window, cx, {
-            let store = store.clone();
+            let store = store;
             move || {
                 let chat = store.read();
                 let last = chat.room_messages().last().copied();

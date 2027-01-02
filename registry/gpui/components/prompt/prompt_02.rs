@@ -1061,7 +1061,7 @@ impl Composer {
             let position = index as u64 + 1;
             let delay = position * WORD_GAP_MS;
             let append = {
-                let draft = draft.clone();
+                let draft = draft;
                 move || {
                     let current = draft.peek().clone();
                     let next = append_word(&current, &word);
@@ -1212,7 +1212,7 @@ impl RenderOnce for PermissionModeMenu {
                     .disabled(disabled)
                     .aria_label(aria_label)
                     .child(Swap::new().swap_key(mode_key_of(current)).content({
-                        let current = current.clone();
+                        let current = current;
                         move || mode_icon_of(current, Look::new().size_3p5())
                     }))
                     .child(WordRoll::new().text(label).labels(mode_labels()))
@@ -1413,8 +1413,8 @@ impl RenderOnce for ConnectedAppsMenu {
                                     .look(item_look.clone())
                                     .checked(current.contains(&app.id))
                                     .on_checked_change({
-                                        let app = app.clone();
-                                        let apps = apps.clone();
+                                        let app = app;
+                                        let apps = apps;
                                         move |checked: bool| toggle_app(apps, app.id, checked)
                                     })
                                     .child(app_icon_of(app.id))
@@ -2006,7 +2006,7 @@ impl RenderOnce for RecordingStrip {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
                     .on_click({
-                        let composer = composer.clone();
+                        let composer = composer;
                         move |_| composer.cancel_recording()
                     })
                     .child("Cancel"),
@@ -2083,7 +2083,7 @@ impl RenderOnce for FooterBar {
                     .aria_label("Attach files")
                     .disabled(is_busy)
                     .on_click({
-                        let composer = composer.clone();
+                        let composer = composer;
                         move |_| composer.open_picker()
                     })
                     .child(PaperclipIcon::new()),
@@ -2104,7 +2104,7 @@ impl RenderOnce for FooterBar {
                             .aria_label("Dictate")
                             .disabled(is_busy)
                             .on_click({
-                                let composer = composer.clone();
+                                let composer = composer;
                                 move |_| composer.start_recording()
                             })
                             .child(MicIcon::new()),
@@ -2329,11 +2329,11 @@ fn demo_steps(composer: Composer, press: Callback<PressKey>) -> Vec<AutoplayStep
             move || press.call(PressKey::Attach)
         }),
         AutoplayStep::new(lead, {
-            let composer = composer.clone();
+            let composer = composer;
             move || composer.attach(vec![demo_file()])
         }),
         AutoplayStep::new(upload_settle as f64, {
-            let mode = mode.clone();
+            let mode = mode;
             move || mode.set(PermissionMode::Accept)
         }),
         AutoplayStep::new(1300.0, move || mode.set(PermissionMode::Ask)),
@@ -2343,7 +2343,7 @@ fn demo_steps(composer: Composer, press: Callback<PressKey>) -> Vec<AutoplayStep
             move || press.call(PressKey::Mic)
         }),
         AutoplayStep::new(lead, {
-            let composer = composer.clone();
+            let composer = composer;
             move || composer.start_recording()
         }),
         AutoplayStep::new(2400.0, {
@@ -2351,7 +2351,7 @@ fn demo_steps(composer: Composer, press: Callback<PressKey>) -> Vec<AutoplayStep
             move || press.call(PressKey::Done)
         }),
         AutoplayStep::new(lead, {
-            let composer = composer.clone();
+            let composer = composer;
             move || composer.finish_recording()
         }),
         AutoplayStep::new(send_after as f64, move || press.call(PressKey::Send)),
@@ -2385,7 +2385,7 @@ impl RenderOnce for Prompt02 {
             cx,
             demo_steps(composer, press),
             AutoplayOptions::new().loop_after(2600.0).on_reset({
-                let composer = composer.clone();
+                let composer = composer;
                 move || composer.reset()
             }),
         );
@@ -2406,7 +2406,7 @@ impl RenderOnce for Prompt02 {
                 Look::new().min_h(kept.min_height()),
             ]))
             .on_key_down({
-                let composer = composer.clone();
+                let composer = composer;
                 move |event: KeyDownEvent| composer.handle_escape(&event)
             })
             .child(

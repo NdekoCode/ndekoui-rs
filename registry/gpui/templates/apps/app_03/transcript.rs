@@ -121,8 +121,8 @@ impl RenderOnce for Voices {
                         ]))
                         .aria_pressed(chosen == Some(share.speaker))
                         .on_click({
-                            let share = share.clone();
-                            let store = store.clone();
+                            let share = share;
+                            let store = store;
                             move |_| act(store, |recorder| recorder.toggle_speaker(share.speaker))
                         })
                         .child(
@@ -265,7 +265,7 @@ impl RenderOnce for Transcript {
 
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let last_at = use_memo(window, cx, {
-            let store = store.clone();
+            let store = store;
             move || {
                 let recorder = store.read();
                 let is_followed = recorder.is_live_open() && recorder.phase == Phase::Recording;
@@ -277,7 +277,7 @@ impl RenderOnce for Transcript {
             }
         });
         let focused = use_memo(window, cx, {
-            let store = store.clone();
+            let store = store;
             move || store.read().focused
         });
         use_effect(window, cx, move || {

@@ -220,7 +220,7 @@ impl RenderOnce for ReplyThread {
         let list = use_presence_list(window, cx, &thread, key_of_reply, PresenceMode::Sync);
         let rows = list.rows();
         let submit = {
-            let draft = draft.clone();
+            let draft = draft;
             move || {
                 let trimmed = draft.peek().trim().to_string();
                 if trimmed.is_empty() {
@@ -823,7 +823,7 @@ impl RenderOnce for NotificationDetail {
                                                 Swap::new()
                                                     .swap_key(item.is_unread.to_string())
                                                     .content({
-                                                        let item = item.clone();
+                                                        let item = item;
                                                         move || {
                                                             Roots::new()
                                                                 .when(item.is_unread, |parent| {

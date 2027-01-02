@@ -549,7 +549,7 @@ impl RenderOnce for SandboxPreview {
                             .look(toggle_look)
                             .aria_expanded(is_console_open)
                             .on_click({
-                                let is_console_open = is_console_open.clone();
+                                let is_console_open = is_console_open;
                                 move |_| on_console_open_change.call(!is_console_open)
                             })
                             .child(TerminalIcon::new().look(Look::new().size_3p5()))
@@ -738,13 +738,13 @@ impl RenderOnce for Run13 {
         let is_reload_pressed = pressed == Some("reload");
         let is_console_pressed = pressed == Some("console");
         let reload = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |_: ()| {
                 session.act(SandboxAction::Reload);
                 timeouts.schedule(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(SandboxAction::Reloaded)
                     },
                     RELOAD_MS as u64,
@@ -752,7 +752,7 @@ impl RenderOnce for Run13 {
             }
         };
         let replay = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 timeouts.clear_all();
                 session.restart();
@@ -774,14 +774,14 @@ impl RenderOnce for Run13 {
                 ClockGate::new().is_active(session.is_in_view()).child(
                     SandboxPreview::new(state.view, state.lines)
                         .on_view_change({
-                            let session = session.clone();
+                            let session = session;
                             move |view: PreviewView| session.act(SandboxAction::View(view))
                         })
                         .is_reloading(state.is_reloading)
                         .on_reload(reload)
                         .is_console_open(state.is_console_open)
                         .on_console_open_change({
-                            let session = session.clone();
+                            let session = session;
                             move |is_open: bool| session.act(SandboxAction::Console(is_open))
                         })
                         .is_reload_pressed(is_reload_pressed)

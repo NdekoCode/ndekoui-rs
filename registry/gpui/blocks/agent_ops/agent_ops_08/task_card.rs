@@ -208,14 +208,14 @@ impl RenderOnce for Approval {
         let approve_look = pressed_solid_of(is_approve_pressed);
         let field_id = note_id.clone();
         let ask = {
-            let is_asking = is_asking.clone();
+            let is_asking = is_asking;
             move |_| {
                 is_asking.set(true);
                 focus_field(&field_id);
             }
         };
         let send_back = {
-            let note = note.clone();
+            let note = note;
             let task_id = task_id;
             move |_: FormEvent| {
                 prevent_default();
@@ -368,7 +368,7 @@ impl RenderOnce for CardMenu {
                             .key(target.id.value())
                             .on_click({
                                 let on_move = on_move.clone();
-                                let target = target.clone();
+                                let target = *target;
                                 let task_id = task_id;
                                 move |_| run_move(on_move.clone(), task_id, target.id)
                             })

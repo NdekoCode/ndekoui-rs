@@ -714,15 +714,15 @@ impl RenderRoots for InviteWithSeats {
         );
         let rows = list.rows();
         let start_send = {
-            let action = action.clone();
-            let addresses = addresses.clone();
+            let action = action;
+            let addresses = addresses;
             move |sent: Vec<String>| {
                 if sent.is_empty() {
                     return;
                 }
                 action.run({
-                    let addresses = addresses.clone();
-                    let recent = recent.clone();
+                    let addresses = addresses;
+                    let recent = recent;
                     move || {
                         let next_recent = recent_after_send(&recent.peek(), &sent);
                         recent.set(next_recent);
@@ -734,7 +734,7 @@ impl RenderRoots for InviteWithSeats {
         };
         let sent_on_submit = seated.clone();
         let send = {
-            let start_send = start_send.clone();
+            let start_send = start_send;
             move |_: FormEvent| {
                 prevent_default();
                 start_send(sent_on_submit.clone());
@@ -766,7 +766,7 @@ impl RenderRoots for InviteWithSeats {
                         AddressField::new(chips)
                             .label("E-mail addresses")
                             .on_add({
-                                let addresses = addresses.clone();
+                                let addresses = addresses;
                                 move |text: String| {
                                     let added = split_addresses(&text);
                                     let merged = merge_addresses(&addresses.peek(), &added);

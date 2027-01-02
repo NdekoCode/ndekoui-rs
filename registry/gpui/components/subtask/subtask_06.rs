@@ -156,7 +156,7 @@ impl RenderOnce for Subtask06 {
                     .look(header_button_look())
                     .aria_expanded(open)
                     .on_click({
-                        let open = open.clone();
+                        let open = open;
                         move |_| is_open.set(!open)
                     })
                     .child(
@@ -195,7 +195,7 @@ impl RenderOnce for Subtask06 {
                             ChecklistRow::new(subtask.clone())
                                 .key(subtask.id.clone())
                                 .on_toggle({
-                                    let all_subtasks = all_subtasks.clone();
+                                    let all_subtasks = all_subtasks;
                                     move |subtask_id: String| {
                                         let next = with_toggled(&all_subtasks.peek(), &subtask_id);
                                         all_subtasks.set(next);

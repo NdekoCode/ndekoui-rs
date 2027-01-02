@@ -209,7 +209,7 @@ impl RenderOnce for Blog02 {
             active_id.set(section_read_in(frame, &follow_base_id));
         };
         use_reactive_effect(window, cx, (state.is_link_copied,), {
-            let session = session.clone();
+            let session = session;
             move |(is_copied,)| {
                 copy_timer.clear_all();
                 if !is_copied {
@@ -217,7 +217,7 @@ impl RenderOnce for Blog02 {
                 }
                 copy_timer.schedule(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(PostAction::CopyReset)
                     },
                     COPIED_FOR_MS,
@@ -230,10 +230,10 @@ impl RenderOnce for Blog02 {
             page::focus_id(&heading_id_of(&jump_base_id, section_id));
         };
         let copy_link = {
-            let session = session.clone();
+            let session = session;
             move |()| {
                 spawn({
-                    let session = session.clone();
+                    let session = session;
                     async move {
                         let link = POST.link.to_string();
                         let is_copied = write_text(link).await;
@@ -246,14 +246,14 @@ impl RenderOnce for Blog02 {
             }
         };
         let replay = {
-            let session = session.clone();
+            let session = session;
             move |()| {
                 frame.scroll_to_top(0.0);
                 session.restart();
             }
         };
         let yield_to_wheel = {
-            let session = session.clone();
+            let session = session;
             move |_: WheelEvent| {
                 if session.is_autoplaying() {
                     session.take_over();

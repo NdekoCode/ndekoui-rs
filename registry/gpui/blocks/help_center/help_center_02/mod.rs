@@ -242,14 +242,14 @@ impl RenderOnce for HelpCenter02 {
         let message = spoken_unless(is_autoplaying, &state.spoken).to_string();
         let can_replay = session.is_finished() && !is_autoplaying;
         let act_and_follow = {
-            let session = session.clone();
+            let session = session;
             move |action: FeedbackAction, selector: &'static str| {
                 session.act(action);
                 focus_later(selector);
             }
         };
         let answer = {
-            let act_and_follow = act_and_follow.clone();
+            let act_and_follow = act_and_follow;
             move |answer: Answer| {
                 let selector = follow_of(answer);
                 act_and_follow(FeedbackAction::Answered { answer }, selector);
@@ -313,7 +313,7 @@ impl RenderOnce for HelpCenter02 {
                                         ReplayButton::new()
                                             .is_shown(can_replay)
                                             .on_replay({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.restart()
                                             })
                                             .label("Replay"),
@@ -425,20 +425,20 @@ impl RenderOnce for HelpCenter02 {
                                                     )
                                                     .on_answer(answer)
                                                     .on_type({
-                                                        let session = session.clone();
+                                                        let session = session;
                                                         move |value: String| {
                                                             session.act(FeedbackAction::Typed { value })
                                                         }
                                                     })
                                                     .on_send({
-                                                        let act_and_follow = act_and_follow.clone();
+                                                        let act_and_follow = act_and_follow;
                                                         move |_| act_and_follow(
                                                             FeedbackAction::Sent,
                                                             "[data-thanks]",
                                                         )
                                                     })
                                                     .on_skip({
-                                                        let act_and_follow = act_and_follow.clone();
+                                                        let act_and_follow = act_and_follow;
                                                         move |_| act_and_follow(
                                                             FeedbackAction::Skipped,
                                                             "[data-thanks]",

@@ -189,9 +189,9 @@ impl RenderOnce for ReadPlot {
         let width = size.map_or(FALLBACK_WIDTH, |size| size.width).max(1.0);
         let caller_looks = look.unwrap_or_default();
         let point = {
-            let count = count.clone();
+            let count = count;
             let on_active = on_active.clone();
-            let width = width.clone();
+            let width = width;
             move |event: PointerEvent| {
                 let x = event.element_coordinates().x;
                 on_active.call(Some(index_at(x, width, count)));
@@ -206,8 +206,8 @@ impl RenderOnce for ReadPlot {
             }
         };
         let press_key = {
-            let active = active.clone();
-            let count = count.clone();
+            let active = active;
+            let count = count;
             let on_active = on_active.clone();
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();

@@ -400,7 +400,7 @@ impl RenderOnce for RouteLayer {
         let is_drawn = drawing.progress >= 1.0;
         let is_drawing = is_drawing_of(is_active, is_drawn, is_new_hub);
         use_reactive_effect(window, cx, (drawing,), {
-            let kept = kept.clone();
+            let kept = kept;
             move |(drawing,)| {
                 let is_kept = *kept.peek() == drawing;
                 if is_kept {
@@ -513,7 +513,7 @@ impl RenderOnce for CityRow {
                 .look(own_row_look)
                 .aria_pressed(is_picked)
                 .on_click({
-                    let city = city.clone();
+                    let city = city;
                     move |_| on_pick.call(city.id)
                 })
                 .child(div().look(dot_look).data("aria-hidden", true))
@@ -681,8 +681,8 @@ impl RenderOnce for RouteGlobe {
         let destinations = destinations_of(selected_id, &cities, &routes);
         let globe_label = format!("Globe of {title}, {} in front", hub.name);
         let let_go_on_arrow_turn = {
-            let is_held = is_held.clone();
-            let released_id = released_id.clone();
+            let is_held = is_held;
+            let released_id = released_id;
             let selected_id = selected_id;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
@@ -694,7 +694,7 @@ impl RenderOnce for RouteGlobe {
             }
         };
         let pick = {
-            let released_id = released_id.clone();
+            let released_id = released_id;
             move |city_id: &'static str| pick_city(released_id, on_select.clone(), city_id)
         };
         Card::new()
@@ -914,7 +914,7 @@ impl RenderOnce for Card12 {
                     move || press.call("lagos")
                 }),
                 AutoplayStep::new(PRESS_LEAD, {
-                    let selected_id = selected_id.clone();
+                    let selected_id = selected_id;
                     move || selected_id.set("lagos")
                 }),
                 AutoplayStep::new(3400.0, {
@@ -922,7 +922,7 @@ impl RenderOnce for Card12 {
                     move || press.call("dubai")
                 }),
                 AutoplayStep::new(PRESS_LEAD, {
-                    let selected_id = selected_id.clone();
+                    let selected_id = selected_id;
                     move || selected_id.set("dubai")
                 }),
                 AutoplayStep::new(3400.0, {
@@ -930,12 +930,12 @@ impl RenderOnce for Card12 {
                     move || press.call("new-york")
                 }),
                 AutoplayStep::new(PRESS_LEAD, {
-                    let selected_id = selected_id.clone();
+                    let selected_id = selected_id;
                     move || selected_id.set("new-york")
                 }),
                 AutoplayStep::new(3400.0, move || press.call(FIRST_CITY_ID)),
                 AutoplayStep::new(PRESS_LEAD, {
-                    let selected_id = selected_id.clone();
+                    let selected_id = selected_id;
                     move || selected_id.set(FIRST_CITY_ID)
                 }),
             ],

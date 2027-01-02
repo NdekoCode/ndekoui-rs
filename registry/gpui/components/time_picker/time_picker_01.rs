@@ -172,7 +172,7 @@ impl RenderOnce for TimePicker01 {
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Sm)
                             .on_click({
-                                let week = week.clone();
+                                let week = week;
                                 move |_| copy_first_open(&mut week.write())
                             })
                             .child("Same hours every open day"),
@@ -201,8 +201,8 @@ impl RenderOnce for TimePicker01 {
                                         .aria_label(format!("Open on {}", DAYS[index]))
                                         .checked(opening.is_open)
                                         .on_checked_change({
-                                            let index = index.clone();
-                                            let week = week.clone();
+                                            let index = index;
+                                            let week = week;
                                             move |next: bool| week.write()[index].is_open = next
                                         }),
                                 )
@@ -234,8 +234,8 @@ impl RenderOnce for TimePicker01 {
                                                         .hour_cycle(HourCycle::TwentyFour)
                                                         .minute_step(15)
                                                         .on_value_change({
-                                                            let index = index.clone();
-                                                            let week = week.clone();
+                                                            let index = index;
+                                                            let week = week;
                                                             move |next: Option<u16>| {
                                                                 week.write()[index].from = next
                                                             }
@@ -254,7 +254,7 @@ impl RenderOnce for TimePicker01 {
                                                             |parent, error| parent.error(error),
                                                         )
                                                         .on_value_change({
-                                                            let week = week.clone();
+                                                            let week = week;
                                                             move |next: Option<u16>| {
                                                                 week.write()[index].to = next
                                                             }
@@ -287,8 +287,8 @@ impl RenderOnce for TimePicker01 {
                             .variant(ButtonVariant::Ghost)
                             .disabled(!is_changed)
                             .on_click({
-                                let saved = saved.clone();
-                                let week = week.clone();
+                                let saved = saved;
+                                let week = week;
                                 move |_| week.set(saved.cloned())
                             })
                             .child("Discard"),

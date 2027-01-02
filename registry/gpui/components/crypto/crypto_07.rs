@@ -120,12 +120,12 @@ impl RenderOnce for Crypto07 {
         let total = SENT_USD + speed_of(&id).fee_usd;
 
         use_work(window, cx, is_confirming, CONFIRM_MS, {
-            let outcome = outcome.clone();
+            let outcome = outcome;
             move || outcome.set(Some(true))
         });
 
         let reopen = {
-            let outcome = outcome.clone();
+            let outcome = outcome;
             move |_| outcome.set(None)
         };
 

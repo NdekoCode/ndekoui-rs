@@ -56,7 +56,7 @@ impl RenderOnce for Button24 {
                 TooltipTrigger::new()
                     .look(look)
                     .on_click({
-                        let is_bookmarked = is_bookmarked.clone();
+                        let is_bookmarked = is_bookmarked;
                         move |_| is_bookmarked.toggle()
                     })
                     .aria_label("Bookmark this")

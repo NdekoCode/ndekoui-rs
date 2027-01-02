@@ -313,7 +313,7 @@ impl RenderOnce for SettingsNav {
                                     .placeholder("Find a setting")
                                     .value(query())
                                     .on_value_change({
-                                        let query = query.clone();
+                                        let query = query;
                                         move |text: String| query.set(text)
                                     }),
                             ),
@@ -341,7 +341,7 @@ impl RenderOnce for SettingsNav {
                                                 SidebarMenuButton::new()
                                                     .is_active(chosen() == setting.id)
                                                     .on_click({
-                                                        let chosen = chosen.clone();
+                                                        let chosen = chosen;
                                                         let setting = setting;
                                                         move |_| chosen.set(setting.id)
                                                     })
@@ -432,15 +432,15 @@ impl RenderOnce for Sidebar12 {
         let is_in_settings = use_signal(window, cx, || false);
         let has_been = use_signal(window, cx, || false);
         let open_settings = {
-            let has_been = has_been.clone();
-            let is_in_settings = is_in_settings.clone();
+            let has_been = has_been;
+            let is_in_settings = is_in_settings;
             move |()| {
                 is_in_settings.set(true);
                 has_been.set(true);
             }
         };
         let leave_settings = {
-            let is_in_settings = is_in_settings.clone();
+            let is_in_settings = is_in_settings;
             move |()| is_in_settings.set(false)
         };
         DemoFrame::new().child(

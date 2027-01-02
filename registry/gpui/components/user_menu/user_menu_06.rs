@@ -129,7 +129,7 @@ impl RenderOnce for UserMenu06 {
                                         |parent, text| parent.aria_current(text),
                                     )
                                     .on_click({
-                                        let current = current.clone();
+                                        let current = current;
                                         let row = row;
                                         move |_| current.set(row.label)
                                     })

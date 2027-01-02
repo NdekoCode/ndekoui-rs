@@ -216,7 +216,7 @@ impl RenderOnce for RuleList {
                             .id(rule.label)
                             .look(rule_look_of(rule.is_met))
                             .child(Swap::new().swap_key(rule.is_met.to_string()).content({
-                                let rule = rule.clone();
+                                let rule = rule;
                                 move || rule_glyph_of(rule.is_met)
                             }))
                             .child(rule.label)

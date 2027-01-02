@@ -229,7 +229,7 @@ impl RenderOnce for Detail {
                             .size(ButtonSize::IconSm)
                             .aria_label("Close the payment")
                             .on_click({
-                                let desk = desk.clone();
+                                let desk = desk;
                                 move |_| close_payment(desk)
                             })
                             .child(XIcon::new()),

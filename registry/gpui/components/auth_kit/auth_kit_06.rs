@@ -161,31 +161,31 @@ impl RenderOnce for AuthKit06 {
             window,
             cx,
             {
-                let step = step.clone();
+                let step = step;
                 move || step() == Step::Waiting
             },
             DEVICE_MS,
             {
-                let step = step.clone();
+                let step = step;
                 move || step.set(Step::Created)
             },
         );
         let ask_device = {
-            let step = step.clone();
+            let step = step;
             move |_: ClickEvent| step.set(Step::Waiting)
         };
         let cancel = {
-            let step = step.clone();
+            let step = step;
             move |_: ()| step.set(Step::Failed)
         };
         let go_back = {
-            let step = step.clone();
+            let step = step;
             move |_: ()| step.set(Step::Intro)
         };
 
         let current = step();
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || {
                 match current {
                 Step::Intro => {
@@ -214,7 +214,7 @@ impl RenderOnce for AuthKit06 {
                                 .look(Look::new().w_full())
                                 .r#type("button")
                                 .size(ButtonSize::Lg)
-                                .on_click(ask_device.clone())
+                                .on_click(ask_device)
                                 .child("Create a passkey"),
                         )
                         .into_any_element()
@@ -251,7 +251,7 @@ impl RenderOnce for AuthKit06 {
                                 ),
                         )
                         .child(
-                            StepAction::new().on_action(cancel.clone()).child("Cancel"),
+                            StepAction::new().on_action(cancel).child("Cancel"),
                         )
                         .into_any_element()
                 }
@@ -259,7 +259,7 @@ impl RenderOnce for AuthKit06 {
                     DoneStep::new()
                         .title("Passkey created")
                         .action("Create another passkey")
-                        .on_action(go_back.clone())
+                        .on_action(go_back)
                         .child("Next time, choose your account and unlock this device.")
                         .into_any_element()
                 }
@@ -290,13 +290,13 @@ impl RenderOnce for AuthKit06 {
                                         .look(Look::new().w_full())
                                         .r#type("button")
                                         .size(ButtonSize::Lg)
-                                        .on_click(ask_device.clone())
+                                        .on_click(ask_device)
                                         .child("Try again"),
                                 )
                                 .child(
                                     StepAction::new()
                                         .is_quiet(true)
-                                        .on_action(go_back.clone())
+                                        .on_action(go_back)
                                         .child("Not now"),
                                 ),
                         )

@@ -160,12 +160,12 @@ impl RenderOnce for HintDot {
 
         let is_open = use_signal(window, cx, || false);
         let change_open = {
-            let is_open = is_open.clone();
+            let is_open = is_open;
             move |change: (bool, OpenChangeReason)| is_open.set(change.0)
         };
         let understand = {
-            let index = index.clone();
-            let is_open = is_open.clone();
+            let index = index;
+            let is_open = is_open;
             move |_: ClickEvent| {
                 is_open.set(false);
                 seen.write().push(index);
@@ -241,7 +241,7 @@ impl RenderOnce for Tour03 {
         let quantity = use_signal(window, cx, || "12".to_string());
         let day = use_signal(window, cx, || 1_usize);
         let settle_quantity = {
-            let quantity = quantity.clone();
+            let quantity = quantity;
             move |_: ()| {
                 let sum = sum_of(&quantity.peek());
                 if let Some(sum) = sum {
@@ -250,7 +250,7 @@ impl RenderOnce for Tour03 {
             }
         };
         let hide_all = {
-            let seen = seen.clone();
+            let seen = seen;
             move |_: ClickEvent| seen.set((0..HINTS.len()).collect())
         };
         div()
@@ -288,7 +288,7 @@ impl RenderOnce for Tour03 {
                                         .aria_invalid(sum_of(&quantity.read()).is_none())
                                         .value(quantity.read().clone())
                                         .on_value_change({
-                                            let quantity = quantity.clone();
+                                            let quantity = quantity;
                                             move |next: String| quantity.set(next)
                                         }),
                                 ),
@@ -325,8 +325,8 @@ impl RenderOnce for Tour03 {
                                             .aria_pressed(*day.read() == index)
                                             .disabled(!DAYS[index].1)
                                             .on_click({
-                                                let day = day.clone();
-                                                let index = index.clone();
+                                                let day = day;
+                                                let index = index;
                                                 move |_| day.set(index)
                                             })
                                             .child(DAYS[index].0)

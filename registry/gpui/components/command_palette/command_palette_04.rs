@@ -156,7 +156,7 @@ impl RenderOnce for CommandPalette04 {
         let lit = use_signal(window, cx, || 0_usize);
         let basket = use_signal(window, cx, Vec::<usize>::new);
         let add = {
-            let basket = basket.clone();
+            let basket = basket;
             move |index: usize| {
                 if PRODUCTS[index].left > 0 {
                     basket.write().push(index);
@@ -173,7 +173,7 @@ impl RenderOnce for CommandPalette04 {
                         .look(inner_look())
                         .label("Find a product")
                         .on_value_change({
-                            let lit = lit.clone();
+                            let lit = lit;
                             move |next: String| lit.set(index_of(&next))
                         })
                         .child(
@@ -207,8 +207,8 @@ impl RenderOnce for CommandPalette04 {
                                                 .value(PRODUCTS[index].name)
                                                 .disabled(PRODUCTS[index].left == 0)
                                                 .on_select({
-                                                    let add = add.clone();
-                                                    let index = index.clone();
+                                                    let add = add;
+                                                    let index = index;
                                                     move |_: String| add(index)
                                                 })
                                                 .child(

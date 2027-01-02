@@ -477,7 +477,7 @@ impl RenderOnce for Notification27 {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Sm)
                             .on_click({
-                                let is_unread = is_unread.clone();
+                                let is_unread = is_unread;
                                 move |_| is_unread.toggle()
                             })
                             .child(Swap::new().swap_key(swap_key).content(move || {

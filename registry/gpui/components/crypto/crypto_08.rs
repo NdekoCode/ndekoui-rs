@@ -274,14 +274,14 @@ impl RenderOnce for Crypto08 {
         let is_running = current.is_running();
 
         use_cleanup_effect(window, cx, {
-            let tracking = tracking.clone();
+            let tracking = tracking;
             move || {
                 let current = tracking();
                 if !current.is_running() {
                     return;
                 }
                 let advance = {
-                    let tracking = tracking.clone();
+                    let tracking = tracking;
                     move || {
                         let next = Tracking {
                             ticks: current.ticks + 1,
@@ -359,7 +359,7 @@ impl RenderOnce for Crypto08 {
                             .variant(ButtonVariant::Outline)
                             .disabled(is_running)
                             .on_click({
-                                let tracking = tracking.clone();
+                                let tracking = tracking;
                                 move |_| tracking.set(start(false))
                             })
                             .child("Replay"),

@@ -194,7 +194,7 @@ impl RenderOnce for TaskRow {
                     .checked(task.is_done)
                     .aria_label(format!("Done: {}", task.text))
                     .on_checked_change({
-                        let id = id.clone();
+                        let id = id;
                         move |_| on_toggle.call(id)
                     }),
             )
@@ -208,7 +208,7 @@ impl RenderOnce for TaskRow {
                             .aria_label("Item text")
                             .value(task.text.clone())
                             .on_input({
-                                let id = id.clone();
+                                let id = id;
                                 move |event| on_rename.call((id, event.value()))
                             }),
                     )
@@ -255,20 +255,20 @@ impl RenderOnce for Notes04 {
         let is_finished = has_done && open_tasks.is_empty();
         let cannot_add = draft.read().trim().is_empty();
         let toggle = {
-            let tasks = tasks.clone();
+            let tasks = tasks;
             move |id: u32| toggle_task(&mut tasks.write(), id)
         };
         let rename = {
-            let tasks = tasks.clone();
+            let tasks = tasks;
             move |(id, text): (u32, String)| rename_task(&mut tasks.write(), id, text)
         };
         let remove = {
-            let tasks = tasks.clone();
+            let tasks = tasks;
             move |id: u32| tasks.write().retain(|task| task.id != id)
         };
         let add = {
-            let draft = draft.clone();
-            let tasks = tasks.clone();
+            let draft = draft;
+            let tasks = tasks;
             move |_: FormEvent| {
                 prevent_default();
                 let text = std::mem::take(&mut *draft.write());

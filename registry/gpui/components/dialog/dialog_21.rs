@@ -99,8 +99,8 @@ impl RenderOnce for Dialog21 {
         let is_open = use_signal(window, cx, || false);
         let script = use_hook(window, cx, || CopyValue::new(None::<Script>));
         use_effect(window, cx, {
-            let is_open = is_open.clone();
-            let script = script.clone();
+            let is_open = is_open;
+            let script = script;
             move || follow_shortcut(script, is_open)
         });
         use_drop(window, cx, move || stop_shortcut(script));
@@ -110,7 +110,7 @@ impl RenderOnce for Dialog21 {
                 html::button()
                     .look(search_trigger)
                     .on_click({
-                        let is_open = is_open.clone();
+                        let is_open = is_open;
                         move |_| is_open.set(true)
                     })
                     .child(
@@ -128,7 +128,7 @@ impl RenderOnce for Dialog21 {
                 CommandDialog::new()
                     .open(is_open())
                     .on_open_change({
-                        let is_open = is_open.clone();
+                        let is_open = is_open;
                         move |next| is_open.set(next)
                     })
                     .child(CommandInput::new().placeholder("Type a command or search"))
@@ -140,7 +140,7 @@ impl RenderOnce for Dialog21 {
                                     CommandItem::new()
                                         .key(action.label)
                                         .on_select({
-                                            let is_open = is_open.clone();
+                                            let is_open = is_open;
                                             move |_| is_open.set(false)
                                         })
                                         .child((action.icon).draw().into_any_element())
@@ -154,7 +154,7 @@ impl RenderOnce for Dialog21 {
                                     CommandItem::new()
                                         .key(destination)
                                         .on_select({
-                                            let is_open = is_open.clone();
+                                            let is_open = is_open;
                                             move |_| is_open.set(false)
                                         })
                                         .child(ArrowUpRightIcon::new())

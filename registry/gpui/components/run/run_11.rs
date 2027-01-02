@@ -694,8 +694,8 @@ impl RenderOnce for RetryCard {
                                     .look(Look::new().relative())
                                     .swap_key(phase.key())
                                     .content({
-                                        let phase = phase.clone();
-                                        let state = state.clone();
+                                        let phase = phase;
+                                        let state = state;
                                         move || {
                                             RingCenter::new(phase).seconds_left(state.seconds_left)
                                         }
@@ -738,7 +738,7 @@ impl RenderOnce for RetryCard {
                                             .child(format!(" of {MAX_ATTEMPTS}")),
                                     )
                                     .child(Swap::new().swap_key(phase.key()).content({
-                                        let phase = phase.clone();
+                                        let phase = phase;
                                         move || {
                                             PhaseWords::new(phase).seconds_left(state.seconds_left)
                                         }
@@ -881,11 +881,11 @@ impl RenderOnce for Run11 {
         let spoken = spoken_unless(is_autoplaying, &announcement).to_string();
         let pressed = session.pressed();
         let tick = use_callback(window, cx, {
-            let session = session.clone();
+            let session = session;
             move |()| session.act(RetryAction::Tick)
         });
         let settle = use_callback(window, cx, {
-            let session = session.clone();
+            let session = session;
             move |()| session.act(RetryAction::Settle)
         });
         use_interval(window, cx, tick, TICK_MS, is_ticking);
@@ -906,15 +906,15 @@ impl RenderOnce for Run11 {
                 ClockGate::new().is_active(session.is_in_view()).child(
                     RetryCard::new(state)
                         .on_retry_now({
-                            let session = session.clone();
+                            let session = session;
                             move |()| session.act(RetryAction::RetryNow)
                         })
                         .on_stop({
-                            let session = session.clone();
+                            let session = session;
                             move |()| session.act(RetryAction::Stop)
                         })
                         .on_details_open_change({
-                            let session = session.clone();
+                            let session = session;
                             move |is_open: bool| session.act(RetryAction::Details(is_open))
                         })
                         .is_retry_pressed(pressed == Some("retry"))
@@ -925,7 +925,7 @@ impl RenderOnce for Run11 {
                 div()
                     .look(Look::new().flex().h_7().items_center().justify_end())
                     .child(ReplayButton::new().is_shown(can_replay).on_replay({
-                        let session = session.clone();
+                        let session = session;
                         move |()| session.restart()
                     })),
             )

@@ -156,8 +156,8 @@ impl RenderOnce for Notes {
         let draft = course.read().draft.clone();
         let is_blank = draft.trim().is_empty();
         let add = {
-            let course = course.clone();
-            let player = player.clone();
+            let course = course;
+            let player = player;
             move |_: FormEvent| {
                 prevent_default();
                 let at = player.position();
@@ -178,7 +178,7 @@ impl RenderOnce for Notes {
                             .rows(2)
                             .value(draft)
                             .on_value_change({
-                                let course = course.clone();
+                                let course = course;
                                 move |text: String| course.write().draft = text
                             }),
                     )

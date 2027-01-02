@@ -130,7 +130,7 @@ impl RenderOnce for Pagination06 {
                             .href(href_of(previous_page))
                             .is_disabled(is_first_page)
                             .on_click({
-                                let go_to_page = go_to_page.clone();
+                                let go_to_page = go_to_page;
                                 move |event| go_to_page(event, previous_page)
                             }),
                     ),
@@ -147,8 +147,8 @@ impl RenderOnce for Pagination06 {
                                 parent.aria_current(text)
                             })
                             .on_click({
-                                let go_to_page = go_to_page.clone();
-                                let page = page.clone();
+                                let go_to_page = go_to_page;
+                                let page = page;
                                 move |event| go_to_page(event, page)
                             })
                             .when(page == current, |parent| {

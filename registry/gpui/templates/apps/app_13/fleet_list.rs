@@ -81,7 +81,7 @@ impl RenderOnce for VehicleButton {
             .aria_pressed(row.is_selected)
             .data(format!("vehicle={id}"), true)
             .on_click({
-                let id = id.clone();
+                let id = id;
                 move |_| on_select.call(id)
             })
             .child(
@@ -169,7 +169,7 @@ impl RenderOnce for FleetList {
         let query = fleet.read().query.clone();
         let filter = fleet.read().filter.label();
         let walk = {
-            let fleet = fleet.clone();
+            let fleet = fleet;
             move |event: KeyDownEvent| {
                 let step = step_of(&html::key_of(&event).to_string());
                 if step == 0 {
@@ -187,7 +187,7 @@ impl RenderOnce for FleetList {
                     .label("Search a vehicle")
                     .value(query)
                     .on_change({
-                        let fleet = fleet.clone();
+                        let fleet = fleet;
                         move |text: String| fleet.write().query = text
                     }),
             )
@@ -198,7 +198,7 @@ impl RenderOnce for FleetList {
                     .value(filter)
                     .segments(filter_segments())
                     .on_value_change({
-                        let fleet = fleet.clone();
+                        let fleet = fleet;
                         move |label: String| fleet.write().show_filter(&label)
                     })
                     .item_look(Look::new().flex_1()),
@@ -210,7 +210,7 @@ impl RenderOnce for FleetList {
                         .line("Try another name, or look at the whole fleet again.")
                         .action("Show all vehicles")
                         .on_action({
-                            let fleet = fleet.clone();
+                            let fleet = fleet;
                             move |()| fleet.write().clear_filters()
                         }),
                 )
@@ -225,7 +225,7 @@ impl RenderOnce for FleetList {
                         VehicleButton::new(row.clone())
                             .key(row.id.to_string())
                             .on_select({
-                                let fleet = fleet.clone();
+                                let fleet = fleet;
                                 move |id: u32| fleet.write().selected = Some(id)
                             })
                     })),

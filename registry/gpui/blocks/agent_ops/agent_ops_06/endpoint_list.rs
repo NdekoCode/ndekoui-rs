@@ -391,7 +391,7 @@ impl RenderOnce for EventToggle {
             .variant(ToggleVariant::Outline)
             .pressed(is_on)
             .on_pressed_change({
-                let event = event.clone();
+                let event = event;
                 move |_: bool| on_action.call(WebhookAction::EventToggled(event))
             })
             .when(is_on, |parent| {

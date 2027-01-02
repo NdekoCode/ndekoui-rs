@@ -42,22 +42,22 @@ impl RenderOnce for Settings12 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let billing = use_signal(window, cx, Billing::new);
         let is_paying = use_memo(window, cx, {
-            let billing = billing.clone();
+            let billing = billing;
             move || billing.read().is_paying
         });
         let is_retrying = use_memo(window, cx, {
-            let billing = billing.clone();
+            let billing = billing;
             move || billing.read().is_retrying()
         });
         use_cleanup_effect(window, cx, {
-            let billing = billing.clone();
+            let billing = billing;
             move || {
                 if !is_paying() {
                     return;
                 }
                 let timer = start_timeout(
                     {
-                        let billing = billing.clone();
+                        let billing = billing;
                         move || billing.write().settle()
                     },
                     PAY_MS,
@@ -66,14 +66,14 @@ impl RenderOnce for Settings12 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let billing = billing.clone();
+            let billing = billing;
             move || {
                 if !is_retrying() {
                     return;
                 }
                 let timer = start_timeout(
                     {
-                        let billing = billing.clone();
+                        let billing = billing;
                         move || billing.write().finish_retry()
                     },
                     PAY_MS,

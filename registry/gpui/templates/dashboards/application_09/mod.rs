@@ -149,7 +149,7 @@ impl RenderOnce for Application09 {
         let can_review = !state.pending.is_empty();
         let notifications = state.notifications.clone();
         let decide = {
-            let session = session.clone();
+            let session = session;
             move |(request_id, decision): (RequestId, Decision)| {
                 session.act(DashboardAction::Decided(request_id, decision));
                 focus_later(NEEDS_YOU);
@@ -160,15 +160,15 @@ impl RenderOnce for Application09 {
             review_in(behavior);
         };
         let show_requests = {
-            let review = review.clone();
-            let session = session.clone();
+            let review = review;
+            let session = session;
             move |()| {
                 session.act(DashboardAction::Page(PageId::Overview));
                 review(());
             }
         };
         let navigate = {
-            let session = session.clone();
+            let session = session;
             move |next_id: PageId| {
                 session.act(DashboardAction::Page(next_id));
                 session.act(DashboardAction::Nav(false));
@@ -176,21 +176,21 @@ impl RenderOnce for Application09 {
         };
         let change_workspace = move |next_id: &'static str| workspace_id.set(next_id);
         let open_navigation = {
-            let session = session.clone();
+            let session = session;
             move |()| {
                 session.act(DashboardAction::Nav(true));
                 focus_later(SHEET_CLOSE);
             }
         };
         let close_navigation = {
-            let session = session.clone();
+            let session = session;
             move |()| {
                 session.act(DashboardAction::Nav(false));
                 focus_later(NAV_OPEN);
             }
         };
         let open_search_from_keys = {
-            let is_search_open = is_search_open.clone();
+            let is_search_open = is_search_open;
             move |event: KeyDownEvent| {
                 if !is_search_shortcut(&event) {
                     return;
@@ -263,11 +263,11 @@ impl RenderOnce for Application09 {
                                             .workspace_name(workspace.name)
                                             .on_open_navigation(open_navigation)
                                             .on_open_search({
-                                                let is_search_open = is_search_open.clone();
+                                                let is_search_open = is_search_open;
                                                 move |()| is_search_open.set(true)
                                             })
                                             .on_read_notifications({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |()| session.act(DashboardAction::Read)
                                             }),
                                     )
@@ -312,7 +312,7 @@ impl RenderOnce for Application09 {
                                                                 .workspace_name(workspace.name)
                                                                 .can_replay(can_replay)
                                                                 .on_replay({
-                                                                    let session = session.clone();
+                                                                    let session = session;
                                                                     move |()| session.restart()
                                                                 })
                                                                 .on_review(review)

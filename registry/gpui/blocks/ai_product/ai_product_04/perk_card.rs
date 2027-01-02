@@ -167,7 +167,7 @@ impl RenderOnce for PerkCard {
         let tint = Look::new().var("tint", color).var("gem", color);
         let swap_key = phase_key_of(phase);
         let action = Drawing::new({
-            let perk = perk.clone();
+            let perk = perk;
             move || phase_view_of(phase, perk.id, is_pressed, on_claim.clone())
         });
         div()

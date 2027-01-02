@@ -412,7 +412,7 @@ impl RenderOnce for HelpCenter01 {
                                     ReplayButton::new()
                                         .is_shown(can_replay)
                                         .on_replay({
-                                            let session = session.clone();
+                                            let session = session;
                                             move |_| session.restart()
                                         })
                                         .label("Replay"),
@@ -458,25 +458,25 @@ impl RenderOnce for HelpCenter01 {
                                         })
                                         .is_demonstrating(is_autoplaying)
                                         .on_type({
-                                            let session = session.clone();
+                                            let session = session;
                                             move |value: String| {
                                                 session.act(HelpAction::Typed { value })
                                             }
                                         })
                                         .on_focus({
-                                            let session = session.clone();
+                                            let session = session;
                                             move |_| session.act(HelpAction::Focused)
                                         })
                                         .on_move({
-                                            let session = session.clone();
+                                            let session = session;
                                             move |by: i32| session.act(HelpAction::Moved { by })
                                         })
                                         .on_escape({
-                                            let session = session.clone();
+                                            let session = session;
                                             move |_| session.act(HelpAction::Escaped)
                                         })
                                         .on_close({
-                                            let session = session.clone();
+                                            let session = session;
                                             move |_| session.act(HelpAction::Closed)
                                         }),
                                 ),

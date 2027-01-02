@@ -314,22 +314,22 @@ impl RenderOnce for AgentOps04 {
         let add_look = pressed_solid_of(is_add_pressed);
         let connected_suffix = format!("of {server_count}");
         let act = {
-            let session = session.clone();
+            let session = session;
             move |action: McpAction| session.act(action)
         };
         let reconnect = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |id: String| {
                 session.act(McpAction::Reconnect(id.clone()));
                 let reconnected_id = id.clone();
                 let reconnected = {
-                    let session = session.clone();
+                    let session = session;
                     move || session.act(McpAction::Reconnected(reconnected_id))
                 };
                 timeouts.schedule(reconnected, u64::from(RECONNECT_MS));
                 let settled = {
-                    let session = session.clone();
+                    let session = session;
                     move || session.act(McpAction::Settled(id))
                 };
                 let settle_after = u64::from(RECONNECT_MS + SETTLE_MS);
@@ -337,32 +337,32 @@ impl RenderOnce for AgentOps04 {
             }
         };
         let test = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(McpAction::Test);
                 let tested = {
-                    let session = session.clone();
+                    let session = session;
                     move || session.act(McpAction::Tested)
                 };
                 timeouts.schedule(tested, u64::from(TEST_MS));
             }
         };
         let open_dialog = {
-            let session = session.clone();
+            let session = session;
             move || {
                 session.act(McpAction::DialogOpened);
                 focus_later("[data-dialog-first]");
             }
         };
         let close_dialog = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(McpAction::DialogClosed);
                 focus_later("[data-add-server]");
             }
         };
         let add_server = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(McpAction::Added);
                 focus_later("[data-add-server]");
@@ -451,7 +451,7 @@ impl RenderOnce for AgentOps04 {
                                                 ReplayButton::new()
                                                     .is_shown(can_replay)
                                                     .on_replay({
-                                                        let session = session.clone();
+                                                        let session = session;
                                                         move |_| session.restart()
                                                     })
                                                     .label("Replay the setup"),
@@ -462,7 +462,7 @@ impl RenderOnce for AgentOps04 {
                                                     .r#type("button")
                                                     .data("add-server", true)
                                                     .on_click({
-                                                        let open_dialog = open_dialog.clone();
+                                                        let open_dialog = open_dialog;
                                                         move |_| open_dialog()
                                                     })
                                                     .child(PlusIcon::new())

@@ -73,8 +73,8 @@ impl RenderOnce for Agent09 {
         let kept = use_kept_height(window, cx);
         let known = sources.clone();
         let sync = EventHandler::new({
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |source_id: String| {
                 let found = known.iter().find(|candidate| candidate.id == source_id);
                 let Some(source) = found else {
@@ -89,7 +89,7 @@ impl RenderOnce for Agent09 {
                 session.act(KnowledgeAction::Sync { source_id, job_id });
                 timeouts.schedule(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(landed)
                     },
                     SYNC_MS,
@@ -97,8 +97,8 @@ impl RenderOnce for Agent09 {
             }
         });
         let add = EventHandler::new({
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |kind: SourceKind| {
                 let Some(definition) = addable_of(kind) else {
                     return;
@@ -112,7 +112,7 @@ impl RenderOnce for Agent09 {
                     let event = index_event_of(&job_id, step);
                     timeouts.schedule(
                         {
-                            let session = session.clone();
+                            let session = session;
                             move || session.act(events_of(vec![event]))
                         },
                         step * INDEX_STEP_MS,
@@ -121,7 +121,7 @@ impl RenderOnce for Agent09 {
             }
         });
         let start_over = {
-            let session = session.clone();
+            let session = session;
             move |_: ClickEvent| {
                 timeouts.clear_all();
                 session.restart();
@@ -1598,7 +1598,7 @@ impl RenderOnce for SyncButton {
         let shown_syncing = use_hook(window, cx, || CopyValue::new(is_syncing));
         let is_confirming = use_signal(window, cx, || false);
         use_reactive_effect(window, cx, (is_syncing, is_failed), {
-            let is_confirming = is_confirming.clone();
+            let is_confirming = is_confirming;
             move |(is_syncing, is_failed)| {
                 let has_sync_changed = *shown_syncing.peek() != is_syncing;
                 if !has_sync_changed {
@@ -1612,7 +1612,7 @@ impl RenderOnce for SyncButton {
                 is_confirming.set(true);
                 timeouts.schedule(
                     {
-                        let is_confirming = is_confirming.clone();
+                        let is_confirming = is_confirming;
                         move || is_confirming.set(false)
                     },
                     CONFIRM_MS,

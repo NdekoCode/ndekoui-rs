@@ -100,8 +100,8 @@ fn employee_head(
 ) -> AnyElement {
     let direction = direction_in(sorting(), column);
     let toggle_sorting = {
-        let column = column.clone();
-        let direction = direction.clone();
+        let column = column;
+        let direction = direction;
         move |_| {
             let first = first_sort_of(column);
             let next = next_sort_of(direction, first, false);

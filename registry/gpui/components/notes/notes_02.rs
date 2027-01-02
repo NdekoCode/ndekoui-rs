@@ -435,7 +435,7 @@ impl RenderOnce for Notes02 {
         let count = notes.read().len();
         let held_id = hold().map(|hold| hold.id);
         let inside = {
-            let board = board.clone();
+            let board = board;
             move |place: Place| {
                 let Some(size) = board.size() else {
                     return place;
@@ -449,7 +449,7 @@ impl RenderOnce for Notes02 {
             number
         };
         let change = {
-            let notes = notes.clone();
+            let notes = notes;
             move |id: u32, next: StickyNote| {
                 let mut notes = notes.write();
                 let found = notes.iter_mut().find(|note| note.id == id);
@@ -459,8 +459,8 @@ impl RenderOnce for Notes02 {
             }
         };
         let raise = {
-            let notes = notes.clone();
-            let take_number = take_number.clone();
+            let notes = notes;
+            let take_number = take_number;
             move |id: u32| {
                 let layer = take_number();
                 let mut notes = notes.write();
@@ -471,8 +471,8 @@ impl RenderOnce for Notes02 {
             }
         };
         let place_at = {
-            let inside = inside.clone();
-            let notes = notes.clone();
+            let inside = inside;
+            let notes = notes;
             move |id: u32, place: Place| {
                 let placed = inside(place);
                 let mut notes = notes.write();
@@ -483,7 +483,7 @@ impl RenderOnce for Notes02 {
             }
         };
         let grab = {
-            let hold = hold.clone();
+            let hold = hold;
             move |point: Point<Pixels>, id: u32, place: Place| {
                 let pointer = Place {
                     x: f64::from(point.x),
@@ -494,8 +494,8 @@ impl RenderOnce for Notes02 {
             }
         };
         let follow = {
-            let hold = hold.clone();
-            let place_at = place_at.clone();
+            let hold = hold;
+            let place_at = place_at;
             move |point: Point<Pixels>| {
                 let Some(held) = hold() else {
                     return;
@@ -506,11 +506,11 @@ impl RenderOnce for Notes02 {
             }
         };
         let remove = {
-            let notes = notes.clone();
+            let notes = notes;
             move |note: StickyNote| {
                 notes.write().retain(|kept| kept.id != note.id);
                 let restore = {
-                    let notes = notes.clone();
+                    let notes = notes;
                     move |_: &ClickEvent| {
                         let notes = notes;
                         notes.write().push(note.clone());
@@ -521,7 +521,7 @@ impl RenderOnce for Notes02 {
             }
         };
         let add = {
-            let notes = notes.clone();
+            let notes = notes;
             move |_| {
                 let number = take_number();
                 let note = StickyNote {
@@ -613,33 +613,33 @@ impl RenderOnce for Notes02 {
                                 let id = note.id;
                                 let place = inside(note.place);
                                 {
-                                    let grab = grab.clone();
+                                    let grab = grab;
                                     move |point| grab(point, id, place)
                                 }
                             })
                             .on_follow(follow)
                             .on_release({
-                                let hold = hold.clone();
+                                let hold = hold;
                                 move |_| hold.set(None)
                             })
                             .on_nudge({
                                 let id = note.id;
                                 let place = inside(note.place);
                                 {
-                                    let place_at = place_at.clone();
+                                    let place_at = place_at;
                                     move |(across, down): (f64, f64)| {
                                         place_at(id, place.moved(across, down))
                                     }
                                 }
                             })
                             .on_change({
-                                let change = change.clone();
+                                let change = change;
                                 move |next: StickyNote| change(next.id, next)
                             })
                             .on_remove({
                                 let note = note.clone();
                                 {
-                                    let remove = remove.clone();
+                                    let remove = remove;
                                     move |_| remove(note.clone())
                                 }
                             })

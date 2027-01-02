@@ -271,15 +271,15 @@ impl RenderOnce for Trading08 {
         let tape = use_signal(window, cx, Tape::new);
         let least = use_signal(window, cx, || "0".to_string());
         use_cleanup_effect(window, cx, {
-            let is_running = is_running.clone();
-            let tape = tape.clone();
+            let is_running = is_running;
+            let tape = tape;
             move || {
                 if !is_running() {
                     return;
                 }
                 let timer = start_interval(
                     {
-                        let tape = tape.clone();
+                        let tape = tape;
                         move || tape.write().print()
                     },
                     PRINT_MS,
@@ -298,7 +298,7 @@ impl RenderOnce for Trading08 {
                     .size(ButtonSize::IconSm)
                     .aria_label(pause_label_of(is_running()))
                     .on_click({
-                        let is_running = is_running.clone();
+                        let is_running = is_running;
                         move |_| is_running.toggle()
                     })
                     .map(|parent| {

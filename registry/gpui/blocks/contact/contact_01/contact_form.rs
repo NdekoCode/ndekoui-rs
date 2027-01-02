@@ -453,14 +453,14 @@ impl RenderOnce for FormPanel {
         let error_id = format!("{message_id}-error");
         let label_for = message_id.clone();
         let submit = {
-            let form = form.clone();
+            let form = form;
             move |_: FormEvent| {
                 prevent_default();
                 form.submit(&message_id);
             }
         };
         let change_team_size = {
-            let form = form.clone();
+            let form = form;
             move |value: Option<String>| {
                 let next_value = value.unwrap_or_default();
                 form.update_value(ContactField::TeamSize, next_value);
@@ -483,7 +483,7 @@ impl RenderOnce for FormPanel {
                                         .placeholder("Amara Okafor")
                                         .value(values.name.clone())
                                         .on_value_change({
-                                            let form = form.clone();
+                                            let form = form;
                                             move |text: String| {
                                                 form.update_value(ContactField::Name, text)
                                             }
@@ -509,7 +509,7 @@ impl RenderOnce for FormPanel {
                                         .placeholder("amara@company.com")
                                         .value(values.email.clone())
                                         .on_value_change({
-                                            let form = form.clone();
+                                            let form = form;
                                             move |text: String| {
                                                 form.update_value(ContactField::Email, text)
                                             }
@@ -543,7 +543,7 @@ impl RenderOnce for FormPanel {
                                         .placeholder("Okafor Bakery")
                                         .value(values.company.clone())
                                         .on_value_change({
-                                            let form = form.clone();
+                                            let form = form;
                                             move |text: String| {
                                                 form.update_value(ContactField::Company, text)
                                             }
@@ -698,7 +698,7 @@ impl RenderOnce for ContactForm {
             }
             let timer = start_timeout(
                 {
-                    let status = status.clone();
+                    let status = status;
                     move || mark_sent(status)
                 },
                 SEND_DELAY_MS,

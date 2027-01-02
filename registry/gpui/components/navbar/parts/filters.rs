@@ -74,7 +74,7 @@ impl RenderOnce for WidgetOption {
         let shown_widgets = shown_widgets;
         let is_checked = shown_widgets.read().contains(&widget.value);
         let change_checked = {
-            let widget = widget.clone();
+            let widget = *widget;
             move |checked: bool| {
                 shown_widgets.with_mut(|shown| toggle_widget(shown, widget.value, checked));
             }
@@ -110,7 +110,7 @@ impl RenderOnce for Filters {
         let shown_widgets = use_signal(window, cx, Vec::<&'static str>::new);
         let has_no_selection = shown_widgets.read().is_empty();
         let clear_widgets = {
-            let shown_widgets = shown_widgets.clone();
+            let shown_widgets = shown_widgets;
             move |_| shown_widgets.set(Vec::new())
         };
         let trigger_look = button_variants(ButtonVariant::Outline, ButtonSize::Default);

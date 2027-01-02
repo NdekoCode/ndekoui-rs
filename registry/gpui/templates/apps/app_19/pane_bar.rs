@@ -69,7 +69,7 @@ impl RenderOnce for PaneTab {
                 parent.aria_current(text)
             })
             .on_click({
-                let pane = pane.clone();
+                let pane = pane;
                 move |_| desk.write().pane = pane
             })
             .child(match pane {

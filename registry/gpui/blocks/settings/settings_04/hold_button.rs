@@ -173,13 +173,13 @@ impl RenderRoots for HoldButton {
         let demo_press = demo_press_of(is_demo_holding);
         let button_look = cn([hold_button_look(), demo_press]);
         use_cleanup_effect(window, cx, {
-            let is_holding = is_holding.clone();
+            let is_holding = is_holding;
             move || {
                 if !is_holding() {
                     return;
                 }
                 let complete = {
-                    let is_holding = is_holding.clone();
+                    let is_holding = is_holding;
                     let on_complete = on_complete.clone();
                     move || {
                         is_holding.set(false);
@@ -191,7 +191,7 @@ impl RenderRoots for HoldButton {
             }
         });
         let press_pointer = {
-            let is_holding = is_holding.clone();
+            let is_holding = is_holding;
             move |event: PointerEvent| {
                 let is_main_button = event.trigger_button() == Some(MouseButton::Left);
                 if is_main_button {
@@ -200,7 +200,7 @@ impl RenderRoots for HoldButton {
             }
         };
         let press_key = {
-            let is_holding = is_holding.clone();
+            let is_holding = is_holding;
             move |event: KeyDownEvent| {
                 if !is_hold_key(&event) {
                     return;
@@ -212,7 +212,7 @@ impl RenderRoots for HoldButton {
             }
         };
         let release_key = {
-            let is_holding = is_holding.clone();
+            let is_holding = is_holding;
             move |event: KeyDownEvent| {
                 if is_hold_key(&event) {
                     stop_hold(is_holding);
@@ -228,15 +228,15 @@ impl RenderRoots for HoldButton {
                     .size(ButtonSize::Sm)
                     .on_pointer_down(press_pointer)
                     .on_pointer_up({
-                        let is_holding = is_holding.clone();
+                        let is_holding = is_holding;
                         move |_| stop_hold(is_holding)
                     })
                     .on_pointer_leave({
-                        let is_holding = is_holding.clone();
+                        let is_holding = is_holding;
                         move |_| stop_hold(is_holding)
                     })
                     .on_pointer_cancel({
-                        let is_holding = is_holding.clone();
+                        let is_holding = is_holding;
                         move |_| stop_hold(is_holding)
                     })
                     .on_key_down(press_key)

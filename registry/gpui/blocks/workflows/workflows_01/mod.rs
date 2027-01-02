@@ -485,11 +485,11 @@ impl RenderOnce for Workflows01 {
         let removed_step = removed.map(|entry| entry.step.clone());
 
         let act = use_callback(window, cx, {
-            let session = session.clone();
+            let session = session;
             move |action: BuilderAction| session.act(action)
         });
         let open = use_callback(window, cx, {
-            let session = session.clone();
+            let session = session;
             move |(id, is_from_keyboard): (&'static str, bool)| {
                 session.act(BuilderAction::Opened { id });
                 if is_from_keyboard {
@@ -498,7 +498,7 @@ impl RenderOnce for Workflows01 {
             }
         });
         let close = use_callback(window, cx, {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 let selected_id = session.state().selected_id;
                 session.act(BuilderAction::Closed);
@@ -510,14 +510,14 @@ impl RenderOnce for Workflows01 {
             }
         });
         let remove = use_callback(window, cx, {
-            let session = session.clone();
+            let session = session;
             move |id: &'static str| {
                 session.act(BuilderAction::Removed { id });
                 page::focus_on("[data-undo]");
             }
         });
         let undo = use_callback(window, cx, {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 let lost = session.state().removed;
                 session.act(BuilderAction::Undone);
@@ -529,14 +529,14 @@ impl RenderOnce for Workflows01 {
             }
         });
         let dismiss_undo = use_callback(window, cx, {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(BuilderAction::UndoDismissed);
                 page::focus_on("[data-canvas-frame]");
             }
         });
         let publish = {
-            let session = session.clone();
+            let session = session;
             move |_: ClickEvent| {
                 let current = session.state();
                 let current_graph = graph_of(&current);
@@ -550,7 +550,7 @@ impl RenderOnce for Workflows01 {
                     return;
                 }
                 let done = {
-                    let session = session.clone();
+                    let session = session;
                     move || session.act(BuilderAction::PublishDone)
                 };
                 timeouts.schedule(done, PUBLISH_MS);
@@ -682,8 +682,8 @@ impl RenderOnce for Workflows01 {
                                             ReplayButton::new()
                                                 .is_shown(can_replay)
                                                 .on_replay({
-                                                    let round = round.clone();
-                                                    let session = session.clone();
+                                                    let round = round;
+                                                    let session = session;
                                                     move |_| {
                                                         session.restart();
                                                         let next = round() + 1;
@@ -763,7 +763,7 @@ impl RenderOnce for Workflows01 {
                                         .child(div().look(Look::new().sr_only()).child(CANVAS_HINT))
                                         .when(is_empty, |parent| {
                                             parent.child(EmptyCanvas::new().on_restore({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.act(BuilderAction::Restored)
                                             }))
                                         })

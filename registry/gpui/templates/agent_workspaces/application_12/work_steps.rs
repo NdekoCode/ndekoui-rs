@@ -341,7 +341,7 @@ impl RenderOnce for FileList {
         let list_id = use_id(window, cx);
         let is_open = open_of(open_choice(), is_working);
         let toggle = {
-            let is_open = is_open.clone();
+            let is_open = is_open;
             move |_| {
                 let next = !is_open;
                 open_choice.set(Some((is_working, next)));
@@ -578,7 +578,7 @@ impl RenderOnce for StepRow {
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::Sm)
                                         .on_click({
-                                            let tab = tab.clone();
+                                            let tab = tab;
                                             move |_| on_show.call(tab)
                                         })
                                         .child(show_label_of(tab)),

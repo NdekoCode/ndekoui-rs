@@ -116,14 +116,14 @@ impl RenderOnce for ResizeHandle {
 
         let dragged = use_hook(window, cx, || CopyValue::new(None::<f64>));
         let start_drag = {
-            let dragged = dragged.clone();
-            let split = split.clone();
+            let dragged = dragged;
+            let split = split;
             move |_: PointerEvent| {
                 dragged.set(Some(split));
             }
         };
         let drag = {
-            let dragged = dragged.clone();
+            let dragged = dragged;
             move |event: PointerEvent| {
                 let is_dragging = dragged.cloned().is_some();
                 if !is_dragging {
@@ -132,7 +132,7 @@ impl RenderOnce for ResizeHandle {
                 let client_x = event.client_coordinates().x;
                 let element = container.cloned();
                 spawn({
-                    let dragged = dragged.clone();
+                    let dragged = dragged;
                     let on_drag = on_drag.clone();
                     async move {
                         let Some(percent) = percent_of(element, client_x).await else {
@@ -161,7 +161,7 @@ impl RenderOnce for ResizeHandle {
         };
         let move_with_keys = {
             let on_split_change = on_split_change.clone();
-            let split = split.clone();
+            let split = split;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
                 let Some(next) = split_from_key(&key, split) else {

@@ -100,7 +100,7 @@ impl RenderOnce for InsertButton {
         let label = format!("Add a step {placement}");
         let shown_placement = capitalized(&placement);
         let pick = {
-            let is_open = is_open.clone();
+            let is_open = is_open;
             move |entry: PaletteEntry| {
                 is_open.set(false);
                 on_pick.call(entry);

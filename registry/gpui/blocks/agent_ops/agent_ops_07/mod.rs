@@ -172,11 +172,11 @@ impl RenderOnce for AgentOps07 {
         let review_look = pressed_solid_of(is_review_pressed);
         let next_file = next_sample_file_of(&state);
         let act = {
-            let session = session.clone();
+            let session = session;
             move |action: BuilderAction| session.act(action)
         };
         let pick_view = {
-            let session = session.clone();
+            let session = session;
             move |value: String| {
                 let Some(picked) = view_of(&value) else {
                     return;
@@ -185,8 +185,8 @@ impl RenderOnce for AgentOps07 {
             }
         };
         let add_file = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |_: ()| {
                 let Some(file) = next_file else {
                     return;
@@ -198,7 +198,7 @@ impl RenderOnce for AgentOps07 {
                     delay += u64::from(UPLOAD_STEP_MS);
                     let report = {
                         let id = id;
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(BuilderAction::FileProgress { id, progress })
                     };
                     timeouts.schedule(report, delay);
@@ -206,27 +206,27 @@ impl RenderOnce for AgentOps07 {
             }
         };
         let send = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |_: ()| {
                 session.act(BuilderAction::ChatSent);
                 let answer = {
-                    let session = session.clone();
+                    let session = session;
                     move || session.act(BuilderAction::Answered)
                 };
                 timeouts.schedule(answer, u64::from(ANSWER_MS));
             }
         };
         let open_review = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |_: ClickEvent| {
                 session.act(BuilderAction::ReviewOpened);
                 let mut delay = 0;
                 for _ in 0..SAMPLE_TICKS {
                     delay += u64::from(SAMPLE_MS);
                     let tick = {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(BuilderAction::SampleRan)
                     };
                     timeouts.schedule(tick, delay);
@@ -235,18 +235,18 @@ impl RenderOnce for AgentOps07 {
             }
         };
         let close_review = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(BuilderAction::ReviewClosed);
                 focus_later("[data-review]");
             }
         };
         let publish = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(BuilderAction::Publish);
                 let settle = {
-                    let session = session.clone();
+                    let session = session;
                     move || {
                         session.act(BuilderAction::PublishSettled);
                         focus_later("[data-review-first]");
@@ -325,7 +325,7 @@ impl RenderOnce for AgentOps07 {
                                                                 .value(state.name.clone())
                                                                 .aria_label("Agent name")
                                                                 .on_input({
-                                                                    let session = session.clone();
+                                                                    let session = session;
                                                                     move |event| {
                                                                         session.act(
                                                                             BuilderAction::Named(
@@ -358,7 +358,7 @@ impl RenderOnce for AgentOps07 {
                                                     ReplayButton::new()
                                                         .is_shown(can_replay)
                                                         .on_replay({
-                                                            let session = session.clone();
+                                                            let session = session;
                                                             move |_| session.restart()
                                                         })
                                                         .label("Replay the setup"),
@@ -409,7 +409,7 @@ impl RenderOnce for AgentOps07 {
                                                             )
                                                             .pressed(pressed)
                                                             .on_draft_change({
-                                                                let session = session.clone();
+                                                                let session = session;
                                                                 move |text: String| {
                                                                     session.act(
                                                                         BuilderAction::ChatTyped(

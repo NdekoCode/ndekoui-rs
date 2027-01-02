@@ -166,17 +166,17 @@ impl RenderOnce for VideoPlayer10 {
         let draft = use_signal(window, cx, String::new);
         let is_blank = draft.read().trim().is_empty();
         let write = {
-            let draft = draft.clone();
-            let player = player.clone();
+            let draft = draft;
+            let player = player;
             move |text: String| {
                 player.pause();
                 draft.set(text);
             }
         };
         let submit = {
-            let comments = comments.clone();
-            let draft = draft.clone();
-            let player = player.clone();
+            let comments = comments;
+            let draft = draft;
+            let player = player;
             move |_: FormEvent| {
                 prevent_default();
                 let text = draft.peek().trim().to_string();
@@ -217,7 +217,7 @@ impl RenderOnce for VideoPlayer10 {
                                                 .aria_label(pin_label_of(&comment))
                                                 .on_click({
                                                     let comment = comment.clone();
-                                                    let player = player.clone();
+                                                    let player = player;
                                                     move |_| player.seek(comment.at)
                                                 })
                                                 .child(
@@ -290,7 +290,7 @@ impl RenderOnce for VideoPlayer10 {
                                             ]))
                                             .on_click({
                                                 let comment = comment.clone();
-                                                let player = player.clone();
+                                                let player = player;
                                                 move |_| player.seek(comment.at)
                                             })
                                             .child(

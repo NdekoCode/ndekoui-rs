@@ -230,27 +230,27 @@ impl RenderOnce for Loading05 {
             cx,
             vec![
                 AutoplayStep::new(PAGE_HOLD_MS, {
-                    let kind = kind.clone();
+                    let kind = kind;
                     move || kind.set(PageKind::Feed)
                 }),
                 AutoplayStep::new(PAGE_HOLD_MS, {
-                    let kind = kind.clone();
+                    let kind = kind;
                     move || kind.set(PageKind::Gallery)
                 }),
                 AutoplayStep::new(PAGE_HOLD_MS, {
-                    let kind = kind.clone();
+                    let kind = kind;
                     move || kind.set(PageKind::Profile)
                 }),
             ],
             AutoplayOptions::new().loop_after(LOOP_AFTER_MS).on_reset({
-                let kind = kind.clone();
+                let kind = kind;
                 move || kind.set(PageKind::Profile)
             }),
         );
         let kept = use_kept_height(window, cx);
         let choose_kind = {
-            let announcement = announcement.clone();
-            let kind = kind.clone();
+            let announcement = announcement;
+            let kind = kind;
             move |value: String| {
                 let next = kind_of(&value);
                 kind.set(next);

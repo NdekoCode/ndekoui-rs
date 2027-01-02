@@ -99,12 +99,12 @@ impl RenderOnce for Sortable01 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let songs = use_signal(window, cx, || SONGS.to_vec());
         let remove = {
-            let songs = songs.clone();
+            let songs = songs;
             move |song: Song| {
                 let before = songs.cloned();
                 songs.set(without(&before, song.title));
                 let undo = ToastAction::new("Undo", {
-                    let songs = songs.clone();
+                    let songs = songs;
                     move |_| {
                         let songs = songs;
                         songs.set(before.clone());
@@ -169,7 +169,7 @@ impl RenderOnce for Sortable01 {
                             Button::new()
                                 .variant(ButtonVariant::Outline)
                                 .on_click({
-                                    let songs = songs.clone();
+                                    let songs = songs;
                                     move |_| songs.set(SONGS.to_vec())
                                 })
                                 .child("Bring the songs back"),
@@ -249,7 +249,7 @@ impl RenderOnce for Sortable01 {
                                     .size(ButtonSize::IconSm)
                                     .aria_label(format!("Remove {}", song.title))
                                     .on_click({
-                                        let remove = remove.clone();
+                                        let remove = remove;
                                         move |_| remove(song)
                                     })
                                     .child(XIcon::new()),

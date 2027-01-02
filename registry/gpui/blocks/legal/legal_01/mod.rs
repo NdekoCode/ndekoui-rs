@@ -415,7 +415,7 @@ impl RenderOnce for Legal01 {
             bring_article_into_view();
         };
         let pick_option = {
-            let open_document = open_document.clone();
+            let open_document = open_document;
             move |value: Option<String>| {
                 let Some(value) = value else {
                     return;

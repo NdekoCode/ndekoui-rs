@@ -224,10 +224,10 @@ impl RenderOnce for Auth15 {
         let is_done = use_signal(window, cx, || false);
 
         use_delay(window, cx, is_checking, CHECK_MS, {
-            let code = code.clone();
-            let code_error = code_error.clone();
-            let is_checking = is_checking.clone();
-            let is_done = is_done.clone();
+            let code = code;
+            let code_error = code_error;
+            let is_checking = is_checking;
+            let is_done = is_done;
             move || {
                 is_checking.set(false);
                 let is_right = *code.peek() == PREVIEW_CODE;
@@ -241,15 +241,15 @@ impl RenderOnce for Auth15 {
         });
 
         let send_code = {
-            let code = code.clone();
-            let code_error = code_error.clone();
-            let email = email.clone();
-            let email_error = email_error.clone();
-            let is_done = is_done.clone();
-            let is_sent = is_sent.clone();
-            let name = name.clone();
-            let name_error = name_error.clone();
-            let screen = screen.clone();
+            let code = code;
+            let code_error = code_error;
+            let email = email;
+            let email_error = email_error;
+            let is_done = is_done;
+            let is_sent = is_sent;
+            let name = name;
+            let name_error = name_error;
+            let screen = screen;
             move |_: FormEvent| {
                 prevent_default();
                 let name_problem = required_problem_of(&name.peek(), "Enter your name");
@@ -271,9 +271,9 @@ impl RenderOnce for Auth15 {
         };
 
         let press = {
-            let code = code.clone();
-            let code_error = code_error.clone();
-            let is_checking = is_checking.clone();
+            let code = code;
+            let code_error = code_error;
+            let is_checking = is_checking;
             move |key: &'static str| {
                 code_error.set(None);
                 if key == DELETE_KEY {
@@ -293,12 +293,12 @@ impl RenderOnce for Auth15 {
         };
 
         let start_again = {
-            let code = code.clone();
-            let email = email.clone();
-            let is_done = is_done.clone();
-            let is_sent = is_sent.clone();
-            let name = name.clone();
-            let screen = screen.clone();
+            let code = code;
+            let email = email;
+            let is_done = is_done;
+            let is_sent = is_sent;
+            let name = name;
+            let screen = screen;
             move |_| {
                 name.set(String::new());
                 email.set(String::new());
@@ -361,7 +361,7 @@ impl RenderOnce for Auth15 {
                     .value(current.key())
                     .segments(segments_of())
                     .on_value_change({
-                        let screen = screen.clone();
+                        let screen = screen;
                         move |next: String| {
                             if let Some(next) = screen_of(&next) {
                                 screen.set(next);
@@ -391,7 +391,7 @@ impl RenderOnce for Auth15 {
                             .children(
                                 WelcomeScreen::new()
                                     .on_next({
-                                        let screen = screen.clone();
+                                        let screen = screen;
                                         move |_| screen.set(Screen::Account)
                                     })
                                     .roots(window, cx),
@@ -408,7 +408,7 @@ impl RenderOnce for Auth15 {
                                     .size(ButtonSize::Icon)
                                     .aria_label("Back to the welcome screen")
                                     .on_click({
-                                        let screen = screen.clone();
+                                        let screen = screen;
                                         move |_| screen.set(Screen::Welcome)
                                     })
                                     .child(ArrowLeftIcon::new()),

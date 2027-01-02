@@ -278,8 +278,8 @@ impl RenderOnce for Drawer03 {
                     .child(
                         Drawer::new()
                             .on_open_change({
-                                let applied = applied.clone();
-                                let draft = draft.clone();
+                                let applied = applied;
+                                let draft = draft;
                                 move |next: bool| {
                                     if next {
                                         draft.set(applied.cloned());
@@ -351,8 +351,7 @@ impl RenderOnce for Drawer03 {
                                                                                 .contains(&kind),
                                                                         )
                                                                         .on_click({
-                                                                            let draft =
-                                                                                draft.clone();
+                                                                            let draft = draft;
                                                                             let kind = kind;
                                                                             move |_| {
                                                                                 draft
@@ -432,7 +431,7 @@ impl RenderOnce for Drawer03 {
                                                                     .to_string(),
                                                             ])
                                                             .on_value_change({
-                                                                let draft = draft.clone();
+                                                                let draft = draft;
                                                                 move |values: Vec<f64>| {
                                                                     draft.write().top_price =
                                                                         price_from(&values);
@@ -456,7 +455,7 @@ impl RenderOnce for Drawer03 {
                                                         Switch::new()
                                                             .checked(draft.read().needs_kitchen)
                                                             .on_checked_change({
-                                                                let draft = draft.clone();
+                                                                let draft = draft;
                                                                 move |next: bool| {
                                                                     draft.write().needs_kitchen =
                                                                         next
@@ -475,8 +474,8 @@ impl RenderOnce for Drawer03 {
                                                     ))
                                                     .disabled(found == 0)
                                                     .on_click({
-                                                        let applied = applied.clone();
-                                                        let draft = draft.clone();
+                                                        let applied = applied;
+                                                        let draft = draft;
                                                         move |_| applied.set(draft.cloned())
                                                     })
                                                     .child(show_label_of(found)),

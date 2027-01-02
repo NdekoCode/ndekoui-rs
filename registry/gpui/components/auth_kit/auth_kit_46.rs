@@ -276,9 +276,9 @@ impl RenderOnce for AuthKit46 {
         let current = phase();
         let has_error = error.read().is_some();
         let send = {
-            let error = error.clone();
-            let phase = phase.clone();
-            let reason = reason.clone();
+            let error = error;
+            let phase = phase;
+            let reason = reason;
             move |_: ClickEvent| {
                 let problem = reason_problem_of(&reason.peek());
                 let has_problem = problem.is_some();
@@ -289,7 +289,7 @@ impl RenderOnce for AuthKit46 {
                 phase.set(Phase::Sending);
                 timeouts.schedule(
                     {
-                        let phase = phase.clone();
+                        let phase = phase;
                         move || phase.set(Phase::Sent)
                     },
                     SEND_MS,
@@ -304,7 +304,7 @@ impl RenderOnce for AuthKit46 {
                         .variant(ButtonVariant::Outline)
                         .size(ButtonSize::Lg)
                         .on_click({
-                            let phase = phase.clone();
+                            let phase = phase;
                             move |_| phase.set(Phase::Writing)
                         })
                         .child("Take the request back"),
@@ -328,7 +328,7 @@ impl RenderOnce for AuthKit46 {
                                 .variant(ButtonVariant::Ghost)
                                 .size(ButtonSize::Sm)
                                 .on_click({
-                                    let phase = phase.clone();
+                                    let phase = phase;
                                     move |_| phase.set(Phase::Approved)
                                 })
                                 .child("Approve"),
@@ -353,7 +353,7 @@ impl RenderOnce for AuthKit46 {
                 .variant(ButtonVariant::Outline)
                 .size(ButtonSize::Lg)
                 .on_click({
-                    let reason = reason.clone();
+                    let reason = reason;
                     move |_| {
                         reason.set(String::new());
                         phase.set(Phase::Writing);
@@ -363,7 +363,7 @@ impl RenderOnce for AuthKit46 {
                 .into_any_element(),
         };
         let content = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || match current {
                 Phase::Writing | Phase::Sending => Roots::new()
                     .child(
@@ -380,7 +380,7 @@ impl RenderOnce for AuthKit46 {
                                     .segments(access_segments())
                                     .label("What you need to do")
                                     .on_value_change({
-                                        let access = access.clone();
+                                        let access = access;
                                         move |value: String| access.set(value)
                                     }),
                             ),
@@ -398,8 +398,8 @@ impl RenderOnce for AuthKit46 {
                                     .placeholder("I am drawing the covers of the spring list")
                                     .value(reason())
                                     .on_value_change({
-                                        let error = error.clone();
-                                        let reason = reason.clone();
+                                        let error = error;
+                                        let reason = reason;
                                         move |value: String| {
                                             reason.set(value);
                                             error.set(None);
@@ -414,7 +414,7 @@ impl RenderOnce for AuthKit46 {
                             .state(morph_of(current))
                             .labels(send_labels())
                             .size(ButtonSize::Lg)
-                            .on_click(send.clone()),
+                            .on_click(send),
                     )
                     .into_any_element(),
                 _ => Roots::new()

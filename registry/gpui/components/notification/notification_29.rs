@@ -260,11 +260,11 @@ impl RenderOnce for Notification29 {
         let is_empty = cards.read().is_empty();
         let collapse = row_collapse_of(should_reduce_motion());
         let dismiss = {
-            let cards = cards.clone();
+            let cards = cards;
             move |card_id: &'static str| cards.write().retain(|card| card.id != card_id)
         };
         let restore = {
-            let cards = cards.clone();
+            let cards = cards;
             move |_| cards.set(CARDS.to_vec())
         };
         let list = use_presence_list(window, cx, &cards.read(), key_of, PresenceMode::Sync);

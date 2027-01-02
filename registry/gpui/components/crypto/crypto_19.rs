@@ -152,7 +152,7 @@ impl RenderOnce for NetworkGroup {
                     .look(link_row_look())
                     .aria_expanded(is_open)
                     .on_click({
-                        let index = index.clone();
+                        let index = index;
                         move |_| on_toggle.call(index)
                     })
                     .child(
@@ -269,7 +269,7 @@ impl RenderOnce for Crypto19 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let opened = use_signal(window, cx, || None::<usize>);
         let toggle = {
-            let opened = opened.clone();
+            let opened = opened;
             move |index: usize| {
                 let next = toggled(opened(), index);
                 opened.set(next);
@@ -317,7 +317,7 @@ impl RenderOnce for Crypto19 {
                             .aria_pressed(opened() == Some(index))
                             .data("dimmed", dimmed_of(opened(), index).is_some())
                             .on_click({
-                                let toggle = toggle.clone();
+                                let toggle = toggle;
                                 move |_| toggle(index)
                             })
                     })),
@@ -332,7 +332,7 @@ impl RenderOnce for Crypto19 {
                             .index(index)
                             .is_open(opened() == Some(index))
                             .on_toggle({
-                                let toggle = toggle.clone();
+                                let toggle = toggle;
                                 move |index: usize| toggle(index)
                             })
                     })),

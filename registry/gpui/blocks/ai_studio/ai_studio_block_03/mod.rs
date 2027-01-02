@@ -141,10 +141,10 @@ impl RenderOnce for AiStudioBlock03 {
         let waits_here = busy && !shows_kept;
 
         use_delay(window, cx, is_drawing, DRAW_MS, {
-            let drawing = drawing.clone();
-            let is_drawing = is_drawing.clone();
-            let removed = removed.clone();
-            let shots = shots.clone();
+            let drawing = drawing;
+            let is_drawing = is_drawing;
+            let removed = removed;
+            let shots = shots;
             move || {
                 let after_removed = removed.peek().as_ref().map_or(0, |(_, shot)| shot.id + 1);
                 let first_id = next_id_of(&shots.peek()).max(after_removed);
@@ -154,10 +154,10 @@ impl RenderOnce for AiStudioBlock03 {
             }
         });
         let draw = {
-            let drawing = drawing.clone();
-            let filter = filter.clone();
-            let is_drawing = is_drawing.clone();
-            let order = order.clone();
+            let drawing = drawing;
+            let filter = filter;
+            let is_drawing = is_drawing;
+            let order = order;
             move |_| {
                 let next_seed = order.peek().seed + SEED_STEP;
                 order.write().seed = next_seed;
@@ -167,8 +167,8 @@ impl RenderOnce for AiStudioBlock03 {
             }
         };
         let bring_back = {
-            let removed = removed.clone();
-            let shots = shots.clone();
+            let removed = removed;
+            let shots = shots;
             move |_| {
                 let last = removed.write().take();
                 if let Some((place, shot)) = last {
@@ -259,7 +259,7 @@ impl RenderOnce for AiStudioBlock03 {
                                     .aria_label("Describe the picture")
                                     .placeholder("Describe the picture")
                                     .on_value_change({
-                                        let order = order.clone();
+                                        let order = order;
                                         move |next: String| order.write().prompt = next
                                     }),
                             )
@@ -276,7 +276,7 @@ impl RenderOnce for AiStudioBlock03 {
                                                     .variant(ButtonVariant::Ghost)
                                                     .on_click({
                                                         let idea = idea;
-                                                        let order = order.clone();
+                                                        let order = order;
                                                         move |_| order.write().prompt = idea.to_string()
                                                     })
                                                     .child(idea)
@@ -290,7 +290,7 @@ impl RenderOnce for AiStudioBlock03 {
                                         Select::new()
                                             .value(Some(current.style.clone()))
                                             .on_value_change({
-                                                let order = order.clone();
+                                                let order = order;
                                                 move |next: Option<String>| {
                                                     if let Some(style) = next {
                                                         order.write().style = style;
@@ -320,7 +320,7 @@ impl RenderOnce for AiStudioBlock03 {
                                             .segments(ratio_segments())
                                             .label("Shape")
                                             .on_value_change({
-                                                let order = order.clone();
+                                                let order = order;
                                                 move |next: String| order.write().ratio = next
                                             }),
                                     )
@@ -360,7 +360,7 @@ impl RenderOnce for AiStudioBlock03 {
                                                     .segments(filter_segments())
                                                     .label("Pictures to show")
                                                     .on_value_change({
-                                                        let filter = filter.clone();
+                                                        let filter = filter;
                                                         move |next: String| filter.set(next)
                                                     }),
                                             )
@@ -440,7 +440,7 @@ impl RenderOnce for AiStudioBlock03 {
                                                             .aria_label(format!("Open: {}", alt_of(& shot)))
                                                             .aria_pressed(open() == Some(shot.id))
                                                             .on_click({
-                                                                let open = open.clone();
+                                                                let open = open;
                                                                 let shot = shot.clone();
                                                                 move |_| open.set(Some(shot.id))
                                                             })
@@ -490,7 +490,7 @@ impl RenderOnce for AiStudioBlock03 {
                                                 .key(shot.id)
                                                 .is_busy(busy)
                                                 .on_close({
-                                                    let open = open.clone();
+                                                    let open = open;
                                                     let shot = shot.clone();
                                                     move |_| {
                                                         open.set(None);
@@ -499,7 +499,7 @@ impl RenderOnce for AiStudioBlock03 {
                                                 })
                                                 .on_keep({
                                                     let shot = shot.clone();
-                                                    let shots = shots.clone();
+                                                    let shots = shots;
                                                     move |_| {
                                                         let next = with_kept(&shots.peek(), shot.id);
                                                         shots.set(next);
@@ -508,7 +508,7 @@ impl RenderOnce for AiStudioBlock03 {
                                                 .on_vary({
                                                     let shot = shot.clone();
                                                     {
-                                                        let order = order.clone();
+                                                        let order = order;
                                                         move |_| {
                                                             let mut next = order.peek().clone();
                                                             next.prompt = shot.prompt.clone();

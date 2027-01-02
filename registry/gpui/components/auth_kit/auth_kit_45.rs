@@ -174,11 +174,11 @@ impl RenderOnce for AuthKit45 {
         let seed = seed_of(&name.read());
 
         use_cleanup_effect(window, cx, {
-            let username = username.clone();
+            let username = username;
             move || {
                 let current = username();
                 let finish = {
-                    let checked = checked.clone();
+                    let checked = checked;
                     move || checked.set(current)
                 };
                 let timer = start_timeout(finish, CHECK_MS);
@@ -187,10 +187,10 @@ impl RenderOnce for AuthKit45 {
         });
 
         let submit = {
-            let is_free = is_free.clone();
-            let name = name.clone();
-            let name_error = name_error.clone();
-            let phase = phase.clone();
+            let is_free = is_free;
+            let name = name;
+            let name_error = name_error;
+            let phase = phase;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = name_problem_of(&name.peek());
@@ -202,7 +202,7 @@ impl RenderOnce for AuthKit45 {
                     phase.set(Phase::Saving);
                     timeouts.schedule(
                         {
-                            let phase = phase.clone();
+                            let phase = phase;
                             move || phase.set(Phase::Saved)
                         },
                         SAVE_MS,
@@ -211,15 +211,15 @@ impl RenderOnce for AuthKit45 {
             }
         };
         let edit = {
-            let phase = phase.clone();
-            let picture = picture.clone();
+            let phase = phase;
+            let picture = picture;
             move |_: ClickEvent| {
                 picture.set(None);
                 phase.set(Phase::Editing);
             }
         };
         let step = Drawing::new({
-            let phase = phase.clone();
+            let phase = phase;
             move || match phase() {
                 Phase::Saved => Roots::new()
                     .child(
@@ -280,7 +280,7 @@ impl RenderOnce for AuthKit45 {
                             .look(Look::new().w_full())
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Lg)
-                            .on_click(edit.clone())
+                            .on_click(edit)
                             .child("Edit the profile"),
                     )
                     .into_any_element(),
@@ -291,14 +291,14 @@ impl RenderOnce for AuthKit45 {
                             .child("This is how colleagues recognise you."),
                     )
                     .child(control::form(
-                        submit.clone(),
+                        submit,
                         div()
                             .look(Look::new().flex().flex_col().gap_5())
                             .child(
                                 PicturePicker::new(PictureShape::Round)
                                     .label("Your picture")
                                     .on_picture({
-                                        let picture = picture.clone();
+                                        let picture = picture;
                                         move |url: Option<String>| picture.set(url)
                                     })
                                     .fallback(
@@ -322,8 +322,8 @@ impl RenderOnce for AuthKit45 {
                                             .placeholder("Ines Valcourt")
                                             .value(name())
                                             .on_value_change({
-                                                let name = name.clone();
-                                                let name_error = name_error.clone();
+                                                let name = name;
+                                                let name_error = name_error;
                                                 move |value: String| {
                                                     name.set(value);
                                                     name_error.set(None);
@@ -369,7 +369,7 @@ impl RenderOnce for AuthKit45 {
                                                     .placeholder("ines_v")
                                                     .value(username())
                                                     .on_value_change({
-                                                        let username = username.clone();
+                                                        let username = username;
                                                         move |value: String| {
                                                             username.set(username_of(&value))
                                                         }
@@ -390,7 +390,7 @@ impl RenderOnce for AuthKit45 {
                                                         Swap::new()
                                                             .swap_key(key_of(check))
                                                             .content({
-                                                                let check = check.clone();
+                                                                let check = check;
                                                                 move || check_glyph(check)
                                                             }),
                                                     ),

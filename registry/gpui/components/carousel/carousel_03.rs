@@ -180,7 +180,7 @@ impl RenderOnce for Carousel03 {
                                             .look(cn([day_look(), tone_of(picked() == index)]))
                                             .aria_pressed(picked() == index)
                                             .on_click({
-                                                let picked = picked.clone();
+                                                let picked = picked;
                                                 move |_| picked.set(index)
                                             })
                                             .child(

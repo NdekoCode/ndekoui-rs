@@ -56,7 +56,7 @@ pub fn use_copy(window: &mut Window, cx: &mut App) -> CopyAction {
     let is_copied = use_signal(window, cx, || false);
     let timer = use_hook(window, cx, || CopyValue::new(None::<Task>));
     use_drop(window, cx, {
-        let timer = timer.clone();
+        let timer = timer;
         move || stop(timer)
     });
     CopyAction { is_copied, timer }
@@ -194,7 +194,7 @@ impl RenderOnce for CopyButton {
         let copying = use_copy(window, cx);
         let is_copied = copying.is_copied();
         let icon = Drawing::new({
-            let is_copied = is_copied.clone();
+            let is_copied = is_copied;
             move || glyph_of(is_copied, glyph)
         });
         let icon_key = is_copied.to_string();

@@ -193,7 +193,7 @@ impl RenderOnce for Slider26 {
         let slider_value = slider.slider_value;
         let input_values = slider.input_values;
         let change_slider = {
-            let slider = slider.clone();
+            let slider = slider;
             move |value: Vec<f64>| slider.handle_slider_change(value)
         };
         let range = slider_value();
@@ -205,14 +205,14 @@ impl RenderOnce for Slider26 {
         let max_text = text_at(&typed, 1);
         let thumb_labels = vec!["Minimum price".to_string(), "Maximum price".to_string()];
         let commit_input = {
-            let slider = slider.clone();
+            let slider = slider;
             move |index: usize| {
                 let typed = text_at(&input_values(), index);
                 slider.validate_and_update_value(&typed, index);
             }
         };
         let commit_on_enter = {
-            let commit_input = commit_input.clone();
+            let commit_input = commit_input;
             move |event: KeyDownEvent, index: usize| {
                 if html::key_of(&event).to_string() != "Enter" {
                     return;
@@ -270,17 +270,17 @@ impl RenderOnce for Slider26 {
                                             .r#type("text")
                                             .value(min_text)
                                             .on_input({
-                                                let slider = slider.clone();
+                                                let slider = slider;
                                                 move |event: FormEvent| {
                                                     slider.handle_input_change(&event, 0)
                                                 }
                                             })
                                             .on_blur({
-                                                let commit_input = commit_input.clone();
+                                                let commit_input = commit_input;
                                                 move |_| commit_input(0)
                                             })
                                             .on_key_down({
-                                                let commit_on_enter = commit_on_enter.clone();
+                                                let commit_on_enter = commit_on_enter;
                                                 move |event: KeyDownEvent| commit_on_enter(event, 0)
                                             }),
                                     )

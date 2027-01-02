@@ -237,13 +237,13 @@ impl RenderOnce for AuthKit39 {
         let is_paused = current == SyncState::Paused;
         let is_running = current == SyncState::Running;
         let run = {
-            let sync = sync.clone();
-            let timeouts = timeouts.clone();
+            let sync = sync;
+            let timeouts = timeouts;
             move |_: ClickEvent| {
                 sync.set(SyncState::Running);
                 timeouts.schedule(
                     {
-                        let sync = sync.clone();
+                        let sync = sync;
                         move || sync.set(SyncState::Fresh)
                     },
                     SYNC_MS,
@@ -251,13 +251,13 @@ impl RenderOnce for AuthKit39 {
             }
         };
         let toggle_pause = {
-            let is_paused = is_paused.clone();
+            let is_paused = is_paused;
             move |_: ClickEvent| {
                 if is_paused {
                     sync.set(SyncState::Running);
                     timeouts.schedule(
                         {
-                            let sync = sync.clone();
+                            let sync = sync;
                             move || sync.set(SyncState::Fresh)
                         },
                         SYNC_MS,
@@ -360,7 +360,7 @@ impl RenderOnce for AuthKit39 {
                             .key(group.name)
                             .role(current_roles[index])
                             .on_role({
-                                let roles = roles.clone();
+                                let roles = roles;
                                 move |role: &'static str| roles.write()[index] = role
                             })
                     })),
@@ -427,7 +427,7 @@ impl RenderOnce for AuthKit39 {
                             .size(ButtonSize::Sm)
                             .aria_expanded(shows_skipped())
                             .on_click({
-                                let shows_skipped = shows_skipped.clone();
+                                let shows_skipped = shows_skipped;
                                 move |_| shows_skipped.toggle()
                             })
                             .map(|parent| {

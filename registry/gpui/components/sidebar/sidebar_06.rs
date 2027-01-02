@@ -292,7 +292,7 @@ impl RenderOnce for FoundFiles {
                     SidebarMenuButton::new()
                         .is_active(active() == file.path)
                         .on_click({
-                            let active = active.clone();
+                            let active = active;
                             let file = file;
                             move |_| active.set(file.path)
                         })
@@ -365,12 +365,12 @@ impl RenderOnce for Sidebar06 {
                                             .placeholder("Filter files")
                                             .value(query())
                                             .on_value_change({
-                                                let query = query.clone();
+                                                let query = query;
                                                 move |text: String| query.set(text)
                                             })
                                             .on_key_down({
-                                                let has_query = has_query.clone();
-                                                let query = query.clone();
+                                                let has_query = has_query;
+                                                let query = query;
                                                 move |event: KeyDownEvent| {
                                                     let is_escape =
                                                         html::key_of(&event) == WebKey::Escape;
@@ -397,7 +397,7 @@ impl RenderOnce for Sidebar06 {
                                                 SidebarGroupAction::new()
                                                     .label("Close every folder")
                                                     .on_click({
-                                                        let tree = tree.clone();
+                                                        let tree = tree;
                                                         move |_| tree.collapse_all()
                                                     })
                                                     .child(ListCollapseIcon::new()),

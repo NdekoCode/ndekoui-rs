@@ -181,7 +181,7 @@ impl RenderOnce for FlaggedBody {
             });
         };
         let handle_keys = {
-            let id = id.clone();
+            let id = id;
             let on_edit = on_edit.clone();
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
@@ -216,7 +216,7 @@ impl RenderOnce for FlaggedBody {
                                 .r#type("button")
                                 .size(ButtonSize::Sm)
                                 .on_click({
-                                    let id = id.clone();
+                                    let id = id;
                                     move |_| on_confirm.call(id)
                                 })
                                 .child(format!("Confirm {value}")),
@@ -367,7 +367,7 @@ impl RenderOnce for FieldRow {
                             .data("row", true)
                             .data(format!("row={}", id.key()), true)
                             .on_mouse_enter({
-                                let id = id.clone();
+                                let id = id;
                                 let on_point = on_point.clone();
                                 move |_| on_point.call(Some(id))
                             })
@@ -376,7 +376,7 @@ impl RenderOnce for FieldRow {
                                 move |_| on_point.call(None)
                             })
                             .on_focus({
-                                let id = id.clone();
+                                let id = id;
                                 let on_point = on_point.clone();
                                 move |_| on_point.call(Some(id))
                             })

@@ -124,8 +124,8 @@ impl RenderOnce for TransactionItem {
                             .label(menu_label)
                             .value(row.category.label())
                             .on_change({
-                                let id = id.clone();
-                                let ledger = ledger.clone();
+                                let id = id;
+                                let ledger = ledger;
                                 move |label: String| ledger.write().move_to_category(id, &label)
                             }),
                     )
@@ -205,7 +205,7 @@ impl RenderRoots for TransactionsPage {
                             .placeholder("Search a shop or a person")
                             .value(query)
                             .on_value_change({
-                                let ledger = ledger.clone();
+                                let ledger = ledger;
                                 move |text: String| ledger.write().query = text
                             }),
                     )
@@ -219,7 +219,7 @@ impl RenderRoots for TransactionsPage {
                             .label("Category")
                             .value(filter)
                             .on_change({
-                                let ledger = ledger.clone();
+                                let ledger = ledger;
                                 move |label: String| ledger.write().filter_by(&label)
                             }),
                     ),

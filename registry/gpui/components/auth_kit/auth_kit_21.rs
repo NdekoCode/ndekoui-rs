@@ -148,7 +148,7 @@ impl RenderOnce for WayOutRow {
             html::button()
                 .look(cn([way_out_look(), focus_ring()]))
                 .on_click({
-                    let way = way.clone();
+                    let way = way;
                     move |_| on_pick.call(way)
                 })
                 .child(glyph)
@@ -213,11 +213,11 @@ impl RenderOnce for AuthKit21 {
         let is_checking = use_signal(window, cx, || false);
 
         let lock = {
-            let error = error.clone();
-            let password = password.clone();
-            let seconds = seconds.clone();
-            let step = step.clone();
-            let tries = tries.clone();
+            let error = error;
+            let password = password;
+            let seconds = seconds;
+            let step = step;
+            let tries = tries;
             move || {
                 seconds.set(LOCK_SECONDS);
                 tries.set(TRIES);
@@ -227,16 +227,16 @@ impl RenderOnce for AuthKit21 {
             }
         };
         use_effect(window, cx, {
-            let has_started = has_started.clone();
-            let lock = lock.clone();
+            let has_started = has_started;
+            let lock = lock;
             move || {
                 lock();
                 has_started.set(true);
             }
         });
         use_effect(window, cx, {
-            let seconds = seconds.clone();
-            let step = step.clone();
+            let seconds = seconds;
+            let step = step;
             move || {
                 let is_locked = step() == Step::Locked;
                 let is_over = seconds() == 0;
@@ -247,11 +247,11 @@ impl RenderOnce for AuthKit21 {
             }
         });
         let check = {
-            let error = error.clone();
-            let is_checking = is_checking.clone();
-            let lock = lock.clone();
-            let password = password.clone();
-            let step = step.clone();
+            let error = error;
+            let is_checking = is_checking;
+            let lock = lock;
+            let password = password;
+            let step = step;
             move || {
                 is_checking.set(false);
                 let is_right = password.peek().as_str() == PREVIEW_PASSWORD;
@@ -272,7 +272,7 @@ impl RenderOnce for AuthKit21 {
             window,
             cx,
             {
-                let is_checking = is_checking.clone();
+                let is_checking = is_checking;
                 move || *is_checking.read()
             },
             WORK_MS,
@@ -280,17 +280,17 @@ impl RenderOnce for AuthKit21 {
         );
 
         let change_password = {
-            let error = error.clone();
-            let password = password.clone();
+            let error = error;
+            let password = password;
             move |text: String| {
                 password.set(text);
                 error.set(None);
             }
         };
         let submit = {
-            let error = error.clone();
-            let is_checking = is_checking.clone();
-            let password = password.clone();
+            let error = error;
+            let is_checking = is_checking;
+            let password = password;
             move |_: FormEvent| {
                 prevent_default();
                 let has_password = !password.peek().is_empty();
@@ -302,18 +302,18 @@ impl RenderOnce for AuthKit21 {
             }
         };
         let pick = {
-            let step = step.clone();
+            let step = step;
             move |way: WayOut| step.set(Step::Sent(way))
         };
         let go_back = {
-            let step = step.clone();
+            let step = step;
             move |_: ()| step.set(Step::Locked)
         };
 
         let current = step();
         let clock = clock_of(seconds());
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || {
                 match current {
                 Step::Locked => {
@@ -391,7 +391,7 @@ impl RenderOnce for AuthKit21 {
                                                 .map(|way| {
                                                     WayOutRow::new(way)
                                                         .key(format!("{way:?}"))
-                                                        .on_pick(pick.clone())
+                                                        .on_pick(pick)
                                                 }),
                                         ),
                                 ),
@@ -407,7 +407,7 @@ impl RenderOnce for AuthKit21 {
                         )
                         .child(
                             control::form(
-                                submit.clone(),
+                                submit,
                                 div()
                                     .look(Look::new().flex().flex_col().gap_4())
                                     .child(
@@ -417,7 +417,7 @@ impl RenderOnce for AuthKit21 {
                                             .when_some(error(), |parent, error| parent.error(error))
                                             .autocomplete("current-password")
                                             .read_only(is_checking())
-                                            .on_value_change(change_password.clone()),
+                                            .on_value_change(change_password),
                                     )
                                     .child(
                                         SubmitButton::new()
@@ -453,7 +453,7 @@ impl RenderOnce for AuthKit21 {
                         )
                         .child(
                             StepAction::new()
-                                .on_action(go_back.clone())
+                                .on_action(go_back)
                                 .child("Back to the countdown"),
                         )
                         .into_any_element()
@@ -463,7 +463,7 @@ impl RenderOnce for AuthKit21 {
                         .title("Unlocked, welcome back")
                         .action("Lock it again")
                         .on_action({
-                            let lock = lock.clone();
+                            let lock = lock;
                             move |_| lock()
                         })
                         .child(

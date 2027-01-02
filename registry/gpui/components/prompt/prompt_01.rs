@@ -818,7 +818,7 @@ impl RenderOnce for TrayKey {
             .size(ButtonSize::Icon)
             .aria_label(label)
             .on_click({
-                let mode = mode.clone();
+                let mode = mode;
                 move |_| on_press.call(mode)
             })
             .child(
@@ -1412,8 +1412,8 @@ impl RenderOnce for ToolsMenu {
                                     .key(tool.key)
                                     .checked(current.contains(&tool.id))
                                     .on_checked_change({
-                                        let tool = tool.clone();
-                                        let tools = tools.clone();
+                                        let tool = tool;
+                                        let tools = tools;
                                         move |checked: bool| toggle_tool(tools, tool.id, checked)
                                     })
                                     .child(tool_icon_of(tool.id))
@@ -1545,8 +1545,8 @@ impl Tray {
             let word_delay = index as u64 * WORD_GAP_MS;
             let delay = FIRST_WORD_MS + word_delay;
             let land = {
-                let draft = draft.clone();
-                let words_left = words_left.clone();
+                let draft = draft;
+                let words_left = words_left;
                 move || {
                     let current = draft.peek().clone();
                     let next = append_word(&current, &word);
@@ -1735,14 +1735,14 @@ fn demo_steps(tray: Tray, press: Callback<PressKey>) -> Vec<AutoplayStep> {
             move || press.call(PressKey::Key)
         }),
         AutoplayStep::new(lead, {
-            let tray = tray.clone();
+            let tray = tray;
             move || tray.press_key(TrayKeyMode::Send)
         }),
         AutoplayStep::new(answer_hold, hold),
     ];
     let failing = vec![
         AutoplayStep::new(450.0, {
-            let outcome = outcome.clone();
+            let outcome = outcome;
             move || outcome.set(Outcome::Fails)
         }),
         AutoplayStep::new(600.0, {
@@ -1750,13 +1750,13 @@ fn demo_steps(tray: Tray, press: Callback<PressKey>) -> Vec<AutoplayStep> {
             move || press.call(PressKey::Key)
         }),
         AutoplayStep::new(lead, {
-            let tray = tray.clone();
+            let tray = tray;
             move || tray.press_key(TrayKeyMode::Send)
         }),
         AutoplayStep::new(failure_hold, move || outcome.set(Outcome::Answers)),
         AutoplayStep::new(700.0, move || press.call(PressKey::Retry)),
         AutoplayStep::new(lead, {
-            let tray = tray.clone();
+            let tray = tray;
             move || tray.retry()
         }),
         AutoplayStep::new(answer_hold, hold),
@@ -1795,7 +1795,7 @@ impl RenderOnce for Prompt01 {
             cx,
             demo_steps(tray, press),
             AutoplayOptions::new().loop_after(2200.0).on_reset({
-                let tray = tray.clone();
+                let tray = tray;
                 move || tray.reset_demo()
             }),
         );
@@ -1834,7 +1834,7 @@ impl RenderOnce for Prompt01 {
                 Look::new().min_h(kept.min_height()),
             ]))
             .on_key_down({
-                let tray = tray.clone();
+                let tray = tray;
                 move |event: KeyDownEvent| tray.handle_escape(&event)
             })
             .child(
@@ -1847,7 +1847,7 @@ impl RenderOnce for Prompt01 {
                             })
                             .listening_intensity(listening_intensity)
                             .on_retry({
-                                let tray = tray.clone();
+                                let tray = tray;
                                 move |_| tray.retry()
                             })
                             .is_retry_pressed(is_retry_pressed)
@@ -1856,7 +1856,7 @@ impl RenderOnce for Prompt01 {
                                 div()
                                     .look(card_look())
                                     .child(FileChips::new(files).on_remove({
-                                        let tray = tray.clone();
+                                        let tray = tray;
                                         move |id: String| tray.remove_file(&id)
                                     }))
                                     .child(
@@ -1873,7 +1873,7 @@ impl RenderOnce for Prompt01 {
                                             .data(autosize.data_name(), true)
                                             .grows_to(autosize.grows_to())
                                             .on_key_down({
-                                                let tray = tray.clone();
+                                                let tray = tray;
                                                 move |event: KeyDownEvent| {
                                                     tray.handle_field_keys(&event)
                                                 }
@@ -1903,7 +1903,7 @@ impl RenderOnce for Prompt01 {
                                                             .look(attach_look)
                                                             .button_disabled(is_answering)
                                                             .on_click({
-                                                                let tray = tray.clone();
+                                                                let tray = tray;
                                                                 move |_| tray.open_picker()
                                                             })
                                                             .aria_label("Attach files")
@@ -1920,7 +1920,7 @@ impl RenderOnce for Prompt01 {
                                             .child(
                                                 TrayKey::new(key_mode)
                                                     .on_press({
-                                                        let tray = tray.clone();
+                                                        let tray = tray;
                                                         move |mode: TrayKeyMode| {
                                                             tray.press_key(mode)
                                                         }

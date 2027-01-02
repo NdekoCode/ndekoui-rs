@@ -201,7 +201,7 @@ impl RenderRoots for RecordsPage {
                                     .placeholder("Search this view")
                                     .value(query)
                                     .on_value_change({
-                                        let desk = desk.clone();
+                                        let desk = desk;
                                         move |text: String| desk.write().query = text
                                     }),
                             ),

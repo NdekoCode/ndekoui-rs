@@ -99,9 +99,9 @@ impl RenderOnce for QueryBuilder04 {
         let is_counting = use_signal(window, cx, || false);
         let letter = use_signal(window, cx, || Letter::Draft);
         use_cleanup_effect(window, cx, {
-            let counted = counted.clone();
-            let is_counting = is_counting.clone();
-            let query = query.clone();
+            let counted = counted;
+            let is_counting = is_counting;
+            let query = query;
             move || {
                 let next = query.read().matching();
                 if next == *counted.peek() {
@@ -110,8 +110,8 @@ impl RenderOnce for QueryBuilder04 {
                 }
                 is_counting.set(true);
                 let finish = {
-                    let counted = counted.clone();
-                    let is_counting = is_counting.clone();
+                    let counted = counted;
+                    let is_counting = is_counting;
                     move || {
                         counted.set(next);
                         is_counting.set(false);
@@ -122,15 +122,15 @@ impl RenderOnce for QueryBuilder04 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let counted = counted.clone();
-            let letter = letter.clone();
+            let counted = counted;
+            let letter = letter;
             move || {
                 if *letter.read() != Letter::Sending {
                     return;
                 }
                 let finish = {
-                    let counted = counted.clone();
-                    let letter = letter.clone();
+                    let counted = counted;
+                    let letter = letter;
                     move || {
                         let count = counted.peek().len();
                         letter.set(Letter::Sent(count));
@@ -141,10 +141,10 @@ impl RenderOnce for QueryBuilder04 {
             }
         });
         let cannot_send = {
-            let counted = counted.clone();
-            let is_counting = is_counting.clone();
-            let letter = letter.clone();
-            let query = query.clone();
+            let counted = counted;
+            let is_counting = is_counting;
+            let letter = letter;
+            let query = query;
             move || {
                 let is_busy = *is_counting.read() || *letter.read() == Letter::Sending;
                 let is_wrong = !query.read().is_ready() || counted.read().is_empty();
@@ -152,7 +152,7 @@ impl RenderOnce for QueryBuilder04 {
             }
         };
         let sent_text = {
-            let letter = letter.clone();
+            let letter = letter;
             move || match *letter.read() {
                 Letter::Sent(count) => {
                     format!("The letter went to {}", count_of(count, "customer", None))
@@ -327,7 +327,7 @@ impl RenderOnce for QueryBuilder04 {
                                     .look(Look::new().w_full())
                                     .disabled(cannot_send())
                                     .on_click({
-                                        let letter = letter.clone();
+                                        let letter = letter;
                                         move |_| letter.set(Letter::Sending)
                                     })
                                     .when(*letter.read() == Letter::Sending, |parent| {

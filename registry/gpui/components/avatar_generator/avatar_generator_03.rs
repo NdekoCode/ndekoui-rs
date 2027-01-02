@@ -108,7 +108,7 @@ impl RenderOnce for AvatarGenerator03 {
         let rounds = use_signal(window, cx, Vec::<String>::new);
         let names = names_of(&text.read());
         let round_of = {
-            let rounds = rounds.clone();
+            let rounds = rounds;
             move |name: &str| {
                 let redrawn = rounds.read();
                 redrawn.iter().filter(|kept| *kept == name).count() as u32
@@ -156,7 +156,7 @@ impl RenderOnce for AvatarGenerator03 {
                             .placeholder("One name per line")
                             .value(text())
                             .on_value_change({
-                                let text = text.clone();
+                                let text = text;
                                 move |next: String| text.set(next)
                             }),
                     )
@@ -183,7 +183,7 @@ impl RenderOnce for AvatarGenerator03 {
                             .value(style().label())
                             .segments(style_segments())
                             .on_value_change({
-                                let style = style.clone();
+                                let style = style;
                                 move |label: String| style.set(style_named(&label))
                             }),
                     )
@@ -269,7 +269,7 @@ impl RenderOnce for AvatarGenerator03 {
                                             .on_click({
                                                 let name = name.clone();
                                                 {
-                                                    let rounds = rounds.clone();
+                                                    let rounds = rounds;
                                                     move |_| rounds.write().push(name.clone())
                                                 }
                                             })

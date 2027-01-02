@@ -236,9 +236,9 @@ impl RenderOnce for AiStudio18 {
         let is_cleared = first() == until;
 
         use_steps(window, cx, is_writing, LINE_MS, {
-            let is_live = is_live.clone();
-            let shown_until = shown_until.clone();
-            let written = written.clone();
+            let is_live = is_live;
+            let shown_until = shown_until;
+            let written = written;
             move || {
                 let next = *written.peek() + 1;
                 written.set(next);

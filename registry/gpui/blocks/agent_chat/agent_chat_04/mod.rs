@@ -67,11 +67,11 @@ impl RenderOnce for AgentChat04 {
         let message = spoken_unless(is_autoplaying, &announcement);
         let can_call_again = is_ended && !is_autoplaying;
         let share = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(VoiceAction::Sharing);
                 let shared = {
-                    let session = session.clone();
+                    let session = session;
                     move || session.act(VoiceAction::Shared)
                 };
                 timeouts.schedule(shared, u64::from(SHARE_MS));
@@ -116,18 +116,18 @@ impl RenderOnce for AgentChat04 {
                                         .is_active(is_in_view)
                                         .pressed(session.pressed())
                                         .on_toggle_mute({
-                                            let session = session.clone();
+                                            let session = session;
                                             move |_| session.act(VoiceAction::Muted)
                                         })
                                         .on_end({
-                                            let session = session.clone();
+                                            let session = session;
                                             move |_| session.act(VoiceAction::Ended)
                                         })
                                         .footer(
                                             ReplayButton::new()
                                                 .is_shown(can_call_again)
                                                 .on_replay({
-                                                    let session = session.clone();
+                                                    let session = session;
                                                     move |_| session.restart()
                                                 })
                                                 .label("Call again")
@@ -140,7 +140,7 @@ impl RenderOnce for AgentChat04 {
                                 .done_by(state.done_by.clone())
                                 .is_ended(is_ended)
                                 .on_toggle_todo({
-                                    let session = session.clone();
+                                    let session = session;
                                     move |id| session.act(VoiceAction::Toggled(id))
                                 })
                                 .on_share(share),

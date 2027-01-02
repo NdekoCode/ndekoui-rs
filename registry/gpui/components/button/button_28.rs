@@ -76,7 +76,7 @@ impl RenderOnce for Button28 {
             vote.set(next_vote);
         };
         let upvote = {
-            let cast_vote = cast_vote.clone();
+            let cast_vote = cast_vote;
             move |_| cast_vote(1)
         };
         let downvote = move |_| cast_vote(-1);

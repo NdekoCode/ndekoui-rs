@@ -87,12 +87,12 @@ impl RenderOnce for ResizeHandle {
         let size = size;
         let start_size = use_signal(window, cx, || default_size);
         let on_start = use_callback(window, cx, {
-            let size = size.clone();
-            let start_size = start_size.clone();
+            let size = size;
+            let start_size = start_size;
             move |_: PanInfo| start_size.set(size())
         });
         let on_drag = use_callback(window, cx, {
-            let size = size.clone();
+            let size = size;
             move |info: PanInfo| {
                 let resized = resized_of(start_size(), info.offset.x);
                 size.set(resized);

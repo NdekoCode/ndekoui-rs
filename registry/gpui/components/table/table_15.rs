@@ -260,7 +260,7 @@ fn pin_control(control: &str, column: EmployeeColumn, pinning: Signal<Pinning>) 
                 .child(
                     DropdownMenuItem::new()
                         .on_click({
-                            let pin_to = pin_to.clone();
+                            let pin_to = pin_to;
                             move |_| pin_to(Some(PinSide::Left))
                         })
                         .child(ArrowLeftToLineIcon::new())

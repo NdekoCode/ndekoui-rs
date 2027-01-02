@@ -148,7 +148,7 @@ impl RenderOnce for FeedbackCard {
         let change_look = cn([change_link_look(), focus_ring()]);
         let thanks_line = thanks_line_of(state.has_note);
         let send = {
-            let can_send = can_send.clone();
+            let can_send = can_send;
             move |_: FormEvent| {
                 prevent_default();
                 if can_send {

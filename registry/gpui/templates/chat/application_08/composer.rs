@@ -178,7 +178,7 @@ impl RenderOnce for Composer {
             }
         };
         let press = {
-            let is_running = is_running.clone();
+            let is_running = is_running;
             move |_: ClickEvent| {
                 if is_running {
                     on_stop.call(());

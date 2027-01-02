@@ -153,7 +153,7 @@ impl RenderOnce for WorkSplit {
                 .zip(TICK_VALUES.iter())
                 .map(|(index, &value)| {
                     AutoplayStep::new(f64::from(tick_after_of(index)), {
-                        let tick = tick.clone();
+                        let tick = tick;
                         move || tick.set(value as i32)
                     })
                 })
@@ -161,17 +161,17 @@ impl RenderOnce for WorkSplit {
             AutoplayOptions::new()
                 .loop_after(f64::from(LOOP_AFTER_MS))
                 .on_reset({
-                    let tick = tick.clone();
+                    let tick = tick;
                     move || tick.set(0)
                 })
                 .enabled(!is_controlled),
         );
         let is_autoplaying = use_memo(window, cx, {
-            let autoplay = autoplay.clone();
+            let autoplay = autoplay;
             move || autoplay.is_autoplaying()
         });
         let restart = {
-            let autoplay = autoplay.clone();
+            let autoplay = autoplay;
             move || autoplay.restart()
         };
         let shown = shown_of(progress, is_autoplaying(), tick());

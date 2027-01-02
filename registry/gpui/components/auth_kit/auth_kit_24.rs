@@ -135,7 +135,7 @@ impl RenderOnce for HoldButton {
         let is_holding = use_signal(window, cx, || false);
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let finish = {
-            let is_holding = is_holding.clone();
+            let is_holding = is_holding;
             move || {
                 is_holding.set(false);
                 on_held.call(());
@@ -145,7 +145,7 @@ impl RenderOnce for HoldButton {
             window,
             cx,
             {
-                let is_holding = is_holding.clone();
+                let is_holding = is_holding;
                 move || *is_holding.read()
             },
             HOLD_MS,
@@ -153,7 +153,7 @@ impl RenderOnce for HoldButton {
         );
 
         let release = {
-            let is_holding = is_holding.clone();
+            let is_holding = is_holding;
             move || {
                 let was_holding = *is_holding.peek();
                 if !was_holding {
@@ -164,7 +164,7 @@ impl RenderOnce for HoldButton {
             }
         };
         let press_pointer = {
-            let is_holding = is_holding.clone();
+            let is_holding = is_holding;
             move |event: PointerEvent| {
                 let is_primary_button = event.trigger_button() == Some(MouseButton::Left);
                 if is_primary_button {
@@ -173,7 +173,7 @@ impl RenderOnce for HoldButton {
             }
         };
         let press_key = {
-            let is_holding = is_holding.clone();
+            let is_holding = is_holding;
             move |event: KeyDownEvent| {
                 if !is_hold_key(&event) {
                     return;
@@ -253,16 +253,16 @@ impl RenderOnce for AuthKit24 {
         let step = use_signal(window, cx, || Step::Hold);
         let problem = use_signal(window, cx, || None::<String>);
         let open = {
-            let problem = problem.clone();
-            let step = step.clone();
+            let problem = problem;
+            let step = step;
             move |next: Step| {
                 problem.set(None);
                 step.set(next);
             }
         };
         let pick = {
-            let open = open.clone();
-            let problem = problem.clone();
+            let open = open;
+            let problem = problem;
             move |answer: &'static str| {
                 if answer == RIGHT_ANSWER {
                     open(Step::Verified);
@@ -275,7 +275,7 @@ impl RenderOnce for AuthKit24 {
 
         let current = step();
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || {
                 match current {
                 Step::Hold => {
@@ -295,11 +295,11 @@ impl RenderOnce for AuthKit24 {
                                 .child(
                                     HoldButton::new()
                                         .on_held({
-                                            let open = open.clone();
+                                            let open = open;
                                             move |_| open(Step::Verified)
                                         })
                                         .on_early({
-                                            let problem = problem.clone();
+                                            let problem = problem;
                                             move |_| problem.set(Some(EARLY.to_string()))
                                         }),
                                 )
@@ -314,7 +314,7 @@ impl RenderOnce for AuthKit24 {
                             StepAction::new()
                                 .is_quiet(true)
                                 .on_action({
-                                    let open = open.clone();
+                                    let open = open;
                                     move |_| open(Step::Question)
                                 })
                                 .child("I cannot hold a button"),
@@ -348,7 +348,7 @@ impl RenderOnce for AuthKit24 {
                                                         .size(ButtonSize::Lg)
                                                         .on_click({
                                                             let answer = answer;
-                                                            let pick = pick.clone();
+                                                            let pick = pick;
                                                             move |_| pick(answer)
                                                         })
                                                         .child(answer)
@@ -366,7 +366,7 @@ impl RenderOnce for AuthKit24 {
                             StepAction::new()
                                 .is_quiet(true)
                                 .on_action({
-                                    let open = open.clone();
+                                    let open = open;
                                     move |_| open(Step::Hold)
                                 })
                                 .child("Back to the button"),
@@ -378,7 +378,7 @@ impl RenderOnce for AuthKit24 {
                         .title("Thank you, you are through")
                         .action("Check again")
                         .on_action({
-                            let open = open.clone();
+                            let open = open;
                             move |_| open(Step::Hold)
                         })
                         .child(

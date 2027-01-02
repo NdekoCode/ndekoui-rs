@@ -439,15 +439,15 @@ impl RenderOnce for Onboarding01 {
         let can_replay = session.is_finished() && !is_autoplaying;
 
         let fade_completion = {
-            let session = session.clone();
+            let session = session;
             move || {
                 focus_guide_button_if_on_message_script();
                 session.act(ChecklistAction::CompletionFaded(Source::Person));
             }
         };
         let complete = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |id: StepId| {
                 let next_id = step_after(id);
                 session.act(ChecklistAction::StepCompleted(id, Source::Person));
@@ -461,36 +461,36 @@ impl RenderOnce for Onboarding01 {
             }
         };
         let toggle = {
-            let session = session.clone();
+            let session = session;
             move |id: StepId| session.act(ChecklistAction::StepToggled(id))
         };
         let toggle_how_to = {
-            let session = session.clone();
+            let session = session;
             move |id: StepId| session.act(ChecklistAction::HowToToggled(id))
         };
         let snooze = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(ChecklistAction::Snoozed);
                 focus_later("[data-pill]");
             }
         };
         let resume = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(ChecklistAction::Resumed);
                 focus_guide_script();
             }
         };
         let dismiss = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(ChecklistAction::Dismissed);
                 focus_later("[data-setup-guide]");
             }
         };
         let replay = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 timeouts.clear_all();
                 session.restart();
@@ -561,7 +561,7 @@ impl RenderOnce for Onboarding01 {
                                                         .size(ButtonSize::Sm)
                                                         .data("setup-guide", true)
                                                         .on_click({
-                                                            let resume = resume.clone();
+                                                            let resume = resume;
                                                             move |_| resume(())
                                                         })
                                                         .child("Setup guide")

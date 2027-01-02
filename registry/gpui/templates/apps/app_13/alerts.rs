@@ -176,11 +176,11 @@ impl RenderOnce for Alerts {
                 AlertItem::new(row.clone())
                     .key(row.id.to_string())
                     .on_locate({
-                        let fleet = fleet.clone();
+                        let fleet = fleet;
                         move |id: u32| fleet.write().selected = Some(id)
                     })
                     .on_acknowledge({
-                        let fleet = fleet.clone();
+                        let fleet = fleet;
                         move |id: u32| fleet.write().acknowledge(id)
                     })
             }))

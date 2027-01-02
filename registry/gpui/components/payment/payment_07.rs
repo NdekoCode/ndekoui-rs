@@ -247,15 +247,15 @@ impl RenderOnce for Payment07 {
         let is_blocked = amount == 0 || reason().is_none();
 
         use_work(window, cx, is_refunding, REFUND_MS, {
-            let is_done = is_done.clone();
+            let is_done = is_done;
             move || is_done.set(true)
         });
 
         let restart = {
-            let counts = counts.clone();
-            let has_shipping = has_shipping.clone();
-            let is_done = is_done.clone();
-            let reason = reason.clone();
+            let counts = counts;
+            let has_shipping = has_shipping;
+            let is_done = is_done;
+            let reason = reason;
             move |_| {
                 counts.set([0; 3]);
                 has_shipping.set(false);
@@ -296,7 +296,7 @@ impl RenderOnce for Payment07 {
                             .count(counts()[index])
                             .disabled(is_refunding())
                             .on_step({
-                                let counts = counts.clone();
+                                let counts = counts;
                                 move |step: i64| {
                                     let next = with_count(counts(), index, step);
                                     counts.set(next);
@@ -332,7 +332,7 @@ impl RenderOnce for Payment07 {
                     .value(reason())
                     .disabled(is_refunding())
                     .on_value_change({
-                        let reason = reason.clone();
+                        let reason = reason;
                         move |next: Option<String>| reason.set(next)
                     })
                     .child(
@@ -363,7 +363,7 @@ impl RenderOnce for Payment07 {
                     .size(ButtonSize::Lg)
                     .disabled(is_blocked)
                     .on_click({
-                        let is_asking = is_asking.clone();
+                        let is_asking = is_asking;
                         move |_| is_asking.set(true)
                     }),
             )

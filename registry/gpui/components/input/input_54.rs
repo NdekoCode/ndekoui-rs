@@ -147,10 +147,10 @@ impl RenderOnce for Input54 {
         let swap_rows = swap.rows();
         let text = text_when(is_copied(), "Invite link copied");
         let copy_invite_link = {
-            let is_copied = is_copied.clone();
+            let is_copied = is_copied;
             move |_| {
                 spawn({
-                    let is_copied = is_copied.clone();
+                    let is_copied = is_copied;
                     async move {
                         let has_written = write_text(INVITE_LINK.to_string()).await;
                         if !has_written {
@@ -167,7 +167,7 @@ impl RenderOnce for Input54 {
             }
             let timeout = start_timeout(
                 {
-                    let is_copied = is_copied.clone();
+                    let is_copied = is_copied;
                     move || is_copied.set(false)
                 },
                 COPIED_DURATION_MS,

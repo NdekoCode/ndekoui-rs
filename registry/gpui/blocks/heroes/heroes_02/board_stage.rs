@@ -600,7 +600,7 @@ impl RenderOnce for BoardStage {
                 return;
             }
             let move_card = {
-                let moving_lane_index = moving_lane_index.clone();
+                let moving_lane_index = moving_lane_index;
                 move || {
                     let next = next_lane_index_of(*moving_lane_index.peek());
                     moving_lane_index.set(next);

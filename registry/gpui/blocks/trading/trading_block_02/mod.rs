@@ -134,7 +134,7 @@ impl RenderOnce for TradingBlock02 {
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Sm)
                             .on_click({
-                                let is_running = is_running.clone();
+                                let is_running = is_running;
                                 move |_| is_running.toggle()
                             })
                             .map(|parent| {
@@ -160,7 +160,7 @@ impl RenderOnce for TradingBlock02 {
                                 SectorStrip::new(lines.clone())
                                     .when_some(sector(), |parent, sector| parent.sector(sector))
                                     .on_sector({
-                                        let sector = sector.clone();
+                                        let sector = sector;
                                         move |next: Option<&'static str>| sector.set(next)
                                     }),
                             )

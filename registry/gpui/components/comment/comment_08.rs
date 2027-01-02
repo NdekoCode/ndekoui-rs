@@ -326,12 +326,12 @@ fn answer(timeouts: Timeouts, entries: Signal<Vec<Entry>>, reply: Reply, reply_i
         body: None,
     };
     let start_typing = {
-        let timeouts = timeouts.clone();
+        let timeouts = timeouts;
         move || {
             entries.write().push(typing);
             let send = {
-                let entries = entries.clone();
-                let reply = reply.clone();
+                let entries = entries;
+                let reply = reply;
                 let typing_id = typing_id.clone();
                 move || with_body(&mut entries.write(), &typing_id, reply.body)
             };
@@ -372,11 +372,11 @@ impl RenderOnce for Comment08 {
         );
         let rows = list.rows();
         use_effect(window, cx, {
-            let entries = entries.clone();
-            let timeouts = timeouts.clone();
+            let entries = entries;
+            let timeouts = timeouts;
             move || {
                 let send_first = {
-                    let entries = entries.clone();
+                    let entries = entries;
                     move || with_body(&mut entries.write(), "w2", FIRST_REPLY)
                 };
                 timeouts.schedule(send_first, FIRST_TYPING_MS);

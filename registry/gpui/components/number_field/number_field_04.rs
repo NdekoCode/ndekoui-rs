@@ -232,15 +232,15 @@ impl RenderOnce for NumberField04 {
         let is_blocked = problem.is_some() || count == 0;
         let next = next_stock_of(stock(), count);
         let send = {
-            let count = count.clone();
-            let stock = stock.clone();
-            let wanted = wanted.clone();
+            let count = count;
+            let stock = stock;
+            let wanted = wanted;
             move |_: ClickEvent| {
                 let before = stock();
                 stock.set(before.after(count));
                 wanted.set(Some(0.0));
                 let undo = ToastAction::new("Bring them back", {
-                    let stock = stock.clone();
+                    let stock = stock;
                     move |_| {
                         let stock = stock;
                         stock.set(before);

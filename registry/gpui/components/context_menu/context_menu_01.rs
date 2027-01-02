@@ -159,7 +159,7 @@ impl RenderOnce for RenameRow {
         let text = use_signal(window, cx, || name.clone());
         let is_blank = text.read().trim().is_empty();
         let save = {
-            let text = text.clone();
+            let text = text;
             move |_: FormEvent| {
                 prevent_default();
                 let wanted = text.read().trim().to_string();
@@ -240,8 +240,8 @@ impl RenderOnce for ContextMenu01 {
         let before = use_signal(window, cx, || None::<Vec<FileEntry>>);
         let status = use_signal(window, cx, || NO_ACTION.to_string());
         let name_of = {
-            let files = files.clone();
-            let target = target.clone();
+            let files = files;
+            let target = target;
             move || {
                 let id = target();
                 let listed = files.read();
@@ -250,9 +250,9 @@ impl RenderOnce for ContextMenu01 {
             }
         };
         let change = {
-            let before = before.clone();
-            let files = files.clone();
-            let status = status.clone();
+            let before = before;
+            let files = files;
+            let status = status;
             move |next: Vec<FileEntry>, text: String| {
                 before.set(Some(files.cloned()));
                 files.set(next);
@@ -260,10 +260,10 @@ impl RenderOnce for ContextMenu01 {
             }
         };
         let duplicate = {
-            let change = change.clone();
-            let files = files.clone();
-            let name_of = name_of.clone();
-            let target = target.clone();
+            let change = change;
+            let files = files;
+            let name_of = name_of;
+            let target = target;
             move |_: ClickEvent| {
                 let name = name_of();
                 let next = duplicated(&files.cloned(), target());
@@ -271,10 +271,10 @@ impl RenderOnce for ContextMenu01 {
             }
         };
         let remove = {
-            let change = change.clone();
-            let files = files.clone();
-            let name_of = name_of.clone();
-            let target = target.clone();
+            let change = change;
+            let files = files;
+            let name_of = name_of;
+            let target = target;
             move |_: ClickEvent| {
                 let name = name_of();
                 let id = target();
@@ -284,9 +284,9 @@ impl RenderOnce for ContextMenu01 {
             }
         };
         let move_to = {
-            let change = change.clone();
-            let files = files.clone();
-            let target = target.clone();
+            let change = change;
+            let files = files;
+            let target = target;
             move |folder: &'static str| {
                 let name = name_of();
                 let id = target();
@@ -300,8 +300,8 @@ impl RenderOnce for ContextMenu01 {
             }
         };
         let rename = {
-            let files = files.clone();
-            let renaming = renaming.clone();
+            let files = files;
+            let renaming = renaming;
             move |id: u32, name: String| {
                 let mut next = files.cloned();
                 for file in &mut next {
@@ -314,9 +314,9 @@ impl RenderOnce for ContextMenu01 {
             }
         };
         let restore = {
-            let before = before.clone();
-            let files = files.clone();
-            let status = status.clone();
+            let before = before;
+            let files = files;
+            let status = status;
             move |_: ClickEvent| {
                 if let Some(saved) = before.cloned() {
                     files.set(saved);
@@ -358,13 +358,13 @@ impl RenderOnce for ContextMenu01 {
                                                     RenameRow::new()
                                                         .name(file.name.clone())
                                                         .on_save({
-                                                            let rename = rename.clone();
+                                                            let rename = rename;
                                                             move |name: String| {
                                                                 rename(file.id, name)
                                                             }
                                                         })
                                                         .on_cancel({
-                                                            let renaming = renaming.clone();
+                                                            let renaming = renaming;
                                                             move |_| renaming.set(None)
                                                         }),
                                                 );
@@ -378,22 +378,22 @@ impl RenderOnce for ContextMenu01 {
                                                     .aria_pressed(target() == file.id)
                                                     .on_click({
                                                         let file = file.clone();
-                                                        let target = target.clone();
+                                                        let target = target;
                                                         move |_| target.set(file.id)
                                                     })
                                                     .on_context_menu({
                                                         let file = file.clone();
-                                                        let target = target.clone();
+                                                        let target = target;
                                                         move |_| target.set(file.id)
                                                     })
                                                     .on_pointer_down({
                                                         let file = file.clone();
-                                                        let target = target.clone();
+                                                        let target = target;
                                                         move |_| target.set(file.id)
                                                     })
                                                     .on_focus({
                                                         let file = file.clone();
-                                                        let target = target.clone();
+                                                        let target = target;
                                                         move |_| target.set(file.id)
                                                     })
                                                     .child(
@@ -482,7 +482,7 @@ impl RenderOnce for ContextMenu01 {
                                                 .disabled(folder == current_folder)
                                                 .on_click({
                                                     let folder = folder;
-                                                    let move_to = move_to.clone();
+                                                    let move_to = move_to;
                                                     move |_| move_to(folder)
                                                 })
                                                 .child(folder)

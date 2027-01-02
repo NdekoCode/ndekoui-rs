@@ -168,7 +168,7 @@ impl RenderOnce for CompactRow {
         let is_open = open_id() == Some(event.id);
         let detail = use_presence(window, cx, is_open, motion);
         let toggle = {
-            let event = event.clone();
+            let event = event;
             move |_| {
                 let next = toggled_open(*open_id.peek(), event.id);
                 open_id.set(next);

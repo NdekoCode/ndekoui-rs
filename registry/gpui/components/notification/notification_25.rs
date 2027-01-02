@@ -487,7 +487,7 @@ impl RenderOnce for InboxPanel {
         let has_unread = unread_count_of(&entries.read()) > 0;
         let tab_value = tab_value_of(tab());
         let change_tab = {
-            let tab = tab.clone();
+            let tab = tab;
             move |value: String| {
                 let chosen = inbox_tab_of(&value);
                 if let Some(next) = chosen {
@@ -496,7 +496,7 @@ impl RenderOnce for InboxPanel {
             }
         };
         let mark_all_read = {
-            let entries = entries.clone();
+            let entries = entries;
             move |_| {
                 let next = all_read(&entries.peek());
                 entries.set(next);
@@ -593,7 +593,7 @@ impl RenderOnce for Notification25 {
         let has_unread = unread_count > 0;
         let bell_label = bell_label_of(unread_count);
         let open = {
-            let entries = entries.clone();
+            let entries = entries;
             move |entry_id: &'static str| {
                 let next = with_read(&entries.peek(), entry_id);
                 entries.set(next);

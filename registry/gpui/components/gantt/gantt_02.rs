@@ -127,21 +127,21 @@ impl RenderOnce for Gantt02 {
         let pushes = use_signal(window, cx, || true);
         let selected = use_signal(window, cx, || "cast");
         let on_select = use_callback(window, cx, {
-            let selected = selected.clone();
+            let selected = selected;
             move |id: &'static str| selected.set(id)
         });
         let on_change = use_callback(window, cx, {
-            let plans = plans.clone();
-            let pushes = pushes.clone();
+            let plans = plans;
+            let pushes = pushes;
             move |changed: Plan| {
                 let next = applied(&plans.peek(), changed, *pushes.peek());
                 plans.set(next);
             }
         });
         let shift = {
-            let plans = plans.clone();
-            let pushes = pushes.clone();
-            let selected = selected.clone();
+            let plans = plans;
+            let pushes = pushes;
+            let selected = selected;
             move |by: i64| {
                 let next = shifted(&plans.peek(), *selected.peek(), by, *pushes.peek());
                 plans.set(next);
@@ -237,7 +237,7 @@ impl RenderOnce for Gantt02 {
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Sm)
                             .on_click({
-                                let shift = shift.clone();
+                                let shift = shift;
                                 move |_| shift(-1)
                             })
                             .child("One day earlier"),

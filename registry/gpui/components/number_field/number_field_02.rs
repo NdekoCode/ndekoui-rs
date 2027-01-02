@@ -121,14 +121,14 @@ impl RenderOnce for NumberField02 {
         let count = loaves().unwrap_or(1.0);
         let is_ready = weighed.read().len() == INGREDIENTS.len();
         let change = {
-            let weighed = weighed.clone();
+            let weighed = weighed;
             move |next: Option<f64>| {
                 loaves.set(next);
                 weighed.set(Vec::new());
             }
         };
         let check = {
-            let weighed = weighed.clone();
+            let weighed = weighed;
             move |name: &'static str, is_checked: bool| {
                 let mut listed = weighed.write();
                 listed.retain(|listed| *listed != name);
@@ -190,8 +190,8 @@ impl RenderOnce for NumberField02 {
                                     Checkbox::new()
                                         .checked(weighed.read().contains(&ingredient.name))
                                         .on_checked_change({
-                                            let check = check.clone();
-                                            let ingredient = ingredient.clone();
+                                            let check = check;
+                                            let ingredient = ingredient;
                                             move |next: bool| check(ingredient.name, next)
                                         }),
                                 )

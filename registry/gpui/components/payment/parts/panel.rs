@@ -163,7 +163,7 @@ pub fn use_work(
         }
         let done = on_done.clone();
         let finish = {
-            let is_working = is_working.clone();
+            let is_working = is_working;
             move || {
                 is_working.set(false);
                 done();

@@ -52,7 +52,7 @@ impl RenderOnce for ResendAction {
 
         let seconds = use_countdown(window, cx);
         use_effect(window, cx, {
-            let seconds = seconds.clone();
+            let seconds = seconds;
             move || seconds.set(WAIT_SECONDS)
         });
         let left = seconds();

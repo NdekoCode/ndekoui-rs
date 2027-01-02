@@ -82,9 +82,9 @@ impl RenderOnce for PlaceCard {
         let link = invite_link_of(&email);
 
         let invite = {
-            let friend = friend.clone();
-            let friend_error = friend_error.clone();
-            let invited = invited.clone();
+            let friend = friend;
+            let friend_error = friend_error;
+            let invited = invited;
             move |_: FormEvent| {
                 prevent_default();
                 let address = friend.peek().trim().to_lowercase();
@@ -299,7 +299,7 @@ impl RenderOnce for PlaceCard {
                                             "Take back the invitation for {address}"
                                         ))
                                         .on_click({
-                                            let invited = invited.clone();
+                                            let invited = invited;
                                             move |_| {
                                                 invited.write().retain(|known| *known != address);
                                                 focus_title();

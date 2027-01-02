@@ -60,7 +60,7 @@ impl RenderOnce for PinnedItem {
                 SidebarMenuButton::new()
                     .on_click({
                         let id = id;
-                        let shell = shell.clone();
+                        let shell = shell;
                         move |_| shell.write().open(id)
                     })
                     .child(PinIcon::new())
@@ -114,7 +114,7 @@ impl RenderOnce for RootItem {
                     .is_active(current == page.id)
                     .on_click({
                         let page = page;
-                        let shell = shell.clone();
+                        let shell = shell;
                         move |_| shell.write().open(page.id)
                     })
                     .child(icon_of(page.id).draw().into_any_element())
@@ -132,7 +132,7 @@ impl RenderOnce for RootItem {
                                 .is_active(shell.read().is_inside(child.id))
                                 .on_click({
                                     let child = child;
-                                    let shell = shell.clone();
+                                    let shell = shell;
                                     move |_| shell.write().open(child.id)
                                 })
                                 .child(

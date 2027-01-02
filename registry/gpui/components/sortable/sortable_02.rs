@@ -286,7 +286,7 @@ impl RenderOnce for Sortable02 {
                             )
                             .child("Arrange")
                             .child(Switch::new().checked(is_editing()).on_checked_change({
-                                let is_editing = is_editing.clone();
+                                let is_editing = is_editing;
                                 move |next: bool| is_editing.set(next)
                             })),
                     ),
@@ -301,7 +301,7 @@ impl RenderOnce for Sortable02 {
                             .has_handle(true)
                             .aria_label("Tiles")
                             .on_reorder({
-                                let shown = shown.clone();
+                                let shown = shown;
                                 move |next: Vec<Tile>| shown.set(next)
                             })
                             .get_key(move |tile: Tile| tile.name.to_string())
@@ -309,7 +309,7 @@ impl RenderOnce for Sortable02 {
                             .render_item(move |tile: Tile| {
                                 TileBody::new(tile)
                                     .on_hide({
-                                        let shown = shown.clone();
+                                        let shown = shown;
                                         move |_: ()| {
                                             let next = without(&shown.read(), tile.name);
                                             shown.set(next);
@@ -365,8 +365,8 @@ impl RenderOnce for Sortable02 {
                                 .key(tile.name)
                                 .look(add_look())
                                 .on_click({
-                                    let shown = shown.clone();
-                                    let tile = tile.clone();
+                                    let shown = shown;
+                                    let tile = tile;
                                     move |_| shown.write().push(tile)
                                 })
                                 .child(format!("Add {}", tile.name))

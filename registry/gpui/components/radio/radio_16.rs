@@ -65,7 +65,7 @@ impl RenderOnce for Radio16 {
         let hover_rating = use_signal(window, cx, || 0);
         let shown_rating = shown_rating_of(hover_rating(), rating());
         let clear_hover_rating = {
-            let hover_rating = hover_rating.clone();
+            let hover_rating = hover_rating;
             move |_| hover_rating.set(0)
         };
         div()
@@ -96,8 +96,8 @@ impl RenderOnce for Radio16 {
                             .key(star)
                             .look(star_option_look())
                             .on_mouse_enter({
-                                let hover_rating = hover_rating.clone();
-                                let star = star.clone();
+                                let hover_rating = hover_rating;
+                                let star = star;
                                 move |_| hover_rating.set(star as i32)
                             })
                             .child(

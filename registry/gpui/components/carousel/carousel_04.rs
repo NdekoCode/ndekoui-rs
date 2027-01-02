@@ -108,8 +108,8 @@ impl RenderOnce for Carousel04 {
         let is_end = index() == QUESTIONS.len();
         let has_answer = answers.read().get(index()).copied().flatten().is_some();
         let restart = {
-            let answers = answers.clone();
-            let index = index.clone();
+            let answers = answers;
+            let index = index;
             move |_: ClickEvent| {
                 answers.set(vec![None; QUESTIONS.len()]);
                 index.set(0);
@@ -149,7 +149,7 @@ impl RenderOnce for Carousel04 {
                     .aria_label("Questions")
                     .index(index())
                     .on_index_change({
-                        let index = index.clone();
+                        let index = index;
                         move |next: usize| index.set(next)
                     })
                     .child(
@@ -180,9 +180,9 @@ impl RenderOnce for Carousel04 {
                                                         answers.read()[position] == Some(choice),
                                                     )
                                                     .on_click({
-                                                        let answers = answers.clone();
-                                                        let index = index.clone();
-                                                        let position = position.clone();
+                                                        let answers = answers;
+                                                        let index = index;
+                                                        let position = position;
                                                         move |_| {
                                                             answers.write()[position] =
                                                                 Some(choice);

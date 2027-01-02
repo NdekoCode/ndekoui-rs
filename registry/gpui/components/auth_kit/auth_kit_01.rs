@@ -117,13 +117,13 @@ impl RenderOnce for AuthKit01 {
         let is_asking_passkey = current == Some(Way::Passkey);
 
         use_cleanup_effect(window, cx, {
-            let busy = busy.clone();
+            let busy = busy;
             move || {
                 let Some(way) = busy() else {
                     return;
                 };
                 let finish = {
-                    let busy = busy.clone();
+                    let busy = busy;
                     move || {
                         busy.set(None);
                         toast::message(notice_of(way), ToastOptions::new());
@@ -135,17 +135,17 @@ impl RenderOnce for AuthKit01 {
         });
 
         let change_email = {
-            let email = email.clone();
-            let error = error.clone();
+            let email = email;
+            let error = error;
             move |value: String| {
                 email.set(value);
                 error.set(None);
             }
         };
         let submit = {
-            let busy = busy.clone();
-            let email = email.clone();
-            let error = error.clone();
+            let busy = busy;
+            let email = email;
+            let error = error;
             move |_: FormEvent| {
                 prevent_default();
                 if busy.peek().is_some() {
@@ -195,7 +195,7 @@ impl RenderOnce for AuthKit01 {
                             .size(ButtonSize::Lg)
                             .disabled(is_busy)
                             .on_click({
-                                let busy = busy.clone();
+                                let busy = busy;
                                 let provider = provider.clone();
                                 move |_| busy.set(Some(provider.way))
                             })

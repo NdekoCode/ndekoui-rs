@@ -180,7 +180,7 @@ impl RenderOnce for DisputeCard {
                                     .size(ButtonSize::Sm)
                                     .disabled(count == 0)
                                     .on_click({
-                                        let desk = desk.clone();
+                                        let desk = desk;
                                         move |_| desk.write().send_proofs()
                                     })
                                     .child(SendIcon::new())

@@ -321,8 +321,8 @@ impl RenderOnce for KanbanBoard {
             accepts.call((card.to_string(), zone.to_string()))
         };
         let collision = use_callback(window, cx, {
-            let has_crossed = has_crossed.clone();
-            let zones = zones.clone();
+            let has_crossed = has_crossed;
+            let zones = zones;
             move |args: CollisionArgs| {
                 let hits = detect_collision(&args, &zones.peek());
                 if let Some(first) = hits.first() {
@@ -340,7 +340,7 @@ impl RenderOnce for KanbanBoard {
         });
         let held_label_of = {
             let zone_label_of = zone_label_of.clone();
-            let zones = zones.clone();
+            let zones = zones;
             move |card: &str| {
                 let zones = zones.peek();
                 let held = zone_id_at(&zones, zone_holding(&zones, card));
@@ -360,7 +360,7 @@ impl RenderOnce for KanbanBoard {
             let is_welcome = is_welcome.clone();
             let label_of = label_of.clone();
             let zone_label_of = zone_label_of.clone();
-            let zones = zones.clone();
+            let zones = zones;
             move |event: DragEvent| {
                 let card = label_of.call(event.active.clone());
                 let zones = zones.peek();
@@ -399,9 +399,9 @@ impl RenderOnce for KanbanBoard {
             on_drag_cancel: spoken_cancel,
         };
         let start = {
-            let before = before.clone();
-            let target = target.clone();
-            let zones = zones.clone();
+            let before = before;
+            let target = target;
+            let zones = zones;
             move |event: DragEvent| {
                 let current = zones.cloned();
                 let held = zone_holding(&current, &event.active);
@@ -410,9 +410,9 @@ impl RenderOnce for KanbanBoard {
             }
         };
         let hover = {
-            let refused = refused.clone();
-            let target = target.clone();
-            let zones = zones.clone();
+            let refused = refused;
+            let target = target;
+            let zones = zones;
             move |event: DragEvent| {
                 let Some(over) = &event.over else {
                     return;
@@ -443,10 +443,10 @@ impl RenderOnce for KanbanBoard {
             }
         };
         let finish = {
-            let before = before.clone();
-            let refused = refused.clone();
-            let target = target.clone();
-            let zones = zones.clone();
+            let before = before;
+            let refused = refused;
+            let target = target;
+            let zones = zones;
             move |event: DragEvent| {
                 target.set(None);
                 refused.set(None);
@@ -481,9 +481,9 @@ impl RenderOnce for KanbanBoard {
             }
         };
         let cancel = {
-            let refused = refused.clone();
-            let target = target.clone();
-            let zones = zones.clone();
+            let refused = refused;
+            let target = target;
+            let zones = zones;
             move |_: DragEvent| {
                 target.set(None);
                 refused.set(None);

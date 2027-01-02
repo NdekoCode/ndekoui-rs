@@ -182,7 +182,7 @@ pub fn use_deck(window: &mut Window, cx: &mut App, count: usize, leave_ms: u64) 
         timeouts,
     };
     use_effect(window, cx, {
-        let deck = deck.clone();
+        let deck = deck;
         move || {
             let shown = state();
             if !shown.is_returning {

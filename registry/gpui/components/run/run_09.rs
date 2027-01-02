@@ -1374,9 +1374,9 @@ impl RenderOnce for Run09 {
         let timeouts = use_timeouts(window, cx);
         let (pressed, press) = use_press::<&'static str>(window, cx);
         let change_period = {
-            let message = message.clone();
-            let period_id = period_id.clone();
-            let raised_limit = raised_limit.clone();
+            let message = message;
+            let period_id = period_id;
+            let raised_limit = raised_limit;
             move |next: PeriodId| {
                 period_id.set(next);
                 let line = period_message_of(next, *raised_limit.peek());
@@ -1384,18 +1384,18 @@ impl RenderOnce for Run09 {
             }
         };
         let change_group_by = {
-            let group_by = group_by.clone();
-            let message = message.clone();
+            let group_by = group_by;
+            let message = message;
             move |next: GroupBy| {
                 group_by.set(next);
                 message.set(format!("Spend grouped by {}", next.key()));
             }
         };
         let raise_limit = {
-            let message = message.clone();
-            let raise_state = raise_state.clone();
-            let raised_limit = raised_limit.clone();
-            let timeouts = timeouts.clone();
+            let message = message;
+            let raise_state = raise_state;
+            let raised_limit = raised_limit;
+            let timeouts = timeouts;
             move || {
                 let is_idle = *raise_state.peek() == MorphState::Idle;
                 if !is_idle {
@@ -1404,16 +1404,16 @@ impl RenderOnce for Run09 {
                 raise_state.set(MorphState::Busy);
                 timeouts.schedule(
                     {
-                        let raise_state = raise_state.clone();
+                        let raise_state = raise_state;
                         move || raise_state.set(MorphState::Done)
                     },
                     RAISE_BUSY_MS,
                 );
                 let settle_delay = RAISE_BUSY_MS + RAISE_DONE_MS;
                 let settle = {
-                    let message = message.clone();
-                    let raise_state = raise_state.clone();
-                    let raised_limit = raised_limit.clone();
+                    let message = message;
+                    let raise_state = raise_state;
+                    let raised_limit = raised_limit;
                     move || {
                         raised_limit.set(Some(RAISED_LIMIT_USD));
                         raise_state.set(MorphState::Idle);
@@ -1425,11 +1425,11 @@ impl RenderOnce for Run09 {
             }
         };
         let reset_demo = {
-            let group_by = group_by.clone();
-            let is_month_starting = is_month_starting.clone();
-            let period_id = period_id.clone();
-            let raise_state = raise_state.clone();
-            let raised_limit = raised_limit.clone();
+            let group_by = group_by;
+            let is_month_starting = is_month_starting;
+            let period_id = period_id;
+            let raise_state = raise_state;
+            let raised_limit = raised_limit;
             move || {
                 timeouts.clear_all();
                 period_id.set(PeriodId::ThisMonth);
@@ -1443,21 +1443,21 @@ impl RenderOnce for Run09 {
         let regroup_after = raise_time + 1400;
         let steps = vec![
             AutoplayStep::new(1600.0, {
-                let is_month_starting = is_month_starting.clone();
+                let is_month_starting = is_month_starting;
                 move || is_month_starting.set(true)
             }),
             AutoplayStep::new(1000.0, {
-                let is_month_starting = is_month_starting.clone();
+                let is_month_starting = is_month_starting;
                 move || is_month_starting.set(false)
             }),
             AutoplayStep::new(RAISE_AFTER_MS, move || press.call(RAISE)),
             AutoplayStep::new(PRESS_LEAD, raise_limit),
             AutoplayStep::new(regroup_after as f64, {
-                let change_group_by = change_group_by.clone();
+                let change_group_by = change_group_by;
                 move || change_group_by(GroupBy::Agent)
             }),
             AutoplayStep::new(2200.0, {
-                let change_group_by = change_group_by.clone();
+                let change_group_by = change_group_by;
                 move || change_group_by(GroupBy::Model)
             }),
             AutoplayStep::new(1200.0, hold),

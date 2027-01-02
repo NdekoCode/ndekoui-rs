@@ -152,7 +152,7 @@ impl RenderOnce for UserMenu02 {
                                 DropdownMenuRadioGroup::new()
                                     .value(status())
                                     .on_value_change({
-                                        let status = status.clone();
+                                        let status = status;
                                         move |next: String| status.set(next)
                                     })
                                     .children(STATUSES.iter().map(|option| {

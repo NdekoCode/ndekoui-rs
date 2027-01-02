@@ -207,8 +207,8 @@ impl RenderOnce for Trading04 {
         let account = use_signal(window, cx, || START);
         let placed = use_signal(window, cx, || None::<Order>);
         let place = {
-            let account = account.clone();
-            let placed = placed.clone();
+            let account = account;
+            let placed = placed;
             move |order: Order| {
                 let next = account_after(account(), &order);
                 account.set(next);
@@ -216,8 +216,8 @@ impl RenderOnce for Trading04 {
             }
         };
         let reset = {
-            let account = account.clone();
-            let placed = placed.clone();
+            let account = account;
+            let placed = placed;
             move |_: ClickEvent| {
                 account.set(START);
                 placed.set(None);
@@ -270,12 +270,12 @@ impl RenderOnce for Trading04 {
                     ),
             )
             .child(StepSwap::new().step_key(step_of(placed())).content({
-                let listing = listing.clone();
+                let listing = *listing;
                 move || {
                     if let Some(order) = placed() {
                         Receipt::new(order, account())
                             .on_again({
-                                let placed = placed.clone();
+                                let placed = placed;
                                 move |_| placed.set(None)
                             })
                             .into_any_element()
@@ -286,7 +286,7 @@ impl RenderOnce for Trading04 {
                             .cash(account().cash)
                             .held(account().held)
                             .verb("Place")
-                            .on_place(place.clone())
+                            .on_place(place)
                             .into_any_element()
                     }
                 }

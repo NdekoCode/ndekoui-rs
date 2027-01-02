@@ -169,8 +169,8 @@ impl RenderOnce for Journey {
                                         Swap::new()
                                             .swap_key(is_past(stage, current).to_string())
                                             .content({
-                                                let current = current.clone();
-                                                let stage = stage.clone();
+                                                let current = current;
+                                                let stage = stage;
                                                 move || {
                                                     if is_past(stage, current) {
                                                         CheckIcon::new()
@@ -219,9 +219,9 @@ impl RenderOnce for Auth10 {
         let repeated_error = use_signal(window, cx, || None::<String>);
 
         let mark_sent = {
-            let seconds = seconds.clone();
-            let sent_count = sent_count.clone();
-            let stage = stage.clone();
+            let seconds = seconds;
+            let sent_count = sent_count;
+            let stage = stage;
             move || {
                 *sent_count.write() += 1;
                 seconds.set(RESEND_SECONDS);
@@ -230,10 +230,10 @@ impl RenderOnce for Auth10 {
         };
 
         use_delay(window, cx, is_working, WORK_MS, {
-            let has_moved = has_moved.clone();
-            let is_working = is_working.clone();
-            let mark_sent = mark_sent.clone();
-            let stage = stage.clone();
+            let has_moved = has_moved;
+            let is_working = is_working;
+            let mark_sent = mark_sent;
+            let stage = stage;
             move || {
                 is_working.set(false);
                 has_moved.set(true);
@@ -247,9 +247,9 @@ impl RenderOnce for Auth10 {
         });
 
         let ask_link = {
-            let email = email.clone();
-            let email_error = email_error.clone();
-            let is_working = is_working.clone();
+            let email = email;
+            let email_error = email_error;
+            let is_working = is_working;
             move |_: FormEvent| {
                 prevent_default();
                 if is_working() {
@@ -267,11 +267,11 @@ impl RenderOnce for Auth10 {
         };
 
         let save_password = {
-            let is_working = is_working.clone();
-            let password = password.clone();
-            let password_error = password_error.clone();
-            let repeated = repeated.clone();
-            let repeated_error = repeated_error.clone();
+            let is_working = is_working;
+            let password = password;
+            let password_error = password_error;
+            let repeated = repeated;
+            let repeated_error = repeated_error;
             move |_: FormEvent| {
                 prevent_default();
                 if is_working() {
@@ -293,9 +293,9 @@ impl RenderOnce for Auth10 {
         };
 
         let open_link = {
-            let password = password.clone();
-            let repeated = repeated.clone();
-            let stage = stage.clone();
+            let password = password;
+            let repeated = repeated;
+            let stage = stage;
             move |_| {
                 password.set(String::new());
                 repeated.set(String::new());
@@ -304,8 +304,8 @@ impl RenderOnce for Auth10 {
         };
 
         let start_again = {
-            let has_moved = has_moved.clone();
-            let stage = stage.clone();
+            let has_moved = has_moved;
+            let stage = stage;
             move || {
                 has_moved.set(true);
                 stage.set(Stage::Forgot);
@@ -317,7 +317,7 @@ impl RenderOnce for Auth10 {
         let shown_email = email.read().trim().to_string();
 
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             let shown_email = shown_email.clone();
             move || match current {
                 Stage::Forgot => Roots::new()
@@ -328,7 +328,7 @@ impl RenderOnce for Auth10 {
                             .child("Tell us the email you sign in with and we send a link."),
                     )
                     .child(control::form(
-                        ask_link.clone(),
+                        ask_link,
                         div()
                             .look(Look::new().flex().flex_col().gap_4())
                             .child(
@@ -377,7 +377,7 @@ impl RenderOnce for Auth10 {
                                     .disabled(seconds() > 0)
                                     .focusable_when_disabled(true)
                                     .on_click({
-                                        let mark_sent = mark_sent.clone();
+                                        let mark_sent = mark_sent;
                                         move |_| mark_sent()
                                     })
                                     .child(
@@ -391,7 +391,7 @@ impl RenderOnce for Auth10 {
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::Lg)
                                     .on_click({
-                                        let start_again = start_again.clone();
+                                        let start_again = start_again;
                                         move |_| start_again()
                                     })
                                     .child(ArrowLeftIcon::new())
@@ -407,7 +407,7 @@ impl RenderOnce for Auth10 {
                             .child("Every other device is signed out once you save it."),
                     )
                     .child(control::form(
-                        save_password.clone(),
+                        save_password,
                         div()
                             .look(Look::new().flex().flex_col().gap_4())
                             .child(
@@ -441,7 +441,7 @@ impl RenderOnce for Auth10 {
                             .look(Look::new().w_full())
                             .size(ButtonSize::Lg)
                             .on_click({
-                                let start_again = start_again.clone();
+                                let start_again = start_again;
                                 move |_| start_again()
                             })
                             .child("Back to the start"),

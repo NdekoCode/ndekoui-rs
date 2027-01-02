@@ -298,7 +298,7 @@ impl RenderOnce for Dialog15 {
             InitialFocusTarget::Element(target_id)
         });
         let reset_on_open = {
-            let submit_state = submit_state.clone();
+            let submit_state = submit_state;
             move |open: bool| {
                 if open {
                     submit_state.set(SubmitState::Idle);
@@ -306,8 +306,8 @@ impl RenderOnce for Dialog15 {
             }
         };
         let send_invites = {
-            let is_submit_blocked = is_submit_blocked.clone();
-            let submit_state = submit_state.clone();
+            let is_submit_blocked = is_submit_blocked;
+            let submit_state = submit_state;
             move |_: FormEvent| {
                 prevent_default();
                 if is_submit_blocked {
@@ -317,8 +317,8 @@ impl RenderOnce for Dialog15 {
             }
         };
         let add_row = {
-            let added_row_count = added_row_count.clone();
-            let rows = rows.clone();
+            let added_row_count = added_row_count;
+            let rows = rows;
             move |_| {
                 rows.with_mut(|current| {
                     let next_id = next_row_id_of(current);
@@ -332,10 +332,10 @@ impl RenderOnce for Dialog15 {
             }
         };
         let copy_link = {
-            let is_copied = is_copied.clone();
+            let is_copied = is_copied;
             move |_| {
                 spawn({
-                    let is_copied = is_copied.clone();
+                    let is_copied = is_copied;
                     async move {
                         let has_written = write_text(INVITE_LINK.to_string()).await;
                         if !has_written {
@@ -353,7 +353,7 @@ impl RenderOnce for Dialog15 {
             }
             let timeout = start_timeout(
                 {
-                    let submit_state = submit_state.clone();
+                    let submit_state = submit_state;
                     move || submit_state.set(SubmitState::Sent)
                 },
                 SENDING_DURATION_MS,
@@ -361,14 +361,14 @@ impl RenderOnce for Dialog15 {
             on_cleanup(move || timeout.clear());
         });
         use_cleanup_effect(window, cx, {
-            let is_copied = is_copied.clone();
+            let is_copied = is_copied;
             move || {
                 if !is_copied() {
                     return;
                 }
                 let timeout = start_timeout(
                     {
-                        let is_copied = is_copied.clone();
+                        let is_copied = is_copied;
                         move || is_copied.set(false)
                     },
                     COPIED_RESET_MS,

@@ -69,7 +69,7 @@ impl RenderOnce for ViewTab {
                 parent.aria_current(text)
             })
             .on_click({
-                let view = view.clone();
+                let view = view;
                 move |_| journal.write().view = view
             })
             .child(match view {

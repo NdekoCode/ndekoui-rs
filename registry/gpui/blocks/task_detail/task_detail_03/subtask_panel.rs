@@ -203,7 +203,7 @@ impl RenderOnce for SubtaskPanel {
         let list = use_presence_list(window, cx, &subtasks, subtask_key_of, PresenceMode::Sync);
         let rows = list.rows();
         let add = {
-            let title = title.clone();
+            let title = title;
             move |_: FormEvent| {
                 prevent_default();
                 let trimmed = title.peek().trim().to_string();
@@ -215,7 +215,7 @@ impl RenderOnce for SubtaskPanel {
             }
         };
         let handle_key_down = {
-            let title = title.clone();
+            let title = title;
             move |event: KeyDownEvent| {
                 if html::key_of(&event) == WebKey::Escape {
                     title.set(String::new());

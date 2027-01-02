@@ -226,8 +226,8 @@ impl RenderOnce for Gantt03 {
         let past = use_signal(window, cx, Vec::<Vec<Plan>>::new);
         let touched = use_signal(window, cx, || None::<&'static str>);
         let on_grab = use_callback(window, cx, {
-            let past = past.clone();
-            let plans = plans.clone();
+            let past = past;
+            let plans = plans;
             move |_: ()| {
                 let current = plans.peek().clone();
                 let is_new = past.peek().last() != Some(&current);
@@ -237,8 +237,8 @@ impl RenderOnce for Gantt03 {
             }
         });
         let on_change = use_callback(window, cx, {
-            let plans = plans.clone();
-            let touched = touched.clone();
+            let plans = plans;
+            let touched = touched;
             move |changed: Plan| {
                 let next = replaced(&plans.peek(), changed);
                 plans.set(next);
@@ -246,12 +246,12 @@ impl RenderOnce for Gantt03 {
             }
         });
         let on_select = use_callback(window, cx, {
-            let touched = touched.clone();
+            let touched = touched;
             move |id: &'static str| touched.set(Some(id))
         });
         let undo = {
-            let past = past.clone();
-            let plans = plans.clone();
+            let past = past;
+            let plans = plans;
             move |_: ClickEvent| {
                 let current = plans.peek().clone();
                 let mut before = past.write().pop();

@@ -283,9 +283,9 @@ impl RenderOnce for ColorPicker06 {
         let is_untouched = theme == first_theme_of(&mode.read());
         let weak = weak_pairs_of(&theme);
         let change = {
-            let dark = dark.clone();
-            let light = light.clone();
-            let mode = mode.clone();
+            let dark = dark;
+            let light = light;
+            let mode = mode;
             move |next: Theme| {
                 let is_dark = *mode.peek() == "dark";
                 match is_dark {
@@ -295,8 +295,8 @@ impl RenderOnce for ColorPicker06 {
             }
         };
         let reset = {
-            let change = change.clone();
-            let mode = mode.clone();
+            let change = change;
+            let mode = mode;
             move |_| {
                 let first = first_theme_of(&mode.peek());
                 change(first);
@@ -362,8 +362,8 @@ impl RenderOnce for ColorPicker06 {
                                             .value(theme[index])
                                             .show_alpha(false)
                                             .on_value_change({
-                                                let change = change.clone();
-                                                let theme = theme.clone();
+                                                let change = change;
+                                                let theme = theme;
                                                 move |color| {
                                                     let mut next = theme;
                                                     next[index] = color;

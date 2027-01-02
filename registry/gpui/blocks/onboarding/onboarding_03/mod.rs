@@ -314,15 +314,15 @@ impl RenderOnce for Onboarding03 {
         );
         let timeouts = use_timeouts(window, cx);
         let run = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || session.state().run
         });
         let is_in_view = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || session.is_in_view()
         });
         use_run_clock(window, cx, run, is_in_view, {
-            let session = session.clone();
+            let session = session;
             move || {
                 session.act(WorkspaceAction::RunTicked);
             }
@@ -340,7 +340,7 @@ impl RenderOnce for Onboarding03 {
         let can_replay = session.is_finished() && !is_autoplaying;
 
         let act_and_follow = {
-            let session = session.clone();
+            let session = session;
             move |action: WorkspaceAction| {
                 let before = session.state();
                 let after = reducer(&before, &action);
@@ -361,13 +361,13 @@ impl RenderOnce for Onboarding03 {
             }
         };
         let connect = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |tool: ToolId| {
                 session.act(WorkspaceAction::ConnectPressed(tool));
                 timeouts.schedule(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(WorkspaceAction::Connected(tool))
                     },
                     CONNECT_MS,
@@ -375,7 +375,7 @@ impl RenderOnce for Onboarding03 {
             }
         };
         let disconnect = {
-            let session = session.clone();
+            let session = session;
             move |tool: ToolId| {
                 session.act(WorkspaceAction::Disconnected(tool));
                 let selector = format!("[data-connect=\"{tool}\"]");
@@ -383,42 +383,42 @@ impl RenderOnce for Onboarding03 {
             }
         };
         let type_text = {
-            let session = session.clone();
+            let session = session;
             move |(field, value): (TextField, String)| {
                 session.act(WorkspaceAction::Typed(field, value));
             }
         };
         let commit_invites = {
-            let act_and_follow = act_and_follow.clone();
+            let act_and_follow = act_and_follow;
             move |_: ()| act_and_follow(WorkspaceAction::InviteCommitted)
         };
         let remove_invite = {
-            let session = session.clone();
+            let session = session;
             move |address: String| {
                 session.act(WorkspaceAction::InviteRemoved(address));
                 focus_later("[data-field=\"invites\"]");
             }
         };
         let pick_model = {
-            let session = session.clone();
+            let session = session;
             move |model: ModelId| {
                 session.act(WorkspaceAction::ModelPicked(model));
             }
         };
         let continue_step = {
-            let act_and_follow = act_and_follow.clone();
+            let act_and_follow = act_and_follow;
             move |_: ()| act_and_follow(WorkspaceAction::Continued)
         };
         let edit = move |phase: PhaseId| act_and_follow(WorkspaceAction::Edited(phase));
         let run_again = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(WorkspaceAction::RanAgain);
                 focus_later("[data-phase-heading]");
             }
         };
         let replay = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 timeouts.clear_all();
                 session.restart();

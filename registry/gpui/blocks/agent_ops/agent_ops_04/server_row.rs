@@ -268,7 +268,7 @@ impl RenderOnce for ToolRow {
         let enabled_id = server_id.clone();
         let set_enabled = {
             let on_action = on_action.clone();
-            let tool = tool.clone();
+            let tool = tool;
             move |is_enabled: bool| {
                 on_action.call(McpAction::ToolEnabled {
                     id: enabled_id.clone(),
@@ -278,7 +278,7 @@ impl RenderOnce for ToolRow {
             }
         };
         let set_asks_first = {
-            let tool = tool.clone();
+            let tool = tool;
             move |asks_first: bool| {
                 on_action.call(McpAction::ToolAsks {
                     id: server_id.clone(),
@@ -446,7 +446,7 @@ impl RenderOnce for ServerRow {
         let reconnect_id = server.id.clone();
         let remove_id = server.id.clone();
         let remove_step = {
-            let is_removing = is_removing.clone();
+            let is_removing = is_removing;
             let on_action = on_action.clone();
             move |_: ClickEvent| {
                 let id = remove_id.clone();

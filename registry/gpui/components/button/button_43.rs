@@ -28,7 +28,7 @@ impl RenderOnce for Button43 {
         let like_count = BASE_LIKES + own_like;
         let like_count_value = f64::from(like_count);
         let toggle_like = {
-            let is_liked = is_liked.clone();
+            let is_liked = is_liked;
             move |_| is_liked.toggle()
         };
         Button::new()

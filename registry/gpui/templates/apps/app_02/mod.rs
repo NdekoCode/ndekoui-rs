@@ -123,7 +123,7 @@ impl RenderOnce for DoomDialog {
         AlertDialog::new()
             .open(doomed.is_some())
             .on_open_change({
-                let store = store.clone();
+                let store = store;
                 move |is_open: bool| {
                     if !is_open {
                         act(store, |notebook| notebook.doomed = None);
@@ -184,7 +184,7 @@ impl RenderOnce for App02 {
         let message = store.read().message.clone();
 
         let press = {
-            let store = store.clone();
+            let store = store;
             move |event: KeyDownEvent| {
                 let is_asking = store.peek().doomed.is_some();
                 let is_ignored = is_asking || has_command(&event);
@@ -203,14 +203,14 @@ impl RenderOnce for App02 {
             }
         };
         let open_nav = {
-            let store = store.clone();
+            let store = store;
             move |()| {
                 act(store, |notebook| notebook.is_nav_open = true);
                 focus_later("[data-sheet-close=\"folders\"]".to_string(), Caret::Kept);
             }
         };
         let close_nav = {
-            let store = store.clone();
+            let store = store;
             move |()| {
                 act(store, |notebook| notebook.is_nav_open = false);
                 focus_later("[data-sheet-open=\"folders\"]".to_string(), Caret::Kept);

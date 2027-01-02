@@ -85,8 +85,8 @@ impl RenderOnce for InviteRow {
                             .placeholder("name@company.com")
                             .value(invite.email.clone())
                             .on_value_change({
-                                let id = id.clone();
-                                let session = session.clone();
+                                let id = id;
+                                let session = session;
                                 move |next: String| {
                                     session.change_invite(id, |invite| {
                                         invite.email = next;
@@ -103,8 +103,8 @@ impl RenderOnce for InviteRow {
                         .label(format!("Role of person {position}"))
                         .value(invite.role.clone())
                         .on_change({
-                            let id = id.clone();
-                            let session = session.clone();
+                            let id = id;
+                            let session = session;
                             move |next: String| {
                                 session.change_invite(id, |invite| invite.role = next);
                             }
@@ -159,7 +159,7 @@ impl RenderRoots for InviteStep {
             )
             .child(control::form(
                 {
-                    let session = session.clone();
+                    let session = session;
                     move |_: FormEvent| {
                         prevent_default();
                         session.save_invites();
@@ -195,7 +195,7 @@ impl RenderRoots for InviteStep {
                                     .disabled(is_full)
                                     .focusable_when_disabled(true)
                                     .on_click({
-                                        let session = session.clone();
+                                        let session = session;
                                         move |_| session.add_invite()
                                     })
                                     .child(PlusIcon::new())

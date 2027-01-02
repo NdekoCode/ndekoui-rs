@@ -295,8 +295,8 @@ impl RenderOnce for Notes08 {
             .unwrap_or_default();
         let shown = shown_words(words, shows_changes());
         let restore = {
-            let selected = selected.clone();
-            let versions = versions.clone();
+            let selected = selected;
+            let versions = versions;
             move |_| {
                 let Some(version) = restored(&versions.peek(), *selected.peek()) else {
                     return;
@@ -306,8 +306,8 @@ impl RenderOnce for Notes08 {
                 versions.write().insert(0, version);
                 selected.set(new_id);
                 let undo = {
-                    let selected = selected.clone();
-                    let versions = versions.clone();
+                    let selected = selected;
+                    let versions = versions;
                     move |_: &ClickEvent| {
                         let versions = versions;
                         let selected = selected;
@@ -440,7 +440,7 @@ impl RenderOnce for Notes08 {
                                     .is_latest(latest == Some(version.id))
                                     .is_selected(selected() == version.id)
                                     .on_pick({
-                                        let selected = selected.clone();
+                                        let selected = selected;
                                         move |id| selected.set(id)
                                     })
                             })),

@@ -427,7 +427,7 @@ impl RenderOnce for AiProduct01 {
                                             )
                                             .child(
                                                 Swap::new().swap_key(shown.chart_title).content({
-                                                    let shown = shown.clone();
+                                                    let shown = shown;
                                                     move || shown.chart_title
                                                 }),
                                             ),

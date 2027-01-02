@@ -76,7 +76,7 @@ impl RenderOnce for Toolbar {
         }
         let segments = vec![Segment::new("week", "Week"), Segment::new("day", "Day")];
         let change = {
-            let store = store.clone();
+            let store = store;
             move |value: String| {
                 let view = view_from(&value);
                 act(store, |agenda| agenda.view = view);
@@ -101,7 +101,7 @@ impl RenderOnce for Toolbar {
                     .aria_label("Open the calendars")
                     .data("sheet-open=calendars", true)
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| open_nav(store)
                     })
                     .child(MenuIcon::new()),
@@ -125,7 +125,7 @@ impl RenderOnce for Toolbar {
                     .variant(ButtonVariant::Outline)
                     .size(ButtonSize::Sm)
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| act(store, |agenda| agenda.go_to(TODAY))
                     })
                     .child("Today"),
@@ -136,7 +136,7 @@ impl RenderOnce for Toolbar {
                     .size(ButtonSize::IconSm)
                     .aria_label("Earlier")
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| act(store, |agenda| agenda.step(false))
                     })
                     .child(ChevronLeftIcon::new()),
@@ -147,7 +147,7 @@ impl RenderOnce for Toolbar {
                     .size(ButtonSize::IconSm)
                     .aria_label("Later")
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| act(store, |agenda| agenda.step(true))
                     })
                     .child(ChevronRightIcon::new()),

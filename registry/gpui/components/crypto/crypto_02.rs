@@ -161,7 +161,7 @@ impl RenderOnce for Crypto02 {
                     .aria_pressed(hidden)
                     .on_click(move |_| is_hidden.toggle())
                     .child(Swap::new().swap_key(glyph_key.clone()).content({
-                        let hidden = hidden.clone();
+                        let hidden = hidden;
                         move || {
                             if hidden {
                                 EyeOffIcon::new().into_any_element()
@@ -186,7 +186,7 @@ impl RenderOnce for Crypto02 {
                             )
                             .swap_key(glyph_key)
                             .content({
-                                let hidden = hidden.clone();
+                                let hidden = hidden;
                                 move || {
                                     if hidden {
                                         div()

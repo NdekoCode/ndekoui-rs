@@ -176,9 +176,9 @@ impl RenderOnce for TopicRow {
         } = self;
 
         let press_key = {
-            let base = base.clone();
-            let sheet = sheet.clone();
-            let topic = topic.clone();
+            let base = base;
+            let sheet = sheet;
+            let topic = topic;
             move |event: KeyDownEvent| {
                 let next = sheet
                     .write()
@@ -225,9 +225,9 @@ impl RenderOnce for TopicRow {
                             .aria_label(LEVELS[level])
                             .aria_checked(sheet.read().answers[topic] == Some(level))
                             .on_click({
-                                let level = level.clone();
-                                let sheet = sheet.clone();
-                                let topic = topic.clone();
+                                let level = level;
+                                let sheet = sheet;
+                                let topic = topic;
                                 move |_| sheet.write().answer(topic, level)
                             })
                             .child(div().look(dot_look()).when(
@@ -282,8 +282,8 @@ impl RenderOnce for Questionnaire03 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let send = {
-            let base = base.clone();
-            let sheet = sheet.clone();
+            let base = base;
+            let sheet = sheet;
             move |_: ClickEvent| {
                 let missing = sheet.write().send();
                 if let Some(topic) = missing {

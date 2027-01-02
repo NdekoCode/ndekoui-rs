@@ -618,21 +618,21 @@ impl RenderOnce for Chart08 {
         let view = use_signal(window, cx, || ShiftView::List);
         let steps = vec![
             AutoplayStep::new(2200.0, {
-                let view = view.clone();
+                let view = view;
                 move || view.set(ShiftView::Bars)
             }),
             AutoplayStep::new(2800.0, {
-                let view = view.clone();
+                let view = view;
                 move || view.set(ShiftView::Change)
             }),
             AutoplayStep::new(2800.0, {
-                let view = view.clone();
+                let view = view;
                 move || view.set(ShiftView::List)
             }),
             AutoplayStep::new(1200.0, hold),
         ];
         let options = AutoplayOptions::new().loop_after(1600.0).on_reset({
-            let view = view.clone();
+            let view = view;
             move || view.set(ShiftView::List)
         });
         let (demo, kept) = use_chart_demo(window, cx, steps, options);

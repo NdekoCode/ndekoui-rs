@@ -63,7 +63,7 @@ impl RenderRoots for Ticket {
         let estimate = desk.read().estimate();
         let submit_label = desk.read().submit_label();
         let submit = {
-            let desk = desk.clone();
+            let desk = desk;
             move |_: FormEvent| {
                 prevent_default();
                 desk.write().submit();
@@ -85,7 +85,7 @@ impl RenderRoots for Ticket {
                                     .value(side.id())
                                     .segments(side_segments())
                                     .on_value_change({
-                                        let desk = desk.clone();
+                                        let desk = desk;
                                         move |id: String| desk.write().change_side(&id)
                                     })
                                     .item_look(Look::new().flex_1()),
@@ -97,7 +97,7 @@ impl RenderRoots for Ticket {
                                     .value(kind.id())
                                     .segments(kind_segments())
                                     .on_value_change({
-                                        let desk = desk.clone();
+                                        let desk = desk;
                                         move |id: String| desk.write().change_kind(&id)
                                     })
                                     .item_look(Look::new().flex_1()),
@@ -113,7 +113,7 @@ impl RenderRoots for Ticket {
                                     .look(Look::new().tabular())
                                     .value(shares)
                                     .on_value_change({
-                                        let desk = desk.clone();
+                                        let desk = desk;
                                         move |text: String| desk.write().change_shares(text)
                                     }),
                             )
@@ -131,8 +131,8 @@ impl RenderRoots for Ticket {
                                     .variant(ButtonVariant::Secondary)
                                     .size(ButtonSize::Sm)
                                     .on_click({
-                                        let desk = desk.clone();
-                                        let percent = percent.clone();
+                                        let desk = desk;
+                                        let percent = percent;
                                         move |_| desk.write().use_share(percent)
                                     })
                                     .child(format!("{percent}%"))

@@ -134,15 +134,15 @@ impl RenderOnce for UserMenu09 {
         let is_open = use_signal(window, cx, || false);
         let last = use_signal(window, cx, || REST_HINT);
         let run = {
-            let is_open = is_open.clone();
-            let last = last.clone();
+            let is_open = is_open;
+            let last = last;
             move |action: &'static Action| {
                 last.set(action.done);
                 is_open.set(false);
             }
         };
         let follow_keys = {
-            let run = run.clone();
+            let run = run;
             move |event: KeyDownEvent| {
                 if !event.keystroke.modifiers.shift {
                     return;
@@ -178,7 +178,7 @@ impl RenderOnce for UserMenu09 {
                                             .key(action.label)
                                             .on_click({
                                                 let action = action;
-                                                let run = run.clone();
+                                                let run = run;
                                                 move |_| run(action)
                                             })
                                             .child((action.icon).draw().into_any_element())

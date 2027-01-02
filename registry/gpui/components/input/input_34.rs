@@ -56,8 +56,8 @@ impl RenderOnce for Input34 {
         );
         let character_count = (limit.character_count)();
         let change_headline = {
-            let direction = direction.clone();
-            let limit = limit.clone();
+            let direction = direction;
+            let limit = limit;
             move |event: FormEvent| {
                 let next_length = js_length(&event.value());
                 let previous = *limit.character_count.peek();

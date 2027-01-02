@@ -371,8 +371,8 @@ impl RenderOnce for FormPanel {
         );
         let spinner_rows = spinners.rows();
         let submit = {
-            let form = form.clone();
-            let input_ref = input_ref.clone();
+            let form = form;
+            let input_ref = input_ref;
             move |_: FormEvent| {
                 prevent_default();
                 let is_sending = form.submit();
@@ -473,7 +473,7 @@ impl RenderOnce for NewsletterForm {
             }
             let timeout = start_timeout(
                 {
-                    let status = status.clone();
+                    let status = status;
                     move || mark_subscribed(status)
                 },
                 SUBMIT_DELAY_MS,

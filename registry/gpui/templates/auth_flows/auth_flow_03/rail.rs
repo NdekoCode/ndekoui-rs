@@ -161,8 +161,8 @@ impl RenderRoots for StageRail {
                                         Swap::new()
                                             .swap_key((index < current).to_string())
                                             .content({
-                                                let current = current.clone();
-                                                let index = index.clone();
+                                                let current = current;
+                                                let index = index;
                                                 move || {
                                                     if index < current {
                                                         CheckIcon::new()

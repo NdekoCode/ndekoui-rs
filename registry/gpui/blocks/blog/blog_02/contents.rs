@@ -404,7 +404,7 @@ impl RenderOnce for OnThisPage {
             }
         });
         let jump_and_close = {
-            let is_open = is_open.clone();
+            let is_open = is_open;
             move |section_id: &'static str| {
                 is_open.set(false);
                 on_jump.call(section_id);

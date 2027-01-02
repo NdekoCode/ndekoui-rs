@@ -248,7 +248,7 @@ impl RenderOnce for TaskGroup {
         ]);
         let add_label = format!("Add a task to {}", meta.name);
         let create = {
-            let status = status.clone();
+            let status = status;
             move |title: String| on_create.call((status, title))
         };
         div()
@@ -277,7 +277,7 @@ impl RenderOnce for TaskGroup {
                                     .aria_expanded(is_open)
                                     .aria_label(fold_label)
                                     .on_click({
-                                        let status = status.clone();
+                                        let status = status;
                                         move |_| on_toggle_collapsed.call(status)
                                     })
                                     .child(
@@ -318,7 +318,7 @@ impl RenderOnce for TaskGroup {
                                     .size(ButtonSize::IconSm)
                                     .aria_label(add_label)
                                     .on_click({
-                                        let status = status.clone();
+                                        let status = status;
                                         move |_| on_start_draft.call(status)
                                     })
                                     .child(PlusIcon::new()),

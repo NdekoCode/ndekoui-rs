@@ -587,7 +587,7 @@ impl RenderOnce for Matchup {
         let spoken = spoken_unless(is_demonstrating, &sentence).to_string();
         let summary = format!("{sentence}.");
         let pick_first = {
-            let has_picked = has_picked.clone();
+            let has_picked = has_picked;
             move |id: String| {
                 has_picked.set(true);
                 on_first_id_change.call(id);
@@ -608,7 +608,7 @@ impl RenderOnce for Matchup {
         let point_at_petal = {
             let reading = reading.clone();
             let leads = leads.clone();
-            let plot_width = plot_width.clone();
+            let plot_width = plot_width;
             move |event: PointerEvent| {
                 let place = event.element_coordinates();
                 let index = petal_under(place, plot_width.width(), &leads, widest_gap);
@@ -948,9 +948,9 @@ impl RenderOnce for Chart12 {
         let second_id = use_signal(window, cx, || String::from(RESTING_RIVAL));
         let guide = use_signal(window, cx, || None::<usize>);
         let reset_demo = {
-            let first_id = first_id.clone();
-            let guide = guide.clone();
-            let second_id = second_id.clone();
+            let first_id = first_id;
+            let guide = guide;
+            let second_id = second_id;
             move || {
                 first_id.set(String::from(FIRST_MODEL));
                 second_id.set(String::from(RESTING_RIVAL));
@@ -958,7 +958,7 @@ impl RenderOnce for Chart12 {
             }
         };
         let set_guide = {
-            let guide = guide.clone();
+            let guide = guide;
             move |index: usize| guide.set(Some(index))
         };
         let walk = WalkOptions {
@@ -967,23 +967,23 @@ impl RenderOnce for Chart12 {
         };
         let mut steps = walk_steps(&WALK, set_guide, walk);
         steps.push(AutoplayStep::new(1100.0, {
-            let guide = guide.clone();
+            let guide = guide;
             move || guide.set(None)
         }));
         steps.push(AutoplayStep::new(500.0, {
-            let second_id = second_id.clone();
+            let second_id = second_id;
             move || {
                 second_id.set(String::from("quarry-large"));
             }
         }));
         steps.push(AutoplayStep::new(2600.0, {
-            let second_id = second_id.clone();
+            let second_id = second_id;
             move || {
                 second_id.set(String::from("quarry-mini"));
             }
         }));
         steps.push(AutoplayStep::new(2600.0, {
-            let second_id = second_id.clone();
+            let second_id = second_id;
             move || {
                 second_id.set(String::from(RESTING_RIVAL));
             }

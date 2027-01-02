@@ -76,7 +76,7 @@ impl RenderOnce for WorkspaceSwitcher01 {
                                 DropdownMenuRadioGroup::new()
                                     .value(chosen())
                                     .on_value_change({
-                                        let chosen = chosen.clone();
+                                        let chosen = chosen;
                                         move |next: String| chosen.set(next)
                                     })
                                     .children(WORKSPACES.iter().map(|option| {

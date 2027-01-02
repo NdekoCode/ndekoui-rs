@@ -659,7 +659,7 @@ impl RenderOnce for Team04 {
         let period = use_signal(window, cx, || Period::This);
         let selected_id = use_signal(window, cx, || None::<&'static str>);
         let toggle_member = {
-            let selected_id = selected_id.clone();
+            let selected_id = selected_id;
             move |member_id: &'static str| {
                 let current = selected_id();
                 selected_id.set(toggled_of(current, member_id));

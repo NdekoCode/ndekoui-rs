@@ -66,7 +66,7 @@ impl RenderOnce for DayChart {
         let short = ledger.read().month().short;
         let days = ledger.read().month().days;
         let walk = {
-            let ledger = ledger.clone();
+            let ledger = ledger;
             move |event: KeyDownEvent| {
                 let step = step_of(&html::key_of(&event).to_string());
                 if step == 0 {
@@ -125,7 +125,7 @@ impl RenderOnce for DayChart {
                     .aria_label("Spending by day, arrow keys read each day")
                     .on_key_down(walk)
                     .on_pointer_leave({
-                        let ledger = ledger.clone();
+                        let ledger = ledger;
                         move |_| ledger.write().point_at(None)
                     })
                     .children(bars.into_iter().map(|bar| {
@@ -144,7 +144,7 @@ impl RenderOnce for DayChart {
                             .title(bar.label.clone())
                             .on_pointer_enter({
                                 let bar = bar.clone();
-                                let ledger = ledger.clone();
+                                let ledger = ledger;
                                 move |_| ledger.write().point_at(Some(bar.day))
                             })
                             .child(div().look(cn([

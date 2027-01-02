@@ -239,7 +239,7 @@ impl RenderOnce for Trading15 {
         let range = use_signal(window, cx, || Range::Quarter);
         let active = use_signal(window, cx, || None::<usize>);
         let returns = use_memo(window, cx, {
-            let range = range.clone();
+            let range = range;
             move || returns_of(range())
         });
         let shown = returns();
@@ -260,8 +260,8 @@ impl RenderOnce for Trading15 {
                     .segments(range_segments())
                     .label("Period")
                     .on_value_change({
-                        let active = active.clone();
-                        let range = range.clone();
+                        let active = active;
+                        let range = range;
                         move |id: String| {
                             active.set(None);
                             range.set(Range::from_id(&id));
@@ -326,7 +326,7 @@ impl RenderOnce for Trading15 {
                         .height(HEIGHT)
                         .when_some(active(), |parent, active| parent.active(active))
                         .on_active({
-                            let active = active.clone();
+                            let active = active;
                             move |index: Option<usize>| active.set(index)
                         })
                         .child(

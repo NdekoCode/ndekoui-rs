@@ -83,11 +83,11 @@ impl RenderOnce for AuthKit02 {
         let is_checking = use_signal(window, cx, || false);
 
         let check = {
-            let has_failed = has_failed.clone();
-            let is_checking = is_checking.clone();
-            let password = password.clone();
-            let password_error = password_error.clone();
-            let step = step.clone();
+            let has_failed = has_failed;
+            let is_checking = is_checking;
+            let password = password;
+            let password_error = password_error;
+            let step = step;
             move || {
                 is_checking.set(false);
                 let is_right = password.peek().as_str() == PREVIEW_PASSWORD;
@@ -103,7 +103,7 @@ impl RenderOnce for AuthKit02 {
             window,
             cx,
             {
-                let is_checking = is_checking.clone();
+                let is_checking = is_checking;
                 move || *is_checking.read()
             },
             WORK_MS,
@@ -111,11 +111,11 @@ impl RenderOnce for AuthKit02 {
         );
 
         let open_password = {
-            let has_failed = has_failed.clone();
-            let has_moved = has_moved.clone();
-            let password = password.clone();
-            let password_error = password_error.clone();
-            let step = step.clone();
+            let has_failed = has_failed;
+            let has_moved = has_moved;
+            let password = password;
+            let password_error = password_error;
+            let step = step;
             move || {
                 password.set(String::new());
                 password_error.set(None);
@@ -125,17 +125,17 @@ impl RenderOnce for AuthKit02 {
             }
         };
         let change_password = {
-            let password = password.clone();
-            let password_error = password_error.clone();
+            let password = password;
+            let password_error = password_error;
             move |text: String| {
                 password.set(text);
                 password_error.set(None);
             }
         };
         let submit_password = {
-            let is_checking = is_checking.clone();
-            let password = password.clone();
-            let password_error = password_error.clone();
+            let is_checking = is_checking;
+            let password = password;
+            let password_error = password_error;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_checking.peek() {
@@ -148,18 +148,18 @@ impl RenderOnce for AuthKit02 {
             }
         };
         let change_draft = {
-            let draft = draft.clone();
-            let draft_error = draft_error.clone();
+            let draft = draft;
+            let draft_error = draft_error;
             move |text: String| {
                 draft.set(text);
                 draft_error.set(None);
             }
         };
         let submit_draft = {
-            let draft = draft.clone();
-            let draft_error = draft_error.clone();
-            let email = email.clone();
-            let open_password = open_password.clone();
+            let draft = draft;
+            let draft_error = draft_error;
+            let email = email;
+            let open_password = open_password;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = email_problem_of(&draft.peek());
@@ -174,9 +174,9 @@ impl RenderOnce for AuthKit02 {
             }
         };
         let switch_email = {
-            let draft = draft.clone();
-            let draft_error = draft_error.clone();
-            let step = step.clone();
+            let draft = draft;
+            let draft_error = draft_error;
+            let step = step;
             move |_: ClickEvent| {
                 draft.set(String::new());
                 draft_error.set(None);
@@ -192,7 +192,7 @@ impl RenderOnce for AuthKit02 {
 
         let current = step();
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || match current {
                 Step::Password => Roots::new()
                     .child(
@@ -211,12 +211,12 @@ impl RenderOnce for AuthKit02 {
                                     .r#type("button")
                                     .variant(ButtonVariant::Ghost)
                                     .disabled(is_checking())
-                                    .on_click(switch_email.clone())
+                                    .on_click(switch_email)
                                     .child("Change"),
                             ),
                     )
                     .child(control::form(
-                        submit_password.clone(),
+                        submit_password,
                         div()
                             .look(Look::new().flex().flex_col())
                             .child(
@@ -240,11 +240,11 @@ impl RenderOnce for AuthKit02 {
                                             )
                                             .r#type("button")
                                             .variant(ButtonVariant::Link)
-                                            .on_click(forgot.clone())
+                                            .on_click(forgot)
                                             .child("Forgot password")
                                             .into_any_element(),
                                     )
-                                    .on_value_change(change_password.clone()),
+                                    .on_value_change(change_password),
                             )
                             .child(
                                 SubmitButton::new()
@@ -261,7 +261,7 @@ impl RenderOnce for AuthKit02 {
                                             .r#type("button")
                                             .variant(ButtonVariant::Outline)
                                             .size(ButtonSize::Lg)
-                                            .on_click(send_link.clone())
+                                            .on_click(send_link)
                                             .child(MailIcon::new())
                                             .child("Email me a sign in link"),
                                     ),
@@ -281,7 +281,7 @@ impl RenderOnce for AuthKit02 {
                             .child("We look up the account, then ask for its password."),
                     )
                     .child(control::form(
-                        submit_draft.clone(),
+                        submit_draft,
                         div()
                             .look(Look::new().flex().flex_col().gap_4())
                             .child(
@@ -290,7 +290,7 @@ impl RenderOnce for AuthKit02 {
                                     .value(draft())
                                     .when_some(draft_error(), |parent, error| parent.error(error))
                                     .auto_focus(true)
-                                    .on_value_change(change_draft.clone()),
+                                    .on_value_change(change_draft),
                             )
                             .child(
                                 SubmitButton::new()
@@ -304,7 +304,7 @@ impl RenderOnce for AuthKit02 {
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::Lg)
                                     .on_click({
-                                        let open_password = open_password.clone();
+                                        let open_password = open_password;
                                         move |_| open_password()
                                     })
                                     .child(
@@ -319,7 +319,7 @@ impl RenderOnce for AuthKit02 {
                     .title("You are signed in")
                     .action("Sign out")
                     .on_action({
-                        let open_password = open_password.clone();
+                        let open_password = open_password;
                         move |_| open_password()
                     })
                     .child(div().look(Look::new()).child(email.to_string()))

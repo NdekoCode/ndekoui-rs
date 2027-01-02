@@ -122,7 +122,7 @@ impl RenderOnce for HintLine {
         let selector = format!("[id=\"{id}\"]");
         let is_mounted = use_signal(window, cx, || false);
         use_effect(window, cx, {
-            let is_mounted = is_mounted.clone();
+            let is_mounted = is_mounted;
             move || {
                 if !is_mounted() {
                     return;
@@ -330,7 +330,7 @@ impl RenderOnce for Composer {
         let shown_value = is_mounted().then_some(draft);
 
         let send_from_keys = {
-            let can_send = can_send.clone();
+            let can_send = can_send;
             let on_send = on_send.clone();
             move |event: KeyDownEvent| {
                 if !is_send_key(&event) {

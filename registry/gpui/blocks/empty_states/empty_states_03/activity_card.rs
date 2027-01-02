@@ -321,13 +321,13 @@ impl RenderOnce for ActivityCard {
         let current = state();
         let is_loaded = current == LoadState::Loaded;
         use_cleanup_effect(window, cx, {
-            let state = state.clone();
+            let state = state;
             move || {
                 if state() != LoadState::Loading {
                     return;
                 }
                 let finish = {
-                    let state = state.clone();
+                    let state = state;
                     move || state.set(LoadState::Loaded)
                 };
                 let timer = start_timeout(finish, LOAD_DURATION_MS);
@@ -350,7 +350,7 @@ impl RenderOnce for ActivityCard {
                     .size(ButtonSize::IconSm)
                     .aria_label("Reload activity")
                     .on_click({
-                        let load = load.clone();
+                        let load = load;
                         move |_| load(())
                     })
                     .child(RefreshCwIcon::new())

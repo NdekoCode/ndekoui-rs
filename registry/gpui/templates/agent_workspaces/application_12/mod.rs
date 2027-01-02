@@ -133,8 +133,8 @@ impl RenderOnce for Application12 {
         let placeholder = placeholder_of(stage);
 
         let send = {
-            let can_send = can_send.clone();
-            let session = session.clone();
+            let can_send = can_send;
+            let session = session;
             move |_| {
                 if !can_send {
                     return;
@@ -143,7 +143,7 @@ impl RenderOnce for Application12 {
             }
         };
         let decide = {
-            let session = session.clone();
+            let session = session;
             move |decision: Decision| {
                 session.act(CodingAction::Decided(decision));
                 focus_later("[data-request]");
@@ -152,7 +152,7 @@ impl RenderOnce for Application12 {
                 }
                 timeouts.schedule(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(CodingAction::Opened)
                     },
                     OPEN_MS,
@@ -160,27 +160,27 @@ impl RenderOnce for Application12 {
             }
         };
         let open_sheet = {
-            let session = session.clone();
+            let session = session;
             move |_| {
                 session.act(CodingAction::Sheet(true));
                 focus_later("[data-sheet-close=\"work\"]");
             }
         };
         let close_sheet = {
-            let session = session.clone();
+            let session = session;
             move |_| {
                 session.act(CodingAction::Sheet(false));
                 focus_later("[data-work-open]");
             }
         };
         let pick_tab = {
-            let session = session.clone();
+            let session = session;
             move |picked: PanelTab| session.act(CodingAction::TabPicked(picked))
         };
         let show_tab = {
-            let is_narrow = is_narrow.clone();
-            let open_sheet = open_sheet.clone();
-            let session = session.clone();
+            let is_narrow = is_narrow;
+            let open_sheet = open_sheet;
+            let session = session;
             move |picked: PanelTab| {
                 session.act(CodingAction::TabPicked(picked));
                 if is_narrow {
@@ -189,7 +189,7 @@ impl RenderOnce for Application12 {
             }
         };
         let preview = {
-            let session = session.clone();
+            let session = session;
             move |view: PageVersion| session.act(CodingAction::Previewed(view))
         };
 
@@ -222,7 +222,7 @@ impl RenderOnce for Application12 {
                                     AppHeader::new(state.clone())
                                         .can_replay(can_replay)
                                         .on_replay({
-                                            let session = session.clone();
+                                            let session = session;
                                             move |_| session.restart()
                                         })
                                         .on_open_work(open_sheet),
@@ -271,7 +271,7 @@ impl RenderOnce for Application12 {
                                                                 .can_send(can_send)
                                                                 .is_send_pressed(is_send_pressed)
                                                                 .on_draft_change({
-                                                                    let session = session.clone();
+                                                                    let session = session;
                                                                     move |text: String| {
                                                                         session.act(
                                                                             CodingAction::Typed(

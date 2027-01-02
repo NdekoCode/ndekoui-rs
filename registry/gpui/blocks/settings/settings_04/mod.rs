@@ -208,7 +208,7 @@ impl RenderOnce for Settings04 {
         );
 
         let open_create = {
-            let session = session.clone();
+            let session = session;
             move |_: ClickEvent| {
                 session.act(KeysAction::CreateOpened);
                 focus_later(KEY_NAME);
@@ -216,7 +216,7 @@ impl RenderOnce for Settings04 {
         };
 
         let close_create = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 let is_editing = session.state().status == CreateStatus::Editing;
                 if !is_editing {
@@ -228,7 +228,7 @@ impl RenderOnce for Settings04 {
         };
 
         let reveal_created = {
-            let session = session.clone();
+            let session = session;
             move || {
                 session.act(KeysAction::KeyCreated);
                 focus_later(SECRET_COPY);
@@ -236,8 +236,8 @@ impl RenderOnce for Settings04 {
         };
 
         let submit = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |_: ()| {
                 let current = session.state();
                 let after = reducer(&current, &KeysAction::CreateSubmitted);
@@ -251,14 +251,14 @@ impl RenderOnce for Settings04 {
         };
 
         let copy = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 let current = session.state();
                 let Some(value) = secret_value_of(&current) else {
                     return;
                 };
                 spawn({
-                    let session = session.clone();
+                    let session = session;
                     async move {
                         let has_written = write_text(value).await;
                         if !has_written {
@@ -272,7 +272,7 @@ impl RenderOnce for Settings04 {
         };
 
         let hide = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 let current = session.state();
                 let key_id = secret_key_id_of(&current);
@@ -285,12 +285,12 @@ impl RenderOnce for Settings04 {
         };
 
         let toggle = {
-            let session = session.clone();
+            let session = session;
             move |id: String| session.act(KeysAction::RowToggled { id })
         };
 
         let revoke = {
-            let session = session.clone();
+            let session = session;
             move |id: String| {
                 let current = session.state();
                 let target = focus_after_revoke_of(&current.keys, &id);
@@ -300,7 +300,7 @@ impl RenderOnce for Settings04 {
         };
 
         let replay = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 timeouts.clear_all();
                 session.restart();

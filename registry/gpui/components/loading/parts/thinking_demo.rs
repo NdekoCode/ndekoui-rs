@@ -109,13 +109,13 @@ impl RenderOnce for ThinkingDemo {
         let mut autoplay_steps = Vec::new();
         for index in 1..steps.len() {
             let next_label = AutoplayStep::new(LABEL_HOLD_MS, {
-                let step_index = step_index.clone();
+                let step_index = step_index;
                 move || step_index.set(index)
             });
             autoplay_steps.push(next_label);
         }
         let finish = AutoplayStep::new(LABEL_HOLD_MS, {
-            let is_done = is_done.clone();
+            let is_done = is_done;
             move || is_done.set(true)
         });
         autoplay_steps.push(finish);
@@ -124,8 +124,8 @@ impl RenderOnce for ThinkingDemo {
             cx,
             autoplay_steps,
             AutoplayOptions::new().loop_after(DONE_HOLD_MS).on_reset({
-                let is_done = is_done.clone();
-                let step_index = step_index.clone();
+                let is_done = is_done;
+                let step_index = step_index;
                 move || {
                     step_index.set(0);
                     is_done.set(false);
@@ -134,8 +134,8 @@ impl RenderOnce for ThinkingDemo {
         );
         let kept = use_kept_height(window, cx);
         let choose = {
-            let is_done = is_done.clone();
-            let step_index = step_index.clone();
+            let is_done = is_done;
+            let step_index = step_index;
             move |phase: String| {
                 let is_done_chosen = phase == DONE;
                 if is_done_chosen {

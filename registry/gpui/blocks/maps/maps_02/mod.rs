@@ -253,7 +253,7 @@ impl RenderOnce for Maps02 {
                                 ReplayButton::new()
                                     .is_shown(can_replay)
                                     .on_replay({
-                                        let session = session.clone();
+                                        let session = session;
                                         move |_| session.restart()
                                     })
                                     .label("Replay the map"),
@@ -302,11 +302,11 @@ impl RenderOnce for Maps02 {
                                     })
                                     .is_active(is_on_screen)
                                     .on_toggle({
-                                        let session = session.clone();
+                                        let session = session;
                                         move |id: RegionId| session.act(MapAction::Toggled { id })
                                     })
                                     .on_clear({
-                                        let session = session.clone();
+                                        let session = session;
                                         move |_| session.act(MapAction::Cleared)
                                     }),
                             ),

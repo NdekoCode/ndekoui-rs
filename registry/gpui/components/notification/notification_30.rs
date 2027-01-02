@@ -165,11 +165,11 @@ fn use_save_state(window: &mut Window, cx: &mut App) -> (SaveState, impl Fn() + 
     let state = use_signal(window, cx, || SaveState::Idle);
     let timer = use_hook(window, cx, || CopyValue::new(None::<Task>));
     use_drop(window, cx, {
-        let timer = timer.clone();
+        let timer = timer;
         move || stop(timer)
     });
     let save = {
-        let state = state.clone();
+        let state = state;
         move || {
             stop(timer);
             state.set(SaveState::Saving);
@@ -290,7 +290,7 @@ impl RenderOnce for Notification30 {
         let save_label = save_label_of(save_state);
         let swap_key = is_saving.to_string();
         let toggle = {
-            let enabled = enabled.clone();
+            let enabled = enabled;
             move |(kind, is_enabled): (NotificationKind, bool)| {
                 let next = with_kind(*enabled.peek(), kind, is_enabled);
                 enabled.set(next);

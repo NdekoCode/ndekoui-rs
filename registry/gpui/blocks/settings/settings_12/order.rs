@@ -190,7 +190,7 @@ impl RenderOnce for OrderForm {
                                 Segment::new("yearly", "Yearly, 20% less"),
                             ])
                             .on_value_change({
-                                let billing = billing.clone();
+                                let billing = billing;
                                 move |id: String| {
                                     billing.write().draft.is_yearly = id == "yearly";
                                 }
@@ -203,7 +203,7 @@ impl RenderOnce for OrderForm {
                     .value(draft.plan.label())
                     .aria_label("Plan")
                     .on_value_change({
-                        let billing = billing.clone();
+                        let billing = billing;
                         move |label: String| {
                             if let Some(plan) = Plan::named(&label) {
                                 billing.write().draft.plan = plan;
@@ -253,7 +253,7 @@ impl RenderOnce for OrderForm {
                                     .disabled(!can_remove)
                                     .aria_label("Remove a seat")
                                     .on_click({
-                                        let billing = billing.clone();
+                                        let billing = billing;
                                         move |_| billing.write().remove_seat()
                                     })
                                     .child(MinusIcon::new()),
@@ -400,7 +400,7 @@ impl RenderOnce for Summary {
                                         .disabled(is_paying)
                                         .aria_busy(is_paying)
                                         .on_click({
-                                            let billing = billing.clone();
+                                            let billing = billing;
                                             move |_| billing.write().pay()
                                         })
                                         .child(pay_label),

@@ -60,8 +60,8 @@ pub fn use_code_check(
     let error = use_signal(window, cx, || None::<String>);
     let checking = use_signal(window, cx, || None::<String>);
     let finish = {
-        let checking = checking.clone();
-        let error = error.clone();
+        let checking = checking;
+        let error = error;
         move || {
             let typed = checking.peek().clone();
             checking.set(None);
@@ -77,7 +77,7 @@ pub fn use_code_check(
         window,
         cx,
         {
-            let checking = checking.clone();
+            let checking = checking;
             move || checking.read().is_some()
         },
         CHECK_MS,
@@ -138,7 +138,7 @@ impl RenderOnce for CodeCheckField {
             .read_only(check.is_checking())
             .auto_focus(auto_focus)
             .on_value_change({
-                let check = check.clone();
+                let check = check;
                 move |text: String| check.change(text)
             })
             .on_value_complete(move |text: String| check.complete(text))

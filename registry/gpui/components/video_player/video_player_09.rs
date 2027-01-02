@@ -106,11 +106,11 @@ impl RenderOnce for VideoPlayer09 {
         let options = MediaOptions::simulated(RECORDED).starting_at(start);
         let player = use_media_player(window, cx, options);
         use_effect(window, cx, {
-            let player = player.clone();
+            let player = player;
             move || {
                 start_interval(
                     {
-                        let player = player.clone();
+                        let player = player;
                         move || extend_broadcast(player)
                     },
                     TICK_MS,
@@ -191,7 +191,7 @@ impl RenderOnce for VideoPlayer09 {
                                             .variant(ButtonVariant::Secondary)
                                             .size(ButtonSize::Sm)
                                             .on_click({
-                                                let player = player.clone();
+                                                let player = player;
                                                 move |_| go_live(player)
                                             })
                                             .child("Go back to live"),

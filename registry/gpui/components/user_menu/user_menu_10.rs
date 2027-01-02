@@ -113,7 +113,7 @@ impl RenderOnce for UserMenu10 {
                             Button::new()
                                 .variant(ButtonVariant::Outline)
                                 .on_click({
-                                    let is_signed_in = is_signed_in.clone();
+                                    let is_signed_in = is_signed_in;
                                     move |_| is_signed_in.set(true)
                                 })
                                 .child(LogInIcon::new())
@@ -125,7 +125,7 @@ impl RenderOnce for UserMenu10 {
                 AlertDialog::new()
                     .open(is_asking())
                     .on_open_change({
-                        let is_asking = is_asking.clone();
+                        let is_asking = is_asking;
                         move |next: bool| is_asking.set(next)
                     })
                     .child(

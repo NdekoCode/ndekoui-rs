@@ -190,7 +190,7 @@ impl ScrollText {
 
     fn progress(&self, window: &mut Window, cx: &mut App) -> (ScrollThrough, f64) {
         let should_reduce_motion = prefers_reduced_motion(cx);
-        let container = use_page_scroll(window, cx, self.container_ref.clone());
+        let container = use_page_scroll(window, cx, self.container_ref);
         let through = use_scroll_through(window, cx, container, self.offset);
         let mut progress = through.progress();
         if should_reduce_motion {

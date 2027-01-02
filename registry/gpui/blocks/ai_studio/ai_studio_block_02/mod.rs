@@ -173,7 +173,7 @@ impl RenderOnce for FailingCase {
                     ]))
                     .aria_expanded(is_open)
                     .on_click({
-                        let case = case.clone();
+                        let case = case;
                         move |_| on_toggle.call(case)
                     })
                     .child(
@@ -330,7 +330,7 @@ impl RenderOnce for AiStudioBlock02 {
                                     .hint("Choose a run to read it.")
                                     .child(Trend::new().topic(name.clone()).open(current).on_open(
                                         {
-                                            let run = run.clone();
+                                            let run = run;
                                             move |next: usize| run.set(next)
                                         },
                                     )),
@@ -441,7 +441,7 @@ impl RenderOnce for AiStudioBlock02 {
                                             .run(current)
                                             .is_open(open_case() == Some(case))
                                             .on_toggle({
-                                                let open_case = open_case.clone();
+                                                let open_case = open_case;
                                                 move |picked: usize| {
                                                     let is_same = open_case() == Some(picked);
                                                     let next = (!is_same).then_some(picked);

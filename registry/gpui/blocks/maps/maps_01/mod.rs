@@ -85,7 +85,7 @@ impl RenderOnce for HandoffLine {
                         MeshTile::new()
                             .look(Look::new().mr_1p5())
                             .seed(agent.name)
-                            .color(color.clone())
+                            .color(color)
                             .size(MeshTileSize::Sm),
                     )
                     .child(
@@ -141,16 +141,16 @@ impl RenderOnce for Maps01 {
         let facing_line = facing_line_of(&state.facing);
         let globe_label = format!("Globe of agent activity, {facing_line}");
         let pick = {
-            let released_id = released_id.clone();
-            let session = session.clone();
+            let released_id = released_id;
+            let session = session;
             move |id: RegionId| {
                 released_id.set(None);
                 session.act(ActivityAction::Selected { id });
             }
         };
         let let_go_on_arrows = {
-            let released_id = released_id.clone();
-            let selected_id = selected_id.clone();
+            let released_id = released_id;
+            let selected_id = selected_id;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
                 if is_arrow_key(&key) {
@@ -159,8 +159,8 @@ impl RenderOnce for Maps01 {
             }
         };
         let replay = {
-            let released_id = released_id.clone();
-            let session = session.clone();
+            let released_id = released_id;
+            let session = session;
             move |_: ()| {
                 released_id.set(None);
                 session.restart();
@@ -277,7 +277,7 @@ impl RenderOnce for Maps01 {
                                                     }),
                                             )
                                             .on_pointer_down({
-                                                let selected_id = selected_id.clone();
+                                                let selected_id = selected_id;
                                                 move |_| let_go(released_id, selected_id)
                                             })
                                             .on_key_down(let_go_on_arrows)

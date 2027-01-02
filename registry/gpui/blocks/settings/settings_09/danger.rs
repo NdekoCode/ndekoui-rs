@@ -77,7 +77,7 @@ impl RenderOnce for TransferDialog {
         Dialog::new()
             .open(is_open)
             .on_open_change({
-                let organization = organization.clone();
+                let organization = organization;
                 move |next: bool| {
                     if !next {
                         organization.write().stop_asking();
@@ -107,7 +107,7 @@ impl RenderOnce for TransferDialog {
                                     .aria_pressed(heir == Some(name))
                                     .on_click({
                                         let name = name;
-                                        let organization = organization.clone();
+                                        let organization = organization;
                                         move |_| organization.write().heir = Some(name)
                                     })
                                     .child(Avatar::new().look(Look::new().size_8()).seed(name))
@@ -150,7 +150,7 @@ impl RenderOnce for TransferDialog {
                                 Button::new()
                                     .variant(ButtonVariant::Ghost)
                                     .on_click({
-                                        let organization = organization.clone();
+                                        let organization = organization;
                                         move |_| organization.write().stop_asking()
                                     })
                                     .child("Cancel"),
@@ -195,7 +195,7 @@ impl RenderOnce for DeleteDialog {
         AlertDialog::new()
             .open(is_open)
             .on_open_change({
-                let organization = organization.clone();
+                let organization = organization;
                 move |next: bool| {
                     if !next {
                         organization.write().stop_asking();
@@ -224,7 +224,7 @@ impl RenderOnce for DeleteDialog {
                             .placeholder(name)
                             .value(typed)
                             .on_value_change({
-                                let organization = organization.clone();
+                                let organization = organization;
                                 move |text: String| organization.write().typed = text
                             }),
                     )
@@ -315,7 +315,7 @@ impl RenderOnce for DangerZone {
                             .variant(ButtonVariant::Outline)
                             .disabled(is_deleting)
                             .on_click({
-                                let organization = organization.clone();
+                                let organization = organization;
                                 move |_| organization.write().ask(Danger::Transfer)
                             })
                             .child(ArrowLeftRightIcon::new())
@@ -358,7 +358,7 @@ impl RenderOnce for DangerZone {
                             .variant(ButtonVariant::Outline)
                             .disabled(is_deleting)
                             .on_click({
-                                let organization = organization.clone();
+                                let organization = organization;
                                 move |_| organization.write().ask(Danger::Delete)
                             })
                             .child(Trash2Icon::new())

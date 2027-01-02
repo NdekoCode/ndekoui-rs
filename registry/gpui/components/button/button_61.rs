@@ -186,15 +186,15 @@ impl RenderOnce for Button61 {
         });
         let label_rows = label_swap.rows();
         use_cleanup_effect(window, cx, {
-            let progress = progress.clone();
-            let status = status.clone();
+            let progress = progress;
+            let status = status;
             move || {
                 let is_downloading = status() == DownloadStatus::Downloading;
                 if !is_downloading {
                     return;
                 }
                 let step = {
-                    let progress = progress.clone();
+                    let progress = progress;
                     move || {
                         let current = *progress.peek();
                         let next = next_progress_of(current);
@@ -206,8 +206,8 @@ impl RenderOnce for Button61 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let progress = progress.clone();
-            let status = status.clone();
+            let progress = progress;
+            let status = status;
             move || {
                 let is_downloading = status() == DownloadStatus::Downloading;
                 let is_at_end = progress() == COMPLETE;
@@ -219,7 +219,7 @@ impl RenderOnce for Button61 {
                 }
                 let timeout = start_timeout(
                     {
-                        let status = status.clone();
+                        let status = status;
                         move || status.set(DownloadStatus::Done)
                     },
                     SETTLE_MS,
@@ -228,16 +228,16 @@ impl RenderOnce for Button61 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let progress = progress.clone();
-            let status = status.clone();
+            let progress = progress;
+            let status = status;
             move || {
                 let is_done = status() == DownloadStatus::Done;
                 if !is_done {
                     return;
                 }
                 let reset = {
-                    let progress = progress.clone();
-                    let status = status.clone();
+                    let progress = progress;
+                    let status = status;
                     move || {
                         progress.set(0);
                         status.set(DownloadStatus::Idle);

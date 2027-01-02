@@ -448,7 +448,7 @@ impl RenderRoots for AskedStep {
                             .placeholder(sample)
                             .value(values[index].clone())
                             .on_value_change({
-                                let index = index.clone();
+                                let index = index;
                                 let on_change = on_change.clone();
                                 move |value: String| on_change.call((index, value))
                             }),
@@ -536,12 +536,12 @@ impl RenderOnce for AuthKit38 {
         let is_running = test() == Test::Running;
 
         let forward = {
-            let problems = problems.clone();
-            let protocol = protocol.clone();
-            let step = step.clone();
-            let test = test.clone();
-            let timeouts = timeouts.clone();
-            let values = values.clone();
+            let problems = problems;
+            let protocol = protocol;
+            let step = step;
+            let test = test;
+            let timeouts = timeouts;
+            let values = values;
             move |_: FormEvent| {
                 prevent_default();
                 let position = *step.peek();
@@ -565,7 +565,7 @@ impl RenderOnce for AuthKit38 {
                 test.set(Test::Running);
                 timeouts.schedule(
                     {
-                        let test = test.clone();
+                        let test = test;
                         move || test.set(Test::Passed)
                     },
                     TEST_MS,
@@ -573,8 +573,8 @@ impl RenderOnce for AuthKit38 {
             }
         };
         let back = {
-            let step = step.clone();
-            let test = test.clone();
+            let step = step;
+            let test = test;
             move |_: ClickEvent| {
                 timeouts.clear_all();
                 test.set(Test::Untested);
@@ -583,21 +583,21 @@ impl RenderOnce for AuthKit38 {
             }
         };
         let turn_off = {
-            let test = test.clone();
+            let test = test;
             move |_: ClickEvent| {
                 test.set(Test::Untested);
                 step.set(1);
             }
         };
         let content = Drawing::new({
-            let current = current.clone();
-            let test = test.clone();
+            let current = current;
+            let test = test;
             move || match current {
                 1 => ProtocolStep::new(protocol())
                     .on_pick({
-                        let problems = problems.clone();
-                        let protocol = protocol.clone();
-                        let values = values.clone();
+                        let problems = problems;
+                        let protocol = protocol;
+                        let values = values;
                         move |picked: Protocol| {
                             protocol.set(picked);
                             values.set(empty_values());
@@ -608,8 +608,8 @@ impl RenderOnce for AuthKit38 {
                 2 => GivenStep::new(protocol()).into_any_element(),
                 3 => AskedStep::new(protocol(), values(), problems())
                     .on_change({
-                        let problems = problems.clone();
-                        let values = values.clone();
+                        let problems = problems;
+                        let values = values;
                         move |(index, value): (usize, String)| {
                             values.write()[index] = value;
                             problems.write()[index] = None;

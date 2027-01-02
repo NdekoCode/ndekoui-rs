@@ -76,13 +76,13 @@ impl RenderOnce for Auth16 {
         let is_approving = use_signal(window, cx, || false);
 
         use_hook(window, cx, {
-            let seconds = seconds.clone();
+            let seconds = seconds;
             move || seconds.set(CODE_SECONDS)
         });
 
         use_effect(window, cx, {
-            let screen = screen.clone();
-            let seconds = seconds.clone();
+            let screen = screen;
+            let seconds = seconds;
             move || {
                 let is_over = seconds() == 0;
                 let was_waiting = *screen.peek() == Screen::Waiting;
@@ -93,9 +93,9 @@ impl RenderOnce for Auth16 {
         });
 
         use_delay(window, cx, is_approving, APPROVE_MS, {
-            let is_approving = is_approving.clone();
-            let screen = screen.clone();
-            let step = step.clone();
+            let is_approving = is_approving;
+            let screen = screen;
+            let step = step;
             move || {
                 is_approving.set(false);
                 screen.set(Screen::SignedIn);
@@ -104,13 +104,13 @@ impl RenderOnce for Auth16 {
         });
 
         let new_code = {
-            let code = code.clone();
-            let code_error = code_error.clone();
-            let is_approving = is_approving.clone();
-            let screen = screen.clone();
-            let seconds = seconds.clone();
-            let step = step.clone();
-            let turn = turn.clone();
+            let code = code;
+            let code_error = code_error;
+            let is_approving = is_approving;
+            let screen = screen;
+            let seconds = seconds;
+            let step = step;
+            let turn = turn;
             move || {
                 *turn.write() += 1;
                 seconds.set(CODE_SECONDS);
@@ -123,12 +123,12 @@ impl RenderOnce for Auth16 {
         };
 
         let check = {
-            let code = code.clone();
-            let code_error = code_error.clone();
-            let has_moved = has_moved.clone();
-            let screen = screen.clone();
-            let step = step.clone();
-            let turn = turn.clone();
+            let code = code;
+            let code_error = code_error;
+            let has_moved = has_moved;
+            let screen = screen;
+            let step = step;
+            let turn = turn;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = code_problem_of(&code.peek(), *turn.peek(), *screen.peek());
@@ -144,8 +144,8 @@ impl RenderOnce for Auth16 {
         };
 
         let refuse = {
-            let screen = screen.clone();
-            let step = step.clone();
+            let screen = screen;
+            let step = step;
             move |_| {
                 screen.set(Screen::Denied);
                 step.set(FINISHED);
@@ -158,9 +158,9 @@ impl RenderOnce for Auth16 {
         let takes_focus = *has_moved.peek();
 
         let shown_step = Drawing::new({
-            let current = current.clone();
-            let new_code = new_code.clone();
-            let step = step.clone();
+            let current = current;
+            let new_code = new_code;
+            let step = step;
             move || {
                 match step() {
                 TYPE_CODE => {
@@ -173,7 +173,7 @@ impl RenderOnce for Auth16 {
                         )
                         .child(
                             control::form(
-                                check.clone(),
+                                check,
                                 div()
                                     .look(Look::new().flex().flex_col().gap_4())
                                     .child(
@@ -267,7 +267,7 @@ impl RenderOnce for Auth16 {
                                     .child(
                                         control::form(
                                             {
-                                                let is_approving = is_approving.clone();
+                                                let is_approving = is_approving;
                                                 move |_: FormEvent| {
                                                     prevent_default();
                                                     is_approving.set(true);
@@ -288,7 +288,7 @@ impl RenderOnce for Auth16 {
                                                         .variant(ButtonVariant::Outline)
                                                         .size(ButtonSize::Lg)
                                                         .disabled(is_approving())
-                                                        .on_click(refuse.clone())
+                                                        .on_click(refuse)
                                                         .child("Refuse"),
                                                 ),
                                         ),
@@ -312,7 +312,7 @@ impl RenderOnce for Auth16 {
                                         .variant(ButtonVariant::Outline)
                                         .size(ButtonSize::Lg)
                                         .on_click({
-                                            let new_code = new_code.clone();
+                                            let new_code = new_code;
                                             move |_| new_code()
                                         })
                                         .child("Get a new code"),
@@ -334,7 +334,7 @@ impl RenderOnce for Auth16 {
                                 .variant(ButtonVariant::Outline)
                                 .size(ButtonSize::Lg)
                                 .on_click({
-                                    let new_code = new_code.clone();
+                                    let new_code = new_code;
                                     move |_| new_code()
                                 })
                                 .child("Link again"),

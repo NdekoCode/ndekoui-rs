@@ -131,16 +131,16 @@ impl RenderOnce for Application05 {
         let panes = panes_of(&conversations.read(), &current_id);
 
         let open_conversation = use_callback(window, cx, {
-            let active_id = active_id.clone();
-            let is_navigation_open = is_navigation_open.clone();
+            let active_id = active_id;
+            let is_navigation_open = is_navigation_open;
             move |conversation_id: String| {
                 active_id.set(conversation_id);
                 is_navigation_open.set(false);
             }
         });
         let start_new_chat = use_callback(window, cx, {
-            let conversations = conversations.clone();
-            let is_navigation_open = is_navigation_open.clone();
+            let conversations = conversations;
+            let is_navigation_open = is_navigation_open;
             move |()| {
                 is_navigation_open.set(false);
                 let open_draft = open_draft_id_of(&conversations.peek());
@@ -166,7 +166,7 @@ impl RenderOnce for Application05 {
             },
         );
         let open_navigation = use_callback(window, cx, {
-            let is_navigation_open = is_navigation_open.clone();
+            let is_navigation_open = is_navigation_open;
             move |()| is_navigation_open.set(true)
         });
 

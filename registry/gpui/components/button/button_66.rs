@@ -169,7 +169,7 @@ fn demo_steps(forced: Signal<Option<Forced>>) -> Vec<AutoplayStep> {
                 pose: beat.pose,
             };
             AutoplayStep::new(beat.after, {
-                let forced = forced.clone();
+                let forced = forced;
                 move || {
                     let forced = forced;
                     forced.set(Some(next));
@@ -205,7 +205,7 @@ impl RenderOnce for Button66 {
             AutoplayOptions::new()
                 .loop_after(LOOP_AFTER_MS)
                 .on_reset({
-                    let forced = forced.clone();
+                    let forced = forced;
                     move || forced.set(None)
                 })
                 .enabled(!hover.is_hovered()),
@@ -214,7 +214,7 @@ impl RenderOnce for Button66 {
         html::tag()
             .look(Look::new().container().w_full().max_w(rems(34.0)))
             .on_pointer_enter({
-                let hover = hover.clone();
+                let hover = hover;
                 move |event| hover.starts(event)
             })
             .on_pointer_leave(move |_| hover.ends())
@@ -294,35 +294,35 @@ impl RenderOnce for LivingButton {
         let follows_label = icon == LivingIconName::Arrow;
         html::tag()
             .on_pointer_enter({
-                let handlers = handlers.clone();
+                let handlers = handlers;
                 move |event| handlers.hover_starts(event)
             })
             .on_pointer_leave({
-                let handlers = handlers.clone();
+                let handlers = handlers;
                 move |_| handlers.hover_ends()
             })
             .on_pointer_down({
-                let handlers = handlers.clone();
+                let handlers = handlers;
                 move |_| handlers.pointer_presses()
             })
             .on_pointer_up({
-                let handlers = handlers.clone();
+                let handlers = handlers;
                 move |_| handlers.pointer_releases()
             })
             .on_pointer_cancel({
-                let handlers = handlers.clone();
+                let handlers = handlers;
                 move |_| handlers.pointer_releases()
             })
             .on_focus_in({
-                let handlers = handlers.clone();
+                let handlers = handlers;
                 move |_| handlers.focus_starts()
             })
             .on_focus_out({
-                let handlers = handlers.clone();
+                let handlers = handlers;
                 move |_| handlers.focus_ends()
             })
             .on_key_down({
-                let handlers = handlers.clone();
+                let handlers = handlers;
                 move |event| handlers.key_presses(event)
             })
             .on_key_up(move |event| handlers.key_releases(event))

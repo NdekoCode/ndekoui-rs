@@ -199,12 +199,12 @@ impl RenderOnce for MenuLayer {
                             .aria_selected(position == current)
                             .data("highlighted", position == current)
                             .on_mouse_enter({
-                                let index = index.clone();
+                                let index = index;
                                 move |_| index.set(position)
                             })
                             .on_mouse_down({
-                                let kind = kind.clone();
-                                let menu = menu.clone();
+                                let kind = kind;
+                                let menu = menu;
                                 move |_| {
                                     prevent_default();
                                     menu.pick(kind);
@@ -280,7 +280,7 @@ impl RenderOnce for Editor02 {
                 BlockRows::new(editor)
                     .label("Page text")
                     .on_key({
-                        let menu = menu.clone();
+                        let menu = menu;
                         move |event: KeyDownEvent| menu.press_key(&event)
                     })
                     .layer(move || MenuLayer::new(menu).into_any_element()),

@@ -185,7 +185,7 @@ impl RenderOnce for BulkBar {
         let is_assign_pressed = pressed == Some("assign");
         let assign_look = pressed_quiet_of(is_assign_pressed);
         let leave_owners_on_escape = {
-            let is_picking_owner = is_picking_owner.clone();
+            let is_picking_owner = is_picking_owner;
             let on_hide_owners = on_hide_owners.clone();
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;
@@ -254,7 +254,7 @@ impl RenderOnce for BulkBar {
                                                     .aria_label(format!("Assign to {}", owner.name))
                                                     .on_click({
                                                         let on_assign = on_assign.clone();
-                                                        let owner = owner.clone();
+                                                        let owner = *owner;
                                                         move |_| on_assign.call(owner.id)
                                                     })
                                                     .child(

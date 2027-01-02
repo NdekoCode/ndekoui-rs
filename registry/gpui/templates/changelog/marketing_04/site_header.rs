@@ -29,7 +29,7 @@ impl RenderOnce for SiteHeader {
         let open = is_open();
         let is_open_2 = is_open();
         let close_menu = {
-            let is_open = is_open.clone();
+            let is_open = is_open;
             move |_| is_open.set(false)
         };
         div()

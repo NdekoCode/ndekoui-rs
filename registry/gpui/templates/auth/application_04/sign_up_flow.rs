@@ -128,19 +128,19 @@ impl RenderRoots for SignUpFlow {
         let creating = is_creating();
 
         use_cleanup_effect(window, cx, {
-            let has_moved = has_moved.clone();
-            let is_creating = is_creating.clone();
-            let password = password.clone();
-            let step = step.clone();
+            let has_moved = has_moved;
+            let is_creating = is_creating;
+            let password = password;
+            let step = step;
             move || {
                 if !is_creating() {
                     return;
                 }
                 let create = {
-                    let has_moved = has_moved.clone();
-                    let is_creating = is_creating.clone();
-                    let password = password.clone();
-                    let step = step.clone();
+                    let has_moved = has_moved;
+                    let is_creating = is_creating;
+                    let password = password;
+                    let step = step;
                     move || {
                         is_creating.set(false);
                         password.set(String::new());
@@ -154,31 +154,31 @@ impl RenderRoots for SignUpFlow {
         });
 
         let change_name = {
-            let name = name.clone();
-            let name_error = name_error.clone();
+            let name = name;
+            let name_error = name_error;
             move |value: String| {
                 name.set(value);
                 name_error.set(None);
             }
         };
         let change_email = {
-            let email = email.clone();
-            let email_error = email_error.clone();
+            let email = email;
+            let email_error = email_error;
             move |value: String| {
                 email.set(value);
                 email_error.set(None);
             }
         };
         let change_password = {
-            let password_error = password_error.clone();
+            let password_error = password_error;
             move |value: String| {
                 password.set(value);
                 password_error.set(None);
             }
         };
         let mount_name = {
-            let has_moved = has_moved.clone();
-            let name_node = name_node.clone();
+            let has_moved = has_moved;
+            let name_node = name_node;
             move |event: FocusHandle| {
                 let node = event;
                 name_node.set(Some(node.clone()));
@@ -188,14 +188,14 @@ impl RenderRoots for SignUpFlow {
             }
         };
         let mount_email = {
-            let email_node = email_node.clone();
+            let email_node = email_node;
             move |event: FocusHandle| email_node.set(Some(event))
         };
         let submit = {
-            let email_error = email_error.clone();
-            let name_error = name_error.clone();
-            let password_error = password_error.clone();
-            let password_node = password_node.clone();
+            let email_error = email_error;
+            let name_error = name_error;
+            let password_error = password_error;
+            let password_node = password_node;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_creating.peek() {
@@ -231,7 +231,7 @@ impl RenderRoots for SignUpFlow {
         };
 
         let shown_step = Drawing::new({
-            let current_step = current_step.clone();
+            let current_step = current_step;
             move || {
                 match current_step {
                 Step::Form => {
@@ -250,7 +250,7 @@ impl RenderRoots for SignUpFlow {
                         )
                         .child(
                             control::form(
-                                submit.clone(),
+                                submit,
                                 div()
                                     .look(Look::new().flex().flex_col().gap_5())
                                     .child(
@@ -267,8 +267,8 @@ impl RenderRoots for SignUpFlow {
                                                     .placeholder("Amara Okafor")
                                                     .readonly(creating)
                                                     .value(typed_name.clone())
-                                                    .on_value_change(change_name.clone())
-                                                    .on_mounted(mount_name.clone()),
+                                                    .on_value_change(change_name)
+                                                    .on_mounted(mount_name),
                                             )
                                             .child(
                                                 ErrorPresence::new()
@@ -293,8 +293,8 @@ impl RenderRoots for SignUpFlow {
                                                     .placeholder(EMAIL_PLACEHOLDER)
                                                     .readonly(creating)
                                                     .value(typed_email.clone())
-                                                    .on_value_change(change_email.clone())
-                                                    .on_mounted(mount_email.clone()),
+                                                    .on_value_change(change_email)
+                                                    .on_mounted(mount_email),
                                             )
                                             .child(
                                                 ErrorPresence::new()
@@ -314,7 +314,7 @@ impl RenderRoots for SignUpFlow {
                                                 |parent, error| parent.error(error),
                                             )
                                             .read_only(creating)
-                                            .on_value_change(change_password.clone())
+                                            .on_value_change(change_password)
                                             .child(PasswordRules::new(rules.clone())),
                                     )
                                     .child(
@@ -420,7 +420,7 @@ impl RenderRoots for SignUpFlow {
                                     Button::new()
                                         .variant(ButtonVariant::Outline)
                                         .size(ButtonSize::Lg)
-                                        .on_click(switch_email.clone())
+                                        .on_click(switch_email)
                                         .child("Use another email"),
                                 ),
                         )

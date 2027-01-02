@@ -34,7 +34,7 @@ impl RenderOnce for Input50 {
                     .id(cvc_id)
                     .when_some(payment.cvc(), |parent, value| parent.value(value))
                     .on_input({
-                        let payment = payment.clone();
+                        let payment = payment;
                         move |event| payment.change_cvc(event)
                     })
                     .on_key_down(move |event| payment.leave_cvc(event))

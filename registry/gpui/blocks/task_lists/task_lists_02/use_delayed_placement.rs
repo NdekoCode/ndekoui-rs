@@ -36,7 +36,7 @@ impl DelayedPlacement {
         }
         let timer = start_timeout(
             {
-                let number = number.clone();
+                let number = number;
                 move || self.release(number)
             },
             MOVE_DELAY_MS,

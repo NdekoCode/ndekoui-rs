@@ -115,7 +115,7 @@ impl RenderOnce for AccountRow {
                                 .variant(ButtonVariant::Outline)
                                 .size(ButtonSize::Sm)
                                 .on_click({
-                                    let hub = hub.clone();
+                                    let hub = hub;
                                     let name = name;
                                     move |_| hub.write().ask(name)
                                 })
@@ -129,7 +129,7 @@ impl RenderOnce for AccountRow {
                             .aria_expanded(is_open)
                             .aria_label(format!("{} {name}", detail_label_of(is_open)))
                             .on_click({
-                                let hub = hub.clone();
+                                let hub = hub;
                                 let name = name;
                                 move |_| hub.write().toggle_open(name)
                             })

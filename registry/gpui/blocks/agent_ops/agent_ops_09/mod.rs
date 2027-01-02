@@ -263,7 +263,7 @@ impl RenderOnce for AgentOps09 {
         let swap_look = pressed_quiet_of(is_swap_pressed);
         let csv_rows = csv_rows_of(&table);
         let act_on_chip = use_callback(window, cx, {
-            let session = session.clone();
+            let session = session;
             move |action: PivotAction| {
                 let moved = moved_field_of(&action);
                 session.act(action);
@@ -283,14 +283,14 @@ impl RenderOnce for AgentOps09 {
             on_action: act_on_chip,
         };
         let start_drag = {
-            let dragged_field = dragged_field.clone();
+            let dragged_field = dragged_field;
             move |event: DragEvent| {
                 let field = field_of_drag_id(&event.active);
                 dragged_field.set(field);
             }
         };
         let drag_over = {
-            let session = session.clone();
+            let session = session;
             move |event: DragEvent| {
                 let field = field_of_drag_id(&event.active);
                 let well = well_over(&event);
@@ -299,8 +299,8 @@ impl RenderOnce for AgentOps09 {
             }
         };
         let end_drag = {
-            let dragged_field = dragged_field.clone();
-            let session = session.clone();
+            let dragged_field = dragged_field;
+            let session = session;
             move |event: DragEvent| {
                 let field = field_of_drag_id(&event.active);
                 let well = well_over(&event);
@@ -318,15 +318,15 @@ impl RenderOnce for AgentOps09 {
             }
         };
         let cancel_drag = {
-            let dragged_field = dragged_field.clone();
-            let session = session.clone();
+            let dragged_field = dragged_field;
+            let session = session;
             move |_: DragEvent| {
                 dragged_field.set(None);
                 session.act(PivotAction::Previewed(None));
             }
         };
         let ask = {
-            let session = session.clone();
+            let session = session;
             move |_: FormEvent| {
                 prevent_default();
                 session.act(PivotAction::Asked);
@@ -337,7 +337,7 @@ impl RenderOnce for AgentOps09 {
             is_exported.set(true);
             timeouts.schedule(
                 {
-                    let is_exported = is_exported.clone();
+                    let is_exported = is_exported;
                     move || is_exported.set(false)
                 },
                 EXPORTED_FOR_MS,
@@ -419,7 +419,7 @@ impl RenderOnce for AgentOps09 {
                                         ReplayButton::new()
                                             .is_shown(can_replay)
                                             .on_replay({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.restart()
                                             })
                                             .label("Replay the pivot"),
@@ -446,7 +446,7 @@ impl RenderOnce for AgentOps09 {
                                                         .value(state.question.clone())
                                                         .aria_invalid(state.has_ask_failed)
                                                         .on_value_change({
-                                                            let session = session.clone();
+                                                            let session = session;
                                                             move |text: String| {
                                                                 session.act(PivotAction::QuestionTyped(text))
                                                             }
@@ -571,7 +571,7 @@ impl RenderOnce for AgentOps09 {
                                                                             .variant(ButtonVariant::Outline)
                                                                             .size(ButtonSize::Sm)
                                                                             .on_click({
-                                                                                let session = session.clone();
+                                                                                let session = session;
                                                                                 move |_| session.act(PivotAction::Swapped)
                                                                             })
                                                                             .child(RepeatIcon::new())
@@ -583,7 +583,7 @@ impl RenderOnce for AgentOps09 {
                                                                             .variant(ButtonVariant::Outline)
                                                                             .size(ButtonSize::Sm)
                                                                             .on_click({
-                                                                                let session = session.clone();
+                                                                                let session = session;
                                                                                 move |_| session.act(PivotAction::Cleared)
                                                                             })
                                                                             .child(XIcon::new())
@@ -618,7 +618,7 @@ impl RenderOnce for AgentOps09 {
                                                             .title(title)
                                                             .pressed(pressed)
                                                             .on_action({
-                                                                let session = session.clone();
+                                                                let session = session;
                                                                 move |action: PivotAction| session.act(action)
                                                             }),
                                                     ),

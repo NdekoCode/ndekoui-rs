@@ -209,7 +209,7 @@ impl RenderOnce for ReplyForm {
         let draft = use_signal(window, cx, String::new);
         let is_blank = draft.read().trim().is_empty();
         let send = {
-            let draft = draft.clone();
+            let draft = draft;
             move || {
                 let text = std::mem::take(&mut *draft.write());
                 if text.trim().is_empty() {
@@ -325,11 +325,11 @@ impl RenderOnce for ThreadCard {
             .data("active=true", is_active)
             .on_click({
                 let on_focus = on_focus.clone();
-                let passage = passage.clone();
+                let passage = passage;
                 move |_| on_focus.call(passage)
             })
             .on_focus_in({
-                let passage = passage.clone();
+                let passage = passage;
                 move |_| on_focus.call(passage)
             })
             .child(
@@ -499,8 +499,8 @@ impl RenderOnce for Editor05 {
             active().filter(|passage| !open.contains(passage) && !resolved.contains(passage));
         let resolved_passages = resolved.clone();
         let pick = {
-            let active = active.clone();
-            let tab = tab.clone();
+            let active = active;
+            let tab = tab;
             move |passage: usize| {
                 let is_resolved = resolved_passages.contains(&passage);
                 let next_tab = match is_resolved {
@@ -569,7 +569,7 @@ impl RenderOnce for Editor05 {
                             .value(tab())
                             .segments(thread_segments(open.len(), resolved.len()))
                             .on_value_change({
-                                let tab = tab.clone();
+                                let tab = tab;
                                 move |next| tab.set(next)
                             }),
                     )
@@ -600,7 +600,7 @@ impl RenderOnce for Editor05 {
                                         .label("Comment on this sentence")
                                         .action("Add comment")
                                         .on_send({
-                                            let threads = threads.clone();
+                                            let threads = threads;
                                             move |text: String| {
                                                 add_message(&mut threads.write(), passage, &text);
                                                 tab.set("open".to_string());
@@ -637,18 +637,18 @@ impl RenderOnce for Editor05 {
                                     .key(thread.passage)
                                     .is_active(active() == Some(thread.passage))
                                     .on_focus({
-                                        let active = active.clone();
+                                        let active = active;
                                         move |passage| active.set(Some(passage))
                                     })
                                     .on_reply({
                                         let thread = thread.clone();
-                                        let threads = threads.clone();
+                                        let threads = threads;
                                         move |text: String| {
                                             add_message(&mut threads.write(), thread.passage, &text)
                                         }
                                     })
                                     .on_resolve({
-                                        let threads = threads.clone();
+                                        let threads = threads;
                                         move |is_resolved| {
                                             resolve(
                                                 &mut threads.write(),

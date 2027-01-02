@@ -178,7 +178,7 @@ impl RenderRoots for SubscriptionsPage {
                                         .checked(item.is_active)
                                         .on_checked_change({
                                             let item = item.clone();
-                                            let ledger = ledger.clone();
+                                            let ledger = ledger;
                                             move |_: bool| {
                                                 ledger.write().toggle_subscription(item.id)
                                             }

@@ -164,7 +164,7 @@ impl RenderOnce for Transport {
                     .label("Shuffle")
                     .is_on(is_shuffled)
                     .on_press({
-                        let store = store.clone();
+                        let store = store;
                         move |_| act(store, |player| player.toggle_shuffle())
                     })
                     .child(ShuffleIcon::new()),
@@ -181,7 +181,7 @@ impl RenderOnce for Transport {
                     .size(ButtonSize::Icon)
                     .aria_label("Previous song")
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| act(store, |player| player.previous())
                     })
                     .child(SkipBackIcon::new()),
@@ -191,7 +191,7 @@ impl RenderOnce for Transport {
                     .size(ButtonSize::IconLg)
                     .aria_label(play_label_of(is_playing))
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| act(store, |player| player.toggle())
                     })
                     .child(
@@ -208,7 +208,7 @@ impl RenderOnce for Transport {
                     .size(ButtonSize::Icon)
                     .aria_label("Next song")
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| act(store, |player| player.next())
                     })
                     .child(SkipForwardIcon::new()),
@@ -259,7 +259,7 @@ impl RenderOnce for Progress {
         let elapsed = store.read().elapsed;
         let length = f64::from(track.seconds);
         let spoken = {
-            let length = length.clone();
+            let length = length;
             move |(_, value, _): (String, f64, usize)| {
                 let at = clock_of(value);
                 let end = clock_of(length);
@@ -336,7 +336,7 @@ impl RenderOnce for Volume {
         let volume = store.read().heard_volume();
         let is_silent = volume <= 0.0;
         let change = {
-            let store = store.clone();
+            let store = store;
             move |values: Vec<f64>| {
                 let Some(volume) = values.first().copied() else {
                     return;
@@ -459,8 +459,8 @@ impl RenderOnce for NowPlaying {
                             )
                             .aria_label(format!("Open {}", album.title))
                             .on_click({
-                                let album = album.clone();
-                                let store = store.clone();
+                                let album = *album;
+                                let store = store;
                                 move |_| act(store, |player| player.go(Page::Album(album.id)))
                             })
                             .child(
@@ -538,7 +538,7 @@ impl RenderOnce for NowPlaying {
                             .label("Lyrics")
                             .is_on(panel == Some(Panel::Lyrics))
                             .on_press({
-                                let store = store.clone();
+                                let store = store;
                                 move |_| act(store, |player| player.toggle_panel(Panel::Lyrics))
                             })
                             .child(CaptionsIcon::new()),
@@ -548,7 +548,7 @@ impl RenderOnce for NowPlaying {
                             .label("Queue")
                             .is_on(panel == Some(Panel::Queue))
                             .on_press({
-                                let store = store.clone();
+                                let store = store;
                                 move |_| act(store, |player| player.toggle_panel(Panel::Queue))
                             })
                             .child(PlaylistIcon::new()),

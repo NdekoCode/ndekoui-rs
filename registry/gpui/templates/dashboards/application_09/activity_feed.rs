@@ -154,12 +154,12 @@ impl RenderOnce for ActivityRow {
         let line_rows = line_list.rows();
         let has_rendered = use_hook(window, cx, || CopyValue::new(false));
         use_effect(window, cx, {
-            let has_rendered = has_rendered.clone();
+            let has_rendered = has_rendered;
             move || has_rendered.set(true)
         });
         let starts_at_rest = !has_rendered.cloned();
         let mark_glyph = Drawing::new({
-            let mark = mark.clone();
+            let mark = mark;
             move || mark_glyph_of(mark, starts_at_rest)
         });
         div()

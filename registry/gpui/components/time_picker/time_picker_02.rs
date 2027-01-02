@@ -269,7 +269,7 @@ impl RenderOnce for TimePicker02 {
                                     .min(DAY_START)
                                     .max(DAY_END - 30)
                                     .on_value_change({
-                                        let start = start.clone();
+                                        let start = start;
                                         move |next: Option<u16>| start.set(next)
                                     }),
                             )

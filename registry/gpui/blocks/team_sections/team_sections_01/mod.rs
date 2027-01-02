@@ -59,23 +59,23 @@ impl RenderOnce for TeamSections01 {
         let (pressed, press) = use_press::<&'static str>(window, cx);
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let open_ids = use_memo(window, cx, {
-            let state = state.clone();
+            let state = state;
             move || {
                 let is_still = should_reduce_motion();
                 state.with(|state| open_ids_of(state, is_still))
             }
         });
         let set_open = {
-            let open_ids = open_ids.clone();
-            let state = state.clone();
+            let open_ids = open_ids;
+            let state = state;
             move |id: &'static str, is_open: bool| {
                 let next = with_toggled(&open_ids.peek(), id, is_open);
                 state.set(Some(next));
             }
         };
         let toggle = {
-            let open_ids = open_ids.clone();
-            let set_open = set_open.clone();
+            let open_ids = open_ids;
+            let set_open = set_open;
             move |id: &'static str| {
                 let is_open = open_ids.peek().contains(&id);
                 set_open(id, !is_open);
@@ -88,7 +88,7 @@ impl RenderOnce for TeamSections01 {
                 move || press.call(SHOWN_ID)
             }),
             AutoplayStep::new(press_lead, {
-                let set_open = set_open.clone();
+                let set_open = set_open;
                 move || set_open(SHOWN_ID, true)
             }),
             AutoplayStep::new(4200.0, move || press.call(SHOWN_ID)),
@@ -180,7 +180,7 @@ impl RenderOnce for TeamSections01 {
                                         .is_open(shown_ids.contains(&member.id))
                                         .is_pressed(pressed_id == Some(member.id))
                                         .on_toggle({
-                                            let toggle = toggle.clone();
+                                            let toggle = toggle;
                                             move |id: &'static str| toggle(id)
                                         }),
                                 )

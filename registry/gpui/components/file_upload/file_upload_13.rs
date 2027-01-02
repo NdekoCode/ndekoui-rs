@@ -699,8 +699,8 @@ impl RenderOnce for FileUpload13 {
         let uploads = use_signal(window, cx, Vec::<UploadProgress>::new);
         let timeouts = use_timeouts(window, cx);
         let start_uploads = use_callback(window, cx, {
-            let timeouts = timeouts.clone();
-            let uploads = uploads.clone();
+            let timeouts = timeouts;
+            let uploads = uploads;
             move |added: Vec<FileWithPreview>| {
                 let new_items: Vec<UploadProgress> = added.iter().map(started_upload).collect();
                 uploads.write().extend(new_items);
@@ -735,16 +735,16 @@ impl RenderOnce for FileUpload13 {
         let first_error = errors.first().cloned();
         let max_size_text = format_bytes(MAX_SIZE, SIZE_DECIMALS);
         let remove_upload = {
-            let actions = actions.clone();
-            let uploads = uploads.clone();
+            let actions = actions;
+            let uploads = uploads;
             move |file_id: String| {
                 uploads.write().retain(|item| item.file_id != file_id);
                 actions.remove_file(&file_id);
             }
         };
         let remove_all_uploads = {
-            let actions = actions.clone();
-            let uploads = uploads.clone();
+            let actions = actions;
+            let uploads = uploads;
             move |_| {
                 timeouts.clear_all();
                 uploads.set(Vec::new());

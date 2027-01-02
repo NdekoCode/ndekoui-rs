@@ -115,7 +115,7 @@ impl RenderOnce for ToolPill {
                 .data(format!("tool={}", tool.slug), true)
                 .aria_expanded(is_open)
                 .on_click({
-                    let id = id.clone();
+                    let id = id;
                     move |_| on_pick.call(id)
                 })
                 .child(BrandTile::new().brand(id).size(BrandTileSize::Sm))

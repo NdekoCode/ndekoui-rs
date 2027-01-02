@@ -285,7 +285,7 @@ impl RenderOnce for CaseRow {
                         .disabled(!is_done)
                         .aria_expanded(is_unfolded)
                         .on_click({
-                            let index = index.clone();
+                            let index = index;
                             move |_| on_toggle.call(index)
                         })
                         .child(
@@ -372,8 +372,8 @@ impl RenderOnce for AiStudio05 {
         let listed = listed_cases(done, running, &view.read());
 
         use_steps(window, cx, is_running, CASE_MS, {
-            let finished = finished.clone();
-            let is_running = is_running.clone();
+            let finished = finished;
+            let is_running = is_running;
             move || {
                 let next = *finished.peek() + 1;
                 finished.set(next);
@@ -384,8 +384,8 @@ impl RenderOnce for AiStudio05 {
         });
 
         let start = {
-            let open = open.clone();
-            let view = view.clone();
+            let open = open;
+            let view = view;
             move |_| {
                 finished.set(0);
                 open.set(None);
@@ -394,7 +394,7 @@ impl RenderOnce for AiStudio05 {
             }
         };
         let toggle = {
-            let open = open.clone();
+            let open = open;
             move |index: usize| {
                 let is_open = *open.peek() == Some(index);
                 if is_open {
@@ -441,7 +441,7 @@ impl RenderOnce for AiStudio05 {
                     .segments(segments())
                     .label("Cases shown")
                     .on_value_change({
-                        let view = view.clone();
+                        let view = view;
                         move |next: String| view.set(next)
                     }),
             )

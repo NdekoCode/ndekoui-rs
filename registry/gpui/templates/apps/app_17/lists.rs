@@ -362,7 +362,7 @@ impl RenderOnce for PaymentList {
                                     .placeholder("Name, item or number")
                                     .value(query)
                                     .on_value_change({
-                                        let desk = desk.clone();
+                                        let desk = desk;
                                         move |text: String| desk.write().query = text
                                     }),
                             ),
@@ -374,7 +374,7 @@ impl RenderOnce for PaymentList {
                                 .label("Status")
                                 .value(filter)
                                 .on_change({
-                                    let desk = desk.clone();
+                                    let desk = desk;
                                     move |filter: String| desk.write().filter = filter
                                 }),
                         )

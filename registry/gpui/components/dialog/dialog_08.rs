@@ -43,7 +43,7 @@ impl RenderOnce for Dialog08 {
             Look::new().flex_1(),
         ]);
         let clear_on_open = {
-            let typed_name = typed_name.clone();
+            let typed_name = typed_name;
             move |open: bool| {
                 if open {
                     typed_name.set("".to_string());
@@ -51,7 +51,7 @@ impl RenderOnce for Dialog08 {
             }
         };
         let update_typed_name = {
-            let typed_name = typed_name.clone();
+            let typed_name = typed_name;
             move |value: String| typed_name.set(value.clone())
         };
         Dialog::new()

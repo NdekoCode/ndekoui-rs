@@ -217,7 +217,7 @@ impl RenderRoots for CallTools {
                     .aria_pressed(has_mic)
                     .aria_keyshortcuts("M")
                     .on_click({
-                        let office = office.clone();
+                        let office = office;
                         move |_| office.write().toggle_mic()
                     })
                     .map(|parent| {
@@ -235,7 +235,7 @@ impl RenderRoots for CallTools {
                     .aria_pressed(has_camera)
                     .aria_keyshortcuts("V")
                     .on_click({
-                        let office = office.clone();
+                        let office = office;
                         move |_| office.write().toggle_camera()
                     })
                     .child(VideoIcon::new()),

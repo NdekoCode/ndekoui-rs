@@ -140,9 +140,9 @@ impl RenderOnce for WorkspaceSwitcher03 {
         let organisation = organisation_of(shown());
         let has_projects = !organisation.projects.is_empty();
         let follow_open = {
-            let is_open = is_open.clone();
-            let owner = owner.clone();
-            let shown = shown.clone();
+            let is_open = is_open;
+            let owner = owner;
+            let shown = shown;
             move |(next, _): (bool, OpenChangeReason)| {
                 is_open.set(next);
                 if next {
@@ -184,7 +184,7 @@ impl RenderOnce for WorkspaceSwitcher03 {
                                                     .aria_pressed(shown() == option.name)
                                                     .on_click({
                                                         let option = option;
-                                                        let shown = shown.clone();
+                                                        let shown = shown;
                                                         move |_| shown.set(option.name)
                                                     })
                                                     .child(
@@ -235,11 +235,11 @@ impl RenderOnce for WorkspaceSwitcher03 {
                                                         .look(row_look())
                                                         .aria_pressed(project() == option)
                                                         .on_click({
-                                                            let is_open = is_open.clone();
+                                                            let is_open = is_open;
                                                             let option = option;
-                                                            let owner = owner.clone();
-                                                            let project = project.clone();
-                                                            let shown = shown.clone();
+                                                            let owner = owner;
+                                                            let project = project;
+                                                            let shown = shown;
                                                             move |_| {
                                                                 project.set(option);
                                                                 owner.set(shown());

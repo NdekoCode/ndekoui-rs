@@ -71,7 +71,7 @@ impl RenderOnce for RoomAction {
             return Button::new()
                 .disabled(is_full)
                 .on_click({
-                    let room = room.clone();
+                    let room = room;
                     move |_| office.write().enter(room.id)
                 })
                 .child(LogInIcon::new())
@@ -191,7 +191,7 @@ impl RenderOnce for RoomTalk {
         let draft = office.read().draft.clone();
         let is_blank = draft.trim().is_empty();
         let send = {
-            let office = office.clone();
+            let office = office;
             move |_: FormEvent| {
                 prevent_default();
                 office.write().send();
@@ -351,7 +351,7 @@ impl RenderOnce for RoomPanel {
                             .size(ButtonSize::IconSm)
                             .aria_label("Close the room details")
                             .on_click({
-                                let office = office.clone();
+                                let office = office;
                                 move |_| close_room(office)
                             })
                             .child(XIcon::new()),

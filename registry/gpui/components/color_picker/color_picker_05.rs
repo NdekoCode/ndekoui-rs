@@ -180,7 +180,7 @@ impl RenderOnce for ColorPicker05 {
                                     ColorPicker::new()
                                         .value(base())
                                         .on_value_change({
-                                            let base = base.clone();
+                                            let base = base;
                                             move |next| base.set(next)
                                         })
                                         .show_alpha(false),
@@ -221,8 +221,8 @@ impl RenderOnce for ColorPicker05 {
                             .aria_pressed(shade.step == step())
                             .aria_label(format!("Step {}, {}", shade.step, shade.color.hex()))
                             .on_click({
-                                let shade = shade.clone();
-                                let step = step.clone();
+                                let shade = shade;
+                                let step = step;
                                 move |_| step.set(shade.step)
                             })
                             .child(div().child(shade.step.to_string()))

@@ -31,11 +31,11 @@ impl RenderOnce for Heroes08 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let step = use_signal(window, cx, || 0);
         let advance = {
-            let step = step.clone();
+            let step = step;
             move || step.with_mut(|current| *current = (*current + 1) % ORDER.len() as i32)
         };
         let start_over = {
-            let step = step.clone();
+            let step = step;
             move || step.set(0)
         };
         let autoplay = use_autoplay(

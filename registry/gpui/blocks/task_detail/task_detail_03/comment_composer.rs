@@ -70,7 +70,7 @@ impl RenderOnce for CommentComposer {
         let trimmed = trimmed_of(&body.read());
         let can_send = !trimmed.is_empty();
         let submit = {
-            let body = body.clone();
+            let body = body;
             move || {
                 let text = trimmed_of(&body.peek());
                 if text.is_empty() {

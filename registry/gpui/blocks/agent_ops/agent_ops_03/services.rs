@@ -363,7 +363,7 @@ impl RenderOnce for UptimeBar {
         let spoken_reading = format!("{shown_date}: {shown_word}. {shown_minutes}");
         let cells = cells_of(service.id, today_event, active_day);
         let leave = {
-            let pointer_day = pointer_day.clone();
+            let pointer_day = pointer_day;
             move |event: PointerEvent| {
                 let is_mouse = event.pointer_type() == "mouse";
                 if is_mouse {
@@ -372,12 +372,12 @@ impl RenderOnce for UptimeBar {
             }
         };
         let focus = {
-            let key_day = key_day.clone();
-            let last_day = last_day.clone();
+            let key_day = key_day;
+            let last_day = last_day;
             move |_: ()| {
                 spawn({
-                    let key_day = key_day.clone();
-                    let last_day = last_day.clone();
+                    let key_day = key_day;
+                    let last_day = last_day;
                     async move {
                         let is_keyboard = is_keyboard_focus().await;
                         if !is_keyboard {
@@ -390,15 +390,15 @@ impl RenderOnce for UptimeBar {
             }
         };
         let blur = {
-            let key_day = key_day.clone();
-            let pointer_day = pointer_day.clone();
+            let key_day = key_day;
+            let pointer_day = pointer_day;
             move |_: ()| {
                 key_day.set(None);
                 pointer_day.set(None);
             }
         };
         let step = {
-            let pointer_day = pointer_day.clone();
+            let pointer_day = pointer_day;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 if key == "Escape" {
@@ -410,9 +410,9 @@ impl RenderOnce for UptimeBar {
                 }
                 prevent_default();
                 spawn({
-                    let key_day = key_day.clone();
-                    let last_day = last_day.clone();
-                    let pointer_day = pointer_day.clone();
+                    let key_day = key_day;
+                    let last_day = last_day;
+                    let pointer_day = pointer_day;
                     async move {
                         let first_day = first_day_for(&key).await;
                         let held = *key_day.peek();
@@ -452,12 +452,12 @@ impl RenderOnce for UptimeBar {
                             .data("day", true)
                             .data(format!("day={day}"), true)
                             .on_pointer_move({
-                                let day = day.clone();
-                                let pointer_day = pointer_day.clone();
+                                let day = day;
+                                let pointer_day = pointer_day;
                                 move |_| pointer_day.set(Some(day))
                             })
                             .on_pointer_down({
-                                let pointer_day = pointer_day.clone();
+                                let pointer_day = pointer_day;
                                 move |_| pointer_day.set(Some(day))
                             })
                     })),

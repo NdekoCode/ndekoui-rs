@@ -159,19 +159,19 @@ where
     let requested = use_signal(window, cx, || initial_query);
     let loaded = use_signal(window, cx, || None::<Query>);
     let is_first_load = use_memo(window, cx, {
-        let loaded = loaded.clone();
+        let loaded = loaded;
         move || loaded.read().is_none()
     });
     use_cleanup_effect(window, cx, {
-        let loaded = loaded.clone();
-        let requested = requested.clone();
+        let loaded = loaded;
+        let requested = requested;
         move || {
             let query = requested.cloned();
             let first = is_first_load();
             let delay = load_delay_of(first);
             let timer = start_timeout(
                 {
-                    let loaded = loaded.clone();
+                    let loaded = loaded;
                     move || loaded.set(Some(query))
                 },
                 delay,
@@ -515,14 +515,14 @@ impl RenderOnce for ExportButton {
         let glyph_rows = glyph_swap.rows();
         let label_rows = label_swap.rows();
         use_cleanup_effect(window, cx, {
-            let is_exported = is_exported.clone();
+            let is_exported = is_exported;
             move || {
                 if !is_exported() {
                     return;
                 }
                 let timer = start_timeout(
                     {
-                        let is_exported = is_exported.clone();
+                        let is_exported = is_exported;
                         move || is_exported.set(false)
                     },
                     EXPORTED_NOTICE_MS,

@@ -62,7 +62,7 @@ impl RenderOnce for Slider14 {
         let slider_value = stops();
         let thumb_labels: Vec<String> = STOP_LABELS.iter().map(|label| label.to_string()).collect();
         let change_stops = {
-            let stops = stops.clone();
+            let stops = stops;
             move |values: Vec<f64>| stops.set(values)
         };
         let render_stop = move |index: usize| {

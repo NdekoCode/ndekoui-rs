@@ -185,7 +185,7 @@ impl RenderOnce for DayCell {
             .aria_pressed(is_selected)
             .tabindex(tab_index)
             .on_click({
-                let index = index.clone();
+                let index = index;
                 move |_| on_select.call(index)
             })
             .on_focus(move |_| on_focus_day.call(index))

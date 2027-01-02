@@ -209,10 +209,10 @@ impl RenderOnce for Editor03 {
         let words = word_count_of(&text.read());
         let is_blank = text.read().trim().is_empty();
         let use_tool = {
-            let text = text.clone();
+            let text = text;
             move |id: String, tool: Tool| {
                 with_selection(&id.clone(), {
-                    let text = text.clone();
+                    let text = text;
                     move |start, end| {
                         let text = text;
                         let edit = tool.apply(&text.peek(), start, end);
@@ -223,7 +223,7 @@ impl RenderOnce for Editor03 {
             }
         };
         let press_key = {
-            let use_tool = use_tool.clone();
+            let use_tool = use_tool;
             move |event: KeyDownEvent| {
                 let modifiers = event.keystroke.modifiers;
                 let has_command = modifiers.control || modifiers.platform;
@@ -281,8 +281,8 @@ impl RenderOnce for Editor03 {
                                     .on_click({
                                         let id = field_id.clone();
                                         {
-                                            let tool = tool.clone();
-                                            let use_tool = use_tool.clone();
+                                            let tool = tool;
+                                            let use_tool = use_tool;
                                             move |_| use_tool(id.clone(), tool)
                                         }
                                     })
@@ -296,7 +296,7 @@ impl RenderOnce for Editor03 {
                             .value(view())
                             .segments(view_segments())
                             .on_value_change({
-                                let view = view.clone();
+                                let view = view;
                                 move |next| view.set(next)
                             }),
                     ),
@@ -315,7 +315,7 @@ impl RenderOnce for Editor03 {
                                 .placeholder("Write in Markdown")
                                 .value(text())
                                 .on_input({
-                                    let text = text.clone();
+                                    let text = text;
                                     move |event| text.set(event.value())
                                 })
                                 .on_key_down(press_key),

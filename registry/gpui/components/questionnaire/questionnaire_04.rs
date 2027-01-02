@@ -136,8 +136,8 @@ impl RenderOnce for Questionnaire04 {
         let wishes = use_signal(window, cx, first_wishes);
         let is_sent = use_signal(window, cx, || false);
         let reorder = {
-            let is_sent = is_sent.clone();
-            let wishes = wishes.clone();
+            let is_sent = is_sent;
+            let wishes = wishes;
             move |next: Vec<&'static str>| {
                 wishes.set(next);
                 is_sent.set(false);
@@ -182,7 +182,7 @@ impl RenderOnce for Questionnaire04 {
                     .get_key(move |wish: &'static str| wish.to_string())
                     .get_label(move |wish: &'static str| wish.to_string())
                     .render_item({
-                        let wishes = wishes.clone();
+                        let wishes = wishes;
                         move |wish: &'static str| wish_row(wish, wishes)
                     }),
             )

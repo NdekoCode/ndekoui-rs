@@ -1343,10 +1343,10 @@ impl RenderOnce for Review07 {
         let labels = apply_labels_of(current_strategy);
         let strategy_value = strategy_value_of(current_strategy);
         let change_strategy = {
-            let apply_state = apply_state.clone();
-            let notice = notice.clone();
-            let restore_id = restore_id.clone();
-            let strategy = strategy.clone();
+            let apply_state = apply_state;
+            let notice = notice;
+            let restore_id = restore_id;
+            let strategy = strategy;
             move |value: String| {
                 let next = strategy_from(&value);
                 strategy.set(next);
@@ -1358,13 +1358,13 @@ impl RenderOnce for Review07 {
         };
         let apply_history = history.clone();
         let apply = {
-            let apply_state = apply_state.clone();
-            let is_integrated = is_integrated.clone();
-            let is_previewing = is_previewing.clone();
-            let notice = notice.clone();
-            let own_history = own_history.clone();
-            let strategy = strategy.clone();
-            let timeouts = timeouts.clone();
+            let apply_state = apply_state;
+            let is_integrated = is_integrated;
+            let is_previewing = is_previewing;
+            let notice = notice;
+            let own_history = own_history;
+            let strategy = strategy;
+            let timeouts = timeouts;
             move |_: ClickEvent| {
                 if !is_previewing {
                     return;
@@ -1372,12 +1372,12 @@ impl RenderOnce for Review07 {
                 apply_state.set(MorphState::Busy);
                 let current = apply_history.clone();
                 let finish = {
-                    let apply_state = apply_state.clone();
-                    let current_strategy = current_strategy.clone();
-                    let is_integrated = is_integrated.clone();
-                    let notice = notice.clone();
-                    let own_history = own_history.clone();
-                    let strategy = strategy.clone();
+                    let apply_state = apply_state;
+                    let current_strategy = current_strategy;
+                    let is_integrated = is_integrated;
+                    let notice = notice;
+                    let own_history = own_history;
+                    let strategy = strategy;
                     move || {
                         let applied = applied_history_of(&current, current_strategy);
                         own_history.set(Some(applied));
@@ -1392,14 +1392,14 @@ impl RenderOnce for Review07 {
             }
         };
         let ask_restore = Callback::new({
-            let restore_id = restore_id.clone();
+            let restore_id = restore_id;
             move |commit_id: &'static str| restore_id.set(Some(commit_id))
         });
         let restore_history = history.clone();
         let confirm_restore = {
-            let notice = notice.clone();
-            let own_history = own_history.clone();
-            let restore_id = restore_id.clone();
+            let notice = notice;
+            let own_history = own_history;
+            let restore_id = restore_id;
             move |()| {
                 let id = restore_id();
                 if id.is_none() {
@@ -1416,9 +1416,9 @@ impl RenderOnce for Review07 {
             }
         };
         let replay = {
-            let apply_state = apply_state.clone();
-            let notice = notice.clone();
-            let restore_id = restore_id.clone();
+            let apply_state = apply_state;
+            let notice = notice;
+            let restore_id = restore_id;
             move |()| {
                 timeouts.clear_all();
                 own_history.set(None);

@@ -136,27 +136,27 @@ impl RenderOnce for Loading06 {
             cx,
             vec![
                 AutoplayStep::new(KIND_HOLD_MS, {
-                    let kind = kind.clone();
+                    let kind = kind;
                     move || kind.set(SkeletonKind::Profile)
                 }),
                 AutoplayStep::new(KIND_HOLD_MS, {
-                    let kind = kind.clone();
+                    let kind = kind;
                     move || kind.set(SkeletonKind::List)
                 }),
                 AutoplayStep::new(KIND_HOLD_MS, {
-                    let kind = kind.clone();
+                    let kind = kind;
                     move || kind.set(SkeletonKind::Media)
                 }),
             ],
             AutoplayOptions::new().loop_after(LOOP_AFTER_MS).on_reset({
-                let kind = kind.clone();
+                let kind = kind;
                 move || kind.set(SkeletonKind::Text)
             }),
         );
         let kept = use_kept_height(window, cx);
         let choose_kind = {
-            let announcement = announcement.clone();
-            let kind = kind.clone();
+            let announcement = announcement;
+            let kind = kind;
             move |value: String| {
                 let next = kind_of(&value);
                 kind.set(next);

@@ -61,7 +61,7 @@ impl RenderOnce for MapTools {
                     .disabled(camera.is_widest())
                     .aria_label("Zoom out")
                     .on_click({
-                        let city = city.clone();
+                        let city = city;
                         move |_| city.write().zoom_out()
                     })
                     .child(MinusIcon::new()),
@@ -73,7 +73,7 @@ impl RenderOnce for MapTools {
                     .disabled(camera.is_closest())
                     .aria_label("Zoom in")
                     .on_click({
-                        let city = city.clone();
+                        let city = city;
                         move |_| city.write().zoom_in()
                     })
                     .child(PlusIcon::new()),

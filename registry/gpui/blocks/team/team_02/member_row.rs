@@ -378,7 +378,7 @@ impl RenderOnce for AssignTaskMenu {
                             .key(task.id)
                             .on_click({
                                 let on_assign = on_assign.clone();
-                                let task = task.clone();
+                                let task = task;
                                 move |_| on_assign.call(task)
                             })
                             .child(IssueTypeGem::new(task.issue_type))
@@ -885,7 +885,7 @@ impl RenderOnce for ActivityPanel {
                                 .on_click({
                                     let actions = actions.clone();
                                     let member_id = member_id;
-                                    let minutes = minutes.clone();
+                                    let minutes = minutes;
                                     move |_| actions.add_time.call((member_id, minutes))
                                 })
                                 .child(quick_time_label_of(minutes))

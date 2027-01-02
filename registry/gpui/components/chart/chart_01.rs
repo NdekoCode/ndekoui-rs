@@ -647,15 +647,15 @@ impl RenderOnce for Chart01 {
         let reference = format!("the {days} days before");
         let change = change_words_of(percent, &reference);
         let change_period = {
-            let guide = guide.clone();
-            let period_id = period_id.clone();
+            let guide = guide;
+            let period_id = period_id;
             move |next: String| {
                 guide.set(None);
                 period_id.set(next);
             }
         };
         let toggle_referral = {
-            let hidden_ids = hidden_ids.clone();
+            let hidden_ids = hidden_ids;
             move || {
                 let is_hidden = is_hidden_in(&hidden_ids.read(), REFERRAL);
                 if is_hidden {
@@ -666,7 +666,7 @@ impl RenderOnce for Chart01 {
             }
         };
         let set_guide = {
-            let guide = guide.clone();
+            let guide = guide;
             move |position: usize| guide.set(Some(position))
         };
         let month_walk = WalkOptions {
@@ -684,12 +684,12 @@ impl RenderOnce for Chart01 {
         let press_lead = PRESS_LEAD_MS as f64;
         let mut steps = walk_steps(&WALK_MONTH, set_guide, month_walk);
         steps.push(AutoplayStep::new(900.0, {
-            let change_period = change_period.clone();
+            let change_period = change_period;
             move || change_period(String::from("90"))
         }));
         steps.extend(walk_steps(&WALK_QUARTER, set_guide, quarter_walk));
         steps.push(AutoplayStep::new(900.0, {
-            let guide = guide.clone();
+            let guide = guide;
             move || guide.set(None)
         }));
         steps.push(AutoplayStep::new(500.0, {
@@ -700,19 +700,19 @@ impl RenderOnce for Chart01 {
         steps.push(AutoplayStep::new(1700.0, move || press.call(REFERRAL)));
         steps.push(AutoplayStep::new(press_lead, toggle_referral));
         steps.push(AutoplayStep::new(1100.0, {
-            let change_period = change_period.clone();
+            let change_period = change_period;
             move || change_period(String::from("7"))
         }));
         steps.extend(walk_steps(&WALK_WEEK, set_guide, week_walk));
         steps.push(AutoplayStep::new(900.0, {
-            let change_period = change_period.clone();
+            let change_period = change_period;
             move || change_period(String::from("30"))
         }));
         steps.push(AutoplayStep::new(1200.0, hold));
         let options = AutoplayOptions::new().loop_after(2000.0).on_reset({
-            let guide = guide.clone();
-            let hidden_ids = hidden_ids.clone();
-            let period_id = period_id.clone();
+            let guide = guide;
+            let hidden_ids = hidden_ids;
+            let period_id = period_id;
             move || {
                 period_id.set(String::from("30"));
                 hidden_ids.set(Vec::new());
@@ -727,7 +727,7 @@ impl RenderOnce for Chart01 {
         let labels = last_of(&day_labels, days).to_vec();
         let series = series_of(&histories, days);
         let change_hidden_ids = use_callback(window, cx, {
-            let hidden_ids = hidden_ids.clone();
+            let hidden_ids = hidden_ids;
             move |next: Vec<String>| hidden_ids.set(next)
         });
         div()

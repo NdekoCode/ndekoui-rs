@@ -1147,7 +1147,7 @@ impl RenderOnce for Agent03 {
                 div()
                     .look(Look::new().flex().h_7().items_center().justify_end())
                     .child(ReplayButton::new().is_shown(can_replay).on_replay({
-                        let session = session.clone();
+                        let session = session;
                         move |_| session.restart()
                     })),
             )
@@ -1362,8 +1362,8 @@ fn edge_path(
     let presence = use_row_presence(window, cx, presence, EDGE_MOTION);
     let shown = use_signal(window, cx, || edge.shape);
     let running = use_signal(window, cx, || None::<Task>);
-    use_reactive_effect(window, cx, (edge.shape.clone(), glide), {
-        let shown = shown.clone();
+    use_reactive_effect(window, cx, (edge.shape, glide), {
+        let shown = shown;
         move |(shape, glide)| {
             let current = *shown.peek();
             if current == shape {

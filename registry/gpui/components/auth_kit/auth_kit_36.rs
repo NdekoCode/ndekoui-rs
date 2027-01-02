@@ -279,14 +279,14 @@ impl RenderOnce for AuthKit36 {
             links.write()[index] = LinkState::Connecting;
             timeouts.schedule(
                 {
-                    let links = links.clone();
+                    let links = links;
                     move || links.write()[index] = LinkState::On
                 },
                 CONNECT_MS,
             );
         };
         let set_password = {
-            let has_password = has_password.clone();
+            let has_password = has_password;
             move |_: ClickEvent| {
                 has_password.set(true);
                 toast::success("Password set", ToastOptions::new());

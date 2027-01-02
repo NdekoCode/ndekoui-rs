@@ -156,7 +156,7 @@ impl RenderOnce for Changelog01 {
         let count_value = count as f64;
 
         use_effect(window, cx, {
-            let focus_target_id = focus_target_id.clone();
+            let focus_target_id = focus_target_id;
             move || {
                 let target = focus_target_id();
                 let Some(id) = target else {

@@ -395,14 +395,14 @@ impl RenderOnce for Notification23 {
         let unread_count = unread_count_of(&entries.read());
         let has_unread = unread_count > 0;
         let open = {
-            let entries = entries.clone();
+            let entries = entries;
             move |entry_id: &'static str| {
                 let next = with_read(&entries.peek(), entry_id, false);
                 entries.set(next);
             }
         };
         let toggle_read = {
-            let entries = entries.clone();
+            let entries = entries;
             move |entry_id: &'static str| {
                 let is_unread = is_unread_in(&entries.peek(), entry_id);
                 let next = with_read(&entries.peek(), entry_id, !is_unread);
@@ -410,7 +410,7 @@ impl RenderOnce for Notification23 {
             }
         };
         let mark_all_read = {
-            let entries = entries.clone();
+            let entries = entries;
             move |_| {
                 let next = all_read(&entries.peek());
                 entries.set(next);

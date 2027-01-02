@@ -208,7 +208,7 @@ impl RenderOnce for Payment02 {
                                     .placeholder("1234 1234 1234 1234")
                                     .value(number())
                                     .on_value_change({
-                                        let number = number.clone();
+                                        let number = number;
                                         move |typed: String| number.set(number_after(&typed))
                                     }),
                             ),
@@ -223,7 +223,7 @@ impl RenderOnce for Payment02 {
                                     .placeholder("MM / YY")
                                     .value(expiry())
                                     .on_value_change({
-                                        let expiry = expiry.clone();
+                                        let expiry = expiry;
                                         move |typed: String| {
                                             let next = expiry_after(&typed, &expiry());
                                             expiry.set(next);
@@ -274,8 +274,8 @@ impl RenderOnce for Payment02 {
                             .size(ButtonSize::Sm)
                             .on_click({
                                 let example = example.clone();
-                                let expiry = expiry.clone();
-                                let number = number.clone();
+                                let expiry = expiry;
+                                let number = number;
                                 move |_| {
                                     number.set(example.number.to_string());
                                     expiry.set(example.expiry.to_string());

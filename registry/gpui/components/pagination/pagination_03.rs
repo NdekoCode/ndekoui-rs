@@ -48,7 +48,7 @@ impl RenderOnce for Pagination03 {
         let page_value = f64::from(page());
         let href_2 = href_of(next_page);
         let go_to_page = {
-            let page = page.clone();
+            let page = page;
             move |_: ClickEvent, target: i32| {
                 prevent_default();
                 let next_current = clamp_page(target);
@@ -66,7 +66,7 @@ impl RenderOnce for Pagination03 {
                             .aria_label("Go to previous page")
                             .is_disabled(is_first_page)
                             .on_click({
-                                let go_to_page = go_to_page.clone();
+                                let go_to_page = go_to_page;
                                 move |event: ClickEvent| go_to_page(event, previous_page)
                             })
                             .child(ChevronLeftIcon::new()),

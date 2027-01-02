@@ -679,9 +679,9 @@ impl RenderOnce for EffortTrack {
         let nearest_stop = nearest_index_of(live_position);
 
         use_effect(window, cx, {
-            let is_interacting = is_interacting.clone();
+            let is_interacting = is_interacting;
             let on_live_change = on_live_change.clone();
-            let share = share.clone();
+            let share = share;
             move || {
                 let latest = share.current();
                 let is_live = *is_interacting.peek();
@@ -693,8 +693,8 @@ impl RenderOnce for EffortTrack {
             }
         });
         use_reactive_effect(window, cx, (index, reduces_motion), {
-            let is_interacting = is_interacting.clone();
-            let share = share.clone();
+            let is_interacting = is_interacting;
+            let share = share;
             move |(index, reduces_motion)| {
                 let is_busy = *is_interacting.peek();
                 if is_busy {
@@ -711,9 +711,9 @@ impl RenderOnce for EffortTrack {
         });
 
         let begin_interaction = use_callback(window, cx, {
-            let interaction = interaction.clone();
-            let is_interacting = is_interacting.clone();
-            let share = share.clone();
+            let interaction = interaction;
+            let is_interacting = is_interacting;
+            let share = share;
             move |()| {
                 share.stop();
                 is_interacting.set(true);
@@ -721,8 +721,8 @@ impl RenderOnce for EffortTrack {
             }
         });
         let finish_interaction = use_callback(window, cx, {
-            let interaction = interaction.clone();
-            let is_lifted = is_lifted.clone();
+            let interaction = interaction;
+            let is_lifted = is_lifted;
             move |token: u64| {
                 let is_latest = *interaction.peek() == token;
                 if !is_latest {
@@ -734,8 +734,8 @@ impl RenderOnce for EffortTrack {
             }
         });
         let settle_to = use_callback(window, cx, {
-            let reduces_motion = reduces_motion.clone();
-            let share = share.clone();
+            let reduces_motion = reduces_motion;
+            let share = share;
             move |(target_index, velocity): (usize, f64)| {
                 let token = *interaction.peek();
                 let target = share_of_index(target_index);
@@ -755,13 +755,13 @@ impl RenderOnce for EffortTrack {
         let area = use_pointer_area(window, cx);
         let start_drag = {
             let begin_interaction = begin_interaction.clone();
-            let has_lifted = has_lifted.clone();
-            let is_dragging = is_dragging.clone();
-            let is_grabbing = is_grabbing.clone();
-            let knob = knob.clone();
-            let share = share.clone();
-            let track = track.clone();
-            let track_box = track_box.clone();
+            let has_lifted = has_lifted;
+            let is_dragging = is_dragging;
+            let is_grabbing = is_grabbing;
+            let knob = knob;
+            let share = share;
+            let track = track;
+            let track_box = track_box;
             move |client_x: f64| {
                 begin_interaction.call(());
                 is_dragging.set(true);
@@ -771,9 +771,9 @@ impl RenderOnce for EffortTrack {
                 focus(knob_data);
                 let mounted = track.peek().clone();
                 spawn({
-                    let is_dragging = is_dragging.clone();
-                    let share = share.clone();
-                    let track_box = track_box.clone();
+                    let is_dragging = is_dragging;
+                    let share = share;
+                    let track_box = track_box;
                     async move {
                         let found = track_box_of(mounted).await;
                         let Some(found) = found else {
@@ -791,8 +791,8 @@ impl RenderOnce for EffortTrack {
             }
         };
         let move_drag = {
-            let is_dragging = is_dragging.clone();
-            let share = share.clone();
+            let is_dragging = is_dragging;
+            let share = share;
             move |client_x: f64| {
                 let is_dragged = *is_dragging.peek();
                 if !is_dragged {
@@ -806,9 +806,9 @@ impl RenderOnce for EffortTrack {
             }
         };
         let end_drag = {
-            let is_grabbing = is_grabbing.clone();
+            let is_grabbing = is_grabbing;
             let settle_to = settle_to.clone();
-            let share = share.clone();
+            let share = share;
             move || {
                 let is_dragged = *is_dragging.peek();
                 if !is_dragged {
@@ -825,7 +825,7 @@ impl RenderOnce for EffortTrack {
         };
         let move_from_keys = {
             let begin_interaction = begin_interaction.clone();
-            let index = index.clone();
+            let index = index;
             let settle_to = settle_to.clone();
             move |event: KeyDownEvent| {
                 let pressed = html::key_of(&event);
@@ -852,8 +852,8 @@ impl RenderOnce for EffortTrack {
             }
         };
         let move_to = use_callback(window, cx, {
-            let has_lifted = has_lifted.clone();
-            let is_lifted = is_lifted.clone();
+            let has_lifted = has_lifted;
+            let is_lifted = is_lifted;
             move |effort: Effort| {
                 begin_interaction.call(());
                 is_lifted.set(true);
@@ -1053,7 +1053,7 @@ impl RenderOnce for ModelRows {
         let highlight = use_travel_group(window, cx);
         let has_rendered = use_hook(window, cx, || CopyValue::new(false));
         use_effect(window, cx, {
-            let has_rendered = has_rendered.clone();
+            let has_rendered = has_rendered;
             move || has_rendered.set(true)
         });
         let starts_at_rest = !has_rendered.cloned();
@@ -1061,7 +1061,7 @@ impl RenderOnce for ModelRows {
             CopyValue::new(HashMap::<&'static str, FocusHandle>::new())
         });
         let register = use_callback(window, cx, {
-            let row_buttons = row_buttons.clone();
+            let row_buttons = row_buttons;
             move |(id, button): (&'static str, FocusHandle)| {
                 row_buttons.with_mut(|all| {
                     all.insert(id, button);
@@ -1102,13 +1102,13 @@ impl RenderOnce for ModelRows {
                 .aria_checked(is_picked)
                 .tabindex(tab_index_of(is_picked))
                 .on_click({
-                    let model = model.clone();
+                    let model = model;
                     let on_model_change = on_model_change.clone();
                     move |_| on_model_change.call(model.id)
                 })
                 .on_key_down(move_from_keys.clone())
                 .on_mounted({
-                    let model = model.clone();
+                    let model = model;
                     let register = register.clone();
                     move |event: FocusHandle| register.call((model.id, event))
                 })
@@ -1457,51 +1457,51 @@ impl RenderOnce for Prompt04 {
         let effort = use_signal(window, cx, || START_EFFORT);
         let control = use_effort_handle(window, cx);
         let change_model = use_callback(window, cx, {
-            let model_id = model_id.clone();
+            let model_id = model_id;
             move |id: &'static str| model_id.set(id)
         });
         let change_effort = use_callback(window, cx, {
-            let effort = effort.clone();
+            let effort = effort;
             move |next: Effort| effort.set(next)
         });
         let steps = vec![
             AutoplayStep::new(1500.0, {
-                let control = control.clone();
+                let control = control;
                 move || control.move_to(Effort::Medium)
             }),
             AutoplayStep::new(620.0, {
-                let control = control.clone();
+                let control = control;
                 move || control.move_to(Effort::Low)
             }),
             AutoplayStep::new(1100.0, {
-                let control = control.clone();
+                let control = control;
                 move || control.move_to(Effort::Medium)
             }),
             AutoplayStep::new(620.0, {
-                let control = control.clone();
+                let control = control;
                 move || control.move_to(Effort::High)
             }),
             AutoplayStep::new(620.0, {
-                let control = control.clone();
+                let control = control;
                 move || control.move_to(Effort::Max)
             }),
             AutoplayStep::new(1200.0, {
-                let control = control.clone();
+                let control = control;
                 move || control.move_to(Effort::High)
             }),
             AutoplayStep::new(1200.0, {
-                let model_id = model_id.clone();
+                let model_id = model_id;
                 move || model_id.set(OPUS)
             }),
             AutoplayStep::new(1500.0, {
-                let model_id = model_id.clone();
+                let model_id = model_id;
                 move || model_id.set(START_MODEL)
             }),
             AutoplayStep::new(500.0, hold),
         ];
         let options = AutoplayOptions::new().loop_after(2400.0).on_reset({
-            let effort = effort.clone();
-            let model_id = model_id.clone();
+            let effort = effort;
+            let model_id = model_id;
             move || {
                 model_id.set(START_MODEL);
                 effort.set(START_EFFORT);

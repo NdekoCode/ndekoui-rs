@@ -45,9 +45,9 @@ impl RenderOnce for ProfilePage {
         let is_saving = use_signal(window, cx, || false);
 
         let draft = use_memo(window, cx, {
-            let email = email.clone();
-            let name = name.clone();
-            let title = title.clone();
+            let email = email;
+            let name = name;
+            let title = title;
             move || Profile {
                 name: name.read().trim().to_string(),
                 email: email.read().trim().to_string(),
@@ -57,9 +57,9 @@ impl RenderOnce for ProfilePage {
         let is_changed = *draft.read() != *console.profile.read();
 
         use_delay(window, cx, is_saving, WORK_MS, {
-            let console = console.clone();
-            let draft = draft.clone();
-            let is_saving = is_saving.clone();
+            let console = console;
+            let draft = draft;
+            let is_saving = is_saving;
             move || {
                 is_saving.set(false);
                 let profile = draft.peek().clone();
@@ -69,12 +69,12 @@ impl RenderOnce for ProfilePage {
         });
 
         let save = {
-            let email = email.clone();
-            let email_error = email_error.clone();
-            let is_changed = is_changed.clone();
-            let is_saving = is_saving.clone();
-            let name = name.clone();
-            let name_error = name_error.clone();
+            let email = email;
+            let email_error = email_error;
+            let is_changed = is_changed;
+            let is_saving = is_saving;
+            let name = name;
+            let name_error = name_error;
             move |_: FormEvent| {
                 prevent_default();
                 let is_busy = *is_saving.peek();
@@ -95,12 +95,12 @@ impl RenderOnce for ProfilePage {
         };
 
         let discard = {
-            let email = email.clone();
-            let email_error = email_error.clone();
-            let name = name.clone();
-            let name_error = name_error.clone();
-            let title = title.clone();
-            let title_error = title_error.clone();
+            let email = email;
+            let email_error = email_error;
+            let name = name;
+            let name_error = name_error;
+            let title = title;
+            let title_error = title_error;
             move |_| {
                 let saved = console.profile.peek().clone();
                 name.set(saved.name);

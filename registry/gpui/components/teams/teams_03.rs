@@ -214,7 +214,7 @@ impl RenderOnce for MemberDetails {
             is_copied.set(true);
             start_timeout(
                 {
-                    let is_copied = is_copied.clone();
+                    let is_copied = is_copied;
                     move || is_copied.set(false)
                 },
                 COPIED_RESET_MS,
@@ -277,7 +277,7 @@ impl RenderOnce for MemberDetails {
                                     .close_on_click(false)
                                     .on_click(copy_email)
                                     .child(Swap::new().swap_key(copied.to_string()).content({
-                                        let copied = copied.clone();
+                                        let copied = copied;
                                         move || copy_glyph_of(copied)
                                     }))
                                     .child(copy_label_of(copied)),

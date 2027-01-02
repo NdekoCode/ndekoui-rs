@@ -104,8 +104,8 @@ impl RenderOnce for HomeScreen {
         let is_draft_empty = draft.read().trim().is_empty();
 
         let add = {
-            let chores = chores.clone();
-            let draft = draft.clone();
+            let chores = chores;
+            let draft = draft;
             move |_: FormEvent| {
                 prevent_default();
                 let label = draft.peek().trim().to_string();
@@ -126,7 +126,7 @@ impl RenderOnce for HomeScreen {
         };
 
         let clear_done = {
-            let chores = chores.clone();
+            let chores = chores;
             move |_| {
                 chores.write().retain(|chore| !chore.is_done);
                 focus_title();
@@ -134,7 +134,7 @@ impl RenderOnce for HomeScreen {
         };
 
         let toggle = {
-            let chores = chores.clone();
+            let chores = chores;
             move |id: usize| {
                 let mut list = chores.write();
                 let found = list.iter_mut().find(|chore| chore.id == id);
@@ -269,7 +269,7 @@ impl RenderOnce for HomeScreen {
                                                     .checked(chore.is_done)
                                                     .on_checked_change({
                                                         let chore = chore.clone();
-                                                        let toggle = toggle.clone();
+                                                        let toggle = toggle;
                                                         move |_| toggle(chore.id)
                                                     }),
                                             )

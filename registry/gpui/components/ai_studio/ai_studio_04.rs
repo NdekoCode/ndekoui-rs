@@ -241,19 +241,19 @@ impl RenderOnce for AiStudio04 {
         let total = EXAMPLES.len();
 
         let go_to = {
-            let active = active.clone();
-            let base = base.clone();
+            let active = active;
+            let base = base;
             move |index: usize| {
                 active.set(index);
                 reveal_in(&base.peek(), &row_id_of(&base.peek(), index), 2.0);
             }
         };
         let put = {
-            let active = active.clone();
-            let go_to = go_to.clone();
-            let past = past.clone();
-            let tags = tags.clone();
-            let view = view.clone();
+            let active = active;
+            let go_to = go_to;
+            let past = past;
+            let tags = tags;
+            let view = view;
             move |tag: Tag| {
                 let before = *tags.peek();
                 let index = *active.peek();
@@ -268,10 +268,10 @@ impl RenderOnce for AiStudio04 {
             }
         };
         let press = {
-            let active = active.clone();
-            let put = put.clone();
-            let tags = tags.clone();
-            let view = view.clone();
+            let active = active;
+            let put = put;
+            let tags = tags;
+            let view = view;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 if let Some(tag) = tag_of_key(&key) {
@@ -287,7 +287,7 @@ impl RenderOnce for AiStudio04 {
             }
         };
         let undo = {
-            let past = past.clone();
+            let past = past;
             move |_| {
                 let last = past.write().pop();
                 if let Some(last) = last {
@@ -325,7 +325,7 @@ impl RenderOnce for AiStudio04 {
                     .segments(segments())
                     .label("Rows shown")
                     .on_value_change({
-                        let view = view.clone();
+                        let view = view;
                         move |next: String| view.set(next)
                     }),
             )
@@ -345,8 +345,8 @@ impl RenderOnce for AiStudio04 {
                             .tabindex(-1)
                             .aria_pressed(index == active())
                             .on_click({
-                                let active = active.clone();
-                                let index = index.clone();
+                                let active = active;
+                                let index = index;
                                 move |_| active.set(index)
                             })
                             .child(
@@ -413,8 +413,8 @@ impl RenderOnce for AiStudio04 {
                             .size(ButtonSize::Sm)
                             .variant(ButtonVariant::Outline)
                             .on_click({
-                                let put = put.clone();
-                                let tag = tag.clone();
+                                let put = put;
+                                let tag = tag;
                                 move |_| put(tag)
                             })
                             .child(label_of(tag))

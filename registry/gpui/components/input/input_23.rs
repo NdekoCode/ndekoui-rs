@@ -132,7 +132,7 @@ impl RenderOnce for Input23 {
         let swap_rows = swap.rows();
         let type_value = input_type_of(is_visible());
         let toggle_visibility = {
-            let is_visible = is_visible.clone();
+            let is_visible = is_visible;
             move |_| is_visible.toggle()
         };
         Field::new()

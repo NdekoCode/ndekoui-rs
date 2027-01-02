@@ -245,8 +245,8 @@ impl RenderOnce for Questionnaire05 {
                                                             .key(index)
                                                             .look(choice_look())
                                                             .on_click({
-                                                                let index = index.clone();
-                                                                let trail = trail.clone();
+                                                                let index = index;
+                                                                let trail = trail;
                                                                 move |_| trail.write().choose(index)
                                                             })
                                                             .child(
@@ -303,7 +303,7 @@ impl RenderOnce for Questionnaire05 {
                                                         .look(Look::new().w_fit())
                                                         .variant(ButtonVariant::Outline)
                                                         .on_click({
-                                                            let trail = trail.clone();
+                                                            let trail = trail;
                                                             move |_| trail.set(Trail::new())
                                                         })
                                                         .child(RotateCcwIcon::new())
@@ -320,7 +320,7 @@ impl RenderOnce for Questionnaire05 {
                             .size(ButtonSize::Sm)
                             .disabled(trail.read().past.is_empty())
                             .on_click({
-                                let trail = trail.clone();
+                                let trail = trail;
                                 move |_| trail.write().go_back()
                             })
                             .child(ArrowLeftIcon::new())
@@ -368,8 +368,8 @@ impl RenderOnce for Questionnaire05 {
                                     .look(path_row_look())
                                     .title("Change this answer")
                                     .on_click({
-                                        let past = past.clone();
-                                        let trail = trail.clone();
+                                        let past = past;
+                                        let trail = trail;
                                         move |_| trail.write().return_to(past.0)
                                     })
                                     .child(

@@ -208,10 +208,10 @@ impl RenderOnce for Crypto14 {
         let check_id = use_id(window, cx);
 
         let verify = {
-            let answers = answers.clone();
-            let has_error = has_error.clone();
-            let is_shown = is_shown.clone();
-            let step = step.clone();
+            let answers = answers;
+            let has_error = has_error;
+            let is_shown = is_shown;
+            let step = step;
             move |_| {
                 if are_all_right(answers()) {
                     is_shown.set(false);
@@ -222,10 +222,10 @@ impl RenderOnce for Crypto14 {
             }
         };
         let go_back = {
-            let answers = answers.clone();
-            let has_error = has_error.clone();
-            let is_shown = is_shown.clone();
-            let step = step.clone();
+            let answers = answers;
+            let has_error = has_error;
+            let is_shown = is_shown;
+            let step = step;
             move || {
                 answers.set(Answers::default());
                 has_error.set(false);
@@ -312,7 +312,7 @@ impl RenderOnce for Crypto14 {
                                                             Button::new()
                                                                 .variant(ButtonVariant::Outline)
                                                                 .on_click({
-                                                                    let is_shown = is_shown.clone();
+                                                                    let is_shown = is_shown;
                                                                     move |_| is_shown.set(true)
                                                                 })
                                                                 .child(EyeIcon::new())
@@ -338,7 +338,7 @@ impl RenderOnce for Crypto14 {
                                             .checked(has_written())
                                             .disabled(!is_shown() && !has_written())
                                             .on_checked_change({
-                                                let has_written = has_written.clone();
+                                                let has_written = has_written;
                                                 move |next: bool| has_written.set(next)
                                             }),
                                     )
@@ -368,8 +368,8 @@ impl RenderOnce for Crypto14 {
                                             .key(place)
                                             .place(place)
                                             .on_answer({
-                                                let answers = answers.clone();
-                                                let has_error = has_error.clone();
+                                                let answers = answers;
+                                                let has_error = has_error;
                                                 move |word: &'static str| {
                                                     let next = answered(answers(), place, word);
                                                     answers.set(next);

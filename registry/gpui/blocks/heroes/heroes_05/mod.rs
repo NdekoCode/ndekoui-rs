@@ -67,10 +67,10 @@ impl RenderOnce for Heroes05 {
         let progress = use_signal(window, cx, || 0.0_f64);
         let script = use_hook(window, cx, || CopyValue::new(None::<Script>));
         use_effect(window, cx, {
-            let is_mounted = is_mounted.clone();
-            let mark = mark.clone();
-            let progress = progress.clone();
-            let script = script.clone();
+            let is_mounted = is_mounted;
+            let mark = mark;
+            let progress = progress;
+            let script = script;
             move || {
                 let has_mounted = is_mounted();
                 if !has_mounted {

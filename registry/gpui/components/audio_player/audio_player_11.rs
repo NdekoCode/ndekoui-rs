@@ -171,18 +171,18 @@ fn use_sleep_timer(window: &mut Window, cx: &mut App, player: MediaPlayer) -> Sl
     };
     use_hook(window, cx, || player.set_looping(true));
     let is_counting = use_memo(window, cx, {
-        let timer = timer.clone();
+        let timer = timer;
         move || timer.is_counting()
     });
     use_cleanup_effect(window, cx, {
-        let timer = timer.clone();
+        let timer = timer;
         move || {
             if !is_counting() {
                 return;
             }
             let interval = start_interval(
                 {
-                    let timer = timer.clone();
+                    let timer = timer;
                     move || timer.count_down()
                 },
                 SECOND as u64,
@@ -191,7 +191,7 @@ fn use_sleep_timer(window: &mut Window, cx: &mut App, player: MediaPlayer) -> Sl
         }
     });
     use_effect(window, cx, {
-        let timer = timer.clone();
+        let timer = timer;
         move || {
             let has_ended = player.has_ended();
             let waits_for_end = *choice.peek() == Sleep::AtTrackEnd;
@@ -262,7 +262,7 @@ impl RenderOnce for AudioPlayer11 {
                         Popover::new()
                             .open(is_open())
                             .on_open_change({
-                                let is_open = is_open.clone();
+                                let is_open = is_open;
                                 move |(next, _): (bool, OpenChangeReason)| is_open.set(next)
                             })
                             .child(
@@ -285,9 +285,9 @@ impl RenderOnce for AudioPlayer11 {
                                             .look(option_look())
                                             .aria_pressed(option == choice)
                                             .on_click({
-                                                let is_open = is_open.clone();
-                                                let option = option.clone();
-                                                let timer = timer.clone();
+                                                let is_open = is_open;
+                                                let option = option;
+                                                let timer = timer;
                                                 move |_| {
                                                     timer.choose(option);
                                                     is_open.set(false);

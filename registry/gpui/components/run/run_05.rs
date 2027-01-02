@@ -543,7 +543,7 @@ impl RenderOnce for FilesRow {
                     .look(files_toggle_look())
                     .aria_expanded(open)
                     .on_click({
-                        let open = open.clone();
+                        let open = open;
                         move |_| is_open.set(!open)
                     })
                     .child(PartDot::new().fill(ContextPartId::Files.fill()))
@@ -877,11 +877,11 @@ impl RenderOnce for Run05 {
                 ClockGate::new().is_active(session.is_in_view()).child(
                     ContextWindowBar::new(budget, state.compact_status)
                         .on_remove_item({
-                            let demo = demo.clone();
+                            let demo = demo;
                             move |file_id: String| demo.remove_file(file_id)
                         })
                         .on_compact({
-                            let demo = demo.clone();
+                            let demo = demo;
                             move |_: ()| demo.compact()
                         })
                         .can_compact(demo.can_compact())

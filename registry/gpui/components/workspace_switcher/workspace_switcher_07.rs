@@ -120,7 +120,7 @@ impl RenderOnce for WorkspaceSwitcher07 {
         let previous = recent.read().get(1).copied();
         let rest = rest_of(&recent.read());
         let open_workspace = {
-            let recent = recent.clone();
+            let recent = recent;
             move |name: &'static str| {
                 let next = moved_to_front(&recent.peek(), name);
                 recent.set(next);
@@ -148,7 +148,7 @@ impl RenderOnce for WorkspaceSwitcher07 {
                                                 .key(format!("recent-{name}"))
                                                 .on_click({
                                                     let name = name;
-                                                    let open_workspace = open_workspace.clone();
+                                                    let open_workspace = open_workspace;
                                                     move |_| open_workspace(name)
                                                 })
                                                 .child(
@@ -187,7 +187,7 @@ impl RenderOnce for WorkspaceSwitcher07 {
                                             .key(format!("rest-{name}"))
                                             .on_click({
                                                 let name = name;
-                                                let open_workspace = open_workspace.clone();
+                                                let open_workspace = open_workspace;
                                                 move |_| open_workspace(name)
                                             })
                                             .child(

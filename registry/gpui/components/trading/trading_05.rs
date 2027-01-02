@@ -177,16 +177,16 @@ impl RenderOnce for Trading05 {
         let shown_stage = stage();
 
         use_cleanup_effect(window, cx, {
-            let seconds = seconds.clone();
-            let stage = stage.clone();
+            let seconds = seconds;
+            let stage = stage;
             move || {
                 if stage() != Stage::Review {
                     return;
                 }
                 let left = seconds();
                 let tick = {
-                    let seconds = seconds.clone();
-                    let stage = stage.clone();
+                    let seconds = seconds;
+                    let stage = stage;
                     move || {
                         if left <= 1 {
                             stage.set(Stage::Expired);
@@ -200,14 +200,14 @@ impl RenderOnce for Trading05 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let stage = stage.clone();
+            let stage = stage;
             move || {
                 if stage() != Stage::Sending {
                     return;
                 }
                 let timer = start_timeout(
                     {
-                        let stage = stage.clone();
+                        let stage = stage;
                         move || stage.set(Stage::Placed)
                     },
                     SEND_MS,
@@ -217,9 +217,9 @@ impl RenderOnce for Trading05 {
         });
 
         let refresh = {
-            let order = order.clone();
-            let seconds = seconds.clone();
-            let stage = stage.clone();
+            let order = order;
+            let seconds = seconds;
+            let stage = stage;
             move |_: ClickEvent| {
                 let next = requoted(order());
                 order.set(next);
@@ -228,8 +228,8 @@ impl RenderOnce for Trading05 {
             }
         };
         let start_over = {
-            let seconds = seconds.clone();
-            let stage = stage.clone();
+            let seconds = seconds;
+            let stage = stage;
             move |_: ClickEvent| {
                 order.set(first_order());
                 seconds.set(QUOTE_SECONDS);
@@ -237,8 +237,8 @@ impl RenderOnce for Trading05 {
             }
         };
         let content = Drawing::new({
-            let current = current.clone();
-            let shown_stage = shown_stage.clone();
+            let current = current;
+            let shown_stage = shown_stage;
             move || match shown_stage {
                 Stage::Review => Roots::new()
                     .child(OrderFacts::new(current))
@@ -265,7 +265,7 @@ impl RenderOnce for Trading05 {
                         HoldButton::new()
                             .label("Hold to place the order")
                             .on_complete({
-                                let stage = stage.clone();
+                                let stage = stage;
                                 move |_| stage.set(Stage::Sending)
                             }),
                     )
@@ -295,7 +295,7 @@ impl RenderOnce for Trading05 {
                         Button::new()
                             .look(Look::new().w_full())
                             .size(ButtonSize::Lg)
-                            .on_click(refresh.clone())
+                            .on_click(refresh)
                             .child("Get a new price"),
                     )
                     .into_any_element(),
@@ -373,7 +373,7 @@ impl RenderOnce for Trading05 {
                             .look(Look::new().w_full())
                             .variant(ButtonVariant::Outline)
                             .size(ButtonSize::Lg)
-                            .on_click(start_over.clone())
+                            .on_click(start_over)
                             .child("Review it again"),
                     )
                     .into_any_element(),

@@ -208,11 +208,11 @@ pub fn use_onboarding(window: &mut Window, cx: &mut App) -> Session {
         is_preparing: use_signal(window, cx, || false),
     };
     use_delay(window, cx, session.is_checking, CHECK_MS, {
-        let session = session.clone();
+        let session = session;
         move || session.finish_check()
     });
     use_delay(window, cx, session.is_preparing, TASK_MS, {
-        let session = session.clone();
+        let session = session;
         move || session.finish_task()
     });
     session

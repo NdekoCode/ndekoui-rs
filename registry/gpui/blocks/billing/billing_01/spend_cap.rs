@@ -295,14 +295,14 @@ impl RenderOnce for CapEditor {
             cap_aria_text_of(value)
         });
         let thumb_content = {
-            let draft = draft.clone();
+            let draft = draft;
             move |_index: usize| {
                 let amount = format_whole_money(draft().amount);
                 SliderThumbValue::new().child(amount).into_any_element()
             }
         };
         let change_amount = {
-            let draft = draft.clone();
+            let draft = draft;
             move |values: Vec<f64>| {
                 let Some(amount) = values.first().copied() else {
                     return;
@@ -490,9 +490,9 @@ impl RenderOnce for SpendCapCard {
         let reached_presence = use_presence(window, cx, is_reached, height_presence);
         let editor_presence = use_presence(window, cx, editing, EDITOR_PRESENCE);
         use_cleanup_effect(window, cx, {
-            let draft = draft.clone();
-            let is_editing = is_editing.clone();
-            let status = status.clone();
+            let draft = draft;
+            let is_editing = is_editing;
+            let status = status;
             move || {
                 let current = status();
                 let current_draft = draft();
@@ -501,9 +501,9 @@ impl RenderOnce for SpendCapCard {
                 }
                 let delay = delay_of(current);
                 let next = {
-                    let is_editing = is_editing.clone();
+                    let is_editing = is_editing;
                     let on_cap_change = on_cap_change.clone();
-                    let status = status.clone();
+                    let status = status;
                     move || {
                         advance(
                             current,
@@ -519,9 +519,9 @@ impl RenderOnce for SpendCapCard {
             }
         });
         let start_editing = {
-            let cap = cap.clone();
-            let draft = draft.clone();
-            let is_editing = is_editing.clone();
+            let cap = cap;
+            let draft = draft;
+            let is_editing = is_editing;
             move |_: ClickEvent| {
                 draft.set(cap);
                 is_editing.set(true);
@@ -529,8 +529,8 @@ impl RenderOnce for SpendCapCard {
             }
         };
         let cancel = {
-            let cap = cap.clone();
-            let draft = draft.clone();
+            let cap = cap;
+            let draft = draft;
             move |()| {
                 is_editing.set(false);
                 draft.set(cap);
@@ -538,7 +538,7 @@ impl RenderOnce for SpendCapCard {
             }
         };
         let save = {
-            let status = status.clone();
+            let status = status;
             move |()| status.set(SaveStatus::Saving)
         };
         html::tag()

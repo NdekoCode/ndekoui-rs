@@ -349,8 +349,8 @@ impl RenderOnce for Input65 {
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let level = level_of(&password.read());
         let write_from = {
-            let direction = direction.clone();
-            let password = password.clone();
+            let direction = direction;
+            let password = password;
             move |from_level: usize, next: String| {
                 let next_level = level_of(&next);
                 direction.set(direction_between(from_level, next_level));
@@ -358,19 +358,19 @@ impl RenderOnce for Input65 {
             }
         };
         let write_password = {
-            let password = password.clone();
-            let write_from = write_from.clone();
+            let password = password;
+            let write_from = write_from;
             move |next: String| {
                 let current_level = level_of(&password.peek());
                 write_from(current_level, next);
             }
         };
         let change_password = {
-            let announcement = announcement.clone();
-            let is_scrambling = is_scrambling.clone();
-            let password = password.clone();
-            let timeouts = timeouts.clone();
-            let write_password = write_password.clone();
+            let announcement = announcement;
+            let is_scrambling = is_scrambling;
+            let password = password;
+            let timeouts = timeouts;
+            let write_password = write_password;
             move |next: String| {
                 let current_level = level_of(&password.peek());
                 let next_level = level_of(&next);
@@ -383,12 +383,12 @@ impl RenderOnce for Input65 {
             }
         };
         let generate = {
-            let is_copied = is_copied.clone();
-            let is_scrambling = is_scrambling.clone();
-            let password = password.clone();
-            let should_reduce_motion = should_reduce_motion.clone();
-            let timeouts = timeouts.clone();
-            let write_password = write_password.clone();
+            let is_copied = is_copied;
+            let is_scrambling = is_scrambling;
+            let password = password;
+            let should_reduce_motion = should_reduce_motion;
+            let timeouts = timeouts;
+            let write_password = write_password;
             move |done: Option<Callback<()>>| {
                 let (target, frames) = draw_password();
                 timeouts.clear_all();
@@ -404,8 +404,8 @@ impl RenderOnce for Input65 {
                         let delay = settled as u64 * SCRAMBLE_FRAME_MS;
                         timeouts.schedule(
                             {
-                                let from_level = from_level.clone();
-                                let write_from = write_from.clone();
+                                let from_level = from_level;
+                                let write_from = write_from;
                                 move || write_from(from_level, frame)
                             },
                             delay,
@@ -420,21 +420,21 @@ impl RenderOnce for Input65 {
             }
         };
         let announce_generated = use_callback(window, cx, {
-            let announcement = announcement.clone();
+            let announcement = announcement;
             move |()| announcement.set(generated_message())
         });
         let generate_from_person = {
-            let generate = generate.clone();
+            let generate = generate;
             move |_| generate(Some(announce_generated.clone()))
         };
         let show_copied = {
-            let is_copied = is_copied.clone();
-            let timeouts = timeouts.clone();
+            let is_copied = is_copied;
+            let timeouts = timeouts;
             move || {
                 is_copied.set(true);
                 timeouts.schedule(
                     {
-                        let is_copied = is_copied.clone();
+                        let is_copied = is_copied;
                         move || is_copied.set(false)
                     },
                     COPIED_FOR_MS,
@@ -442,14 +442,14 @@ impl RenderOnce for Input65 {
             }
         };
         let copy = {
-            let announcement = announcement.clone();
-            let password = password.clone();
-            let show_copied = show_copied.clone();
+            let announcement = announcement;
+            let password = password;
+            let show_copied = show_copied;
             move |_| {
                 let text = password.peek().clone();
                 spawn({
-                    let announcement = announcement.clone();
-                    let show_copied = show_copied.clone();
+                    let announcement = announcement;
+                    let show_copied = show_copied;
                     async move {
                         let has_written = write_text(text).await;
                         if !has_written {
@@ -463,11 +463,11 @@ impl RenderOnce for Input65 {
             }
         };
         let begin_typing = {
-            let is_copied = is_copied.clone();
-            let is_revealed = is_revealed.clone();
-            let is_scrambling = is_scrambling.clone();
-            let timeouts = timeouts.clone();
-            let write_password = write_password.clone();
+            let is_copied = is_copied;
+            let is_revealed = is_revealed;
+            let is_scrambling = is_scrambling;
+            let timeouts = timeouts;
+            let write_password = write_password;
             move || {
                 timeouts.clear_all();
                 is_scrambling.set(false);
@@ -477,11 +477,11 @@ impl RenderOnce for Input65 {
             }
         };
         let start_over = {
-            let direction = direction.clone();
-            let is_copied = is_copied.clone();
-            let is_revealed = is_revealed.clone();
-            let is_scrambling = is_scrambling.clone();
-            let password = password.clone();
+            let direction = direction;
+            let is_copied = is_copied;
+            let is_revealed = is_revealed;
+            let is_scrambling = is_scrambling;
+            let password = password;
             move || {
                 timeouts.clear_all();
                 is_scrambling.set(false);
@@ -570,7 +570,7 @@ impl RenderOnce for Input65 {
                                     .aria_label(reveal_label_of(revealed))
                                     .aria_pressed(revealed)
                                     .on_click({
-                                        let revealed = revealed.clone();
+                                        let revealed = revealed;
                                         move |_| is_revealed.set(!revealed)
                                     })
                                     .child(Swap::new().swap_key(revealed.to_string()).content(

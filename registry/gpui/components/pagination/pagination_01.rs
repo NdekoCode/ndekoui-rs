@@ -58,7 +58,7 @@ impl RenderOnce for Pagination01 {
                             .href(href)
                             .is_disabled(is_first_page)
                             .on_click({
-                                let go_to_page = go_to_page.clone();
+                                let go_to_page = go_to_page;
                                 move |event: ClickEvent| go_to_page(event, previous_page)
                             }),
                     ),

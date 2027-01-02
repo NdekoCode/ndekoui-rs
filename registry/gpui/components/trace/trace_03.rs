@@ -293,20 +293,20 @@ impl RenderOnce for Trace03 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let is_live = use_memo(window, cx, {
-            let journal = journal.clone();
+            let journal = journal;
             move || journal.read().is_live
         });
         use_cleanup_effect(window, cx, {
-            let base = base.clone();
-            let is_live = is_live.clone();
-            let journal = journal.clone();
+            let base = base;
+            let is_live = is_live;
+            let journal = journal;
             move || {
                 if !*is_live.read() {
                     return;
                 }
                 let add_line = {
-                    let base = base.clone();
-                    let journal = journal.clone();
+                    let base = base;
+                    let journal = journal;
                     move || {
                         journal.write().count += 1;
                         let last = journal.peek().lines().last().copied();
@@ -320,7 +320,7 @@ impl RenderOnce for Trace03 {
             }
         });
         let toggle_live = {
-            let journal = journal.clone();
+            let journal = journal;
             move |_: ClickEvent| {
                 let was_live = journal.peek().is_live;
                 journal.write().is_live = !was_live;
@@ -344,8 +344,8 @@ impl RenderOnce for Trace03 {
                                     .look(chip_look())
                                     .aria_pressed(!journal.read().hidden.contains(&level))
                                     .on_click({
-                                        let journal = journal.clone();
-                                        let level = level.clone();
+                                        let journal = journal;
+                                        let level = level;
                                         move |_| journal.write().toggle_level(level)
                                     })
                                     .child(div().look(level.dot()).data("aria-hidden", true))
@@ -365,7 +365,7 @@ impl RenderOnce for Trace03 {
                                 .aria_label("Search the log")
                                 .value(journal.read().query.clone())
                                 .on_value_change({
-                                    let journal = journal.clone();
+                                    let journal = journal;
                                     move |next: String| journal.write().query = next
                                 }),
                         ),
@@ -378,7 +378,7 @@ impl RenderOnce for Trace03 {
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::Sm)
                                     .on_click({
-                                        let journal = journal.clone();
+                                        let journal = journal;
                                         move |_| journal.write().clear()
                                     })
                                     .child("Clear"),
@@ -428,8 +428,8 @@ impl RenderOnce for Trace03 {
                                     .look(line_look())
                                     .aria_expanded(journal.read().open == Some(line))
                                     .on_click({
-                                        let journal = journal.clone();
-                                        let line = line.clone();
+                                        let journal = journal;
+                                        let line = line;
                                         move |_| journal.write().toggle_line(line)
                                     })
                                     .child(

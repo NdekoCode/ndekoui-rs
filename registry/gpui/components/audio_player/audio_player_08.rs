@@ -141,9 +141,9 @@ impl RenderOnce for VoiceBubble {
         let samples = use_hook(window, cx, || sketched_samples(BAR_COUNT, note.seed));
         let is_open = use_signal(window, cx, || false);
         use_effect(window, cx, {
-            let active = active.clone();
-            let note = note.clone();
-            let player = player.clone();
+            let active = active;
+            let note = note;
+            let player = player;
             move || {
                 if player.is_playing() {
                     active.set(Some(note.id));
@@ -151,8 +151,8 @@ impl RenderOnce for VoiceBubble {
             }
         });
         use_effect(window, cx, {
-            let note = note.clone();
-            let player = player.clone();
+            let note = note;
+            let player = player;
             move || {
                 let is_other = active() != Some(note.id);
                 if is_other {
@@ -187,7 +187,7 @@ impl RenderOnce for VoiceBubble {
                                             .position(player.position())
                                             .duration(player.duration())
                                             .on_seek({
-                                                let player = player.clone();
+                                                let player = player;
                                                 move |target| player.seek(target)
                                             })
                                             .label("Seek in the message"),
@@ -219,7 +219,7 @@ impl RenderOnce for VoiceBubble {
                                             .size(ButtonSize::Sm)
                                             .aria_expanded(is_open())
                                             .on_click({
-                                                let is_open = is_open.clone();
+                                                let is_open = is_open;
                                                 move |_| is_open.toggle()
                                             })
                                             .child(transcript_label_of(is_open()))

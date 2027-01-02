@@ -162,11 +162,11 @@ impl RenderOnce for Crypto10 {
         let network = network_of(current());
 
         use_work(window, cx, is_joining, SWITCH_MS, {
-            let attempts = attempts.clone();
-            let current = current.clone();
-            let has_failed = has_failed.clone();
-            let is_open = is_open.clone();
-            let wanted = wanted.clone();
+            let attempts = attempts;
+            let current = current;
+            let has_failed = has_failed;
+            let is_open = is_open;
+            let wanted = wanted;
             move || {
                 if !can_reach(wanted(), attempts()) {
                     has_failed.set(true);
@@ -179,9 +179,9 @@ impl RenderOnce for Crypto10 {
         });
 
         let join = {
-            let has_failed = has_failed.clone();
-            let is_joining = is_joining.clone();
-            let wanted = wanted.clone();
+            let has_failed = has_failed;
+            let is_joining = is_joining;
+            let wanted = wanted;
             move |id: &'static str| {
                 let is_new = id != wanted();
                 if is_new {
@@ -225,7 +225,7 @@ impl RenderOnce for Crypto10 {
                                     .is_current(network.id == current())
                                     .is_joining(is_joining() && network.id == wanted())
                                     .on_pick({
-                                        let join = join.clone();
+                                        let join = join;
                                         move |id: &'static str| join(id)
                                     })
                             })),

@@ -718,14 +718,14 @@ impl RenderOnce for InlineTextRow {
         let lower_label = label.to_lowercase();
         let edit_label = format!("Edit {lower_label}");
         use_cleanup_effect(window, cx, {
-            let is_saved = is_saved.clone();
+            let is_saved = is_saved;
             move || {
                 if !is_saved() {
                     return;
                 }
                 let timer = start_timeout(
                     {
-                        let is_saved = is_saved.clone();
+                        let is_saved = is_saved;
                         move || is_saved.set(false)
                     },
                     SAVED_NOTICE_MS,
@@ -735,10 +735,10 @@ impl RenderOnce for InlineTextRow {
         });
         let saved_value = value.clone();
         let start_editing = {
-            let draft = draft.clone();
-            let error = error.clone();
-            let is_editing = is_editing.clone();
-            let is_saved = is_saved.clone();
+            let draft = draft;
+            let error = error;
+            let is_editing = is_editing;
+            let is_saved = is_saved;
             move |_: ClickEvent| {
                 let shown = saved_value.clone();
                 draft.set(shown);
@@ -787,10 +787,10 @@ impl RenderOnce for InlineTextRow {
                             return parent
                                 .child(control::form(
                                     {
-                                        let draft = draft.clone();
-                                        let error = error.clone();
-                                        let is_editing = is_editing.clone();
-                                        let is_saved = is_saved.clone();
+                                        let draft = draft;
+                                        let error = error;
+                                        let is_editing = is_editing;
+                                        let is_saved = is_saved;
                                         let on_save = on_save.clone();
                                         let validate = validate.clone();
                                         move |_: FormEvent| {
@@ -816,15 +816,15 @@ impl RenderOnce for InlineTextRow {
                                                 .aria_label(label)
                                                 .aria_invalid(has_error)
                                                 .on_value_change({
-                                                    let draft = draft.clone();
-                                                    let error = error.clone();
+                                                    let draft = draft;
+                                                    let error = error;
                                                     move |next: String| {
                                                         change_draft(draft, error, next)
                                                     }
                                                 })
                                                 .on_key_down({
-                                                    let error = error.clone();
-                                                    let is_editing = is_editing.clone();
+                                                    let error = error;
+                                                    let is_editing = is_editing;
                                                     move |event: KeyDownEvent| {
                                                         cancel_on_escape(event, error, is_editing)
                                                     }
@@ -837,8 +837,8 @@ impl RenderOnce for InlineTextRow {
                                                 .variant(ButtonVariant::Ghost)
                                                 .size(ButtonSize::Sm)
                                                 .on_click({
-                                                    let error = error.clone();
-                                                    let is_editing = is_editing.clone();
+                                                    let error = error;
+                                                    let is_editing = is_editing;
                                                     move |_| stop_editing(error, is_editing)
                                                 })
                                                 .child("Cancel"),
@@ -1265,8 +1265,8 @@ impl RenderOnce for DangerRow {
                 .into_any_element();
         }
         let open_confirmation = {
-            let is_open = is_open.clone();
-            let typed_name = typed_name.clone();
+            let is_open = is_open;
+            let typed_name = typed_name;
             move |_: ClickEvent| {
                 typed_name.set(String::new());
                 is_open.set(true);

@@ -113,12 +113,12 @@ impl RenderOnce for AiStudioBlock01 {
         let is_blank = prompt.input.trim().is_empty();
 
         let finish = {
-            let is_running = is_running.clone();
-            let open_prompt = open_prompt.clone();
-            let open_run = open_run.clone();
-            let runs = runs.clone();
-            let settings = settings.clone();
-            let written = written.clone();
+            let is_running = is_running;
+            let open_prompt = open_prompt;
+            let open_run = open_run;
+            let runs = runs;
+            let settings = settings;
+            let written = written;
             move |is_stopped: bool| {
                 let words = reply_of(*open_prompt.peek(), &settings.peek());
                 let count = (*written.peek()).min(words.len());
@@ -136,10 +136,10 @@ impl RenderOnce for AiStudioBlock01 {
             }
         };
         use_steps(window, cx, is_running, WORD_MS, {
-            let finish = finish.clone();
-            let open_prompt = open_prompt.clone();
-            let settings = settings.clone();
-            let written = written.clone();
+            let finish = finish;
+            let open_prompt = open_prompt;
+            let settings = settings;
+            let written = written;
             move || {
                 let total = reply_of(*open_prompt.peek(), &settings.peek()).len();
                 let next = *written.peek() + 1;
@@ -150,8 +150,8 @@ impl RenderOnce for AiStudioBlock01 {
             }
         });
         let start = {
-            let is_running = is_running.clone();
-            let open_run = open_run.clone();
+            let is_running = is_running;
+            let open_run = open_run;
             move |_| {
                 written.set(0);
                 open_run.set(None);
@@ -159,10 +159,10 @@ impl RenderOnce for AiStudioBlock01 {
             }
         };
         let show_run = {
-            let open_prompt = open_prompt.clone();
-            let open_run = open_run.clone();
-            let runs = runs.clone();
-            let settings = settings.clone();
+            let open_prompt = open_prompt;
+            let open_run = open_run;
+            let runs = runs;
+            let settings = settings;
             move |number: usize| {
                 let found = run_numbered(&runs.peek(), Some(number));
                 let is_busy = *is_running.peek();
@@ -284,8 +284,8 @@ impl RenderOnce for AiStudioBlock01 {
                                                     )
                                                     .disabled(running)
                                                     .on_click({
-                                                        let open_prompt = open_prompt.clone();
-                                                        let open_run = open_run.clone();
+                                                        let open_prompt = open_prompt;
+                                                        let open_run = open_run;
                                                         move |_| {
                                                             open_prompt.set(place);
                                                             open_run.set(None);
@@ -317,8 +317,8 @@ impl RenderOnce for AiStudioBlock01 {
                                                     .aria_label("Instructions")
                                                     .disabled(running)
                                                     .on_value_change({
-                                                        let index = index.clone();
-                                                        let prompts = prompts.clone();
+                                                        let index = index;
+                                                        let prompts = prompts;
                                                         move |next: String| prompts.write()[index].system = next
                                                     }),
                                             ),

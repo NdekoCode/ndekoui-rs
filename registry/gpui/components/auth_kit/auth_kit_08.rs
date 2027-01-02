@@ -293,10 +293,10 @@ impl RenderOnce for AuthKit08 {
         let password_error = use_signal(window, cx, || None::<String>);
 
         let pick = {
-            let password = password.clone();
-            let password_error = password_error.clone();
-            let picked = picked.clone();
-            let step = step.clone();
+            let password = password;
+            let password_error = password_error;
+            let picked = picked;
+            let step = step;
             move |account: Account| {
                 let has_session = account.has_session;
                 picked.set(Some(account));
@@ -310,8 +310,8 @@ impl RenderOnce for AuthKit08 {
             }
         };
         let remove = {
-            let accounts = accounts.clone();
-            let is_managing = is_managing.clone();
+            let accounts = accounts;
+            let is_managing = is_managing;
             move |email: String| {
                 accounts.write().retain(|account| account.email != email);
                 let is_empty = accounts.peek().is_empty();
@@ -321,14 +321,14 @@ impl RenderOnce for AuthKit08 {
             }
         };
         let open_list = {
-            let step = step.clone();
+            let step = step;
             move |_: ()| step.set(Step::List)
         };
         let open_add = {
-            let draft = draft.clone();
-            let draft_error = draft_error.clone();
-            let is_managing = is_managing.clone();
-            let step = step.clone();
+            let draft = draft;
+            let draft_error = draft_error;
+            let is_managing = is_managing;
+            let step = step;
             move |_: ()| {
                 draft.set(String::new());
                 draft_error.set(None);
@@ -337,18 +337,18 @@ impl RenderOnce for AuthKit08 {
             }
         };
         let change_draft = {
-            let draft = draft.clone();
-            let draft_error = draft_error.clone();
+            let draft = draft;
+            let draft_error = draft_error;
             move |text: String| {
                 draft.set(text);
                 draft_error.set(None);
             }
         };
         let add_account = {
-            let accounts = accounts.clone();
-            let draft = draft.clone();
-            let draft_error = draft_error.clone();
-            let step = step.clone();
+            let accounts = accounts;
+            let draft = draft;
+            let draft_error = draft_error;
+            let step = step;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = add_problem_of(&draft.peek(), &accounts.peek());
@@ -363,19 +363,19 @@ impl RenderOnce for AuthKit08 {
             }
         };
         let change_password = {
-            let password = password.clone();
-            let password_error = password_error.clone();
+            let password = password;
+            let password_error = password_error;
             move |text: String| {
                 password.set(text);
                 password_error.set(None);
             }
         };
         let sign_in = {
-            let accounts = accounts.clone();
-            let password = password.clone();
-            let password_error = password_error.clone();
-            let picked = picked.clone();
-            let step = step.clone();
+            let accounts = accounts;
+            let password = password;
+            let password_error = password_error;
+            let picked = picked;
+            let step = step;
             move |_: FormEvent| {
                 prevent_default();
                 let problem = password_problem_of(&password.peek());
@@ -401,7 +401,7 @@ impl RenderOnce for AuthKit08 {
             .unwrap_or_default();
         let chosen_email = chosen.map(|account| account.email).unwrap_or_default();
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || match current {
                 Step::List => Roots::new()
                     .child(
@@ -419,8 +419,8 @@ impl RenderOnce for AuthKit08 {
                                         AccountRow::new(account.clone())
                                             .key(account.email.clone())
                                             .is_managing(managing)
-                                            .on_pick(pick.clone())
-                                            .on_remove(remove.clone())
+                                            .on_pick(pick)
+                                            .on_remove(remove)
                                     })),
                             );
                         }
@@ -444,7 +444,7 @@ impl RenderOnce for AuthKit08 {
                             .look(Look::new().flex().flex_col().gap_2())
                             .child(
                                 StepAction::new()
-                                    .on_action(open_add.clone())
+                                    .on_action(open_add)
                                     .child(UserRoundPlusIcon::new())
                                     .child("Add an account"),
                             )
@@ -453,7 +453,7 @@ impl RenderOnce for AuthKit08 {
                                     StepAction::new()
                                         .is_quiet(true)
                                         .on_action({
-                                            let is_managing = is_managing.clone();
+                                            let is_managing = is_managing;
                                             move |_| is_managing.toggle()
                                         })
                                         .child(manage_label_of(managing)),
@@ -473,7 +473,7 @@ impl RenderOnce for AuthKit08 {
                             .email(chosen_email.clone()),
                     )
                     .child(control::form(
-                        sign_in.clone(),
+                        sign_in,
                         div()
                             .look(Look::new().flex().flex_col().gap_4())
                             .child(
@@ -485,7 +485,7 @@ impl RenderOnce for AuthKit08 {
                                     })
                                     .autocomplete("current-password")
                                     .auto_focus(true)
-                                    .on_value_change(change_password.clone()),
+                                    .on_value_change(change_password),
                             )
                             .child(
                                 SubmitButton::new()
@@ -496,7 +496,7 @@ impl RenderOnce for AuthKit08 {
                             .child(
                                 StepAction::new()
                                     .is_quiet(true)
-                                    .on_action(open_list.clone())
+                                    .on_action(open_list)
                                     .child("Choose another account"),
                             ),
                     ))
@@ -509,7 +509,7 @@ impl RenderOnce for AuthKit08 {
                             .child("It joins the list on this device only."),
                     )
                     .child(control::form(
-                        add_account.clone(),
+                        add_account,
                         div()
                             .look(Look::new().flex().flex_col().gap_4())
                             .child(
@@ -518,7 +518,7 @@ impl RenderOnce for AuthKit08 {
                                     .value(draft())
                                     .when_some(draft_error(), |parent, error| parent.error(error))
                                     .auto_focus(true)
-                                    .on_value_change(change_draft.clone()),
+                                    .on_value_change(change_draft),
                             )
                             .child(
                                 SubmitButton::new()
@@ -529,7 +529,7 @@ impl RenderOnce for AuthKit08 {
                             .child(
                                 StepAction::new()
                                     .is_quiet(true)
-                                    .on_action(open_list.clone())
+                                    .on_action(open_list)
                                     .child("Back to the list"),
                             ),
                     ))
@@ -537,7 +537,7 @@ impl RenderOnce for AuthKit08 {
                 Step::Done => DoneStep::new()
                     .title("Halden is open")
                     .action("Switch account")
-                    .on_action(open_list.clone())
+                    .on_action(open_list)
                     .child("You are working as ")
                     .child(
                         div()

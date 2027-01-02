@@ -120,19 +120,19 @@ impl RenderOnce for AuthKit09 {
             window,
             cx,
             {
-                let step = step.clone();
+                let step = step;
                 move || step() == Step::Redirecting
             },
             REDIRECT_MS,
             {
-                let step = step.clone();
+                let step = step;
                 move || step.set(Step::Done)
             },
         );
         let change_email = {
-            let email = email.clone();
-            let error = error.clone();
-            let last_found = last_found.clone();
+            let email = email;
+            let error = error;
+            let last_found = last_found;
             move |text: String| {
                 let next_found = organization_index_of(&text);
                 if next_found.is_some() {
@@ -143,9 +143,9 @@ impl RenderOnce for AuthKit09 {
             }
         };
         let submit = {
-            let email = email.clone();
-            let error = error.clone();
-            let step = step.clone();
+            let email = email;
+            let error = error;
+            let step = step;
             move |_: FormEvent| {
                 prevent_default();
                 if *step.peek() == Step::Redirecting {
@@ -160,8 +160,8 @@ impl RenderOnce for AuthKit09 {
             }
         };
         let start_over = {
-            let email = email.clone();
-            let step = step.clone();
+            let email = email;
+            let step = step;
             move |_: ()| {
                 email.set(String::new());
                 step.set(Step::Email);
@@ -173,12 +173,12 @@ impl RenderOnce for AuthKit09 {
         let shown_provider = provider_of(shown);
         let current = step();
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || match current {
                 Step::Done => DoneStep::new()
                     .title(format!("Signed in through {shown_name}"))
                     .action("Try another address")
-                    .on_action(start_over.clone())
+                    .on_action(start_over)
                     .child(
                         "Your access follows your work account. When it closes, so does this one.",
                     )
@@ -195,7 +195,7 @@ impl RenderOnce for AuthKit09 {
                             .child("Your work email tells us which organization to ask."),
                     )
                     .child(control::form(
-                        submit.clone(),
+                        submit,
                         div()
                             .look(Look::new().flex().flex_col())
                             .child(
@@ -204,7 +204,7 @@ impl RenderOnce for AuthKit09 {
                                     .value(email())
                                     .when_some(error(), |parent, error| parent.error(error))
                                     .read_only(is_redirecting)
-                                    .on_value_change(change_email.clone()),
+                                    .on_value_change(change_email),
                             )
                             .child(
                                 Fold::new().open(is_found).child(
@@ -274,7 +274,7 @@ impl RenderOnce for AuthKit09 {
                             StepAction::new()
                                 .is_quiet(true)
                                 .on_action({
-                                    let step = step.clone();
+                                    let step = step;
                                     move |_| step.set(Step::Email)
                                 })
                                 .child("Cancel"),

@@ -199,11 +199,11 @@ impl RenderOnce for FanStack {
             .aria_label(label)
             .tabindex(0)
             .on_pointer_down({
-                let last_pointer = last_pointer.clone();
+                let last_pointer = last_pointer;
                 move |event: PointerEvent| last_pointer.set(event.pointer_type())
             })
             .on_click({
-                let is_tapped = is_tapped.clone();
+                let is_tapped = is_tapped;
                 move |_| {
                     let is_touch = last_pointer() == TOUCH;
                     if is_touch {
@@ -213,8 +213,8 @@ impl RenderOnce for FanStack {
                 }
             })
             .on_focus_in({
-                let is_focused = is_focused.clone();
-                let ring = ring.clone();
+                let is_focused = is_focused;
+                let ring = ring;
                 move |_| {
                     ring.focus();
                     let is_keyboard_focus = ring.is_focus_visible();
@@ -229,7 +229,7 @@ impl RenderOnce for FanStack {
                 is_tapped.set(false);
             })
             .on_pointer_enter({
-                let hover = hover.clone();
+                let hover = hover;
                 move |event| hover.starts(event)
             })
             .on_pointer_leave(move |_| hover.ends())
@@ -372,26 +372,26 @@ impl RenderOnce for Effect01 {
         let hover = use_hover(window, cx);
         let steps = vec![
             AutoplayStep::new(1200.0, {
-                let is_fanned = is_fanned.clone();
+                let is_fanned = is_fanned;
                 move || is_fanned.set(true)
             }),
             AutoplayStep::new(2400.0, {
-                let is_fanned = is_fanned.clone();
+                let is_fanned = is_fanned;
                 move || is_fanned.set(false)
             }),
         ];
         let options = AutoplayOptions::new()
             .loop_after(1500.0)
             .on_reset({
-                let is_fanned = is_fanned.clone();
+                let is_fanned = is_fanned;
                 move || is_fanned.set(false)
             })
             .enabled(!hover.is_hovered());
         let autoplay = use_autoplay(window, cx, steps, options);
         use_effect(window, cx, {
-            let autoplay = autoplay.clone();
-            let hover = hover.clone();
-            let is_fanned = is_fanned.clone();
+            let autoplay = autoplay;
+            let hover = hover;
+            let is_fanned = is_fanned;
             move || {
                 let is_autoplaying = autoplay.is_autoplaying();
                 let is_hovered = hover.is_hovered();
@@ -410,7 +410,7 @@ impl RenderOnce for Effect01 {
         html::tag()
             .look(Look::new().flex().w_full().justify_center().py_2())
             .on_pointer_enter({
-                let hover = hover.clone();
+                let hover = hover;
                 move |event| hover.starts(event)
             })
             .on_pointer_leave(move |_| hover.ends())

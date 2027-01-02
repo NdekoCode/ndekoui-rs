@@ -61,8 +61,8 @@ impl RenderOnce for AuthKit03 {
         let password_error = use_signal(window, cx, || None::<String>);
 
         let finish = {
-            let is_creating = is_creating.clone();
-            let is_done = is_done.clone();
+            let is_creating = is_creating;
+            let is_done = is_done;
             move || {
                 is_creating.set(false);
                 is_done.set(true);
@@ -72,7 +72,7 @@ impl RenderOnce for AuthKit03 {
             window,
             cx,
             {
-                let is_creating = is_creating.clone();
+                let is_creating = is_creating;
                 move || *is_creating.read()
             },
             WORK_MS,
@@ -80,27 +80,27 @@ impl RenderOnce for AuthKit03 {
         );
 
         let change_email = {
-            let email = email.clone();
-            let email_error = email_error.clone();
+            let email = email;
+            let email_error = email_error;
             move |text: String| {
                 email.set(text);
                 email_error.set(None);
             }
         };
         let change_password = {
-            let password = password.clone();
-            let password_error = password_error.clone();
+            let password = password;
+            let password_error = password_error;
             move |text: String| {
                 password.set(text);
                 password_error.set(None);
             }
         };
         let submit = {
-            let email = email.clone();
-            let email_error = email_error.clone();
-            let is_creating = is_creating.clone();
-            let password = password.clone();
-            let password_error = password_error.clone();
+            let email = email;
+            let email_error = email_error;
+            let is_creating = is_creating;
+            let password = password;
+            let password_error = password_error;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_creating.peek() {
@@ -116,9 +116,9 @@ impl RenderOnce for AuthKit03 {
             }
         };
         let start_over = {
-            let email = email.clone();
-            let is_done = is_done.clone();
-            let password = password.clone();
+            let email = email;
+            let is_done = is_done;
+            let password = password;
             move |_: ()| {
                 email.set(String::new());
                 password.set(String::new());
@@ -129,12 +129,12 @@ impl RenderOnce for AuthKit03 {
         let rules = rules_of(&password.read(), &email.read());
         let level = level_of(&password.read(), &rules);
         let shown_step = Drawing::new({
-            let is_done = is_done.clone();
+            let is_done = is_done;
             move || match is_done() {
                 true => DoneStep::new()
                     .title("Your account is ready")
                     .action("Create another account")
-                    .on_action(start_over.clone())
+                    .on_action(start_over)
                     .child("We sent a confirmation to ")
                     .child(
                         div()
@@ -155,7 +155,7 @@ impl RenderOnce for AuthKit03 {
                             .child("The rules check themselves off as you type."),
                     )
                     .child(control::form(
-                        submit.clone(),
+                        submit,
                         div()
                             .look(Look::new().flex().flex_col().gap_4())
                             .child(
@@ -164,7 +164,7 @@ impl RenderOnce for AuthKit03 {
                                     .value(email())
                                     .when_some(email_error(), |parent, error| parent.error(error))
                                     .read_only(is_creating())
-                                    .on_value_change(change_email.clone()),
+                                    .on_value_change(change_email),
                             )
                             .child(
                                 PasswordField::new()
@@ -175,10 +175,10 @@ impl RenderOnce for AuthKit03 {
                                     })
                                     .autocomplete("new-password")
                                     .read_only(is_creating())
-                                    .on_value_change(change_password.clone())
+                                    .on_value_change(change_password)
                                     .child(StrengthMeter::new().level(level)),
                             )
-                            .child(RuleList::new(rules.clone()))
+                            .child(RuleList::new(rules))
                             .child(
                                 SubmitButton::new()
                                     .label("Create account")

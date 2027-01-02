@@ -130,7 +130,7 @@ impl RenderOnce for TeamItem {
 
         let team_id = team_id;
         let select_team = {
-            let team = team.clone();
+            let team = team;
             move |_: String| team_id.set(team.id.to_string())
         };
         let aria_current = is_current.to_string();
@@ -232,7 +232,7 @@ impl RenderOnce for Teams09 {
                         div()
                             .look(Look::new().font_weight(FontWeight::MEDIUM))
                             .child(MorphLabel::new().value(current.id).content({
-                                let current = current.clone();
+                                let current = current;
                                 move || current.name
                             })),
                     ),
@@ -241,7 +241,7 @@ impl RenderOnce for Teams09 {
                 CommandInput::new()
                     .value(typed.clone())
                     .on_value_change({
-                        let query = query.clone();
+                        let query = query;
                         move |next: String| query.set(next)
                     })
                     .placeholder("Move to a team")

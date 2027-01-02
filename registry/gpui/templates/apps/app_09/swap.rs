@@ -45,7 +45,7 @@ impl RenderOnce for SwapPage {
         let from_holding = wallet.read().holding_label(from);
         let to_holding = wallet.read().holding_label(to);
         let submit = {
-            let wallet = wallet.clone();
+            let wallet = wallet;
             move |_: FormEvent| {
                 prevent_default();
                 wallet.write().swap();
@@ -88,7 +88,7 @@ impl RenderOnce for SwapPage {
                                                             .value(amount)
                                                             .placeholder("0")
                                                             .on_value_change({
-                                                                let wallet = wallet.clone();
+                                                                let wallet = wallet;
                                                                 move |text: String| {
                                                                     wallet
                                                                         .write()
@@ -106,7 +106,7 @@ impl RenderOnce for SwapPage {
                                                             .label("Token you pay with")
                                                             .value(TOKENS[from].symbol)
                                                             .on_change({
-                                                                let wallet = wallet.clone();
+                                                                let wallet = wallet;
                                                                 move |symbol: String| {
                                                                     wallet
                                                                         .write()
@@ -138,7 +138,7 @@ impl RenderOnce for SwapPage {
                                     .size(ButtonSize::IconSm)
                                     .aria_label("Swap the two tokens")
                                     .on_click({
-                                        let wallet = wallet.clone();
+                                        let wallet = wallet;
                                         move |_| wallet.write().flip()
                                     })
                                     .child(ArrowUpDownIcon::new()),

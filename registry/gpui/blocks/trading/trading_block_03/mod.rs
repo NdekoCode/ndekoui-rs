@@ -324,7 +324,7 @@ impl RenderOnce for RelatedList {
                                         .look(related_row_look())
                                         .on_click({
                                             let on_pick = on_pick.clone();
-                                            let quote = quote.clone();
+                                            let quote = quote;
                                             move |_| on_pick.call(quote.listing.symbol)
                                         })
                                         .child(
@@ -389,8 +389,8 @@ impl RenderOnce for TradingBlock03 {
         let cash = wallet.read().cash;
         let is_watched = watched.read().contains(&listing.symbol);
         let place = {
-            let is_trading = is_trading.clone();
-            let wallet = wallet.clone();
+            let is_trading = is_trading;
+            let wallet = wallet;
             move |order: Order| {
                 let filled = filled_at(order, &board.peek());
                 is_trading.set(false);
@@ -403,7 +403,7 @@ impl RenderOnce for TradingBlock03 {
             }
         };
         let toggle_watch = {
-            let symbol = symbol.clone();
+            let symbol = symbol;
             move |_: ClickEvent| {
                 let symbol = symbol();
                 let mut next = watched.peek().clone();
@@ -513,7 +513,7 @@ impl RenderOnce for TradingBlock03 {
                                             .segments(interval_segments())
                                             .label("Candle interval")
                                             .on_value_change({
-                                                let interval = interval.clone();
+                                                let interval = interval;
                                                 move |id: String| {
                                                     interval.set(Interval::from_id(&id))
                                                 }

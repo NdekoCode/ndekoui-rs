@@ -53,8 +53,8 @@ impl RenderOnce for AuthKit11 {
         let email = use_signal(window, cx, String::new);
         let error = use_signal(window, cx, || None::<String>);
         let finish = {
-            let is_sending = is_sending.clone();
-            let is_sent = is_sent.clone();
+            let is_sending = is_sending;
+            let is_sent = is_sent;
             move || {
                 is_sending.set(false);
                 is_sent.set(true);
@@ -64,7 +64,7 @@ impl RenderOnce for AuthKit11 {
             window,
             cx,
             {
-                let is_sending = is_sending.clone();
+                let is_sending = is_sending;
                 move || *is_sending.read()
             },
             WORK_MS,
@@ -72,17 +72,17 @@ impl RenderOnce for AuthKit11 {
         );
 
         let change_email = {
-            let email = email.clone();
-            let error = error.clone();
+            let email = email;
+            let error = error;
             move |text: String| {
                 email.set(text);
                 error.set(None);
             }
         };
         let submit = {
-            let email = email.clone();
-            let error = error.clone();
-            let is_sending = is_sending.clone();
+            let email = email;
+            let error = error;
+            let is_sending = is_sending;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_sending.peek() {
@@ -98,8 +98,8 @@ impl RenderOnce for AuthKit11 {
             toast::success("Another email would be on its way", ToastOptions::new());
         };
         let change_address = {
-            let has_moved = has_moved.clone();
-            let is_sent = is_sent.clone();
+            let has_moved = has_moved;
+            let is_sent = is_sent;
             move |_: ()| {
                 has_moved.set(true);
                 is_sent.set(false);
@@ -110,7 +110,7 @@ impl RenderOnce for AuthKit11 {
         };
 
         let shown_step = Drawing::new({
-            let is_sent = is_sent.clone();
+            let is_sent = is_sent;
             move || {
                 match is_sent() {
                 true => {
@@ -176,12 +176,12 @@ impl RenderOnce for AuthKit11 {
                                 .child(
                                     ResendAction::new()
                                         .label("Send it again")
-                                        .on_resend(resend.clone()),
+                                        .on_resend(resend),
                                 )
                                 .child(
                                     StepAction::new()
                                         .is_quiet(true)
-                                        .on_action(change_address.clone())
+                                        .on_action(change_address)
                                         .child("Use another email"),
                                 ),
                         )
@@ -201,7 +201,7 @@ impl RenderOnce for AuthKit11 {
                         )
                         .child(
                             control::form(
-                                submit.clone(),
+                                submit,
                                 div()
                                     .look(Look::new().flex().flex_col().gap_4())
                                     .child(
@@ -211,7 +211,7 @@ impl RenderOnce for AuthKit11 {
                                             .when_some(error(), |parent, error| parent.error(error))
                                             .read_only(is_sending())
                                             .auto_focus(*has_moved.peek())
-                                            .on_value_change(change_email.clone()),
+                                            .on_value_change(change_email),
                                     )
                                     .child(
                                         SubmitButton::new()
@@ -222,7 +222,7 @@ impl RenderOnce for AuthKit11 {
                                     .child(
                                         StepAction::new()
                                             .is_quiet(true)
-                                            .on_action(leave.clone())
+                                            .on_action(leave)
                                             .child("Back to sign in"),
                                     ),
                             ),

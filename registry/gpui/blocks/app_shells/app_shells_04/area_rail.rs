@@ -116,7 +116,7 @@ impl RenderOnce for RailItem {
                         parent.aria_current(text)
                     })
                     .on_click({
-                        let area = area.clone();
+                        let area = area;
                         move |_| desk.write().open_area(area)
                     })
                     .child(icon_of_area(area).draw().into_any_element()),
@@ -215,8 +215,8 @@ impl RenderOnce for AreaTabs {
                         parent.aria_current(text)
                     })
                     .on_click({
-                        let area = area.clone();
-                        let desk = desk.clone();
+                        let area = area;
+                        let desk = desk;
                         move |_| desk.write().open_area(area)
                     })
                     .child(icon_of_area(area).draw().into_any_element())

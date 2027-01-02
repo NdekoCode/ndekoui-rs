@@ -258,7 +258,7 @@ impl RenderOnce for Dialog20 {
         let step_number = current + 1;
         let is_last_step = current == LAST_STEP_INDEX;
         let restart_on_open = {
-            let step_index = step_index.clone();
+            let step_index = step_index;
             move |open: bool| {
                 if open {
                     step_index.set(0);

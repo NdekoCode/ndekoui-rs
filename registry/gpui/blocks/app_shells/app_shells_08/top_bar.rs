@@ -228,8 +228,8 @@ impl RenderOnce for TopBar {
                                 parent.aria_current(text)
                             })
                             .on_click({
-                                let page = page.clone();
-                                let shell = shell.clone();
+                                let page = page;
+                                let shell = shell;
                                 move |_| shell.write().open(page)
                             })
                             .child(page.label())

@@ -103,7 +103,7 @@ fn finish_drag(store: Store) {
         return;
     };
     let restore = {
-        let store = store.clone();
+        let store = store;
         move |_: &ClickEvent| act(store, |agenda| agenda.restore(origin.clone()))
     };
     let options = ToastOptions::new().action(ToastAction::new("Undo", restore));
@@ -153,8 +153,8 @@ impl RenderOnce for DayHeads {
                             .aria_label(format!("Show {}", long_date_of(day)))
                             .when(day == TODAY, |parent| parent.aria_current("date"))
                             .on_click({
-                                let day = day.clone();
-                                let show_day = show_day.clone();
+                                let day = day;
+                                let show_day = show_day;
                                 move |_| show_day(day)
                             })
                             .child(
@@ -319,8 +319,8 @@ impl RenderOnce for DayColumn {
         let placed = lay_out(&store.read().events_on(day));
         let creating = store.read().creating_on(day);
         let press = {
-            let day = day.clone();
-            let store = store.clone();
+            let day = day;
+            let store = store;
             move |event: PointerEvent| {
                 let can_create = is_main_press(&event) && is_mouse(&event);
                 if !can_create {
@@ -378,9 +378,9 @@ impl RenderOnce for TimeGrid {
         let count = days.len();
         let is_dragging = store.read().drag.is_some();
         let move_pointer = {
-            let count = count.clone();
-            let measured = measured.clone();
-            let store = store.clone();
+            let count = count;
+            let measured = measured;
+            let store = store;
             move |event: PointerEvent| {
                 if store.peek().drag.is_none() {
                     return;
@@ -396,12 +396,12 @@ impl RenderOnce for TimeGrid {
             }
         };
         let lift_pointer = {
-            let store = store.clone();
+            let store = store;
             move |_: PointerEvent| {
                 if store.peek().is_creating() {
                     start_timeout(
                         {
-                            let store = store.clone();
+                            let store = store;
                             move || finish_drag(store)
                         },
                         0,
@@ -412,7 +412,7 @@ impl RenderOnce for TimeGrid {
             }
         };
         let press = {
-            let store = store.clone();
+            let store = store;
             move |event: KeyDownEvent| {
                 let drops_drag =
                     html::key_of(&event) == WebKey::Escape && store.peek().drag.is_some();
@@ -456,7 +456,7 @@ impl RenderOnce for TimeGrid {
                                     .on_pointer_move(move_pointer)
                                     .on_pointer_up(lift_pointer)
                                     .on_pointer_cancel({
-                                        let store = store.clone();
+                                        let store = store;
                                         move |_| act(store, |agenda| agenda.cancel_drag())
                                     })
                                     .child(

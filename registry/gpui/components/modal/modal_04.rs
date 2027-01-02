@@ -416,16 +416,16 @@ impl RenderRoots for InviteToProject {
         );
         let member_rows = list.rows();
         let change_query = {
-            let query = query.clone();
+            let query = query;
             move |next_query: String| query.set(next_query)
         };
         let change_default_access = {
-            let default_access = default_access.clone();
+            let default_access = default_access;
             move |access: &'static str| default_access.set(access)
         };
         let add_candidate = {
-            let default_access = default_access.clone();
-            let members = members.clone();
+            let default_access = default_access;
+            let members = members;
             move |values: Vec<String>| {
                 let Some(value) = values.first() else {
                     return;
@@ -442,7 +442,7 @@ impl RenderRoots for InviteToProject {
             }
         };
         let change_access = {
-            let members = members.clone();
+            let members = members;
             move |(person_id, access): (&'static str, &'static str)| {
                 let mut list = members.write();
                 set_access(&mut list, person_id, access);

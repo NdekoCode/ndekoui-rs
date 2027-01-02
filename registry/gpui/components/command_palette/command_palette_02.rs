@@ -187,7 +187,7 @@ impl RenderOnce for CommandPalette02 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let order = use_signal(window, cx, Order::new);
         let press_key = {
-            let order = order.clone();
+            let order = order;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 let is_empty = order.peek().query.is_empty();
@@ -284,7 +284,7 @@ impl RenderOnce for CommandPalette02 {
                                                 .size(ButtonSize::IconSm)
                                                 .aria_label("Back to the order")
                                                 .on_click({
-                                                    let order = order.clone();
+                                                    let order = order;
                                                     move |_| order.write().open(Page::Home)
                                                 })
                                                 .child(ArrowLeftIcon::new()),
@@ -314,7 +314,7 @@ impl RenderOnce for CommandPalette02 {
                                     .aria_label("Search a change")
                                     .value(order.read().query.clone())
                                     .on_value_change({
-                                        let order = order.clone();
+                                        let order = order;
                                         move |next: String| order.write().query = next
                                     }),
                             )
@@ -328,8 +328,8 @@ impl RenderOnce for CommandPalette02 {
                                                 .key(format!("{page:?}"))
                                                 .value(page.title())
                                                 .on_select({
-                                                    let order = order.clone();
-                                                    let page = page.clone();
+                                                    let order = order;
+                                                    let page = page;
                                                     move |_: String| order.write().open(page)
                                                 })
                                                 .child((page.icon()).draw().into_any_element())
@@ -359,8 +359,8 @@ impl RenderOnce for CommandPalette02 {
                                                 .key(choice.1)
                                                 .value(choice.1)
                                                 .on_select({
-                                                    let choice = choice.clone();
-                                                    let order = order.clone();
+                                                    let choice = choice;
+                                                    let order = order;
                                                     move |_: String| order.write().choose(choice.0)
                                                 })
                                                 .child(

@@ -269,7 +269,7 @@ impl RenderOnce for WorkspaceSwitcher08 {
                     .label("Organisation")
                     .value(current.team)
                     .on_choose({
-                        let place = place.clone();
+                        let place = place;
                         move |name: String| place.set(place_in(&name, "", ""))
                     })
                     .child(
@@ -290,8 +290,8 @@ impl RenderOnce for WorkspaceSwitcher08 {
                     .label("Project")
                     .value(current.project)
                     .on_choose({
-                        let current = current.clone();
-                        let place = place.clone();
+                        let current = current;
+                        let place = place;
                         move |name: String| place.set(place_in(current.team, &name, ""))
                     }),
             )
@@ -306,7 +306,7 @@ impl RenderOnce for WorkspaceSwitcher08 {
                     .label("Branch")
                     .value(current.branch)
                     .on_choose({
-                        let current = current.clone();
+                        let current = current;
                         move |name: String| {
                             place.set(place_in(current.team, current.project, &name));
                         }

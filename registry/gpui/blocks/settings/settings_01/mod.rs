@@ -283,18 +283,18 @@ impl RenderOnce for Settings01 {
             .map(|section| nav_item_of(section, &changed_keys))
             .collect();
         let open_section = {
-            let has_switched = has_switched.clone();
-            let section = section.clone();
+            let has_switched = has_switched;
+            let section = section;
             move |next_section: SectionId| {
                 section.set(next_section);
                 has_switched.set(true);
             }
         };
         let save = {
-            let open_section = open_section.clone();
-            let section = section.clone();
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let open_section = open_section;
+            let section = section;
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |()| {
                 let errors = settings.with_draft(errors_of);
                 let first_field = first_error_field_of(&errors);
@@ -311,9 +311,9 @@ impl RenderOnce for Settings01 {
             }
         };
         let discard = {
-            let photo_error = photo_error.clone();
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let photo_error = photo_error;
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |()| {
                 settings.discard();
                 shown_errors.set(ProfileErrors::new());
@@ -321,8 +321,8 @@ impl RenderOnce for Settings01 {
             }
         };
         let change_photo = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |photo: String| {
                 change_field(settings, shown_errors, "photo", move |draft| {
                     draft.photo = photo
@@ -330,12 +330,12 @@ impl RenderOnce for Settings01 {
             }
         };
         let change_photo_error = {
-            let photo_error = photo_error.clone();
+            let photo_error = photo_error;
             move |error: Option<String>| photo_error.set(error)
         };
         let change_name = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |name: String| {
                 change_field(settings, shown_errors, "name", move |draft| {
                     draft.name = name
@@ -343,8 +343,8 @@ impl RenderOnce for Settings01 {
             }
         };
         let change_username = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |username: String| {
                 let lowered = username.to_lowercase();
                 change_field(settings, shown_errors, "username", move |draft| {
@@ -353,8 +353,8 @@ impl RenderOnce for Settings01 {
             }
         };
         let change_title = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |title: String| {
                 change_field(settings, shown_errors, "title", move |draft| {
                     draft.title = title
@@ -362,15 +362,15 @@ impl RenderOnce for Settings01 {
             }
         };
         let change_bio = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |bio: String| {
                 change_field(settings, shown_errors, "bio", move |draft| draft.bio = bio);
             }
         };
         let change_email = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |email: String| {
                 change_field(settings, shown_errors, "email", move |draft| {
                     draft.email = email
@@ -378,8 +378,8 @@ impl RenderOnce for Settings01 {
             }
         };
         let change_phone = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |phone: String| {
                 change_field(settings, shown_errors, "phone", move |draft| {
                     draft.phone = phone
@@ -387,8 +387,8 @@ impl RenderOnce for Settings01 {
             }
         };
         let change_show_email = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |show_email: bool| {
                 change_field(settings, shown_errors, "showEmail", move |draft| {
                     draft.show_email = show_email;
@@ -396,8 +396,8 @@ impl RenderOnce for Settings01 {
             }
         };
         let change_language = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |language: &'static str| {
                 change_field(settings, shown_errors, "language", move |draft| {
                     draft.language = language;
@@ -405,8 +405,8 @@ impl RenderOnce for Settings01 {
             }
         };
         let change_time_zone = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |time_zone: &'static str| {
                 change_field(settings, shown_errors, "timeZone", move |draft| {
                     draft.time_zone = time_zone;
@@ -414,8 +414,8 @@ impl RenderOnce for Settings01 {
             }
         };
         let change_week_start = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |week_start: &'static str| {
                 change_field(settings, shown_errors, "weekStart", move |draft| {
                     draft.week_start = week_start;
@@ -423,7 +423,7 @@ impl RenderOnce for Settings01 {
             }
         };
         let change_time_format = {
-            let settings = settings.clone();
+            let settings = settings;
             move |time_format: &'static str| {
                 change_field(settings, shown_errors, "timeFormat", move |draft| {
                     draft.time_format = time_format;
@@ -457,8 +457,8 @@ impl RenderOnce for Settings01 {
                                         .when_some(photo_error(), |parent, error| {
                                             parent.error(error)
                                         })
-                                        .on_photo_change(change_photo.clone())
-                                        .on_error(change_photo_error.clone()),
+                                        .on_photo_change(change_photo)
+                                        .on_error(change_photo_error),
                                 )
                                 .child(
                                     TextRow::new()
@@ -472,7 +472,7 @@ impl RenderOnce for Settings01 {
                                         )
                                         .auto_complete("name")
                                         .max_length(60)
-                                        .on_value_change(change_name.clone()),
+                                        .on_value_change(change_name),
                                 )
                                 .child(
                                     TextRow::new()
@@ -486,7 +486,7 @@ impl RenderOnce for Settings01 {
                                         )
                                         .auto_complete("username")
                                         .max_length(24)
-                                        .on_value_change(change_username.clone()),
+                                        .on_value_change(change_username),
                                 )
                                 .child(
                                     TextRow::new()
@@ -496,13 +496,13 @@ impl RenderOnce for Settings01 {
                                         .value(draft.title.clone())
                                         .auto_complete("organization-title")
                                         .max_length(60)
-                                        .on_value_change(change_title.clone()),
+                                        .on_value_change(change_title),
                                 )
                                 .child(
                                     BioRow::new()
                                         .value(draft.bio.clone())
                                         .max_length(BIO_MAX_LENGTH)
-                                        .on_value_change(change_bio.clone()),
+                                        .on_value_change(change_bio),
                                 )
                         }
                     }),
@@ -529,7 +529,7 @@ impl RenderOnce for Settings01 {
                                             |parent, error| parent.error(error),
                                         )
                                         .auto_complete("email")
-                                        .on_value_change(change_email.clone()),
+                                        .on_value_change(change_email),
                                 )
                                 .child(
                                     TextRow::new()
@@ -545,14 +545,14 @@ impl RenderOnce for Settings01 {
                                             |parent, error| parent.error(error),
                                         )
                                         .auto_complete("tel")
-                                        .on_value_change(change_phone.clone()),
+                                        .on_value_change(change_phone),
                                 )
                                 .child(
                                     SwitchRow::new()
                                         .label("Show my email to teammates")
                                         .line("Off keeps it visible to workspace admins only")
                                         .checked(draft.show_email)
-                                        .on_checked_change(change_show_email.clone()),
+                                        .on_checked_change(change_show_email),
                                 )
                         }
                     }),
@@ -570,21 +570,21 @@ impl RenderOnce for Settings01 {
                                     .label("Language")
                                     .line("Menus, emails and dates")
                                     .value(draft.language)
-                                    .on_value_change(change_language.clone()),
+                                    .on_value_change(change_language),
                             )
                             .child(
                                 SelectRow::new(TIME_ZONES)
                                     .label("Time zone")
                                     .line("Due dates and reminders follow it")
                                     .value(draft.time_zone)
-                                    .on_value_change(change_time_zone.clone()),
+                                    .on_value_change(change_time_zone),
                             )
                             .child(
                                 ChoiceRow::new(WEEK_STARTS)
                                     .label("Week starts on")
                                     .line("Calendars and weekly reports".into_any_element())
                                     .value(draft.week_start)
-                                    .on_value_change(change_week_start.clone()),
+                                    .on_value_change(change_week_start),
                             )
                             .child(
                                 ChoiceRow::new(TIME_FORMATS)
@@ -595,7 +595,7 @@ impl RenderOnce for Settings01 {
                                             .into_any_element(),
                                     )
                                     .value(draft.time_format)
-                                    .on_value_change(change_time_format.clone()),
+                                    .on_value_change(change_time_format),
                             )
                     }),
             )

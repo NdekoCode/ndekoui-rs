@@ -279,7 +279,7 @@ impl RenderOnce for Chat01 {
         let row_motion = row_presence_of(should_reduce_motion());
         let is_busy = active_id.read().is_some();
         let finish_reply = use_callback(window, cx, {
-            let conversation = conversation.clone();
+            let conversation = conversation;
             move |()| conversation.finish_reply()
         });
         let text_source = active_text();
@@ -435,7 +435,7 @@ impl RenderOnce for Chat01 {
                                     })
                                     .is_loading(is_busy)
                                     .on_submit({
-                                        let conversation = conversation.clone();
+                                        let conversation = conversation;
                                         move |()| conversation.send(stream_to_send.clone())
                                     })
                                     .child(

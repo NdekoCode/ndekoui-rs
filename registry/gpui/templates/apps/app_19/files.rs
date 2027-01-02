@@ -75,7 +75,7 @@ impl RenderOnce for FileRow {
                 .look(cn([row_look(), row_look_of(is_open)]))
                 .aria_pressed(is_open)
                 .on_click({
-                    let output = output.clone();
+                    let output = output;
                     move |_| desk.write().open_file = Some(output.name)
                 })
                 .map(|parent| {

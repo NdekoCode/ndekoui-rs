@@ -225,14 +225,14 @@ impl RenderOnce for Input60 {
         let characters: Vec<char> = typed.chars().collect();
         let renders_overlay = !reduce;
         use_cleanup_effect(window, cx, {
-            let morph = morph.clone();
+            let morph = morph;
             move || {
                 let Some(current) = morph() else {
                     return;
                 };
                 let timeout = start_timeout(
                     {
-                        let morph = morph.clone();
+                        let morph = morph;
                         move || morph.set(None)
                     },
                     current.duration_ms,
@@ -241,11 +241,11 @@ impl RenderOnce for Input60 {
             }
         });
         let change_password = {
-            let password = password.clone();
+            let password = password;
             move |text: String| password.set(text)
         };
         let toggle_visibility = {
-            let input_ref = input_ref.clone();
+            let input_ref = input_ref;
             move |_| {
                 is_visible.toggle();
                 if should_reduce_motion() {
@@ -258,7 +258,7 @@ impl RenderOnce for Input60 {
                     return;
                 };
                 spawn({
-                    let scroll_offset = scroll_offset.clone();
+                    let scroll_offset = scroll_offset;
                     async move {
                         let Ok(offset) = page::scroll_offset_of(&input) else {
                             return;

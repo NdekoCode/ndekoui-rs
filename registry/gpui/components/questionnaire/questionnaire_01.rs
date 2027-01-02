@@ -215,8 +215,8 @@ impl RenderOnce for Step {
                             .role(Role::RadioButton)
                             .aria_checked(survey.read().answers[place] == Some(choice))
                             .on_click({
-                                let choice = choice.clone();
-                                let survey = survey.clone();
+                                let choice = choice;
+                                let survey = survey;
                                 move |_| survey.write().choose(choice)
                             })
                             .child(
@@ -271,15 +271,15 @@ impl RenderOnce for Questionnaire01 {
         let id = use_id(window, cx);
         let frame_id = use_signal(window, cx, || id);
         use_cleanup_effect(window, cx, {
-            let frame_id = frame_id.clone();
-            let survey = survey.clone();
+            let frame_id = frame_id;
+            let survey = survey;
             move || {
                 if !survey.read().is_moving {
                     return;
                 }
                 let finish = {
-                    let frame_id = frame_id.clone();
-                    let survey = survey.clone();
+                    let frame_id = frame_id;
+                    let survey = survey;
                     move || {
                         survey.write().go_on();
                         focus_on(&frame_id.peek());
@@ -290,7 +290,7 @@ impl RenderOnce for Questionnaire01 {
             }
         });
         let press_key = {
-            let survey = survey.clone();
+            let survey = survey;
             move |event: KeyDownEvent| {
                 let has_modifier =
                     event.keystroke.modifiers.platform || event.keystroke.modifiers.control;
@@ -304,16 +304,16 @@ impl RenderOnce for Questionnaire01 {
             }
         };
         let go_back = {
-            let frame_id = frame_id.clone();
-            let survey = survey.clone();
+            let frame_id = frame_id;
+            let survey = survey;
             move |_: ClickEvent| {
                 survey.write().go_back();
                 focus_on(&frame_id.peek());
             }
         };
         let start_again = {
-            let frame_id = frame_id.clone();
-            let survey = survey.clone();
+            let frame_id = frame_id;
+            let survey = survey;
             move |_: ClickEvent| {
                 survey.set(Survey::new());
                 focus_on(&frame_id.peek());

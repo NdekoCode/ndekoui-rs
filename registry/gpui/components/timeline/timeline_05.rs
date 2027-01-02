@@ -184,8 +184,8 @@ impl RenderOnce for Timeline05 {
         let action_label = action_label_of(is_complete);
         let done_value = f64::from(count);
         let advance = {
-            let count = count.clone();
-            let notice = notice.clone();
+            let count = count;
+            let notice = notice;
             move |_: ClickEvent| {
                 if is_complete {
                     done_count.set(0);

@@ -130,7 +130,7 @@ impl RenderOnce for Pagination07 {
                             .aria_label("Go to first page")
                             .is_disabled(is_first_page)
                             .on_click({
-                                let go_to_page = go_to_page.clone();
+                                let go_to_page = go_to_page;
                                 move |event| go_to_page(event, FIRST_PAGE)
                             })
                             .child(ChevronFirstIcon::new()),
@@ -144,7 +144,7 @@ impl RenderOnce for Pagination07 {
                             .aria_label("Go to previous page")
                             .is_disabled(is_first_page)
                             .on_click({
-                                let go_to_page = go_to_page.clone();
+                                let go_to_page = go_to_page;
                                 move |event| go_to_page(event, previous_page)
                             })
                             .child(ChevronLeftIcon::new()),
@@ -162,8 +162,8 @@ impl RenderOnce for Pagination07 {
                                 parent.aria_current(text)
                             })
                             .on_click({
-                                let go_to_page = go_to_page.clone();
-                                let page = page.clone();
+                                let go_to_page = go_to_page;
+                                let page = page;
                                 move |event| go_to_page(event, page)
                             })
                             .when(page == current, |parent| {
@@ -183,7 +183,7 @@ impl RenderOnce for Pagination07 {
                             .aria_label("Go to next page")
                             .is_disabled(is_last_page)
                             .on_click({
-                                let go_to_page = go_to_page.clone();
+                                let go_to_page = go_to_page;
                                 move |event| go_to_page(event, next_page)
                             })
                             .child(ChevronRightIcon::new()),

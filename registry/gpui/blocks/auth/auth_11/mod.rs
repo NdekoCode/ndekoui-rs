@@ -141,9 +141,9 @@ impl RenderOnce for Auth11 {
         let color = use_signal(window, cx, || COLORS[0].1.to_string());
 
         use_delay(window, cx, is_saving, SAVE_MS, {
-            let has_moved = has_moved.clone();
-            let is_saving = is_saving.clone();
-            let step = step.clone();
+            let has_moved = has_moved;
+            let is_saving = is_saving;
+            let step = step;
             move || {
                 is_saving.set(false);
                 has_moved.set(true);
@@ -152,8 +152,8 @@ impl RenderOnce for Auth11 {
         });
 
         let set_address = {
-            let address = address.clone();
-            let address_error = address_error.clone();
+            let address = address;
+            let address_error = address_error;
             move |next: String| {
                 let is_used = is_taken(&next);
                 let problem = is_used.then(|| address_problem_of(&next)).flatten();
@@ -163,10 +163,10 @@ impl RenderOnce for Auth11 {
         };
 
         let change_name = {
-            let is_address_own = is_address_own.clone();
-            let name = name.clone();
-            let name_error = name_error.clone();
-            let set_address = set_address.clone();
+            let is_address_own = is_address_own;
+            let name = name;
+            let name_error = name_error;
+            let set_address = set_address;
             move |next: String| {
                 if !is_address_own() {
                     set_address(slug_of(&next));
@@ -177,8 +177,8 @@ impl RenderOnce for Auth11 {
         };
 
         let change_address = {
-            let is_address_own = is_address_own.clone();
-            let set_address = set_address.clone();
+            let is_address_own = is_address_own;
+            let set_address = set_address;
             move |next: String| {
                 let cleaned: String = next
                     .to_lowercase()
@@ -191,11 +191,11 @@ impl RenderOnce for Auth11 {
         };
 
         let submit = {
-            let address = address.clone();
-            let address_error = address_error.clone();
-            let is_saving = is_saving.clone();
-            let name = name.clone();
-            let name_error = name_error.clone();
+            let address = address;
+            let address_error = address_error;
+            let is_saving = is_saving;
+            let name = name;
+            let name_error = name_error;
             move |_: FormEvent| {
                 prevent_default();
                 if is_saving() {
@@ -298,7 +298,7 @@ impl RenderOnce for Auth11 {
                                         )
                                         .child(
                                             control::form(
-                                                submit.clone(),
+                                                submit,
                                                 div()
                                                     .look(Look::new().flex().flex_col().gap_6())
                                                     .child(
@@ -338,7 +338,7 @@ impl RenderOnce for Auth11 {
                                                                                     .placeholder("Tidewater")
                                                                                     .readonly(is_saving())
                                                                                     .value(name())
-                                                                                    .on_value_change(change_name.clone()),
+                                                                                    .on_value_change(change_name),
                                                                             )
                                                                             .child(ErrorPresence::new().error(name_error())),
                                                                     ),
@@ -362,7 +362,7 @@ impl RenderOnce for Auth11 {
                                                                                             .aria_label("Organisation address")
                                                                                             .readonly(is_saving())
                                                                                             .value(current_address.clone())
-                                                                                            .on_value_change(change_address.clone()),
+                                                                                            .on_value_change(change_address),
                                                                                     )
                                                                                     .child(
                                                                                         div()
@@ -395,8 +395,8 @@ impl RenderOnce for Auth11 {
                                                                                                 .r#type("button")
                                                                                                 .variant(ButtonVariant::Link)
                                                                                                 .on_click({
-                                                                                                    let is_address_own = is_address_own.clone();
-                                                                                                    let set_address = set_address.clone();
+                                                                                                    let is_address_own = is_address_own;
+                                                                                                    let set_address = set_address;
                                                                                                     let suggested = suggested.clone();
                                                                                                     move |_| {
                                                                                                         is_address_own.set(true);
@@ -450,7 +450,7 @@ impl RenderOnce for Auth11 {
                                                                             .label("Field of work")
                                                                             .value(industry())
                                                                             .on_change({
-                                                                                let industry = industry.clone();
+                                                                                let industry = industry;
                                                                                 move |next: String| industry.set(next)
                                                                             }),
                                                                     ),
@@ -525,7 +525,7 @@ impl RenderOnce for Auth11 {
                                                 .variant(ButtonVariant::Outline)
                                                 .size(ButtonSize::Lg)
                                                 .on_click({
-                                                    let step = step.clone();
+                                                    let step = step;
                                                     move |_| step.set(FORM)
                                                 })
                                                 .child(PencilIcon::new())

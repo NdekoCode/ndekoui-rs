@@ -85,8 +85,8 @@ impl RenderOnce for Crypto20 {
         let at_risk = usd_of(value_of(token_of("TRN")));
 
         let reopen = {
-            let accepts = accepts.clone();
-            let choice = choice.clone();
+            let accepts = accepts;
+            let choice = choice;
             move |_| {
                 accepts.set(false);
                 choice.set(Choice::Open);
@@ -206,7 +206,7 @@ impl RenderOnce for Crypto20 {
                             )
                             .aria_expanded(shows_raw())
                             .on_click({
-                                let shows_raw = shows_raw.clone();
+                                let shows_raw = shows_raw;
                                 move |_| shows_raw.toggle()
                             })
                             .child(
@@ -243,7 +243,7 @@ impl RenderOnce for Crypto20 {
                     .look(Look::new().w_full())
                     .size(ButtonSize::Lg)
                     .on_click({
-                        let choice = choice.clone();
+                        let choice = choice;
                         move |_| choice.set(Choice::Rejected)
                     })
                     .child(ShieldBanIcon::new())
@@ -261,7 +261,7 @@ impl RenderOnce for Crypto20 {
                                     .id(check_id.clone())
                                     .checked(accepts())
                                     .on_checked_change({
-                                        let accepts = accepts.clone();
+                                        let accepts = accepts;
                                         move |next: bool| accepts.set(next)
                                     }),
                             )

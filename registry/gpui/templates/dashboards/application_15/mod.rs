@@ -145,8 +145,8 @@ impl RenderOnce for Application15 {
             focus_later(MENU_OPEN);
         };
         let navigate = {
-            let close_sidebar = close_sidebar.clone();
-            let is_sheet_shown = is_sheet_shown.clone();
+            let close_sidebar = close_sidebar;
+            let is_sheet_shown = is_sheet_shown;
             move |id: SectionId| {
                 active_id.set(id);
                 scroll_to_section(id, !should_reduce_motion());
@@ -157,7 +157,7 @@ impl RenderOnce for Application15 {
         };
         let change_layout = move |layout: LayoutId| session.act(CrmAction::LayoutSet(layout));
         let select_node = {
-            let selected_id = selected_id.clone();
+            let selected_id = selected_id;
             move |id: &'static str| {
                 let next = node_after(selected_id, id);
                 session.act(CrmAction::NodeSelected(next));
@@ -165,7 +165,7 @@ impl RenderOnce for Application15 {
         };
         let clear_node = move |_: ()| session.act(CrmAction::NodeSelected(None));
         let select_day = {
-            let day_index = day_index.clone();
+            let day_index = day_index;
             move |index: usize| {
                 let next = day_after(day_index, index);
                 session.act(CrmAction::DaySelected(next));

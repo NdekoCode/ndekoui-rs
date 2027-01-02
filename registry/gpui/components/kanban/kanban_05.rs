@@ -361,7 +361,7 @@ impl RenderOnce for Kanban05 {
         let zone_label_of = use_callback(window, cx, |id: String| stage_label_of(&id).to_string());
         let face = use_callback(window, cx, person_face);
         let on_target = use_callback(window, cx, {
-            let folded = folded.clone();
+            let folded = folded;
             move |id: String| {
                 if holds(&folded.peek(), &id) {
                     folded.write().retain(|listed| *listed != id);
@@ -369,12 +369,12 @@ impl RenderOnce for Kanban05 {
             }
         });
         let on_drop = use_callback(window, cx, {
-            let last = last.clone();
+            let last = last;
             move |landing: Landing| last.set(Some(landing))
         });
         let fold = {
-            let base = base.clone();
-            let folded = folded.clone();
+            let base = base;
+            let folded = folded;
             move |id: &'static str, wants_fold: bool| {
                 focus_on(&fold_id_of(&base.peek(), id));
                 if wants_fold {
@@ -440,7 +440,7 @@ impl RenderOnce for Kanban05 {
                                         .count(cards_in(&zones.read(), id).len())
                                         .is_folded(holds(&folded.read(), id))
                                         .on_fold({
-                                            let fold = fold.clone();
+                                            let fold = fold;
                                             move |wants_fold: bool| fold(id, wants_fold)
                                         })
                                         .into_any_element(),

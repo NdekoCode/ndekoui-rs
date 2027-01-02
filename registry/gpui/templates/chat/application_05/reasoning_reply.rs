@@ -201,7 +201,7 @@ impl RenderOnce for ReasoningReply {
         );
         let stream_to_run = reasoning_stream.clone();
         let run_again = {
-            let is_running = is_running.clone();
+            let is_running = is_running;
             move |_: ClickEvent| {
                 if is_running {
                     return;
@@ -247,7 +247,7 @@ impl RenderOnce for ReasoningReply {
                             .is_streaming(is_running)
                             .child(ReasoningTrigger::new().child(
                                 Swap::new().swap_key(thinking_key).content({
-                                    let is_running = is_running.clone();
+                                    let is_running = is_running;
                                     move || {
                                         Roots::new()
                                             .when(is_running, |parent| {

@@ -199,7 +199,7 @@ impl RenderOnce for NewPlaylist {
             focus_later(NAMING_OPENER);
         };
         let submit = {
-            let close = close.clone();
+            let close = close;
             move |_: FormEvent| {
                 prevent_default();
                 let found = store.peek().name_problem(&name.peek());
@@ -213,7 +213,7 @@ impl RenderOnce for NewPlaylist {
             }
         };
         let press = {
-            let close = close.clone();
+            let close = close;
             move |event: KeyDownEvent| {
                 hold_typing(&event);
                 if html::key_of(&event) == WebKey::Escape {

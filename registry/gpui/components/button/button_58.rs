@@ -305,7 +305,7 @@ impl RenderOnce for Button58 {
         let is_deleted = status() == HoldStatus::Deleted;
         let is_filled = status() != HoldStatus::Idle;
         use_cleanup_effect(window, cx, {
-            let status = status.clone();
+            let status = status;
             move || {
                 let is_holding = status() == HoldStatus::Holding;
                 if !is_holding {
@@ -313,7 +313,7 @@ impl RenderOnce for Button58 {
                 }
                 let timeout = start_timeout(
                     {
-                        let status = status.clone();
+                        let status = status;
                         move || status.set(HoldStatus::Deleted)
                     },
                     HOLD_DURATION_MS,
@@ -322,7 +322,7 @@ impl RenderOnce for Button58 {
             }
         });
         use_cleanup_effect(window, cx, {
-            let status = status.clone();
+            let status = status;
             move || {
                 let is_deleted = status() == HoldStatus::Deleted;
                 if !is_deleted {
@@ -330,7 +330,7 @@ impl RenderOnce for Button58 {
                 }
                 let timeout = start_timeout(
                     {
-                        let status = status.clone();
+                        let status = status;
                         move || status.set(HoldStatus::Idle)
                     },
                     DELETED_RESET_MS,
@@ -339,7 +339,7 @@ impl RenderOnce for Button58 {
             }
         });
         let press_pointer = {
-            let status = status.clone();
+            let status = status;
             move |event: PointerEvent| {
                 let is_primary_button = event.trigger_button() == Some(MouseButton::Left);
                 if !is_primary_button {
@@ -349,7 +349,7 @@ impl RenderOnce for Button58 {
             }
         };
         let press_key = {
-            let status = status.clone();
+            let status = status;
             move |event: KeyDownEvent| {
                 if !is_hold_key(&event) {
                     return;
@@ -362,7 +362,7 @@ impl RenderOnce for Button58 {
             }
         };
         let release_key = {
-            let status = status.clone();
+            let status = status;
             move |event: KeyDownEvent| {
                 if !is_hold_key(&event) {
                     return;
@@ -380,15 +380,15 @@ impl RenderOnce for Button58 {
                     .data("filled", filled_mark_of(is_filled).is_some())
                     .on_pointer_down(press_pointer)
                     .on_pointer_up({
-                        let status = status.clone();
+                        let status = status;
                         move |_| cancel_hold(status)
                     })
                     .on_pointer_leave({
-                        let status = status.clone();
+                        let status = status;
                         move |_| cancel_hold(status)
                     })
                     .on_pointer_cancel({
-                        let status = status.clone();
+                        let status = status;
                         move |_| cancel_hold(status)
                     })
                     .on_key_down(press_key)

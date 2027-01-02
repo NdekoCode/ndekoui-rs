@@ -232,7 +232,7 @@ impl RenderOnce for DocksSidebar {
                                     .placeholder("Search a dock")
                                     .value(query)
                                     .on_value_change({
-                                        let city = city.clone();
+                                        let city = city;
                                         move |text: String| city.write().query = text
                                     }),
                             ),
@@ -243,7 +243,7 @@ impl RenderOnce for DocksSidebar {
                             .value(need.label())
                             .segments(need_segments())
                             .on_value_change({
-                                let city = city.clone();
+                                let city = city;
                                 move |label: String| city.write().need = Need::named(&label)
                             }),
                     )
@@ -268,8 +268,8 @@ impl RenderOnce for DocksSidebar {
                                     SidebarMenuButton::new()
                                         .is_active(city.read().selected == Some(dock.id))
                                         .on_click({
-                                            let city = city.clone();
-                                            let dock = dock.clone();
+                                            let city = city;
+                                            let dock = dock;
                                             move |_| city.write().select(dock.id)
                                         })
                                         .child(MapPinIcon::new())

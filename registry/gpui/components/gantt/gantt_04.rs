@@ -289,7 +289,7 @@ impl RenderOnce for Gantt04 {
         let plans = use_signal(window, cx, || PLANS.to_vec());
         let selected = use_signal(window, cx, || "tests");
         let on_select = use_callback(window, cx, {
-            let selected = selected.clone();
+            let selected = selected;
             move |id: &'static str| selected.set(id)
         });
         let shown = plan_named(&plans.read(), selected());
@@ -385,8 +385,8 @@ impl RenderOnce for Gantt04 {
                                                     )
                                                     .aria_pressed(selected() == stone.id)
                                                     .on_click({
-                                                        let selected = selected.clone();
-                                                        let stone = stone.clone();
+                                                        let selected = selected;
+                                                        let stone = stone;
                                                         move |_| selected.set(stone.id)
                                                     })
                                                     .child(

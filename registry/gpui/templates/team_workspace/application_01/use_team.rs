@@ -84,7 +84,7 @@ pub fn use_team(window: &mut Window, cx: &mut App) -> TeamState {
     let invitations = use_signal(window, cx, first_invitations);
     let open_tasks = use_signal(window, cx, || OPEN_TASKS.to_vec());
     let return_task = {
-        let open_tasks = open_tasks.clone();
+        let open_tasks = open_tasks;
         move |task: Option<MemberTask>| {
             let Some(task) = task else {
                 return;
@@ -93,8 +93,8 @@ pub fn use_team(window: &mut Window, cx: &mut App) -> TeamState {
         }
     };
     let assign_task = use_callback(window, cx, {
-        let members = members.clone();
-        let open_tasks = open_tasks.clone();
+        let members = members;
+        let open_tasks = open_tasks;
         move |(member_id, task): (&'static str, MemberTask)| {
             open_tasks.with_mut(|tasks| tasks.retain(|candidate| candidate.id != task.id));
             let assign = |member: &mut Member| set_task(member, Some(task));
@@ -102,8 +102,8 @@ pub fn use_team(window: &mut Window, cx: &mut App) -> TeamState {
         }
     });
     let unassign_task = use_callback(window, cx, {
-        let members = members.clone();
-        let return_task = return_task.clone();
+        let members = members;
+        let return_task = return_task;
         move |member_id: &'static str| {
             let task = task_of_member(&members.peek(), member_id);
             return_task(task);
@@ -112,35 +112,35 @@ pub fn use_team(window: &mut Window, cx: &mut App) -> TeamState {
         }
     });
     let change_status = use_callback(window, cx, {
-        let members = members.clone();
+        let members = members;
         move |(member_id, status): (&'static str, StatusId)| {
             let change = |member: &mut Member| set_status(member, status);
             members.with_mut(|list| update_member(list, member_id, change));
         }
     });
     let change_estimate = use_callback(window, cx, {
-        let members = members.clone();
+        let members = members;
         move |(member_id, minutes): (&'static str, u32)| {
             let change = |member: &mut Member| member.estimate_minutes = minutes;
             members.with_mut(|list| update_member(list, member_id, change));
         }
     });
     let add_time = use_callback(window, cx, {
-        let members = members.clone();
+        let members = members;
         move |(member_id, minutes): (&'static str, u32)| {
             let add = |member: &mut Member| add_time_to(member, minutes);
             members.with_mut(|list| update_member(list, member_id, add));
         }
     });
     let change_role = use_callback(window, cx, {
-        let members = members.clone();
+        let members = members;
         move |(member_id, role): (&'static str, RoleName)| {
             let change = |member: &mut Member| member.role = role;
             members.with_mut(|list| update_member(list, member_id, change));
         }
     });
     let remove_member = use_callback(window, cx, {
-        let members = members.clone();
+        let members = members;
         move |member_id: &'static str| {
             let task = task_of_member(&members.peek(), member_id);
             return_task(task);
@@ -157,20 +157,20 @@ pub fn use_team(window: &mut Window, cx: &mut App) -> TeamState {
         remove_member,
     };
     let invite = use_callback(window, cx, {
-        let invitations = invitations.clone();
+        let invitations = invitations;
         move |email: String| {
             let invitation = invitation_of(email);
             invitations.with_mut(|list| list.push(invitation));
         }
     });
     let resend_invitation = use_callback(window, cx, {
-        let invitations = invitations.clone();
+        let invitations = invitations;
         move |invitation_id: String| {
             invitations.with_mut(|list| mark_resent(list, &invitation_id));
         }
     });
     let revoke_invitation = use_callback(window, cx, {
-        let invitations = invitations.clone();
+        let invitations = invitations;
         move |invitation_id: String| {
             invitations.with_mut(|list| list.retain(|invitation| invitation.id != invitation_id));
         }

@@ -204,17 +204,17 @@ impl RenderOnce for Assistant09 {
         let current = page();
 
         let show = {
-            let cited = cited.clone();
-            let page = page.clone();
+            let cited = cited;
+            let page = page;
             move |place: Place| {
                 page.set(place.page);
                 cited.set(Some(place));
             }
         };
         use_delay(window, cx, is_reading, READ_MS, {
-            let asked = asked.clone();
-            let is_reading = is_reading.clone();
-            let show = show.clone();
+            let asked = asked;
+            let is_reading = is_reading;
+            let show = show;
             move || {
                 is_reading.set(false);
                 let question = *asked.peek();
@@ -249,9 +249,9 @@ impl RenderOnce for Assistant09 {
                                                     .look(question_look_of(asked() == Some(index)))
                                                     .aria_pressed(asked() == Some(index))
                                                     .on_click({
-                                                        let asked = asked.clone();
-                                                        let cited = cited.clone();
-                                                        let is_reading = is_reading.clone();
+                                                        let asked = asked;
+                                                        let cited = cited;
+                                                        let is_reading = is_reading;
                                                         move |_| {
                                                             asked.set(Some(index));
                                                             cited.set(None);
@@ -304,7 +304,7 @@ impl RenderOnce for Assistant09 {
                                                                                 )
                                                                                 .on_click({
                                                                                     let claim = claim.clone();
-                                                                                    let show = show.clone();
+                                                                                    let show = show;
                                                                                     move |_| show(claim.place)
                                                                                 })
                                                                                 .child(format!("Page {}", claim.place.page + 1)),
@@ -359,8 +359,8 @@ impl RenderOnce for Assistant09 {
                                             .disabled(current == 0)
                                             .focusable_when_disabled(true)
                                             .on_click({
-                                                let current = current.clone();
-                                                let page = page.clone();
+                                                let current = current;
+                                                let page = page;
                                                 move |_| page.set(current.saturating_sub(1))
                                             })
                                             .child(ChevronLeftIcon::new()),
@@ -373,7 +373,7 @@ impl RenderOnce for Assistant09 {
                                             .disabled(current == LAST_PAGE)
                                             .focusable_when_disabled(true)
                                             .on_click({
-                                                let current = current.clone();
+                                                let current = current;
                                                 move |_| page.set((current + 1).min(LAST_PAGE))
                                             })
                                             .child(ChevronRightIcon::new()),

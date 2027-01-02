@@ -349,7 +349,7 @@ impl RenderOnce for SortableTaskCard {
         );
         let is_shown = use_signal(window, cx, || !is_new);
         use_effect(window, cx, {
-            let is_shown = is_shown.clone();
+            let is_shown = is_shown;
             move || is_shown.set(true)
         });
         let presence = use_presence(window, cx, is_shown(), card_variants_of(reduces_motion));
@@ -432,7 +432,7 @@ impl RenderOnce for LaneComposer {
         ]);
         let field_label = format!("Title of the new task in {lane_label}");
         let create = {
-            let title = title.clone();
+            let title = title;
             move |_: FormEvent| {
                 prevent_default();
                 let text = title.cloned();
@@ -626,7 +626,7 @@ impl RenderOnce for BoardLane {
                                     .size(ButtonSize::IconSm)
                                     .aria_label(add_label)
                                     .on_click({
-                                        let lane = lane.clone();
+                                        let lane = lane;
                                         let on_open_composer = on_open_composer.clone();
                                         move |_| on_open_composer.call(lane)
                                     })

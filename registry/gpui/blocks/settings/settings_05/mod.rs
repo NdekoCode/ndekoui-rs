@@ -124,13 +124,13 @@ impl RenderOnce for Settings05 {
         let own_sign_out_all_look = pressed_quiet_of(is_sign_out_all_pressed);
 
         let connect = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |id: ProviderId| {
                 session.act(SecurityAction::ConnectStarted { id });
                 timeouts.schedule(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(SecurityAction::Connected { id })
                     },
                     CONNECT_MS,
@@ -139,7 +139,7 @@ impl RenderOnce for Settings05 {
         };
 
         let disconnect = {
-            let session = session.clone();
+            let session = session;
             move |id: ProviderId| {
                 let current = session.state();
                 let after = reducer(&current, &SecurityAction::DisconnectAsked { id });
@@ -152,7 +152,7 @@ impl RenderOnce for Settings05 {
         };
 
         let confirm_disconnect = {
-            let session = session.clone();
+            let session = session;
             move |id: ProviderId| {
                 session.act(SecurityAction::DisconnectConfirmed { id });
                 let selector = provider_action_of(id);
@@ -161,7 +161,7 @@ impl RenderOnce for Settings05 {
         };
 
         let keep = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 let id = session.state().confirming_id;
                 session.act(SecurityAction::DisconnectCancelled);
@@ -173,7 +173,7 @@ impl RenderOnce for Settings05 {
         };
 
         let sign_out = {
-            let session = session.clone();
+            let session = session;
             move |id: &'static str| {
                 let current = session.state();
                 let target = focus_after_sign_out_of(&current.devices, id);
@@ -183,7 +183,7 @@ impl RenderOnce for Settings05 {
         };
 
         let ask_sign_out_all = {
-            let session = session.clone();
+            let session = session;
             move |_: ClickEvent| {
                 session.act(SecurityAction::SignOutAllAsked);
                 focus_later(SIGN_OUT_CANCEL);
@@ -191,7 +191,7 @@ impl RenderOnce for Settings05 {
         };
 
         let cancel_sign_out_all = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(SecurityAction::SignOutAllCancelled);
                 focus_later(SIGN_OUT_ALL);
@@ -199,7 +199,7 @@ impl RenderOnce for Settings05 {
         };
 
         let confirm_sign_out_all = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(SecurityAction::SignOutAllConfirmed);
                 focus_later(DEVICE_LIST);
@@ -207,7 +207,7 @@ impl RenderOnce for Settings05 {
         };
 
         let switch_two_step = {
-            let session = session.clone();
+            let session = session;
             move |is_on: bool| {
                 let was_asking = session.state().two_step == TwoStep::ConfirmingOff;
                 session.act(SecurityAction::TwoStepSwitched { is_on });
@@ -218,12 +218,12 @@ impl RenderOnce for Settings05 {
         };
 
         let change_code = {
-            let session = session.clone();
+            let session = session;
             move |value: String| session.act(SecurityAction::CodeTyped { value })
         };
 
         let finish_verify = {
-            let session = session.clone();
+            let session = session;
             move || {
                 session.act(SecurityAction::Verified);
                 focus_later(TWO_STEP);
@@ -231,8 +231,8 @@ impl RenderOnce for Settings05 {
         };
 
         let verify = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |_: ()| {
                 let current = session.state();
                 let after = reducer(&current, &SecurityAction::VerifyPressed);
@@ -244,7 +244,7 @@ impl RenderOnce for Settings05 {
         };
 
         let turn_off = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(SecurityAction::TurnOffConfirmed);
                 focus_later(TWO_STEP);
@@ -252,7 +252,7 @@ impl RenderOnce for Settings05 {
         };
 
         let replay = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 timeouts.clear_all();
                 session.restart();

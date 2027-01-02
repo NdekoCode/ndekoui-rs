@@ -178,9 +178,9 @@ impl RenderOnce for Tools {
                                 DropdownMenuItem::new()
                                     .key(reaction_name_of(reaction))
                                     .on_click({
-                                        let id = id.clone();
-                                        let reaction = reaction.clone();
-                                        let store = store.clone();
+                                        let id = id;
+                                        let reaction = reaction;
+                                        let store = store;
                                         move |_| act(store, |chat| chat.react(id, reaction))
                                     })
                                     .child((reaction_icon_of(reaction)).draw().into_any_element())
@@ -196,8 +196,8 @@ impl RenderOnce for Tools {
                         .size(ButtonSize::IconSm)
                         .aria_label("Reply in a thread")
                         .on_click({
-                            let id = id.clone();
-                            let store = store.clone();
+                            let id = id;
+                            let store = store;
                             move |_| open_thread(store, id)
                         })
                         .child(MessageSquareIcon::new()),
@@ -269,9 +269,9 @@ impl RenderOnce for Reactions {
                     ))
                     .title(names_of(&people))
                     .on_click({
-                        let id = id.clone();
-                        let reaction = reaction.clone();
-                        let store = store.clone();
+                        let id = id;
+                        let reaction = reaction;
+                        let store = store;
                         move |_| act(store, |chat| chat.react(id, reaction))
                     })
                     .child((reaction_icon_of(reaction)).draw().into_any_element())
@@ -456,8 +456,8 @@ impl RenderOnce for MessageRow {
                                         }),
                                 )
                                 .on_click({
-                                    let id = id.clone();
-                                    let store = store.clone();
+                                    let id = id;
+                                    let store = store;
                                     move |_| open_thread(store, id)
                                 })
                                 .child(MessageSquareIcon::new().look(Look::new().size_3p5()))

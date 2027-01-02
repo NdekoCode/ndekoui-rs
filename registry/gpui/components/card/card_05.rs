@@ -352,7 +352,7 @@ impl RenderOnce for StoryQuotes {
         let is_visible = use_document_visible(window, cx);
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let hold = use_callback(window, cx, {
-            let is_paused = is_paused.clone();
+            let is_paused = is_paused;
             move |_: ()| is_paused.set(true)
         });
         use_keyboard_arrival(window, cx, card_selector, hold);
@@ -360,10 +360,10 @@ impl RenderOnce for StoryQuotes {
         let active_index = wrap_index(index(), count);
         let stepped_quotes = quotes.clone();
         let step = use_callback(window, cx, {
-            let announcement = announcement.clone();
-            let count = count.clone();
-            let index = index.clone();
-            let is_paused = is_paused.clone();
+            let announcement = announcement;
+            let count = count;
+            let index = index;
+            let is_paused = is_paused;
             move |direction: isize| {
                 let current = wrap_index(*index.peek(), count) as isize;
                 let stepped = current + direction;
@@ -379,8 +379,8 @@ impl RenderOnce for StoryQuotes {
             }
         });
         let toggle_pause = use_callback(window, cx, {
-            let announcement = announcement.clone();
-            let is_paused = is_paused.clone();
+            let announcement = announcement;
+            let is_paused = is_paused;
             move |_: ()| {
                 let will_pause = !*is_paused.peek();
                 is_paused.set(will_pause);
@@ -417,7 +417,7 @@ impl RenderOnce for StoryQuotes {
         let keys_hint = keys_hint_of(can_play);
         let rise = rise_presence_of(reduces_motion);
         let advance = {
-            let active_index = active_index.clone();
+            let active_index = active_index;
             move |_: ()| {
                 let current = active_index as isize;
                 let stepped = current + 1;
@@ -438,7 +438,7 @@ impl RenderOnce for StoryQuotes {
             }
         };
         let act_on_keys = {
-            let can_play = can_play.clone();
+            let can_play = can_play;
             let step = step.clone();
             let toggle_pause = toggle_pause.clone();
             move |event: KeyDownEvent| {

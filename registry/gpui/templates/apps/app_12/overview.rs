@@ -409,7 +409,7 @@ impl RenderRoots for OverviewPage {
                                                                             }),
                                                                     )
                                                                     .on_click({
-                                                                        let ledger = ledger.clone();
+                                                                        let ledger = ledger;
                                                                         let row = row.clone();
                                                                         move |_| ledger.write().show_category(row.category)
                                                                     })

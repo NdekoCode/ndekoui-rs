@@ -76,7 +76,7 @@ impl RenderOnce for Headers02 {
                         div()
                             .look(Look::new().flex().flex_1().justify_center())
                             .child(NavLinks::new(NAV_LINKS).current_id(current).on_navigate({
-                                let current_id = current_id.clone();
+                                let current_id = current_id;
                                 move |id: &'static str| current_id.set(id)
                             })),
                     )

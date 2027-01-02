@@ -327,7 +327,7 @@ impl RenderOnce for OrdersPage {
         let query = shop.read().order_query.clone();
         let shown_total = shop.read().shown_total();
         let walk = {
-            let shop = shop.clone();
+            let shop = shop;
             move |event: KeyDownEvent| {
                 let step = step_of(&html::key_of(&event).to_string());
                 if step == 0 {
@@ -369,7 +369,7 @@ impl RenderOnce for OrdersPage {
                                             .value(filter_id)
                                             .segments(segments)
                                             .on_value_change({
-                                                let shop = shop.clone();
+                                                let shop = shop;
                                                 move |id: String| shop.write().filter_stage(&id)
                                             }),
                                     ),
@@ -379,7 +379,7 @@ impl RenderOnce for OrdersPage {
                                     .label("Search name or number")
                                     .value(query)
                                     .on_change({
-                                        let shop = shop.clone();
+                                        let shop = shop;
                                         move |text: String| shop.write().order_query = text
                                     }),
                             ),
@@ -424,7 +424,7 @@ impl RenderOnce for OrdersPage {
                                                 OrderButton::new(row.clone())
                                                     .key(row.number.to_string())
                                                     .on_open({
-                                                        let shop = shop.clone();
+                                                        let shop = shop;
                                                         move |number: u32| shop.write().open(number)
                                                     })
                                             })),

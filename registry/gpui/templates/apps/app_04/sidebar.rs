@@ -107,7 +107,7 @@ impl RenderOnce for RoomRow {
                 ]))
                 .when(is_open, |parent| parent.aria_current("page"))
                 .on_click({
-                    let store = store.clone();
+                    let store = store;
                     move |_| show_room(store, id)
                 })
                 .map(|parent| {
@@ -229,8 +229,8 @@ impl RenderOnce for Profile {
                         DropdownMenuItem::new()
                             .key(presence_name_of(choice))
                             .on_click({
-                                let choice = choice.clone();
-                                let store = store.clone();
+                                let choice = choice;
+                                let store = store;
                                 move |_| act(store, |chat| chat.presence = choice)
                             })
                             .child(div().look(cn([
@@ -369,7 +369,7 @@ impl RenderOnce for Hits {
                         ]))
                         .on_click({
                             let hit = hit.clone();
-                            let store = store.clone();
+                            let store = store;
                             move |_| act(store, |chat| chat.go_to_hit(hit.id))
                         })
                         .child(
@@ -434,7 +434,7 @@ impl RenderOnce for Sidebar {
         let (direct, channels): (Vec<Room>, Vec<Room>) =
             rooms.into_iter().partition(|room| room.person.is_some());
         let press = {
-            let store = store.clone();
+            let store = store;
             move |event: KeyDownEvent| {
                 hold_typing(&event);
                 if html::key_of(&event) == WebKey::Escape {
@@ -480,7 +480,7 @@ impl RenderOnce for Sidebar {
                             .placeholder("Search messages")
                             .value(query)
                             .on_value_change({
-                                let store = store.clone();
+                                let store = store;
                                 move |text: String| act(store, |chat| chat.query = text)
                             })
                             .on_key_down(press),

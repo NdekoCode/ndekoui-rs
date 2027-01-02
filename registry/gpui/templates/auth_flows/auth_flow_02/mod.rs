@@ -46,8 +46,8 @@ impl RenderOnce for AuthFlow02 {
         let session = use_auth_session(window, cx);
         let step = session.step.cloned();
         let shown_step = Drawing::new({
-            let session = session.clone();
-            let step = step.clone();
+            let session = session;
+            let step = step;
             move || match step {
                 Step::Start => StartStep::new(session).into_any_element(),
                 Step::SignIn => SignInStep::new(session).into_any_element(),

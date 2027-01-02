@@ -160,7 +160,7 @@ impl RenderOnce for TagsInput02 {
                         .value(have())
                         .suggestions(pantry())
                         .on_value_change({
-                            let have = have.clone();
+                            let have = have;
                             move |next: Vec<String>| have.set(next)
                         }),
                 ),
@@ -191,7 +191,7 @@ impl RenderOnce for TagsInput02 {
                                     Button::new()
                                         .variant(ButtonVariant::Outline)
                                         .on_click({
-                                            let have = have.clone();
+                                            let have = have;
                                             move |_| have.set(first_have())
                                         })
                                         .child("Start from the basics"),

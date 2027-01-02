@@ -83,34 +83,34 @@ impl RenderOnce for Stats01 {
                 move || press.call(PeriodId::Months12)
             }),
             AutoplayStep::new(lead, {
-                let period = period.clone();
+                let period = period;
                 move || period.set(PeriodId::Months12)
             }),
             AutoplayStep::new(2600.0, {
-                let lit_id = lit_id.clone();
+                let lit_id = lit_id;
                 move || lit_id.set(Some(FigureId::Handoff))
             }),
             AutoplayStep::new(2600.0, {
-                let lit_id = lit_id.clone();
+                let lit_id = lit_id;
                 move || lit_id.set(None)
             }),
             AutoplayStep::new(1400.0, move || press.call(PeriodId::Days90)),
             AutoplayStep::new(lead, {
-                let period = period.clone();
+                let period = period;
                 move || period.set(PeriodId::Days90)
             }),
             AutoplayStep::new(2600.0, {
-                let lit_id = lit_id.clone();
+                let lit_id = lit_id;
                 move || lit_id.set(Some(FigureId::Reply))
             }),
             AutoplayStep::new(2600.0, {
-                let lit_id = lit_id.clone();
+                let lit_id = lit_id;
                 move || lit_id.set(None)
             }),
         ];
         let options = AutoplayOptions::new().loop_after(LOOP_AFTER_MS).on_reset({
-            let lit_id = lit_id.clone();
-            let period = period.clone();
+            let lit_id = lit_id;
+            let period = period;
             move || {
                 period.set(PeriodId::Days90);
                 lit_id.set(None);
@@ -124,8 +124,8 @@ impl RenderOnce for Stats01 {
             is_autoplaying && is_shown_by_demonstration
         };
         let pick_period = {
-            let message = message.clone();
-            let period = period.clone();
+            let message = message;
+            let period = period;
             move |next: PeriodId| {
                 period.set(next);
                 message.set(spoken_period_of(next));

@@ -203,18 +203,18 @@ impl RenderOnce for Chat {
         let should_reduce_motion = prefers_reduced_motion(cx);
         let follow = use_follow_bottom(window, cx, FollowBottomOptions::default());
         let is_active = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || {
                 let is_in_view = session.is_in_view();
                 is_in_view && is_visible()
             }
         });
         let tick_key = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || tick_key_of(&session.state())
         });
         use_cleanup_effect(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || {
                 let (_, _, delay) = tick_key();
                 let is_running = is_active();
@@ -224,7 +224,7 @@ impl RenderOnce for Chat {
                 if !is_running {
                     return;
                 }
-                let session = session.clone();
+                let session = session;
                 let wait = wait_of(delay, should_reduce_motion);
                 let timer = start_timeout(move || session.act(ChatAction::Tick), wait);
                 on_cleanup(move || timer.clear());
@@ -241,11 +241,11 @@ impl RenderOnce for Chat {
         let answer_line = answer_line_of(&state);
         let message = spoken_unless(is_autoplaying, &answer_line).to_string();
         let replay = {
-            let session = session.clone();
+            let session = session;
             move || session.restart()
         };
         let ask = {
-            let session = session.clone();
+            let session = session;
             move |exchange_id: ExchangeId| {
                 let question = exchange_of(exchange_id).prompt.to_string();
                 session.act(ChatAction::Asked {
@@ -255,11 +255,11 @@ impl RenderOnce for Chat {
             }
         };
         let change_draft = {
-            let session = session.clone();
+            let session = session;
             move |text: String| session.act(ChatAction::Typed(text))
         };
         let send = {
-            let session = session.clone();
+            let session = session;
             move |()| session.act(ChatAction::Sent)
         };
         let messages = Look::new()

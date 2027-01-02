@@ -510,7 +510,7 @@ impl RenderOnce for Teams05 {
             let kept = timer;
             let started = start_timeout(
                 {
-                    let kept = kept.clone();
+                    let kept = kept;
                     move || {
                         kept.set(None);
                         task();
@@ -521,18 +521,18 @@ impl RenderOnce for Teams05 {
             kept.set(Some(started));
         };
         let change_draft = {
-            let draft = draft.clone();
-            let error = error.clone();
+            let draft = draft;
+            let error = error;
             move |text: String| {
                 draft.set(text);
                 error.set(None);
             }
         };
         let add_invite = {
-            let draft = draft.clone();
-            let invites = invites.clone();
-            let schedule = schedule.clone();
-            let send_state = send_state.clone();
+            let draft = draft;
+            let invites = invites;
+            let schedule = schedule;
+            let send_state = send_state;
             move |email: String| {
                 let invite = Invite {
                     id: email.clone(),
@@ -543,7 +543,7 @@ impl RenderOnce for Teams05 {
                 send_state.set(SendState::Sent);
                 schedule(
                     Box::new({
-                        let send_state = send_state.clone();
+                        let send_state = send_state;
                         move || send_state.set(SendState::Idle)
                     }),
                     SENT_RESET_MS,
@@ -551,8 +551,8 @@ impl RenderOnce for Teams05 {
             }
         };
         let submit = {
-            let draft = draft.clone();
-            let invites = invites.clone();
+            let draft = draft;
+            let invites = invites;
             move |_: FormEvent| {
                 prevent_default();
                 let is_busy = *send_state.peek() == SendState::Sending;
@@ -569,7 +569,7 @@ impl RenderOnce for Teams05 {
                 send_state.set(SendState::Sending);
                 schedule(
                     Box::new({
-                        let add_invite = add_invite.clone();
+                        let add_invite = add_invite;
                         move || add_invite(email)
                     }),
                     SEND_DELAY_MS,
@@ -694,7 +694,7 @@ impl RenderOnce for Teams05 {
                                     Swap::new()
                                         .swap_key(send_key_of(state))
                                         .content({
-                                            let state = state.clone();
+                                            let state = state;
                                             move || send_glyph_of(state)
                                         }),
                                 )

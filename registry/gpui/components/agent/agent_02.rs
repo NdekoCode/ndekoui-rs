@@ -67,7 +67,7 @@ impl RenderOnce for Agent02 {
         let title = run.title.clone();
         let kept = use_kept_height(window, cx);
         let approve = EventHandler::new({
-            let session = session.clone();
+            let session = session;
             move |approval_id: String| session.act(approved_batch_of(&approval_id))
         });
         div()
@@ -156,7 +156,7 @@ impl RenderOnce for Agent02 {
                 div()
                     .look(Look::new().flex().h_7().items_center().justify_end())
                     .child(ReplayButton::new().is_shown(can_replay).on_replay({
-                        let session = session.clone();
+                        let session = session;
                         move |_| session.restart()
                     })),
             )

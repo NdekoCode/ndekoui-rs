@@ -185,7 +185,7 @@ impl RenderOnce for ViewFade {
         let step = use_signal(window, cx, || FadeStep::Rest);
         let previous_key = use_signal(window, cx, || change_key.clone());
         use_reactive_effect(window, cx, (change_key.clone(),), {
-            let step = step.clone();
+            let step = step;
             move |(key,)| {
                 if *previous_key.peek() == key {
                     return;
@@ -193,7 +193,7 @@ impl RenderOnce for ViewFade {
                 previous_key.set(key);
                 step.set(FadeStep::Faded);
                 spawn({
-                    let step = step.clone();
+                    let step = step;
                     async move {
                         let mut frames = Frames::start();
                         frames.next().await;
@@ -594,8 +594,8 @@ impl RenderOnce for EventCalendar {
         let can_open_month = views.contains(&CalendarView::Month);
         let has_switcher = views.len() > 1;
         let change_date = {
-            let direction = direction.clone();
-            let own_date = own_date.clone();
+            let direction = direction;
+            let own_date = own_date;
             move |next_date: Moment, next_direction: i64| {
                 own_date.set(next_date);
                 direction.set(next_direction);
@@ -605,18 +605,18 @@ impl RenderOnce for EventCalendar {
             }
         };
         let change_view = {
-            let calendar_view = calendar_view.clone();
-            let direction = direction.clone();
+            let calendar_view = calendar_view;
+            let direction = direction;
             move |next_view: CalendarView| {
                 calendar_view.set(next_view);
                 direction.set(0);
             }
         };
         let navigate = {
-            let calendar_view = calendar_view.clone();
+            let calendar_view = calendar_view;
             let change_date = change_date.clone();
-            let date = date.clone();
-            let own_date = own_date.clone();
+            let date = date;
+            let own_date = own_date;
             move |step: i64| {
                 let own_shown_date = *own_date.peek();
                 let shown_date = date.unwrap_or(own_shown_date);
@@ -626,10 +626,10 @@ impl RenderOnce for EventCalendar {
             }
         };
         let go_to_today = {
-            let calendar_view = calendar_view.clone();
+            let calendar_view = calendar_view;
             let change_date = change_date.clone();
-            let date = date.clone();
-            let own_date = own_date.clone();
+            let date = date;
+            let own_date = own_date;
             move || {
                 let today = now();
                 let own_shown_date = *own_date.peek();
@@ -641,8 +641,8 @@ impl RenderOnce for EventCalendar {
             }
         };
         let select_day = EventHandler::new({
-            let calendar_view = calendar_view.clone();
-            let can_open_day = can_open_day.clone();
+            let calendar_view = calendar_view;
+            let can_open_day = can_open_day;
             let change_date = change_date.clone();
             move |day: Moment| {
                 if can_open_day {
@@ -652,7 +652,7 @@ impl RenderOnce for EventCalendar {
             }
         });
         let select_month = EventHandler::new({
-            let calendar_view = calendar_view.clone();
+            let calendar_view = calendar_view;
             move |month: Moment| {
                 calendar_view.set(CalendarView::Month);
                 change_date(month, 0);
@@ -660,9 +660,9 @@ impl RenderOnce for EventCalendar {
         });
         let create_from_header = {
             let active_editor = active_editor.clone();
-            let calendar_view = calendar_view.clone();
-            let date = date.clone();
-            let own_date = own_date.clone();
+            let calendar_view = calendar_view;
+            let date = date;
+            let own_date = own_date;
             move |_: ClickEvent| {
                 let today = now();
                 let own_shown_date = *own_date.peek();
@@ -676,8 +676,8 @@ impl RenderOnce for EventCalendar {
         let shortcut_views = views.clone();
         let handle_shortcut = {
             let active_editor = active_editor.clone();
-            let calendar_view = calendar_view.clone();
-            let direction = direction.clone();
+            let calendar_view = calendar_view;
+            let direction = direction;
             let go_to_today = go_to_today.clone();
             move |key_event: KeyDownEvent| {
                 if has_modifier_key(&key_event) {

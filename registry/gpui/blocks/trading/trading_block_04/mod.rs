@@ -320,7 +320,7 @@ impl RenderOnce for PickStep {
                         .look(quote_row_look())
                         .on_click({
                             let on_pick = on_pick.clone();
-                            let quote = quote.clone();
+                            let quote = quote;
                             move |_| on_pick.call(quote.listing.symbol)
                         })
                         .child(
@@ -452,9 +452,9 @@ impl RenderOnce for TradingBlock04 {
         let done_order = filled().unwrap_or(order);
         let held = wallet.read().held(symbol());
         let confirm = {
-            let order = order.clone();
-            let step = step.clone();
-            let wallet = wallet.clone();
+            let order = order;
+            let step = step;
+            let wallet = wallet;
             move |_: ()| {
                 wallet.write().take(order);
                 filled.set(Some(order));
@@ -462,19 +462,19 @@ impl RenderOnce for TradingBlock04 {
             }
         };
         let content = Drawing::new({
-            let listing = listing.clone();
+            let listing = *listing;
             {
-                let done_order = done_order.clone();
-                let shown_step = shown_step.clone();
-                let step = step.clone();
-                let wallet = wallet.clone();
+                let done_order = done_order;
+                let shown_step = shown_step;
+                let step = step;
+                let wallet = wallet;
                 move || match shown_step {
                     Step::Pick => PickStep::new(live.clone(), wallet())
                         .on_pick({
-                            let side = side.clone();
-                            let step = step.clone();
-                            let symbol = symbol.clone();
-                            let text = text.clone();
+                            let side = side;
+                            let step = step;
+                            let symbol = symbol;
+                            let text = text;
                             move |next: &'static str| {
                                 symbol.set(next);
                                 side.set(Side::Buy);
@@ -507,7 +507,7 @@ impl RenderOnce for TradingBlock04 {
                                 .segments(side_segments())
                                 .label("Side")
                                 .on_value_change({
-                                    let side = side.clone();
+                                    let side = side;
                                     move |id: String| side.set(Side::from_id(&id))
                                 }),
                         )
@@ -558,15 +558,15 @@ impl RenderOnce for TradingBlock04 {
                                     .look(part_look())
                                     .disabled(most == 0)
                                     .on_click({
-                                        let most = most.clone();
-                                        let text = text.clone();
+                                        let most = most;
+                                        let text = text;
                                         move |_| text.set(part_text_of(most, share))
                                     })
                                     .child(label)
                             }),
                         ))
                         .child(Keypad::new().value(text()).on_change({
-                            let text = text.clone();
+                            let text = text;
                             move |next: String| text.set(next)
                         }))
                         .child(
@@ -575,7 +575,7 @@ impl RenderOnce for TradingBlock04 {
                                 .size(ButtonSize::Lg)
                                 .disabled(!is_ready)
                                 .on_click({
-                                    let step = step.clone();
+                                    let step = step;
                                     move |_| step.set(Step::Review)
                                 })
                                 .child("Check the order"),
@@ -633,7 +633,7 @@ impl RenderOnce for TradingBlock04 {
                             HoldButton::new()
                                 .label(format!("Hold to {}", side().id()))
                                 .disabled(!is_ready)
-                                .on_complete(confirm.clone()),
+                                .on_complete(confirm),
                         )
                         .into_any_element(),
                     Step::Done => div()
@@ -686,7 +686,7 @@ impl RenderOnce for TradingBlock04 {
                                 .look(Look::new().w_full())
                                 .size(ButtonSize::Lg)
                                 .on_click({
-                                    let step = step.clone();
+                                    let step = step;
                                     move |_| step.set(Step::Pick)
                                 })
                                 .child("Back to the list"),

@@ -150,7 +150,7 @@ impl RenderOnce for TopBar {
                     .disabled(!can_go_back)
                     .aria_label("Go back")
                     .on_click({
-                        let shell = shell.clone();
+                        let shell = shell;
                         move |_| shell.write().go_back()
                     })
                     .child(ChevronLeftIcon::new()),
@@ -163,7 +163,7 @@ impl RenderOnce for TopBar {
                     .disabled(!can_go_forward)
                     .aria_label("Go forward")
                     .on_click({
-                        let shell = shell.clone();
+                        let shell = shell;
                         move |_| shell.write().go_forward()
                     })
                     .child(ChevronRightIcon::new()),
@@ -175,7 +175,7 @@ impl RenderOnce for TopBar {
                     .aria_label("Search the kitchen")
                     .aria_keyshortcuts("Meta+K Control+K")
                     .on_click({
-                        let shell = shell.clone();
+                        let shell = shell;
                         move |_| shell.write().toggle_search()
                     })
                     .child(SearchIcon::new())

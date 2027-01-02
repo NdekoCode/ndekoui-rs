@@ -125,7 +125,7 @@ impl RenderOnce for Crypto12 {
         let reward = reward_of(amount(), lock);
 
         use_work(window, cx, is_staking, STAKE_MS, {
-            let is_staked = is_staked.clone();
+            let is_staked = is_staked;
             move || is_staked.set(true)
         });
 
@@ -155,7 +155,7 @@ impl RenderOnce for Crypto12 {
                     .segments(lock_segments())
                     .label("Lock period")
                     .on_value_change({
-                        let is_staking = is_staking.clone();
+                        let is_staking = is_staking;
                         move |next: String| {
                             if !is_staking() {
                                 picked.set(next);
@@ -206,7 +206,7 @@ impl RenderOnce for Crypto12 {
                             .thumb_labels(vec!["Amount to stake".to_string()])
                             .disabled(is_staking())
                             .on_value_change({
-                                let amount = amount.clone();
+                                let amount = amount;
                                 move |next: Vec<f64>| {
                                     let first = next.first().copied();
                                     amount.set(first.unwrap_or(0.0));
@@ -272,7 +272,7 @@ impl RenderOnce for Crypto12 {
                     .size(ButtonSize::Lg)
                     .disabled(amount() <= 0.0)
                     .on_click({
-                        let is_asking = is_asking.clone();
+                        let is_asking = is_asking;
                         move |_| is_asking.set(true)
                     }),
             )

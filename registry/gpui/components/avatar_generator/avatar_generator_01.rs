@@ -69,8 +69,8 @@ impl RenderOnce for AvatarGenerator01 {
         let recent = use_signal(window, cx, Vec::<String>::new);
         let shown = seed();
         let shuffle = {
-            let recent = recent.clone();
-            let seed = seed.clone();
+            let recent = recent;
+            let seed = seed;
             move |_| {
                 let next = *number.peek() + 1;
                 remember(&mut recent.write(), seed.peek().clone());
@@ -124,7 +124,7 @@ impl RenderOnce for AvatarGenerator01 {
                             .placeholder("Type a name or any words")
                             .value(shown.clone())
                             .on_value_change({
-                                let seed = seed.clone();
+                                let seed = seed;
                                 move |next: String| seed.set(next)
                             }),
                     )
@@ -146,7 +146,7 @@ impl RenderOnce for AvatarGenerator01 {
                             .label(choice.label())
                             .is_selected(style() == choice)
                             .on_pick({
-                                let style = style.clone();
+                                let style = style;
                                 move |_| style.set(choice)
                             })
                     })),
@@ -187,7 +187,7 @@ impl RenderOnce for AvatarGenerator01 {
                             .on_click({
                                 let past = past.clone();
                                 {
-                                    let seed = seed.clone();
+                                    let seed = seed;
                                     move |_| seed.set(past.clone())
                                 }
                             })

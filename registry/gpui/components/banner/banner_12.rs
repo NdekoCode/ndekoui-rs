@@ -131,14 +131,14 @@ impl RenderOnce for Banner12 {
         let slide = use_layout_slide(window, cx);
         slide.follow(update_label_of(current), &SHIFT_TRANSITION, reduce);
         use_cleanup_effect(window, cx, {
-            let is_updating = is_updating.clone();
+            let is_updating = is_updating;
             move || {
                 if !is_updating() {
                     return;
                 }
                 let timeout = start_timeout(
                     {
-                        let is_updating = is_updating.clone();
+                        let is_updating = is_updating;
                         move || is_updating.set(false)
                     },
                     UPDATE_DURATION_MS,

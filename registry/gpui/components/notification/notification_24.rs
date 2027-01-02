@@ -684,14 +684,14 @@ impl RenderOnce for Notification24 {
         let day_list = use_presence_list(window, cx, &days, day_key_of, PresenceMode::Sync);
         let day_rows = day_list.rows();
         let snooze = {
-            let entries = entries.clone();
+            let entries = entries;
             move |(entry_id, until): (&'static str, &'static str)| {
                 let next = with_snooze(&entries.peek(), entry_id, until);
                 entries.set(next);
             }
         };
         let toggle_mute = {
-            let entries = entries.clone();
+            let entries = entries;
             move |entry_id: &'static str| {
                 let next = with_mute_toggled(&entries.peek(), entry_id);
                 entries.set(next);

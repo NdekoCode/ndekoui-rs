@@ -419,7 +419,7 @@ impl RenderOnce for AiStudio15 {
                                     ),
                             )
                             .child(Switch::new().checked(alert.is_on).on_checked_change({
-                                let alerts = alerts.clone();
+                                let alerts = alerts;
                                 move |next: bool| alerts.write()[index].is_on = next
                             }))
                     })),

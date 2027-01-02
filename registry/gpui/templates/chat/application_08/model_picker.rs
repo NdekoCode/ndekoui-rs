@@ -78,7 +78,7 @@ impl RenderOnce for ModelPicker {
                     .look(trigger_look())
                     .aria_label(aria_label)
                     .child(Swap::new().swap_key(brand_key).content({
-                        let model = model.clone();
+                        let model = model;
                         move || BrandTile::new().brand(model.brand).size(BrandTileSize::Sm)
                     }))
                     .child(

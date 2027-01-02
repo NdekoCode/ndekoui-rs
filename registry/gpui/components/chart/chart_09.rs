@@ -436,7 +436,7 @@ impl RenderOnce for UptimeBar {
         let shown = &days[hidden_count..];
         let last_index = shown_count.saturating_sub(1);
         let select_shown = use_callback(window, cx, {
-            let hidden_count = hidden_count.clone();
+            let hidden_count = hidden_count;
             let on_selected_index_change = on_selected_index_change.clone();
             move |index: usize| {
                 on_selected_index_change.call(Some(index + hidden_count));
@@ -505,7 +505,7 @@ impl RenderOnce for UptimeBar {
             }
         };
         let close_details = {
-            let plot = plot.clone();
+            let plot = plot;
             move |()| {
                 on_selected_index_change.call(None);
                 let element = plot.peek().clone();
@@ -911,14 +911,14 @@ impl RenderOnce for Chart09 {
         let guide = use_signal(window, cx, || None::<Guide>);
         let selection = use_signal(window, cx, HashMap::<&'static str, usize>::new);
         let select = {
-            let selection = selection.clone();
+            let selection = selection;
             move |service_id: &'static str, index: Option<usize>| {
                 let mut current = selection.write();
                 select_in(&mut current, service_id, index);
             }
         };
         let set_guide = {
-            let guide = guide.clone();
+            let guide = guide;
             move |next: Guide| guide.set(Some(next))
         };
         let to_api_incident = guides_to("api", 78, API_INCIDENT);
@@ -933,26 +933,26 @@ impl RenderOnce for Chart09 {
         };
         let mut steps = walk_steps(&to_api_incident, set_guide, first_walk);
         steps.push(AutoplayStep::new(900.0, {
-            let select = select.clone();
+            let select = select;
             move || {
                 select("api", Some(API_INCIDENT));
             }
         }));
         steps.extend(walk_steps(&to_webhooks_outage, set_guide, second_walk));
         steps.push(AutoplayStep::new(900.0, {
-            let select = select.clone();
+            let select = select;
             move || {
                 select("webhooks", Some(WEBHOOKS_OUTAGE));
             }
         }));
         steps.push(AutoplayStep::new(2400.0, {
-            let guide = guide.clone();
+            let guide = guide;
             move || guide.set(None)
         }));
         steps.push(AutoplayStep::new(800.0, hold));
         let options = AutoplayOptions::new().loop_after(1600.0).on_reset({
-            let guide = guide.clone();
-            let selection = selection.clone();
+            let guide = guide;
+            let selection = selection;
             move || {
                 guide.set(None);
                 selection.set(HashMap::new());
@@ -987,7 +987,7 @@ impl RenderOnce for Chart09 {
                                     |parent, selected_index| parent.selected_index(selected_index),
                                 )
                                 .on_selected_index_change({
-                                    let select = select.clone();
+                                    let select = select;
                                     let service = service.clone();
                                     move |index| select(service.id, index)
                                 })

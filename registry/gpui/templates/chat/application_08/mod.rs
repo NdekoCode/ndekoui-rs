@@ -238,8 +238,8 @@ impl RenderOnce for Application08 {
         let sheet_label = format!("{BRAND_NAME} chats");
 
         let send = {
-            let can_send = can_send.clone();
-            let session = session.clone();
+            let can_send = can_send;
+            let session = session;
             move |_: ()| {
                 if !can_send {
                     return;
@@ -248,20 +248,20 @@ impl RenderOnce for Application08 {
             }
         };
         let stop = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| session.act(ChatAction::Stopped)
         };
         let decide = {
-            let session = session.clone();
+            let session = session;
             move |decision: Decision| {
                 session.act(ChatAction::Decided(decision));
                 focus_later("[data-request]");
             }
         };
         let toggle_sidebar = {
-            let has_sidebar_sheet = has_sidebar_sheet.clone();
-            let is_collapsed = is_collapsed.clone();
-            let session = session.clone();
+            let has_sidebar_sheet = has_sidebar_sheet;
+            let is_collapsed = is_collapsed;
+            let session = session;
             move |_: ()| {
                 if has_sidebar_sheet {
                     session.act(ChatAction::SidebarSheet(true));
@@ -272,31 +272,31 @@ impl RenderOnce for Application08 {
             }
         };
         let close_sidebar_sheet = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(ChatAction::SidebarSheet(false));
                 focus_later("[data-sidebar-toggle]");
             }
         };
         let open_details_sheet = {
-            let session = session.clone();
+            let session = session;
             move || {
                 session.act(ChatAction::DetailsSheet(true));
                 focus_later("[data-sheet-close=\"details\"]");
             }
         };
         let close_details_sheet = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(ChatAction::DetailsSheet(false));
                 focus_later("[data-details-toggle]");
             }
         };
         let toggle_details = {
-            let has_details_sheet = has_details_sheet.clone();
-            let is_panel_open = is_panel_open.clone();
-            let open_details_sheet = open_details_sheet.clone();
-            let session = session.clone();
+            let has_details_sheet = has_details_sheet;
+            let is_panel_open = is_panel_open;
+            let open_details_sheet = open_details_sheet;
+            let session = session;
             move |_: ()| {
                 if has_details_sheet {
                     open_details_sheet();
@@ -306,8 +306,8 @@ impl RenderOnce for Application08 {
             }
         };
         let show_details = {
-            let has_details_sheet = has_details_sheet.clone();
-            let session = session.clone();
+            let has_details_sheet = has_details_sheet;
+            let session = session;
             move |_: ()| {
                 if has_details_sheet {
                     open_details_sheet();
@@ -317,36 +317,36 @@ impl RenderOnce for Application08 {
             }
         };
         let open_chat = {
-            let session = session.clone();
+            let session = session;
             move |id: &'static str| {
                 session.act(ChatAction::ChatOpened(id));
                 focus_later("[data-composer-field]");
             }
         };
         let start_new_chat = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(ChatAction::NewChat);
                 focus_later("[data-composer-field]");
             }
         };
         let suggest = {
-            let session = session.clone();
+            let session = session;
             move |text: &'static str| {
                 session.act(ChatAction::Typed(text.to_string()));
                 focus_later("[data-composer-field]");
             }
         };
         let change_search = {
-            let session = session.clone();
+            let session = session;
             move |text: String| session.act(ChatAction::Searched(text))
         };
         let change_model = {
-            let session = session.clone();
+            let session = session;
             move |next: ModelId| session.act(ChatAction::ModelSet(next))
         };
         let change_draft = {
-            let session = session.clone();
+            let session = session;
             move |text: String| session.act(ChatAction::Typed(text))
         };
         let sidebar_of = || {
@@ -438,7 +438,7 @@ impl RenderOnce for Application08 {
                                                 .on_toggle_details(toggle_details)
                                                 .on_model_change(change_model)
                                                 .on_replay({
-                                                    let session = session.clone();
+                                                    let session = session;
                                                     move |_| session.restart()
                                                 }),
                                         )

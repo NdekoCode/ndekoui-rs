@@ -87,7 +87,7 @@ impl RenderOnce for MobileSheet {
         Sheet::new()
             .open(is_open())
             .on_open_change({
-                let is_open = is_open.clone();
+                let is_open = is_open;
                 move |value: bool| is_open.set(value)
             })
             .child(
@@ -131,7 +131,7 @@ impl RenderOnce for MobileSheet {
                                                     |parent, text| parent.aria_current(text),
                                                 )
                                                 .on_click({
-                                                    let is_open = is_open.clone();
+                                                    let is_open = is_open;
                                                     let link = link.clone();
                                                     let on_navigate = on_navigate.clone();
                                                     move |_| {

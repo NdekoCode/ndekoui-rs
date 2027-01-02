@@ -259,22 +259,22 @@ impl RenderOnce for AgentOps02 {
         let is_run_pressed = pressed == Some("run");
         let is_ship_pressed = pressed == Some("ship");
         let pick_filter = {
-            let session = session.clone();
+            let session = session;
             move |value: String| {
                 let filter = filter_of(&value);
                 session.act(EvalAction::Filter(filter));
             }
         };
         let open = {
-            let session = session.clone();
+            let session = session;
             move |id: &'static str| session.act(EvalAction::Opened(id))
         };
         let show_all = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| session.act(EvalAction::Filter(Filter::All))
         };
         let decide = {
-            let session = session.clone();
+            let session = session;
             move |(id, verdict): (&'static str, Verdict)| {
                 session.act(EvalAction::Verdict(id, verdict));
             }
@@ -356,7 +356,7 @@ impl RenderOnce for AgentOps02 {
                                         ReplayButton::new()
                                             .is_shown(can_replay)
                                             .on_replay({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.restart()
                                             })
                                             .label("Replay the run"),
@@ -370,7 +370,7 @@ impl RenderOnce for AgentOps02 {
                                             .idle_icon(move || PlayIcon::new().into_any_element())
                                             .variant(run_variant_of(state.phase))
                                             .on_click({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.act(EvalAction::Run)
                                             }),
                                     ),
@@ -471,7 +471,7 @@ impl RenderOnce for AgentOps02 {
                                                             .variant(ship_variant_of(is_ready))
                                                             .disabled(!is_ready)
                                                             .on_click({
-                                                                let session = session.clone();
+                                                                let session = session;
                                                                 move |_| session.act(EvalAction::Ship)
                                                             }),
                                                     ),
@@ -522,7 +522,7 @@ impl RenderOnce for AgentOps02 {
                                                                                     .size(ButtonSize::IconSm)
                                                                                     .aria_label("Close the case")
                                                                                     .on_click({
-                                                                                        let session = session.clone();
+                                                                                        let session = session;
                                                                                         move |_| session.act(EvalAction::Closed)
                                                                                     })
                                                                                     .child(XIcon::new()),

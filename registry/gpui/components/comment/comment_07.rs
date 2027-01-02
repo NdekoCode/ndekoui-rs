@@ -304,7 +304,7 @@ impl RenderOnce for Comment07 {
                                             .variant(ButtonVariant::Ghost)
                                             .size(ButtonSize::Sm)
                                             .on_click({
-                                                let last_read_at = last_read_at.clone();
+                                                let last_read_at = last_read_at;
                                                 move |_| last_read_at.set(latest_at())
                                             })
                                             .child(format!("Mark {unread_count} {word} as read"))

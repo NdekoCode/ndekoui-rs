@@ -206,7 +206,7 @@ impl RenderOnce for MoreEvents {
                 Popover::new()
                     .open(is_open())
                     .on_open_change({
-                        let is_open = is_open.clone();
+                        let is_open = is_open;
                         move |(open, _reason): (bool, OpenChangeReason)| is_open.set(open)
                     })
                     .child(
@@ -325,7 +325,7 @@ fn day_number_of(
             .into_any_element();
     };
     let open_day = {
-        let day = day.clone();
+        let day = day;
         move |_: ClickEvent| {
             stop_propagation();
             on_day_select.call(day);
@@ -345,7 +345,7 @@ fn day_number_of(
         })
         .on_click(open_day)
         .on_focus({
-            let roving = roving.clone();
+            let roving = roving;
             move |_| roving.remember_day(day)
         })
         .on_key_down(move |key_event| roving.handle_key_down(key_event))
@@ -448,7 +448,7 @@ impl RenderOnce for MonthCell {
         let on_event_create = context.on_event_create.clone();
         let on_event_select = context.on_event_select.clone();
         let create_event_on = {
-            let day = day.clone();
+            let day = day;
             move |()| {
                 let start_time = at_time(day_of(day), DEFAULT_START_HOUR, 0);
                 on_event_create.call(start_time);

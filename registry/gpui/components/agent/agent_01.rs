@@ -856,7 +856,7 @@ impl RenderOnce for StepItem {
         let is_current = current_id.as_deref() == Some(step.id.as_str());
         let toggled_id = step.id.clone();
         let toggle = {
-            let is_open = is_open.clone();
+            let is_open = is_open;
             move |_: ClickEvent| {
                 let chosen_open = toggled;
                 let next = !is_open;
@@ -1407,7 +1407,7 @@ impl RenderOnce for PlanEditor {
         let blank_presence = use_presence(window, cx, shows_blank_error, motion);
         use_effect(window, cx, || focus_later("[data-field]".to_string()));
         let rename = {
-            let draft = draft.clone();
+            let draft = draft;
             move |(step_id, title): (String, String)| {
                 draft.with_mut(|all| {
                     let found = all.iter_mut().find(|step| step.id == step_id);
@@ -1418,7 +1418,7 @@ impl RenderOnce for PlanEditor {
             }
         };
         let move_step = {
-            let draft = draft.clone();
+            let draft = draft;
             move |(step_id, direction): (String, Direction)| {
                 let current = draft.peek().clone();
                 let Some(index) = index_of(&current, &step_id) else {
@@ -1436,7 +1436,7 @@ impl RenderOnce for PlanEditor {
             }
         };
         let remove_step = {
-            let draft = draft.clone();
+            let draft = draft;
             move |step_id: String| {
                 let current = draft.peek().clone();
                 let Some(index) = index_of(&current, &step_id) else {
@@ -1453,7 +1453,7 @@ impl RenderOnce for PlanEditor {
             }
         };
         let add_step = {
-            let draft = draft.clone();
+            let draft = draft;
             move |_: ClickEvent| {
                 let stamp = now_ms().floor();
                 let id = format!("added-{stamp}");
@@ -2605,7 +2605,7 @@ impl RenderOnce for AgentPlan {
         let folded_key = folded.to_string();
         let shape_key = format!("{folded}-{editing}");
         let toggle_folded = {
-            let folded = folded.clone();
+            let folded = folded;
             move |_: ClickEvent| is_folded.set(!folded)
         };
         let approve = move |()| {
@@ -2613,11 +2613,11 @@ impl RenderOnce for AgentPlan {
             focus_later(TOGGLE_SELECTOR.to_string());
         };
         let start_editing = {
-            let is_editing = is_editing.clone();
+            let is_editing = is_editing;
             move |()| is_editing.set(true)
         };
         let cancel_editing = {
-            let is_editing = is_editing.clone();
+            let is_editing = is_editing;
             move |()| {
                 is_editing.set(false);
                 focus_later("[data-plan-action=\"edit\"]".to_string());
@@ -3089,7 +3089,7 @@ impl RenderOnce for Agent01 {
         let (pressed, press) = use_press::<()>(window, cx);
         let approve_store = store.clone();
         let approve = use_callback(window, cx, {
-            let script = script.clone();
+            let script = script;
             move |()| {
                 let current = approve_store.snapshot();
                 let plan = with_revision_slot(current.plan);
@@ -3113,7 +3113,7 @@ impl RenderOnce for Agent01 {
             AutoplayStep::new(demo_run_ms, hold),
         ];
         let options = AutoplayOptions::new().loop_after(LOOP_AFTER_MS).on_reset({
-            let script = script.clone();
+            let script = script;
             move || {
                 script.set(None);
                 restart_run.call(());
@@ -3121,7 +3121,7 @@ impl RenderOnce for Agent01 {
         });
         let autoplay = use_autoplay(window, cx, steps, options);
         let is_in_view = use_memo(window, cx, {
-            let autoplay = autoplay.clone();
+            let autoplay = autoplay;
             move || autoplay.is_in_view()
         });
         let is_autoplaying = autoplay.is_autoplaying();
@@ -3176,7 +3176,7 @@ impl RenderOnce for Agent01 {
                         ReplayButton::new()
                             .is_shown(can_replay)
                             .on_replay({
-                                let autoplay = autoplay.clone();
+                                let autoplay = autoplay;
                                 move |_| autoplay.restart()
                             })
                             .label("Replay the plan"),

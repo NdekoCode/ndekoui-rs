@@ -106,9 +106,9 @@ impl RenderOnce for CopyAction {
         let copy = move |_: ClickEvent| {
             let copied_text = text.clone();
             spawn({
-                let is_copied = is_copied.clone();
+                let is_copied = is_copied;
                 let on_copied = on_copied.clone();
-                let timeouts = timeouts.clone();
+                let timeouts = timeouts;
                 async move {
                     let is_written = write_text(copied_text).await;
                     if !is_written {

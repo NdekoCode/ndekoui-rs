@@ -122,14 +122,14 @@ impl RenderOnce for EntryForm {
         let has_saved = journal.read().day().mood.is_some();
         let picked = draft.mood.map_or("", Mood::label);
         let save = {
-            let journal = journal.clone();
+            let journal = journal;
             move |_: FormEvent| {
                 prevent_default();
                 journal.write().save();
             }
         };
         let change_sleep = {
-            let journal = journal.clone();
+            let journal = journal;
             move |values: Vec<f64>| {
                 if let Some(hours) = values.first() {
                     journal.write().draft.sleep = *hours;
@@ -149,7 +149,7 @@ impl RenderOnce for EntryForm {
                                 .value(picked)
                                 .aria_label("How the day felt")
                                 .on_value_change({
-                                    let journal = journal.clone();
+                                    let journal = journal;
                                     move |label: String| journal.write().pick_mood(&label)
                                 })
                                 .children(MOODS.into_iter().map(|mood| {
@@ -204,7 +204,7 @@ impl RenderOnce for EntryForm {
                                 .value(draft.energy.label())
                                 .segments(energy_segments())
                                 .on_value_change({
-                                    let journal = journal.clone();
+                                    let journal = journal;
                                     move |label: String| {
                                         journal.write().draft.energy = Energy::named(&label);
                                     }
@@ -218,7 +218,7 @@ impl RenderOnce for EntryForm {
                         .rows(3)
                         .value(draft.note.clone())
                         .on_value_change({
-                            let journal = journal.clone();
+                            let journal = journal;
                             move |text: String| journal.write().draft.note = text
                         }),
                 )
@@ -404,7 +404,7 @@ impl RenderOnce for EntryCard {
                                 .variant(ButtonVariant::Ghost)
                                 .size(ButtonSize::Sm)
                                 .on_click({
-                                    let journal = journal.clone();
+                                    let journal = journal;
                                     move |_| journal.write().is_editing = true
                                 })
                                 .child(PencilIcon::new())

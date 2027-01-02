@@ -129,7 +129,7 @@ impl RenderOnce for NumberField01 {
         let tax = subtotal * TAX;
         let is_empty = lines.read().is_empty();
         let add = {
-            let lines = lines.clone();
+            let lines = lines;
             move |_: ClickEvent| {
                 let line = next_line_of(&lines.read());
                 lines.write().push(line);
@@ -172,7 +172,7 @@ impl RenderOnce for NumberField01 {
                                     .value(line.label.clone())
                                     .on_value_change({
                                         let line = line.clone();
-                                        let lines = lines.clone();
+                                        let lines = lines;
                                         move |next: String| {
                                             edit(&mut lines.write(), line.id, |line| {
                                                 line.label = next
@@ -189,7 +189,7 @@ impl RenderOnce for NumberField01 {
                                     .step(0.5)
                                     .on_value_change({
                                         let line = line.clone();
-                                        let lines = lines.clone();
+                                        let lines = lines;
                                         move |next: Option<f64>| {
                                             let hours = next.unwrap_or_default();
                                             edit(&mut lines.write(), line.id, |line| {
@@ -208,7 +208,7 @@ impl RenderOnce for NumberField01 {
                                     .format(price_format())
                                     .on_value_change({
                                         let line = line.clone();
-                                        let lines = lines.clone();
+                                        let lines = lines;
                                         move |next: Option<f64>| {
                                             let rate = next.unwrap_or_default();
                                             edit(&mut lines.write(), line.id, |line| {
@@ -237,7 +237,7 @@ impl RenderOnce for NumberField01 {
                                     .size(ButtonSize::Icon)
                                     .aria_label(format!("Remove the line {}", line.label))
                                     .on_click({
-                                        let lines = lines.clone();
+                                        let lines = lines;
                                         move |_| lines.write().retain(|listed| listed.id != line.id)
                                     })
                                     .child(XIcon::new()),

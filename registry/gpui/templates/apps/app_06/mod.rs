@@ -106,7 +106,7 @@ impl RenderOnce for App06 {
         let message = store.read().message.clone();
 
         let press = {
-            let store = store.clone();
+            let store = store;
             move |event: KeyDownEvent| {
                 let has_shift = event.keystroke.modifiers.shift;
                 let key = html::key_of(&event).to_string();
@@ -116,14 +116,14 @@ impl RenderOnce for App06 {
             }
         };
         let close_layers = {
-            let store = store.clone();
+            let store = store;
             move |()| {
                 act(store, |studio| studio.are_layers_open = false);
                 focus_later("[data-sheet-open=\"layers\"]");
             }
         };
         let close_panel = {
-            let store = store.clone();
+            let store = store;
             move |()| {
                 act(store, |studio| studio.is_panel_open = false);
                 focus_later("[data-sheet-open=\"properties\"]");

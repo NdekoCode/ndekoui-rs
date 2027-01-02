@@ -785,8 +785,8 @@ impl RenderOnce for RequestCard {
         let is_busy = entry.phase != ApprovalPhase::Waiting;
         let approve_id = entry.request.id.clone();
         let approve = use_callback(window, cx, {
-            let is_busy = is_busy.clone();
-            let is_denying = is_denying.clone();
+            let is_busy = is_busy;
+            let is_denying = is_denying;
             move |()| {
                 if is_busy {
                     return;
@@ -796,8 +796,8 @@ impl RenderOnce for RequestCard {
             }
         });
         let open_deny = use_callback(window, cx, {
-            let is_busy = is_busy.clone();
-            let is_denying = is_denying.clone();
+            let is_busy = is_busy;
+            let is_denying = is_denying;
             move |()| {
                 if is_busy {
                     return;
@@ -806,8 +806,8 @@ impl RenderOnce for RequestCard {
             }
         });
         let close_deny = use_callback(window, cx, {
-            let is_denying = is_denying.clone();
-            let reason = reason.clone();
+            let is_denying = is_denying;
+            let reason = reason;
             move |()| {
                 is_denying.set(false);
                 reason.set(String::new());
@@ -816,7 +816,7 @@ impl RenderOnce for RequestCard {
         let deny_id = entry.request.id.clone();
         let send_deny = use_callback(window, cx, {
             let on_deny = on_deny.clone();
-            let reason = reason.clone();
+            let reason = reason;
             move |()| {
                 let trimmed = reason.peek().trim().to_string();
                 on_deny.call((deny_id.clone(), trimmed));
@@ -829,7 +829,7 @@ impl RenderOnce for RequestCard {
         let decide_from_keys = {
             let approve = approve.clone();
             let close_deny = close_deny.clone();
-            let is_denying = is_denying.clone();
+            let is_denying = is_denying;
             let open_deny = open_deny.clone();
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
@@ -1410,16 +1410,16 @@ impl RenderOnce for Review01 {
         let timeouts = use_timeouts(window, cx);
         let (pressed, press) = use_press::<PressKey>(window, cx);
         let approve = use_callback(window, cx, {
-            let entries = entries.clone();
-            let message = message.clone();
-            let timeouts = timeouts.clone();
+            let entries = entries;
+            let message = message;
+            let timeouts = timeouts;
             move |request_id: String| {
                 update_entry(entries, &request_id, |entry| {
                     entry.phase = ApprovalPhase::Approving
                 });
                 let confirmed_id = request_id.clone();
                 let confirm = {
-                    let entries = entries.clone();
+                    let entries = entries;
                     move || {
                         update_entry(entries, &confirmed_id, |entry| {
                             entry.phase = ApprovalPhase::Confirmed
@@ -1429,9 +1429,9 @@ impl RenderOnce for Review01 {
                 timeouts.schedule(confirm, APPROVING_MS);
                 let fold_delay = APPROVING_MS + CONFIRMED_MS;
                 let fold = {
-                    let entries = entries.clone();
-                    let message = message.clone();
-                    let timeouts = timeouts.clone();
+                    let entries = entries;
+                    let message = message;
+                    let timeouts = timeouts;
                     move || {
                         let resolved_at = now_ms();
                         update_entry(entries, &request_id, |entry| {
@@ -1441,7 +1441,7 @@ impl RenderOnce for Review01 {
                         message.set(format!("Approved: {title}"));
                         timeouts.schedule(
                             {
-                                let entries = entries.clone();
+                                let entries = entries;
                                 let request_id = request_id.clone();
                                 move || close_undo(entries, &request_id, resolved_at)
                             },
@@ -1453,9 +1453,9 @@ impl RenderOnce for Review01 {
             }
         });
         let deny = use_callback(window, cx, {
-            let entries = entries.clone();
-            let message = message.clone();
-            let timeouts = timeouts.clone();
+            let entries = entries;
+            let message = message;
+            let timeouts = timeouts;
             move |(request_id, reason): (String, String)| {
                 let resolved_at = now_ms();
                 update_entry(entries, &request_id, |entry| {
@@ -1465,7 +1465,7 @@ impl RenderOnce for Review01 {
                 message.set(format!("Denied: {title}"));
                 timeouts.schedule(
                     {
-                        let entries = entries.clone();
+                        let entries = entries;
                         move || close_undo(entries, &request_id, resolved_at)
                     },
                     UNDO_MS,
@@ -1473,8 +1473,8 @@ impl RenderOnce for Review01 {
             }
         });
         let undo = use_callback(window, cx, {
-            let entries = entries.clone();
-            let message = message.clone();
+            let entries = entries;
+            let message = message;
             move |request_id: String| {
                 update_entry(entries, &request_id, undo_entry);
                 let title = title_of(&entries.peek(), &request_id);
@@ -1482,8 +1482,8 @@ impl RenderOnce for Review01 {
             }
         });
         let reset = use_callback(window, cx, {
-            let entries = entries.clone();
-            let message = message.clone();
+            let entries = entries;
+            let message = message;
             move |()| {
                 let list = entries;
                 timeouts.clear_all();
@@ -1518,7 +1518,7 @@ impl RenderOnce for Review01 {
         let demo = use_autoplay(window, cx, steps, options);
         let kept = use_kept_height(window, cx);
         let is_in_view = use_memo(window, cx, {
-            let demo = demo.clone();
+            let demo = demo;
             move || demo.is_in_view()
         });
         let is_approve_pressed = pressed() == Some(PressKey::Approve);

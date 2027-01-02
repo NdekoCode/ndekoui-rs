@@ -169,7 +169,7 @@ impl RenderOnce for StoryForm {
         let text = use_signal(window, cx, String::new);
         let is_blank = text.read().trim().is_empty();
         let send = {
-            let text = text.clone();
+            let text = text;
             move |_: FormEvent| {
                 prevent_default();
                 on_add.call(text());
@@ -251,12 +251,12 @@ impl RenderOnce for Kanban06 {
         let writing_in = use_signal(window, cx, || None::<&'static str>);
         let removal = use_signal(window, cx, || None::<Removal>);
         let label_of = use_callback(window, cx, {
-            let stories = stories.clone();
+            let stories = stories;
             move |id: String| title_of(&stories.read(), &id)
         });
         let zone_label_of = use_callback(window, cx, |id: String| stage_label_of(&id));
         let face = use_callback(window, cx, {
-            let stories = stories.clone();
+            let stories = stories;
             move |id: String| {
                 let title = title_of(&stories.read(), &id);
                 div()
@@ -272,15 +272,15 @@ impl RenderOnce for Kanban06 {
             }
         });
         let tools = use_callback(window, cx, {
-            let removal = removal.clone();
-            let stories = stories.clone();
-            let zones = zones.clone();
+            let removal = removal;
+            let stories = stories;
+            let zones = zones;
             move |id: String| {
                 let title = title_of(&stories.read(), &id);
                 let label = format!("Remove {title}");
                 let remove = {
-                    let removal = removal.clone();
-                    let zones = zones.clone();
+                    let removal = removal;
+                    let zones = zones;
                     move |_: ClickEvent| {
                         let before = zones.cloned();
                         zones.set(without_card(&before, &id));
@@ -305,8 +305,8 @@ impl RenderOnce for Kanban06 {
             }
         });
         let add = {
-            let removal = removal.clone();
-            let zones = zones.clone();
+            let removal = removal;
+            let zones = zones;
             move |stage: &'static str, text: String| {
                 let story = story_of(stories.peek().len(), &text);
                 let Some(story) = story else {
@@ -319,8 +319,8 @@ impl RenderOnce for Kanban06 {
             }
         };
         let undo = {
-            let removal = removal.clone();
-            let zones = zones.clone();
+            let removal = removal;
+            let zones = zones;
             move |_: ClickEvent| {
                 if let Some(removal) = std::mem::take(&mut *removal.write()) {
                     zones.set(removal.before);
@@ -372,11 +372,11 @@ impl RenderOnce for Kanban06 {
                                         StoryForm::new()
                                             .stage(title)
                                             .on_add({
-                                                let add = add.clone();
+                                                let add = add;
                                                 move |text: String| add(id, text)
                                             })
                                             .on_close({
-                                                let writing_in = writing_in.clone();
+                                                let writing_in = writing_in;
                                                 move |_: ()| writing_in.set(None)
                                             }),
                                     );
@@ -386,7 +386,7 @@ impl RenderOnce for Kanban06 {
                                         .look(add_row_look())
                                         .aria_label(format!("Add a story to {title}"))
                                         .on_click({
-                                            let writing_in = writing_in.clone();
+                                            let writing_in = writing_in;
                                             move |_| writing_in.set(Some(id))
                                         })
                                         .child(PlusIcon::new().look(Look::new().size_4()))

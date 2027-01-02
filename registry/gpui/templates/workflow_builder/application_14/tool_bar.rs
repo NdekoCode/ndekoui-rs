@@ -426,7 +426,7 @@ impl RenderOnce for ToolBar {
                             .size(ButtonSize::IconSm)
                             .aria_label("Zoom out")
                             .on_click({
-                                let viewport = viewport.clone();
+                                let viewport = viewport;
                                 move |_| viewport.zoom_by(-1)
                             })
                             .child(ZoomOutIcon::new()),
@@ -440,7 +440,7 @@ impl RenderOnce for ToolBar {
                             .size(ButtonSize::IconSm)
                             .aria_label("Zoom in")
                             .on_click({
-                                let viewport = viewport.clone();
+                                let viewport = viewport;
                                 move |_| viewport.zoom_by(1)
                             })
                             .child(ZoomInIcon::new()),

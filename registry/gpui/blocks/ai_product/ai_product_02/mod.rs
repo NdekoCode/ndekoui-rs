@@ -54,7 +54,7 @@ impl RenderOnce for AiProduct02 {
         let has_rolled = use_signal(window, cx, || false);
         let is_in_view = session.is_in_view();
         use_reactive_effect(window, cx, (is_in_view,), {
-            let has_rolled = has_rolled.clone();
+            let has_rolled = has_rolled;
             move |(is_in_view,)| {
                 if is_in_view {
                     has_rolled.set(true);
@@ -154,7 +154,7 @@ impl RenderOnce for AiProduct02 {
                                         ReplayButton::new()
                                             .is_shown(can_replay)
                                             .on_replay({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.restart()
                                             })
                                             .label("Replay"),
@@ -185,15 +185,15 @@ impl RenderOnce for AiProduct02 {
                             .is_streaming(is_streaming)
                             .is_ask_pressed(is_ask_pressed)
                             .on_type({
-                                let session = session.clone();
+                                let session = session;
                                 move |text: String| session.act(HomeAction::QuestionTyped(text))
                             })
                             .on_ask({
-                                let session = session.clone();
+                                let session = session;
                                 move |_| session.act(HomeAction::Asked)
                             })
                             .on_pick({
-                                let session = session.clone();
+                                let session = session;
                                 move |id| session.act(HomeAction::SuggestionPicked(id))
                             }),
                     )
@@ -210,7 +210,7 @@ impl RenderOnce for AiProduct02 {
                                     .waiting(waiting)
                                     .pressed(pressed)
                                     .on_act({
-                                        let session = session.clone();
+                                        let session = session;
                                         move |id| session.act(HomeAction::Resolved(id))
                                     }),
                             )

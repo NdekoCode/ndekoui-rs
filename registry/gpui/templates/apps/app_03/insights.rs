@@ -66,7 +66,7 @@ impl RenderOnce for PointRow {
             html::button()
                 .look(point_look())
                 .on_click({
-                    let point = point.clone();
+                    let point = point;
                     move |_| act(store, |recorder| recorder.focus_moment(point.at))
                 })
                 .child(
@@ -127,7 +127,7 @@ impl RenderOnce for ActionRow {
                         .checked(action.is_done)
                         .aria_label(action.text)
                         .on_checked_change({
-                            let action = action.clone();
+                            let action = action;
                             move |_: bool| act(store, |recorder| recorder.toggle_action(action.id))
                         }),
                 ),

@@ -278,9 +278,9 @@ impl RenderOnce for Assistant11 {
         let is_open = current.contains(&Answer::Always);
 
         use_delay(window, cx, is_running, RUN_MS, {
-            let answers = answers.clone();
-            let chosen = chosen.clone();
-            let is_running = is_running.clone();
+            let answers = answers;
+            let chosen = chosen;
+            let is_running = is_running;
             move || {
                 is_running.set(false);
                 let running = answers()
@@ -303,8 +303,8 @@ impl RenderOnce for Assistant11 {
                     .size(ButtonSize::Sm)
                     .variant(ButtonVariant::Ghost)
                     .on_click({
-                        let answers = answers.clone();
-                        let is_running = is_running.clone();
+                        let answers = answers;
+                        let is_running = is_running;
                         move |_| {
                             is_running.set(false);
                             answers.set(START);
@@ -332,10 +332,10 @@ impl RenderOnce for Assistant11 {
                                         Ask::new()
                                             .index(index)
                                             .on_allow({
-                                                let answers = answers.clone();
-                                                let chosen = chosen.clone();
-                                                let index = index.clone();
-                                                let is_running = is_running.clone();
+                                                let answers = answers;
+                                                let chosen = chosen;
+                                                let index = index;
+                                                let is_running = is_running;
                                                 move |answer: Answer| {
                                                     let next = with_answer(
                                                         answers(),
@@ -348,8 +348,8 @@ impl RenderOnce for Assistant11 {
                                                 }
                                             })
                                             .on_refuse({
-                                                let answers = answers.clone();
-                                                let index = index.clone();
+                                                let answers = answers;
+                                                let index = index;
                                                 move |_| {
                                                     let next = with_answer(
                                                         answers(),

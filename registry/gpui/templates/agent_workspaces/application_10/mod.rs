@@ -130,8 +130,8 @@ impl RenderOnce for Application10 {
         let is_send_pressed = pressed == Some("send");
         let step_in_progress = step_in_progress_of(&state);
         let send = {
-            let can_send = can_send.clone();
-            let session = session.clone();
+            let can_send = can_send;
+            let session = session;
             move |()| {
                 if !can_send {
                     return;
@@ -140,11 +140,11 @@ impl RenderOnce for Application10 {
             }
         };
         let type_draft = {
-            let session = session.clone();
+            let session = session;
             move |text: String| session.act(ResearchAction::Typed(text))
         };
         let decide = {
-            let session = session.clone();
+            let session = session;
             move |decision: Decision| {
                 session.act(ResearchAction::Decided(decision));
                 focus_later("[data-request]");
@@ -153,7 +153,7 @@ impl RenderOnce for Application10 {
                 }
                 timeouts.schedule(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(ResearchAction::Shared)
                     },
                     SHARE_MS,
@@ -161,21 +161,21 @@ impl RenderOnce for Application10 {
             }
         };
         let open_sheet = {
-            let session = session.clone();
+            let session = session;
             move |()| {
                 session.act(ResearchAction::Sheet(true));
                 focus_later("[data-sheet-close=\"memo\"]");
             }
         };
         let close_sheet = {
-            let session = session.clone();
+            let session = session;
             move |()| {
                 session.act(ResearchAction::Sheet(false));
                 focus_later("[data-memo-open]");
             }
         };
         let toggle_section = {
-            let session = session.clone();
+            let session = session;
             move |id: &'static str| session.act(ResearchAction::SectionToggled(id))
         };
 
@@ -210,7 +210,7 @@ impl RenderOnce for Application10 {
                                         .is_memo_being_written(is_memo_being_written)
                                         .can_replay(can_replay)
                                         .on_replay({
-                                            let session = session.clone();
+                                            let session = session;
                                             move |()| session.restart()
                                         })
                                         .on_open_memo(open_sheet),

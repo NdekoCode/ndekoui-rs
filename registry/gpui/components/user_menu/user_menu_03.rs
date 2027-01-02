@@ -159,9 +159,9 @@ impl RenderOnce for ThemeTile {
         let option = theme_of(theme);
         let is_chosen = chosen() == option.id;
         use_effect(window, cx, {
-            let chosen = chosen.clone();
-            let tile = tile.clone();
-            let wants_focus = wants_focus.clone();
+            let chosen = chosen;
+            let tile = tile;
+            let wants_focus = wants_focus;
             move || {
                 let is_target = chosen() == theme && wants_focus();
                 if !is_target {
@@ -176,7 +176,7 @@ impl RenderOnce for ThemeTile {
             }
         });
         let follow_keys = {
-            let chosen = chosen.clone();
+            let chosen = chosen;
             let option = option;
             move |event: KeyDownEvent| {
                 let step = match html::key_of(&event) {

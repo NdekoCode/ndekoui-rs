@@ -798,7 +798,7 @@ impl RenderOnce for GuardrailCheck {
         let sentence = summary_sentence_of(&checks);
         let message = spoken_unless(is_demonstrating, &sentence).to_string();
         let decide = {
-            let hand_off = hand_off.clone();
+            let hand_off = hand_off;
             move |choice: (&'static str, GuardrailDecision)| {
                 hand_off.mark_if_focus_inside();
                 on_decide.call(choice);
@@ -1087,14 +1087,14 @@ impl RenderOnce for GuardrailDemo {
         let (pressed, press) = use_press::<GuardrailPress>(window, cx);
         let flags_this_round = round().is_multiple_of(2);
         let start_run = {
-            let checks = checks.clone();
-            let flags_this_round = flags_this_round.clone();
-            let timeouts = timeouts.clone();
+            let checks = checks;
+            let flags_this_round = flags_this_round;
+            let timeouts = timeouts;
             move || {
                 for step in beats_of(flags_this_round) {
                     let apply = {
-                        let checks = checks.clone();
-                        let step = step.clone();
+                        let checks = checks;
+                        let step = step;
                         move || {
                             checks.with_mut(|current| patch_checks(current, step.id, step.patch));
                         }
@@ -1104,14 +1104,14 @@ impl RenderOnce for GuardrailDemo {
             }
         };
         let decide = use_callback(window, cx, {
-            let checks = checks.clone();
+            let checks = checks;
             move |(id, decision): (&'static str, GuardrailDecision)| {
                 let patch = Patch::Decided(decision);
                 checks.with_mut(|current| patch_checks(current, id, patch));
             }
         });
         let reset_demo = {
-            let checks = checks.clone();
+            let checks = checks;
             move || {
                 timeouts.clear_all();
                 checks.set(start_checks());
@@ -1183,7 +1183,7 @@ impl RenderOnce for GuardrailDemo {
                         ReplayButton::new()
                             .is_shown(can_replay)
                             .on_replay({
-                                let demo = demo.clone();
+                                let demo = demo;
                                 move |_| demo.restart()
                             })
                             .label("Run the checks again"),

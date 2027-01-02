@@ -244,7 +244,7 @@ impl RenderOnce for ContractCell {
             .aria_pressed(is_picked)
             .aria_label(cell_label_of(&contract, premium))
             .on_click({
-                let contract = contract.clone();
+                let contract = contract;
                 move |_| on_pick.call(contract)
             })
             .child(

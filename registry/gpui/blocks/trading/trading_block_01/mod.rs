@@ -235,8 +235,8 @@ impl RenderOnce for TradingBlock01 {
         let bottom = use_signal(window, cx, || BOTTOM_ROOM.first);
 
         use_effect(window, cx, {
-            let board = board.clone();
-            let desk = desk.clone();
+            let board = board;
+            let desk = desk;
             move || {
                 let live = board();
                 let has_touched = desk.peek().has_touched(&live);
@@ -258,24 +258,24 @@ impl RenderOnce for TradingBlock01 {
         let is_ticket = side_view.read().as_str() == "ticket";
         let is_held = record_view.read().as_str() == "held";
         let pick_symbol = {
-            let picked_price = picked_price.clone();
-            let symbol = symbol.clone();
+            let picked_price = picked_price;
+            let symbol = symbol;
             move |next: &'static str| {
                 picked_price.set(None);
                 symbol.set(next);
             }
         };
         let pick_price = {
-            let picked_price = picked_price.clone();
-            let side_view = side_view.clone();
+            let picked_price = picked_price;
+            let side_view = side_view;
             move |price: f64| {
                 picked_price.set(Some(price));
                 side_view.set("ticket".to_string());
             }
         };
         let place = {
-            let desk = desk.clone();
-            let record_view = record_view.clone();
+            let desk = desk;
+            let record_view = record_view;
             move |order: Order| {
                 let last = board.peek().price(order.symbol);
                 let is_filled = desk.write().place(order, last);
@@ -288,7 +288,7 @@ impl RenderOnce for TradingBlock01 {
             }
         };
         let move_line = {
-            let desk = desk.clone();
+            let desk = desk;
             move |change: LineMove| {
                 let Ok(id) = change.id.parse::<u32>() else {
                     return;
@@ -366,7 +366,7 @@ impl RenderOnce for TradingBlock01 {
                             .size(ButtonSize::IconSm)
                             .aria_label(pause_label_of(is_running()))
                             .on_click({
-                                let is_running = is_running.clone();
+                                let is_running = is_running;
                                 move |_| is_running.toggle()
                             })
                             .map(|parent| {
@@ -410,7 +410,7 @@ impl RenderOnce for TradingBlock01 {
                                         .segments(interval_segments())
                                         .label("Candle interval")
                                         .on_value_change({
-                                            let interval = interval.clone();
+                                            let interval = interval;
                                             move |id: String| interval.set(Interval::from_id(&id))
                                         })
                                         .into_any_element(),

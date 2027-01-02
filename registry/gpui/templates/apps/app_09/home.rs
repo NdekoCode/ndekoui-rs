@@ -214,7 +214,7 @@ impl RenderRoots for HomePage {
                                     .size(ButtonSize::Icon)
                                     .aria_label(eye_label_of(is_hidden))
                                     .on_click({
-                                        let wallet = wallet.clone();
+                                        let wallet = wallet;
                                         move |_| wallet.write().toggle_hidden()
                                     })
                                     .map(|parent| {
@@ -252,7 +252,7 @@ impl RenderRoots for HomePage {
                                 .value(period)
                                 .segments(period_segments())
                                 .on_value_change({
-                                    let wallet = wallet.clone();
+                                    let wallet = wallet;
                                     move |label: String| wallet.write().change_days(&label)
                                 }),
                         ),
@@ -264,7 +264,7 @@ impl RenderRoots for HomePage {
                     .child(
                         Button::new()
                             .on_click({
-                                let wallet = wallet.clone();
+                                let wallet = wallet;
                                 move |_| wallet.write().go_to(Page::Send)
                             })
                             .child("Send"),
@@ -273,7 +273,7 @@ impl RenderRoots for HomePage {
                         Button::new()
                             .variant(ButtonVariant::Secondary)
                             .on_click({
-                                let wallet = wallet.clone();
+                                let wallet = wallet;
                                 move |_| wallet.write().go_to(Page::Receive)
                             })
                             .child("Receive"),
@@ -282,7 +282,7 @@ impl RenderRoots for HomePage {
                         Button::new()
                             .variant(ButtonVariant::Secondary)
                             .on_click({
-                                let wallet = wallet.clone();
+                                let wallet = wallet;
                                 move |_| wallet.write().go_to(Page::Swap)
                             })
                             .child("Swap"),
@@ -296,7 +296,7 @@ impl RenderRoots for HomePage {
                     .child(div().look(Look::new()).role(Role::List).children(
                         rows.into_iter().map(|row| {
                             TokenButton::new(row.clone()).key(row.index).on_pick({
-                                let wallet = wallet.clone();
+                                let wallet = wallet;
                                 move |index: usize| wallet.write().send_token(index)
                             })
                         }),

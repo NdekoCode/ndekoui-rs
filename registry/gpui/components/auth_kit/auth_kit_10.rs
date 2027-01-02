@@ -176,36 +176,36 @@ impl RenderOnce for AuthKit10 {
             window,
             cx,
             {
-                let step = step.clone();
+                let step = step;
                 move || step() == Step::Redirecting
             },
             REDIRECT_MS,
             {
-                let step = step.clone();
+                let step = step;
                 move || step.set(Step::Done)
             },
         );
         let submit = {
-            let step = step.clone();
+            let step = step;
             move |_: FormEvent| {
                 prevent_default();
                 step.set(Step::Redirecting);
             }
         };
         let go_back = {
-            let step = step.clone();
+            let step = step;
             move |_: ()| step.set(Step::Notice)
         };
         let ask = {
-            let reason = reason.clone();
-            let step = step.clone();
+            let reason = reason;
+            let step = step;
             move |_: ()| {
                 reason.set(String::new());
                 step.set(Step::Asking);
             }
         };
         let send = {
-            let step = step.clone();
+            let step = step;
             move |_: ClickEvent| step.set(Step::Asked)
         };
 
@@ -213,7 +213,7 @@ impl RenderOnce for AuthKit10 {
         let is_redirecting = current == Step::Redirecting;
         let has_no_reason = reason.read().trim().is_empty();
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || {
                 match current {
                 Step::Notice | Step::Redirecting => {
@@ -255,7 +255,7 @@ impl RenderOnce for AuthKit10 {
                         )
                         .child(
                             control::form(
-                                submit.clone(),
+                                submit,
                                 div()
                                     .child(
                                         SubmitButton::new()
@@ -269,7 +269,7 @@ impl RenderOnce for AuthKit10 {
                             StepAction::new()
                                 .is_quiet(true)
                                 .disabled(is_redirecting)
-                                .on_action(ask.clone())
+                                .on_action(ask)
                                 .child("Ask for an exception"),
                         )
                         .into_any_element()
@@ -298,7 +298,7 @@ impl RenderOnce for AuthKit10 {
                                         .id(reason_id.clone())
                                         .value(reason())
                                         .on_value_change({
-                                            let reason = reason.clone();
+                                            let reason = reason;
                                             move |text: String| reason.set(text)
                                         })
                                         .placeholder("I am a contractor without a staff account"),
@@ -313,13 +313,13 @@ impl RenderOnce for AuthKit10 {
                                         .r#type("button")
                                         .size(ButtonSize::Lg)
                                         .disabled(has_no_reason)
-                                        .on_click(send.clone())
+                                        .on_click(send)
                                         .child("Send to administrators"),
                                 )
                                 .child(
                                     StepAction::new()
                                         .is_quiet(true)
-                                        .on_action(go_back.clone())
+                                        .on_action(go_back)
                                         .child("Back"),
                                 ),
                         )
@@ -329,7 +329,7 @@ impl RenderOnce for AuthKit10 {
                     DoneStep::new()
                         .title("Request sent")
                         .action("Back to sign in")
-                        .on_action(go_back.clone())
+                        .on_action(go_back)
                         .child("You get an email at ")
                         .child(
                             div()
@@ -343,7 +343,7 @@ impl RenderOnce for AuthKit10 {
                     DoneStep::new()
                         .title(format!("Welcome to {ORGANIZATION}"))
                         .action("Sign out")
-                        .on_action(go_back.clone())
+                        .on_action(go_back)
                         .child("Signed in through your staff account.")
                         .into_any_element()
                 }

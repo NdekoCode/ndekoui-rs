@@ -367,9 +367,9 @@ impl RenderOnce for LinkPiece {
         let reset_label = label.clone();
         let reset_address = address.clone();
         let save = {
-            let draft_address = draft_address.clone();
-            let draft_label = draft_label.clone();
-            let is_open = is_open.clone();
+            let draft_address = draft_address;
+            let draft_label = draft_label;
+            let is_open = is_open;
             let on_change = on_change.clone();
             move |_: FormEvent| {
                 prevent_default();
@@ -384,8 +384,8 @@ impl RenderOnce for LinkPiece {
         Popover::new()
             .open(is_open())
             .on_open_change({
-                let draft_address = draft_address.clone();
-                let draft_label = draft_label.clone();
+                let draft_address = draft_address;
+                let draft_label = draft_label;
                 move |(next, _): (bool, OpenChangeReason)| {
                     draft_label.set(reset_label.clone());
                     draft_address.set(reset_address.clone());
@@ -493,11 +493,11 @@ impl RenderOnce for Editor07 {
         let is_listed = is_searching && !people.is_empty();
         let cannot_add = draft.read().trim().is_empty();
         let read_caret = {
-            let caret = caret.clone();
-            let read_id = read_id.clone();
+            let caret = caret;
+            let read_id = read_id;
             move || {
                 with_selection(&read_id.peek(), {
-                    let caret = caret.clone();
+                    let caret = caret;
                     move |start, _end| {
                         let caret = caret;
                         caret.set(start);
@@ -506,9 +506,9 @@ impl RenderOnce for Editor07 {
             }
         };
         let pick = {
-            let caret = caret.clone();
-            let draft = draft.clone();
-            let index = index.clone();
+            let caret = caret;
+            let draft = draft;
+            let index = index;
             move |person: usize| {
                 let text = draft.peek().clone();
                 let Some(query) = query_before(&text, *caret.peek()) else {
@@ -522,8 +522,8 @@ impl RenderOnce for Editor07 {
             }
         };
         let add = {
-            let draft = draft.clone();
-            let paragraphs = paragraphs.clone();
+            let draft = draft;
+            let paragraphs = paragraphs;
             move || {
                 let text = std::mem::take(&mut *draft.write());
                 caret.set(0);
@@ -535,12 +535,12 @@ impl RenderOnce for Editor07 {
         };
         let shown_people = people.clone();
         let press_key = {
-            let add = add.clone();
-            let current = current.clone();
-            let index = index.clone();
-            let is_dismissed = is_dismissed.clone();
-            let is_listed = is_listed.clone();
-            let pick = pick.clone();
+            let add = add;
+            let current = current;
+            let index = index;
+            let is_dismissed = is_dismissed;
+            let is_listed = is_listed;
+            let pick = pick;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
                 let is_send = key == WebKey::Enter && !event.keystroke.modifiers.shift;
@@ -591,8 +591,8 @@ impl RenderOnce for Editor07 {
                                     .label(label)
                                     .address(address)
                                     .on_change({
-                                        let paragraphs = paragraphs.clone();
-                                        let row = row.clone();
+                                        let paragraphs = paragraphs;
+                                        let row = row;
                                         move |next: Piece| paragraphs.write()[row][position] = next
                                     })
                                     .into_any_element(),
@@ -657,12 +657,12 @@ impl RenderOnce for Editor07 {
                                                     .aria_selected(position == current)
                                                     .data("highlighted", position == current)
                                                     .on_mouse_enter({
-                                                        let index = index.clone();
+                                                        let index = index;
                                                         move |_| index.set(position)
                                                     })
                                                     .on_mouse_down({
-                                                        let person = person.clone();
-                                                        let pick = pick.clone();
+                                                        let person = person;
+                                                        let pick = pick;
                                                         move |_| {
                                                             prevent_default();
                                                             pick(person);
@@ -713,7 +713,7 @@ impl RenderOnce for Editor07 {
                             .placeholder("Write, mention with @, or paste an address")
                             .value(draft())
                             .on_input({
-                                let read_caret = read_caret.clone();
+                                let read_caret = read_caret;
                                 move |event| {
                                     draft.set(event.value());
                                     is_dismissed.set(false);
@@ -721,7 +721,7 @@ impl RenderOnce for Editor07 {
                                 }
                             })
                             .on_click({
-                                let read_caret = read_caret.clone();
+                                let read_caret = read_caret;
                                 move |_| read_caret()
                             })
                             .on_key_up(move |_| read_caret())

@@ -311,7 +311,7 @@ impl RenderOnce for TodoRow {
         let owner_name = todo.owner.name;
         let due = todo.due;
         let toggle = {
-            let todo = todo.clone();
+            let todo = todo;
             move |_: ClickEvent| on_toggle.call(todo.id)
         };
 

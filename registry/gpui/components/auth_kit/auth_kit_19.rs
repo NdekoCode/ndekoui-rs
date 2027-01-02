@@ -86,8 +86,8 @@ impl RenderOnce for AuthKit19 {
         let invite = use_signal(window, cx, String::new);
         let invite_error = use_signal(window, cx, || None::<String>);
         let finish = {
-            let is_joined = is_joined.clone();
-            let is_joining = is_joining.clone();
+            let is_joined = is_joined;
+            let is_joining = is_joining;
             move || {
                 is_joining.set(false);
                 is_joined.set(true);
@@ -97,7 +97,7 @@ impl RenderOnce for AuthKit19 {
             window,
             cx,
             {
-                let is_joining = is_joining.clone();
+                let is_joining = is_joining;
                 move || *is_joining.read()
             },
             WORK_MS,
@@ -105,17 +105,17 @@ impl RenderOnce for AuthKit19 {
         );
 
         let change_email = {
-            let email = email.clone();
-            let email_error = email_error.clone();
+            let email = email;
+            let email_error = email_error;
             move |text: String| {
                 email.set(text);
                 email_error.set(None);
             }
         };
         let join = {
-            let email = email.clone();
-            let email_error = email_error.clone();
-            let is_joining = is_joining.clone();
+            let email = email;
+            let email_error = email_error;
+            let is_joining = is_joining;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_joining.peek() {
@@ -128,18 +128,18 @@ impl RenderOnce for AuthKit19 {
             }
         };
         let change_invite = {
-            let invite = invite.clone();
-            let invite_error = invite_error.clone();
+            let invite = invite;
+            let invite_error = invite_error;
             move |text: String| {
                 invite.set(text);
                 invite_error.set(None);
             }
         };
         let send_invite = {
-            let email = email.clone();
-            let invite = invite.clone();
-            let invite_error = invite_error.clone();
-            let invited = invited.clone();
+            let email = email;
+            let invite = invite;
+            let invite_error = invite_error;
+            let invited = invited;
             move |_: FormEvent| {
                 prevent_default();
                 let own_email = email.peek().trim().to_string();
@@ -155,11 +155,11 @@ impl RenderOnce for AuthKit19 {
             }
         };
         let leave = {
-            let email = email.clone();
-            let invite = invite.clone();
-            let invite_error = invite_error.clone();
-            let invited = invited.clone();
-            let is_joined = is_joined.clone();
+            let email = email;
+            let invite = invite;
+            let invite_error = invite_error;
+            let invited = invited;
+            let is_joined = is_joined;
             move |_: ()| {
                 email.set(String::new());
                 invited.set(Vec::new());
@@ -173,7 +173,7 @@ impl RenderOnce for AuthKit19 {
         let place = place_of(invite_count);
         let can_invite = invite_count < MAX_INVITES;
         let shown_step = Drawing::new({
-            let is_joined = is_joined.clone();
+            let is_joined = is_joined;
             move || {
                 match is_joined() {
                 true => {
@@ -212,7 +212,7 @@ impl RenderOnce for AuthKit19 {
                                             Swap::new()
                                                 .swap_key(place.to_string())
                                                 .content({
-                                                    let place = place.clone();
+                                                    let place = place;
                                                     move || place.to_string()
                                                 }),
                                         ),
@@ -319,7 +319,7 @@ impl RenderOnce for AuthKit19 {
                                         parent
                                             .child(
                                                 control::form(
-                                                    send_invite.clone(),
+                                                    send_invite,
                                                     div()
                                                         .look(Look::new().flex().flex_col().gap_3())
                                                         .child(
@@ -330,7 +330,7 @@ impl RenderOnce for AuthKit19 {
                                                                     invite_error(),
                                                                     |parent, error| parent.error(error),
                                                                 )
-                                                                .on_value_change(change_invite.clone()),
+                                                                .on_value_change(change_invite),
                                                         )
                                                         .child(
                                                             SubmitButton::new()
@@ -346,7 +346,7 @@ impl RenderOnce for AuthKit19 {
                         .child(
                             StepAction::new()
                                 .is_quiet(true)
-                                .on_action(leave.clone())
+                                .on_action(leave)
                                 .child("Leave the list"),
                         )
                         .into_any_element()
@@ -363,7 +363,7 @@ impl RenderOnce for AuthKit19 {
                         )
                         .child(
                             control::form(
-                                join.clone(),
+                                join,
                                 div()
                                     .look(Look::new().flex().flex_col().gap_4())
                                     .child(
@@ -375,7 +375,7 @@ impl RenderOnce for AuthKit19 {
                                                 |parent, error| parent.error(error),
                                             )
                                             .read_only(is_joining())
-                                            .on_value_change(change_email.clone()),
+                                            .on_value_change(change_email),
                                     )
                                     .child(
                                         SubmitButton::new()

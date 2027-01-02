@@ -86,7 +86,7 @@ impl RenderOnce for ApprovalCard {
                         Button::new()
                             .aria_keyshortcuts("A")
                             .on_click({
-                                let desk = desk.clone();
+                                let desk = desk;
                                 move |_| desk.write().allow()
                             })
                             .child(approval.yes),

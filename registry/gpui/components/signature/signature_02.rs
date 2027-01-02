@@ -236,7 +236,7 @@ impl RenderOnce for Signature02 {
                                             .aria_pressed(index == hand())
                                             .aria_label(format!("{} handwriting", choice.name))
                                             .on_click({
-                                                let hand = hand.clone();
+                                                let hand = hand;
                                                 move |_| hand.set(index)
                                             })
                                             .child(

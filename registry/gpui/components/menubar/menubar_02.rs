@@ -195,8 +195,8 @@ impl RenderOnce for Menubar02 {
         let picked = use_signal(window, cx, || "Middle");
         let has_grid = use_signal(window, cx, || true);
         let change = {
-            let picked = picked.clone();
-            let shapes = shapes.clone();
+            let picked = picked;
+            let shapes = shapes;
             move |edit: fn(&mut Shape)| {
                 let mut listed = shapes.write();
                 let found = listed.iter_mut().find(|shape| shape.name == picked());
@@ -206,8 +206,8 @@ impl RenderOnce for Menubar02 {
             }
         };
         let paint = {
-            let picked = picked.clone();
-            let shapes = shapes.clone();
+            let picked = picked;
+            let shapes = shapes;
             move |series: String| {
                 let mut listed = shapes.write();
                 let found = listed.iter_mut().find(|shape| shape.name == picked());
@@ -243,8 +243,8 @@ impl RenderOnce for Menubar02 {
                                 MenubarItem::new()
                                     .disabled(is_front)
                                     .on_click({
-                                        let picked = picked.clone();
-                                        let shapes = shapes.clone();
+                                        let picked = picked;
+                                        let shapes = shapes;
                                         move |_| brought_forward(&mut shapes.write(), picked())
                                     })
                                     .child("Bring forward"),
@@ -253,8 +253,8 @@ impl RenderOnce for Menubar02 {
                                 MenubarItem::new()
                                     .disabled(is_back)
                                     .on_click({
-                                        let picked = picked.clone();
-                                        let shapes = shapes.clone();
+                                        let picked = picked;
+                                        let shapes = shapes;
                                         move |_| sent_backward(&mut shapes.write(), picked())
                                     })
                                     .child("Send backward"),
@@ -263,7 +263,7 @@ impl RenderOnce for Menubar02 {
                             .child(
                                 MenubarItem::new()
                                     .on_click({
-                                        let change = change.clone();
+                                        let change = change;
                                         move |_| change(|shape| shape.x -= STEP)
                                     })
                                     .child("Move left"),
@@ -271,7 +271,7 @@ impl RenderOnce for Menubar02 {
                             .child(
                                 MenubarItem::new()
                                     .on_click({
-                                        let change = change.clone();
+                                        let change = change;
                                         move |_| change(|shape| shape.x += STEP)
                                     })
                                     .child("Move right"),
@@ -284,7 +284,7 @@ impl RenderOnce for Menubar02 {
                             .child(
                                 MenubarItem::new()
                                     .on_click({
-                                        let change = change.clone();
+                                        let change = change;
                                         move |_| change(|shape| shape.turn += 45)
                                     })
                                     .child("Turn right")
@@ -293,7 +293,7 @@ impl RenderOnce for Menubar02 {
                             .child(
                                 MenubarItem::new()
                                     .on_click({
-                                        let change = change.clone();
+                                        let change = change;
                                         move |_| change(|shape| shape.turn -= 45)
                                     })
                                     .child("Turn left")
@@ -361,7 +361,7 @@ impl RenderOnce for Menubar02 {
                             ]))
                             .aria_pressed(shape.name == picked())
                             .on_click({
-                                let picked = picked.clone();
+                                let picked = picked;
                                 let shape = shape.clone();
                                 move |_| picked.set(shape.name)
                             })

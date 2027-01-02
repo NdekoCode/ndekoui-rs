@@ -120,13 +120,13 @@ impl RenderOnce for AvatarGenerator06 {
         let upload_problem = upload.errors.read().first().cloned().unwrap_or_default();
 
         use_cleanup_effect(window, cx, {
-            let state = state.clone();
+            let state = state;
             move || match state() {
                 MorphState::Idle => {}
                 MorphState::Busy => {
                     let timer = start_timeout(
                         {
-                            let state = state.clone();
+                            let state = state;
                             move || state.set(MorphState::Done)
                         },
                         SAVE_MS,
@@ -136,7 +136,7 @@ impl RenderOnce for AvatarGenerator06 {
                 MorphState::Done => {
                     let timer = start_timeout(
                         {
-                            let state = state.clone();
+                            let state = state;
                             move || state.set(MorphState::Idle)
                         },
                         DONE_MS,
@@ -147,10 +147,10 @@ impl RenderOnce for AvatarGenerator06 {
         });
 
         let save = {
-            let is_missing = is_missing.clone();
-            let name = name.clone();
-            let problem = problem.clone();
-            let state = state.clone();
+            let is_missing = is_missing;
+            let name = name;
+            let problem = problem;
+            let state = state;
             move |_: FormEvent| {
                 prevent_default();
                 let found = name_problem_of(&name.peek());
@@ -220,7 +220,7 @@ impl RenderOnce for AvatarGenerator06 {
                                         .aria_invalid(!problem().is_empty())
                                         .value(name())
                                         .on_value_change({
-                                            let problem = problem.clone();
+                                            let problem = problem;
                                             move |next: String| {
                                                 name.set(next);
                                                 problem.set("");
@@ -259,7 +259,7 @@ impl RenderOnce for AvatarGenerator06 {
                                             .look(drop_zone_look())
                                             .data("dragging", *upload.is_dragging.read())
                                             .on_click({
-                                                let actions = actions.clone();
+                                                let actions = actions;
                                                 move |_| actions.open_file_dialog()
                                             })
                                             .child(
@@ -346,8 +346,8 @@ impl RenderOnce for AvatarGenerator06 {
                                             .shows_label(false)
                                             .is_selected(chosen() == art_at(page(), index))
                                             .on_pick({
-                                                let chosen = chosen.clone();
-                                                let page = page.clone();
+                                                let chosen = chosen;
+                                                let page = page;
                                                 move |_| chosen.set(art_at(page(), index))
                                             })
                                     })),

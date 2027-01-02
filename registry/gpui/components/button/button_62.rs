@@ -47,7 +47,7 @@ impl RenderOnce for Button62 {
         let watcher_count_value = f64::from(watcher_count);
         let text = watchers_label_of(watcher_count);
         let toggle_watch = {
-            let is_watching = is_watching.clone();
+            let is_watching = is_watching;
             move |_| is_watching.toggle()
         };
         Button::new()

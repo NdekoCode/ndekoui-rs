@@ -80,7 +80,7 @@ impl RenderOnce for MobileSheet {
         let trigger_variant = button_variants(ButtonVariant::Ghost, ButtonSize::Icon);
         let trigger_look = cn([trigger_variant, Look::new().md(|look| look.hidden())]);
         let follow_link = {
-            let is_open = is_open.clone();
+            let is_open = is_open;
             move |href: &'static str, _: ClickEvent| {
                 let section_hash = section_hash_of(href);
                 is_open.set(false);
@@ -134,7 +134,7 @@ impl RenderOnce for MobileSheet {
                                                     |parent, text| parent.aria_current(text),
                                                 )
                                                 .on_click({
-                                                    let follow_link = follow_link.clone();
+                                                    let follow_link = follow_link;
                                                     let link = link.clone();
                                                     move |event| follow_link(link.href, event)
                                                 })

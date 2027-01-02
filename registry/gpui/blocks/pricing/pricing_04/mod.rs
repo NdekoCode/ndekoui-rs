@@ -51,7 +51,7 @@ fn scrub_steps(
         let delay = key_delay_of(index, start_after, SCRUB_STEP_MS);
         let after = delay as f64;
         let step = AutoplayStep::new(after, {
-            let write = write.clone();
+            let write = write;
             move || write(volume)
         });
         steps.push(step);
@@ -96,9 +96,9 @@ impl RenderOnce for Pricing04 {
         let current_volume = volume();
         let cheapest = cheapest_plan_at(current_volume);
         let type_text = {
-            let draft = draft.clone();
-            let is_over_limit = is_over_limit.clone();
-            let volume = volume.clone();
+            let draft = draft;
+            let is_over_limit = is_over_limit;
+            let volume = volume;
             move |text: String| {
                 let typed = volume_of_text(&text);
                 draft.set(Some(text));
@@ -113,13 +113,13 @@ impl RenderOnce for Pricing04 {
             }
         };
         let commit = {
-            let draft = draft.clone();
+            let draft = draft;
             move || draft.set(None)
         };
         let scrub_to = {
-            let draft = draft.clone();
-            let is_over_limit = is_over_limit.clone();
-            let volume = volume.clone();
+            let draft = draft;
+            let is_over_limit = is_over_limit;
+            let volume = volume;
             move |next: f64| {
                 volume.set(next);
                 draft.set(None);
@@ -127,9 +127,9 @@ impl RenderOnce for Pricing04 {
             }
         };
         let start_over = {
-            let draft = draft.clone();
-            let is_demo_scrubbing = is_demo_scrubbing.clone();
-            let is_over_limit = is_over_limit.clone();
+            let draft = draft;
+            let is_demo_scrubbing = is_demo_scrubbing;
+            let is_over_limit = is_over_limit;
             move || {
                 volume.set(START_VOLUME);
                 draft.set(None);
@@ -142,7 +142,7 @@ impl RenderOnce for Pricing04 {
             character_ms: 170.0,
         };
         let mut steps = vec![AutoplayStep::new(1300.0, {
-            let is_demo_scrubbing = is_demo_scrubbing.clone();
+            let is_demo_scrubbing = is_demo_scrubbing;
             move || {
                 is_demo_scrubbing.set(true);
             }
@@ -150,11 +150,11 @@ impl RenderOnce for Pricing04 {
         steps.extend(scrub_steps(START_VOLUME, DEMO_SCRUB_TO, scrub_to, 180));
         steps.extend([
             AutoplayStep::new(260.0, {
-                let is_demo_scrubbing = is_demo_scrubbing.clone();
+                let is_demo_scrubbing = is_demo_scrubbing;
                 move || is_demo_scrubbing.set(false)
             }),
             AutoplayStep::new(1800.0, {
-                let type_text = type_text.clone();
+                let type_text = type_text;
                 move || type_text(String::new())
             }),
         ]);
@@ -227,7 +227,7 @@ impl RenderOnce for Pricing04 {
                                     .on_type(move |text: String| type_text(text))
                                     .on_commit(move |()| commit())
                                     .on_scrub({
-                                        let scrub_to = scrub_to.clone();
+                                        let scrub_to = scrub_to;
                                         move |next: f64| scrub_to(next)
                                     }),
                             )

@@ -190,8 +190,8 @@ impl RenderOnce for EventRow {
                             .disabled(!matrix.read().can_change(row, channel))
                             .aria_label(format!("{}: {}", event.label, channel.label()))
                             .on_checked_change({
-                                let matrix = matrix.clone();
-                                let row = row.clone();
+                                let matrix = matrix;
+                                let row = row;
                                 move |_: bool| matrix.write().toggle(row, channel)
                             }),
                     )

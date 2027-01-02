@@ -30,7 +30,7 @@ impl RenderOnce for Button21 {
         let is_open = use_signal(window, cx, || false);
         let aria_label = menu_label_of(is_open());
         let toggle_menu = {
-            let is_open = is_open.clone();
+            let is_open = is_open;
             move |_| is_open.toggle()
         };
         Button::new()

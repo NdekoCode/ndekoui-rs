@@ -295,7 +295,7 @@ impl RenderOnce for StatusMark {
         div()
             .look(Look::new().flex().h_5().flex_shrink_0().items_center())
             .child(Swap::new().swap_key(status.key().to_string()).content({
-                let status = status.clone();
+                let status = status;
                 move || status_glyph_of(status, ms)
             }))
             .child(
@@ -556,7 +556,7 @@ impl RenderRoots for TopWidget {
         let cannot_raise = is_locked || is_highest;
         let lower = {
             let on_action = on_action.clone();
-            let top_k = top_k.clone();
+            let top_k = top_k;
             move |_: ClickEvent| {
                 let fewer = top_k.saturating_sub(1);
                 let change = ParamsChange::TopK(fewer);
@@ -564,7 +564,7 @@ impl RenderRoots for TopWidget {
             }
         };
         let raise = {
-            let top_k = top_k.clone();
+            let top_k = top_k;
             move |_: ClickEvent| {
                 let more = top_k + 1;
                 let change = ParamsChange::TopK(more);
@@ -923,7 +923,7 @@ impl RenderOnce for InputPort {
 
         let node = node_of(id);
         let choose = {
-            let id = id.clone();
+            let id = id;
             move |next: String| {
                 let others = NODES.iter().filter(|candidate| candidate.id != id);
                 let mut found = others.filter(|candidate| candidate.key == next);
@@ -1139,7 +1139,7 @@ impl RenderOnce for NodeCard {
             .role(Role::Group)
             .aria_label(label)
             .on_focus_in({
-                let id = id.clone();
+                let id = id;
                 move |_| on_reveal.call(id)
             })
             .child(

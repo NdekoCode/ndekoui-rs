@@ -92,7 +92,7 @@ impl RenderOnce for Balance {
                                     )
                                     .swap_key(hidden.to_string())
                                     .content({
-                                        let hidden = hidden.clone();
+                                        let hidden = hidden;
                                         move || {
                                             if hidden {
                                                 div()

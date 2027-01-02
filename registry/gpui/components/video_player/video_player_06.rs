@@ -201,8 +201,8 @@ impl RenderOnce for VideoPlayer06 {
         let lesson = LESSONS[current()];
         let count = done_count_of(done());
         let open_lesson = {
-            let current = current.clone();
-            let player = player.clone();
+            let current = current;
+            let player = player;
             move |index: usize| {
                 current.set(index);
                 player.load(options_of(index));
@@ -210,9 +210,9 @@ impl RenderOnce for VideoPlayer06 {
             }
         };
         use_effect(window, cx, {
-            let current = current.clone();
-            let done = done.clone();
-            let player = player.clone();
+            let current = current;
+            let done = done;
+            let player = player;
             move || {
                 if player.has_ended() {
                     let index = *current.peek();
@@ -368,8 +368,8 @@ impl RenderOnce for VideoPlayer06 {
                                                 parent.aria_current("true")
                                             })
                                             .on_click({
-                                                let index = index.clone();
-                                                let open_lesson = open_lesson.clone();
+                                                let index = index;
+                                                let open_lesson = open_lesson;
                                                 move |_| open_lesson(index)
                                             })
                                             .child(row_glyph_of(row_state_of(index, done())))

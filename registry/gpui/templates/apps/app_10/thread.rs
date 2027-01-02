@@ -139,7 +139,7 @@ impl RenderOnce for ModelTurn {
                         .variant(ButtonVariant::Outline)
                         .size(ButtonSize::Sm)
                         .on_click({
-                            let version = version.clone();
+                            let version = version;
                             move |_| on_open.call(version)
                         })
                         .child(FileTextIcon::new())
@@ -220,7 +220,7 @@ impl RenderOnce for EmptyThread {
                             .key(suggestion)
                             .variant(ButtonVariant::Outline)
                             .on_click({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 let suggestion = suggestion;
                                 move |_| studio.write().use_suggestion(suggestion)
                             })
@@ -279,7 +279,7 @@ impl RenderRoots for Thread {
                             .size(ButtonSize::IconSm)
                             .aria_label("Open projects and files")
                             .on_click({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 move |_| studio.write().is_side_open = true
                             })
                             .child(PanelLeftIcon::new()),
@@ -323,7 +323,7 @@ impl RenderRoots for Thread {
                             .size(ButtonSize::IconSm)
                             .aria_label("Open the canvas")
                             .on_click({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 move |_| studio.write().is_canvas_open = true
                             })
                             .child(PanelRightIcon::new()),
@@ -356,7 +356,7 @@ impl RenderRoots for Thread {
                                                 return parent.child(PersonTurn::new(turn));
                                             }
                                             parent.child(ModelTurn::new(turn).on_open({
-                                                let studio = studio.clone();
+                                                let studio = studio;
                                                 move |version: usize| {
                                                     studio.write().show_version(version)
                                                 }

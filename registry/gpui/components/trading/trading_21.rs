@@ -200,7 +200,7 @@ impl RenderOnce for Trading21 {
                     .size(ButtonSize::Sm)
                     .disabled(is_first)
                     .on_click({
-                        let plan = plan.clone();
+                        let plan = plan;
                         move |_| plan.set(first_plan())
                     })
                     .child("Reset")
@@ -213,7 +213,7 @@ impl RenderOnce for Trading21 {
                         .label(format!("{SYMBOL}, hourly candles with a stop and a target"))
                         .lines(shown.lines())
                         .on_line_move({
-                            let plan = plan.clone();
+                            let plan = plan;
                             move |change: LineMove| {
                                 let next = plan().moved(&change);
                                 plan.set(next);

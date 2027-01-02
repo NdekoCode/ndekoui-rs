@@ -190,10 +190,10 @@ impl RenderOnce for ContextMenu02 {
         let has_names = use_signal(window, cx, || true);
         let has_areas = use_signal(window, cx, || false);
         let reset = {
-            let has_areas = has_areas.clone();
-            let has_grid = has_grid.clone();
-            let has_names = has_names.clone();
-            let zoom = zoom.clone();
+            let has_areas = has_areas;
+            let has_grid = has_grid;
+            let has_names = has_names;
+            let zoom = zoom;
             move |_: ClickEvent| {
                 zoom.set(DEFAULT_ZOOM.to_string());
                 has_grid.set(true);

@@ -309,7 +309,7 @@ impl RenderOnce for RunBlock {
                                 .look(fold_button_look())
                                 .aria_expanded(open)
                                 .on_click({
-                                    let open = open.clone();
+                                    let open = open;
                                     move |_| is_open.set(!open)
                                 })
                                 .child(ChevronDownIcon::new().look(chevron_look_of(open)))

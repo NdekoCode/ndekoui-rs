@@ -196,7 +196,7 @@ impl RenderOnce for DraftProjectRow {
         let trimmed = name.read().trim().to_string();
         let can_create = !trimmed.is_empty();
         let submit = {
-            let name = name.clone();
+            let name = name;
             move |_: FormEvent| {
                 prevent_default();
                 let trimmed = name.peek().trim().to_string();

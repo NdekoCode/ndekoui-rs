@@ -203,7 +203,7 @@ impl RenderOnce for LeadTrend {
             });
         };
         let read_from_keys = {
-            let shown_index = shown_index.clone();
+            let shown_index = shown_index;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 if key == "Escape" {

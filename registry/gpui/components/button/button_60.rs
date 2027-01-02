@@ -181,11 +181,11 @@ impl RenderOnce for Button60 {
         let swap_2 = use_swap(window, cx, &status(), |status: &PublishStatus| *status);
         let swap_2_rows = swap_2.rows();
         let publish = {
-            let status = status.clone();
+            let status = status;
             move |_| status.set(PublishStatus::Publishing)
         };
         use_cleanup_effect(window, cx, {
-            let status = status.clone();
+            let status = status;
             move || {
                 let is_publishing = status() == PublishStatus::Publishing;
                 if !is_publishing {
@@ -193,7 +193,7 @@ impl RenderOnce for Button60 {
                 }
                 let timeout = start_timeout(
                     {
-                        let status = status.clone();
+                        let status = status;
                         move || status.set(PublishStatus::Published)
                     },
                     PUBLISH_DURATION_MS,
@@ -208,7 +208,7 @@ impl RenderOnce for Button60 {
             }
             let timeout = start_timeout(
                 {
-                    let status = status.clone();
+                    let status = status;
                     move || status.set(PublishStatus::Idle)
                 },
                 PUBLISHED_RESET_MS,

@@ -337,7 +337,7 @@ impl RenderOnce for Blog01 {
         let featured_motion = row_presence_of(should_reduce_motion());
         let featured_presence = use_presence(window, cx, shows_featured, featured_motion);
         let pick_topic = {
-            let session = session.clone();
+            let session = session;
             move |values: Vec<String>| {
                 let Some(value) = values.first() else {
                     return;
@@ -349,14 +349,14 @@ impl RenderOnce for Blog01 {
             }
         };
         let show_all = {
-            let session = session.clone();
+            let session = session;
             move |_: ClickEvent| {
                 session.act(BlogAction::Cleared);
                 focus_later(SEARCH);
             }
         };
         let load_more = {
-            let session = session.clone();
+            let session = session;
             move |_: ClickEvent| {
                 session.act(BlogAction::LoadedMore);
                 let Some(first_new) = first_new else {
@@ -422,7 +422,7 @@ impl RenderOnce for Blog01 {
                                                 ReplayButton::new()
                                                     .is_shown(can_replay)
                                                     .on_replay({
-                                                        let session = session.clone();
+                                                        let session = session;
                                                         move |_| session.restart()
                                                     })
                                                     .label("Replay"),
@@ -553,7 +553,7 @@ impl RenderOnce for Blog01 {
                                                             .placeholder("Search posts")
                                                             .value(state.query.clone())
                                                             .on_value_change({
-                                                                let session = session.clone();
+                                                                let session = session;
                                                                 move |query: String| {
                                                                     session.act(BlogAction::Searched { query })
                                                                 }

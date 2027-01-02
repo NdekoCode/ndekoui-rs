@@ -163,7 +163,7 @@ impl RenderOnce for Tasks {
         let request = desk.read().request.clone();
         let is_blank = request.trim().is_empty();
         let ask = {
-            let desk = desk.clone();
+            let desk = desk;
             move |_: FormEvent| {
                 prevent_default();
                 desk.write().ask();
@@ -214,7 +214,7 @@ impl RenderOnce for Tasks {
                             .placeholder("Ask for something")
                             .value(request)
                             .on_value_change({
-                                let desk = desk.clone();
+                                let desk = desk;
                                 move |text: String| desk.write().request = text
                             }),
                     )

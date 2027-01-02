@@ -441,36 +441,36 @@ impl RenderOnce for Team03 {
         let member_text = count_label(MEMBERS.len(), "member", "members");
         let pending_text = count_label(pending_count, "pending invitation", "pending invitations");
         let open_invite = {
-            let is_sheet_open = is_sheet_open.clone();
-            let sheet_tab = sheet_tab.clone();
+            let is_sheet_open = is_sheet_open;
+            let sheet_tab = sheet_tab;
             move || {
                 sheet_tab.set(InviteTab::Invite);
                 is_sheet_open.set(true);
             }
         };
         let open_invited = {
-            let is_sheet_open = is_sheet_open.clone();
-            let sheet_tab = sheet_tab.clone();
+            let is_sheet_open = is_sheet_open;
+            let sheet_tab = sheet_tab;
             move |_| {
                 sheet_tab.set(InviteTab::Invited);
                 is_sheet_open.set(true);
             }
         };
         let send = {
-            let invitations = invitations.clone();
+            let invitations = invitations;
             move |(emails, role): (Vec<String>, RoleName)| {
                 let next = with_created(&invitations.peek(), &emails, role);
                 invitations.set(next);
             }
         };
         let resend = {
-            let invitations = invitations.clone();
+            let invitations = invitations;
             move |invitation_id: String| {
                 mark_resent(&mut invitations.write(), &invitation_id);
             }
         };
         let revoke = {
-            let invitations = invitations.clone();
+            let invitations = invitations;
             move |invitation_id: String| {
                 let mut list = invitations.write();
                 list.retain(|invitation| invitation.id != invitation_id);
@@ -541,7 +541,7 @@ impl RenderOnce for Team03 {
                             .child(
                                 Button::new()
                                     .on_click({
-                                        let open_invite = open_invite.clone();
+                                        let open_invite = open_invite;
                                         move |_| open_invite()
                                     })
                                     .child(UserRoundPlusIcon::new())

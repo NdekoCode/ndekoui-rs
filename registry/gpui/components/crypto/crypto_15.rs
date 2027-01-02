@@ -249,8 +249,8 @@ impl RenderOnce for Crypto15 {
         let summary = summary_of(&kept);
 
         use_work(window, cx, is_revoking, REVOKE_MS, {
-            let revoked = revoked.clone();
-            let target = target.clone();
+            let revoked = revoked;
+            let target = target;
             move || {
                 let next = with(&revoked(), target());
                 revoked.set(next);
@@ -288,8 +288,8 @@ impl RenderOnce for Crypto15 {
                                     .is_revoking(is_revoking() && target() == permission.id)
                                     .disabled(is_revoking())
                                     .on_revoke({
-                                        let is_revoking = is_revoking.clone();
-                                        let target = target.clone();
+                                        let is_revoking = is_revoking;
+                                        let target = target;
                                         move |id: u32| {
                                             target.set(id);
                                             is_revoking.set(true);

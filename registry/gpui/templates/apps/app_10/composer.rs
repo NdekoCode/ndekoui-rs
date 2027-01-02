@@ -148,8 +148,8 @@ impl RenderOnce for FileMenu {
                             .key(row.file.id.to_string())
                             .checked(row.is_attached)
                             .on_checked_change({
-                                let row = row.clone();
-                                let studio = studio.clone();
+                                let row = row;
+                                let studio = studio;
                                 move |_: bool| studio.write().toggle_file(row.file.id)
                             })
                             .child(row.file.name)
@@ -201,7 +201,7 @@ impl RenderOnce for Attachments {
                                 .look(tag_close_look())
                                 .aria_label("Remove the passage")
                                 .on_click({
-                                    let studio = studio.clone();
+                                    let studio = studio;
                                     move |_| studio.write().quote = None
                                 })
                                 .child(XIcon::new()),
@@ -219,7 +219,7 @@ impl RenderOnce for Attachments {
                             .look(tag_close_look())
                             .aria_label(format!("Remove {}", file.name))
                             .on_click({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 move |_| studio.write().toggle_file(file.id)
                             })
                             .child(XIcon::new()),
@@ -269,11 +269,11 @@ impl RenderOnce for Composer {
                 PromptInput::new()
                     .value(draft)
                     .on_value_change({
-                        let studio = studio.clone();
+                        let studio = studio;
                         move |text: String| studio.write().draft = text
                     })
                     .on_submit({
-                        let studio = studio.clone();
+                        let studio = studio;
                         move |()| studio.write().send()
                     })
                     .is_loading(is_streaming)

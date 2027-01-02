@@ -103,7 +103,7 @@ impl RenderOnce for BlockEditor {
                     .aria_label("Edit this passage")
                     .rows(4)
                     .on_value_change({
-                        let studio = studio.clone();
+                        let studio = studio;
                         move |text: String| studio.write().edit_text = text
                     }),
             )
@@ -115,7 +115,7 @@ impl RenderOnce for BlockEditor {
                             .size(ButtonSize::Sm)
                             .disabled(is_empty)
                             .on_click({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 move |_| studio.write().save_editing()
                             })
                             .child("Save version"),
@@ -181,8 +181,8 @@ impl RenderOnce for BlockView {
                             .size(ButtonSize::IconSm)
                             .aria_label("Ask about this passage")
                             .on_click({
-                                let index = index.clone();
-                                let studio = studio.clone();
+                                let index = index;
+                                let studio = studio;
                                 move |_| studio.write().ask_about(index)
                             })
                             .child(TextQuoteIcon::new()),
@@ -281,7 +281,7 @@ impl RenderRoots for Canvas {
                             .aria_label("Older version")
                             .disabled(!has_older)
                             .on_click({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 move |_| studio.write().show_older()
                             })
                             .child(UndoIcon::new()),
@@ -293,7 +293,7 @@ impl RenderRoots for Canvas {
                             .aria_label("Newer version")
                             .disabled(!has_newer)
                             .on_click({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 move |_| studio.write().show_newer()
                             })
                             .child(RedoIcon::new()),
@@ -306,7 +306,7 @@ impl RenderRoots for Canvas {
                             .size(ButtonSize::IconSm)
                             .aria_label("Close the canvas")
                             .on_click({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 move |_| studio.write().is_canvas_open = false
                             })
                             .child(XIcon::new()),

@@ -427,7 +427,7 @@ impl RenderOnce for RegionMarker {
                     .aria_label(label)
                     .data("pinned=true", is_pinned)
                     .on_click({
-                        let region = region.clone();
+                        let region = region;
                         move |_| on_toggle.call(region.id)
                     })
                     .child(
@@ -549,7 +549,7 @@ impl RenderOnce for MapStage {
         let should_reduce_motion = use_prefers_reduced_motion(window, cx);
         let shows_flights = !should_reduce_motion();
         let clear_on_escape = {
-            let selected_id = selected_id.clone();
+            let selected_id = selected_id;
             move |event: KeyDownEvent| {
                 let is_escape = html::key_of(&event) == WebKey::Escape;
                 let has_pinned = selected_id.is_some();

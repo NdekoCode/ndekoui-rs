@@ -40,8 +40,8 @@ impl RenderOnce for CalendarDatePicker15 {
         let month = use_signal(window, cx, || four_weeks_ago);
         let date = use_signal(window, cx, || DaySelection::Single(Some(four_weeks_ago)));
         let select_today = {
-            let date = date.clone();
-            let month = month.clone();
+            let date = date;
+            let month = month;
             move |_: ClickEvent| {
                 let current = clock_today();
                 date.set(DaySelection::Single(Some(current)));

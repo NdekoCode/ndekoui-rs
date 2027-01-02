@@ -88,7 +88,7 @@ pub fn use_run_clock(
         }));
         let on_tick = on_tick.clone();
         let tick = {
-            let pending = pending.clone();
+            let pending = pending;
             move || {
                 pending.set(None);
                 on_tick();
@@ -96,7 +96,7 @@ pub fn use_run_clock(
         };
         let timer = start_timeout(tick, remaining);
         on_cleanup({
-            let pending = pending.clone();
+            let pending = pending;
             move || {
                 timer.clear();
                 keep_left_in(pending);

@@ -271,7 +271,7 @@ impl RenderOnce for Notes09 {
         let backlinks = backlinks_of(&pages.read(), current);
         let mentions = mentions_of(&pages.read(), current);
         let open = {
-            let trail = trail.clone();
+            let trail = trail;
             move |title: &'static str| trail.write().push(title)
         };
         div()
@@ -361,7 +361,7 @@ impl RenderOnce for Notes09 {
                                     .key(reference.title)
                                     .look(backlink_look())
                                     .on_click({
-                                        let open = open.clone();
+                                        let open = open;
                                         let reference = reference.clone();
                                         move |_| open(reference.title)
                                     })
@@ -458,7 +458,7 @@ impl RenderOnce for Notes09 {
                                                 .size(ButtonSize::Sm)
                                                 .on_click({
                                                     let current = current;
-                                                    let pages = pages.clone();
+                                                    let pages = pages;
                                                     move |_| {
                                                         link_mention(
                                                             &mut pages.write(),

@@ -173,7 +173,7 @@ impl RenderOnce for TokenList {
                             .placeholder("Search a token")
                             .value(search())
                             .on_value_change({
-                                let search = search.clone();
+                                let search = search;
                                 move |next: String| search.set(next)
                             }),
                     ),

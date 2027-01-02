@@ -252,15 +252,15 @@ impl RenderOnce for Testimonials02 {
         let layer_rows = layers.rows();
 
         let show = {
-            let active_index = active_index.clone();
+            let active_index = active_index;
             move |index: usize, next_direction: Direction| {
                 direction.set(next_direction);
                 active_index.set(index);
             }
         };
         let turn = use_callback(window, cx, {
-            let active_index = active_index.clone();
-            let show = show.clone();
+            let active_index = active_index;
+            let show = show;
             move |_: ()| {
                 let next = index_after(active_index());
                 show(next, Direction::Forward);
@@ -276,8 +276,8 @@ impl RenderOnce for Testimonials02 {
             turn,
         );
         let show_by_person = {
-            let message = message.clone();
-            let rotation = rotation.clone();
+            let message = message;
+            let rotation = rotation;
             move |index: usize, next_direction: Direction| {
                 rotation.set(Rotation::Off);
                 show(index, next_direction);
@@ -285,16 +285,16 @@ impl RenderOnce for Testimonials02 {
             }
         };
         let show_previous = {
-            let active_index = active_index.clone();
-            let show_by_person = show_by_person.clone();
+            let active_index = active_index;
+            let show_by_person = show_by_person;
             move |_: ()| {
                 let previous = index_before(active_index());
                 show_by_person(previous, Direction::Back);
             }
         };
         let show_next = {
-            let active_index = active_index.clone();
-            let show_by_person = show_by_person.clone();
+            let active_index = active_index;
+            let show_by_person = show_by_person;
             move |_: ()| {
                 let next = index_after(active_index());
                 show_by_person(next, Direction::Forward);
@@ -312,9 +312,9 @@ impl RenderOnce for Testimonials02 {
             show_by_person(index, direction_between(current, index));
         };
         let toggle_rotation = {
-            let is_rotating = is_rotating.clone();
-            let message = message.clone();
-            let rotation = rotation.clone();
+            let is_rotating = is_rotating;
+            let message = message;
+            let rotation = rotation;
             move |_: ()| {
                 if is_rotating {
                     rotation.set(Rotation::Off);

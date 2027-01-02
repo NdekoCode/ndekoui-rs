@@ -108,7 +108,7 @@ impl RenderOnce for FloatingToolbar {
                     .pressed(editor.is_marked(marker))
                     .on_mouse_down(move |_: ClickEvent| prevent_default())
                     .on_pressed_change({
-                        let editor = editor.clone();
+                        let editor = editor;
                         let marker = marker;
                         move |_| editor.mark(marker)
                     })
@@ -132,8 +132,8 @@ impl RenderOnce for FloatingToolbar {
                     .pressed(kind == Some(choice))
                     .on_mouse_down(move |_: ClickEvent| prevent_default())
                     .on_pressed_change({
-                        let choice = choice.clone();
-                        let editor = editor.clone();
+                        let choice = choice;
+                        let editor = editor;
                         move |_| editor.pick_kind(choice)
                     })
                     .child(kind_icon_of(choice))

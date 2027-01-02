@@ -130,7 +130,7 @@ impl RenderOnce for VideoPlayer02 {
                 .into_any_element()
         });
         let jump_to = {
-            let player = player.clone();
+            let player = player;
             move |start: f64| {
                 player.seek(start);
                 player.play();
@@ -190,8 +190,8 @@ impl RenderOnce for VideoPlayer02 {
                                 ]))
                                 .when(current == Some(index), |parent| parent.aria_current("true"))
                                 .on_click({
-                                    let jump_to = jump_to.clone();
-                                    let part = part.clone();
+                                    let jump_to = jump_to;
+                                    let part = part;
                                     move |_| jump_to(part.start)
                                 })
                                 .child(

@@ -957,7 +957,7 @@ impl RenderOnce for SecretDemo {
         let card = use_secret_request_handle(window, cx);
         let (pressed, press) = use_press::<SecretRequestPress>(window, cx);
         let reset_demo = {
-            let value = value.clone();
+            let value = value;
             move || {
                 value.set(String::new());
                 *round.write() += 1;
@@ -974,19 +974,19 @@ impl RenderOnce for SecretDemo {
         let mut steps = typing_steps(
             WRONG_START,
             {
-                let value = value.clone();
+                let value = value;
                 move |text| value.set(text)
             },
             wrong_typing,
         );
         steps.push(AutoplayStep::new(1700.0, {
-            let value = value.clone();
+            let value = value;
             move || value.set(String::new())
         }));
         steps.extend(typing_steps(
             FAKE_KEY,
             {
-                let value = value.clone();
+                let value = value;
                 move |text| value.set(text)
             },
             key_typing,

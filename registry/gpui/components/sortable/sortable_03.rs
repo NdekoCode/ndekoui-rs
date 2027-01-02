@@ -120,18 +120,18 @@ impl RenderOnce for Sortable03 {
         let saved = use_signal(window, cx, || RESPONDERS.to_vec());
         let state = use_signal(window, cx, || SaveState::Idle);
         use_cleanup_effect(window, cx, {
-            let order = order.clone();
-            let saved = saved.clone();
-            let state = state.clone();
+            let order = order;
+            let saved = saved;
+            let state = state;
             move || {
                 if state() != SaveState::Saving {
                     return;
                 }
                 let timer = start_timeout(
                     {
-                        let order = order.clone();
-                        let saved = saved.clone();
-                        let state = state.clone();
+                        let order = order;
+                        let saved = saved;
+                        let state = state;
                         move || {
                             saved.set(order.peek().clone());
                             state.set(SaveState::Saved);
@@ -178,13 +178,13 @@ impl RenderOnce for Sortable03 {
                     .aria_label("People to call, in order")
                     .item_look(item_look())
                     .on_reorder({
-                        let order = order.clone();
+                        let order = order;
                         move |next: Vec<Responder>| order.set(next)
                     })
                     .get_key(move |responder: Responder| responder.name.to_string())
                     .get_label(move |responder: Responder| responder.name.to_string())
                     .render_item({
-                        let order = order.clone();
+                        let order = order;
                         move |responder: Responder| {
                             let rank = rank_of(&order.read(), responder.name);
                             div()
@@ -267,7 +267,7 @@ impl RenderOnce for Sortable03 {
                         Button::new()
                             .disabled(is_still)
                             .on_click({
-                                let state = state.clone();
+                                let state = state;
                                 move |_| state.set(SaveState::Saving)
                             })
                             .child(save_label_of(state())),

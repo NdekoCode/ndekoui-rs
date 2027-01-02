@@ -217,8 +217,8 @@ impl RenderOnce for Notes07 {
         let count = pinned.read().len();
         let is_full = count >= MOST_PINS;
         let toggle = {
-            let message = message.clone();
-            let pinned = pinned.clone();
+            let message = message;
+            let pinned = pinned;
             move |note: &'static Note| {
                 let next = toggle_pin(&mut pinned.write(), note);
                 message.set(next);
@@ -263,7 +263,7 @@ impl RenderOnce for Notes07 {
                                 .is_pinned(true)
                                 .is_full(is_full)
                                 .on_toggle({
-                                    let toggle = toggle.clone();
+                                    let toggle = toggle;
                                     move |_| toggle(note)
                                 })
                         }),
@@ -280,7 +280,7 @@ impl RenderOnce for Notes07 {
                                 .is_pinned(false)
                                 .is_full(is_full)
                                 .on_toggle({
-                                    let toggle = toggle.clone();
+                                    let toggle = toggle;
                                     move |_| toggle(note)
                                 })
                         }),

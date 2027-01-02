@@ -364,14 +364,14 @@ impl RenderOnce for Trace05 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let incident = use_signal(window, cx, Incident::new);
         let submit = {
-            let incident = incident.clone();
+            let incident = incident;
             move |_: FormEvent| {
                 prevent_default();
                 incident.write().post();
             }
         };
         let choose_stage = {
-            let incident = incident.clone();
+            let incident = incident;
             move |next: Option<String>| {
                 let stage = next.and_then(|next| stage_named(&next));
                 if let Some(stage) = stage {
@@ -434,7 +434,7 @@ impl RenderOnce for Trace05 {
                             .value(segment_of(incident.read().only_public))
                             .segments(segments())
                             .on_value_change({
-                                let incident = incident.clone();
+                                let incident = incident;
                                 move |next: String| {
                                     incident.write().only_public = next == "public";
                                 }
@@ -474,7 +474,7 @@ impl RenderOnce for Trace05 {
                             .placeholder("What happened?")
                             .value(incident.read().draft.clone())
                             .on_value_change({
-                                let incident = incident.clone();
+                                let incident = incident;
                                 move |next: String| incident.write().draft = next
                             }),
                     )
@@ -516,7 +516,7 @@ impl RenderOnce for Trace05 {
                                         Switch::new()
                                             .checked(incident.read().is_public)
                                             .on_checked_change({
-                                                let incident = incident.clone();
+                                                let incident = incident;
                                                 move |next: bool| incident.write().is_public = next
                                             }),
                                     )

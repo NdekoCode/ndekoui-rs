@@ -212,7 +212,7 @@ impl RenderOnce for DataGrid06 {
                             .size(ButtonSize::Sm)
                             .aria_expanded(is_open())
                             .on_click({
-                                let is_open = is_open.clone();
+                                let is_open = is_open;
                                 move |_| is_open.toggle()
                             })
                             .child(Columns3Icon::new())
@@ -296,7 +296,7 @@ impl RenderOnce for DataGrid06 {
                                                 .size(ButtonSize::IconSm)
                                                 .aria_label("Bring back the first columns")
                                                 .on_click({
-                                                    let choices = choices.clone();
+                                                    let choices = choices;
                                                     move |_| choices.set(choices_of(&COLUMNS))
                                                 })
                                                 .child(RotateCcwIcon::new()),
@@ -308,7 +308,7 @@ impl RenderOnce for DataGrid06 {
                                         .aria_label("Columns in order")
                                         .has_handle(true)
                                         .on_reorder({
-                                            let choices = choices.clone();
+                                            let choices = choices;
                                             move |next: Vec<Choice>| choices.set(next)
                                         })
                                         .get_key(move |choice: Choice| key_of(choice))

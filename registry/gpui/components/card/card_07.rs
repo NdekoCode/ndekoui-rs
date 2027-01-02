@@ -522,7 +522,7 @@ impl RenderOnce for Card07 {
             window,
             cx,
             vec![AutoplayStep::new(2200.0, {
-                let wheel = wheel.clone();
+                let wheel = wheel;
                 move || wheel.next()
             })],
             AutoplayOptions::new().loop_after(0.0),

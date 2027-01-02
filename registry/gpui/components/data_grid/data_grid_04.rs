@@ -368,12 +368,12 @@ fn cell_view(place: Place, base: &str, sheet: Signal<Sheet>) -> AnyElement {
         .role(Role::GridCell)
         .aria_selected(is_active)
         .on_click({
-            let place = place.clone();
-            let sheet = sheet.clone();
+            let place = place;
+            let sheet = sheet;
             move |_| sheet.write().select(place)
         })
         .on_double_click({
-            let sheet = sheet.clone();
+            let sheet = sheet;
             move |_| sheet.write().edit()
         })
         .child(text)
@@ -418,7 +418,7 @@ impl RenderOnce for DataGrid04 {
         let base = use_id(window, cx);
         let grid = use_signal(window, cx, || None::<FocusHandle>);
         let focus_grid = {
-            let grid = grid.clone();
+            let grid = grid;
             move || {
                 let mounted = grid.peek().clone();
                 spawn(async move {
@@ -429,7 +429,7 @@ impl RenderOnce for DataGrid04 {
             }
         };
         let press_key = {
-            let sheet = sheet.clone();
+            let sheet = sheet;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 let modifiers = event.keystroke.modifiers;
@@ -491,7 +491,7 @@ impl RenderOnce for DataGrid04 {
                             .size(ButtonSize::Sm)
                             .disabled(!has_changes)
                             .on_click({
-                                let sheet = sheet.clone();
+                                let sheet = sheet;
                                 move |_| sheet.write().undo()
                             })
                             .child(UndoIcon::new())

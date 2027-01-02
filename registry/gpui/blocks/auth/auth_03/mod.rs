@@ -184,19 +184,19 @@ impl RenderOnce for Auth03 {
         rules.push(match_rule);
 
         use_cleanup_effect(window, cx, {
-            let countdown = countdown.clone();
-            let has_moved = has_moved.clone();
-            let is_sending = is_sending.clone();
-            let step = step.clone();
+            let countdown = countdown;
+            let has_moved = has_moved;
+            let is_sending = is_sending;
+            let step = step;
             move || {
                 if !is_sending() {
                     return;
                 }
                 let send = {
-                    let countdown = countdown.clone();
-                    let has_moved = has_moved.clone();
-                    let is_sending = is_sending.clone();
-                    let step = step.clone();
+                    let countdown = countdown;
+                    let has_moved = has_moved;
+                    let is_sending = is_sending;
+                    let step = step;
                     move || {
                         is_sending.set(false);
                         step.set(Step::Sent);
@@ -210,19 +210,19 @@ impl RenderOnce for Auth03 {
         });
 
         use_cleanup_effect(window, cx, {
-            let confirmation = confirmation.clone();
-            let is_changing = is_changing.clone();
-            let password = password.clone();
-            let step = step.clone();
+            let confirmation = confirmation;
+            let is_changing = is_changing;
+            let password = password;
+            let step = step;
             move || {
                 if !is_changing() {
                     return;
                 }
                 let change = {
-                    let confirmation = confirmation.clone();
-                    let is_changing = is_changing.clone();
-                    let password = password.clone();
-                    let step = step.clone();
+                    let confirmation = confirmation;
+                    let is_changing = is_changing;
+                    let password = password;
+                    let step = step;
                     move || {
                         is_changing.set(false);
                         password.set(String::new());
@@ -236,13 +236,13 @@ impl RenderOnce for Auth03 {
         });
 
         use_cleanup_effect(window, cx, {
-            let is_resent = is_resent.clone();
+            let is_resent = is_resent;
             move || {
                 if !is_resent() {
                     return;
                 }
                 let settle = {
-                    let is_resent = is_resent.clone();
+                    let is_resent = is_resent;
                     move || is_resent.set(false)
                 };
                 let timer = start_timeout(settle, RESENT_NOTICE_MS);
@@ -251,16 +251,16 @@ impl RenderOnce for Auth03 {
         });
 
         let change_email = {
-            let email = email.clone();
-            let email_error = email_error.clone();
+            let email = email;
+            let email_error = email_error;
             move |value: String| {
                 email.set(value);
                 email_error.set(None);
             }
         };
         let mount_email = {
-            let email_node = email_node.clone();
-            let has_moved = has_moved.clone();
+            let email_node = email_node;
+            let has_moved = has_moved;
             move |event: FocusHandle| {
                 let node = event;
                 email_node.set(Some(node.clone()));
@@ -270,8 +270,8 @@ impl RenderOnce for Auth03 {
             }
         };
         let request_link = {
-            let email = email.clone();
-            let email_error = email_error.clone();
+            let email = email;
+            let email_error = email_error;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_sending.peek() {
@@ -292,18 +292,18 @@ impl RenderOnce for Auth03 {
             countdown.set(RESEND_SECONDS);
         };
         let switch_email = {
-            let has_moved = has_moved.clone();
-            let step = step.clone();
+            let has_moved = has_moved;
+            let step = step;
             move |_| {
                 step.set(Step::Request);
                 has_moved.set(true);
             }
         };
         let open_link = {
-            let confirmation_error = confirmation_error.clone();
-            let has_moved = has_moved.clone();
-            let password_error = password_error.clone();
-            let step = step.clone();
+            let confirmation_error = confirmation_error;
+            let has_moved = has_moved;
+            let password_error = password_error;
+            let step = step;
             move |_| {
                 password_error.set(None);
                 confirmation_error.set(None);
@@ -312,24 +312,24 @@ impl RenderOnce for Auth03 {
             }
         };
         let change_password = {
-            let password_error = password_error.clone();
+            let password_error = password_error;
             move |value: String| {
                 password.set(value);
                 password_error.set(None);
             }
         };
         let change_confirmation = {
-            let confirmation_error = confirmation_error.clone();
+            let confirmation_error = confirmation_error;
             move |value: String| {
                 confirmation.set(value);
                 confirmation_error.set(None);
             }
         };
         let change_password_now = {
-            let confirmation_error = confirmation_error.clone();
-            let confirmation_node = confirmation_node.clone();
-            let password_error = password_error.clone();
-            let password_node = password_node.clone();
+            let confirmation_error = confirmation_error;
+            let confirmation_node = confirmation_node;
+            let password_error = password_error;
+            let password_node = password_node;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_changing.peek() {
@@ -357,7 +357,7 @@ impl RenderOnce for Auth03 {
         };
 
         let shown_step = Drawing::new({
-            let current_step = current_step.clone();
+            let current_step = current_step;
             move || {
                 match current_step {
                 Step::Request => {
@@ -376,7 +376,7 @@ impl RenderOnce for Auth03 {
                         )
                         .child(
                             control::form(
-                                request_link.clone(),
+                                request_link,
                                 div()
                                     .look(Look::new().flex().flex_col().gap_5())
                                     .child(
@@ -392,8 +392,8 @@ impl RenderOnce for Auth03 {
                                                     .placeholder(EMAIL_PLACEHOLDER)
                                                     .readonly(sending)
                                                     .value(typed_email.clone())
-                                                    .on_value_change(change_email.clone())
-                                                    .on_mounted(mount_email.clone()),
+                                                    .on_value_change(change_email)
+                                                    .on_mounted(mount_email),
                                             )
                                             .child(
                                                 ErrorPresence::new()
@@ -491,14 +491,14 @@ impl RenderOnce for Auth03 {
                                                 .size(ButtonSize::Sm)
                                                 .disabled(is_resend_waiting)
                                                 .focusable_when_disabled(true)
-                                                .on_click(resend_link.clone())
+                                                .on_click(resend_link)
                                                 .child(SwapLabel::new().text(resend_label.clone())),
                                         )
                                         .child(
                                             Button::new()
                                                 .look(Look::new().w_full().sm(|look| look.w_auto()))
                                                 .size(ButtonSize::Lg)
-                                                .on_click(open_link.clone())
+                                                .on_click(open_link)
                                                 .child("Open the reset link"),
                                         ),
                                 )
@@ -514,7 +514,7 @@ impl RenderOnce for Auth03 {
                                                 .sm(|look| look.self_start()),
                                         )
                                         .variant(ButtonVariant::Link)
-                                        .on_click(switch_email.clone())
+                                        .on_click(switch_email)
                                         .child("Use another email"),
                                 ),
                         )
@@ -544,7 +544,7 @@ impl RenderOnce for Auth03 {
                         )
                         .child(
                             control::form(
-                                change_password_now.clone(),
+                                change_password_now,
                                 div()
                                     .look(Look::new().flex().flex_col().gap_5())
                                     .child(
@@ -558,7 +558,7 @@ impl RenderOnce for Auth03 {
                                             )
                                             .auto_focus(true)
                                             .read_only(changing)
-                                            .on_value_change(change_password.clone())
+                                            .on_value_change(change_password)
                                             .child(PasswordRules::new(rules.clone())),
                                     )
                                     .child(
@@ -571,7 +571,7 @@ impl RenderOnce for Auth03 {
                                                 |parent, error| parent.error(error),
                                             )
                                             .read_only(changing)
-                                            .on_value_change(change_confirmation.clone()),
+                                            .on_value_change(change_confirmation),
                                     )
                                     .child(
                                         SubmitButton::new()
@@ -605,7 +605,7 @@ impl RenderOnce for Auth03 {
                                     Button::new()
                                         .variant(ButtonVariant::Outline)
                                         .size(ButtonSize::Lg)
-                                        .on_click(start_over.clone())
+                                        .on_click(start_over)
                                         .child("Start over"),
                                 ),
                         )

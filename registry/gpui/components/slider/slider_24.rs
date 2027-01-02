@@ -85,7 +85,7 @@ impl RenderOnce for Slider24 {
         let difficulties = use_signal(window, cx, || INITIAL_DIFFICULTIES.to_vec());
         let value = difficulties();
         let change_difficulties = {
-            let difficulties = difficulties.clone();
+            let difficulties = difficulties;
             move |next_difficulties: Vec<f64>| difficulties.set(next_difficulties)
         };
         let render_difficulty = move |index: usize| {

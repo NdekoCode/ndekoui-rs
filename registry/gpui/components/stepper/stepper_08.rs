@@ -53,11 +53,11 @@ impl RenderOnce for Stepper08 {
         let is_last_step = current_step() == STEPS.len();
         let current_step_value = current_step();
         let go_to_previous_step = {
-            let current_step = current_step.clone();
+            let current_step = current_step;
             move |_| current_step.with_mut(|current| *current -= 1)
         };
         let go_to_next_step = {
-            let current_step = current_step.clone();
+            let current_step = current_step;
             move |_| current_step.with_mut(|current| *current += 1)
         };
         div()

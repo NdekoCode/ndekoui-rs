@@ -179,16 +179,16 @@ impl RenderOnce for ZoneRow {
         let is_final = is_leaf(&path);
         let path = use_signal(window, cx, || path);
         let toggle = {
-            let path = path.clone();
-            let zones = zones.clone();
+            let path = path;
+            let zones = zones;
             move |_: bool| {
                 let path = path.peek().clone();
                 zones.write().toggle(&path);
             }
         };
         let open = {
-            let path = path.clone();
-            let zones = zones.clone();
+            let path = path;
+            let zones = zones;
             move |_: ClickEvent| {
                 let path = path.peek().clone();
                 if is_leaf(&path) {
@@ -342,7 +342,7 @@ impl RenderOnce for Cascader03 {
                                     .size(ButtonSize::Sm)
                                     .disabled(zones.read().chosen.is_empty())
                                     .on_click({
-                                        let zones = zones.clone();
+                                        let zones = zones;
                                         move |_| zones.write().chosen.clear()
                                     })
                                     .child("Clear"),

@@ -94,7 +94,7 @@ impl RenderOnce for App07 {
         let store: Store = use_signal(window, cx, first_cabinet);
         let narrow = use_is_narrow(window, cx, SHEETS_BELOW_REM);
         let is_uploading = use_memo(window, cx, {
-            let store = store.clone();
+            let store = store;
             move || !store.read().uploads.is_empty()
         });
         let is_narrow = narrow.is_narrow();
@@ -104,13 +104,13 @@ impl RenderOnce for App07 {
         let message = store.read().message.clone();
 
         use_cleanup_effect(window, cx, {
-            let store = store.clone();
+            let store = store;
             move || {
                 if !is_uploading() {
                     return;
                 }
                 let beat = {
-                    let store = store.clone();
+                    let store = store;
                     move || act(store, |cabinet| cabinet.tick())
                 };
                 let timer = start_interval(beat, TICK_MS);
@@ -119,7 +119,7 @@ impl RenderOnce for App07 {
         });
 
         let press = {
-            let store = store.clone();
+            let store = store;
             move |event: KeyDownEvent| {
                 if store.peek().is_moving {
                     return;
@@ -137,14 +137,14 @@ impl RenderOnce for App07 {
             }
         };
         let close_nav = {
-            let store = store.clone();
+            let store = store;
             move |()| {
                 act(store, |cabinet| cabinet.is_nav_open = false);
                 focus_later("[data-sheet-open=\"folders\"]".to_string());
             }
         };
         let close_preview = {
-            let store = store.clone();
+            let store = store;
             move |()| {
                 act(store, |cabinet| cabinet.is_preview_open = false);
                 focus_later("[data-file][aria-pressed=\"true\"]".to_string());

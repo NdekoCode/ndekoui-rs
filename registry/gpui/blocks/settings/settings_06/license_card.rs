@@ -808,7 +808,7 @@ impl RenderOnce for LicenseCard {
                                             .size(ButtonSize::IconSm)
                                             .aria_label(reveal_label)
                                             .on_click({
-                                                let id = id.clone();
+                                                let id = id;
                                                 move |_| on_reveal.call(id)
                                             })
                                             .child(
@@ -833,7 +833,7 @@ impl RenderOnce for LicenseCard {
                                             .size(ButtonSize::IconSm)
                                             .aria_label(copy_label)
                                             .on_click({
-                                                let license = license.clone();
+                                                let license = license;
                                                 move |_| on_copy.call(license)
                                             })
                                             .child(

@@ -217,7 +217,7 @@ impl RenderOnce for AiStudio13 {
                                                             .aria_label(format!("Move {} up", block.title))
                                                             .on_click({
                                                                 let block = block.clone();
-                                                                let blocks = blocks.clone();
+                                                                let blocks = blocks;
                                                                 move |_| {
                                                                     let next = moved(&blocks.peek(), block.id, true);
                                                                     blocks.set(next);
@@ -234,7 +234,7 @@ impl RenderOnce for AiStudio13 {
                                                             .aria_label(format!("Move {} down", block.title))
                                                             .on_click({
                                                                 let block = block.clone();
-                                                                let blocks = blocks.clone();
+                                                                let blocks = blocks;
                                                                 move |_| {
                                                                     let next = moved(&blocks.peek(), block.id, false);
                                                                     blocks.set(next);
@@ -249,7 +249,7 @@ impl RenderOnce for AiStudio13 {
                                                             .aria_label(format!("Remove {}", block.title))
                                                             .on_click({
                                                                 let block = block.clone();
-                                                                let blocks = blocks.clone();
+                                                                let blocks = blocks;
                                                                 move |_| {
                                                                     let next = without(&blocks.peek(), block.id);
                                                                     blocks.set(next);
@@ -264,7 +264,7 @@ impl RenderOnce for AiStudio13 {
                                                             .aria_label(format!("Use {}", block.title))
                                                             .on_checked_change({
                                                                 let block = block.clone();
-                                                                let blocks = blocks.clone();
+                                                                let blocks = blocks;
                                                                 move |is_on: bool| {
                                                                     let next = edited(
                                                                         &blocks.peek(),
@@ -283,7 +283,7 @@ impl RenderOnce for AiStudio13 {
                                                     .aria_label(block.title)
                                                     .placeholder(block.placeholder)
                                                     .on_value_change({
-                                                        let blocks = blocks.clone();
+                                                        let blocks = blocks;
                                                         move |text: String| {
                                                             let next = edited(
                                                                 &blocks.peek(),
@@ -308,8 +308,8 @@ impl RenderOnce for AiStudio13 {
                                                     .size(ButtonSize::Sm)
                                                     .variant(ButtonVariant::Outline)
                                                     .on_click({
-                                                        let blocks = blocks.clone();
-                                                        let id = id.clone();
+                                                        let blocks = blocks;
+                                                        let id = id;
                                                         move |_| blocks.write().push(block_of(id))
                                                     })
                                                     .child(PlusIcon::new())

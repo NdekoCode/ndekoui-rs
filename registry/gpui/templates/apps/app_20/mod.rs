@@ -80,7 +80,7 @@ impl RenderOnce for App20 {
             )
             .tabindex(-1)
             .on_key_down({
-                let journal = journal.clone();
+                let journal = journal;
                 move |event: KeyDownEvent| act_on_key(&event, journal)
             })
             .child(
@@ -145,7 +145,7 @@ impl RenderOnce for App20 {
                                             .value(view.label())
                                             .segments(view_segments())
                                             .on_value_change({
-                                                let journal = journal.clone();
+                                                let journal = journal;
                                                 move |label: String| {
                                                     journal.write().view = view_named(&label);
                                                 }

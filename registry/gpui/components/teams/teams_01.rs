@@ -125,7 +125,7 @@ impl RenderOnce for Teams01 {
             join_state.set(JoinState::Joining);
             start_timeout(
                 {
-                    let join_state = join_state.clone();
+                    let join_state = join_state;
                     move || join_state.set(JoinState::Joined)
                 },
                 JOIN_DELAY_MS,
@@ -193,7 +193,7 @@ impl RenderOnce for Teams01 {
                                 Swap::new()
                                     .swap_key(join_key_of(state))
                                     .content({
-                                        let state = state.clone();
+                                        let state = state;
                                         move || glyph_of(state)
                                     }),
                             )

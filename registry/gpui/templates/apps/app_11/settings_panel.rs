@@ -109,8 +109,8 @@ impl RenderOnce for StyleChoices {
                     ]))
                     .aria_pressed(style == current)
                     .on_click({
-                        let studio = studio.clone();
-                        let style = style.clone();
+                        let studio = studio;
+                        let style = style;
                         move |_| studio.write().change_style(style.label())
                     })
                     .child(
@@ -171,7 +171,7 @@ impl RenderOnce for PaletteChoices {
                     ]))
                     .aria_pressed(index == current)
                     .on_click({
-                        let studio = studio.clone();
+                        let studio = studio;
                         move |_| studio.write().change_palette(index)
                     })
                     .child(
@@ -250,7 +250,7 @@ impl RenderOnce for SettingsPanel {
                             .value(ratio.id())
                             .segments(ratio_segments())
                             .on_value_change({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 move |id: String| studio.write().change_ratio(&id)
                             })
                             .item_look(Look::new().flex_1()),
@@ -283,7 +283,7 @@ impl RenderOnce for SettingsPanel {
                             .step(1.0)
                             .thumb_labels(vec!["Detail".to_string()])
                             .on_value_change({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 move |values: Vec<f64>| {
                                     if let Some(value) = values.first() {
                                         studio.write().change_detail(*value);

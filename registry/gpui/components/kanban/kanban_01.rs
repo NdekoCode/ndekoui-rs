@@ -213,12 +213,12 @@ impl RenderOnce for Kanban01 {
         let zone_label_of = use_callback(window, cx, |id: String| stage_label_of(&id).to_string());
         let face = use_callback(window, cx, job_face);
         let on_drop = use_callback(window, cx, {
-            let last = last.clone();
+            let last = last;
             move |landing: Landing| last.set(Some(landing))
         });
         let undo = {
-            let last = last.clone();
-            let zones = zones.clone();
+            let last = last;
+            let zones = zones;
             move |_: ClickEvent| {
                 if let Some(landing) = std::mem::take(&mut *last.write()) {
                     zones.set(landing.before);

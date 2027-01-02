@@ -46,8 +46,8 @@ fn use_remaining_time(
     let remaining_ms = use_signal(window, cx, || TOAST_DURATION_MS);
     let counter = use_hook(window, cx, || CopyValue::new(None::<Task>));
     use_reactive_effect(window, cx, (is_paused,), {
-        let counter = counter.clone();
-        let remaining_ms = remaining_ms.clone();
+        let counter = counter;
+        let remaining_ms = remaining_ms;
         move |(is_paused,)| {
             stop(counter);
             if is_paused {
@@ -97,12 +97,12 @@ impl RenderOnce for TimedToast {
         html::tag()
             .look(Look::new().flex().w_full().gap_3().font_weight(FontWeight::NORMAL))
             .on_pointer_enter({
-                let is_hovered = is_hovered.clone();
+                let is_hovered = is_hovered;
                 move |_| is_hovered.set(true)
             })
             .on_pointer_leave(move |_| is_hovered.set(false))
             .on_focus_in({
-                let is_focus_within = is_focus_within.clone();
+                let is_focus_within = is_focus_within;
                 move |_| is_focus_within.set(true)
             })
             .on_focus_out(move |_| is_focus_within.set(false))

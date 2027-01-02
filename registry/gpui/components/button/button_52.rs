@@ -106,7 +106,7 @@ impl RenderOnce for Button52 {
         let pop = use_presence(window, cx, has_image, pop_variants);
         let row = use_presence(window, cx, has_file_name, row_variants);
         let remove_image = {
-            let actions = actions.clone();
+            let actions = actions;
             move |_| {
                 let Some(id) = image_id.clone() else {
                     return;

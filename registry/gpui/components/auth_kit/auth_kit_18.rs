@@ -334,8 +334,8 @@ impl RenderOnce for AuthKit18 {
         let account = use_signal(window, cx, || ACCOUNTS[0].to_string());
         let choices = use_signal(window, cx, || FIRST_CHOICES);
         let finish = {
-            let is_working = is_working.clone();
-            let step = step.clone();
+            let is_working = is_working;
+            let step = step;
             move || {
                 is_working.set(false);
                 step.set(Step::Allowed);
@@ -345,7 +345,7 @@ impl RenderOnce for AuthKit18 {
             window,
             cx,
             {
-                let is_working = is_working.clone();
+                let is_working = is_working;
                 move || *is_working.read()
             },
             WORK_MS,
@@ -353,25 +353,25 @@ impl RenderOnce for AuthKit18 {
         );
 
         let change_scope = {
-            let choices = choices.clone();
+            let choices = choices;
             move |(index, is_on): (usize, bool)| {
                 choices.write()[index] = is_on;
             }
         };
         let allow = {
-            let is_working = is_working.clone();
+            let is_working = is_working;
             move |_: FormEvent| {
                 prevent_default();
                 is_working.set(true);
             }
         };
         let refuse = {
-            let step = step.clone();
+            let step = step;
             move |_: ()| step.set(Step::Refused)
         };
         let start_over = {
-            let choices = choices.clone();
-            let step = step.clone();
+            let choices = choices;
+            let step = step;
             move |_: ()| {
                 choices.set(FIRST_CHOICES);
                 step.set(Step::Consent);
@@ -380,7 +380,7 @@ impl RenderOnce for AuthKit18 {
 
         let current = step();
         let shown_step = Drawing::new({
-            let current = current.clone();
+            let current = current;
             move || {
                 match current {
                 Step::Consent => {
@@ -410,7 +410,7 @@ impl RenderOnce for AuthKit18 {
                             AccountMenu::new()
                                 .account(account())
                                 .on_change({
-                                    let account = account.clone();
+                                    let account = account;
                                     move |next: String| account.set(next)
                                 }),
                         )
@@ -438,13 +438,13 @@ impl RenderOnce for AuthKit18 {
                                                 .key(index)
                                                 .index(index)
                                                 .is_on(is_on)
-                                                .on_change(change_scope.clone())
+                                                .on_change(change_scope)
                                         }),
                                 ),
                         )
                         .child(
                             control::form(
-                                allow.clone(),
+                                allow,
                                 div()
                                     .look(Look::new().flex().flex_col().gap_2())
                                     .child(
@@ -457,7 +457,7 @@ impl RenderOnce for AuthKit18 {
                                         StepAction::new()
                                             .is_quiet(true)
                                             .disabled(is_working())
-                                            .on_action(refuse.clone())
+                                            .on_action(refuse)
                                             .child("Refuse"),
                                     ),
                             ),
@@ -481,7 +481,7 @@ impl RenderOnce for AuthKit18 {
                     DoneStep::new()
                         .title("Access allowed")
                         .action("Take the access back")
-                        .on_action(start_over.clone())
+                        .on_action(start_over)
                         .child(granted_line_of(choices()))
                         .into_any_element()
                 }
@@ -504,7 +504,7 @@ impl RenderOnce for AuthKit18 {
                         )
                         .child(
                             StepAction::new()
-                                .on_action(start_over.clone())
+                                .on_action(start_over)
                                 .child("Look at the request again"),
                         )
                         .into_any_element()

@@ -325,7 +325,7 @@ impl RenderOnce for AddServerDialog {
             }
         };
         let submit = {
-            let can_add = can_add.clone();
+            let can_add = can_add;
             move |_: FormEvent| {
                 prevent_default();
                 if can_add {

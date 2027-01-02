@@ -266,8 +266,8 @@ impl RenderOnce for Auth09 {
         let topics = use_signal(window, cx, Vec::<&'static str>::new);
 
         use_delay(window, cx, is_creating, CREATE_MS, {
-            let is_creating = is_creating.clone();
-            let step = step.clone();
+            let is_creating = is_creating;
+            let step = step;
             move || {
                 is_creating.set(false);
                 step.set(DONE);
@@ -275,8 +275,8 @@ impl RenderOnce for Auth09 {
         });
 
         let go_to = {
-            let has_moved = has_moved.clone();
-            let step = step.clone();
+            let has_moved = has_moved;
+            let step = step;
             move |next: usize| {
                 has_moved.set(true);
                 step.set(next);
@@ -284,17 +284,17 @@ impl RenderOnce for Auth09 {
         };
 
         let submit = {
-            let email = email.clone();
-            let email_error = email_error.clone();
-            let go_to = go_to.clone();
-            let headline = headline.clone();
-            let headline_error = headline_error.clone();
-            let is_creating = is_creating.clone();
-            let name = name.clone();
-            let name_error = name_error.clone();
-            let password = password.clone();
-            let password_error = password_error.clone();
-            let step = step.clone();
+            let email = email;
+            let email_error = email_error;
+            let go_to = go_to;
+            let headline = headline;
+            let headline_error = headline_error;
+            let is_creating = is_creating;
+            let name = name;
+            let name_error = name_error;
+            let password = password;
+            let password_error = password_error;
+            let step = step;
             move |_: FormEvent| {
                 prevent_default();
                 if is_creating() {
@@ -336,7 +336,7 @@ impl RenderOnce for Auth09 {
         };
 
         let toggle_topic = {
-            let topics = topics.clone();
+            let topics = topics;
             move |topic: &'static str| {
                 let is_chosen = topics.peek().contains(&topic);
                 if is_chosen {
@@ -348,12 +348,12 @@ impl RenderOnce for Auth09 {
         };
 
         let start_again = {
-            let email = email.clone();
-            let headline = headline.clone();
-            let name = name.clone();
-            let password = password.clone();
-            let step = step.clone();
-            let topics = topics.clone();
+            let email = email;
+            let headline = headline;
+            let name = name;
+            let password = password;
+            let step = step;
+            let topics = topics;
             move |_| {
                 email.set(String::new());
                 password.set(String::new());
@@ -379,7 +379,7 @@ impl RenderOnce for Auth09 {
         };
 
         let fields = Drawing::new({
-            let go_to = go_to.clone();
+            let go_to = go_to;
             move || match current {
                 0 => Roots::new()
                     .child(
@@ -423,7 +423,7 @@ impl RenderOnce for Auth09 {
                                     .aria_pressed(chosen.contains(&topic))
                                     .disabled(is_full && !chosen.contains(&topic))
                                     .on_click({
-                                        let toggle_topic = toggle_topic.clone();
+                                        let toggle_topic = toggle_topic;
                                         let topic = topic;
                                         move |_| toggle_topic(topic)
                                     })
@@ -464,7 +464,7 @@ impl RenderOnce for Auth09 {
                             .label("Email")
                             .value(email.read().trim().to_string())
                             .on_edit({
-                                let go_to = go_to.clone();
+                                let go_to = go_to;
                                 move |_| go_to(0)
                             }),
                     )
@@ -473,7 +473,7 @@ impl RenderOnce for Auth09 {
                             .label("Name")
                             .value(name.read().trim().to_string())
                             .on_edit({
-                                let go_to = go_to.clone();
+                                let go_to = go_to;
                                 move |_| go_to(1)
                             }),
                     )
@@ -482,7 +482,7 @@ impl RenderOnce for Auth09 {
                             .label("One line")
                             .value(shown_headline.clone())
                             .on_edit({
-                                let go_to = go_to.clone();
+                                let go_to = go_to;
                                 move |_| go_to(1)
                             }),
                     )
@@ -491,7 +491,7 @@ impl RenderOnce for Auth09 {
                             .label("Topics")
                             .value(shown_topics.clone())
                             .on_edit({
-                                let go_to = go_to.clone();
+                                let go_to = go_to;
                                 move |_| go_to(2)
                             }),
                     )
@@ -506,8 +506,8 @@ impl RenderOnce for Auth09 {
         };
 
         let shown_step = Drawing::new({
-            let current = current.clone();
-            let name = name.clone();
+            let current = current;
+            let name = name;
             move || {
                 match STEPS.get(current) {
                 Some(info) => {
@@ -520,7 +520,7 @@ impl RenderOnce for Auth09 {
                         )
                         .child(
                             control::form(
-                                submit.clone(),
+                                submit,
                                 div()
                                     .look(Look::new().flex().flex_col().gap_5())
                                     .child(fields.clone())
@@ -538,8 +538,8 @@ impl RenderOnce for Auth09 {
                                                                 .size(ButtonSize::Lg)
                                                                 .disabled(is_creating())
                                                                 .on_click({
-                                                                    let current = current.clone();
-                                                                    let go_to = go_to.clone();
+                                                                    let current = current;
+                                                                    let go_to = go_to;
                                                                     move |_| go_to(current - 1)
                                                                 })
                                                                 .child(ArrowLeftIcon::new())
@@ -575,7 +575,7 @@ impl RenderOnce for Auth09 {
                                 .look(Look::new().w_full())
                                 .variant(ButtonVariant::Outline)
                                 .size(ButtonSize::Lg)
-                                .on_click(start_again.clone())
+                                .on_click(start_again)
                                 .child("Create another account"),
                         )
                         .into_any_element()

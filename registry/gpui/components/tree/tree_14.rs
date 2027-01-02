@@ -187,7 +187,7 @@ impl RenderOnce for Tree14 {
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::Sm)
                                     .on_click({
-                                        let tree = tree.clone();
+                                        let tree = tree;
                                         move |_| {
                                             let depot_ids = leaf_ids_of(&NETWORK);
                                             tree.set_checked_items(depot_ids);

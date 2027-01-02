@@ -45,7 +45,7 @@ impl RenderOnce for Slider23 {
         let slider_value = slider.slider_value;
         let input_values = slider.input_values;
         let value_change_handler = {
-            let slider = slider.clone();
+            let slider = slider;
             move |value: Vec<f64>| slider.handle_slider_change(value)
         };
         let value = slider_value();
@@ -54,11 +54,11 @@ impl RenderOnce for Slider23 {
         let thumb_labels = vec!["Tank level".to_string()];
         let value_2 = input_values()[0].clone();
         let commit_level = {
-            let slider = slider.clone();
+            let slider = slider;
             move || slider.validate_and_update_value(&input_values()[0], 0)
         };
         let commit_on_enter = {
-            let commit_level = commit_level.clone();
+            let commit_level = commit_level;
             move |event: KeyDownEvent| {
                 if html::key_of(&event).to_string() != "Enter" {
                     return;

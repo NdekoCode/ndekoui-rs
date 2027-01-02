@@ -347,11 +347,11 @@ impl RenderOnce for Editor04 {
         let column = column_of(&draft.text, caret());
         let is_changed = draft.is_changed();
         let read_caret = {
-            let caret = caret.clone();
-            let read_id = read_id.clone();
+            let caret = caret;
+            let read_id = read_id;
             move || {
                 with_selection(&read_id.peek(), {
-                    let caret = caret.clone();
+                    let caret = caret;
                     move |start, _end| {
                         let caret = caret;
                         caret.set(start);
@@ -360,8 +360,8 @@ impl RenderOnce for Editor04 {
             }
         };
         let save = {
-            let active = active.clone();
-            let drafts = drafts.clone();
+            let active = active;
+            let drafts = drafts;
             move || {
                 let mut drafts = drafts.write();
                 let draft = &mut drafts[*active.peek()];
@@ -369,15 +369,15 @@ impl RenderOnce for Editor04 {
             }
         };
         let edit = {
-            let active = active.clone();
-            let caret = caret.clone();
-            let drafts = drafts.clone();
+            let active = active;
+            let caret = caret;
+            let drafts = drafts;
             move |key: EditKey| {
                 let id = read_id.peek().clone();
                 with_selection(&id.clone(), {
-                    let active = active.clone();
-                    let caret = caret.clone();
-                    let drafts = drafts.clone();
+                    let active = active;
+                    let caret = caret;
+                    let drafts = drafts;
                     move |start, end| {
                         let drafts = drafts;
                         let caret = caret;
@@ -391,7 +391,7 @@ impl RenderOnce for Editor04 {
             }
         };
         let press_key = {
-            let save = save.clone();
+            let save = save;
             move |event: KeyDownEvent| {
                 let modifiers = event.keystroke.modifiers;
                 let has_command = modifiers.control || modifiers.platform;
@@ -444,9 +444,9 @@ impl RenderOnce for Editor04 {
                                     .role(Role::Tab)
                                     .aria_selected(index == active())
                                     .on_click({
-                                        let active = active.clone();
-                                        let caret = caret.clone();
-                                        let index = index.clone();
+                                        let active = active;
+                                        let caret = caret;
+                                        let index = index;
                                         move |_| {
                                             active.set(index);
                                             caret.set(0);
@@ -519,9 +519,9 @@ impl RenderOnce for Editor04 {
                                     .aria_label(format!("Code of {}", file.name))
                                     .value(draft.text.clone())
                                     .on_input({
-                                        let active = active.clone();
-                                        let drafts = drafts.clone();
-                                        let read_caret = read_caret.clone();
+                                        let active = active;
+                                        let drafts = drafts;
+                                        let read_caret = read_caret;
                                         move |event| {
                                             drafts.write()[active()].text = event.value();
                                             read_caret();
@@ -529,7 +529,7 @@ impl RenderOnce for Editor04 {
                                     })
                                     .on_key_down(press_key)
                                     .on_key_up({
-                                        let read_caret = read_caret.clone();
+                                        let read_caret = read_caret;
                                         move |_| read_caret()
                                     })
                                     .on_click(move |_| read_caret()),

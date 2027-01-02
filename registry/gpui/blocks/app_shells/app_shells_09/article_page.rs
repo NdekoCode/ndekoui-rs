@@ -156,7 +156,7 @@ impl RenderOnce for Verdicts {
                     .variant(ButtonVariant::Outline)
                     .size(ButtonSize::Sm)
                     .on_click({
-                        let reader = reader.clone();
+                        let reader = reader;
                         move |_| reader.write().judge(Verdict::Helpful)
                     })
                     .child(ThumbsUpIcon::new())
@@ -208,7 +208,7 @@ impl RenderOnce for Turns {
                         .look(cn([turn_look(), Look::new().text_left()]))
                         .on_click({
                             let article = article;
-                            let reader = reader.clone();
+                            let reader = reader;
                             move |_| reader.write().open(article.id)
                         })
                         .child(

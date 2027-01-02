@@ -514,7 +514,7 @@ impl RenderOnce for Chart04 {
         let baseline_index = use_signal(window, cx, || FIRST_LEVEL);
         let guide = use_signal(window, cx, || None::<usize>);
         let set_guide = {
-            let guide = guide.clone();
+            let guide = guide;
             move |position: usize| guide.set(Some(position))
         };
         let walk = |start_after: u64| WalkOptions {
@@ -525,32 +525,32 @@ impl RenderOnce for Chart04 {
         let to_peak = positions_to(DIP_LEVEL, PEAK_LEVEL);
         let back_to_first = positions_to(PEAK_LEVEL, FIRST_LEVEL);
         let mut steps = vec![AutoplayStep::new(1200.0, {
-            let guide = guide.clone();
+            let guide = guide;
             move || guide.set(Some(FIRST_LEVEL))
         })];
         steps.extend(walk_steps(&to_dip, set_guide, walk(500)));
         steps.push(AutoplayStep::new(500.0, {
-            let baseline_index = baseline_index.clone();
+            let baseline_index = baseline_index;
             move || baseline_index.set(DIP_LEVEL)
         }));
         steps.extend(walk_steps(&to_peak, set_guide, walk(1900)));
         steps.push(AutoplayStep::new(500.0, {
-            let baseline_index = baseline_index.clone();
+            let baseline_index = baseline_index;
             move || baseline_index.set(PEAK_LEVEL)
         }));
         steps.extend(walk_steps(&back_to_first, set_guide, walk(1900)));
         steps.push(AutoplayStep::new(500.0, {
-            let baseline_index = baseline_index.clone();
+            let baseline_index = baseline_index;
             move || baseline_index.set(FIRST_LEVEL)
         }));
         steps.push(AutoplayStep::new(1200.0, {
-            let guide = guide.clone();
+            let guide = guide;
             move || guide.set(None)
         }));
         steps.push(AutoplayStep::new(800.0, hold));
         let options = AutoplayOptions::new().loop_after(1800.0).on_reset({
-            let baseline_index = baseline_index.clone();
-            let guide = guide.clone();
+            let baseline_index = baseline_index;
+            let guide = guide;
             move || {
                 baseline_index.set(FIRST_LEVEL);
                 guide.set(None);
@@ -559,7 +559,7 @@ impl RenderOnce for Chart04 {
         let (demo, kept) = use_chart_demo(window, cx, steps, options);
         let guide_index = while_demonstrating(demo.is_autoplaying(), guide());
         let change_baseline = use_callback(window, cx, {
-            let baseline_index = baseline_index.clone();
+            let baseline_index = baseline_index;
             move |index: usize| baseline_index.set(index)
         });
         div()

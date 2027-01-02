@@ -131,7 +131,7 @@ impl RenderOnce for Pagination12 {
         let is_first_page = current == FIRST_PAGE;
         let is_last_page = current == TOTAL_PAGES;
         let show_page = {
-            let typed_page = typed_page.clone();
+            let typed_page = typed_page;
             move |page: i64| {
                 let target = clamp_page(page);
                 current_page.set(target);
@@ -139,15 +139,15 @@ impl RenderOnce for Pagination12 {
             }
         };
         let go_to_page = {
-            let show_page = show_page.clone();
+            let show_page = show_page;
             move |_: ClickEvent, page: i64| {
                 prevent_default();
                 show_page(page);
             }
         };
         let commit_typed_page = {
-            let current = current.clone();
-            let typed_page = typed_page.clone();
+            let current = current;
+            let typed_page = typed_page;
             move || {
                 let typed = typed_page();
                 let Some(requested_page) = leading_integer_of(&typed) else {
@@ -158,7 +158,7 @@ impl RenderOnce for Pagination12 {
             }
         };
         let go_to_typed_page = {
-            let commit_typed_page = commit_typed_page.clone();
+            let commit_typed_page = commit_typed_page;
             move |_: FormEvent| {
                 prevent_default();
                 commit_typed_page();
@@ -187,7 +187,7 @@ impl RenderOnce for Pagination12 {
                                     .aria_label("Go to previous page")
                                     .is_disabled(is_first_page)
                                     .on_click({
-                                        let go_to_page = go_to_page.clone();
+                                        let go_to_page = go_to_page;
                                         move |event| go_to_page(event, previous_page)
                                     })
                                     .child(ChevronLeftIcon::new()),
@@ -205,8 +205,8 @@ impl RenderOnce for Pagination12 {
                                         parent.aria_current(text)
                                     })
                                     .on_click({
-                                        let go_to_page = go_to_page.clone();
-                                        let page = page.clone();
+                                        let go_to_page = go_to_page;
+                                        let page = page;
                                         move |event| go_to_page(event, page)
                                     })
                                     .when(page == current, |parent| {

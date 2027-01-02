@@ -141,8 +141,8 @@ impl RenderOnce for Navigation {
                                         |parent, text| parent.aria_current(text),
                                     )
                                     .on_click({
-                                        let console = console.clone();
-                                        let section = section.clone();
+                                        let console = console;
+                                        let section = section;
                                         move |_| console.go_to(section)
                                     })
                                     .child(glyph(

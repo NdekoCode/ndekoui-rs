@@ -34,7 +34,7 @@ impl RenderOnce for Input49 {
                     .id(expiry_id)
                     .when_some(payment.expiry_date(), |parent, value| parent.value(value))
                     .on_input({
-                        let payment = payment.clone();
+                        let payment = payment;
                         move |event| payment.change_expiry_date(event)
                     })
                     .on_key_down(move |event| payment.leave_expiry_date(event))

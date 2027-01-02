@@ -179,8 +179,8 @@ impl RenderOnce for ProductItem {
                             .aria_label(less_label)
                             .disabled(row.count == 0)
                             .on_click({
-                                let product = product.clone();
-                                let shop = shop.clone();
+                                let product = *product;
+                                let shop = shop;
                                 move |_| shop.write().adjust(product.id, -1)
                             })
                             .child(MinusIcon::new()),
@@ -203,8 +203,8 @@ impl RenderOnce for ProductItem {
                             .size(ButtonSize::IconSm)
                             .aria_label(more_label)
                             .on_click({
-                                let product = product.clone();
-                                let shop = shop.clone();
+                                let product = *product;
+                                let shop = shop;
                                 move |_| shop.write().adjust(product.id, 1)
                             })
                             .child(PlusIcon::new()),
@@ -279,7 +279,7 @@ impl RenderOnce for ProductsPage {
                             .label("Search products")
                             .value(query)
                             .on_change({
-                                let shop = shop.clone();
+                                let shop = shop;
                                 move |text: String| shop.write().product_query = text
                             }),
                     )
@@ -291,7 +291,7 @@ impl RenderOnce for ProductsPage {
                                     .id(LOW_ONLY_ID)
                                     .checked(shows_low_only)
                                     .on_checked_change({
-                                        let shop = shop.clone();
+                                        let shop = shop;
                                         move |is_on: bool| shop.write().shows_low_only = is_on
                                     }),
                             )

@@ -131,7 +131,7 @@ impl RenderOnce for SettingsPage {
                     .line("Covers balances on every page until you show them again.")
                     .is_on(is_hidden)
                     .on_change({
-                        let wallet = wallet.clone();
+                        let wallet = wallet;
                         move |next: bool| wallet.write().is_hidden = next
                     }),
             )
@@ -141,7 +141,7 @@ impl RenderOnce for SettingsPage {
                     .line("Shows the address and the fee once more.")
                     .is_on(asks_first)
                     .on_change({
-                        let wallet = wallet.clone();
+                        let wallet = wallet;
                         move |next: bool| wallet.write().asks_first = next
                     }),
             )

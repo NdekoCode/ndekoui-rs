@@ -122,7 +122,7 @@ impl RenderOnce for MemberRow {
                             .label(format!("Role of {}", member.name))
                             .value(member.role.label())
                             .on_change({
-                                let team = team.clone();
+                                let team = team;
                                 move |label: String| {
                                     team.write().change_role(id, RoleName::named(&label))
                                 }
@@ -168,7 +168,7 @@ impl RenderOnce for RemoveDialog {
         AlertDialog::new()
             .open(is_open)
             .on_open_change({
-                let team = team.clone();
+                let team = team;
                 move |next: bool| {
                     if !next {
                         team.write().leaving = None;
@@ -252,7 +252,7 @@ impl RenderRoots for MemberList {
                                     .placeholder("Search a member")
                                     .value(query)
                                     .on_value_change({
-                                        let team = team.clone();
+                                        let team = team;
                                         move |text: String| team.write().query = text
                                     }),
                             ),
@@ -267,7 +267,7 @@ impl RenderRoots for MemberList {
                             .label("Shown roles")
                             .value(filter)
                             .on_change({
-                                let team = team.clone();
+                                let team = team;
                                 move |label: String| team.write().filter = label
                             }),
                     ),

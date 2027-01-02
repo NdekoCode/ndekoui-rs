@@ -397,7 +397,7 @@ impl RenderOnce for Palette {
         let first = found.first().cloned();
         let groups = groups_of(&found);
         let pick_first_from_keys = {
-            let has_query = has_query.clone();
+            let has_query = has_query;
             let on_pick = on_pick.clone();
             move |event: KeyDownEvent| {
                 let is_enter = html::key_of(&event) == WebKey::Enter;
@@ -468,7 +468,7 @@ impl RenderOnce for Palette {
                             .aria_label("Search the steps")
                             .placeholder("Search steps")
                             .on_value_change({
-                                let query = query.clone();
+                                let query = query;
                                 move |value: String| query.set(value)
                             })
                             .on_key_down(pick_first_from_keys),
@@ -479,7 +479,7 @@ impl RenderOnce for Palette {
                                 .look(clear_look())
                                 .aria_label("Clear the search")
                                 .on_click({
-                                    let query = query.clone();
+                                    let query = query;
                                     move |_| query.set(String::new())
                                 })
                                 .child(XIcon::new().look(Look::new().size_3p5())),

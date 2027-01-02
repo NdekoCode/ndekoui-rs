@@ -265,18 +265,18 @@ impl RenderOnce for WorkspacePage {
             .map(|section| nav_item_of(section, &changed_keys))
             .collect();
         let open_section = {
-            let has_switched = has_switched.clone();
-            let section = section.clone();
+            let has_switched = has_switched;
+            let section = section;
             move |next_section: WorkspaceSectionId| {
                 section.set(next_section);
                 has_switched.set(true);
             }
         };
         let save = {
-            let open_section = open_section.clone();
-            let section = section.clone();
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let open_section = open_section;
+            let section = section;
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |()| {
                 let errors = settings.with_draft(errors_of);
                 let first_field = first_error_field_of(&errors);
@@ -293,16 +293,16 @@ impl RenderOnce for WorkspacePage {
             }
         };
         let discard = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |()| {
                 settings.discard();
                 shown_errors.set(WorkspaceErrors::new());
             }
         };
         let change_name = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |name: String| {
                 change_field(settings, shown_errors, "name", move |draft| {
                     draft.name = name
@@ -310,8 +310,8 @@ impl RenderOnce for WorkspacePage {
             }
         };
         let change_slug = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |slug: String| {
                 let lowered = slug.to_lowercase();
                 change_field(settings, shown_errors, "slug", move |draft| {
@@ -320,8 +320,8 @@ impl RenderOnce for WorkspacePage {
             }
         };
         let change_time_zone = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |time_zone: &'static str| {
                 change_field(settings, shown_errors, "timeZone", move |draft| {
                     draft.time_zone = time_zone;
@@ -329,8 +329,8 @@ impl RenderOnce for WorkspacePage {
             }
         };
         let change_role = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |role: &'static str| {
                 change_field(settings, shown_errors, "defaultRole", move |draft| {
                     draft.default_role = role;
@@ -338,8 +338,8 @@ impl RenderOnce for WorkspacePage {
             }
         };
         let change_invite_policy = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |policy: &'static str| {
                 change_field(settings, shown_errors, "invitePolicy", move |draft| {
                     draft.invite_policy = policy;
@@ -347,8 +347,8 @@ impl RenderOnce for WorkspacePage {
             }
         };
         let change_approve_joins = {
-            let settings = settings.clone();
-            let shown_errors = shown_errors.clone();
+            let settings = settings;
+            let shown_errors = shown_errors;
             move |checked: bool| {
                 change_field(settings, shown_errors, "approveJoins", move |draft| {
                     draft.approve_joins = checked;
@@ -356,7 +356,7 @@ impl RenderOnce for WorkspacePage {
             }
         };
         let change_domain = {
-            let settings = settings.clone();
+            let settings = settings;
             move |domain: String| {
                 let lowered = domain.to_lowercase();
                 change_field(settings, shown_errors, "allowedDomain", move |draft| {
@@ -408,7 +408,7 @@ impl RenderOnce for WorkspacePage {
                                         )
                                         .auto_complete("organization")
                                         .max_length(48)
-                                        .on_value_change(change_name.clone()),
+                                        .on_value_change(change_name),
                                 )
                                 .child(
                                     TextRow::new()
@@ -422,7 +422,7 @@ impl RenderOnce for WorkspacePage {
                                         )
                                         .auto_complete("off")
                                         .max_length(40)
-                                        .on_value_change(change_slug.clone()),
+                                        .on_value_change(change_slug),
                                 )
                                 .child(
                                     SelectRow::new(TIME_ZONES)
@@ -431,7 +431,7 @@ impl RenderOnce for WorkspacePage {
                                             "Days in reports and timesheets close at midnight here",
                                         )
                                         .value(draft.time_zone)
-                                        .on_value_change(change_time_zone.clone()),
+                                        .on_value_change(change_time_zone),
                                 )
                         }
                     }),
@@ -479,7 +479,7 @@ impl RenderOnce for WorkspacePage {
                                                 RoleChoice::new(ROLE_OPTIONS)
                                                     .labelled_by(role_choice_labelled_by.clone())
                                                     .value(draft.default_role)
-                                                    .on_value_change(change_role.clone()),
+                                                    .on_value_change(change_role),
                                             ),
                                     ),
                             )
@@ -492,7 +492,7 @@ impl RenderOnce for WorkspacePage {
                                             .label("Who can invite")
                                             .line("Invitations last 7 days")
                                             .value(draft.invite_policy)
-                                            .on_value_change(change_invite_policy.clone()),
+                                            .on_value_change(change_invite_policy),
                                     )
                                     .child(
                                         SwitchRow::new()
@@ -502,7 +502,7 @@ impl RenderOnce for WorkspacePage {
                                                     .into_any_element(),
                                             )
                                             .checked(draft.approve_joins)
-                                            .on_checked_change(change_approve_joins.clone()),
+                                            .on_checked_change(change_approve_joins),
                                     )
                                     .child(
                                         TextRow::new()
@@ -517,7 +517,7 @@ impl RenderOnce for WorkspacePage {
                                             )
                                             .auto_complete("off")
                                             .max_length(64)
-                                            .on_value_change(change_domain.clone()),
+                                            .on_value_change(change_domain),
                                     ),
                             )
                     }),

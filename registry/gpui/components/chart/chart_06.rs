@@ -699,7 +699,7 @@ impl RenderOnce for Chart06 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let period_index = use_signal(window, cx, || SEPTEMBER);
         let set_period = {
-            let period_index = period_index.clone();
+            let period_index = period_index;
             move |index: usize| period_index.set(index)
         };
         let to_year_end = positions_to(SEPTEMBER, DECEMBER);
@@ -722,7 +722,7 @@ impl RenderOnce for Chart06 {
         steps.extend(walk_steps(&to_september, set_period, september_walk));
         steps.push(AutoplayStep::new(1200.0, hold));
         let options = AutoplayOptions::new().loop_after(1800.0).on_reset({
-            let period_index = period_index.clone();
+            let period_index = period_index;
             move || period_index.set(SEPTEMBER)
         });
         let (demo, kept) = use_chart_demo(window, cx, steps, options);

@@ -107,7 +107,7 @@ impl RenderOnce for Slider15 {
         let show_reset = slider.show_reset;
         let presence = use_presence(window, cx, show_reset(), reset_variants);
         let value_change_handler = {
-            let slider = slider.clone();
+            let slider = slider;
             move |value: Vec<f64>| slider.handle_slider_change(value)
         };
         let look = button_variants(ButtonVariant::Ghost, ButtonSize::IconSm);
@@ -117,11 +117,11 @@ impl RenderOnce for Slider15 {
         let max_temperature_value = f64::from(MAX_TEMPERATURE);
         let thumb_labels = vec!["Temperature".to_string()];
         let commit_temperature = {
-            let slider = slider.clone();
+            let slider = slider;
             move || slider.validate_and_update_value(&input_values()[0], 0)
         };
         let commit_on_enter = {
-            let commit_temperature = commit_temperature.clone();
+            let commit_temperature = commit_temperature;
             move |event: KeyDownEvent| {
                 if html::key_of(&event).to_string() != "Enter" {
                     return;
@@ -151,7 +151,7 @@ impl RenderOnce for Slider15 {
                                                             .look(look)
                                                             .aria_label("Reset to default")
                                                             .on_click({
-                                                                let slider = slider.clone();
+                                                                let slider = slider;
                                                                 move |_| slider.reset_to_default()
                                                             })
                                                             .child(RotateCcwIcon::new()),

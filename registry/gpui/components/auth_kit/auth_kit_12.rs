@@ -97,8 +97,8 @@ impl RenderOnce for AuthKit12 {
         let repeat_error = use_signal(window, cx, || None::<String>);
         let signs_out = use_signal(window, cx, || true);
         let finish = {
-            let is_done = is_done.clone();
-            let is_saving = is_saving.clone();
+            let is_done = is_done;
+            let is_saving = is_saving;
             move || {
                 is_saving.set(false);
                 is_done.set(true);
@@ -108,7 +108,7 @@ impl RenderOnce for AuthKit12 {
             window,
             cx,
             {
-                let is_saving = is_saving.clone();
+                let is_saving = is_saving;
                 move || *is_saving.read()
             },
             WORK_MS,
@@ -116,10 +116,10 @@ impl RenderOnce for AuthKit12 {
         );
 
         let change_password = {
-            let password = password.clone();
-            let password_error = password_error.clone();
-            let repeat = repeat.clone();
-            let repeat_error = repeat_error.clone();
+            let password = password;
+            let password_error = password_error;
+            let repeat = repeat;
+            let repeat_error = repeat_error;
             move |text: String| {
                 let problem = early_problem_of(&text, &repeat.peek());
                 password.set(text);
@@ -128,9 +128,9 @@ impl RenderOnce for AuthKit12 {
             }
         };
         let change_repeat = {
-            let password = password.clone();
-            let repeat = repeat.clone();
-            let repeat_error = repeat_error.clone();
+            let password = password;
+            let repeat = repeat;
+            let repeat_error = repeat_error;
             move |text: String| {
                 let problem = early_problem_of(&password.peek(), &text);
                 repeat.set(text);
@@ -138,11 +138,11 @@ impl RenderOnce for AuthKit12 {
             }
         };
         let submit = {
-            let is_saving = is_saving.clone();
-            let password = password.clone();
-            let password_error = password_error.clone();
-            let repeat = repeat.clone();
-            let repeat_error = repeat_error.clone();
+            let is_saving = is_saving;
+            let password = password;
+            let password_error = password_error;
+            let repeat = repeat;
+            let repeat_error = repeat_error;
             move |_: FormEvent| {
                 prevent_default();
                 if *is_saving.peek() {
@@ -158,9 +158,9 @@ impl RenderOnce for AuthKit12 {
             }
         };
         let start_over = {
-            let is_done = is_done.clone();
-            let password = password.clone();
-            let repeat = repeat.clone();
+            let is_done = is_done;
+            let password = password;
+            let repeat = repeat;
             move |_: ()| {
                 password.set(String::new());
                 repeat.set(String::new());
@@ -171,12 +171,12 @@ impl RenderOnce for AuthKit12 {
         let rules = rules_of(&password.read(), EMAIL);
         let matching = is_matching(&password.read(), &repeat.read());
         let shown_step = Drawing::new({
-            let is_done = is_done.clone();
+            let is_done = is_done;
             move || match is_done() {
                 true => DoneStep::new()
                     .title("Password changed")
                     .action("Change it again")
-                    .on_action(start_over.clone())
+                    .on_action(start_over)
                     .child(session_line_of(signs_out()))
                     .into_any_element(),
                 false => Roots::new()
@@ -192,7 +192,7 @@ impl RenderOnce for AuthKit12 {
                     )
                     .child(AccountChip::new().name(NAME).email(EMAIL))
                     .child(control::form(
-                        submit.clone(),
+                        submit,
                         div()
                             .look(Look::new().flex().flex_col().gap_4())
                             .child(
@@ -204,8 +204,8 @@ impl RenderOnce for AuthKit12 {
                                     })
                                     .autocomplete("new-password")
                                     .read_only(is_saving())
-                                    .on_value_change(change_password.clone())
-                                    .child(RuleList::new(rules.clone()).look(Look::new().pt_3())),
+                                    .on_value_change(change_password)
+                                    .child(RuleList::new(rules).look(Look::new().pt_3())),
                             )
                             .child(
                                 PasswordField::new()
@@ -214,7 +214,7 @@ impl RenderOnce for AuthKit12 {
                                     .when_some(repeat_error(), |parent, error| parent.error(error))
                                     .autocomplete("new-password")
                                     .read_only(is_saving())
-                                    .on_value_change(change_repeat.clone())
+                                    .on_value_change(change_repeat)
                                     .child(
                                         Fold::new().open(matching).child(
                                             div()
@@ -254,7 +254,7 @@ impl RenderOnce for AuthKit12 {
                                             .id(switch_id.clone())
                                             .checked(signs_out())
                                             .on_checked_change({
-                                                let signs_out = signs_out.clone();
+                                                let signs_out = signs_out;
                                                 move |next: bool| signs_out.set(next)
                                             }),
                                     ),

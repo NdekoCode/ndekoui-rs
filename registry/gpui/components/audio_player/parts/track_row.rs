@@ -108,7 +108,7 @@ impl RenderOnce for TrackRow {
             .aria_label(row_label_of(track, is_playing))
             .when(is_current, |parent| parent.aria_current("true"))
             .on_click({
-                let track = track.clone();
+                let track = track;
                 move |_| playlist.pick(track)
             })
             .child(div().look(number_look()).map(|parent| {

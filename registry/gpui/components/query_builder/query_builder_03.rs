@@ -187,7 +187,7 @@ impl RenderOnce for PhraseWord {
 
         let words = use_signal(window, cx, || words);
         let choose = {
-            let words = words.clone();
+            let words = words;
             move |next: String| on_choose.call(known_word(&words.peek(), &next))
         };
         DropdownMenu::new()
@@ -252,7 +252,7 @@ impl RenderOnce for QueryBuilder03 {
                             .label("Plan".to_string())
                             .value(phrase.read().plan.to_string())
                             .on_choose({
-                                let phrase = phrase.clone();
+                                let phrase = phrase;
                                 move |next: &'static str| phrase.write().plan = next
                             }),
                     )
@@ -262,7 +262,7 @@ impl RenderOnce for QueryBuilder03 {
                             .label("Town".to_string())
                             .value(phrase.read().town.to_string())
                             .on_choose({
-                                let phrase = phrase.clone();
+                                let phrase = phrase;
                                 move |next: &'static str| phrase.write().town = next
                             }),
                     )
@@ -272,7 +272,7 @@ impl RenderOnce for QueryBuilder03 {
                             .label("Orders".to_string())
                             .value(phrase.read().orders.to_string())
                             .on_choose({
-                                let phrase = phrase.clone();
+                                let phrase = phrase;
                                 move |next: &'static str| phrase.write().orders = next
                             }),
                     )
@@ -282,7 +282,7 @@ impl RenderOnce for QueryBuilder03 {
                             .label("Last visit".to_string())
                             .value(phrase.read().visit.to_string())
                             .on_choose({
-                                let phrase = phrase.clone();
+                                let phrase = phrase;
                                 move |next: &'static str| phrase.write().visit = next
                             }),
                     )
@@ -308,7 +308,7 @@ impl RenderOnce for QueryBuilder03 {
                             .size(ButtonSize::Sm)
                             .disabled(*phrase.read() == Phrase::widest())
                             .on_click({
-                                let phrase = phrase.clone();
+                                let phrase = phrase;
                                 move |_| phrase.set(Phrase::widest())
                             })
                             .child("Show everyone"),

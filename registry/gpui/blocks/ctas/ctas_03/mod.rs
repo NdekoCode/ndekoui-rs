@@ -56,14 +56,14 @@ impl RenderOnce for Ctas03 {
         let kept = use_kept_height(window, cx);
         let title_id = use_id(window, cx);
         let is_sending = use_memo(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || {
                 let state = session.state();
                 state.form == FormStatus::Sending
             }
         });
         use_cleanup_effect(window, cx, {
-            let session = session.clone();
+            let session = session;
             move || {
                 let should_send = is_sending();
                 if !should_send {
@@ -71,7 +71,7 @@ impl RenderOnce for Ctas03 {
                 }
                 let timeout = start_timeout(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(CtaAction::Sent)
                     },
                     SEND_MS,
@@ -168,17 +168,17 @@ impl RenderOnce for Ctas03 {
                                             .sent_to(state.sent_to.clone())
                                             .is_pressed(is_pressed)
                                             .on_type({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |value: String| {
                                                     session.act(CtaAction::Typed { value })
                                                 }
                                             })
                                             .on_submit({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.act(CtaAction::Submitted)
                                             })
                                             .on_reset({
-                                                let session = session.clone();
+                                                let session = session;
                                                 move |_| session.act(CtaAction::Reset)
                                             }),
                                     )
@@ -187,7 +187,7 @@ impl RenderOnce for Ctas03 {
                                             ReplayButton::new()
                                                 .is_shown(can_replay)
                                                 .on_replay({
-                                                    let session = session.clone();
+                                                    let session = session;
                                                     move |_| session.restart()
                                                 })
                                                 .label("Replay"),

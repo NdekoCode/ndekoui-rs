@@ -185,8 +185,8 @@ impl RenderOnce for AuthFlow04 {
             return SignedOut::new(console).into_any_element();
         }
         let page = Drawing::new({
-            let console = console.clone();
-            let section = section.clone();
+            let console = console;
+            let section = section;
             move || match section {
                 Section::Profile => ProfilePage::new(console).into_any_element(),
                 Section::Security => SecurityPage::new(console).into_any_element(),
@@ -246,7 +246,7 @@ impl RenderOnce for AuthFlow04 {
                             .size(ButtonSize::Icon)
                             .aria_label("Open the settings menu")
                             .on_click({
-                                let is_menu_open = is_menu_open.clone();
+                                let is_menu_open = is_menu_open;
                                 move |_| is_menu_open.set(true)
                             })
                             .child(MenuIcon::new()),
@@ -302,7 +302,7 @@ impl RenderOnce for AuthFlow04 {
                         div()
                             .look(Look::new().relative().mx_auto().w_full().max_w(rems(42.0)))
                             .child(StepSwap::new().step_key(section.key()).content({
-                                let console = console.clone();
+                                let console = console;
                                 move || {
                                     Roots::new()
                                         .child(

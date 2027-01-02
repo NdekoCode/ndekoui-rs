@@ -155,23 +155,23 @@ impl RenderOnce for RuleRow {
         let Self { id, query, .. } = self;
 
         let set_field = {
-            let id = id.clone();
-            let query = query.clone();
+            let id = id;
+            let query = query;
             move |next: String| {
                 let field = field_named(&next);
                 query.write().edit_rule(id, |rule| rule.set_field(field));
             }
         };
         let set_test = {
-            let id = id.clone();
-            let query = query.clone();
+            let id = id;
+            let query = query;
             move |next: String| {
                 query.write().edit_rule(id, |rule| rule.set_test(&next));
             }
         };
         let set_value = {
-            let id = id.clone();
-            let query = query.clone();
+            let id = id;
+            let query = query;
             move |next: String| {
                 query.write().edit_rule(id, |rule| rule.value = next);
             }

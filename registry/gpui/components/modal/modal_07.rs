@@ -311,7 +311,7 @@ impl RenderOnce for JoinCode {
                             .kind(SwapKind::Label)
                             .content(move || {
                                 Roots::new().children(
-                                    code.clone().into_iter().map(|part| {
+                                    code.into_iter().map(|part| {
                                         div().id(part).look(code_part_look()).child(part)
                                     }),
                                 )
@@ -455,9 +455,9 @@ impl RenderOnce for DomainSlot {
         let error_message = shown_error.unwrap_or_default();
         let typed = draft();
         let close = {
-            let draft = draft.clone();
-            let error = error.clone();
-            let is_open = is_open.clone();
+            let draft = draft;
+            let error = error;
+            let is_open = is_open;
             move || {
                 is_open.set(false);
                 draft.set(String::new());
@@ -465,9 +465,9 @@ impl RenderOnce for DomainSlot {
             }
         };
         let commit = {
-            let close = close.clone();
-            let draft = draft.clone();
-            let error = error.clone();
+            let close = close;
+            let draft = draft;
+            let error = error;
             move |taken: &[String]| {
                 let domain = normalize_domain(&draft.peek());
                 if domain.is_empty() {
@@ -592,7 +592,7 @@ impl RenderOnce for DomainList {
                     .key(row.key.to_string())
                     .domain(row.item.clone())
                     .on_remove({
-                        let domains = domains.clone();
+                        let domains = domains;
                         move |domain: String| domains.write().retain(|item| *item != domain)
                     })
             }))

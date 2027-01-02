@@ -212,7 +212,7 @@ impl RenderOnce for CitationMark {
             .aria_pressed(is_pinned)
             .aria_label(label)
             .on_pointer_enter({
-                let number = number.clone();
+                let number = number;
                 let on_hover = on_hover.clone();
                 move |_| on_hover.call(Some(number))
             })
@@ -221,13 +221,13 @@ impl RenderOnce for CitationMark {
                 move |_| on_hover.call(None)
             })
             .on_focus({
-                let number = number.clone();
+                let number = number;
                 let on_hover = on_hover.clone();
                 move |_| on_hover.call(Some(number))
             })
             .on_blur(move |_| on_hover.call(None))
             .on_click({
-                let number = number.clone();
+                let number = number;
                 move |_| on_pin.call(number)
             })
             .child(div().look(overlay_look).data("aria-hidden", true))
@@ -400,7 +400,7 @@ impl RenderOnce for CitedAnswer {
                 .is_lit(lit == Some(number))
                 .is_pinned(pinned_number == Some(number))
                 .on_hover({
-                    let hovered = hovered.clone();
+                    let hovered = hovered;
                     move |number| hovered.set(number)
                 })
                 .on_pin(pin)

@@ -68,30 +68,30 @@ impl RenderOnce for Application04 {
         };
 
         let shown_flow = Drawing::new({
-            let current_flow = current_flow.clone();
+            let current_flow = current_flow;
             move || match current_flow {
                 Flow::SignIn => SignInFlow::new()
                     .starts_focused(starts_focused)
                     .on_create_account({
-                        let open = open.clone();
+                        let open = open;
                         move |_| open(Flow::SignUp)
                     })
                     .on_forgot_password({
-                        let open = open.clone();
+                        let open = open;
                         move |_| open(Flow::Reset)
                     })
                     .into_any_element(),
                 Flow::SignUp => SignUpFlow::new()
                     .starts_focused(starts_focused)
                     .on_sign_in({
-                        let open = open.clone();
+                        let open = open;
                         move |_| open(Flow::SignIn)
                     })
                     .into_any_element(),
                 Flow::Reset => ResetFlow::new()
                     .starts_focused(starts_focused)
                     .on_sign_in({
-                        let open = open.clone();
+                        let open = open;
                         move |_| open(Flow::SignIn)
                     })
                     .into_any_element(),

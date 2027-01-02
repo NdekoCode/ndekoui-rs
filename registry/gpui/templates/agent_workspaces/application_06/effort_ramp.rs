@@ -188,7 +188,7 @@ impl RenderOnce for EffortRamp {
         let ramp_box = use_signal(window, cx, || None::<RampBox>);
         let word = effort_word_of(value);
         let change = {
-            let value = value.clone();
+            let value = value;
             move |next: Effort| {
                 if next != value {
                     on_value_change.call(next);
@@ -197,14 +197,14 @@ impl RenderOnce for EffortRamp {
         };
         let start_drag = {
             let change = change.clone();
-            let ramp = ramp.clone();
-            let ramp_box = ramp_box.clone();
+            let ramp = ramp;
+            let ramp_box = ramp_box;
             move |event: PointerEvent| {
                 let client_x = event.client_coordinates().x;
                 let mounted = ramp.peek().clone();
                 spawn({
                     let change = change.clone();
-                    let ramp_box = ramp_box.clone();
+                    let ramp_box = ramp_box;
                     async move {
                         let Some(found) = ramp_box_of(mounted).await else {
                             return;
@@ -218,7 +218,7 @@ impl RenderOnce for EffortRamp {
         };
         let drag = {
             let change = change.clone();
-            let ramp_box = ramp_box.clone();
+            let ramp_box = ramp_box;
             move |event: PointerEvent| {
                 let found = *ramp_box.peek();
                 let Some(found) = found else {
@@ -231,7 +231,7 @@ impl RenderOnce for EffortRamp {
         };
         let end_drag = move |_: PointerEvent| ramp_box.set(None);
         let change_from_keys = {
-            let value = value.clone();
+            let value = value;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
                 let next = effort_after_key(&key, value);

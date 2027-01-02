@@ -487,7 +487,7 @@ impl RenderOnce for Composer {
             div()
                 .id(text)
                 .child(PromptSuggestion::new().text(text).on_click({
-                    let composer = composer.clone();
+                    let composer = composer;
                     move |_| composer.apply_suggestion(text, focus_id.clone())
                 }))
                 .into_any_element()
@@ -497,26 +497,26 @@ impl RenderOnce for Composer {
             .child(
                 FileUpload::new()
                     .on_files_added({
-                        let composer = composer.clone();
+                        let composer = composer;
                         move |files: Vec<FileData>| composer.add_files(files)
                     })
                     .child(
                         PromptInput::new()
                             .value(draft_now)
                             .on_value_change({
-                                let composer = composer.clone();
+                                let composer = composer;
                                 move |value: String| composer.change_draft(value)
                             })
                             .on_submit({
-                                let composer = composer.clone();
-                                let is_busy = is_busy.clone();
+                                let composer = composer;
+                                let is_busy = is_busy;
                                 move |()| composer.send(is_busy, on_send.clone())
                             })
                             .is_loading(is_busy)
                             .child(
                                 AnimatedSize::new()
                                     .child(AttachmentList::new(attachments_now).on_remove({
-                                        let composer = composer.clone();
+                                        let composer = composer;
                                         move |id: String| composer.remove_attachment(&id)
                                     }))
                                     .child(

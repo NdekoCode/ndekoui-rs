@@ -131,20 +131,20 @@ impl RenderOnce for Menubar04 {
         let speed = use_signal(window, cx, || "1".to_string());
         let repeats = use_signal(window, cx, || false);
         let go_to = {
-            let elapsed = elapsed.clone();
-            let index = index.clone();
+            let elapsed = elapsed;
+            let index = index;
             move |next: usize| {
                 index.set(next);
                 elapsed.set(0.0);
             }
         };
         use_cleanup_effect(window, cx, {
-            let elapsed = elapsed.clone();
-            let go_to = go_to.clone();
-            let index = index.clone();
-            let is_playing = is_playing.clone();
-            let repeats = repeats.clone();
-            let speed = speed.clone();
+            let elapsed = elapsed;
+            let go_to = go_to;
+            let index = index;
+            let is_playing = is_playing;
+            let repeats = repeats;
+            let speed = speed;
             move || {
                 if !is_playing() {
                     return;
@@ -152,10 +152,10 @@ impl RenderOnce for Menubar04 {
                 let pace = speed_of(&speed.read());
                 let timer = start_interval(
                     {
-                        let elapsed = elapsed.clone();
-                        let go_to = go_to.clone();
-                        let index = index.clone();
-                        let repeats = repeats.clone();
+                        let elapsed = elapsed;
+                        let go_to = go_to;
+                        let index = index;
+                        let repeats = repeats;
                         move || {
                             let current = *index.peek();
                             let next = *elapsed.peek() + pace;
@@ -197,7 +197,7 @@ impl RenderOnce for Menubar04 {
                             .child(
                                 MenubarItem::new()
                                     .on_click({
-                                        let is_playing = is_playing.clone();
+                                        let is_playing = is_playing;
                                         move |_| is_playing.toggle()
                                     })
                                     .child(play_label),
@@ -205,8 +205,8 @@ impl RenderOnce for Menubar04 {
                             .child(
                                 MenubarItem::new()
                                     .on_click({
-                                        let go_to = go_to.clone();
-                                        let index = index.clone();
+                                        let go_to = go_to;
+                                        let index = index;
                                         move |_| go_to(after(index()))
                                     })
                                     .child("Next track"),
@@ -214,8 +214,8 @@ impl RenderOnce for Menubar04 {
                             .child(
                                 MenubarItem::new()
                                     .on_click({
-                                        let go_to = go_to.clone();
-                                        let index = index.clone();
+                                        let go_to = go_to;
+                                        let index = index;
                                         move |_| go_to(before(index()))
                                     })
                                     .child("Previous track"),
@@ -229,7 +229,7 @@ impl RenderOnce for Menubar04 {
                                             MenubarRadioGroup::new()
                                                 .value(speed())
                                                 .on_value_change({
-                                                    let speed = speed.clone();
+                                                    let speed = speed;
                                                     move |next: String| speed.set(next)
                                                 })
                                                 .children(SPEEDS.into_iter().map(
@@ -256,7 +256,7 @@ impl RenderOnce for Menubar04 {
                                 .key(listed.title)
                                 .disabled(place == index())
                                 .on_click({
-                                    let go_to = go_to.clone();
+                                    let go_to = go_to;
                                     move |_| go_to(place)
                                 })
                                 .child(
@@ -363,8 +363,8 @@ impl RenderOnce for Menubar04 {
                             .size(ButtonSize::Icon)
                             .aria_label("Previous track")
                             .on_click({
-                                let go_to = go_to.clone();
-                                let index = index.clone();
+                                let go_to = go_to;
+                                let index = index;
                                 move |_| go_to(before(index()))
                             })
                             .child(SkipBackIcon::new()),
@@ -374,7 +374,7 @@ impl RenderOnce for Menubar04 {
                             .size(ButtonSize::IconLg)
                             .aria_label(play_label)
                             .on_click({
-                                let is_playing = is_playing.clone();
+                                let is_playing = is_playing;
                                 move |_| is_playing.toggle()
                             })
                             .map(|parent| {

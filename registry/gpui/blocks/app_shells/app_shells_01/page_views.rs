@@ -522,7 +522,7 @@ impl RenderOnce for TaskRow {
                     .look(toggle_button_look())
                     .aria_label(toggle_label)
                     .on_click({
-                        let task = task.clone();
+                        let task = task;
                         move |_| on_toggle.call(task.number)
                     })
                     .child(StatusGlyph::new().is_done(task.is_done)),
@@ -702,7 +702,7 @@ impl RenderRoots for TaskListPage {
         let meta = count_label(active_count, "open task", "open tasks");
         let scope_value = scope_value_of(current_scope);
         let change_scope = {
-            let scope = scope.clone();
+            let scope = scope;
             move |value: String| {
                 if let Some(next) = scope_of(&value) {
                     scope.set(next);
@@ -767,7 +767,7 @@ impl RenderRoots for TaskListPage {
                             Button::new()
                                 .variant(ButtonVariant::Outline)
                                 .on_click({
-                                    let scope = scope.clone();
+                                    let scope = scope;
                                     move |_| scope.set(Scope::Done)
                                 })
                                 .child("Show done tasks")
@@ -863,7 +863,7 @@ impl RenderOnce for NotificationRow {
         html::button()
             .look(notification_button_look())
             .on_click({
-                let notification = notification.clone();
+                let notification = notification;
                 move |_| on_read.call(notification.id)
             })
             .child(
@@ -1025,7 +1025,7 @@ impl RenderRoots for InboxPage {
         let meta = count_label(unread_count, "unread", "unread");
         let scope_value = inbox_scope_value_of(current_scope);
         let change_scope = {
-            let scope = scope.clone();
+            let scope = scope;
             move |value: String| {
                 if let Some(next) = inbox_scope_of(&value) {
                     scope.set(next);

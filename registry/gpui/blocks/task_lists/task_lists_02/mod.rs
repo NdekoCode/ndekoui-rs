@@ -463,9 +463,9 @@ impl RenderOnce for TaskLists02 {
         let has_selection_now = use_hook(window, cx, || CopyValue::new(false));
         let escape_script = use_hook(window, cx, || CopyValue::new(None::<Script>));
         use_effect(window, cx, {
-            let escape_script = escape_script.clone();
-            let has_selection_now = has_selection_now.clone();
-            let selected_ids = selected_ids.clone();
+            let escape_script = escape_script;
+            let has_selection_now = has_selection_now;
+            let selected_ids = selected_ids;
             move || follow_escape(escape_script, has_selection_now, selected_ids)
         });
         use_drop(window, cx, move || stop_escape(escape_script));
@@ -499,7 +499,7 @@ impl RenderOnce for TaskLists02 {
         let pane_rows = panes.rows();
 
         let apply_status = {
-            let tasks = tasks.clone();
+            let tasks = tasks;
             move |numbers: Vec<u32>, status: StatusId| {
                 let moving = moving_of(&tasks.peek(), &numbers, status);
                 for (number, previous) in moving {
@@ -512,7 +512,7 @@ impl RenderOnce for TaskLists02 {
             }
         };
         let apply_priority = {
-            let tasks = tasks.clone();
+            let tasks = tasks;
             move |numbers: Vec<u32>, priority: PriorityId| {
                 let change = move |task: &mut Task| task.priority = priority;
                 tasks.with_mut(|current| {
@@ -526,20 +526,20 @@ impl RenderOnce for TaskLists02 {
         };
         let status_targets = targets_from.clone();
         let change_status = EventHandler::new({
-            let apply_status = apply_status.clone();
+            let apply_status = apply_status;
             move |(number, status): (u32, StatusId)| {
                 apply_status(status_targets(number), status);
             }
         });
         let priority_targets = targets_from.clone();
         let change_priority = EventHandler::new({
-            let apply_priority = apply_priority.clone();
+            let apply_priority = apply_priority;
             move |(number, priority): (u32, PriorityId)| {
                 apply_priority(priority_targets(number), priority);
             }
         });
         let change_assignees = EventHandler::new({
-            let tasks = tasks.clone();
+            let tasks = tasks;
             move |(number, assignee_ids): (u32, Vec<&'static str>)| {
                 let previous = assignees_in(&tasks.peek(), number);
                 let Some(previous) = previous else {
@@ -557,7 +557,7 @@ impl RenderOnce for TaskLists02 {
         let select_from = shown_selected.clone();
         let select_shown = shown_ids.clone();
         let select = EventHandler::new({
-            let selected_ids = selected_ids.clone();
+            let selected_ids = selected_ids;
             move |(number, is_selected, is_range): (u32, bool, bool)| {
                 let anchor = *anchor_id.peek();
                 let range_anchor = anchor.filter(|_| is_range);
@@ -578,7 +578,7 @@ impl RenderOnce for TaskLists02 {
         };
         let all_shown = shown_ids.clone();
         let toggle_all = EventHandler::new({
-            let selected_ids = selected_ids.clone();
+            let selected_ids = selected_ids;
             move |is_selected: bool| {
                 if is_selected {
                     selected_ids.set(all_shown.clone());
@@ -595,7 +595,7 @@ impl RenderOnce for TaskLists02 {
         };
         let bar_assignee_targets = shown_selected.clone();
         let bar_assignee = {
-            let tasks = tasks.clone();
+            let tasks = tasks;
             move |(person_id, is_included): (&'static str, bool)| {
                 let change = move |task: &mut Task| {
                     task.assignee_ids = toggled_ids(&task.assignee_ids, person_id, is_included);
@@ -608,7 +608,7 @@ impl RenderOnce for TaskLists02 {
         };
         let clear_selection = move |()| selected_ids.set(Vec::new());
         let toggle_collapsed = EventHandler::new({
-            let collapsed = collapsed.clone();
+            let collapsed = collapsed;
             move |status: StatusId| {
                 let is_collapsed = collapsed.peek().contains(&status);
                 collapsed.with_mut(|current| {
@@ -617,8 +617,8 @@ impl RenderOnce for TaskLists02 {
             }
         });
         let start_draft = EventHandler::new({
-            let draft_status = draft_status.clone();
-            let scope = scope.clone();
+            let draft_status = draft_status;
+            let scope = scope;
             move |status: StatusId| {
                 let shown_scope = *scope.peek();
                 let is_hidden_by_scope = !is_in_scope(status, shown_scope);
@@ -630,7 +630,7 @@ impl RenderOnce for TaskLists02 {
             }
         });
         let create_task = EventHandler::new({
-            let draft_status = draft_status.clone();
+            let draft_status = draft_status;
             move |(status, title): (StatusId, String)| {
                 let number = next_task_number_of(&tasks.peek());
                 let task = new_task_of(number, status, title);
@@ -640,7 +640,7 @@ impl RenderOnce for TaskLists02 {
         });
         let cancel_draft = EventHandler::new(move |()| draft_status.set(None));
         let toggle_filter = {
-            let filters = filters.clone();
+            let filters = filters;
             move |(key, value, is_included): (FilterKey, &'static str, bool)| {
                 filters.with_mut(|current| {
                     *current = toggled_filters(current, key, value, is_included);
@@ -648,7 +648,7 @@ impl RenderOnce for TaskLists02 {
             }
         };
         let clear_filters = EventHandler::new({
-            let query = query.clone();
+            let query = query;
             move |()| {
                 query.set(String::new());
                 filters.set(Filters::default());
@@ -659,7 +659,7 @@ impl RenderOnce for TaskLists02 {
             move |()| start_draft.call(NEW_TASK_STATUS)
         });
         let show_active = EventHandler::new({
-            let scope = scope.clone();
+            let scope = scope;
             move |()| scope.set(Scope::Active)
         });
 

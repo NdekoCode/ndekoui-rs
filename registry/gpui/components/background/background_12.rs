@@ -424,7 +424,7 @@ impl Background12 {
 impl RenderOnce for Background12 {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let target = use_box(window, cx);
-        let heard = target.clone();
+        let heard = target;
         let scene = use_hook(window, cx, || {
             CopyValue::new(Loom::new(DEFAULT_COUNT, heard))
         });

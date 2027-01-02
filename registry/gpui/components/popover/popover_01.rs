@@ -56,7 +56,7 @@ impl RenderOnce for Popover01 {
         let disabled = !has_selection;
         let look_2 = button_variants(ButtonVariant::Default, ButtonSize::Sm);
         let toggle_widget = {
-            let shown_widgets = shown_widgets.clone();
+            let shown_widgets = shown_widgets;
             move |value: &str, is_checked: bool| {
                 shown_widgets.with_mut(|current| {
                     let others = (*current)
@@ -73,7 +73,7 @@ impl RenderOnce for Popover01 {
             }
         };
         let clear_widgets = {
-            let shown_widgets = shown_widgets.clone();
+            let shown_widgets = shown_widgets;
             move |_| shown_widgets.set(Vec::new())
         };
         Popover::new()
@@ -104,7 +104,7 @@ impl RenderOnce for Popover01 {
                                 .key(widget.value)
                                 .look(Look::new().font_weight(FontWeight::NORMAL))
                                 .child(Checkbox::new().checked(is_checked).on_checked_change({
-                                    let toggle_widget = toggle_widget.clone();
+                                    let toggle_widget = toggle_widget;
                                     let widget = widget.clone();
                                     move |checked: bool| toggle_widget(widget.value, checked)
                                 }))

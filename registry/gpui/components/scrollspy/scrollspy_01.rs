@@ -153,7 +153,7 @@ impl RenderOnce for Scrollspy01 {
         let base = use_signal(window, cx, || id);
         let pages = use_named_scroll(window, cx, &base.peek());
         let go_to = {
-            let base = base.clone();
+            let base = base;
             move |index: usize| {
                 let base = base.peek();
                 scroll_to_start(&base, &section_id_of(&base, index), TOP_GAP);
@@ -179,7 +179,7 @@ impl RenderOnce for Scrollspy01 {
                     .role(Role::Region)
                     .aria_label("How to keep a starter")
                     .on_scroll({
-                        let reading = reading.clone();
+                        let reading = reading;
                         move |_| follow(&base.peek(), reading)
                     })
                     .child(
@@ -251,8 +251,8 @@ impl RenderOnce for Scrollspy01 {
                                         |parent, text| parent.aria_current(text),
                                     )
                                     .on_click({
-                                        let go_to = go_to.clone();
-                                        let index = index.clone();
+                                        let go_to = go_to;
+                                        let index = index;
                                         move |_| go_to(index)
                                     })
                                     .child(PARTS[index].title)

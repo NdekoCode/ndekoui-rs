@@ -211,11 +211,11 @@ impl RenderOnce for TaskDrawer {
         let walk = use_hook(window, cx, || CopyValue::new(None::<Walk>));
         use_effect(window, cx, {
             let on_open_task = on_open_task.clone();
-            let open_task_id = open_task_id.clone();
-            let sequence = sequence.clone();
-            let shown_task_id = shown_task_id.clone();
-            let tasks = tasks.clone();
-            let walk = walk.clone();
+            let open_task_id = open_task_id;
+            let sequence = sequence;
+            let shown_task_id = shown_task_id;
+            let tasks = tasks;
+            let walk = walk;
             move || {
                 follow_walk(
                     walk,
@@ -249,27 +249,27 @@ impl RenderOnce for TaskDrawer {
             }
         };
         let patch = {
-            let number = number.clone();
+            let number = number;
             let on_patch = on_patch.clone();
             move |changes: TaskPatch| on_patch.call((number, changes))
         };
         let save_description = {
-            let number = number.clone();
+            let number = number;
             let on_patch = on_patch.clone();
             move |description: Vec<String>| {
                 on_patch.call((number, TaskPatch::Description(description)));
             }
         };
         let change_children = {
-            let number = number.clone();
+            let number = number;
             move |items: Vec<ChildIssue>| {
                 on_patch.call((number, TaskPatch::Children(items)));
             }
         };
         let post_comment = {
-            let feed_filter = feed_filter.clone();
-            let fresh_item_id = fresh_item_id.clone();
-            let number = number.clone();
+            let feed_filter = feed_filter;
+            let fresh_item_id = fresh_item_id;
+            let number = number;
             move |body: String| {
                 let comment = comment_of(body);
                 fresh_item_id.set(Some(comment.id.clone()));
@@ -366,7 +366,7 @@ impl RenderOnce for TaskDrawer {
                                 div().look(Look::new().mt_8()).child(
                                     TaskFeed::new(task.feed.clone(), feed_filter())
                                         .on_filter_change({
-                                            let feed_filter = feed_filter.clone();
+                                            let feed_filter = feed_filter;
                                             move |filter: FeedFilter| feed_filter.set(filter)
                                         })
                                         .when_some(fresh_item_id(), |parent, fresh_item_id| {

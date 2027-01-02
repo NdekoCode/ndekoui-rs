@@ -201,7 +201,7 @@ impl RenderOnce for Trading11 {
         let live = board();
         let shown = picked().map(|symbol| live.quote(symbol));
         let pick = {
-            let picked = picked.clone();
+            let picked = picked;
             move |symbol: &'static str| {
                 let is_same = picked() == Some(symbol);
                 if is_same {
@@ -233,7 +233,7 @@ impl RenderOnce for Trading11 {
                             .size(ButtonSize::IconSm)
                             .aria_label(pause_label_of(is_held()))
                             .on_click({
-                                let is_held = is_held.clone();
+                                let is_held = is_held;
                                 move |_| is_held.toggle()
                             })
                             .map(|parent| {

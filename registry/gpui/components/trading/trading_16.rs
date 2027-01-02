@@ -366,7 +366,7 @@ impl RenderOnce for Trading16 {
                     .size(ButtonSize::Sm)
                     .disabled(is_first)
                     .on_click({
-                        let entries = entries.clone();
+                        let entries = entries;
                         move |_| entries.set(first_entries())
                     })
                     .child("Reset")
@@ -390,7 +390,7 @@ impl RenderOnce for Trading16 {
                                     .label("Account size")
                                     .value(shown.account.clone())
                                     .on_change({
-                                        let entries = entries.clone();
+                                        let entries = entries;
                                         move |text: String| entries.write().account = text
                                     }),
                             )
@@ -433,7 +433,7 @@ impl RenderOnce for Trading16 {
                                                     .to_string(),
                                             ])
                                             .on_value_change({
-                                                let entries = entries.clone();
+                                                let entries = entries;
                                                 move |values: Vec<f64>| {
                                                     entries.write().risk =
                                                         values.first().copied().unwrap_or(1.0);
@@ -454,7 +454,7 @@ impl RenderOnce for Trading16 {
                                             .label("Entry")
                                             .value(shown.entry.clone())
                                             .on_change({
-                                                let entries = entries.clone();
+                                                let entries = entries;
                                                 move |text: String| entries.write().entry = text
                                             }),
                                     )
@@ -463,7 +463,7 @@ impl RenderOnce for Trading16 {
                                             .label("Stop")
                                             .value(shown.stop.clone())
                                             .on_change({
-                                                let entries = entries.clone();
+                                                let entries = entries;
                                                 move |text: String| entries.write().stop = text
                                             }),
                                     )

@@ -358,7 +358,7 @@ impl RenderOnce for AccountRail {
                             .aria_label(option.label)
                             .aria_pressed(account() == option.id)
                             .on_click({
-                                let account = account.clone();
+                                let account = account;
                                 let option = option;
                                 move |_| account.set(option.id)
                             })
@@ -405,8 +405,8 @@ impl RenderOnce for MailRow {
                 html::button()
                     .look(mail_face_look())
                     .on_click({
-                        let id = id.clone();
-                        let mails = mails.clone();
+                        let id = id;
+                        let mails = mails;
                         move |_| change_mail(&mut mails.write(), id, read)
                     })
                     .child(div().look(dot_look))
@@ -450,8 +450,8 @@ impl RenderOnce for MailRow {
                     .aria_label(star_label)
                     .aria_pressed(mail.is_starred)
                     .on_click({
-                        let id = id.clone();
-                        let mails = mails.clone();
+                        let id = id;
+                        let mails = mails;
                         move |_| change_mail(&mut mails.write(), id, flip_star)
                     })
                     .child(StarIcon::new().look(star_look_of(mail.is_starred))),
@@ -545,8 +545,8 @@ impl RenderOnce for Sidebar05 {
                                                 SidebarMenuButton::new()
                                                     .is_active(folder() == option)
                                                     .on_click({
-                                                        let folder = folder.clone();
-                                                        let option = option.clone();
+                                                        let folder = folder;
+                                                        let option = option;
                                                         move |_| folder.set(option)
                                                     })
                                                     .child(glyph(option.icon()))

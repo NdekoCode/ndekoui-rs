@@ -193,14 +193,14 @@ fn row_view(order: Order, board: Signal<Board>) -> AnyElement {
         .look(cn([row_look(), Look::new().select_none()]))
         .aria_selected(is_selected)
         .on_pointer_down({
-            let board = board.clone();
+            let board = board;
             move |event: PointerEvent| {
                 board.write().is_shift_held = event.modifiers().shift;
             }
         })
         .on_click({
-            let board = board.clone();
-            let order = order.clone();
+            let board = board;
+            let order = order;
             move |_| board.write().pick(order.id)
         })
         .child(
@@ -215,7 +215,7 @@ fn row_view(order: Order, board: Signal<Board>) -> AnyElement {
                                 .checked(is_selected)
                                 .aria_label(format!("Select {}", order.customer))
                                 .on_checked_change({
-                                    let order = order.clone();
+                                    let order = order;
                                     move |_| board.write().pick(order.id)
                                 }),
                         ),
@@ -282,8 +282,8 @@ impl RenderOnce for BulkBar {
                             DropdownMenuItem::new()
                                 .key(status.label())
                                 .on_click({
-                                    let board = board.clone();
-                                    let status = status.clone();
+                                    let board = board;
+                                    let status = status;
                                     move |_| {
                                         let what =
                                             format!("set to {}", status.label().to_lowercase());
@@ -308,7 +308,7 @@ impl RenderOnce for BulkBar {
                             DropdownMenuItem::new()
                                 .key(owner)
                                 .on_click({
-                                    let board = board.clone();
+                                    let board = board;
                                     let owner = owner;
                                     move |_| {
                                         let what = format!("given to {owner}");
@@ -325,7 +325,7 @@ impl RenderOnce for BulkBar {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
                     .on_click({
-                        let board = board.clone();
+                        let board = board;
                         move |_| board.write().delete()
                     })
                     .child(Trash2Icon::new())
@@ -364,7 +364,7 @@ impl RenderOnce for DataGrid03 {
         let has_choice = !board.read().selected.is_empty();
         let notice = board.read().notice.clone();
         let press_key = {
-            let board = board.clone();
+            let board = board;
             move |event: KeyDownEvent| {
                 if html::key_of(&event) == WebKey::Escape {
                     board.write().clear();
@@ -413,7 +413,7 @@ impl RenderOnce for DataGrid03 {
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::Sm)
                                         .on_click({
-                                            let board = board.clone();
+                                            let board = board;
                                             move |_| board.write().undo()
                                         })
                                         .child(UndoIcon::new())
@@ -454,7 +454,7 @@ impl RenderOnce for DataGrid03 {
                                                             .disabled(orders.is_empty())
                                                             .aria_label("Select every order")
                                                             .on_checked_change({
-                                                                let board = board.clone();
+                                                                let board = board;
                                                                 move |_| board.write().pick_all()
                                                             }),
                                                     ),

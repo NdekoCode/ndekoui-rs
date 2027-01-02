@@ -501,15 +501,15 @@ impl RenderOnce for Automations01 {
         let action_list = action_rows.rows();
 
         use_cleanup_effect(window, cx, {
-            let status = status.clone();
+            let status = status;
             move || {
                 let current = status();
                 if current == SaveStatus::Idle {
                     return;
                 }
                 let next = {
-                    let current = current.clone();
-                    let status = status.clone();
+                    let current = current;
+                    let status = status;
                     move || advance(current, status)
                 };
                 let delay = delay_of(current);
@@ -519,20 +519,20 @@ impl RenderOnce for Automations01 {
         });
 
         let change_trigger = {
-            let rule = rule.clone();
+            let rule = rule;
             move |trigger: TriggerId| {
                 rule.with_mut(|rule| rule.trigger = trigger);
             }
         };
         let change_match = {
-            let rule = rule.clone();
+            let rule = rule;
             move |match_mode: MatchMode| {
                 rule.with_mut(|rule| rule.match_mode = match_mode);
             }
         };
         let add_condition = {
-            let next_id = next_id.clone();
-            let rule = rule.clone();
+            let next_id = next_id;
+            let rule = rule;
             move |()| {
                 let id = next_id_of(next_id, "condition");
                 let field = unused_field_of(&rule.read().conditions);
@@ -542,7 +542,7 @@ impl RenderOnce for Automations01 {
             }
         };
         let change_condition = {
-            let rule = rule.clone();
+            let rule = rule;
             move |condition: Condition| {
                 rule.with_mut(|rule| {
                     rule.conditions = replaced_by_id(&rule.conditions, &condition);
@@ -550,7 +550,7 @@ impl RenderOnce for Automations01 {
             }
         };
         let change_condition_field = {
-            let rule = rule.clone();
+            let rule = rule;
             move |(id, field): (String, FieldId)| {
                 let condition = condition_for_field(&id, field);
                 rule.with_mut(|rule| {
@@ -559,8 +559,8 @@ impl RenderOnce for Automations01 {
             }
         };
         let remove_condition = {
-            let add_condition_node = add_condition_node.clone();
-            let rule = rule.clone();
+            let add_condition_node = add_condition_node;
+            let rule = rule;
             move |id: String| {
                 rule.with_mut(|rule| {
                     rule.conditions = without_id(&rule.conditions, &id);
@@ -569,7 +569,7 @@ impl RenderOnce for Automations01 {
             }
         };
         let add_action = {
-            let rule = rule.clone();
+            let rule = rule;
             move |()| {
                 let id = next_id_of(next_id, "action");
                 let kind = unused_action_kind_of(&rule.read().actions);
@@ -579,7 +579,7 @@ impl RenderOnce for Automations01 {
             }
         };
         let change_action = {
-            let rule = rule.clone();
+            let rule = rule;
             move |action: Action| {
                 rule.with_mut(|rule| {
                     rule.actions = replaced_by_id(&rule.actions, &action);
@@ -587,7 +587,7 @@ impl RenderOnce for Automations01 {
             }
         };
         let change_action_kind = {
-            let rule = rule.clone();
+            let rule = rule;
             move |(id, kind): (String, ActionKind)| {
                 let action = action_for_kind(&id, kind);
                 rule.with_mut(|rule| {
@@ -596,17 +596,17 @@ impl RenderOnce for Automations01 {
             }
         };
         let remove_action = {
-            let add_action_node = add_action_node.clone();
-            let rule = rule.clone();
+            let add_action_node = add_action_node;
+            let rule = rule;
             move |id: String| {
                 rule.with_mut(|rule| rule.actions = without_id(&rule.actions, &id));
                 focus_slot(add_action_node());
             }
         };
         let discard = {
-            let rule = rule.clone();
-            let saved_rule = saved_rule.clone();
-            let shows_errors = shows_errors.clone();
+            let rule = rule;
+            let saved_rule = saved_rule;
+            let shows_errors = shows_errors;
             move |_: ClickEvent| {
                 let saved = saved_rule();
                 rule.set(saved);
@@ -614,7 +614,7 @@ impl RenderOnce for Automations01 {
             }
         };
         let save = {
-            let status = status.clone();
+            let status = status;
             move |()| {
                 if !errors.is_empty() {
                     shows_errors.set(true);
@@ -714,7 +714,7 @@ impl RenderOnce for Automations01 {
                                                 Switch::new()
                                                     .checked(is_active())
                                                     .on_checked_change({
-                                                        let is_active = is_active.clone();
+                                                        let is_active = is_active;
                                                         move |checked: bool| is_active.set(checked)
                                                     }),
                                             )

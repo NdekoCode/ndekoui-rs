@@ -43,7 +43,7 @@ impl RenderOnce for ConsentDialog {
         Dialog::new()
             .open(asked.is_some())
             .on_open_change({
-                let hub = hub.clone();
+                let hub = hub;
                 move |next: bool| {
                     if !next {
                         hub.write().stop_asking();
@@ -94,7 +94,7 @@ impl RenderOnce for ConsentDialog {
                                     .variant(ButtonVariant::Ghost)
                                     .disabled(is_working)
                                     .on_click({
-                                        let hub = hub.clone();
+                                        let hub = hub;
                                         move |_| hub.write().stop_asking()
                                     })
                                     .child("Not now"),
@@ -144,7 +144,7 @@ impl RenderOnce for DisconnectDialog {
         AlertDialog::new()
             .open(leaving.is_some())
             .on_open_change({
-                let hub = hub.clone();
+                let hub = hub;
                 move |next: bool| {
                     if !next {
                         hub.write().leaving = None;

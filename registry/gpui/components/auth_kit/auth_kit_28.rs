@@ -247,10 +247,10 @@ impl RenderOnce for AuthKit28 {
         let left_out_line = left_out_line_of(&list);
 
         let add = {
-            let draft = draft.clone();
-            let entries = entries.clone();
-            let notice = notice.clone();
-            let role = role.clone();
+            let draft = draft;
+            let entries = entries;
+            let notice = notice;
+            let role = role;
             move || {
                 let text = draft.peek().clone();
                 let before = entries.peek().len();
@@ -263,7 +263,7 @@ impl RenderOnce for AuthKit28 {
             }
         };
         let add_on_key = {
-            let add = add.clone();
+            let add = add;
             move |event: KeyDownEvent| {
                 let is_enter = html::key_of(&event) == WebKey::Enter;
                 let modifiers = event.keystroke.modifiers;
@@ -275,13 +275,13 @@ impl RenderOnce for AuthKit28 {
             }
         };
         let send = {
-            let entries = entries.clone();
-            let phase = phase.clone();
+            let entries = entries;
+            let phase = phase;
             move |_: ClickEvent| {
                 phase.set(Phase::Sending);
                 let finish = {
-                    let entries = entries.clone();
-                    let phase = phase.clone();
+                    let entries = entries;
+                    let phase = phase;
                     move || {
                         let sent = ready_count_of(&entries.peek());
                         phase.set(Phase::Sent(sent));
@@ -291,9 +291,9 @@ impl RenderOnce for AuthKit28 {
             }
         };
         let restart = {
-            let entries = entries.clone();
-            let notice = notice.clone();
-            let phase = phase.clone();
+            let entries = entries;
+            let notice = notice;
+            let phase = phase;
             move |_: ClickEvent| {
                 entries
                     .write()
@@ -346,7 +346,7 @@ impl RenderOnce for AuthKit28 {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
                     .on_click({
-                        let draft = draft.clone();
+                        let draft = draft;
                         move |_| draft.set(SAMPLE_LIST.to_string())
                     })
                     .child(FilesIcon::new().look(Look::new().size_3p5()))
@@ -440,7 +440,7 @@ impl RenderOnce for AuthKit28 {
                                                 .on_role({
                                                     let email = entry.email.clone();
                                                     {
-                                                        let entries = entries.clone();
+                                                        let entries = entries;
                                                         move |picked: OrgRole| {
                                                             for listed in entries.write().iter_mut() {
                                                                 if listed.email == email {
@@ -453,7 +453,7 @@ impl RenderOnce for AuthKit28 {
                                                 .on_remove({
                                                     let email = entry.email.clone();
                                                     {
-                                                        let entries = entries.clone();
+                                                        let entries = entries;
                                                         move |_: ()| {
                                                             entries.write().retain(|listed| listed.email != email)
                                                         }

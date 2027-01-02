@@ -283,7 +283,7 @@ impl RenderOnce for FileUpload07 {
                                         .look(Look::new().mt_4())
                                         .variant(ButtonVariant::Outline)
                                         .on_click({
-                                            let actions = actions.clone();
+                                            let actions = actions;
                                             move |_| actions.open_file_dialog()
                                         })
                                         .child(
@@ -319,7 +319,7 @@ impl RenderOnce for FileUpload07 {
                         FileItem::new(row.item, row.presence, item_motion)
                             .key(row.key.clone())
                             .on_remove({
-                                let actions = actions.clone();
+                                let actions = actions;
                                 move |id: String| actions.remove_file(&id)
                             })
                     })),

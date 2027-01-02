@@ -78,7 +78,7 @@ impl RenderRoots for FormStep {
                             .size(ButtonSize::Lg)
                             .disabled(is_checking)
                             .on_click({
-                                let session = session.clone();
+                                let session = session;
                                 move |_| session.open_provider("Google")
                             })
                             .child(BrandLogo::new().brand(BrandSlug::Google))
@@ -90,7 +90,7 @@ impl RenderRoots for FormStep {
                             .size(ButtonSize::Lg)
                             .disabled(is_checking)
                             .on_click({
-                                let session = session.clone();
+                                let session = session;
                                 move |_| session.open_provider("GitHub")
                             })
                             .child(BrandLogo::new().brand(BrandSlug::GitHub))
@@ -100,7 +100,7 @@ impl RenderRoots for FormStep {
             .child(AuthDivider::new().label("or with your password"))
             .child(control::form(
                 {
-                    let session = session.clone();
+                    let session = session;
                     move |_: FormEvent| {
                         prevent_default();
                         session.submit();
@@ -290,7 +290,7 @@ impl RenderOnce for Auth05 {
         let session = use_auth_session(window, cx);
         let step = session.step.cloned();
         let shown_step = Drawing::new({
-            let step = step.clone();
+            let step = step;
             move || match step {
                 Step::Form => FormStep::new(session).into_any_element(),
                 Step::ResetSent => ResetSentStep::new(session).into_any_element(),

@@ -122,7 +122,7 @@ impl RenderOnce for PicturePicker {
         };
         let (upload, actions) = use_file_upload(window, cx, options);
         use_effect(window, cx, {
-            let upload = upload.clone();
+            let upload = upload;
             move || {
                 let preview = preview_of(&upload.files.read());
                 on_picture.call(preview);
@@ -161,7 +161,7 @@ impl RenderOnce for PicturePicker {
                                     .variant(ButtonVariant::Outline)
                                     .size(ButtonSize::Sm)
                                     .on_click({
-                                        let actions = actions.clone();
+                                        let actions = actions;
                                         move |_| actions.open_file_dialog()
                                     })
                                     .aria_label(format!("{action} {label}"))

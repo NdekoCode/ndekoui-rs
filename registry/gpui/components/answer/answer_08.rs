@@ -1171,7 +1171,7 @@ impl RenderOnce for Answer08 {
         let announcement = spoken_unless(is_autoplaying, &line).to_string();
         let is_copy_pressed = session.pressed() == Some("copy");
         let change_tab = {
-            let session = session.clone();
+            let session = session;
             move |next: QueryTab| session.act(QueryAction::Tab(next))
         };
         div()
@@ -1198,7 +1198,7 @@ impl RenderOnce for Answer08 {
                 div()
                     .look(Look::new().flex().h_7().items_center().justify_end())
                     .child(ReplayButton::new().is_shown(can_replay).on_replay({
-                        let session = session.clone();
+                        let session = session;
                         move |_| session.restart()
                     })),
             )

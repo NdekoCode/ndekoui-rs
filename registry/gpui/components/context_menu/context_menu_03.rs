@@ -366,7 +366,7 @@ impl RenderOnce for ContextMenu03 {
         let quote = use_signal(window, cx, || None::<String>);
         let draft = use_signal(window, cx, String::new);
         let update = {
-            let messages = messages.clone();
+            let messages = messages;
             move |id: u32, change: fn(&mut Message)| {
                 let mut listed = messages.write();
                 let found = listed.iter_mut().find(|message| message.id == id);
@@ -376,7 +376,7 @@ impl RenderOnce for ContextMenu03 {
             }
         };
         let react = {
-            let messages = messages.clone();
+            let messages = messages;
             move |id: u32, reaction: Reaction| {
                 let mut listed = messages.write();
                 let found = listed.iter_mut().find(|message| message.id == id);
@@ -386,9 +386,9 @@ impl RenderOnce for ContextMenu03 {
             }
         };
         let send = {
-            let draft = draft.clone();
-            let messages = messages.clone();
-            let quote = quote.clone();
+            let draft = draft;
+            let messages = messages;
+            let quote = quote;
             move |_: FormEvent| {
                 prevent_default();
                 let text = draft.read().trim().to_string();
@@ -417,19 +417,19 @@ impl RenderOnce for ContextMenu03 {
                             .key(message.id.to_string())
                             .on_react({
                                 let message = message.clone();
-                                let react = react.clone();
+                                let react = react;
                                 move |reaction: Reaction| react(message.id, reaction)
                             })
                             .on_quote({
                                 let text = message.text.clone();
                                 {
-                                    let quote = quote.clone();
+                                    let quote = quote;
                                     move |_: ()| quote.set(Some(text.clone()))
                                 }
                             })
                             .on_pin({
                                 let message = message.clone();
-                                let update = update.clone();
+                                let update = update;
                                 move |_| {
                                     update(message.id, |message| {
                                         message.is_pinned = !message.is_pinned
@@ -437,7 +437,7 @@ impl RenderOnce for ContextMenu03 {
                                 }
                             })
                             .on_delete({
-                                let messages = messages.clone();
+                                let messages = messages;
                                 move |_| messages.write().retain(|listed| listed.id != message.id)
                             })
                     })),

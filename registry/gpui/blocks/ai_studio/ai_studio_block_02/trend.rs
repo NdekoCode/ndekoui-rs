@@ -191,7 +191,7 @@ impl RenderOnce for Trend {
                                     .aria_label(label_of(run, &topic))
                                     .on_click({
                                         let on_open = on_open.clone();
-                                        let run = run.clone();
+                                        let run = run;
                                         move |_| on_open.call(run)
                                     })
                                     .child(div().look(cn([

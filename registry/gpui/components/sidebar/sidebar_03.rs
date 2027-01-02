@@ -271,7 +271,7 @@ impl RenderOnce for SectionItem {
                                 SidebarMenuSubButton::new()
                                     .is_active(active() == leaf.id)
                                     .on_click({
-                                        let active = active.clone();
+                                        let active = active;
                                         let leaf = leaf.clone();
                                         move |_| active.set(leaf.id)
                                     })
@@ -310,8 +310,8 @@ impl RenderOnce for Sidebar03 {
         let is_all_open = open_ids.read().len() == SECTIONS.len();
         let section = section_of(active());
         let toggle_all = {
-            let is_all_open = is_all_open.clone();
-            let open_ids = open_ids.clone();
+            let is_all_open = is_all_open;
+            let open_ids = open_ids;
             move |_: ClickEvent| {
                 if is_all_open {
                     open_ids.set(Vec::new());
@@ -379,7 +379,7 @@ impl RenderOnce for Sidebar03 {
                                                     .key(leaf.id)
                                                     .look(leaf_tile_look())
                                                     .on_click({
-                                                        let active = active.clone();
+                                                        let active = active;
                                                         let leaf = leaf.clone();
                                                         move |_| active.set(leaf.id)
                                                     })

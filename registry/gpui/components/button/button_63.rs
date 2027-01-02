@@ -118,10 +118,10 @@ impl RenderOnce for Button63 {
         let swap_rows = swap.rows();
         let text = text_when(is_copied(), "Install command copied");
         let copy_command = {
-            let is_copied = is_copied.clone();
+            let is_copied = is_copied;
             move |_| {
                 spawn({
-                    let is_copied = is_copied.clone();
+                    let is_copied = is_copied;
                     async move {
                         let has_written = write_text(INSTALL_COMMAND.to_string()).await;
                         if !has_written {
@@ -139,7 +139,7 @@ impl RenderOnce for Button63 {
             }
             let timeout = start_timeout(
                 {
-                    let is_copied = is_copied.clone();
+                    let is_copied = is_copied;
                     move || is_copied.set(false)
                 },
                 COPIED_RESET_MS,

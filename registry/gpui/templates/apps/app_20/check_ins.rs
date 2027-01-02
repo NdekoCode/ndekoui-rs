@@ -160,8 +160,8 @@ impl RenderOnce for CheckIn {
                                 habit.name
                             ))
                             .on_click({
-                                let index = index.clone();
-                                let journal = journal.clone();
+                                let index = index;
+                                let journal = journal;
                                 move |_| journal.write().remove(index)
                             })
                             .child(MinusIcon::new()),

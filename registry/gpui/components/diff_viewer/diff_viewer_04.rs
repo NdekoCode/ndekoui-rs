@@ -304,8 +304,8 @@ impl RenderOnce for NoteView {
                                     .variant(ButtonVariant::Ghost)
                                     .size(ButtonSize::Sm)
                                     .on_click({
-                                        let id = id.clone();
-                                        let review = review.clone();
+                                        let id = id;
+                                        let review = review;
                                         move |_| review.write().toggle_solved(id)
                                     })
                                     .child(solve_text_of(review.read().is_solved(id))),
@@ -344,7 +344,7 @@ impl RenderOnce for NoteForm {
         let Self { base, review, .. } = self;
 
         let back_to = {
-            let base = base.clone();
+            let base = base;
             move |line: Option<usize>| {
                 if let Some(line) = line {
                     focus_on(&line_id_of(&base.peek(), line));
@@ -352,8 +352,8 @@ impl RenderOnce for NoteForm {
             }
         };
         let submit = {
-            let back_to = back_to.clone();
-            let review = review.clone();
+            let back_to = back_to;
+            let review = review;
             move |_: FormEvent| {
                 prevent_default();
                 let line = review.peek().writing;
@@ -362,7 +362,7 @@ impl RenderOnce for NoteForm {
             }
         };
         let cancel = {
-            let review = review.clone();
+            let review = review;
             move || {
                 let line = review.peek().writing;
                 review.write().stop_writing();
@@ -370,7 +370,7 @@ impl RenderOnce for NoteForm {
             }
         };
         let press_key = {
-            let cancel = cancel.clone();
+            let cancel = cancel;
             move |event: KeyDownEvent| {
                 if html::key_of(&event).to_string() == "Escape" {
                     stop_propagation();
@@ -391,7 +391,7 @@ impl RenderOnce for NoteForm {
                         .placeholder("Your comment")
                         .value(review.read().draft.clone())
                         .on_value_change({
-                            let review = review.clone();
+                            let review = review;
                             move |next: String| review.write().draft = next
                         }),
                 )
@@ -458,9 +458,9 @@ impl RenderOnce for FileLine {
 
         let index = line.index;
         let write_note = {
-            let base = base.clone();
-            let index = index.clone();
-            let review = review.clone();
+            let base = base;
+            let index = index;
+            let review = review;
             move |_: ClickEvent| {
                 review.write().write_on(index);
                 focus_on(&field_id_of(&base.peek()));
@@ -548,8 +548,8 @@ impl RenderOnce for FileRow {
                     .aria_label(format!("Read {}", FILES[file].path))
                     .checked(review.read().seen.contains(&file))
                     .on_checked_change({
-                        let file = file.clone();
-                        let review = review.clone();
+                        let file = file;
+                        let review = review;
                         move |_: bool| review.write().toggle_seen(file)
                     }),
             )
@@ -560,8 +560,8 @@ impl RenderOnce for FileRow {
                         parent.aria_current(text)
                     })
                     .on_click({
-                        let file = file.clone();
-                        let review = review.clone();
+                        let file = file;
+                        let review = review;
                         move |_| review.write().open(file)
                     })
                     .child(
@@ -611,7 +611,7 @@ impl RenderOnce for DiffViewer04 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let finish_file = {
-            let review = review.clone();
+            let review = review;
             move |_: ClickEvent| {
                 let file = review.peek().file;
                 let was_seen = review.peek().seen.contains(&file);

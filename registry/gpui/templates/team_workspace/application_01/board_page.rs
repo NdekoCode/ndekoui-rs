@@ -142,8 +142,8 @@ impl RenderOnce for BoardPage {
         let dnd_context_id = use_id(window, cx);
         let meta_text = meta_text_of(&columns.read(), &cards.read());
         let collision = use_callback(window, cx, {
-            let columns = columns.clone();
-            let moved_lane = moved_lane.clone();
+            let columns = columns;
+            let moved_lane = moved_lane;
             move |args: CollisionArgs| {
                 let hits = detect_board_collision(&args, &columns.peek());
                 if let Some(first) = hits.first() {
@@ -160,8 +160,8 @@ impl RenderOnce for BoardPage {
             }
         });
         let on_drag_start_spoken = use_callback(window, cx, {
-            let cards = cards.clone();
-            let columns = columns.clone();
+            let cards = cards;
+            let columns = columns;
             move |event: DragEvent| {
                 let lane = lane_of(&columns.peek(), &event.active);
                 let number = number_of(&cards.peek(), &event.active);
@@ -170,8 +170,8 @@ impl RenderOnce for BoardPage {
             }
         });
         let on_drag_over_spoken = use_callback(window, cx, {
-            let cards = cards.clone();
-            let columns = columns.clone();
+            let cards = cards;
+            let columns = columns;
             move |event: DragEvent| {
                 let number = number_of(&cards.peek(), &event.active);
                 let Some(over) = event.over else {
@@ -183,8 +183,8 @@ impl RenderOnce for BoardPage {
             }
         });
         let on_drag_end_spoken = use_callback(window, cx, {
-            let cards = cards.clone();
-            let columns = columns.clone();
+            let cards = cards;
+            let columns = columns;
             move |event: DragEvent| {
                 let lane = lane_of(&columns.peek(), &event.active);
                 let number = number_of(&cards.peek(), &event.active);
@@ -193,7 +193,7 @@ impl RenderOnce for BoardPage {
             }
         });
         let on_drag_cancel_spoken = use_callback(window, cx, {
-            let cards = cards.clone();
+            let cards = cards;
             move |event: DragEvent| {
                 let number = number_of(&cards.peek(), &event.active);
                 format!("Moving {number} was cancelled")
@@ -206,11 +206,11 @@ impl RenderOnce for BoardPage {
             on_drag_cancel: on_drag_cancel_spoken,
         };
         let handle_drag_start = {
-            let columns = columns.clone();
-            let composer_lane_id = composer_lane_id.clone();
-            let drag_x = drag_x.clone();
-            let snapshot = snapshot.clone();
-            let target_lane_id = target_lane_id.clone();
+            let columns = columns;
+            let composer_lane_id = composer_lane_id;
+            let drag_x = drag_x;
+            let snapshot = snapshot;
+            let target_lane_id = target_lane_id;
             move |event: DragEvent| {
                 let current = columns.cloned();
                 let lane = lane_of(&current, &event.active);
@@ -222,15 +222,15 @@ impl RenderOnce for BoardPage {
             }
         };
         let handle_drag_move = {
-            let drag_x = drag_x.clone();
+            let drag_x = drag_x;
             move |event: DragEvent| {
                 let now = now_ms();
                 drag_x.with_mut(|drag_x| drag_x.set(event.delta.x, now));
             }
         };
         let handle_drag_over = {
-            let columns = columns.clone();
-            let target_lane_id = target_lane_id.clone();
+            let columns = columns;
+            let target_lane_id = target_lane_id;
             move |event: DragEvent| {
                 let Some(over) = &event.over else {
                     return;
@@ -250,9 +250,9 @@ impl RenderOnce for BoardPage {
             }
         };
         let handle_drag_end = {
-            let columns = columns.clone();
-            let snapshot = snapshot.clone();
-            let target_lane_id = target_lane_id.clone();
+            let columns = columns;
+            let snapshot = snapshot;
+            let target_lane_id = target_lane_id;
             move |event: DragEvent| {
                 target_lane_id.set(None);
                 snapshot.set(None);
@@ -267,8 +267,8 @@ impl RenderOnce for BoardPage {
             }
         };
         let handle_drag_cancel = {
-            let columns = columns.clone();
-            let target_lane_id = target_lane_id.clone();
+            let columns = columns;
+            let target_lane_id = target_lane_id;
             move |_: DragEvent| {
                 let saved = snapshot.cloned();
                 if let Some(saved) = saved {
@@ -279,16 +279,16 @@ impl RenderOnce for BoardPage {
             }
         };
         let open_composer = use_callback(window, cx, {
-            let composer_lane_id = composer_lane_id.clone();
+            let composer_lane_id = composer_lane_id;
             move |lane: LaneId| composer_lane_id.set(Some(lane))
         });
         let close_composer = use_callback(window, cx, {
-            let composer_lane_id = composer_lane_id.clone();
+            let composer_lane_id = composer_lane_id;
             move |_: ()| composer_lane_id.set(None)
         });
         let create_task = use_callback(window, cx, {
-            let columns = columns.clone();
-            let new_task_ids = new_task_ids.clone();
+            let columns = columns;
+            let new_task_ids = new_task_ids;
             move |(lane, title): (LaneId, String)| {
                 let task_id = on_create_task.call((lane, title));
                 new_task_ids.write().insert(task_id.clone());
@@ -343,7 +343,7 @@ impl RenderOnce for BoardPage {
                         Button::new()
                             .look(Look::new().ml_auto())
                             .on_click({
-                                let composer_lane_id = composer_lane_id.clone();
+                                let composer_lane_id = composer_lane_id;
                                 move |_| composer_lane_id.set(Some(DEFAULT_COMPOSER_LANE))
                             })
                             .child(PlusIcon::new())

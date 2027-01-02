@@ -306,8 +306,8 @@ impl RenderOnce for MegaHeader {
                                         )
                                         .on_mounted(move |event| menu_button.set(Some(event)))
                                         .on_click({
-                                            let is_open = is_open.clone();
-                                            let is_shown = is_shown.clone();
+                                            let is_open = is_open;
+                                            let is_shown = is_shown;
                                             move |_| is_open.set(!is_shown)
                                         })
                                         .aria_label(menu_button_label_of(is_shown))
@@ -329,7 +329,7 @@ impl RenderOnce for MegaHeader {
                             div()
                                 .look(own_drawer_look)
                                 .child(MegaDrawer::new(menus, links).on_follow({
-                                    let is_open = is_open.clone();
+                                    let is_open = is_open;
                                     move |()| is_open.set(false)
                                 }))
                                 .child(
@@ -349,7 +349,7 @@ impl RenderOnce for MegaHeader {
                                                 .variant(ButtonVariant::Outline)
                                                 .href(actions.secondary.href)
                                                 .on_click({
-                                                    let is_open = is_open.clone();
+                                                    let is_open = is_open;
                                                     move |_| is_open.set(false)
                                                 })
                                                 .child(actions.secondary.label),

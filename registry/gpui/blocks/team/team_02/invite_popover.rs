@@ -966,7 +966,7 @@ impl RenderOnce for InvitePopover {
         let is_draft_blank = current_draft.trim().is_empty();
         let has_no_draft = current_draft.is_empty();
         let focus_input = {
-            let input_ref = input_ref.clone();
+            let input_ref = input_ref;
             move || {
                 let Some(element) = input_ref() else {
                     return;
@@ -982,11 +982,11 @@ impl RenderOnce for InvitePopover {
             InitialFocusTarget::Element(target_id)
         });
         let change_open = {
-            let addresses = addresses.clone();
-            let draft = draft.clone();
-            let is_open = is_open.clone();
-            let send_state = send_state.clone();
-            let timer = timer.clone();
+            let addresses = addresses;
+            let draft = draft;
+            let is_open = is_open;
+            let send_state = send_state;
+            let timer = timer;
             move |(next_open, _): (bool, OpenChangeReason)| {
                 if next_open {
                     stop(timer);
@@ -998,7 +998,7 @@ impl RenderOnce for InvitePopover {
             }
         };
         let add_from_text = {
-            let addresses = addresses.clone();
+            let addresses = addresses;
             move |text: &str| {
                 let added = split_addresses(text);
                 let merged = merge_addresses(&addresses.peek(), &added);
@@ -1006,8 +1006,8 @@ impl RenderOnce for InvitePopover {
             }
         };
         let commit_draft = {
-            let add_from_text = add_from_text.clone();
-            let draft = draft.clone();
+            let add_from_text = add_from_text;
+            let draft = draft;
             move || {
                 let typed = draft.peek().clone();
                 let typed = typed.trim();
@@ -1020,15 +1020,15 @@ impl RenderOnce for InvitePopover {
             }
         };
         let remove_address = {
-            let addresses = addresses.clone();
-            let focus_input = focus_input.clone();
+            let addresses = addresses;
+            let focus_input = focus_input;
             move |email: String| {
                 addresses.with_mut(|current| current.retain(|item| *item != email));
                 focus_input();
             }
         };
         let take_paste = use_callback(window, cx, {
-            let draft = draft.clone();
+            let draft = draft;
             move |pasted: String| {
                 let typed = draft.peek().clone();
                 let text = format!("{typed} {pasted}");
@@ -1038,7 +1038,7 @@ impl RenderOnce for InvitePopover {
         });
         let paste_field_id = input_id.clone();
         use_effect(window, cx, {
-            let paste_script = paste_script.clone();
+            let paste_script = paste_script;
             move || {
                 let script = take_pastes_script();
                 let field_id = paste_field_id.clone();
@@ -1054,15 +1054,15 @@ impl RenderOnce for InvitePopover {
             }
         });
         let change_draft = {
-            let draft = draft.clone();
+            let draft = draft;
             move |event: FormEvent| {
                 let value = event.value();
                 draft.set(value);
             }
         };
         let handle_key_down = {
-            let commit_draft = commit_draft.clone();
-            let remove_address = remove_address.clone();
+            let commit_draft = commit_draft;
+            let remove_address = remove_address;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event).to_string();
                 let is_enter = key == "Enter";
@@ -1095,8 +1095,8 @@ impl RenderOnce for InvitePopover {
             commit_draft();
         };
         let deliver = {
-            let addresses = addresses.clone();
-            let role = role.clone();
+            let addresses = addresses;
+            let role = role;
             move |queued: Vec<String>| {
                 let picked = *role.peek();
                 for email in &queued {
@@ -1106,8 +1106,8 @@ impl RenderOnce for InvitePopover {
             }
         };
         let send = {
-            let is_open = is_open.clone();
-            let send_state = send_state.clone();
+            let is_open = is_open;
+            let send_state = send_state;
             move |_: FormEvent| {
                 prevent_default();
                 let is_idle = *send_state.peek() == SendState::Idle;
@@ -1125,16 +1125,16 @@ impl RenderOnce for InvitePopover {
                     timer,
                     {
                         let deliver = deliver.clone();
-                        let is_open = is_open.clone();
-                        let send_state = send_state.clone();
-                        let timer = timer.clone();
+                        let is_open = is_open;
+                        let send_state = send_state;
+                        let timer = timer;
                         move || {
                             deliver(queued);
                             send_state.set(SendState::Sent);
                             restart(
                                 timer,
                                 {
-                                    let is_open = is_open.clone();
+                                    let is_open = is_open;
                                     move || is_open.set(false)
                                 },
                                 SENT_MS,

@@ -41,7 +41,7 @@ impl RenderOnce for PromptBar {
         let is_running = studio.read().is_running();
         let cost = studio.read().cost_label();
         let send_on_enter = {
-            let studio = studio.clone();
+            let studio = studio;
             move |event: KeyDownEvent| {
                 let is_enter = html::key_of(&event) == WebKey::Enter;
                 let is_new_line = event.keystroke.modifiers.shift;
@@ -53,7 +53,7 @@ impl RenderOnce for PromptBar {
             }
         };
         let submit = {
-            let studio = studio.clone();
+            let studio = studio;
             move |_: FormEvent| {
                 prevent_default();
                 studio.write().generate();
@@ -95,7 +95,7 @@ impl RenderOnce for PromptBar {
                             .aria_invalid(has_error)
                             .placeholder("Describe the picture")
                             .on_value_change({
-                                let studio = studio.clone();
+                                let studio = studio;
                                 move |text: String| studio.write().change_prompt(text)
                             }),
                     ),
@@ -116,7 +116,7 @@ impl RenderOnce for PromptBar {
                                 .size(ButtonSize::Icon)
                                 .aria_label("Settings")
                                 .on_click({
-                                    let studio = studio.clone();
+                                    let studio = studio;
                                     move |_| studio.write().is_settings_open = true
                                 })
                                 .child(SlidersIcon::new()),
@@ -128,7 +128,7 @@ impl RenderOnce for PromptBar {
                                 .size(ButtonSize::Icon)
                                 .aria_label("Fill in an idea")
                                 .on_click({
-                                    let studio = studio.clone();
+                                    let studio = studio;
                                     move |_| studio.write().take_idea()
                                 })
                                 .child(DiceIcon::new()),

@@ -246,7 +246,7 @@ impl RenderOnce for AssigneePicker {
                                 let current_ids = assignee_ids.clone();
                                 {
                                     let on_change = on_change.clone();
-                                    let person = person.clone();
+                                    let person = person;
                                     move |checked: bool| {
                                         let next = toggled_ids(&current_ids, person.id, checked);
                                         on_change.call(next);

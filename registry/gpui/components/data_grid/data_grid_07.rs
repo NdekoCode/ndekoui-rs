@@ -198,8 +198,8 @@ fn chip_view(filter: Filter, filters: Signal<Vec<Filter>>) -> AnyElement {
                 ]))
                 .aria_label(format!("{label} {}, switch", verb_of(&filter)))
                 .on_click({
-                    let column = column.clone();
-                    let filters = filters.clone();
+                    let column = column;
+                    let filters = filters;
                     move |_| flip_filter(&mut filters.write(), column)
                 })
                 .child(verb_of(&filter)),
@@ -226,8 +226,8 @@ fn chip_view(filter: Filter, filters: Signal<Vec<Filter>>) -> AnyElement {
                                 .key(value)
                                 .checked(filter.values.contains(&value))
                                 .on_checked_change({
-                                    let column = column.clone();
-                                    let filters = filters.clone();
+                                    let column = column;
+                                    let filters = filters;
                                     let value = value;
                                     move |_| toggle_value(&mut filters.write(), column, value)
                                 })
@@ -322,8 +322,8 @@ impl RenderOnce for DataGrid07 {
                                         DropdownMenuItem::new()
                                             .key(column.label())
                                             .on_click({
-                                                let column = column.clone();
-                                                let filters = filters.clone();
+                                                let column = column;
+                                                let filters = filters;
                                                 move |_| add_filter(&mut filters.write(), column)
                                             })
                                             .child(column.label())
@@ -346,7 +346,7 @@ impl RenderOnce for DataGrid07 {
                                         .variant(ButtonVariant::Ghost)
                                         .size(ButtonSize::Sm)
                                         .on_click({
-                                            let filters = filters.clone();
+                                            let filters = filters;
                                             move |_| filters.set(Vec::new())
                                         })
                                         .child("Clear all"),

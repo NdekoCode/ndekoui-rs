@@ -88,7 +88,7 @@ impl RenderOnce for Button49 {
         let swap = use_swap(window, cx, &label, |label: &&'static str| *label);
         let swap_rows = swap.rows();
         let toggle_expanded = {
-            let is_expanded = is_expanded.clone();
+            let is_expanded = is_expanded;
             move |_| is_expanded.toggle()
         };
         Button::new()

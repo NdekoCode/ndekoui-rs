@@ -229,7 +229,7 @@ impl RenderOnce for CallRow {
                             .look(toggle_look())
                             .aria_expanded(is_open())
                             .on_click({
-                                let is_open = is_open.clone();
+                                let is_open = is_open;
                                 move |_| is_open.toggle()
                             })
                             .child(

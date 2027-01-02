@@ -164,7 +164,7 @@ impl RenderOnce for GreyTile {
             .look(look)
             .tabindex(-1)
             .on_click({
-                let id = id.clone();
+                let id = id;
                 move |_| on_pick.call(id)
             })
             .child(mark_of(id, is_connected))

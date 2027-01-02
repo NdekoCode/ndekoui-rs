@@ -609,12 +609,12 @@ impl RenderOnce for GhostButton {
             .look(look)
             .aria_label(label)
             .on_click({
-                let rank = rank.clone();
+                let rank = rank;
                 move |_| on_book.call(rank)
             })
             .on_pointer_enter({
                 let on_hover = on_hover.clone();
-                let rank = rank.clone();
+                let rank = rank;
                 move |_| on_hover.call(Some(rank))
             })
             .on_pointer_leave({
@@ -623,7 +623,7 @@ impl RenderOnce for GhostButton {
             })
             .on_focus({
                 let on_hover = on_hover.clone();
-                let rank = rank.clone();
+                let rank = rank;
                 move |_| on_hover.call(Some(rank))
             })
             .on_blur(move |_| on_hover.call(None))

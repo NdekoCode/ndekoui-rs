@@ -152,7 +152,7 @@ impl RenderRoots for Watchlist {
         let is_empty = rows.is_empty();
         let query = desk.read().query.clone();
         let walk = {
-            let desk = desk.clone();
+            let desk = desk;
             move |event: KeyDownEvent| {
                 let step = step_of(&html::key_of(&event).to_string());
                 if step == 0 {
@@ -173,7 +173,7 @@ impl RenderRoots for Watchlist {
                         .placeholder("Symbol or company")
                         .value(query)
                         .on_value_change({
-                            let desk = desk.clone();
+                            let desk = desk;
                             move |text: String| desk.write().query = text
                         }),
                 ),
@@ -196,7 +196,7 @@ impl RenderRoots for Watchlist {
                     .on_key_down(walk)
                     .children(rows.into_iter().map(|row| {
                         WatchButton::new(row.clone()).key(row.index).on_open({
-                            let desk = desk.clone();
+                            let desk = desk;
                             move |index: usize| desk.write().open_listing(index)
                         })
                     }))

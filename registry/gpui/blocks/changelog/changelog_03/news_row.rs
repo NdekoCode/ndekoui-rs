@@ -114,7 +114,7 @@ impl RenderOnce for NewsRow {
                 .look(own_link_look)
                 .href(note.href)
                 .on_click({
-                    let note = note.clone();
+                    let note = note;
                     move |_| on_read.call(note.id)
                 })
                 .child(

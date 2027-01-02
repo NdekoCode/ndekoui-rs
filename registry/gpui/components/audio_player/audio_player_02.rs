@@ -61,7 +61,7 @@ impl RenderOnce for AudioPlayer02 {
                             .position(player.position())
                             .duration(player.duration())
                             .on_seek({
-                                let player = player.clone();
+                                let player = player;
                                 move |target| player.seek(target)
                             })
                             .label("Seek in Salt road"),
@@ -74,7 +74,7 @@ impl RenderOnce for AudioPlayer02 {
                                     .size(ToggleSize::Sm)
                                     .pressed(is_looping)
                                     .on_pressed_change({
-                                        let player = player.clone();
+                                        let player = player;
                                         move |next| player.set_looping(next)
                                     })
                                     .aria_label("Repeat this track")

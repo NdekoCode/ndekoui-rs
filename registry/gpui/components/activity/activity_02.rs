@@ -184,7 +184,7 @@ impl RenderOnce for FilterChip {
         let active = active;
         let is_active = active.read().contains(&filter.id);
         let toggle = {
-            let filter = filter.clone();
+            let filter = filter;
             move |_| {
                 let next = toggled(&active.peek(), filter.id);
                 active.set(next);

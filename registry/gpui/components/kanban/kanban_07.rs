@@ -254,7 +254,7 @@ impl RenderOnce for Kanban07 {
             ParcelFace::new(parcel_of(&id)).into_any_element()
         });
         let tools = use_callback(window, cx, {
-            let picked = picked.clone();
+            let picked = picked;
             move |id: String| {
                 let label = format!("Tick {}", parcel_of(&id).item);
                 let is_picked = holds(&picked.read(), &id);
@@ -265,7 +265,7 @@ impl RenderOnce for Kanban07 {
                             .checked(is_picked)
                             .aria_label(label)
                             .on_checked_change({
-                                let picked = picked.clone();
+                                let picked = picked;
                                 move |_: bool| {
                                     let next = toggled(&picked.peek(), &id);
                                     picked.set(next);
@@ -276,7 +276,7 @@ impl RenderOnce for Kanban07 {
             }
         });
         let stack_of = use_callback(window, cx, {
-            let picked = picked.clone();
+            let picked = picked;
             move |id: String| {
                 let picked = picked.read();
                 if holds(&picked, &id) {
@@ -286,9 +286,9 @@ impl RenderOnce for Kanban07 {
             }
         });
         let on_drop = use_callback(window, cx, {
-            let news = news.clone();
-            let picked = picked.clone();
-            let zones = zones.clone();
+            let news = news;
+            let picked = picked;
+            let zones = zones;
             move |landing: Landing| {
                 let is_group = holds(&picked.peek(), &landing.card);
                 if !is_group {
@@ -303,9 +303,9 @@ impl RenderOnce for Kanban07 {
             }
         });
         let send = {
-            let news = news.clone();
-            let picked = picked.clone();
-            let zones = zones.clone();
+            let news = news;
+            let picked = picked;
+            let zones = zones;
             move |id: &'static str| {
                 let next = all_sent_to(&zones.peek(), &picked.peek(), id);
                 let count = count_of(picked.peek().len(), "parcel", None);
@@ -408,7 +408,7 @@ impl RenderOnce for Kanban07 {
                                     .size(ButtonSize::Sm)
                                     .disabled(is_idle)
                                     .on_click({
-                                        let send = send.clone();
+                                        let send = send;
                                         move |_| send(id)
                                     })
                                     .child(format!("To {title}"))

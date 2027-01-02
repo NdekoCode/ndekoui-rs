@@ -124,15 +124,15 @@ impl RenderOnce for SearchField {
         let input = use_hook(window, cx, || CopyValue::new(None::<FocusHandle>));
         let script = use_hook(window, cx, || CopyValue::new(None::<Script>));
         use_effect(window, cx, {
-            let input = input.clone();
-            let script = script.clone();
+            let input = input;
+            let script = script;
             move || follow_slash(script, input)
         });
         use_drop(window, cx, move || stop_slash(script));
         let has_value = !value.is_empty();
         let handle_key_down = {
-            let has_value = has_value.clone();
-            let input = input.clone();
+            let has_value = has_value;
+            let input = input;
             let on_change = on_change.clone();
             move |event: KeyDownEvent| {
                 if html::key_of(&event) != WebKey::Escape {
@@ -147,7 +147,7 @@ impl RenderOnce for SearchField {
             }
         };
         let clear = {
-            let input = input.clone();
+            let input = input;
             let on_change = on_change.clone();
             move |_| {
                 on_change.call(String::new());

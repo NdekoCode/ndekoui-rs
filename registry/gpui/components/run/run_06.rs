@@ -455,7 +455,7 @@ impl RenderOnce for LegendButton {
             .look(looks)
             .aria_pressed(is_pinned)
             .on_pointer_enter({
-                let kind = kind.clone();
+                let kind = kind;
                 let on_preview = on_preview.clone();
                 move |_| on_preview.call(Some(kind))
             })
@@ -464,7 +464,7 @@ impl RenderOnce for LegendButton {
                 move |_| on_preview.call(None)
             })
             .on_focus({
-                let kind = kind.clone();
+                let kind = kind;
                 let on_preview = on_preview.clone();
                 move |_| on_preview.call(Some(kind))
             })
@@ -698,12 +698,12 @@ impl RenderOnce for ContextCells {
                                 .is_pinned(pinned == Some(entry.kind))
                                 .is_lit(active_kind == Some(entry.kind))
                                 .on_preview({
-                                    let preview_kind = preview_kind.clone();
+                                    let preview_kind = preview_kind;
                                     move |kind: Option<CellKind>| preview_kind.set(kind)
                                 })
                                 .on_toggle_pin({
-                                    let pinned = pinned.clone();
-                                    let pinned_kind = pinned_kind.clone();
+                                    let pinned = pinned;
+                                    let pinned_kind = pinned_kind;
                                     move |kind: CellKind| {
                                         pinned_kind.set(toggled_pin_of(pinned, kind))
                                     }
@@ -770,7 +770,7 @@ impl RenderOnce for Run06 {
                         })
                         .can_compact(demo.can_compact())
                         .on_compact({
-                            let demo = demo.clone();
+                            let demo = demo;
                             move |_: ()| demo.compact()
                         })
                         .when_some(

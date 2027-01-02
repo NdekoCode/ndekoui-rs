@@ -324,31 +324,31 @@ impl RenderOnce for ManageAccess {
         let reset_label = format!("Reset to {role_label}");
         let role_line = format!("Set by the {role_label} role");
         let change_email = {
-            let email = email.clone();
-            let error = error.clone();
+            let email = email;
+            let error = error;
             move |next_email: String| {
                 email.set(next_email);
                 error.set(None);
             }
         };
         let change_role = {
-            let permissions = permissions.clone();
-            let role = role.clone();
+            let permissions = permissions;
+            let role = role;
             move |next_role: &'static str| {
                 role.set(next_role);
                 permissions.set(preset_of(next_role));
             }
         };
         let reset_permissions = {
-            let permissions = permissions.clone();
+            let permissions = permissions;
             move |_| {
                 let picked_role = *role.peek();
                 permissions.set(preset_of(picked_role));
             }
         };
         let send = {
-            let action = action.clone();
-            let email = email.clone();
+            let action = action;
+            let email = email;
             move |_: FormEvent| {
                 prevent_default();
                 let address = normalized_of(&email.peek());
@@ -358,8 +358,8 @@ impl RenderOnce for ManageAccess {
                 }
                 let line = format!("Invitation sent to {address} as {role_label}");
                 action.run({
-                    let email = email.clone();
-                    let sent_line = sent_line.clone();
+                    let email = email;
+                    let sent_line = sent_line;
                     move || {
                         sent_line.set(Some(line));
                         email.set(String::new());
@@ -481,9 +481,7 @@ impl RenderOnce for ManageAccess {
                                                                     ))
                                                                     .variant(ButtonVariant::Ghost)
                                                                     .size(ButtonSize::Sm)
-                                                                    .on_click(
-                                                                        reset_permissions.clone(),
-                                                                    )
+                                                                    .on_click(reset_permissions)
                                                                     .child(RotateCcwIcon::new())
                                                                     .child(reset_label.clone()),
                                                             ),
@@ -513,7 +511,7 @@ impl RenderOnce for ManageAccess {
                                 .line(permission.line)
                                 .checked(current_permissions.allows(permission.id))
                                 .on_checked_change({
-                                    let permissions = permissions.clone();
+                                    let permissions = permissions;
                                     move |is_checked: bool| {
                                         permissions.write().set(permission.id, is_checked);
                                     }

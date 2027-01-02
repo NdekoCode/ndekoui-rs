@@ -237,7 +237,7 @@ impl RenderOnce for Dashboards03 {
             requested.set(sprint_id);
         };
         let change_filter = {
-            let filter = filter.clone();
+            let filter = filter;
             move |value: String| {
                 let Some(next) = row_filter_of(&value) else {
                     return;

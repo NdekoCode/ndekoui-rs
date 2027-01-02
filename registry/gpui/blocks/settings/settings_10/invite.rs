@@ -46,7 +46,7 @@ impl RenderOnce for InviteForm {
         let error = team.read().email_error.clone();
         let role = team.read().role;
         let invite = {
-            let team = team.clone();
+            let team = team;
             move |_: FormEvent| {
                 prevent_default();
                 team.write().invite();
@@ -80,7 +80,7 @@ impl RenderOnce for InviteForm {
                                         .value(email)
                                         .placeholder("ana@studio.example")
                                         .on_value_change({
-                                            let team = team.clone();
+                                            let team = team;
                                             move |text: String| team.write().change_email(text)
                                         }),
                                 )
@@ -243,7 +243,7 @@ impl RenderOnce for InvitationRow {
                     .size(ButtonSize::IconSm)
                     .aria_label(format!("Send again to {shown}"))
                     .on_click({
-                        let team = team.clone();
+                        let team = team;
                         move |_| team.write().resend(&email)
                     })
                     .child(RefreshCwIcon::new()),

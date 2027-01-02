@@ -96,10 +96,10 @@ impl RenderOnce for Payment10 {
         let price = money_of(number_from(&amount()));
 
         use_work(window, cx, is_creating, CREATE_MS, {
-            let amount = amount.clone();
-            let is_reusable = is_reusable.clone();
-            let link = link.clone();
-            let note = note.clone();
+            let amount = amount;
+            let is_reusable = is_reusable;
+            let link = link;
+            let note = note;
             move || {
                 let next = link_of(&note(), &amount(), is_reusable());
                 link.set(Some(next));
@@ -107,8 +107,8 @@ impl RenderOnce for Payment10 {
         });
 
         let submit = {
-            let is_creating = is_creating.clone();
-            let problem = problem.clone();
+            let is_creating = is_creating;
+            let problem = problem;
             move |_: FormEvent| {
                 prevent_default();
                 if problem.is_none() {

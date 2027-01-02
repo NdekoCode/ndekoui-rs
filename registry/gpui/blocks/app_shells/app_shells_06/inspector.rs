@@ -69,7 +69,7 @@ impl RenderOnce for LayerForm {
                             .id(words_id)
                             .rows(3)
                             .on_value_change({
-                                let editor = editor.clone();
+                                let editor = editor;
                                 move |text: String| editor.write().change_text(text)
                             }),
                     ),
@@ -92,7 +92,7 @@ impl RenderOnce for LayerForm {
                             .value(layer.scale.label())
                             .segments(scale_segments())
                             .on_value_change({
-                                let editor = editor.clone();
+                                let editor = editor;
                                 move |label: String| {
                                     editor.write().change_scale(scale_named(&label))
                                 }
@@ -117,7 +117,7 @@ impl RenderOnce for LayerForm {
                             .value(layer.align.label())
                             .segments(align_segments())
                             .on_value_change({
-                                let editor = editor.clone();
+                                let editor = editor;
                                 move |label: String| {
                                     editor.write().change_align(align_named(&label))
                                 }
@@ -142,7 +142,7 @@ impl RenderOnce for LayerForm {
                             .id(switch_id)
                             .checked(layer.is_visible)
                             .on_checked_change({
-                                let editor = editor.clone();
+                                let editor = editor;
                                 move |_: bool| editor.write().toggle_visible(id)
                             }),
                     ),
@@ -157,7 +157,7 @@ impl RenderOnce for LayerForm {
                             .disabled(!editor.read().can_move_up())
                             .aria_label("Move the layer up")
                             .on_click({
-                                let editor = editor.clone();
+                                let editor = editor;
                                 move |_| editor.write().move_up()
                             })
                             .child(ArrowUpIcon::new()),
@@ -169,7 +169,7 @@ impl RenderOnce for LayerForm {
                             .disabled(!editor.read().can_move_down())
                             .aria_label("Move the layer down")
                             .on_click({
-                                let editor = editor.clone();
+                                let editor = editor;
                                 move |_| editor.write().move_down()
                             })
                             .child(ArrowDownIcon::new()),

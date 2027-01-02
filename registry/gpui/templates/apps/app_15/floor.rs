@@ -120,7 +120,7 @@ impl RenderOnce for RoomTile {
             .data(format!("room={}", room.name), true)
             .aria_pressed(is_selected)
             .on_click({
-                let room = room.clone();
+                let room = room;
                 move |_| office.write().select(room.id)
             })
             .child(

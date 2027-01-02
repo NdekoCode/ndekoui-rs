@@ -212,9 +212,9 @@ impl RenderOnce for ServiceRow {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let press_key = {
-            let base = base.clone();
-            let day = day.clone();
-            let service = service.clone();
+            let base = base;
+            let day = day;
+            let service = service;
             move |event: KeyDownEvent| {
                 let current = *day.peek();
                 if let Some(next) = moved_day(current, &html::key_of(&event).to_string()) {
@@ -290,7 +290,7 @@ impl RenderOnce for ServiceRow {
                     .aria_label(format!("{}, last 60 days", SERVICES[service].name))
                     .on_key_down(press_key)
                     .on_pointer_leave({
-                        let day = day.clone();
+                        let day = day;
                         move |_| day.set(DAYS - 1)
                     })
                     .children((0..DAYS).map(|index| {
@@ -305,17 +305,17 @@ impl RenderOnce for ServiceRow {
                             .tabindex(tab_stop_of(*day.read() == index))
                             .aria_label(day_label_of(service, index))
                             .on_pointer_enter({
-                                let day = day.clone();
-                                let index = index.clone();
+                                let day = day;
+                                let index = index;
                                 move |_| day.set(index)
                             })
                             .on_focus({
-                                let day = day.clone();
-                                let index = index.clone();
+                                let day = day;
+                                let index = index;
                                 move |_| day.set(index)
                             })
                             .on_click({
-                                let day = day.clone();
+                                let day = day;
                                 move |_| day.set(index)
                             })
                     })),

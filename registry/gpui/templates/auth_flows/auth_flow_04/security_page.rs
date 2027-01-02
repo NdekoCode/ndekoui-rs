@@ -71,7 +71,7 @@ impl RenderOnce for PasswordForm {
         let is_saving = use_signal(window, cx, || false);
 
         use_delay(window, cx, is_saving, WORK_MS, {
-            let is_saving = is_saving.clone();
+            let is_saving = is_saving;
             let on_close = on_close.clone();
             move || {
                 is_saving.set(false);
@@ -82,11 +82,11 @@ impl RenderOnce for PasswordForm {
         });
 
         let save = {
-            let current = current.clone();
-            let current_error = current_error.clone();
-            let is_saving = is_saving.clone();
-            let next = next.clone();
-            let next_error = next_error.clone();
+            let current = current;
+            let current_error = current_error;
+            let is_saving = is_saving;
+            let next = next;
+            let next_error = next_error;
             move |_: FormEvent| {
                 prevent_default();
                 let is_busy = *is_saving.peek();
@@ -177,7 +177,7 @@ impl RenderRoots for SecurityPage {
         let is_changing = use_signal(window, cx, || false);
         let is_two_step = console.is_two_step.cloned();
         let change_two_step = {
-            let console = console.clone();
+            let console = console;
             move |next: bool| {
                 if next {
                     console.set_two_step(true);
@@ -187,7 +187,7 @@ impl RenderRoots for SecurityPage {
             }
         };
         let close_form = {
-            let is_changing = is_changing.clone();
+            let is_changing = is_changing;
             move |()| {
                 is_changing.set(false);
                 focus_title();
@@ -211,7 +211,7 @@ impl RenderRoots for SecurityPage {
                                     .variant(ButtonVariant::Outline)
                                     .disabled(is_changing())
                                     .on_click({
-                                        let is_changing = is_changing.clone();
+                                        let is_changing = is_changing;
                                         move |_| is_changing.set(true)
                                     })
                                     .child("Change password"),
@@ -247,7 +247,7 @@ impl RenderRoots for SecurityPage {
                                     .aria_label("Sign-in emails")
                                     .checked(console.has_alerts.cloned())
                                     .on_checked_change({
-                                        let console = console.clone();
+                                        let console = console;
                                         move |next: bool| console.set_alerts(next)
                                     }),
                             ),
@@ -267,7 +267,7 @@ impl RenderRoots for SecurityPage {
                                         .label("Stay signed in for")
                                         .value(console.session_length.cloned())
                                         .on_change({
-                                            let console = console.clone();
+                                            let console = console;
                                             move |next: String| console.set_session_length(next)
                                         }),
                                 ),

@@ -49,7 +49,7 @@ impl RenderOnce for ViewItem {
                 SidebarMenuButton::new()
                     .is_active(is_active)
                     .on_click({
-                        let view = view.clone();
+                        let view = view;
                         move |_| desk.write().open_view(view)
                     })
                     .child(icon_of_view(view).draw().into_any_element())

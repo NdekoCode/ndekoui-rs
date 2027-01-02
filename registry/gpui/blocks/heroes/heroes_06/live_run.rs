@@ -480,7 +480,7 @@ impl RenderOnce for LiveRun {
                                 .child("Illustrative run"),
                         )
                         .child(ReplayButton::new().is_shown(can_replay).on_replay({
-                            let session = session.clone();
+                            let session = session;
                             move |_| session.restart()
                         })),
                 )

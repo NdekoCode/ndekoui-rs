@@ -421,7 +421,7 @@ impl RenderOnce for ReleaseRow {
                             .look(row_button_look())
                             .aria_expanded(is_open)
                             .on_click({
-                                let release = release.clone();
+                                let release = release;
                                 move |_| on_toggle.call(release.id)
                             })
                             .child(
@@ -485,7 +485,7 @@ impl RenderOnce for ReleaseRow {
                             .aria_pressed(is_reminded)
                             .aria_label(reminder_label_of(is_reminded, &release))
                             .on_click({
-                                let release = release.clone();
+                                let release = release;
                                 move |_| on_remind.call(release.id)
                             })
                             .map(|parent| {
@@ -548,8 +548,8 @@ impl RenderOnce for Trading17 {
         let reminders = use_signal(window, cx, || vec![4_u32]);
         let spoken = use_signal(window, cx, String::new);
         let remind = {
-            let reminders = reminders.clone();
-            let spoken = spoken.clone();
+            let reminders = reminders;
+            let spoken = spoken;
             move |id: u32| {
                 let next = toggled(&reminders.peek(), id);
                 let is_on = next.contains(&id);
@@ -561,7 +561,7 @@ impl RenderOnce for Trading17 {
             }
         };
         let toggle = {
-            let open = open.clone();
+            let open = open;
             move |id: u32| {
                 let next = toggled(&open.peek(), id);
                 open.set(next);
@@ -579,7 +579,7 @@ impl RenderOnce for Trading17 {
                         .segments(impact_segments())
                         .label("Smallest impact shown")
                         .on_value_change({
-                            let least = least.clone();
+                            let least = least;
                             move |id: String| least.set(id)
                         }),
                 ),

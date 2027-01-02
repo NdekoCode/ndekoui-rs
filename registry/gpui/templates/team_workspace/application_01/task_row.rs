@@ -162,21 +162,21 @@ impl RenderOnce for TaskRow {
         let sub_tasks = sub_task_count_of(&task);
         let change_priority = {
             let handlers = handlers.clone();
-            let number = number.clone();
+            let number = number;
             move |picked: PriorityId| {
                 handlers.on_priority_change.call((number, picked));
             }
         };
         let change_status = {
             let handlers = handlers.clone();
-            let number = number.clone();
+            let number = number;
             move |picked: StatusId| {
                 handlers.on_status_change.call((number, picked));
             }
         };
         let change_assignees = {
             let handlers = handlers.clone();
-            let number = number.clone();
+            let number = number;
             move |picked: Vec<&'static str>| {
                 handlers.on_assignees_change.call((number, picked));
             }

@@ -120,10 +120,10 @@ impl RenderOnce for Assistant12 {
         let has_draft = !draft.read().trim().is_empty();
 
         use_steps(window, cx, is_queued, QUEUE_MS, {
-            let ahead = ahead.clone();
-            let is_queued = is_queued.clone();
-            let messages = messages.clone();
-            let phase = phase.clone();
+            let ahead = ahead;
+            let is_queued = is_queued;
+            let messages = messages;
+            let phase = phase;
             move || {
                 let left = *ahead.peek();
                 if left > 0 {
@@ -139,10 +139,10 @@ impl RenderOnce for Assistant12 {
             }
         });
         use_delay(window, cx, is_typing, REPLY_MS, {
-            let answered = answered.clone();
-            let is_typing = is_typing.clone();
-            let messages = messages.clone();
-            let phase = phase.clone();
+            let answered = answered;
+            let is_typing = is_typing;
+            let messages = messages;
+            let phase = phase;
             move || {
                 is_typing.set(false);
                 let text = reply_for(*phase.peek(), *answered.peek());
@@ -153,9 +153,9 @@ impl RenderOnce for Assistant12 {
             }
         });
         let send = {
-            let draft = draft.clone();
-            let is_typing = is_typing.clone();
-            let messages = messages.clone();
+            let draft = draft;
+            let is_typing = is_typing;
+            let messages = messages;
             move |_: FormEvent| {
                 prevent_default();
                 let text = draft.peek().trim().to_string();
@@ -169,9 +169,9 @@ impl RenderOnce for Assistant12 {
             }
         };
         let ask_person = {
-            let ahead = ahead.clone();
-            let is_queued = is_queued.clone();
-            let phase = phase.clone();
+            let ahead = ahead;
+            let is_queued = is_queued;
+            let phase = phase;
             move |_| {
                 ahead.set(AHEAD);
                 phase.set(Phase::Waiting);
@@ -179,15 +179,15 @@ impl RenderOnce for Assistant12 {
             }
         };
         let leave_queue = {
-            let phase = phase.clone();
+            let phase = phase;
             move |_| {
                 is_queued.set(false);
                 phase.set(Phase::Bot);
             }
         };
         let end = {
-            let is_typing = is_typing.clone();
-            let messages = messages.clone();
+            let is_typing = is_typing;
+            let messages = messages;
             move |_| {
                 is_typing.set(false);
                 answered.set(0);

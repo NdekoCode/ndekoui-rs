@@ -59,9 +59,9 @@ impl RenderOnce for Auth06 {
         let team = use_signal(window, cx, || TEAM_TYPES[0].to_string());
 
         use_delay(window, cx, is_creating, CREATE_MS, {
-            let has_moved = has_moved.clone();
-            let is_creating = is_creating.clone();
-            let step = step.clone();
+            let has_moved = has_moved;
+            let is_creating = is_creating;
+            let step = step;
             move || {
                 is_creating.set(false);
                 has_moved.set(true);
@@ -70,13 +70,13 @@ impl RenderOnce for Auth06 {
         });
 
         let submit = {
-            let email = email.clone();
-            let email_error = email_error.clone();
-            let is_creating = is_creating.clone();
-            let person = person.clone();
-            let person_error = person_error.clone();
-            let workspace = workspace.clone();
-            let workspace_error = workspace_error.clone();
+            let email = email;
+            let email_error = email_error;
+            let is_creating = is_creating;
+            let person = person;
+            let person_error = person_error;
+            let workspace = workspace;
+            let workspace_error = workspace_error;
             move |_: FormEvent| {
                 prevent_default();
                 if is_creating() {
@@ -100,12 +100,12 @@ impl RenderOnce for Auth06 {
         };
 
         let start_again = {
-            let color = color.clone();
-            let email = email.clone();
-            let person = person.clone();
-            let step = step.clone();
-            let team = team.clone();
-            let workspace = workspace.clone();
+            let color = color;
+            let email = email;
+            let person = person;
+            let step = step;
+            let team = team;
+            let workspace = workspace;
             move |_| {
                 workspace.set(String::new());
                 person.set(String::new());
@@ -166,10 +166,10 @@ impl RenderOnce for Auth06 {
                                         StepSwap::new()
                                             .step_key(step())
                                             .content({
-                                                let color = color.clone();
-                                                let person = person.clone();
-                                                let team = team.clone();
-                                                let workspace = workspace.clone();
+                                                let color = color;
+                                                let person = person;
+                                                let team = team;
+                                                let workspace = workspace;
                                                 move || {
                                                     if is_form {
                                                         Roots::new()
@@ -183,7 +183,7 @@ impl RenderOnce for Auth06 {
                                                             )
                                                             .child(
                                                                 control::form(
-                                                                    submit.clone(),
+                                                                    submit,
                                                                     div()
                                                                         .look(Look::new().flex().flex_col().gap_4())
                                                                         .child(
@@ -246,7 +246,7 @@ impl RenderOnce for Auth06 {
                                                                     .look(Look::new().w_full())
                                                                     .variant(ButtonVariant::Outline)
                                                                     .size(ButtonSize::Lg)
-                                                                    .on_click(start_again.clone())
+                                                                    .on_click(start_again)
                                                                     .child("Create another workspace"),
                                                             )
                                                             .into_any_element()

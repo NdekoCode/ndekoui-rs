@@ -391,7 +391,7 @@ impl RenderOnce for RoomRow {
         let count = unread_for(&unread.read(), room.id);
         let has_count = count > 0 && !is_muted;
         let open = {
-            let active = active.clone();
+            let active = active;
             let room = room;
             move |_: ClickEvent| {
                 active.set(room.id);
@@ -588,7 +588,7 @@ impl RenderOnce for Sidebar15 {
                                                     .disabled(is_quiet)
                                                     .aria_label("Mark everything as read")
                                                     .on_click({
-                                                        let unread = unread.clone();
+                                                        let unread = unread;
                                                         move |_| mark_all_read(&mut unread.write())
                                                     })
                                                     .child(CheckCheckIcon::new()),

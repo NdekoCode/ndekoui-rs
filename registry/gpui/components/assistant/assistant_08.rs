@@ -125,17 +125,17 @@ impl RenderOnce for Assistant08 {
         let base = use_signal(window, cx, || base_id);
         let count = memories.read().len();
         let stop_edit = {
-            let base = base.clone();
-            let editing = editing.clone();
+            let base = base;
+            let editing = editing;
             move |id: usize| {
                 editing.set(None);
                 focus_on(&edit_id_of(&base.peek(), id));
             }
         };
         let save = {
-            let draft = draft.clone();
-            let memories = memories.clone();
-            let stop_edit = stop_edit.clone();
+            let draft = draft;
+            let memories = memories;
+            let stop_edit = stop_edit;
             move |id: usize| {
                 let text = draft.peek().trim().to_string();
                 if !text.is_empty() {
@@ -146,10 +146,10 @@ impl RenderOnce for Assistant08 {
             }
         };
         let forget = {
-            let base = base.clone();
-            let editing = editing.clone();
-            let forgotten = forgotten.clone();
-            let memories = memories.clone();
+            let base = base;
+            let editing = editing;
+            let forgotten = forgotten;
+            let memories = memories;
             move |place: usize| {
                 let memory = memories.write().remove(place);
                 forgotten.set(Some(Forgotten { place, memory }));
@@ -158,9 +158,9 @@ impl RenderOnce for Assistant08 {
             }
         };
         let bring_back = {
-            let base = base.clone();
-            let forgotten = forgotten.clone();
-            let memories = memories.clone();
+            let base = base;
+            let forgotten = forgotten;
+            let memories = memories;
             move |_| {
                 let last = forgotten.write().take();
                 if let Some(last) = last {
@@ -173,8 +173,8 @@ impl RenderOnce for Assistant08 {
             }
         };
         let add = {
-            let added = added.clone();
-            let memories = memories.clone();
+            let added = added;
+            let memories = memories;
             move |_: FormEvent| {
                 prevent_default();
                 let text = added.peek().trim().to_string();
@@ -198,7 +198,7 @@ impl RenderOnce for Assistant08 {
                     .look(Look::new().font_weight(FontWeight::NORMAL))
                     .child("Use memory")
                     .child(Switch::new().checked(is_on()).on_checked_change({
-                        let is_on = is_on.clone();
+                        let is_on = is_on;
                         move |next: bool| is_on.set(next)
                     }))
                     .into_any_element(),
@@ -256,7 +256,7 @@ impl RenderOnce for Assistant08 {
                                 return parent.child(control::form(
                                     {
                                         let memory = memory.clone();
-                                        let save = save.clone();
+                                        let save = save;
                                         move |_: FormEvent| {
                                             prevent_default();
                                             save(memory.id);
@@ -273,7 +273,7 @@ impl RenderOnce for Assistant08 {
                                         )
                                         .on_key_down({
                                             let memory = memory.clone();
-                                            let stop_edit = stop_edit.clone();
+                                            let stop_edit = stop_edit;
                                             move |event: KeyDownEvent| {
                                                 if html::key_of(&event) == WebKey::Escape {
                                                     stop_edit(memory.id);
@@ -287,7 +287,7 @@ impl RenderOnce for Assistant08 {
                                                 .aria_label("Edit this memory")
                                                 .on_mounted(focus_on_mount)
                                                 .on_value_change({
-                                                    let draft = draft.clone();
+                                                    let draft = draft;
                                                     move |next: String| draft.set(next)
                                                 }),
                                         )
@@ -305,7 +305,7 @@ impl RenderOnce for Assistant08 {
                                                 .variant(ButtonVariant::Ghost)
                                                 .aria_label("Cancel the edit")
                                                 .on_click({
-                                                    let stop_edit = stop_edit.clone();
+                                                    let stop_edit = stop_edit;
                                                     move |_| stop_edit(memory.id)
                                                 })
                                                 .child(XIcon::new()),
@@ -334,8 +334,8 @@ impl RenderOnce for Assistant08 {
                                         .on_click({
                                             let text = memory.text.clone();
                                             {
-                                                let draft = draft.clone();
-                                                let editing = editing.clone();
+                                                let draft = draft;
+                                                let editing = editing;
                                                 let memory = memory.clone();
                                                 move |_| {
                                                     draft.set(text.clone());
@@ -351,7 +351,7 @@ impl RenderOnce for Assistant08 {
                                         .variant(ButtonVariant::Ghost)
                                         .aria_label(format!("Forget: {}", memory.text))
                                         .on_click({
-                                            let forget = forget.clone();
+                                            let forget = forget;
                                             move |_| forget(place)
                                         })
                                         .child(Trash2Icon::new()),

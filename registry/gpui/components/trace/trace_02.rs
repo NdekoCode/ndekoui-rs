@@ -288,7 +288,7 @@ impl RenderOnce for Trace02 {
                                 Switch::new()
                                     .checked(*only_tools.read())
                                     .on_checked_change({
-                                        let only_tools = only_tools.clone();
+                                        let only_tools = only_tools;
                                         move |next: bool| only_tools.set(next)
                                     }),
                             ),
@@ -314,8 +314,8 @@ impl RenderOnce for Trace02 {
                                             |parent, text| parent.aria_current(text),
                                         )
                                         .on_click({
-                                            let index = index.clone();
-                                            let lit = lit.clone();
+                                            let index = index;
+                                            let lit = lit;
                                             move |_| lit.set(index)
                                         })
                                         .when(!*only_tools.read(), |parent| {

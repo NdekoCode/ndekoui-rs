@@ -115,7 +115,7 @@ impl RenderOnce for VoiceRecorder {
                     .size(ButtonSize::IconSm)
                     .aria_label("Delete this voice message")
                     .on_click({
-                        let store = store.clone();
+                        let store = store;
                         move |_| drop_voice(store)
                     })
                     .child(TrashIcon::new()),
@@ -207,8 +207,8 @@ impl RenderOnce for Composer {
         let is_empty = draft.trim().is_empty();
         let is_room = place == Place::Room;
         let send = {
-            let place = place.clone();
-            let store = store.clone();
+            let place = place;
+            let store = store;
             move || {
                 act(store, |chat| {
                     chat.send(place);
@@ -216,9 +216,9 @@ impl RenderOnce for Composer {
             }
         };
         let press = {
-            let place = place.clone();
-            let send = send.clone();
-            let store = store.clone();
+            let place = place;
+            let send = send;
+            let store = store;
             move |event: KeyDownEvent| {
                 let modifiers = event.keystroke.modifiers;
                 if !modifiers.alt {
@@ -275,7 +275,7 @@ impl RenderOnce for Composer {
                                 .placeholder(placeholder)
                                 .value(draft)
                                 .on_input({
-                                    let store = store.clone();
+                                    let store = store;
                                     move |event| act(store, |chat| chat.write(place, event.value()))
                                 })
                                 .on_key_down(press),

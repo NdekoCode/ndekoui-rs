@@ -341,7 +341,7 @@ impl RenderOnce for PickedStack {
                     .swap_key(line_key)
                     .kind(SwapKind::Label)
                     .content({
-                        let has_picked = has_picked.clone();
+                        let has_picked = has_picked;
                         move || {
                             Roots::new()
                                 .when(has_picked, |parent| {
@@ -673,19 +673,19 @@ impl RenderRoots for AddMembersContent {
         );
         let directory_rows = rows.rows();
         let change_query = {
-            let query = query.clone();
+            let query = query;
             move |next_query: String| query.set(next_query)
         };
         let clear_query = {
-            let query = query.clone();
+            let query = query;
             move |()| query.set(String::new())
         };
         let clear_picks = {
-            let picked_ids = picked_ids.clone();
+            let picked_ids = picked_ids;
             move |()| picked_ids.set(Vec::new())
         };
         let toggle_person = {
-            let picked_ids = picked_ids.clone();
+            let picked_ids = picked_ids;
             move |person_id: &'static str| {
                 let mut ids = picked_ids.write();
                 toggle_id(&mut ids, person_id);
@@ -696,9 +696,9 @@ impl RenderRoots for AddMembersContent {
             let ids = picked_ids.peek().clone();
             let added = picked_people.clone();
             adding.run({
-                let directory = directory.clone();
-                let joined = joined.clone();
-                let picked_ids = picked_ids.clone();
+                let directory = directory;
+                let joined = joined;
+                let picked_ids = picked_ids;
                 move || {
                     directory.write().retain(|person| !ids.contains(&person.id));
                     joined.set(added);

@@ -127,7 +127,7 @@ impl RenderOnce for AccountHead {
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::Sm)
                     .on_click({
-                        let column = column.clone();
+                        let column = column;
                         move |_| on_sort.call(column)
                     })
                     .child(column.label())

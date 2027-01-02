@@ -257,8 +257,8 @@ impl RenderOnce for SortHead {
             html::button()
                 .look(sort_button_look())
                 .on_click({
-                    let sort = sort.clone();
-                    let sort_key = sort_key.clone();
+                    let sort = sort;
+                    let sort_key = sort_key;
                     move |_| {
                         let next = next_sort_of(sort(), sort_key);
                         sort.set(next);
@@ -305,9 +305,9 @@ impl RenderOnce for Trading06 {
             .unwrap_or_default();
         let title = closing().unwrap_or("the position");
         let close = {
-            let closing = closing.clone();
-            let holdings = holdings.clone();
-            let is_asking = is_asking.clone();
+            let closing = closing;
+            let holdings = holdings;
+            let is_asking = is_asking;
             move |_: ClickEvent| {
                 let Some(symbol) = closing() else {
                     return;
@@ -491,8 +491,8 @@ impl RenderOnce for Trading06 {
                                                     position.holding.symbol
                                                 ))
                                                 .on_click({
-                                                    let closing = closing.clone();
-                                                    let is_asking = is_asking.clone();
+                                                    let closing = closing;
+                                                    let is_asking = is_asking;
                                                     move |_| {
                                                         closing.set(Some(position.holding.symbol));
                                                         is_asking.set(true);

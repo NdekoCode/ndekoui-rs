@@ -302,7 +302,7 @@ impl RenderOnce for Quiz {
                                     Button::new()
                                         .variant(ButtonVariant::Outline)
                                         .on_click({
-                                            let course = course.clone();
+                                            let course = course;
                                             move |_| course.write().retry()
                                         })
                                         .child(RotateCcwIcon::new())

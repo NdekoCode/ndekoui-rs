@@ -164,7 +164,7 @@ impl RenderOnce for RenameForm {
         let draft = use_signal(window, cx, || name);
         let is_blank = draft.read().trim().is_empty();
         let submit = {
-            let draft = draft.clone();
+            let draft = draft;
             move |_: FormEvent| {
                 prevent_default();
                 let next = draft.peek().trim().to_string();
@@ -243,16 +243,16 @@ impl RenderOnce for AuthKit32 {
         let count = list.len();
         let current = mode();
         let add = {
-            let is_waiting = is_waiting.clone();
-            let mode = mode.clone();
-            let passkeys = passkeys.clone();
-            let timeouts = timeouts.clone();
+            let is_waiting = is_waiting;
+            let mode = mode;
+            let passkeys = passkeys;
+            let timeouts = timeouts;
             move |_: ClickEvent| {
                 is_waiting.set(true);
                 let finish = {
-                    let is_waiting = is_waiting.clone();
-                    let mode = mode.clone();
-                    let passkeys = passkeys.clone();
+                    let is_waiting = is_waiting;
+                    let mode = mode;
+                    let passkeys = passkeys;
                     move || {
                         let id = next_id_of(&passkeys.peek());
                         passkeys.write().push(new_passkey(id));
@@ -264,15 +264,15 @@ impl RenderOnce for AuthKit32 {
             }
         };
         let cancel = {
-            let is_waiting = is_waiting.clone();
+            let is_waiting = is_waiting;
             move |_: ClickEvent| {
                 timeouts.clear_all();
                 is_waiting.set(false);
             }
         };
         let remove = {
-            let mode = mode.clone();
-            let passkeys = passkeys.clone();
+            let mode = mode;
+            let passkeys = passkeys;
             move |id: u32| {
                 passkeys.write().retain(|passkey| passkey.id != id);
                 mode.set(Mode::Reading);
@@ -362,15 +362,15 @@ impl RenderOnce for AuthKit32 {
                                                     RenameForm::new()
                                                         .name(passkey.name.clone())
                                                         .on_save({
-                                                            let mode = mode.clone();
-                                                            let passkeys = passkeys.clone();
+                                                            let mode = mode;
+                                                            let passkeys = passkeys;
                                                             move |name: String| {
                                                                 rename_in(&mut passkeys.write(), passkey.id, &name);
                                                                 mode.set(Mode::Reading);
                                                             }
                                                         })
                                                         .on_cancel({
-                                                            let mode = mode.clone();
+                                                            let mode = mode;
                                                             move |_: ()| mode.set(Mode::Reading)
                                                         }),
                                                 );
@@ -389,7 +389,7 @@ impl RenderOnce for AuthKit32 {
                                                             Button::new()
                                                                 .variant(ButtonVariant::Ghost)
                                                                 .on_click({
-                                                                    let mode = mode.clone();
+                                                                    let mode = mode;
                                                                     move |_| mode.set(Mode::Reading)
                                                                 })
                                                                 .child("Keep"),
@@ -398,7 +398,7 @@ impl RenderOnce for AuthKit32 {
                                                             Button::new()
                                                                 .variant(ButtonVariant::Destructive)
                                                                 .on_click({
-                                                                    let remove = remove.clone();
+                                                                    let remove = remove;
                                                                     move |_| remove(passkey.id)
                                                                 })
                                                                 .child("Remove"),
@@ -422,7 +422,7 @@ impl RenderOnce for AuthKit32 {
                                                             .size(ButtonSize::IconSm)
                                                             .aria_label(format!("Rename {}", passkey.name))
                                                             .on_click({
-                                                                let mode = mode.clone();
+                                                                let mode = mode;
                                                                 let passkey = passkey.clone();
                                                                 move |_| mode.set(Mode::Renaming(passkey.id))
                                                             })
@@ -434,7 +434,7 @@ impl RenderOnce for AuthKit32 {
                                                             .size(ButtonSize::IconSm)
                                                             .aria_label(format!("Remove {}", passkey.name))
                                                             .on_click({
-                                                                let mode = mode.clone();
+                                                                let mode = mode;
                                                                 move |_| mode.set(Mode::Removing(passkey.id))
                                                             })
                                                             .child(Trash2Icon::new().look(Look::new().size_4())),

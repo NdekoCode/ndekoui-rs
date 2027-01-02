@@ -381,7 +381,7 @@ impl RenderOnce for AddAttendeeSlot {
                             .key(person.id)
                             .on_click({
                                 let on_add = on_add.clone();
-                                let person = person.clone();
+                                let person = person;
                                 move |_| on_add.call(person.id)
                             })
                             .child(PersonAvatar::new(person).size(AvatarSize::Sm))
@@ -438,7 +438,7 @@ impl RenderOnce for ScheduleContent {
         let is_idle = action.state() == ActionState::Idle;
         let is_schedule_disabled = is_idle && !is_ready;
         let change_slot = {
-            let slot_id = slot_id.clone();
+            let slot_id = slot_id;
             move |value: String| {
                 let picked = slot_matching(&value);
                 if let Some(picked) = picked {
@@ -447,7 +447,7 @@ impl RenderOnce for ScheduleContent {
             }
         };
         let schedule = {
-            let action = action.clone();
+            let action = action;
             move |_: FormEvent| {
                 prevent_default();
                 if !is_ready {
@@ -508,7 +508,7 @@ impl RenderOnce for ScheduleContent {
                                     AttendeeChip::new(row.item, row.presence, variants)
                                         .key(row.key)
                                         .on_remove({
-                                            let attendee_ids = attendee_ids.clone();
+                                            let attendee_ids = attendee_ids;
                                             move |person_id: &'static str| {
                                                 attendee_ids.write().retain(|id| *id != person_id);
                                             }

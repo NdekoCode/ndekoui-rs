@@ -288,13 +288,13 @@ impl RenderOnce for YearList {
         let current_month_node = use_signal(window, cx, || None::<FocusHandle>);
         let scroll_list_id = list_id.clone();
         use_effect(window, cx, {
-            let current_month_node = current_month_node.clone();
-            let opening_month = opening_month.clone();
+            let current_month_node = current_month_node;
+            let opening_month = opening_month;
             move || {
                 let year_index = opening_month.year() - FIRST_YEAR;
                 scroll_to_year(&scroll_list_id, year_index);
                 let focus = {
-                    let current_month_node = current_month_node.clone();
+                    let current_month_node = current_month_node;
                     move || {
                         let node = current_month_node.peek().clone();
                         let Some(node) = node else {
@@ -464,7 +464,7 @@ impl RenderOnce for CalendarDatePicker18 {
             .on_select(move |next| date.set(next))
             .month(month())
             .on_month_change({
-                let month = month.clone();
+                let month = month;
                 move |next| month.set(next)
             })
             .start_month(start_month())

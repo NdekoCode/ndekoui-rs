@@ -194,7 +194,7 @@ impl RenderOnce for StepMark {
 
         let has_rendered = use_hook(window, cx, || CopyValue::new(false));
         use_effect(window, cx, {
-            let has_rendered = has_rendered.clone();
+            let has_rendered = has_rendered;
             move || has_rendered.set(true)
         });
         let starts_at_rest = !has_rendered.cloned();

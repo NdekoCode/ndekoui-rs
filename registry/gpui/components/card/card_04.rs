@@ -619,7 +619,7 @@ impl RenderOnce for PostCard {
         let pressed = pressed_quiet_of(is_like_pressed);
         let like_look = cn([action_look(), pressed]);
         let grab = {
-            let drag = drag.clone();
+            let drag = drag;
             move |event: PointerEvent| {
                 let is_main_button = event.trigger_button() == Some(MouseButton::Left);
                 let can_grab = answers_drag && is_main_button;
@@ -634,7 +634,7 @@ impl RenderOnce for PostCard {
             }
         };
         let follow = {
-            let drag = drag.clone();
+            let drag = drag;
             move |event: PointerEvent| {
                 let Some(held) = drag() else {
                     return;
@@ -645,7 +645,7 @@ impl RenderOnce for PostCard {
             }
         };
         let release = {
-            let drag = drag.clone();
+            let drag = drag;
             move |event: PointerEvent| {
                 let Some(held) = drag() else {
                     return;
@@ -933,24 +933,24 @@ impl RenderOnce for PostDeck {
         let front_id = front_post.as_ref().map(|post| post.id);
         let is_front_liked = front_id.is_some_and(|post_id| is_in(&liked_ids, post_id));
         let show_next = {
-            let deck = deck.clone();
-            let replies_post_id = replies_post_id.clone();
+            let deck = deck;
+            let replies_post_id = replies_post_id;
             move || {
                 replies_post_id.set(None);
                 deck.next();
             }
         };
         let show_previous = {
-            let deck = deck.clone();
-            let replies_post_id = replies_post_id.clone();
+            let deck = deck;
+            let replies_post_id = replies_post_id;
             move || {
                 replies_post_id.set(None);
                 deck.previous();
             }
         };
         let turn = {
-            let show_next = show_next.clone();
-            let show_previous = show_previous.clone();
+            let show_next = show_next;
+            let show_previous = show_previous;
             move |step: isize| {
                 if step == 1 {
                     show_next();
@@ -960,7 +960,7 @@ impl RenderOnce for PostDeck {
             }
         };
         let show_next_callback = use_callback(window, cx, {
-            let show_next = show_next.clone();
+            let show_next = show_next;
             move |_: ()| show_next()
         });
         let toggle_front_like = use_callback(window, cx, {
@@ -987,7 +987,7 @@ impl RenderOnce for PostDeck {
                 .into_any_element();
         };
         let toggle_replies = {
-            let replies_post_id = replies_post_id.clone();
+            let replies_post_id = replies_post_id;
             move |post_id: &'static str| {
                 let is_open = *replies_post_id.peek() == Some(post_id);
                 if is_open {
@@ -998,14 +998,14 @@ impl RenderOnce for PostDeck {
             }
         };
         let share = {
-            let shared_post_id = shared_post_id.clone();
+            let shared_post_id = shared_post_id;
             move |post_id: &'static str, link: Option<String>| {
                 let Some(link) = link else {
                     return;
                 };
                 spawn({
-                    let shared_post_id = shared_post_id.clone();
-                    let timeouts = timeouts.clone();
+                    let shared_post_id = shared_post_id;
+                    let timeouts = timeouts;
                     async move {
                         let is_copied = write_text(link).await;
                         if !is_copied {
@@ -1021,7 +1021,7 @@ impl RenderOnce for PostDeck {
         let turn_with_keys = {
             let cards_id = cards_id.clone();
             let group_id = group_id.clone();
-            let turn = turn.clone();
+            let turn = turn;
             move |event: KeyDownEvent| {
                 let key = html::key_of(&event);
                 let step = side_step_of(&key);
@@ -1122,11 +1122,11 @@ impl RenderOnce for PostDeck {
                             })
                             .on_toggle_replies({
                                 let place = place.clone();
-                                let toggle_replies = toggle_replies.clone();
+                                let toggle_replies = toggle_replies;
                                 move |_| toggle_replies(place.id)
                             })
                             .on_share({
-                                let share = share.clone();
+                                let share = share;
                                 move |_| share(place.id, place.link.clone())
                             })
                             .on_swipe(turn)
@@ -1518,12 +1518,12 @@ impl RenderOnce for Card04 {
                     move || press.call(PostDeckPress::Like)
                 }),
                 AutoplayStep::new(PRESS_LEAD, {
-                    let deck = deck.clone();
+                    let deck = deck;
                     move || deck.toggle_like()
                 }),
                 AutoplayStep::new(1400.0, move || press.call(PostDeckPress::Next)),
                 AutoplayStep::new(PRESS_LEAD, {
-                    let deck = deck.clone();
+                    let deck = deck;
                     move || deck.next()
                 }),
             ],

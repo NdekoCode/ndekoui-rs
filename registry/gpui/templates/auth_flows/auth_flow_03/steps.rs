@@ -127,7 +127,7 @@ impl RenderRoots for ChoiceStep {
                         html::button()
                             .look(way_look())
                             .on_click({
-                                let session = session.clone();
+                                let session = session;
                                 move |_| session.start(Way::Create)
                             })
                             .child(
@@ -243,7 +243,7 @@ impl RenderRoots for DetailsStep {
             )
             .child(control::form(
                 {
-                    let session = session.clone();
+                    let session = session;
                     move |_: FormEvent| {
                         prevent_default();
                         session.save_details();
@@ -320,7 +320,7 @@ impl RenderRoots for CodeStep {
             )
             .child(control::form(
                 {
-                    let session = session.clone();
+                    let session = session;
                     move |_: FormEvent| {
                         prevent_default();
                         session.check_invitation();

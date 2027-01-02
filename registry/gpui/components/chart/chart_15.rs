@@ -352,7 +352,7 @@ impl RenderOnce for AskData {
         let has_history = history.len() > 1;
         let keyed_result = [result.id];
         let ask_by_hand = use_callback(window, cx, {
-            let has_asked = has_asked.clone();
+            let has_asked = has_asked;
             move |text: String| {
                 has_asked.set(true);
                 on_ask.call(text);
@@ -490,7 +490,7 @@ impl RenderOnce for AskData {
                                 .key(asked.id)
                                 .is_current(asked.id == result.id)
                                 .on_click({
-                                    let asked = asked.clone();
+                                    let asked = asked;
                                     let revisit = revisit.clone();
                                     move |()| revisit.call(asked.id)
                                 })
@@ -717,7 +717,7 @@ impl RenderOnce for Chart15 {
             word_ms: WORD_MS,
         };
         let remember = {
-            let asked_ids = asked_ids.clone();
+            let asked_ids = asked_ids;
             move |id: &'static str| {
                 asked_ids.with_mut(|asked| {
                     if asked.contains(&id) {
@@ -728,9 +728,9 @@ impl RenderOnce for Chart15 {
             }
         };
         let ask = {
-            let current_id = current_id.clone();
-            let hint = hint.clone();
-            let question = question.clone();
+            let current_id = current_id;
+            let hint = hint;
+            let question = question;
             let streamer = streamer.clone();
             move |text: &str| {
                 let found = match_of(text, *current_id.peek());
@@ -747,8 +747,8 @@ impl RenderOnce for Chart15 {
             }
         };
         let revisit = {
-            let current_id = current_id.clone();
-            let hint = hint.clone();
+            let current_id = current_id;
+            let hint = hint;
             let streamer = streamer.clone();
             move |id: &'static str| {
                 let asked = canned_of(id);
@@ -758,16 +758,16 @@ impl RenderOnce for Chart15 {
             }
         };
         let change_question = {
-            let hint = hint.clone();
-            let question = question.clone();
+            let hint = hint;
+            let question = question;
             move |text: String| {
                 hint.set(None);
                 question.set(text);
             }
         };
         let reset_demo = {
-            let hint = hint.clone();
-            let question = question.clone();
+            let hint = hint;
+            let question = question;
             let streamer = streamer.clone();
             move || {
                 question.set(String::new());
@@ -780,7 +780,7 @@ impl RenderOnce for Chart15 {
         let follow_up = canned_of(FOLLOW_UP_ID);
         let second_question = canned_of(SECOND_QUESTION_ID);
         let write_question = {
-            let question = question.clone();
+            let question = question;
             move |text: String| question.set(text)
         };
         let first_typing = TypingOptions {

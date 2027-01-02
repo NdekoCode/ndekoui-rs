@@ -150,7 +150,7 @@ impl RenderOnce for DayField {
                             .size(ButtonSize::IconSm)
                             .aria_label("One day earlier")
                             .on_click({
-                                let step = step.clone();
+                                let step = step;
                                 move |_| step(-1)
                             })
                             .child(ChevronLeftIcon::new()),
@@ -269,7 +269,7 @@ impl RenderOnce for Fields {
         let title_problem = draft.title_problem().filter(|_| draft.has_tried);
         let time_problem = draft.time_problem().filter(|_| draft.has_tried);
         let submit = {
-            let store = store.clone();
+            let store = store;
             move |_: FormEvent| {
                 prevent_default();
                 act(store, |agenda| {
@@ -278,7 +278,7 @@ impl RenderOnce for Fields {
             }
         };
         let write = {
-            let store = store.clone();
+            let store = store;
             move |change: fn(&mut Draft, String), text: String| {
                 act(store, |agenda| {
                     agenda.change_draft(|draft| change(draft, text))
@@ -301,7 +301,7 @@ impl RenderOnce for Fields {
                                 .placeholder("What is happening?")
                                 .value(draft.title.clone())
                                 .on_value_change({
-                                    let write = write.clone();
+                                    let write = write;
                                     move |text: String| {
                                         write(|draft, text| draft.title = text, text)
                                     }
@@ -329,7 +329,7 @@ impl RenderOnce for Fields {
                                                 .aria_invalid(time_problem.is_some())
                                                 .value(draft.start.clone())
                                                 .on_value_change({
-                                                    let write = write.clone();
+                                                    let write = write;
                                                     move |text: String| {
                                                         write(
                                                             |draft, text| draft.start = text,
@@ -349,7 +349,7 @@ impl RenderOnce for Fields {
                                                 .aria_invalid(time_problem.is_some())
                                                 .value(draft.end.clone())
                                                 .on_value_change({
-                                                    let write = write.clone();
+                                                    let write = write;
                                                     move |text: String| {
                                                         write(|draft, text| draft.end = text, text)
                                                     }
@@ -421,7 +421,7 @@ impl RenderOnce for EventForm {
         Dialog::new()
             .open(is_open)
             .on_open_change({
-                let store = store.clone();
+                let store = store;
                 move |is_open: bool| act(store, |agenda| agenda.is_writing = is_open)
             })
             .child(

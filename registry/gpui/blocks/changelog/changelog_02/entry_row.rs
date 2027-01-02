@@ -197,7 +197,7 @@ impl RenderOnce for EntryRow {
                                             .size(ButtonSize::IconSm)
                                             .aria_label(format!("Copy the link to {}", entry.title))
                                             .on_click({
-                                                let entry = entry.clone();
+                                                let entry = entry;
                                                 move |_| on_copy.call(entry.id)
                                             })
                                             .child(Swap::new().swap_key(glyph_key).content(

@@ -167,8 +167,8 @@ impl RenderOnce for Questionnaire02 {
         let id = use_id(window, cx);
         let base = use_signal(window, cx, || id);
         let press_key = {
-            let base = base.clone();
-            let opinion = opinion.clone();
+            let base = base;
+            let opinion = opinion;
             move |event: KeyDownEvent| {
                 let next = opinion.write().press(&html::key_of(&event).to_string());
                 if let Some(mark) = next {
@@ -263,8 +263,8 @@ impl RenderOnce for Questionnaire02 {
                                                 .tabindex(tab_stop_of(opinion.read().is_stop(mark)))
                                                 .aria_checked(opinion.read().mark == Some(mark))
                                                 .on_click({
-                                                    let mark = mark.clone();
-                                                    let opinion = opinion.clone();
+                                                    let mark = mark;
+                                                    let opinion = opinion;
                                                     move |_| opinion.write().set_mark(mark)
                                                 })
                                                 .child(mark.to_string())
@@ -323,7 +323,7 @@ impl RenderOnce for Questionnaire02 {
                                                                     .contains(&reason),
                                                             )
                                                             .on_click({
-                                                                let opinion = opinion.clone();
+                                                                let opinion = opinion;
                                                                 let reason = reason;
                                                                 move |_| {
                                                                     opinion.write().toggle(reason)
@@ -341,7 +341,7 @@ impl RenderOnce for Questionnaire02 {
                                             .placeholder("Anything to add")
                                             .value(opinion.read().note.clone())
                                             .on_value_change({
-                                                let opinion = opinion.clone();
+                                                let opinion = opinion;
                                                 move |next: String| opinion.write().note = next
                                             }),
                                     )

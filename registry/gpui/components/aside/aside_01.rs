@@ -528,8 +528,8 @@ impl RenderOnce for AssigneesRow {
                                                 .key(person.id)
                                                 .checked(current_ids.contains(&person.id))
                                                 .on_checked_change({
-                                                    let assignee_ids = assignee_ids.clone();
-                                                    let person = person.clone();
+                                                    let assignee_ids = assignee_ids;
+                                                    let person = person;
                                                     move |_: bool| {
                                                         let next = with_toggled_assignee(
                                                             &assignee_ids.read(),
@@ -642,7 +642,7 @@ impl RenderOnce for SubIssueRow {
         let checkbox_id = use_id(window, cx);
         let is_done = is_done_of(&sub_issues.read(), issue.id);
         let toggle = {
-            let issue = issue.clone();
+            let issue = issue;
             move |_: bool| {
                 let next = with_toggled_issue(&sub_issues.read(), issue.id);
                 sub_issues.set(next);
@@ -838,15 +838,15 @@ impl RenderOnce for TaskDetails {
         let own_header_look = cn([header_look(), aside_surface_look()]);
         let own_composer_look = cn([composer_look(), aside_surface_look()]);
         let submit = {
-            let comments = comments.clone();
-            let draft = draft.clone();
+            let comments = comments;
+            let draft = draft;
             move |_: FormEvent| {
                 prevent_default();
                 post(comments, draft);
             }
         };
         let post_on_shortcut = {
-            let draft = draft.clone();
+            let draft = draft;
             move |event: KeyDownEvent| {
                 let is_enter = html::key_of(&event) == WebKey::Enter;
                 let modifiers = event.keystroke.modifiers;
@@ -892,7 +892,7 @@ impl RenderOnce for TaskDetails {
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::IconSm)
                             .on_click({
-                                let favourite = favourite.clone();
+                                let favourite = favourite;
                                 move |_| is_favourite.set(!favourite)
                             })
                             .aria_label(favourite_label_of(favourite))

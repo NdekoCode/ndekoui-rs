@@ -144,7 +144,7 @@ impl RenderOnce for Scrollspy02 {
         let base = use_signal(window, cx, || id);
         let pages = use_named_scroll(window, cx, &base.peek());
         let back_to_top = {
-            let base = base.clone();
+            let base = base;
             move |_: ClickEvent| {
                 let base = base.peek();
                 scroll_to_start(&base, &section_id_of(&base, 0), 200.0);
@@ -223,7 +223,7 @@ impl RenderOnce for Scrollspy02 {
                     .role(Role::Region)
                     .aria_label("Story")
                     .on_scroll({
-                        let reading = reading.clone();
+                        let reading = reading;
                         move |_| follow(&base.peek(), reading)
                     })
                     .child(

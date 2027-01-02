@@ -116,8 +116,8 @@ impl RenderOnce for AvatarGenerator02 {
         let number = use_signal(window, cx, || 1_usize);
         let current = look();
         let change = {
-            let history = history.clone();
-            let look = look.clone();
+            let history = history;
+            let look = look;
             move |next: Appearance| {
                 let before = *look.peek();
                 if before == next {
@@ -128,7 +128,7 @@ impl RenderOnce for AvatarGenerator02 {
             }
         };
         let undo = {
-            let history = history.clone();
+            let history = history;
             move |_| {
                 let before = history.write().pop();
                 if let Some(before) = before {
@@ -137,7 +137,7 @@ impl RenderOnce for AvatarGenerator02 {
             }
         };
         let draw = {
-            let change = change.clone();
+            let change = change;
             move |_| {
                 let next = *number.peek() + 1;
                 number.set(next);
@@ -188,8 +188,8 @@ impl RenderOnce for AvatarGenerator02 {
                                     .aria_pressed(index == current.palette)
                                     .aria_label(palette.name)
                                     .on_click({
-                                        let change = change.clone();
-                                        let current = current.clone();
+                                        let change = change;
+                                        let current = current;
                                         move |_| {
                                             change(Appearance {
                                                 palette: index,
@@ -242,8 +242,8 @@ impl RenderOnce for AvatarGenerator02 {
                                     .role(Role::Tab)
                                     .aria_selected(feature() == choice)
                                     .on_click({
-                                        let choice = choice.clone();
-                                        let feature = feature.clone();
+                                        let choice = choice;
+                                        let feature = feature;
                                         move |_| feature.set(choice)
                                     })
                                     .child(choice.label())
@@ -275,9 +275,9 @@ impl RenderOnce for AvatarGenerator02 {
                                     .label((*label).to_string())
                                     .is_selected(current.face.of(feature(), SEED) == index)
                                     .on_pick({
-                                        let change = change.clone();
-                                        let current = current.clone();
-                                        let feature = feature.clone();
+                                        let change = change;
+                                        let current = current;
+                                        let feature = feature;
                                         move |_| change(with_choice(current, feature(), index))
                                     })
                                 },

@@ -297,8 +297,8 @@ impl RenderOnce for ContactCard {
         let pressed = pressed_quiet_of(is_save_pressed);
         let save_look = cn([Look::new().w(rems(4.75)), pressed]);
         let toggle = {
-            let contact = contact.clone();
-            let is_saved = is_saved.clone();
+            let contact = contact;
+            let is_saved = is_saved;
             move |_: ClickEvent| {
                 stop_propagation();
                 let contact_id = contact.id.to_string();
@@ -454,7 +454,7 @@ impl RenderOnce for ContactStack {
         let front_contact = contacts.get(front).copied();
         let saved_now = saved_ids.clone();
         let toggle_front_saved = use_callback(window, cx, {
-            let front_contact = front_contact.clone();
+            let front_contact = front_contact;
             let on_saved_change = on_saved_change.clone();
             move |_: ()| {
                 let Some(contact) = front_contact else {
@@ -560,7 +560,7 @@ impl RenderOnce for ContactStack {
                                 move |event| on_saved_change.call(event)
                             })
                             .on_turn({
-                                let deck = deck.clone();
+                                let deck = deck;
                                 move |_| deck.next()
                             })
                     })),
@@ -599,7 +599,7 @@ impl RenderOnce for ContactStack {
                                         .size(ButtonSize::IconSm)
                                         .aria_label("Previous contact")
                                         .on_click({
-                                            let deck = deck.clone();
+                                            let deck = deck;
                                             move |_| deck.previous()
                                         })
                                         .child(ChevronLeftIcon::new()),
@@ -662,19 +662,19 @@ impl RenderOnce for Card01 {
                     move || press.call(ContactStackPress::Save)
                 }),
                 AutoplayStep::new(PRESS_LEAD, {
-                    let stack = stack.clone();
+                    let stack = stack;
                     move || stack.toggle_saved()
                 }),
                 AutoplayStep::new(1200.0, move || press.call(ContactStackPress::Next)),
                 AutoplayStep::new(PRESS_LEAD, {
-                    let stack = stack.clone();
+                    let stack = stack;
                     move || stack.next()
                 }),
             ],
             AutoplayOptions::new().loop_after(700.0),
         );
         let change_saved = {
-            let saved_ids = saved_ids.clone();
+            let saved_ids = saved_ids;
             move |(contact_id, is_saved): (String, bool)| {
                 saved_ids.with_mut(|current| with_saved(current, &contact_id, is_saved));
             }

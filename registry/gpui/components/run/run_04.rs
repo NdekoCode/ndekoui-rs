@@ -458,7 +458,7 @@ impl RenderOnce for CommandBlock {
         let copy_label = format!("Copy {} and its output", command.command);
         let rerun_label = format!("Run {} again", command.command);
         let toggle_fold = {
-            let is_expanded = is_expanded.clone();
+            let is_expanded = is_expanded;
             move |_: ClickEvent| {
                 let next = !is_expanded();
                 is_expanded.set(next);
@@ -1231,8 +1231,8 @@ impl RenderOnce for Run04 {
         let is_approve_pressed = session.pressed() == Some("run");
         let scripted_id = state.scripted_id;
         let stream = {
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |id: &'static str| {
                 let Some(spec) = spec_of(id) else {
                     return;
@@ -1248,7 +1248,7 @@ impl RenderOnce for Run04 {
                     };
                     timeouts.schedule(
                         {
-                            let session = session.clone();
+                            let session = session;
                             move || session.act(print)
                         },
                         print_delay,
@@ -1262,7 +1262,7 @@ impl RenderOnce for Run04 {
                 };
                 timeouts.schedule(
                     {
-                        let session = session.clone();
+                        let session = session;
                         move || session.act(exit)
                     },
                     exit_delay,
@@ -1270,8 +1270,8 @@ impl RenderOnce for Run04 {
             }
         };
         let approve = {
-            let session = session.clone();
-            let stream = stream.clone();
+            let session = session;
+            let stream = stream;
             move |id: &'static str| {
                 let is_scripted = scripted_id == Some(id);
                 session.act(ShellAction::Approve(id));
@@ -1281,7 +1281,7 @@ impl RenderOnce for Run04 {
             }
         };
         let rerun_command = {
-            let session = session.clone();
+            let session = session;
             move |id: &'static str| {
                 session.act(ShellAction::Rerun(id));
                 if !needs_approval(id) {
@@ -1290,7 +1290,7 @@ impl RenderOnce for Run04 {
             }
         };
         let replay = {
-            let session = session.clone();
+            let session = session;
             move |()| {
                 timeouts.clear_all();
                 session.restart();
@@ -1315,7 +1315,7 @@ impl RenderOnce for Run04 {
                         .cwd("~/work/brightmoor-review")
                         .on_approve(approve)
                         .on_skip({
-                            let session = session.clone();
+                            let session = session;
                             move |id: &'static str| session.act(ShellAction::Skip(id))
                         })
                         .on_rerun(rerun_command)

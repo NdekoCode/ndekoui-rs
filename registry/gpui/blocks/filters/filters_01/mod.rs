@@ -307,7 +307,7 @@ impl RenderOnce for Filters01 {
         }
         let line = kept_line.cloned();
         let pick_status = {
-            let status = status.clone();
+            let status = status;
             move |value: String| {
                 if let Some(filter) = status_filter_of(&value) {
                     status.set(filter);
@@ -315,7 +315,7 @@ impl RenderOnce for Filters01 {
             }
         };
         let reset_filters = {
-            let range = range.clone();
+            let range = range;
             move |()| {
                 status.set(StatusFilter::All);
                 range.set(FULL_RANGE);

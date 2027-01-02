@@ -206,11 +206,11 @@ impl RenderOnce for Input62 {
         ]);
         let text = announcement_of(state);
         let change_password = {
-            let password = password.clone();
+            let password = password;
             move |value: String| password.set(value.clone())
         };
         let change_confirmation = {
-            let confirmation = confirmation.clone();
+            let confirmation = confirmation;
             move |value: String| confirmation.set(value.clone())
         };
         div()

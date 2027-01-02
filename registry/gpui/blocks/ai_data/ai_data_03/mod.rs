@@ -121,7 +121,7 @@ impl RenderOnce for AiData03 {
         let own_pane_look = cn([pane_look(), pane_visibility_of(state.is_reading)]);
         let total = CONVERSATIONS.len();
         let open = {
-            let session = session.clone();
+            let session = session;
             move |id: &'static str| {
                 session.act(InboxAction::Opened(id));
                 focus_heading_if_row_hidden(id);
@@ -129,7 +129,7 @@ impl RenderOnce for AiData03 {
         };
         let back = {
             let selected_id = selected_id;
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(InboxAction::Closed);
                 let selector = row_selector_of(selected_id);
@@ -137,7 +137,7 @@ impl RenderOnce for AiData03 {
             }
         };
         let deliver = {
-            let session = session.clone();
+            let session = session;
             move |id: &'static str| {
                 focus_next_step();
                 session.act(InboxAction::Delivered(id));
@@ -145,13 +145,13 @@ impl RenderOnce for AiData03 {
         };
         let send = {
             let selected_id = selected_id;
-            let session = session.clone();
-            let timeouts = timeouts.clone();
+            let session = session;
+            let timeouts = timeouts;
             move |_: ()| {
                 session.act(InboxAction::SendPressed(selected_id));
                 timeouts.schedule(
                     {
-                        let deliver = deliver.clone();
+                        let deliver = deliver;
                         let selected_id = selected_id;
                         move || deliver(selected_id)
                     },
@@ -161,7 +161,7 @@ impl RenderOnce for AiData03 {
         };
         let edit = {
             let selected_id = selected_id;
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(InboxAction::EditStarted(selected_id));
                 focus_draft_end();
@@ -169,7 +169,7 @@ impl RenderOnce for AiData03 {
         };
         let on_type = {
             let selected_id = selected_id;
-            let session = session.clone();
+            let session = session;
             move |text: String| {
                 let action = InboxAction::DraftTyped {
                     id: selected_id,
@@ -180,7 +180,7 @@ impl RenderOnce for AiData03 {
         };
         let save = {
             let selected_id = selected_id;
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(InboxAction::EditSaved(selected_id));
                 focus_later(EDIT);
@@ -188,7 +188,7 @@ impl RenderOnce for AiData03 {
         };
         let cancel = {
             let selected_id = selected_id;
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(InboxAction::EditCancelled(selected_id));
                 focus_later(EDIT);
@@ -196,19 +196,19 @@ impl RenderOnce for AiData03 {
         };
         let regenerate = {
             let selected_id = selected_id;
-            let session = session.clone();
+            let session = session;
             move |_: ()| session.act(InboxAction::Regenerated(selected_id))
         };
         let reopen = {
             let selected_id = selected_id;
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 session.act(InboxAction::Reopened(selected_id));
                 focus_later(SEND);
             }
         };
         let open_next = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 let Some(conversation) = next else {
                     return;
@@ -218,7 +218,7 @@ impl RenderOnce for AiData03 {
             }
         };
         let replay = {
-            let session = session.clone();
+            let session = session;
             move |_: ()| {
                 timeouts.clear_all();
                 session.restart();
