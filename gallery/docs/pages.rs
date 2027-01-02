@@ -3715,6 +3715,7 @@ pub static PAGES: &[DocsPage] = &[
                 language: "json",
                 class: "",
             },
+            Block::Paragraph(&[Inline::Text("Its fields:")]),
             Block::Table {
                 titles: &["Field", "Needed", "What it is"],
                 rows: &[
