@@ -16,4 +16,5 @@ pub mod chat;
 pub mod contact;
 pub mod crypto;
 pub mod ctas;
+pub mod dashboards;
 pub mod pricing;
