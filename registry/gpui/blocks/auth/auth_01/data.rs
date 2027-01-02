@@ -1,0 +1,19 @@
+pub const WORKSPACE_NAME: &str = "Tidewell Studio";
+
+pub const CODE_LENGTH: usize = 6;
+
+pub const PREVIEW_CODE: &str = "428913";
+
+pub const PREVIEW_CODE_LABEL: &str = "428 913";
+
+pub const SEND_DELAY_MS: u64 = 900;
+
+pub const CHECK_DELAY_MS: u64 = 700;
+
+pub const RESEND_SECONDS: u32 = 30;
+
+pub const RESENT_NOTICE_MS: u64 = 1600;
+
+pub const CODE_LIFETIME_MINUTES: u32 = 10;
+
+pub const EMAIL_PLACEHOLDER: &str = "name@company.com";
