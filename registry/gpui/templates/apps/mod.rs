@@ -7,3 +7,4 @@ pub mod app_06;
 pub mod app_07;
 pub mod app_08;
 pub mod app_09;
+pub mod app_10;
