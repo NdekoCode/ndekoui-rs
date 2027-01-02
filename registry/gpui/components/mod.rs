@@ -81,3 +81,4 @@ pub mod timeline;
 pub mod tooltip;
 pub mod tour;
 pub mod trace;
+pub mod trading;
