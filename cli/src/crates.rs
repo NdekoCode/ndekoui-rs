@@ -151,6 +151,29 @@ pub fn apply(plan: &ManifestPlan, writes: &mut Writes) -> Result<(), String> {
     writes.write(&plan.path, &shown, &plan.content)
 }
 
+/// What Cargo.toml says of ndekoui's own crate.
+pub fn own_entry(project: &Project) -> Result<Option<String>, String> {
+    let shown = project.manifest.display();
+    let text = fs::read_to_string(&project.manifest)
+        .map_err(|error| format!("Cannot read {shown}: {error}"))?;
+    let document: DocumentMut = text
+        .parse()
+        .map_err(|error| format!("{shown} is not valid TOML: {error}"))?;
+    let Some(table) = document.get(DEPENDENCIES).and_then(TomlItem::as_table_like) else {
+        return Ok(None);
+    };
+    let Some(key) = find_entry(table, project.flavour.crate_name()) else {
+        return Ok(None);
+    };
+    Ok(table.get(&key).map(|entry| {
+        let tag = entry.get(TAG).and_then(TomlItem::as_str);
+        match tag {
+            Some(tag) => format!("{key} {tag}"),
+            None => entry_text(&key, entry),
+        }
+    }))
+}
+
 fn manifest_name(manifest: &Path) -> String {
     let Some(name) = manifest.file_name() else {
         return MANIFEST.to_string();

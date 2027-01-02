@@ -11,6 +11,7 @@ mod docs;
 mod flavour;
 mod github;
 mod gpui;
+mod info;
 mod init;
 mod install;
 mod installed;
@@ -54,6 +55,8 @@ enum Command {
     Update(update::UpdateArgs),
     /// Make a new project, or set up the one in this folder
     Init(init::InitArgs),
+    /// Show the framework, the versions and the items of the project
+    Info(info::InfoArgs),
     /// List the items of the registry, with their titles
     List(list::ListArgs),
     /// Find items by what they do
@@ -102,6 +105,7 @@ fn main() -> ExitCode {
         Command::Build(options) => build::run(&options),
         Command::Check(options) => check::run(&options),
         Command::Docs(options) => docs::run(&options),
+        Command::Info(options) => info::run(&options),
         Command::Init(options) => init::run(&options),
         Command::List(options) => list::run(&options),
         Command::Mcp(options) => mcp::run(&options),
