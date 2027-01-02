@@ -224,7 +224,7 @@
   {"path":"/docs","title":"Introduction - ndekoui","description":"How to install ndekoui, give it your colours and use it in a Leptos, a Dioxus or a GPUI app."},
   {"path":"/docs/cargo-toml","title":"Cargo.toml - ndekoui","description":"There is no file of settings to create. The command reads the Cargo.toml your project already has, and writes the crates an item needs in it."},
   {"path":"/docs/changelog","title":"Changelog - ndekoui","description":"What each version of ndekoui for Rust brought. The version is the one ndekoui --version prints."},
-  {"path":"/docs/cli","title":"CLI - ndekoui","description":"The ndekoui command makes a project or sets yours up, finds and adds items, builds registries and connects AI editors. It is the same for Leptos, Dioxus and GPUI. Installation shows how to get it."},
+  {"path":"/docs/cli","title":"CLI - ndekoui","description":"The ndekoui command makes a project or sets yours up, finds, adds and updates items, builds registries and connects AI editors. It is the same for Leptos, Dioxus and GPUI. Installation shows how to get it."},
   {"path":"/docs/dark-mode","title":"Dark mode - ndekoui","description":"Every item has its dark colours already. Your app only says which side is on."},
   {"path":"/docs/desktop-and-mobile","title":"Desktop and mobile - ndekoui","description":"Three ways lead to an app outside the browser. They draw the same items, but not with the same engine."},
   {"path":"/docs/forms","title":"Forms - ndekoui","description":"A Field ties a control to its label, its help and its error. A form is then a plain form element, and your signals hold the values."},
