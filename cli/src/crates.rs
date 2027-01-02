@@ -455,7 +455,7 @@ fn entry_text(key: &str, entry: &TomlItem) -> String {
     format!("{key} = {trimmed}")
 }
 
-fn with_newline(text: &str, newline: &str) -> String {
+pub fn with_newline(text: &str, newline: &str) -> String {
     let is_crlf = newline == CRLF;
     if !is_crlf {
         return text.to_string();

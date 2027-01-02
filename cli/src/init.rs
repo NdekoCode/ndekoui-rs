@@ -1,5 +1,6 @@
 use clap::Args;
 
+use crate::connect;
 use crate::crates;
 use crate::create::{self, Template};
 use crate::flavour::Flavour;
@@ -56,7 +57,12 @@ pub fn run(arguments: &InitArgs) -> Result<(), String> {
         return set_up_gpui(arguments, &project);
     }
     let given = arguments.style.tailwind_input.as_deref();
-    let input = &tailwind::find(&project, given)?;
+    let connection = match (given, project.flavour) {
+        (None, Flavour::Leptos) => connect::plan_leptos(&project)?,
+        (None, Flavour::Dioxus) => connect::plan_dioxus(&project)?,
+        _ => connect::connected(tailwind::find(&project, given)?),
+    };
+    let input = &connection.input;
     let mut registries = Registries::open(&arguments.registry, &arguments.project, &project)?;
     let names = [THEME.to_string()];
     let mut items = registries.items_with_needs(&names)?;
@@ -72,16 +78,19 @@ pub fn run(arguments: &InitArgs) -> Result<(), String> {
     report::print_steps(&steps);
     report::print_kept_note(&steps);
     report::print_wiring(input, &wiring);
+    report::print_edits(&connection.edits);
     if arguments.dry_run {
         return Ok(());
     }
 
     writes::all_or_nothing(|writes| {
         install::apply(&steps, writes)?;
-        tailwind::apply(&wiring, writes)
+        tailwind::apply(&wiring, writes)?;
+        connect::apply(&connection, writes)
     })?;
     report::print_summary(&steps);
     report::print_wiring_summary(input, &wiring);
+    report::print_missing_call(&connection);
     Ok(())
 }
 

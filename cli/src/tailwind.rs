@@ -2,20 +2,25 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::{Component, Path, PathBuf};
 
-use toml_edit::DocumentMut;
+use toml_edit::{DocumentMut, Item as TomlItem};
 
+use crate::create::{self, Template};
 use crate::flavour::Flavour;
 use crate::install::{self, TargetProblem};
+use crate::launcher;
 use crate::project::Project;
 use crate::registry::{Item, ItemFile};
 use crate::writes::Writes;
 
-const DX_SETTINGS: &str = "Dioxus.toml";
+pub const DX_SETTINGS: &str = "Dioxus.toml";
 const DX_INPUT: &str = "tailwind.css";
-const TRUNK_SETTINGS: &str = "Trunk.toml";
-const TRUNK_PAGE: &str = "index.html";
+pub const TRUNK_SETTINGS: &str = "Trunk.toml";
+pub const TRUNK_PAGE: &str = "index.html";
 const TAILWIND_IMPORT: &str = "@import \"tailwindcss\";";
 const DARK_VARIANT: &str = "@custom-variant dark (&:is(.dark *));";
+const BASE_THEME: &str = "ndeko.css";
+const STARTER_INPUT: &str = "style/main.css";
+const BASE_STYLES: &str = "the fonts and the base styles";
 pub const THEME_TYPE: &str = "registry:theme";
 const PRESET_PREFIX: &str = "theme-";
 const STYLESHEET_EXTENSION: &str = ".css";
@@ -56,7 +61,10 @@ pub fn find(project: &Project, given: Option<&str>) -> Result<Input, String> {
         return Ok(Input { target, named_by });
     }
     match project.flavour {
-        Flavour::Leptos => leptos_input(project),
+        Flavour::Leptos => {
+            let named = leptos_input(project)?;
+            named.ok_or_else(no_leptos_input)
+        }
         Flavour::Dioxus => dioxus_input(project),
         Flavour::Gpui => Err(
             "A GPUI project has no Tailwind input: its themes are in the ndekoui-gpui crate."
@@ -134,25 +142,35 @@ pub fn apply(wiring: &Wiring, writes: &mut Writes) -> Result<(), String> {
     writes.write(&wiring.path, &shown, &wiring.content)
 }
 
-fn leptos_input(project: &Project) -> Result<Input, String> {
+fn no_leptos_input() -> String {
+    format!(
+        "No Tailwind input: neither cargo-leptos nor Trunk names one. Run `{} init` to add it, or pass --tailwind-input with its path from the project folder.",
+        launcher::command_line()
+    )
+}
+
+/// None when the build tool names no Tailwind input.
+pub fn leptos_input(project: &Project) -> Result<Option<Input>, String> {
     let keys = ["package", "metadata", "leptos", "tailwind-input-file"];
     let named = setting(&project.manifest, &keys)?;
     if let Some(path) = named {
         let target = plain_target(&path);
         let named_by = "`tailwind-input-file` in Cargo.toml".to_string();
-        return Ok(Input { target, named_by });
+        return Ok(Some(Input { target, named_by }));
     }
-    let linked = trunk_input(project)?;
-    if let Some(input) = linked {
-        return Ok(input);
-    }
-    Err("Neither cargo-leptos nor Trunk names a Tailwind input: Cargo.toml has no `tailwind-input-file` under `[package.metadata.leptos]`, and Trunk's page has no `<link data-trunk rel=\"tailwind-css\" href=\"...\">`. Name one, or pass --tailwind-input with its path from the project folder.".to_string())
+    trunk_input(project)
+}
+
+/// The page Trunk fills, from the project folder.
+pub fn trunk_page(project: &Project) -> Result<String, String> {
+    let settings = project.root.join(TRUNK_SETTINGS);
+    let named = setting(&settings, &["build", "target"])?;
+    let page = named.unwrap_or_else(|| TRUNK_PAGE.to_string());
+    Ok(plain_target(&page))
 }
 
 fn trunk_input(project: &Project) -> Result<Option<Input>, String> {
-    let settings = project.root.join(TRUNK_SETTINGS);
-    let named = setting(&settings, &["build", "target"])?;
-    let page_path = named.unwrap_or_else(|| TRUNK_PAGE.to_string());
+    let page_path = trunk_page(project)?;
     let page = project.root.join(&page_path);
     let html = match fs::read_to_string(&page) {
         Ok(html) => html,
@@ -234,7 +252,7 @@ fn as_space(character: char) -> char {
     character
 }
 
-fn dioxus_input(project: &Project) -> Result<Input, String> {
+pub fn dioxus_input(project: &Project) -> Result<Input, String> {
     let settings = project.root.join(DX_SETTINGS);
     let named = setting(&settings, &["application", "tailwind_input"])?;
     if let Some(path) = named {
@@ -247,7 +265,7 @@ fn dioxus_input(project: &Project) -> Result<Input, String> {
     Ok(Input { target, named_by })
 }
 
-fn setting(file: &Path, keys: &[&str]) -> Result<Option<String>, String> {
+pub fn setting(file: &Path, keys: &[&str]) -> Result<Option<String>, String> {
     let shown = file.display();
     let text = match fs::read_to_string(file) {
         Ok(text) => text,
@@ -257,18 +275,22 @@ fn setting(file: &Path, keys: &[&str]) -> Result<Option<String>, String> {
     let document: DocumentMut = text
         .parse()
         .map_err(|error| format!("{shown} is not valid TOML: {error}"))?;
-    let mut item = document.as_item();
-    for key in keys {
-        let Some(next) = item.get(key) else {
-            return Ok(None);
-        };
-        item = next;
-    }
+    let Some(item) = item_at(&document, keys) else {
+        return Ok(None);
+    };
     let Some(value) = item.as_str() else {
         let path = keys.join(".");
         return Err(format!("`{path}` in {shown} is not a string"));
     };
     Ok(Some(value.to_string()))
+}
+
+pub fn item_at<'a>(document: &'a DocumentMut, keys: &[&str]) -> Option<&'a TomlItem> {
+    let mut item = document.as_item();
+    for key in keys {
+        item = item.get(key)?;
+    }
+    Some(item)
 }
 
 fn check_input(input: &Input, theme_files: &[String]) -> Result<(), String> {
@@ -306,7 +328,17 @@ fn with_theme_lines(
     let is_blank = text.trim().is_empty();
     let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
     let mut added = Vec::new();
-    if is_blank {
+    let base_theme = BASE_THEME.to_string();
+    let takes_base = is_blank && theme_files.contains(&base_theme);
+    if takes_base {
+        let starter = create::template_text(Template::Leptos, STARTER_INPUT, "app");
+        let starter = starter.ok_or("The template has no Tailwind input")?;
+        lines = starter.lines().map(str::to_string).collect();
+        added.push(TAILWIND_IMPORT.to_string());
+        added.push(format!("@import \"./{BASE_THEME}\";"));
+        added.push(DARK_VARIANT.to_string());
+        added.push(BASE_STYLES.to_string());
+    } else if is_blank {
         lines.clear();
         lines.push(TAILWIND_IMPORT.to_string());
         added.push(TAILWIND_IMPORT.to_string());
@@ -378,6 +410,10 @@ fn is_tailwind_import(line: &str) -> bool {
     let is_double_quoted = trimmed.starts_with("@import \"tailwindcss\"");
     let is_single_quoted = trimmed.starts_with("@import 'tailwindcss'");
     is_double_quoted || is_single_quoted
+}
+
+pub fn imports_tailwind(text: &str) -> bool {
+    text.lines().any(is_tailwind_import)
 }
 
 fn is_import(line: &str) -> bool {

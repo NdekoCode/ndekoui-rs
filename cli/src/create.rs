@@ -501,6 +501,14 @@ fn with_missing_lines(path: &Path, wanted: &[u8]) -> Result<Option<Vec<u8>>, Str
     Ok(is_changed.then(|| text.into_bytes()))
 }
 
+/// A file of a template as text, with the name of the project in it.
+pub fn template_text(template: Template, target: &str, name: &str) -> Option<String> {
+    let mut files = template.files().iter();
+    let (_, original) = files.find(|(known, _)| *known == target)?;
+    let content = renamed(original, template.starter_name(), name);
+    String::from_utf8(content).ok()
+}
+
 /// A picture is not text, and stays as it is.
 fn renamed(original: &[u8], starter: &str, name: &str) -> Vec<u8> {
     let Ok(text) = std::str::from_utf8(original) else {

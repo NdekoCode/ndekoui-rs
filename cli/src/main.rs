@@ -1,6 +1,7 @@
 mod add;
 mod build;
 mod check;
+mod connect;
 mod crates;
 mod create;
 mod directory;

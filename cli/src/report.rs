@@ -1,3 +1,4 @@
+use crate::connect::{Connection, Edit};
 use crate::counted;
 use crate::crates::{CRATES_REPOSITORY, CrateAction, ManifestPlan};
 use crate::gpui::Setup;
@@ -65,6 +66,30 @@ pub fn print_summary(steps: &[Step]) {
     } else {
         println!("{files} written, {same} already up to date.");
     }
+}
+
+pub fn print_edits(edits: &[Edit]) {
+    for edit in edits {
+        let target = &edit.target;
+        if edit.is_new {
+            println!("{target}, a new file:");
+        } else {
+            println!("{target}:");
+        }
+        for line in &edit.added {
+            println!("  {:<7}  {line}", "add");
+        }
+    }
+}
+
+pub fn print_missing_call(connection: &Connection) {
+    let Some(call) = &connection.missing_call else {
+        return;
+    };
+    println!(
+        "The app does not load its stylesheet yet. Add this line where it draws its first component:"
+    );
+    println!("  {call}");
 }
 
 pub fn print_wiring(input: &Input, wiring: &Wiring) {
@@ -183,7 +208,7 @@ pub fn print_wiring_summary(input: &Input, wiring: &Wiring) {
     let lines = counted(count, "line", "lines");
     let target = &input.target;
     if wiring.is_new {
-        println!("{target} created, with {lines}.");
+        println!("{target} created.");
     } else {
         println!("{lines} added to {target}.");
     }
